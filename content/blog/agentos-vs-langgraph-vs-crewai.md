@@ -63,7 +63,7 @@ search.registerProvider(new TavilyProvider(process.env.TAVILY_API_KEY!));
 
 const researcher = agent({
   provider: 'anthropic',
-  model: 'claude-sonnet-4-6',
+  model: 'claude-sonnet-5-5',
   instructions: 'You are a research assistant.',
   tools: {
     web_search: {
@@ -90,7 +90,7 @@ from langgraph.prebuilt import create_react_agent
 from langchain_anthropic import ChatAnthropic
 from langchain_community.tools import TavilySearchResults
 
-model = ChatAnthropic(model="claude-sonnet-4-6")
+model = ChatAnthropic(model="claude-sonnet-5-5")
 tools = [TavilySearchResults(max_results=3)]
 
 agent = create_react_agent(model, tools)
@@ -129,7 +129,7 @@ import { Agent } from '@mastra/core';
 
 const agent = new Agent({
   name: 'researcher',
-  model: anthropic('claude-sonnet-4-6'),
+  model: anthropic('claude-sonnet-5-5'),
   instructions: 'You are a research assistant.',
   tools: { webSearch: createTool({ ... }) },
 });

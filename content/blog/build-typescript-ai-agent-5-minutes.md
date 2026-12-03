@@ -37,8 +37,8 @@ AgentOS auto-detects which provider you have configured. It ships [14 LLM provid
 | Provider | API Key Variable | Default model |
 |----------|-----------------|---------------|
 | [OpenAI](https://platform.openai.com/) | `OPENAI_API_KEY` | `gpt-4o` |
-| [Anthropic](https://www.anthropic.com/) | `ANTHROPIC_API_KEY` | `claude-sonnet-4-6` |
-| [Google Gemini](https://ai.google.dev/) | `GEMINI_API_KEY` | `gemini-2.5-flash` |
+| [Anthropic](https://www.anthropic.com/) | `ANTHROPIC_API_KEY` | `claude-sonnet-5-5` |
+| [Google Gemini](https://ai.google.dev/) | `GEMINI_API_KEY` | `gemini-3.8-flash` |
 | [Ollama](https://ollama.ai/) | `OLLAMA_BASE_URL` (no key) | `llama3.2` |
 | [Groq](https://groq.com/) | `GROQ_API_KEY` | `llama-3.3-70b-versatile` |
 | [OpenRouter](https://openrouter.ai/) | `OPENROUTER_API_KEY` | `openai/gpt-4o` |
@@ -48,7 +48,7 @@ AgentOS auto-detects which provider you have configured. It ships [14 LLM provid
 | [xAI](https://x.ai/) | `XAI_API_KEY` | `grok-2` |
 | [LiteLLM](https://www.litellm.ai/) | `apiKey` and `baseUrl` options (your proxy) | None; set `model` to one your proxy serves |
 | [MiniMax](https://www.minimax.io/) | `MINIMAX_API_KEY` | `MiniMax-M3.1-Flash` |
-| [Claude Code CLI](https://docs.agentos.sh/features/cli-providers) | PATH detection | `claude-sonnet-4-6` via subscription |
+| [Claude Code CLI](https://docs.agentos.sh/features/cli-providers) | PATH detection | `claude-sonnet-5-5` via subscription |
 | [Gemini CLI](https://docs.agentos.sh/features/cli-providers) | PATH detection | `gemini-3.5-flash` via subscription |
 
 ## Step 2: Generate Text
