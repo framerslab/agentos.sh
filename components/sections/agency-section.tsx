@@ -77,7 +77,7 @@ const panel = agency({
   provider: 'anthropic', model: 'claude-opus-5-5',   // the chair
   agents: {
     claude: { provider: 'anthropic', model: 'claude-opus-5-5',        instructions: 'Review for defects.' },
-    gpt:    { provider: 'openai',    model: 'gpt-6-astra',            instructions: 'Review for defects.' },
+    gpt:    { provider: 'openai',    model: 'gpt-6.2-astra',            instructions: 'Review for defects.' },
     gemini: { provider: 'gemini',    model: 'gemini-3.1-pro-preview', instructions: 'Review for defects.' },
   },
   strategy: 'parallel',
@@ -90,7 +90,7 @@ const { text } = await panel.generate('Review this change for defects:\\n' + cha
   debate: `import { agency } from '@framers/agentos';
 
 const debaters = agency({
-  provider: 'openai', model: 'gpt-6-astra',            // the judge
+  provider: 'openai', model: 'gpt-6.2-astra',            // the judge
   agents: {
     proponent: { provider: 'anthropic', model: 'claude-opus-5-5',     instructions: 'Defend your position.' },
     critic:    { provider: 'gemini',    model: 'gemini-3.1-pro-preview', instructions: 'Challenge every claim.' },
@@ -105,7 +105,7 @@ const { text } = await debaters.generate('Remote vs. in-office work?');`,
 
 const loop = agency({
   agents: {
-    drafter:  { provider: 'openai',    model: 'gpt-6-astra',     instructions: 'Draft a press release.' },
+    drafter:  { provider: 'openai',    model: 'gpt-6.2-astra',     instructions: 'Draft a press release.' },
     reviewer: { provider: 'anthropic', model: 'claude-opus-5-5', instructions: 'Review for brand voice.' },
   },
   strategy: 'review-loop',
@@ -117,11 +117,11 @@ const { text } = await loop.generate('Announce our product launch.');`,
   hierarchical: `import { agency } from '@framers/agentos';
 
 const team = agency({
-  provider: 'openai', model: 'gpt-6-astra',            // the coordinator
+  provider: 'openai', model: 'gpt-6.2-astra',            // the coordinator
   agents: {
     researcher: { provider: 'gemini',    model: 'gemini-3.1-pro-preview', instructions: 'Find information.' },
     coder:      { provider: 'anthropic', model: 'claude-opus-5-5',        instructions: 'Write code.' },
-    writer:     { instructions: 'Produce polished prose.' },   // inherits openai / gpt-6-astra
+    writer:     { instructions: 'Produce polished prose.' },   // inherits openai / gpt-6.2-astra
   },
   strategy: 'hierarchical',
 });
