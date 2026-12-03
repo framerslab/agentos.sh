@@ -58,7 +58,7 @@ const team = agency({
   strategy: 'parallel',
   agents: {
     researcher: { provider: 'openai', model: 'gpt-4o', instructions: 'Research the topic.' },
-    analyst:    { provider: 'anthropic', model: 'claude-sonnet-4-6', instructions: 'Analyze findings.' },
+    analyst:    { provider: 'anthropic', model: 'claude-sonnet-5-5', instructions: 'Analyze findings.' },
     executor:   { provider: 'ollama', model: 'llama3', instructions: 'Execute the plan.' },
   },
 })

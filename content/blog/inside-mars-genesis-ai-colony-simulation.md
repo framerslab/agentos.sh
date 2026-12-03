@@ -336,7 +336,7 @@ import { WorldModel, compileScenario } from 'paracosm';
 const worldJson = JSON.parse(await readFile('./my-world.json', 'utf8')); // your scenario JSON
 const scenario = await compileScenario(worldJson, {
   provider: 'anthropic',
-  model: 'claude-sonnet-4-6',
+  model: 'claude-sonnet-5-5',
 });
 const wm = WorldModel.fromScenario(scenario);
 
