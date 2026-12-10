@@ -70,7 +70,19 @@ export function SiteHeader() {
     } else {
       document.body.classList.remove('overflow-hidden');
     }
-    return () => document.body.classList.remove('overflow-hidden');
+    try {
+      window.dispatchEvent(new CustomEvent('agentos:menu', { detail: { open: menuOpen } }));
+    } catch {
+      /* ignore */
+    }
+    return () => {
+      document.body.classList.remove('overflow-hidden');
+      try {
+        window.dispatchEvent(new CustomEvent('agentos:menu', { detail: { open: false } }));
+      } catch {
+        /* ignore */
+      }
+    };
   }, [menuOpen]);
 
   useEffect(() => {
@@ -169,7 +181,7 @@ export function SiteHeader() {
         <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-2 sm:px-5 lg:px-6 py-3">
         <Link href={homeHref as Route} aria-label="AgentOS home" className="group flex items-center gap-2 transition-all hover:scale-[1.02] leading-none" onClick={closeMenu}>
           <div className="relative overflow-visible">
-            <div className="absolute inset-0 bg-accent-primary/20 blur-xl rounded-full animate-pulse-glow" />
+            <div className="absolute inset-0 bg-violet-500/20 blur-xl rounded-full animate-pulse-glow" />
             <AgentOSWordmark className="h-10 relative z-10 transform scale-[1.18]" size="md" />
             <span className="sr-only">AgentOS</span>
           </div>
@@ -215,7 +227,7 @@ export function SiteHeader() {
         <div className="flex items-center gap-1 sm:gap-2">
           {/* Search icon — opens DocSearch modal */}
           <DocSearch
-            triggerClassName="hidden sm:inline-flex items-center justify-center p-2 rounded-xl text-[var(--color-text-primary)] hover:text-accent-primary hover:bg-accent-primary/10 transition-all duration-300"
+            triggerClassName="hidden sm:inline-flex items-center justify-center p-2 rounded-xl text-[var(--color-text-primary)] hover:text-[var(--color-accent-primary)] hover:bg-violet-500/10 transition-all duration-300"
             triggerLabel=""
           />
 
@@ -254,7 +266,7 @@ export function SiteHeader() {
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
             onClick={() => setMenuOpen((open) => !open)}
-            className="inline-flex items-center justify-center p-2 rounded-xl glass-morphism hover:bg-accent-primary/10 transition-all xl:hidden min-h-[44px] min-w-[44px]"
+            className="inline-flex items-center justify-center p-2 rounded-xl glass-morphism hover:bg-violet-500/10 transition-all xl:hidden min-h-[44px] min-w-[44px]"
           >
             {menuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </button>
@@ -285,7 +297,7 @@ export function SiteHeader() {
                     key={link.href}
                     href={localizedHref}
                     onClick={hasHash && !isExternal ? (e) => handleHashClick(e, localizedHref) : closeMenu}
-                    className="px-6 py-4 text-base font-bold text-[var(--color-text-primary)] hover:text-accent-primary hover:bg-accent-primary/5 transition-all duration-300 ease-out block border-b border-border-subtle/20 last:border-0"
+                    className="px-6 py-4 text-base font-bold text-[var(--color-text-primary)] hover:text-[var(--color-accent-primary)] hover:bg-violet-500/10 transition-all duration-300 ease-out block border-b border-[var(--color-border-subtle)] last:border-0"
                   >
                     {link.label}
                   </a>
@@ -307,7 +319,7 @@ export function SiteHeader() {
               target="_blank"
               rel="noopener noreferrer"
               onClick={closeMenu}
-              className="px-6 py-4 text-base font-bold text-[var(--color-text-primary)] hover:text-accent-primary hover:bg-accent-primary/5 transition-all duration-300 ease-out flex items-center gap-2 border-b border-border-subtle/20 last:border-0"
+              className="px-6 py-4 text-base font-bold text-[var(--color-text-primary)] hover:text-[var(--color-accent-primary)] hover:bg-violet-500/10 transition-all duration-300 ease-out flex items-center gap-2 border-b border-[var(--color-border-subtle)] last:border-0"
             >
               <Github className="w-5 h-5" aria-hidden="true" />
               {t('github')}

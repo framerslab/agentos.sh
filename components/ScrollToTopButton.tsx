@@ -35,9 +35,9 @@ export default function ScrollToTopButton() {
         "bg-[var(--color-background-glass)]",
         "backdrop-blur-xl",
         "text-[var(--color-text-primary)]",
-        "shadow-lg shadow-[var(--color-accent-primary)]/10",
+        "shadow-lg shadow-violet-500/15",
         "transition-all duration-[var(--duration-smooth)]",
-        "hover:-translate-y-1 hover:shadow-xl hover:border-[var(--color-border-interactive)] hover:bg-[var(--color-accent-primary)]/10",
+        "hover:-translate-y-1 hover:shadow-xl hover:border-[var(--color-border-interactive)] hover:bg-violet-500/10",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]",
         visible ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
       )}

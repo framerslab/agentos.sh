@@ -18,12 +18,12 @@ function AdaptiveParticles() {
     () =>
       Array.from({ length: 14 }, (_, i) => ({
         id: i,
-        cx: 50 + Math.random() * 800,
-        startY: 380 + Math.random() * 40,
-        endY: -20 - Math.random() * 60,
-        r: 1.2 + Math.random() * 2.2,
-        delay: Math.random() * 6,
-        dur: 5 + Math.random() * 4,
+        cx: 54 + ((i * 197 + 41) % 796),
+        startY: 380 + ((i * 17) % 38),
+        endY: -20 - ((i * 29) % 56),
+        r: 1.3 + ((i * 5) % 4) * 0.45,
+        delay: ((i * 11) % 12) * 0.5,
+        dur: 5 + ((i * 7) % 6) * 0.6,
       })),
     [],
   )
@@ -41,7 +41,7 @@ function AdaptiveParticles() {
         </filter>
       </defs>
       {particles.map((p) => (
-        <circle key={p.id} cx={p.cx} r={p.r} fill="var(--color-accent-primary)" filter="url(#adaptive-blur)" opacity="0.55">
+        <circle key={p.id} cx={p.cx} cy={p.startY} r={p.r} fill="var(--color-accent-primary)" filter="url(#adaptive-blur)" opacity="0">
           <animate
             attributeName="cy"
             values={`${p.startY};${p.endY}`}
@@ -350,7 +350,7 @@ function StateSurfacesDiagram() {
               opacity={0.45}
             />
             {/* Animated pulse */}
-            <circle r={2.8} fill="var(--color-accent-primary)">
+            <circle cx={400} cy={140} r={2.8} fill="var(--color-accent-primary)" opacity={0}>
               <animate
                 attributeName="cx"
                 values={`${400};${cx}`}
@@ -469,12 +469,6 @@ export function AdaptiveSection() {
           variants={fadeUp}
           className="text-center mb-12"
         >
-          <p
-            className="text-xs sm:text-sm font-semibold uppercase tracking-[0.18em] mb-3"
-            style={{ color: 'var(--color-accent-secondary)' }}
-          >
-            Runtime Voice Surface
-          </p>
           <h2 id="adaptive-heading" className="text-4xl sm:text-5xl font-extrabold mb-4">
             <span className="gradient-text">Adaptive Prompt Intelligence</span>
           </h2>
@@ -588,7 +582,7 @@ export function AdaptiveSection() {
                         ].map((detail) => (
                           <div
                             key={detail}
-                            className="flex items-start gap-2 text-xs"
+                            className="flex items-start gap-2.5 text-sm leading-relaxed"
                             style={{ color: 'var(--color-text-secondary)' }}
                           >
                             <span

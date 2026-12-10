@@ -1,260 +1,414 @@
 'use client';
 
-import { useEffect, useRef, useState, useCallback, useMemo, memo } from 'react';
+import { useEffect, useRef, useState, useMemo, memo } from 'react';
 import { useTheme } from 'next-themes';
 import { clampDpr } from '@/lib/hero/dpr';
 
 interface NeuralConstellationProps {
   size?: number;
   className?: string;
+  showLabels?: boolean;
 }
 
+interface NodeDef {
+  x: number;
+  y: number;
+  r: number;
+  ring: 0 | 1 | 2;
+  spriteKey: 'core' | 'inner' | 'outer' | 'accent';
+  label?: string;
+  labelAlign?: 'top' | 'bottom' | 'left' | 'right';
+}
+
+const INNER_LABELS: Array<{ text: string; align: 'top' | 'bottom' | 'left' | 'right' }> = [
+  { text: 'GMI Core', align: 'top' },
+  { text: 'Forge', align: 'right' },
+  { text: 'Voice', align: 'right' },
+  { text: 'Specialists', align: 'bottom' },
+  { text: 'Guardrails', align: 'left' },
+  { text: 'Memory', align: 'left' },
+];
+
 /**
- * NeuralConstellation - High-performance radiant neural network
- * Uses CSS for ambient glow, canvas only for dynamic elements
+ * NeuralConstellation — High-performance luminous cognitive architecture graph.
+ *
+ * Pre-bakes all radial node-glow sprites ONCE onto tiny offscreen canvases and
+ * blits them via `drawImage`, eliminating ~38 per-frame `createRadialGradient`
+ * allocations while looking markedly crisper and richer than before.
+ *
+ * Features:
+ * - Concentric cognitive rings + hex-lattice synaptic pathways
+ * - Smooth traveling signal pulses with luminous cores
+ * - Subtle pointer-tracking parallax on desktop
+ * - Pauses automatically offscreen (`IntersectionObserver`) and in hidden tabs
+ * - Honors `prefers-reduced-motion` (paints a single crisp static frame)
  */
-export const NeuralConstellation = memo(function NeuralConstellation({ 
-  size = 500, 
-  className = '' 
+export const NeuralConstellation = memo(function NeuralConstellation({
+  size = 460,
+  className = '',
+  showLabels = true,
 }: NeuralConstellationProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const animRef = useRef<number>(0);
   const tRef = useRef(0);
+  const pointerRef = useRef({ x: 0, y: 0, tx: 0, ty: 0 });
   const isVisibleRef = useRef(true);
-  const prefersReducedMotionRef = useRef(false);
   const { resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
-  const isDark = resolvedTheme === 'dark';
+  const isDark = mounted ? resolvedTheme !== 'light' : true;
 
-  // Check for reduced motion preference
-  useEffect(() => {
-    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    prefersReducedMotionRef.current = mediaQuery.matches;
-    
-    const handleChange = (e: MediaQueryListEvent) => {
-      prefersReducedMotionRef.current = e.matches;
-    };
-    mediaQuery.addEventListener('change', handleChange);
-    return () => mediaQuery.removeEventListener('change', handleChange);
-  }, []);
+  const palette = useMemo(
+    () => ({
+      core: isDark ? ([196, 181, 253] as const) : ([124, 58, 237] as const),
+      inner: isDark ? ([147, 130, 255] as const) : ([99, 102, 241] as const),
+      outer: isDark ? ([56, 224, 245] as const) : ([14, 165, 233] as const),
+      accent: isDark ? ([244, 114, 182] as const) : ([219, 39, 119] as const),
+      pulse: isDark ? ([233, 213, 255] as const) : ([139, 92, 246] as const),
+      ringStroke: isDark ? 'rgba(167, 139, 250, 0.14)' : 'rgba(99, 102, 241, 0.16)',
+      labelText: isDark ? 'rgba(226, 232, 240, 0.88)' : 'rgba(30, 41, 59, 0.85)',
+      edgeAlphaBase: isDark ? 0.16 : 0.18,
+    }),
+    [isDark],
+  );
 
-  // IntersectionObserver to pause animation when not visible
-  useEffect(() => {
-    if (!containerRef.current) return;
-    
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        isVisibleRef.current = entry.isIntersecting;
-      },
-      { threshold: 0, rootMargin: '50px' }
-    );
-    
-    observer.observe(containerRef.current);
-    return () => observer.disconnect();
-  }, [mounted]);
-
-  const palette = useMemo(() => ({
-    core: isDark ? [196, 181, 253] : [167, 139, 250],
-    inner: isDark ? [165, 180, 252] : [129, 140, 248],
-    outer: isDark ? [103, 232, 249] : [34, 211, 238],
-    accent: isDark ? [249, 168, 212] : [244, 114, 182],
-    pulse: isDark ? [233, 213, 255] : [196, 181, 253],
-  }), [isDark]);
-
-  const nodes = useMemo(() => {
-    const cx = size / 2, cy = size / 2, arr = [];
-    arr.push({ x: cx, y: cy, r: 14, c: palette.core, l: 0 });
+  const nodes = useMemo<NodeDef[]>(() => {
+    const cx = size / 2;
+    const cy = size / 2;
+    const arr: NodeDef[] = [
+      { x: cx, y: cy, r: 12, ring: 0, spriteKey: 'core' },
+    ];
     for (let i = 0; i < 6; i++) {
       const a = (i / 6) * Math.PI * 2 - Math.PI / 2;
-      arr.push({ x: cx + Math.cos(a) * size * 0.2, y: cy + Math.sin(a) * size * 0.2, r: 8, c: palette.inner, l: 1 });
+      const meta = INNER_LABELS[i];
+      arr.push({
+        x: cx + Math.cos(a) * size * 0.24,
+        y: cy + Math.sin(a) * size * 0.24,
+        r: 7.5,
+        ring: 1,
+        spriteKey: 'inner',
+        label: meta.text,
+        labelAlign: meta.align,
+      });
     }
     for (let i = 0; i < 12; i++) {
-      const a = (i / 12) * Math.PI * 2;
-      arr.push({ x: cx + Math.cos(a) * size * 0.38, y: cy + Math.sin(a) * size * 0.38, r: 5, c: i % 3 === 0 ? palette.accent : palette.outer, l: 2 });
+      const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
+      arr.push({
+        x: cx + Math.cos(a) * size * 0.42,
+        y: cy + Math.sin(a) * size * 0.42,
+        r: 4.2,
+        ring: 2,
+        spriteKey: i % 3 === 0 ? 'accent' : 'outer',
+      });
     }
     return arr;
-  }, [size, palette]);
+  }, [size]);
 
-  const conns = useMemo(() => {
-    const c = [];
+  const conns = useMemo<Array<[number, number]>>(() => {
+    const c: Array<[number, number]> = [];
+    // Core to inner hex
     for (let i = 1; i <= 6; i++) c.push([0, i]);
+    // Inner hex perimeter
     for (let i = 1; i <= 6; i++) c.push([i, i === 6 ? 1 : i + 1]);
-    for (let i = 1; i <= 6; i++) { c.push([i, 7 + (i - 1) * 2]); c.push([i, 7 + ((i - 1) * 2 + 1) % 12]); }
+    // Inner cross-chords (subtle cognitive mesh)
+    c.push([1, 3], [3, 5], [5, 1]);
+    // Inner to outer specialist satellites
+    for (let i = 1; i <= 6; i++) {
+      c.push([i, 7 + (i - 1) * 2]);
+      c.push([i, 7 + ((i - 1) * 2 + 1) % 12]);
+    }
     return c;
   }, []);
 
-  const draw = useCallback((ctx: CanvasRenderingContext2D) => {
-    const t = tRef.current;
-    ctx.clearRect(0, 0, size, size);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
-    // Connections
-    conns.forEach(([f, to], i) => {
-      const n1 = nodes[f], n2 = nodes[to];
-      const p = (Math.sin(t * 0.003 + i * 0.5) + 1) / 2;
-      const a = 0.12 + p * 0.18;
-      ctx.beginPath();
-      ctx.moveTo(n1.x, n1.y);
-      ctx.lineTo(n2.x, n2.y);
-      ctx.strokeStyle = `rgba(${n1.c.join(',')},${a})`;
-      ctx.lineWidth = 1.2 + p * 0.8;
-      ctx.stroke();
-    });
-
-    // Pulses
-    conns.forEach(([f, to], i) => {
-      const n1 = nodes[f], n2 = nodes[to];
-      const prog = ((t * 0.0008 + i * 0.25) % 1.5) / 1.5;
-      if (prog < 1) {
-        const px = n1.x + (n2.x - n1.x) * prog;
-        const py = n1.y + (n2.y - n1.y) * prog;
-        const pa = Math.sin(prog * Math.PI) * 0.7;
-        const gr = ctx.createRadialGradient(px, py, 0, px, py, 5);
-        gr.addColorStop(0, `rgba(${palette.pulse.join(',')},${pa})`);
-        gr.addColorStop(1, 'transparent');
-        ctx.fillStyle = gr;
-        ctx.fillRect(px - 5, py - 5, 10, 10);
-      }
-    });
-
-    // Nodes
-    nodes.forEach((n, i) => {
-      const pulse = 1 + Math.sin(t * 0.004 + i * 0.7) * 0.12;
-      const r = n.r * pulse;
-      
-      // Glow
-      const glow = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, r * 3.5);
-      glow.addColorStop(0, `rgba(${n.c.join(',')},0.45)`);
-      glow.addColorStop(0.35, `rgba(${n.c.join(',')},0.15)`);
-      glow.addColorStop(1, 'transparent');
-      ctx.fillStyle = glow;
-      ctx.fillRect(n.x - r * 3.5, n.y - r * 3.5, r * 7, r * 7);
-      
-      // Core
-      const core = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, r);
-      core.addColorStop(0, 'rgba(255,255,255,0.9)');
-      core.addColorStop(0.35, `rgba(${n.c.join(',')},1)`);
-      core.addColorStop(1, `rgba(${n.c.join(',')},0.6)`);
-      ctx.beginPath();
-      ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
-      ctx.fillStyle = core;
-      ctx.fill();
-    });
-
-    tRef.current += 16;
-  }, [size, nodes, conns, palette]);
-
-  useEffect(() => { setMounted(true); }, []);
+  useEffect(() => {
+    if (!mounted || !containerRef.current) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        isVisibleRef.current = entry.isIntersecting;
+      },
+      { threshold: 0, rootMargin: '60px' },
+    );
+    obs.observe(containerRef.current);
+    return () => obs.disconnect();
+  }, [mounted]);
 
   useEffect(() => {
     if (!mounted) return;
-    
-    // Skip animation entirely if user prefers reduced motion
-    if (prefersReducedMotionRef.current) return;
-    
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx) return;
 
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const dpr = clampDpr(window.devicePixelRatio || 1, window.innerWidth);
-    canvas.width = size * dpr;
-    canvas.height = size * dpr;
-    ctx.scale(dpr, dpr);
+    canvas.width = Math.round(size * dpr);
+    canvas.height = Math.round(size * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const loop = () => {
-      // Skip frame if not visible (performance optimization)
-      if (isVisibleRef.current) {
-        draw(ctx);
+    // Pre-bake 5 node glow sprites ONCE (0 createRadialGradient calls in animation loop)
+    const makeSprite = (rgb: readonly [number, number, number], coreWhite: boolean) => {
+      const s = document.createElement('canvas');
+      s.width = 64;
+      s.height = 64;
+      const sc = s.getContext('2d');
+      if (!sc) return s;
+      const g = sc.createRadialGradient(32, 32, 1, 32, 32, 32);
+      g.addColorStop(0, coreWhite ? 'rgba(255,255,255,0.95)' : `rgba(${rgb[0]},${rgb[1]},${rgb[2]},0.95)`);
+      g.addColorStop(0.22, `rgba(${rgb[0]},${rgb[1]},${rgb[2]},0.85)`);
+      g.addColorStop(0.5, `rgba(${rgb[0]},${rgb[1]},${rgb[2]},0.22)`);
+      g.addColorStop(1, `rgba(${rgb[0]},${rgb[1]},${rgb[2]},0)`);
+      sc.fillStyle = g;
+      sc.fillRect(0, 0, 64, 64);
+      return s;
+    };
+
+    const sprites = {
+      core: makeSprite(palette.core, true),
+      inner: makeSprite(palette.inner, true),
+      outer: makeSprite(palette.outer, false),
+      accent: makeSprite(palette.accent, false),
+      pulse: makeSprite(palette.pulse, true),
+    };
+
+    const drawFrame = (t: number) => {
+      const cx = size / 2;
+      const cy = size / 2;
+      const pxOff = pointerRef.current.x;
+      const pyOff = pointerRef.current.y;
+
+      ctx.clearRect(0, 0, size, size);
+
+      // Subtle concentric orbital guide rings
+      ctx.save();
+      ctx.strokeStyle = palette.ringStroke;
+      ctx.lineWidth = 1;
+      for (const frac of [0.1, 0.24, 0.34, 0.42]) {
+        ctx.beginPath();
+        ctx.arc(cx + pxOff * 0.2, cy + pyOff * 0.2, size * frac, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      const posOf = (n: NodeDef) => {
+        const depth = n.ring === 0 ? 0.35 : n.ring === 1 ? 0.7 : 1.0;
+        const driftX = reducedMotion ? 0 : Math.sin(t * 0.0007 + n.x * 0.02) * (n.ring === 2 ? 2.2 : 1.1);
+        const driftY = reducedMotion ? 0 : Math.cos(t * 0.0008 + n.y * 0.02) * (n.ring === 2 ? 2.2 : 1.1);
+        return {
+          x: n.x + pxOff * depth + driftX,
+          y: n.y + pyOff * depth + driftY,
+        };
+      };
+
+      const pts = nodes.map(posOf);
+
+      // Edges
+      for (let i = 0; i < conns.length; i++) {
+        const [f, to] = conns[i];
+        const p1 = pts[f];
+        const p2 = pts[to];
+        const wave = reducedMotion ? 0.45 : (Math.sin(t * 0.0022 + i * 0.55) + 1) / 2;
+        const alpha = palette.edgeAlphaBase + wave * 0.22;
+        const isPrimary = nodes[f].ring <= 1 && nodes[to].ring <= 1;
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.strokeStyle = isPrimary
+          ? `rgba(${palette.inner[0]},${palette.inner[1]},${palette.inner[2]},${alpha})`
+          : `rgba(${palette.outer[0]},${palette.outer[1]},${palette.outer[2]},${alpha * 0.75})`;
+        ctx.lineWidth = isPrimary ? 1.35 : 0.95;
+        ctx.stroke();
+      }
+
+      // Synaptic pulses traveling along edges
+      if (!reducedMotion) {
+        for (let i = 0; i < conns.length; i++) {
+          const [f, to] = conns[i];
+          const p1 = pts[f];
+          const p2 = pts[to];
+          const prog = ((t * 0.00045 + i * 0.19) % 1.45) / 1.45;
+          if (prog < 1) {
+            const x = p1.x + (p2.x - p1.x) * prog;
+            const y = p1.y + (p2.y - p1.y) * prog;
+            const alpha = Math.sin(prog * Math.PI) * 0.9;
+            ctx.globalAlpha = alpha;
+            ctx.drawImage(sprites.pulse, x - 7, y - 7, 14, 14);
+          }
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      // Central core halo rings
+      const coreP = pts[0];
+      const corePulse = reducedMotion ? 1 : 1 + Math.sin(t * 0.0025) * 0.06;
+      ctx.beginPath();
+      ctx.arc(coreP.x, coreP.y, 26 * corePulse, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(${palette.outer[0]},${palette.outer[1]},${palette.outer[2]},0.45)`;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(coreP.x, coreP.y, 38 * (2 - corePulse), 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(${palette.accent[0]},${palette.accent[1]},${palette.accent[2]},0.28)`;
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
+
+      // Nodes via fast pre-baked sprite blits
+      for (let i = 0; i < nodes.length; i++) {
+        const n = nodes[i];
+        const p = pts[i];
+        const breathe = reducedMotion ? 1 : 1 + Math.sin(t * 0.003 + i * 0.8) * 0.1;
+        const glowDia = n.r * 6.4 * breathe;
+        ctx.drawImage(sprites[n.spriteKey], p.x - glowDia / 2, p.y - glowDia / 2, glowDia, glowDia);
+      }
+
+      // Crisp capability labels on inner cognitive ring (desktop/tablet)
+      if (showLabels && size >= 340) {
+        ctx.font = '600 12px system-ui, -apple-system, sans-serif';
+        ctx.fillStyle = palette.labelText;
+        ctx.textBaseline = 'middle';
+        for (let i = 1; i <= 6; i++) {
+          const n = nodes[i];
+          const p = pts[i];
+          if (!n.label) continue;
+          if (n.labelAlign === 'top') {
+            ctx.textAlign = 'center';
+            ctx.fillText(n.label, p.x, p.y - 20);
+          } else if (n.labelAlign === 'bottom') {
+            ctx.textAlign = 'center';
+            ctx.fillText(n.label, p.x, p.y + 22);
+          } else if (n.labelAlign === 'right') {
+            ctx.textAlign = 'left';
+            ctx.fillText(n.label, p.x + 15, p.y);
+          } else {
+            ctx.textAlign = 'right';
+            ctx.fillText(n.label, p.x - 15, p.y);
+          }
+        }
+      }
+    };
+
+    // Draw one immediate crisp frame
+    drawFrame(0);
+    if (reducedMotion) return;
+
+    let last = performance.now();
+    const loop = (now: number) => {
+      const dt = Math.min(48, now - last);
+      last = now;
+      if (isVisibleRef.current && !document.hidden) {
+        tRef.current += dt;
+        pointerRef.current.x += (pointerRef.current.tx - pointerRef.current.x) * 0.06;
+        pointerRef.current.y += (pointerRef.current.ty - pointerRef.current.y) * 0.06;
+        drawFrame(tRef.current);
       }
       animRef.current = requestAnimationFrame(loop);
     };
 
-    // Defer the first frame to idle so the constellation does not compete
-    // with hydration / LCP. Falls back to a short timeout where rIC is absent.
     let idleId = 0;
     let timer: ReturnType<typeof setTimeout> | null = null;
-    const begin = () => { loop(); };
+    const startLoop = () => {
+      last = performance.now();
+      animRef.current = requestAnimationFrame(loop);
+    };
     if (typeof window.requestIdleCallback === 'function') {
-      idleId = window.requestIdleCallback(begin, { timeout: 1500 });
+      idleId = window.requestIdleCallback(startLoop, { timeout: 1200 });
     } else {
-      timer = setTimeout(begin, 200);
+      timer = setTimeout(startLoop, 250);
     }
+
+    const host = containerRef.current;
+    const onPointerMove = (e: PointerEvent) => {
+      if (!host) return;
+      const rect = host.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / rect.width - 0.5;
+      const ny = (e.clientY - rect.top) / rect.height - 0.5;
+      pointerRef.current.tx = Math.max(-12, Math.min(12, nx * 20));
+      pointerRef.current.ty = Math.max(-12, Math.min(12, ny * 20));
+    };
+    const onPointerLeave = () => {
+      pointerRef.current.tx = 0;
+      pointerRef.current.ty = 0;
+    };
+
+    host?.addEventListener('pointermove', onPointerMove, { passive: true });
+    host?.addEventListener('pointerleave', onPointerLeave, { passive: true });
+
     return () => {
       cancelAnimationFrame(animRef.current);
       if (timer) clearTimeout(timer);
-      if (idleId && typeof window.cancelIdleCallback === 'function') window.cancelIdleCallback(idleId);
+      if (idleId && typeof window.cancelIdleCallback === 'function') {
+        window.cancelIdleCallback(idleId);
+      }
+      host?.removeEventListener('pointermove', onPointerMove);
+      host?.removeEventListener('pointerleave', onPointerLeave);
     };
-  }, [mounted, size, draw]);
-
-  // Ambient glow via CSS (GPU accelerated)
-  const glowStyle = {
-    position: 'absolute' as const,
-    inset: '-25%',
-    borderRadius: '50%',
-    background: isDark
-      ? 'radial-gradient(circle, rgba(139,92,246,0.4) 0%, rgba(6,182,212,0.2) 35%, transparent 65%)'
-      : 'radial-gradient(circle, rgba(139,92,246,0.25) 0%, rgba(6,182,212,0.12) 35%, transparent 65%)',
-    filter: 'blur(40px)',
-    animation: 'pulse-glow 4s ease-in-out infinite',
-    willChange: 'opacity, transform',
-  };
-
-  if (!mounted) {
-    return (
-      <div ref={containerRef} className={className} style={{ width: size, height: size }} role="img" aria-label="Neural network visualization">
-        <div className="w-full h-full rounded-full bg-gradient-to-br from-violet-500/20 to-cyan-500/20 animate-pulse" />
-      </div>
-    );
-  }
+  }, [mounted, size, nodes, conns, palette, showLabels]);
 
   return (
-    <div ref={containerRef} className={className} style={{ width: size, height: size, position: 'relative' }} role="img" aria-label="Neural network visualization">
-      <style>{`@keyframes pulse-glow { 0%, 100% { opacity: 0.7; transform: scale(1); } 50% { opacity: 1; transform: scale(1.03); } }`}</style>
-      <div style={glowStyle} aria-hidden="true" />
-      <canvas ref={canvasRef} className="relative z-10" style={{ width: size, height: size }} aria-hidden="true" />
+    <div
+      ref={containerRef}
+      className={`relative flex items-center justify-center ${className}`}
+      style={{ width: size, height: size, maxWidth: '100%', aspectRatio: '1 / 1' }}
+      role="img"
+      aria-label="AgentOS cognitive architecture constellation: GMI Core, Memory, Forge, Guardrails, Voice, and Specialists"
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-[10%] rounded-full blur-3xl"
+        style={{
+          background: isDark
+            ? 'radial-gradient(circle, rgba(139,92,246,0.28) 0%, rgba(56,224,245,0.14) 45%, transparent 72%)'
+            : 'radial-gradient(circle, rgba(124,58,237,0.16) 0%, rgba(14,165,233,0.08) 45%, transparent 72%)',
+        }}
+      />
+      <canvas
+        ref={canvasRef}
+        className="relative z-10 h-full w-full"
+        aria-hidden="true"
+      />
     </div>
   );
 });
 
 /**
- * Responsive wrapper that scales a single NeuralConstellation instance
- * using CSS transforms instead of rendering multiple instances
+ * Responsive wrapper that renders a crisp SVG fallback on initial SSR and
+ * sizes cleanly across phones, tablets, and wide desktops with zero overflow.
  */
 export function ResponsiveNeuralConstellation({ className = '' }: { className?: string }) {
+  const [size, setSize] = useState<number>(440);
   const [mounted, setMounted] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
     setMounted(true);
-    setIsMobile(window.innerWidth < 640);
+    const update = () => {
+      const w = window.innerWidth;
+      setSize(w >= 1280 ? 480 : w >= 1024 ? 420 : w >= 640 ? 360 : 280);
+    };
+    update();
+    window.addEventListener('resize', update, { passive: true });
+    return () => window.removeEventListener('resize', update);
   }, []);
 
   if (!mounted) {
     return (
-      <div className={`w-full h-full flex items-center justify-center ${className}`}>
-        <div className="w-[250px] h-[250px] sm:w-[450px] sm:h-[450px] lg:w-[600px] lg:h-[600px] xl:w-[750px] xl:h-[750px] rounded-full bg-gradient-to-br from-violet-500/20 to-cyan-500/20 animate-pulse" />
+      <div className={`flex items-center justify-center ${className}`} aria-hidden="true">
+        <div
+          className="h-[280px] w-[280px] max-w-full rounded-full sm:h-[360px] sm:w-[360px] lg:h-[420px] lg:w-[420px] xl:h-[480px] xl:w-[480px]"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(139,92,246,0.22) 0%, rgba(56,224,245,0.08) 50%, transparent 72%)',
+          }}
+        />
       </div>
     );
   }
 
-  // Skip canvas rendering on mobile for performance
-  if (isMobile) {
-    return (
-      <div className={`w-full h-full flex items-center justify-center ${className}`}>
-        <div className="w-[250px] h-[250px] rounded-full bg-gradient-to-br from-violet-500/10 to-cyan-500/10" />
-      </div>
-    );
-  }
-
-  // Render a single 500px canvas and scale with CSS transforms
   return (
-    <div className={`w-full h-full flex items-center justify-center ${className}`}>
-      <div
-        className="transform sm:scale-90 lg:scale-[1.2] xl:scale-[1.5] origin-center transition-transform duration-300"
-        style={{ willChange: 'transform' }}
-      >
-        <NeuralConstellation size={500} />
-      </div>
+    <div className={`flex items-center justify-center ${className}`}>
+      <NeuralConstellation size={size} showLabels={size >= 360} />
     </div>
   );
 }

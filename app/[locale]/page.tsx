@@ -85,8 +85,8 @@ export default function LandingPageRedesigned() {
       {/* Animated Background - deferred client-side */}
       <AnimatedBackgroundLazy />
 
-      {/* Main Content */}
-      <div>
+      {/* Main Content — clears the fixed SiteHeader whether or not BenchmarkBanner is dismissed */}
+      <div className="pt-[64px] sm:pt-[68px]">
         {/* Latest benchmark headline - dismissible per visit */}
         <BenchmarkBanner />
 
@@ -106,9 +106,9 @@ export default function LandingPageRedesigned() {
         <ParacosmBanner />
 
         {/* Live Demo Videos with Captions — SSR shell wraps client-only video player */}
-        <section className="lazy-section">
-          <h2 className="text-3xl sm:text-4xl font-bold text-center mb-4">See AgentOS in action</h2>
-          <p className="text-center text-[var(--color-text-secondary)] max-w-2xl mx-auto mb-10">
+        <section className="lazy-section px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+          <h2 className="mb-4 text-center text-3xl font-bold sm:text-4xl">See AgentOS in action</h2>
+          <p className="mx-auto mb-10 max-w-2xl text-center text-base leading-relaxed text-[var(--color-text-secondary)] sm:text-lg">
             Watch a live AgentOS agent handle a real workload end-to-end: tool use, memory recall, multi-step planning. Every clip is captured from a running runtime, no edits.
           </p>
           <DemoVideoPlayerLazy />

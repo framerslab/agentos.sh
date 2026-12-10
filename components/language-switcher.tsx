@@ -132,8 +132,8 @@ export function LanguageSwitcher() {
               onClick={() => switchLocale(loc)}
               className={`w-full px-4 py-3 text-left text-sm flex items-center justify-between transition-all ${
                 loc === locale
-                  ? 'bg-[var(--color-accent-primary)]/15 text-[var(--color-accent-primary)] font-semibold'
-                  : 'text-[var(--color-text-primary)] hover:bg-[var(--color-accent-primary)]/10 hover:text-[var(--color-accent-primary)]'
+                  ? 'bg-violet-500/15 text-[var(--color-accent-primary)] font-semibold'
+                  : 'text-[var(--color-text-primary)] hover:bg-violet-500/10 hover:text-[var(--color-accent-primary)]'
               }`}
               role="menuitem"
             >

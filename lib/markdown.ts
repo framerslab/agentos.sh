@@ -58,6 +58,7 @@ export function getPostBySlug(slug: string): Post | null {
   const { data, content } = matter(fileContents);
 
   return {
+    ...data,
     slug: realSlug,
     title: data.title,
     date: data.date,
@@ -66,7 +67,6 @@ export function getPostBySlug(slug: string): Post | null {
     author: data.author,
     category: data.category,
     image: data.image,
-    ...data,
   };
 }
 

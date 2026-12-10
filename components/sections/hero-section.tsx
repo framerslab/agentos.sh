@@ -1,282 +1,330 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState, memo } from 'react';
-import { ArrowRight, Github, Terminal, Star, GitBranch, Shield, Check, Code2 } from 'lucide-react';
+import { useCallback, useEffect, useState, memo } from 'react';
+import { ArrowRight, Github, Terminal, Star, GitBranch, Check, Code2, Copy } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
-// Toast removed — copy feedback is inline (icon swap + text change)
 import { LinkButton } from '../ui/LinkButton';
-import { Button } from '../ui/Button';
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard';
 import { applyVisualTheme } from '@/lib/visual-design-system';
 import { loadPublicStats } from '@/lib/public-stats';
 import { useTheme } from 'next-themes';
 
-// Lazy load heavy animation components - deferred for better LCP
-const ResponsiveNeuralConstellation = dynamic(() => import('../hero/neural-constellation').then(m => ({ default: m.ResponsiveNeuralConstellation })), {
-  ssr: false,
-  loading: () => null
-});
+const ResponsiveNeuralConstellation = dynamic(
+  () => import('../hero/neural-constellation').then((m) => ({ default: m.ResponsiveNeuralConstellation })),
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        className="mx-auto h-[280px] w-[280px] rounded-full sm:h-[360px] sm:w-[360px] lg:h-[420px] lg:w-[420px] xl:h-[480px] xl:w-[480px]"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(139,92,246,0.18) 0%, rgba(56,224,245,0.06) 50%, transparent 72%)',
+        }}
+        aria-hidden="true"
+      />
+    ),
+  },
+);
 
-// SSR enabled: the component's pre-hydration branch renders the static
-// gradient word (no canvas, no browser APIs), so the full headline is in the
-// server HTML from first paint — no empty-slot flash. The canvas swaps in
-// silently after hydration.
-const ParticleMorphText = dynamic(() => import('../hero/particle-morph-text').then(m => ({ default: m.ParticleMorphText })), {
-  ssr: true,
-});
+const ParticleMorphText = dynamic(
+  () => import('../hero/particle-morph-text').then((m) => ({ default: m.ParticleMorphText })),
+  { ssr: true },
+);
 
 const HeroSectionInner = memo(function HeroSectionInner() {
   const t = useTranslations('hero');
   const locale = useLocale();
   const { theme: currentTheme, resolvedTheme } = useTheme();
-  const { copied: showToast, copy: copyToClipboard } = useCopyToClipboard();
+  const { copied, copy: copyToClipboard } = useCopyToClipboard();
   const [githubStars, setGithubStars] = useState<number | null>(null);
   const [githubForks, setGithubForks] = useState<number | null>(null);
+  const [npmMonthly, setNpmMonthly] = useState<number | null>(null);
   const [mounted, setMounted] = useState(false);
-  const [morphFontSize, setMorphFontSize] = useState(40);
-  const isDark = resolvedTheme === 'dark';
+  const [morphFontSize, setMorphFontSize] = useState(48);
+  const isDark = mounted ? resolvedTheme !== 'light' : true;
 
-  // Mark as mounted after hydration
   useEffect(() => {
     setMounted(true);
   }, []);
 
-  // Match ParticleMorphText font size to the CSS clamp breakpoints used
-  // on the H1 (text-[28px] sm:text-[36px] lg:text-[48px]). The canvas
-  // fills the invisible text box, so the canvas font size must track the
-  // CSS one or the morph clips/floats away from the surrounding inline
-  // copy ("intelligence", "agents").
   useEffect(() => {
     if (!mounted) return;
     const update = () => {
       const w = window.innerWidth;
-      setMorphFontSize(w >= 1024 ? 48 : w >= 640 ? 36 : 28);
+      setMorphFontSize(w >= 1024 ? 56 : w >= 640 ? 44 : 34);
     };
     update();
-    window.addEventListener('resize', update);
+    window.addEventListener('resize', update, { passive: true });
     return () => window.removeEventListener('resize', update);
   }, [mounted]);
 
   useEffect(() => {
     if (!mounted) return;
     const themeMap: Record<string, string> = {
-      'sakura-sunset': 'sakura-sunset', 'twilight-neo': 'twilight-neo',
-      'aurora-daybreak': 'aurora-daybreak', 'warm-embrace': 'warm-embrace', 'retro-terminus': 'retro-terminus'
+      'sakura-sunset': 'sakura-sunset',
+      'twilight-neo': 'twilight-neo',
+      'aurora-daybreak': 'aurora-daybreak',
+      'warm-embrace': 'warm-embrace',
+      'retro-terminus': 'retro-terminus',
     };
     applyVisualTheme(themeMap[currentTheme || ''] || 'aurora-daybreak', isDark);
   }, [currentTheme, isDark, mounted]);
 
-  const productStats = useMemo(() => [
-    { label: t('stats.githubStars'), value: githubStars ?? '—', icon: Star },
-    { label: t('stats.forks'), value: githubForks ?? '—', icon: GitBranch }
-  ], [githubStars, githubForks, t]);
-
-  // Read GitHub stats from the build-time-generated /stats.json blob via the
-  // shared loader (which adds in-process + localStorage layers on top of the
-  // browser HTTP cache). Avoids the api.github.com 403 storm that hit every
-  // visitor at the unauthenticated 60/hr/IP rate limit.
   useEffect(() => {
     let cancelled = false;
-    loadPublicStats().then(blob => {
-      if (cancelled) return;
-      const repo = blob?.repos?.['framerslab/agentos'];
+    loadPublicStats().then((blob) => {
+      if (cancelled || !blob) return;
+      const repo = blob.repos?.['framerslab/agentos'];
       if (repo && typeof repo.stars === 'number') {
         setGithubStars(repo.stars);
         setGithubForks(repo.forks ?? null);
       }
+      const dl = blob.npm?.['@framers/agentos'];
+      if (typeof dl === 'number' && dl > 0) {
+        setNpmMonthly(dl);
+      }
     });
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const copyCommand = useCallback(() => {
     copyToClipboard('npm install @framers/agentos');
   }, [copyToClipboard]);
 
+  const prefix = locale === 'en' ? '' : `/${locale}`;
   const highlights = [
-    { title: 'Agents that write their own tools', detail: 'Mid-task JavaScript functions, judge-approved, sandboxed' },
-    { title: 'Specialist spawning', detail: 'spawn_specialist mints new agents at runtime' },
-    { title: 'Cognitive memory', detail: 'Ebbinghaus decay, reconsolidation, retrieval-induced forgetting' },
-    { title: '85.6% LongMemEval-S', detail: 'Reader router (gpt-4o + gpt-5-mini); 84.2% on gpt-4o alone' }
+    {
+      title: 'Agents that write their own tools',
+      detail: 'Mid-task JavaScript functions, judge-approved and sandboxed.',
+      href: `${prefix}/features/#emergent`,
+    },
+    {
+      title: 'Specialist spawning',
+      detail: 'spawn_specialist mints new agents at runtime when rosters fall short.',
+      href: `${prefix}/features/#agency`,
+    },
+    {
+      title: 'Cognitive memory',
+      detail: 'Ebbinghaus decay, reconsolidation, and retrieval-induced forgetting.',
+      href: `${prefix}/features/#cognitive`,
+    },
+    {
+      title: '85.6% LongMemEval-S',
+      detail: 'Reader router (gpt-4o + gpt-5-mini); 84.2% on gpt-4o alone.',
+      href: `${prefix}/blog/agentos-memory-sota-longmemeval/`,
+    },
   ];
 
-
   return (
-    <section className="relative min-h-screen flex items-center bg-[var(--color-background-primary)] overflow-hidden" itemScope itemType="https://schema.org/SoftwareApplication">
+    <section
+      className="relative overflow-x-clip bg-[var(--color-background-primary)] pt-12 pb-14 sm:pt-16 sm:pb-16 lg:pt-20 lg:pb-20"
+      itemScope
+      itemType="https://schema.org/SoftwareApplication"
+    >
       <meta itemProp="name" content="AgentOS" />
       <meta itemProp="applicationCategory" content="AI Framework" />
       <meta itemProp="operatingSystem" content="Any" />
-      
-      {/* Skeleton overlay removed — hero text renders immediately for faster LCP */}
-      
-      {/* Background gradient - CSS only */}
-      <div 
-        className="absolute inset-0 pointer-events-none"
+
+      {/* Subtle ambient depth gradient */}
+      <div
+        className="pointer-events-none absolute inset-0"
         style={{
           background: isDark
-            ? 'radial-gradient(ellipse 100% 80% at 70% 30%, rgba(139,92,246,0.12) 0%, transparent 50%)'
-            : 'radial-gradient(ellipse 100% 80% at 70% 30%, rgba(139,92,246,0.06) 0%, transparent 50%)'
+            ? 'radial-gradient(ellipse 75% 65% at 72% 38%, rgba(139,92,246,0.14) 0%, rgba(56,224,245,0.05) 45%, transparent 72%)'
+            : 'radial-gradient(ellipse 75% 65% at 72% 38%, rgba(124,58,237,0.07) 0%, rgba(14,165,233,0.04) 45%, transparent 72%)',
         }}
         aria-hidden="true"
       />
 
-      {/* Neural Constellation - right side, single responsive instance */}
-      <div 
-        className="absolute inset-0 flex items-center justify-center pointer-events-none opacity-15 sm:opacity-25 lg:opacity-40"
-        style={{ marginLeft: 'calc(15% + 40px)', marginTop: '-8%' }} 
-        aria-hidden="true"
-      >
-        <ResponsiveNeuralConstellation />
-      </div>
+      <div className="relative z-10 mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
+        {/* Balanced two-column hero grid */}
+        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-12">
+          {/* Left column: clear headline, value prop, CTAs, install command, native telemetry */}
+          <article className="min-w-0">
+            <h1
+              aria-label="Emergent intelligence for adaptive agents"
+              className="mb-5 font-bold tracking-[-0.025em] text-[34px] sm:text-[44px] lg:text-[56px] leading-[1.12] text-[var(--color-text-primary)]"
+              itemProp="headline"
+            >
+              <span aria-hidden="true">
+                <ParticleMorphText
+                  words={['Emergent', 'Adaptive']}
+                  interval={4500}
+                  fontSize={morphFontSize}
+                  gradientFrom={isDark ? '#8b74ff' : '#5b21b6'}
+                  gradientTo={isDark ? '#e879f9' : '#a21caf'}
+                  startIndex={0}
+                  synchronized
+                />{' '}
+                <span>intelligence</span>
+                <br />
+                <span className="text-[var(--color-text-secondary)]">for </span>
+                <ParticleMorphText
+                  words={['adaptive', 'emergent']}
+                  interval={4500}
+                  fontSize={morphFontSize}
+                  gradientFrom={isDark ? '#c084fc' : '#7e22ce'}
+                  gradientTo={isDark ? '#f472b6' : '#db2777'}
+                  startIndex={0}
+                  synchronized
+                />{' '}
+                <span>agents</span>
+              </span>
+            </h1>
 
-      <div className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 lg:py-18">
-        <article className="max-w-2xl">
-          {/* Reserve the H1's rendered height up-front so the canvas
-              hydrate doesn't reflow the rest of the page. Two lines of
-              text at leading-1.2: 28px*2.4=68px mobile, 36px*2.4=87px,
-              48px*2.4=116px desktop. Slight overshoot is intentional —
-              undershoot causes CLS, overshoot is just whitespace.
-              The morph keeps its original colored-gradient particle melt
-              and width-driven slide; perf was recovered by deferring the
-              rAF loop to idle (see particle-morph-text.tsx), not by
-              changing the visuals. */}
-          {/* `aria-label` is the single source of truth for both
-              accessibility and crawler entity recognition. The visible
-              children render the particle-morph animation alongside
-              static labels ("intelligence", "for", "agents"); they are
-              aria-hidden so screen readers ignore them and read the
-              aria-label instead. Earlier revisions stacked a sr-only
-              <span> with the full phrase inside the H1 alongside the
-              static visible labels — Googlebot then extracted both,
-              producing the keyword-stuffed text
-              "Emergent intelligence for adaptive agents intelligence for
-              agents". The aria-label-only approach removes the
-              duplicate. */}
-          <h1
-            aria-label="Emergent intelligence for adaptive agents"
-            className="font-bold tracking-tight mb-3 text-[28px] sm:text-[36px] lg:text-[48px] leading-[1.2] min-h-[72px] sm:min-h-[92px] lg:min-h-[120px]"
-            itemProp="name"
-          >
-            <span aria-hidden="true">
-              <ParticleMorphText words={['Emergent', 'Adaptive']} interval={4000} fontSize={morphFontSize} gradientFrom={isDark ? '#7b66ff' : '#6024f3'} gradientTo={isDark ? '#d27bfc' : '#a538e5'} startIndex={0} synchronized />
-              <span className="text-[var(--color-text-primary)]">intelligence</span>
-              <br />
-              <span className="text-[var(--color-text-secondary)]">for </span>
-              <ParticleMorphText words={['adaptive', 'emergent']} interval={4000} fontSize={morphFontSize} gradientFrom={isDark ? '#d27bfc' : '#a538e5'} gradientTo={isDark ? '#f87bb8' : '#f25b8c'} startIndex={0} nudgeY={0.04} synchronized />
-              <span className="text-[var(--color-text-primary)]">agents</span>
-            </span>
-          </h1>
-          <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.18em] text-[var(--color-accent-primary)] mb-3">
-            Open-source TypeScript AI agent framework
-          </p>
+            <p
+              className="mb-7 max-w-xl text-base sm:text-lg leading-[1.65] text-[var(--color-text-secondary)]"
+              style={{ textWrap: 'pretty' }}
+              itemProp="abstract"
+            >
+              {t('subtitle')}
+            </p>
 
-          <p className="sr-only">
-            AgentOS is an open-source TypeScript AI agent framework for building production-ready autonomous agents with multi-agent orchestration, cognitive memory, multimodal RAG, AI guardrails, voice pipelines, and 14 LLM providers. A type-safe alternative to LangGraph, CrewAI, Mastra, and AutoGen.
-          </p>
+            {/* Primary CTA row */}
+            <nav className="mb-4 flex flex-wrap items-center gap-3" aria-label="Primary actions">
+              <LinkButton
+                href="https://docs.agentos.sh/getting-started"
+                variant="primary"
+                size="lg"
+                className="group min-h-[48px] px-6 text-base"
+              >
+                {t('getStarted')}
+                <ArrowRight
+                  className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </LinkButton>
+              <a
+                href="https://github.com/framerslab/agentos"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[48px] items-center gap-2 rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] px-5 py-2.5 text-base font-semibold text-[var(--color-text-primary)] transition-all hover:border-[var(--color-accent-primary)] hover:bg-[var(--color-background-elevated)]"
+                itemProp="codeRepository"
+              >
+                <Github className="h-4 w-4" aria-hidden="true" />
+                <span>{t('viewOnGithub')}</span>
+              </a>
+            </nav>
 
-          <p className="text-sm sm:text-base text-[var(--color-text-secondary)] mb-4 max-w-lg" itemProp="abstract">
-            {t('subtitle')}
-          </p>
+            {/* Install command + quick code anchor */}
+            <div className="mb-5 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={copyCommand}
+                aria-label={copied ? t('copiedToClipboard') : t('copyAria')}
+                className="inline-flex min-h-[44px] items-center gap-2.5 rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] px-4 py-2 font-mono text-sm text-[var(--color-text-primary)] transition-colors hover:border-[var(--color-accent-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
+              >
+                <Terminal className="h-4 w-4 shrink-0 text-[var(--color-accent-primary)]" aria-hidden="true" />
+                <span>{copied ? t('copiedToClipboard') : t('codeLabel')}</span>
+                {copied ? (
+                  <Check className="h-4 w-4 shrink-0 text-emerald-500" aria-hidden="true" />
+                ) : (
+                  <Copy className="h-4 w-4 shrink-0 text-[var(--color-text-muted)]" aria-hidden="true" />
+                )}
+              </button>
+              <a
+                href="#code"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[var(--color-border-primary)] px-4 py-2 text-sm font-semibold text-[var(--color-text-link)] transition-colors hover:border-[var(--color-accent-primary)] hover:bg-[var(--color-background-secondary)]"
+              >
+                <Code2 className="h-4 w-4" aria-hidden="true" />
+                <span>See code examples</span>
+              </a>
+            </div>
 
-          {/* CTAs */}
-          <nav className="flex flex-wrap gap-2 mb-4" aria-label="Primary actions">
-            <LinkButton href="https://docs.agentos.sh/getting-started" variant="primary" size="lg" className="group text-sm">
-              {t('getStarted')}
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
-            </LinkButton>
-            <a href="https://github.com/framerslab/agentos" target="_blank" rel="noopener noreferrer" 
-               className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] text-[var(--color-text-primary)] dark:text-white font-medium text-sm hover:border-[var(--color-accent-primary)] hover:bg-[var(--color-background-elevated)] transition-all"
-               itemProp="codeRepository">
-              <Github className="w-4 h-4 text-[var(--color-text-primary)]" aria-hidden="true" />
-              <span className="text-[var(--color-text-primary)]">View on GitHub</span>
-            </a>
-          </nav>
-
-          {/* Install command + scroll CTA */}
-          <div className="flex flex-wrap items-center gap-2 mb-4">
-            <Button type="button" onClick={copyCommand} variant="secondary" className="gap-2 text-xs sm:text-sm">
-              {showToast ? (
-                <Check className="w-4 h-4 text-green-400" aria-hidden="true" />
-              ) : (
-                <Terminal className="w-4 h-4 text-[var(--color-accent-primary)]" aria-hidden="true" />
+            {/* Clean inline project stats sourced strictly from /stats.json (zero external shields.io requests, zero hardcoded fallbacks) */}
+            <div
+              className="flex min-h-[24px] flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[var(--color-text-muted)] tabular-nums"
+              aria-label="Project statistics"
+            >
+              {githubStars !== null && (
+                <>
+                  <a
+                    href="https://github.com/framerslab/agentos"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 hover:text-[var(--color-text-primary)] transition-colors"
+                  >
+                    <Star className="h-4 w-4 text-[var(--color-accent-primary)]" aria-hidden="true" />
+                    <strong className="font-semibold text-[var(--color-text-primary)]">
+                      {githubStars.toLocaleString()}
+                    </strong>
+                    <span>{t('stats.githubStars')}</span>
+                  </a>
+                  <span aria-hidden="true">·</span>
+                </>
               )}
-              <code className="font-mono">{showToast ? 'Copied!' : 'npm install @framers/agentos'}</code>
-            </Button>
-            <a href="#code"
-               className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold border border-[var(--color-accent-primary)] bg-[var(--color-accent-primary)]/10 text-[var(--color-accent-primary)] hover:bg-[var(--color-accent-primary)]/20 transition-all cursor-pointer group">
-              <Code2 className="w-4 h-4" aria-hidden="true" />
-              See code examples
-              <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
-            </a>
-          </div>
+              {githubForks !== null && (
+                <>
+                  <span className="inline-flex items-center gap-1.5">
+                    <GitBranch className="h-4 w-4 text-[var(--color-accent-primary)]" aria-hidden="true" />
+                    <strong className="font-semibold text-[var(--color-text-primary)]">
+                      {githubForks.toLocaleString()}
+                    </strong>
+                    <span>{t('stats.forks')}</span>
+                  </span>
+                  <span aria-hidden="true">·</span>
+                </>
+              )}
+              {npmMonthly !== null && (
+                <>
+                  <a
+                    href="https://www.npmjs.com/package/@framers/agentos"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-[var(--color-text-primary)] transition-colors"
+                  >
+                    <strong className="font-semibold text-[var(--color-text-primary)]">
+                      {npmMonthly.toLocaleString()}
+                    </strong>{' '}
+                    npm/mo
+                  </a>
+                  <span aria-hidden="true">·</span>
+                </>
+              )}
+              <a
+                href="https://github.com/framerslab/agentos/blob/master/LICENSE"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-[var(--color-text-primary)] transition-colors"
+              >
+                Apache 2.0
+              </a>
+              <span aria-hidden="true">·</span>
+              <span>TypeScript 5.4+</span>
+            </div>
+          </article>
 
-          {/* Stats */}
-          <div className="flex flex-wrap gap-4 mb-3" aria-label="GitHub statistics">
-            {productStats.map((stat) => (
-              <div key={stat.label} className="flex items-center gap-1.5 text-sm">
-                <stat.icon className="w-4 h-4 text-[var(--color-accent-primary)]" aria-hidden="true" />
-                <span className="font-semibold text-[var(--color-text-primary)]">{stat.value}</span>
-                <span className="text-[var(--color-text-muted)]">{stat.label}</span>
+          {/* Right column: rich, balanced AgentOS Neural Constellation */}
+          <div className="flex items-center justify-center">
+            <ResponsiveNeuralConstellation className="w-full max-w-[480px]" />
+          </div>
+        </div>
+
+        {/* Unclipped 4-column core capabilities strip */}
+        <div
+          className="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
+          role="group"
+          aria-label="Key capabilities"
+        >
+          {highlights.map((h) => (
+            <a
+              key={h.title}
+              href={h.href}
+              className="group block rounded-xl border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-4 text-left transition-all hover:-translate-y-0.5 hover:border-[var(--color-accent-primary)]"
+            >
+              <div className="mb-1.5 text-[15px] font-semibold leading-snug text-[var(--color-text-primary)] group-hover:text-[var(--color-text-link)] transition-colors">
+                {h.title}
               </div>
-            ))}
-          </div>
-
-          {/* Badges - hidden on mobile to reduce external requests, explicit dimensions to prevent CLS */}
-          <div className="hidden sm:flex flex-wrap gap-2 mb-5" aria-label="Package badges">
-            <a href="https://www.npmjs.com/package/@framers/agentos" target="_blank" rel="noopener noreferrer" className="hover:opacity-80 transition-opacity">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="https://img.shields.io/npm/v/@framers/agentos?logo=npm&color=cb3837" alt="npm version" width={106} height={20} className="h-5 w-auto" loading="lazy" decoding="async" />
+              <div className="text-sm leading-relaxed text-[var(--color-text-muted)]">
+                {h.detail}
+              </div>
             </a>
-            <a href="https://codecov.io/gh/framerslab/agentos" target="_blank" rel="noopener noreferrer" className="hover:opacity-80 transition-opacity">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="https://img.shields.io/codecov/c/github/framerslab/agentos?logo=codecov" alt="test coverage" width={120} height={20} className="h-5 w-auto" loading="lazy" decoding="async" />
-            </a>
-            <a href="https://github.com/framerslab/agentos/actions/workflows/ci.yml" target="_blank" rel="noopener noreferrer" className="hover:opacity-80 transition-opacity">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="https://img.shields.io/github/actions/workflow/status/framerslab/agentos/ci.yml?logo=github" alt="CI status" width={100} height={20} className="h-5 w-auto" loading="lazy" decoding="async" />
-            </a>
-            <a href="https://github.com/framerslab/agentos/actions/workflows/ci.yml" target="_blank" rel="noopener noreferrer" className="hover:opacity-80 transition-opacity">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="https://img.shields.io/badge/tests-10%2C043_passed-2ea043?logo=vitest&logoColor=white" alt="tests" width={134} height={20} className="h-5 w-auto" loading="lazy" decoding="async" />
-            </a>
-            <span className="hover:opacity-80 transition-opacity">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="https://img.shields.io/badge/TypeScript-5.4+-3178c6?logo=typescript&logoColor=white" alt="TypeScript" width={120} height={20} className="h-5 w-auto" loading="lazy" decoding="async" />
-            </span>
-            <a href="https://github.com/framerslab/agentos/blob/master/LICENSE" target="_blank" rel="noopener noreferrer" className="hover:opacity-80 transition-opacity">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="https://img.shields.io/badge/License-Apache_2.0-blue?logo=apache&logoColor=white" alt="Apache 2.0 License" width={128} height={20} className="h-5 w-auto" loading="lazy" decoding="async" />
-            </a>
-          </div>
-
-          {/* Features — click navigates to /features. The first card highlights
-              the headline differentiator (runtime tool generation) with the
-              brand gradient on its title; the others stay plain so the visual
-              hierarchy reads as one lead + three supporting facts. */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2" role="group" aria-label="Key features">
-            {highlights.map((h, i) => {
-              const featuresHref = `/${locale}/features`;
-              return (
-                <a key={h.title}
-                    href={featuresHref}
-                    className="p-2 rounded-md bg-[var(--color-background-secondary)]/40 border border-[var(--color-border-subtle)]/30 cursor-pointer hover:border-[var(--color-accent-secondary)]/50 hover:bg-[var(--color-accent-primary)]/5 transition-all text-left block">
-                  <div className={`text-xs font-medium ${i === 0 ? 'brand-gradient-text' : 'text-[var(--color-text-primary)]'}`}>{h.title}</div>
-                  <div className="text-[10px] text-[var(--color-text-muted)]">{h.detail}</div>
-                </a>
-              );
-            })}
-          </div>
-
-          {/* Compliance badges */}
-          <div className="mt-4 flex items-center gap-3 text-[10px] text-[var(--color-text-muted)]">
-            <span className="flex items-center gap-1"><Shield className="w-3 h-3" aria-hidden="true" />{t('compliance.gdpr')}</span>
-            <span aria-hidden="true">•</span>
-            <span>{t('compliance.soc2')}</span>
-          </div>
-        </article>
+          ))}
+        </div>
       </div>
-
-      {/* No toast — copy feedback is inline via icon swap in the button */}
     </section>
   );
 });

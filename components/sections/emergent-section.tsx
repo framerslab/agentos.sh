@@ -15,16 +15,17 @@ import { Zap, ArrowRight, Hammer, Users, RefreshCw } from 'lucide-react'
  * randomised position, delay, and size.
  */
 function ForgeParticles() {
+  // Deterministic positions prevent SSR/CSR hydration drift while keeping organic spread.
   const particles = useMemo(() =>
     Array.from({ length: 18 }, (_, i) => ({
       id: i,
-      cx: 50 + Math.random() * 800,
-      startY: 380 + Math.random() * 40,
-      endY: -20 - Math.random() * 60,
-      r: 1.5 + Math.random() * 2.5,
-      delay: Math.random() * 6,
-      dur: 4 + Math.random() * 4,
-      color: i % 3 === 0 ? 'var(--color-accent-primary)' : i % 3 === 1 ? 'var(--color-accent-secondary)' : 'var(--color-accent-primary)',
+      cx: 48 + ((i * 173 + 29) % 804),
+      startY: 380 + ((i * 19) % 38),
+      endY: -20 - ((i * 23) % 58),
+      r: 1.5 + ((i * 7) % 5) * 0.45,
+      delay: ((i * 13) % 12) * 0.5,
+      dur: 4.5 + ((i * 11) % 7) * 0.55,
+      color: i % 3 === 1 ? 'var(--color-accent-secondary)' : 'var(--color-accent-primary)',
     })),
   [])
 
@@ -44,10 +45,11 @@ function ForgeParticles() {
         <circle
           key={p.id}
           cx={p.cx}
+          cy={p.startY}
           r={p.r}
           fill={p.color}
           filter="url(#spark-blur)"
-          opacity="0.6"
+          opacity="0"
         >
           <animate
             attributeName="cy"
@@ -129,7 +131,7 @@ function ToolForgingDiagram({ steps }: { steps: string[] }) {
               markerEnd="url(#forge-arrow)"
             />
             {/* Animated flow dot */}
-            <circle r="3.5" fill="var(--color-accent-primary)" opacity="0.9">
+            <circle cx={from.x + 120} cy={from.y + 25} r="3.5" fill="var(--color-accent-primary)" opacity="0">
               <animate
                 attributeName="cx"
                 values={`${from.x + 120};${to.x}`}
@@ -283,7 +285,7 @@ function AgentSynthesisDiagram({ labels }: { labels: { orchestrator: string; spe
               opacity="0.4"
             />
             {/* Animated pulse dot */}
-            <circle r="3" fill="var(--color-accent-secondary)">
+            <circle cx={cx} cy={cy} r="3" fill="var(--color-accent-secondary)" opacity="0.85">
               <animate
                 attributeName="cx"
                 values={`${cx};${sx};${cx}`}
@@ -633,7 +635,7 @@ export function EmergentSection() {
                         {(t.raw('forging.details') as string[]).map((detail) => (
                           <div
                             key={detail}
-                            className="flex items-start gap-2 text-xs"
+                            className="flex items-start gap-2.5 text-sm leading-relaxed"
                             style={{ color: 'var(--color-text-secondary)' }}
                           >
                             <span

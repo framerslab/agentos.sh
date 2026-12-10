@@ -7,17 +7,33 @@ import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus, oneLight } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import { Copy, Check, X, ZoomIn, ZoomOut, Maximize2 } from 'lucide-react';
 import {
+  createContext,
+  isValidElement,
   useCallback,
+  useContext,
   useEffect,
   useRef,
   useState,
   type CSSProperties,
   type KeyboardEvent,
   type PointerEvent as ReactPointerEvent,
+  type ReactNode,
   type WheelEvent as ReactWheelEvent,
 } from 'react';
 import { useTheme } from 'next-themes';
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard';
+import { createHeadingSlugger, slugifyHeading } from '@/lib/format-date';
+
+const ListKindContext = createContext<'ul' | 'ol'>('ul');
+
+function extractPlainText(node: ReactNode): string {
+  if (typeof node === 'string' || typeof node === 'number') return String(node);
+  if (Array.isArray(node)) return node.map(extractPlainText).join('');
+  if (isValidElement<{ children?: ReactNode }>(node)) {
+    return extractPlainText(node.props.children);
+  }
+  return '';
+}
 
 interface MarkdownRendererProps {
   content: string;
@@ -290,53 +306,120 @@ function ImageLightbox({
 function CodeBlock({ language, children }: { language: string; children: string }) {
   const { copied, copy } = useCopyToClipboard();
   const { resolvedTheme } = useTheme();
-  const isDark = resolvedTheme === 'dark';
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  // Default to dark during SSR and first hydration pass so static export HTML
+  // never mismatches the default dark theme on hydration.
+  const isDark = mounted ? resolvedTheme !== 'light' : true;
+  const displayLang = language && language !== 'text' ? language : 'code';
 
   const copyCode = useCallback(() => {
     copy(children);
   }, [children, copy]);
 
   return (
-    <div className="relative group my-4">
-      <div className="absolute right-2 top-2 z-10">
+    <div className="my-7 overflow-hidden rounded-xl border border-[var(--color-border-primary)] bg-[#0f1424] shadow-sm dark:bg-[#0f1424]">
+      <div
+        className={`flex items-center justify-between gap-3 border-b px-4 py-2 ${
+          isDark
+            ? 'border-white/10 bg-[#151b30] text-slate-300'
+            : 'border-slate-200 bg-slate-100 text-slate-700'
+        }`}
+      >
+        <span className="font-mono text-sm font-semibold uppercase tracking-wider">
+          {displayLang}
+        </span>
         <button
+          type="button"
           onClick={copyCode}
-          className="p-2 rounded-lg bg-white/10 hover:bg-white/20 transition-colors opacity-0 group-hover:opacity-100"
+          className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border px-3 py-1 text-sm font-semibold transition-colors ${
+            isDark
+              ? 'border-white/15 bg-white/5 text-slate-200 hover:border-cyan-400/50 hover:text-white'
+              : 'border-slate-300 bg-white text-slate-700 hover:border-violet-500 hover:text-violet-700'
+          }`}
           aria-label="Copy code"
         >
           {copied ? (
-            <Check className="w-4 h-4 text-green-400" />
+            <>
+              <Check className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
+              <span>Copied</span>
+            </>
           ) : (
-            <Copy className="w-4 h-4 text-gray-400" />
+            <>
+              <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Copy</span>
+            </>
           )}
         </button>
       </div>
-      <SyntaxHighlighter
-        language={language || 'text'}
-        style={isDark ? vscDarkPlus : oneLight}
-        customStyle={{
-          margin: 0,
-          borderRadius: '0.75rem',
-          padding: '1.5rem',
-          fontSize: '0.875rem',
-          background: isDark ? '#1e1e2e' : '#fafafa',
-        }}
-        showLineNumbers={children.split('\n').length > 5}
-        lineNumberStyle={{
-          minWidth: '2.5rem',
-          paddingRight: '1rem',
-          color: '#6b7280',
-          userSelect: 'none',
-        }}
+      <div className="overflow-x-auto">
+        <SyntaxHighlighter
+          language={language || 'text'}
+          style={isDark ? vscDarkPlus : oneLight}
+          customStyle={{
+            margin: 0,
+            borderRadius: 0,
+            padding: '1.15rem 1.25rem',
+            fontSize: '0.9rem',
+            lineHeight: 1.65,
+            background: isDark ? '#0f1424' : '#fafafa',
+          }}
+          showLineNumbers={children.split('\n').length > 5}
+          lineNumberStyle={{
+            minWidth: '2.5rem',
+            paddingRight: '1rem',
+            color: isDark ? '#64748b' : '#94a3b8',
+            userSelect: 'none',
+          }}
+        >
+          {children}
+        </SyntaxHighlighter>
+      </div>
+    </div>
+  );
+}
+
+function ListItem({
+  children,
+  ...props
+}: React.LiHTMLAttributes<HTMLLIElement>) {
+  const listKind = useContext(ListKindContext);
+  if (listKind === 'ol') {
+    return (
+      <li
+        {...props}
+        className="text-[1.0625rem] sm:text-[1.125rem] leading-[1.78] text-[var(--color-text-secondary)] pl-1"
       >
         {children}
-      </SyntaxHighlighter>
-    </div>
+      </li>
+    );
+  }
+  return (
+    <li
+      {...props}
+      className="relative pl-7 text-[1.0625rem] sm:text-[1.125rem] leading-[1.78] text-[var(--color-text-secondary)] marker:hidden"
+    >
+      <span
+        aria-hidden="true"
+        className="absolute left-1 top-[0.72em] block h-2 w-2 rounded-full"
+        style={{
+          background:
+            'linear-gradient(135deg, #22d3ee 0%, var(--color-accent-primary) 100%)',
+          boxShadow: '0 0 8px rgba(34, 211, 238, 0.45)',
+        }}
+      />
+      {children}
+    </li>
   );
 }
 
 export function MarkdownRenderer({ content }: MarkdownRendererProps) {
   const [zoomed, setZoomed] = useState<{ src: string; alt: string } | null>(null);
+  const nextSlug = createHeadingSlugger();
 
   const openZoom = useCallback((src: string, alt: string) => {
     setZoomed({ src, alt });
@@ -348,27 +431,27 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
 
   return (
     <>
-    <article className="agentos-prose prose prose-lg dark:prose-invert max-w-none
-      prose-headings:text-[var(--color-text-primary)] prose-headings:font-bold
-      prose-h1:text-3xl prose-h1:mb-6 prose-h1:mt-8
-      prose-h2:text-[1.75rem] prose-h2:mb-5 prose-h2:mt-12 prose-h2:pb-3 prose-h2:border-b prose-h2:border-[var(--color-border-subtle)] prose-h2:tracking-tight prose-h2:leading-tight
-      prose-h3:text-xl prose-h3:mb-3 prose-h3:mt-8 prose-h3:tracking-tight
-      prose-h4:text-lg prose-h4:mb-2 prose-h4:mt-5
-      prose-p:text-[var(--color-text-secondary)] prose-p:leading-[1.75]
-      prose-a:text-[var(--color-text-link)] prose-a:font-medium prose-a:underline prose-a:decoration-[var(--color-text-link)]/50 prose-a:decoration-2 prose-a:underline-offset-[3px] hover:prose-a:decoration-[var(--color-text-link)] hover:prose-a:text-[var(--color-accent-hover)]
+    <article className="agentos-prose prose prose-lg dark:prose-invert max-w-[72ch]
+      prose-headings:text-[var(--color-text-primary)] prose-headings:font-bold prose-headings:[text-wrap:balance]
+      prose-h1:text-3xl prose-h1:mb-6 prose-h1:mt-10
+      prose-h2:text-[1.625rem] sm:prose-h2:text-[1.875rem] prose-h2:mb-5 prose-h2:mt-14 prose-h2:pb-3 prose-h2:border-b prose-h2:border-[var(--color-border-subtle)] prose-h2:tracking-tight prose-h2:leading-tight
+      prose-h3:text-xl sm:prose-h3:text-[1.35rem] prose-h3:mb-3 prose-h3:mt-9 prose-h3:tracking-tight
+      prose-h4:text-lg prose-h4:mb-2 prose-h4:mt-6
+      prose-p:text-[1.0625rem] sm:prose-p:text-[1.125rem] prose-p:text-[var(--color-text-secondary)] prose-p:leading-[1.8] prose-p:my-5 prose-p:[text-wrap:pretty]
+      prose-a:text-[var(--color-text-link)] prose-a:font-medium prose-a:underline prose-a:decoration-violet-500/45 dark:prose-a:decoration-cyan-400/45 prose-a:decoration-2 prose-a:underline-offset-[3px] hover:prose-a:decoration-current hover:prose-a:text-[var(--color-accent-hover)]
       prose-strong:text-[var(--color-text-primary)] prose-strong:font-semibold
-      prose-code:text-[var(--color-text-link)] prose-code:bg-[var(--color-background-tertiary)] prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:text-sm prose-code:before:content-none prose-code:after:content-none
+      prose-code:text-[var(--color-text-link)] prose-code:bg-[var(--color-background-tertiary)] prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:text-[0.88em] prose-code:font-medium prose-code:break-words prose-code:[overflow-wrap:anywhere] prose-code:before:content-none prose-code:after:content-none
       prose-pre:bg-transparent prose-pre:p-0 prose-pre:my-0
       prose-ul:text-[var(--color-text-secondary)] prose-ul:list-none prose-ul:pl-0 prose-ul:my-6
       prose-ol:text-[var(--color-text-secondary)] prose-ol:list-decimal prose-ol:pl-6 prose-ol:my-6
-      prose-li:text-[var(--color-text-secondary)] prose-li:my-2 prose-li:leading-[1.7]
-      prose-blockquote:border-l-2 prose-blockquote:border-[var(--color-accent-primary)] prose-blockquote:bg-gradient-to-r prose-blockquote:from-[var(--color-background-secondary)] prose-blockquote:to-transparent prose-blockquote:py-3 prose-blockquote:px-5 prose-blockquote:rounded-r-lg prose-blockquote:not-italic prose-blockquote:text-[var(--color-text-secondary)]
+      prose-li:text-[var(--color-text-secondary)] prose-li:my-2 prose-li:leading-[1.78]
+      prose-blockquote:border-l-[3px] prose-blockquote:border-[var(--color-accent-primary)] prose-blockquote:bg-[var(--color-background-secondary)] prose-blockquote:py-4 prose-blockquote:px-6 prose-blockquote:my-7 prose-blockquote:rounded-r-xl prose-blockquote:not-italic prose-blockquote:text-[var(--color-text-primary)]
       [&_blockquote_p:first-of-type]:before:content-none [&_blockquote_p:last-of-type]:after:content-none
-      prose-table:border-collapse prose-table:w-full prose-table:overflow-x-auto
+      prose-table:border-collapse prose-table:w-full prose-table:my-0
       prose-thead:bg-[var(--color-background-secondary)]
-      prose-th:text-[var(--color-text-primary)] prose-th:font-semibold prose-th:px-4 prose-th:py-3 prose-th:border prose-th:border-[var(--color-border-subtle)] prose-th:text-left prose-th:text-sm
-      prose-td:px-4 prose-td:py-3 prose-td:border prose-td:border-[var(--color-border-subtle)] prose-td:text-[var(--color-text-secondary)] prose-td:text-sm
-      prose-tr:even:bg-[var(--color-background-secondary)]/30
+      prose-th:text-[var(--color-text-primary)] prose-th:font-semibold prose-th:px-4 prose-th:py-3 prose-th:border-b prose-th:border-[var(--color-border-primary)] prose-th:text-left prose-th:text-sm
+      prose-td:px-4 prose-td:py-3 prose-td:border-b prose-td:border-[var(--color-border-subtle)] prose-td:text-[var(--color-text-secondary)] prose-td:text-sm sm:prose-td:text-[15px]
+      prose-tr:even:bg-slate-900/[0.025] dark:prose-tr:even:bg-white/[0.025]
       prose-hr:border-[var(--color-border-subtle)] prose-hr:my-12
       prose-img:rounded-xl prose-img:shadow-lg
     ">
@@ -376,13 +459,21 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
         remarkPlugins={[remarkGfm]}
         rehypePlugins={[rehypeRaw]}
         components={{
+          // Fenced code blocks render inside <CodeBlock> which already emits its own <pre>.
+          // Unwrapping react-markdown's outer <pre> prevents invalid <pre><div><pre> nesting.
+          pre({ children }) {
+            return <>{children}</>;
+          },
           code({ node: _node, className, children, ...props }) {
             const match = /language-(\w+)/.exec(className || '');
             const isInline = !match && !String(children).includes('\n');
 
             if (isInline) {
               return (
-                <code className={className} {...props}>
+                <code
+                  className={`${className || ''} break-words [overflow-wrap:anywhere]`.trim()}
+                  {...props}
+                >
                   {children}
                 </code>
               );
@@ -396,8 +487,10 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
           },
           table({ node: _node, children, ...props }) {
             return (
-              <div className="overflow-x-auto my-6 rounded-xl border border-[var(--color-border-subtle)]">
-                <table {...props}>{children}</table>
+              <div className="table-scroll-wrap my-8 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] shadow-sm">
+                <table className="w-full min-w-[480px] border-collapse tabular-nums" {...props}>
+                  {children}
+                </table>
               </div>
             );
           },
@@ -415,47 +508,37 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
             );
           },
           h1({ node: _node, children, ...props }) {
-            const id = String(children).toLowerCase().replace(/\s+/g, '-').replace(/[^\w-]/g, '');
+            const id = slugifyHeading(extractPlainText(children));
             return <h1 id={id} {...props}>{children}</h1>;
           },
           h2({ node: _node, children, ...props }) {
-            const id = String(children).toLowerCase().replace(/\s+/g, '-').replace(/[^\w-]/g, '');
+            const id = nextSlug(extractPlainText(children));
             return <h2 id={id} {...props}>{children}</h2>;
           },
           h3({ node: _node, children, ...props }) {
-            const id = String(children).toLowerCase().replace(/\s+/g, '-').replace(/[^\w-]/g, '');
+            const id = nextSlug(extractPlainText(children));
             return <h3 id={id} {...props}>{children}</h3>;
           },
           ul({ node: _node, children, ...props }) {
-            // Custom unordered list: each <li> gets a cyan→purple
-            // gradient dot bullet positioned to the left, replacing
-            // the default disc marker. The actual marker is rendered
-            // in the <li> renderer below as a positioned pseudo-style
-            // span; here we just suppress prose-ul defaults.
             return (
-              <ul {...props} className="space-y-2.5 my-6 pl-0 list-none">
-                {children}
-              </ul>
+              <ListKindContext.Provider value="ul">
+                <ul {...props} className="my-6 list-none space-y-2.5 pl-0">
+                  {children}
+                </ul>
+              </ListKindContext.Provider>
+            );
+          },
+          ol({ node: _node, children, ...props }) {
+            return (
+              <ListKindContext.Provider value="ol">
+                <ol {...props} className="my-6 list-decimal space-y-2.5 pl-6">
+                  {children}
+                </ol>
+              </ListKindContext.Provider>
             );
           },
           li({ node: _node, children, ...props }) {
-            return (
-              <li
-                {...props}
-                className="relative pl-7 leading-[1.7] text-[var(--color-text-secondary)] marker:hidden"
-              >
-                <span
-                  aria-hidden
-                  className="absolute left-1 top-[0.7em] block h-2 w-2 rounded-full"
-                  style={{
-                    background:
-                      'linear-gradient(135deg, hsl(180, 95%, 60%) 0%, hsl(270, 85%, 65%) 100%)',
-                    boxShadow: '0 0 8px hsla(180, 95%, 60%, 0.45)',
-                  }}
-                />
-                {children}
-              </li>
-            );
+            return <ListItem {...props}>{children}</ListItem>;
           },
           // Click any image in the markdown body to pop it out into a
           // full-screen lightbox. We keep the image rendering 1:1 so

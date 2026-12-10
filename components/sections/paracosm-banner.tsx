@@ -91,14 +91,7 @@ export function ParacosmBanner() {
               </div>
 
               <p
-                className="mb-1 font-mono text-xs font-semibold uppercase tracking-[3px]"
-                style={{ color: 'var(--color-text-tertiary)' }}
-              >
-                {t('subtitle')}
-              </p>
-
-              <p
-                className="mb-5 max-w-lg text-sm leading-relaxed sm:text-[15px]"
+                className="mb-5 max-w-lg text-base leading-relaxed"
                 style={{ color: 'var(--color-text-secondary)' }}
               >
                 {t('description')}
@@ -109,26 +102,18 @@ export function ParacosmBanner() {
                   href="https://paracosm.agentos.sh/sim"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group inline-flex items-center gap-2 rounded-lg px-5 py-2.5 font-semibold text-white transition-all duration-300 hover:-translate-y-0.5"
+                  className="group inline-flex min-h-[44px] items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold text-white transition-all duration-300 hover:-translate-y-0.5"
                   style={{
                     background: 'linear-gradient(135deg, #e06530, #c44a1e)',
                     boxShadow: '0 4px 16px rgba(224, 101, 48, 0.25)',
-                    fontSize: '13px',
                   }}
                 >
                   {t('launch')}
-                  <ExternalLink className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                  <ExternalLink className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                 </a>
                 <a
                   href="https://agentos.sh/blog/paracosm-launch/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-lg border px-5 py-2.5 font-semibold transition-all duration-300 hover:-translate-y-0.5"
-                  style={{
-                    borderColor: 'var(--color-border-subtle)',
-                    color: 'var(--color-text-secondary)',
-                    fontSize: '13px',
-                  }}
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[var(--color-border-primary)] px-5 py-2.5 text-sm font-semibold text-[var(--color-text-primary)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[var(--color-accent-primary)]"
                   aria-label={t('learnMoreAria')}
                 >
                   {t('learnMore')}
@@ -137,8 +122,7 @@ export function ParacosmBanner() {
                   href="https://www.npmjs.com/package/paracosm"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-mono text-xs font-semibold transition-colors hover:underline"
-                  style={{ color: 'var(--color-text-tertiary)' }}
+                  className="inline-flex min-h-[44px] items-center font-mono text-sm font-semibold text-[var(--color-text-muted)] transition-colors hover:text-[var(--color-text-link)] hover:underline"
                 >
                   npm install paracosm
                 </a>

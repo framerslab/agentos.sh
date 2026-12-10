@@ -13,28 +13,24 @@ export function WorkbenchCTA() {
   return (
     <section className="py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-6xl mx-auto">
-        <div className="relative overflow-hidden rounded-3xl border-2 border-[var(--color-accent-primary)]/30 bg-gradient-to-br from-[var(--color-background-elevated)] to-[var(--color-background-glass)] p-8 sm:p-10">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-[var(--color-accent-primary)]/20 to-transparent rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
+        <div className="relative overflow-hidden rounded-3xl border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-8 sm:p-10">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-0 right-0 h-64 w-64 -translate-y-1/2 translate-x-1/2 rounded-full blur-3xl opacity-20"
+            style={{ background: 'var(--color-accent-primary)' }}
+          />
 
           <div className="relative z-10 flex flex-col lg:flex-row items-center gap-8">
             <div className="flex-1">
-              <div className="flex items-center gap-3 mb-4">
+              <div className="flex items-center gap-3 mb-3">
                 <div className="p-2 rounded-xl bg-gradient-to-br from-[var(--color-accent-primary)] to-[var(--color-accent-secondary)] shadow-lg">
                   <Cpu className="w-6 h-6 text-white" aria-hidden="true" />
                 </div>
-                <div className="flex flex-wrap gap-2">
-                  <span className="inline-flex items-center gap-1 rounded-full border border-[var(--color-accent-primary)]/40 bg-[var(--color-accent-primary)]/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[var(--color-accent-primary)]">
-                    {t('badge1')}
-                  </span>
-                  <span className="inline-flex items-center gap-1 rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] px-3 py-1 text-xs font-bold uppercase tracking-wider text-[var(--color-text-secondary)]">
-                    {t('badge2')}
-                  </span>
-                </div>
+                <h2 className="text-2xl sm:text-3xl font-bold text-[var(--color-text-primary)]">
+                  {t('title')}
+                </h2>
               </div>
-              <h2 className="text-2xl sm:text-3xl font-bold mb-3 text-[var(--color-text-primary)]">
-                {t('title')}
-              </h2>
-              <p className="text-[var(--color-text-secondary)] text-lg mb-4">
+              <p className="text-[var(--color-text-secondary)] text-base sm:text-lg mb-4 leading-relaxed">
                 {t('description')}
               </p>
               <ul className="space-y-2 text-sm text-[var(--color-text-secondary)]">

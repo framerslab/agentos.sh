@@ -21,8 +21,8 @@ const variantStyles: Record<LinkButtonVariant, string> = {
     relative overflow-hidden
     bg-gradient-to-r from-[var(--color-accent-primary)] via-[var(--color-accent-secondary)] to-[var(--color-accent-tertiary)]
     text-white
-    shadow-lg shadow-[var(--color-accent-primary)]/20
-    hover:shadow-xl hover:shadow-[var(--color-accent-primary)]/30
+    shadow-lg shadow-violet-500/20
+    hover:shadow-xl hover:shadow-violet-500/30
     hover:brightness-110
     active:scale-[0.98]
     transition-all duration-200
@@ -35,7 +35,7 @@ const variantStyles: Record<LinkButtonVariant, string> = {
     border-2 border-[var(--color-border-primary)]
     text-[var(--color-text-primary)]
     shadow-sm
-    hover:bg-[var(--color-accent-primary)]/10
+    hover:bg-violet-500/10
     hover:border-[var(--color-accent-primary)]
     hover:text-[var(--color-accent-primary)]
     active:scale-[0.98]

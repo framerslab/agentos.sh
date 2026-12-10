@@ -131,7 +131,7 @@ export function ContactForm() {
             required
             autoComplete="name"
             disabled={status.kind === 'submitting'}
-            className="mt-2 block w-full rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)]/60 px-4 py-2.5 text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-accent-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-primary)]/30"
+            className="mt-2 block w-full rounded-xl border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] px-4 py-3 text-base text-[var(--color-text-primary)] placeholder:text-[var(--color-text-placeholder)] focus:border-[var(--color-accent-primary)] focus:outline-none focus:ring-2 focus:ring-violet-500/35"
             placeholder="Your name"
           />
         </label>
@@ -145,7 +145,7 @@ export function ContactForm() {
             required
             autoComplete="email"
             disabled={status.kind === 'submitting'}
-            className="mt-2 block w-full rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)]/60 px-4 py-2.5 text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-accent-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-primary)]/30"
+            className="mt-2 block w-full rounded-xl border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] px-4 py-3 text-base text-[var(--color-text-primary)] placeholder:text-[var(--color-text-placeholder)] focus:border-[var(--color-accent-primary)] focus:outline-none focus:ring-2 focus:ring-violet-500/35"
             placeholder="you@example.com"
           />
         </label>
@@ -160,7 +160,7 @@ export function ContactForm() {
           required
           defaultValue=""
           disabled={status.kind === 'submitting'}
-          className="mt-2 block w-full rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)]/60 px-4 py-2.5 text-[var(--color-text-primary)] focus:border-[var(--color-accent-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-primary)]/30"
+          className="mt-2 block w-full rounded-xl border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] px-4 py-3 text-base text-[var(--color-text-primary)] focus:border-[var(--color-accent-primary)] focus:outline-none focus:ring-2 focus:ring-violet-500/35"
         >
           <option value="" disabled>
             Pick the closest match…
@@ -185,7 +185,7 @@ export function ContactForm() {
           required
           rows={6}
           disabled={status.kind === 'submitting'}
-          className="mt-2 block w-full rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)]/60 px-4 py-3 text-[var(--color-text-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-accent-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-accent-primary)]/30"
+          className="mt-2 block w-full rounded-xl border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] px-4 py-3 text-base text-[var(--color-text-primary)] placeholder:text-[var(--color-text-placeholder)] focus:border-[var(--color-accent-primary)] focus:outline-none focus:ring-2 focus:ring-violet-500/35"
           placeholder="Tell us what you're working on or what you'd like help with."
         />
       </label>
@@ -223,7 +223,7 @@ export function ContactForm() {
       <button
         type="submit"
         disabled={status.kind === 'submitting'}
-        className="inline-flex items-center justify-center gap-2 rounded-full bg-[var(--color-accent-primary)] px-7 py-3 font-semibold text-white dark:text-slate-950 shadow-lg shadow-[var(--color-accent-primary)]/30 transition-all hover:translate-y-[-1px] hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60"
+        className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[var(--color-accent-primary)] to-[var(--color-accent-secondary)] px-8 py-3 text-base font-semibold text-white shadow-lg shadow-violet-500/25 transition-all hover:-translate-y-0.5 hover:brightness-110 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60"
       >
         {status.kind === 'submitting' ? (
           <>

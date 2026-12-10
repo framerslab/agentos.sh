@@ -2,22 +2,9 @@ import type { Metadata } from 'next';
 import dynamic from 'next/dynamic';
 import { canonical } from '@/lib/seo/canonical';
 import { hreflangAlternates } from '@/lib/seo/hreflang';
+import { AgencySection } from '@/components/sections/agency-section';
 import { CTASection } from '@/components/sections/cta-section';
 import { SectionSkeleton } from '@/components/ui/section-skeleton';
-
-/**
- * Features page — the mechanism deep-dives that previously crowded the
- * homepage. Each section explains one capability surface in detail. The
- * homepage links here for visitors who want the substance after the
- * benchmarks + live demo above the fold.
- *
- * Sections kept client-only because their first render reads browser-only
- * state (refs, theme via next-themes, framer-motion viewport observers).
- */
-const AgencySectionLazy = dynamic(
-  () => import('@/components/sections/agency-section').then((m) => m.AgencySection),
-  { ssr: false, loading: () => <SectionSkeleton minHeight={600} contentHeightClass="h-96" /> },
-);
 
 const EmergentSectionLazy = dynamic(
   () => import('@/components/sections/emergent-section').then((m) => m.EmergentSection),
@@ -67,68 +54,82 @@ export async function generateMetadata({ params: { locale } }: Props): Promise<M
       canonical: url,
       languages: hreflangAlternates(path),
     },
-    openGraph: { title, description, url },
-    twitter: { title, description },
+    openGraph: {
+      title,
+      description,
+      url,
+      siteName: 'AgentOS',
+      images: [{ url: '/og-image-v2.png' }],
+      type: 'website',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+    },
   };
 }
 
-export default function FeaturesPage() {
+export default function FeaturesPage({ params: { locale } }: Props) {
   return (
-    <main className="min-h-screen">
-      {/* Page intro */}
-      <section className="mx-auto max-w-5xl px-4 pt-24 pb-12 sm:pt-28">
-        <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.18em] text-[var(--color-accent-primary)] mb-3">
-          AgentOS · Open-source TypeScript AI agent framework
-        </p>
-        <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-[var(--color-text-primary)]">
+    <div className="min-h-screen overflow-x-clip">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Home', item: canonical(locale, '/') },
+              { '@type': 'ListItem', position: 2, name: 'Features', item: canonical(locale, '/features') },
+            ],
+          }),
+        }}
+      />
+
+      {/* Page intro — SSR-rendered immediately for fast LCP */}
+      <section className="mx-auto max-w-5xl px-4 pb-8 pt-24 sm:px-6 sm:pt-28 lg:px-8">
+        <h1 className="gradient-text text-4xl font-extrabold tracking-tight sm:text-5xl">
           Features
         </h1>
-        <p className="mt-4 max-w-3xl text-base sm:text-lg text-[var(--color-text-secondary)]">
+        <p className="mt-4 max-w-3xl text-lg leading-relaxed text-[var(--color-text-secondary)]">
           Multi-agent orchestration, cognitive memory, runtime tool generation, specialist spawning,
-          enterprise infrastructure, and the extension catalog. Each section explains one
-          capability surface in detail.
+          enterprise infrastructure, and the extension catalog. Each section explains one capability
+          surface in detail.
         </p>
       </section>
 
-      {/* Multi-agent orchestration — 6 strategies under agency() */}
-      <div className="lazy-section-lg">
-        <AgencySectionLazy />
-      </div>
+      {/* Above-the-fold interactive section rendered via SSR for instant LCP */}
+      <AgencySection />
 
-      {/* Emergent capabilities — runtime tool generation, specialist spawning, judge gate */}
+      {/* Below-the-fold sections lazy-loaded */}
       <div className="lazy-section-lg">
         <EmergentSectionLazy />
       </div>
 
-      {/* Adaptive prompt intelligence — per-turn metaprompts, sentiment events, state surfaces */}
       <div className="lazy-section-lg">
         <AdaptiveSectionLazy />
       </div>
 
-      {/* Cognitive memory — Ebbinghaus decay, reconsolidation, retrieval-induced forgetting */}
       <section className="lazy-section-lg">
         <CognitiveSectionLazy />
       </section>
 
-      {/* Features grid with code popovers — full surface across LLM/RAG/voice/channels */}
       <div className="lazy-section-lg">
         <FeaturesGridClientLazy />
       </div>
 
-      {/* Enterprise-ready infrastructure — guardrails, providers, channels */}
       <section className="lazy-section">
         <SkylineSectionLazy />
       </section>
 
-      {/* Workbench CTA */}
       <div className="lazy-section-sm">
         <WorkbenchCTALazy />
       </div>
 
-      {/* Bottom CTA */}
       <div className="lazy-section-sm">
         <CTASection />
       </div>
-    </main>
+    </div>
   );
 }

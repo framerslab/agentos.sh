@@ -5,25 +5,60 @@ Allow: /
 Disallow: /_next/
 Disallow: /api/
 
-# Explicit allow for AI crawlers and major search engines. AgentOS docs
-# are open-source and we want them surfaced in AI-assisted search.
+# Explicit allow for search engines and AI search/retrieval crawlers.
+# AgentOS is open-source and we want docs, guides, and benchmarks surfaced in search and AI answers.
+# Each named group repeats the internal exclusions because specific crawler groups override `*`.
 User-agent: Googlebot
 Allow: /
+Disallow: /_next/
+Disallow: /api/
 
 User-agent: Google-Extended
 Allow: /
+Disallow: /_next/
+Disallow: /api/
 
 User-agent: Bingbot
 Allow: /
+Disallow: /_next/
+Disallow: /api/
 
-User-agent: GPTBot
+User-agent: OAI-SearchBot
 Allow: /
+Disallow: /_next/
+Disallow: /api/
 
 User-agent: ChatGPT-User
 Allow: /
+Disallow: /_next/
+Disallow: /api/
+
+User-agent: GPTBot
+Allow: /
+Disallow: /_next/
+Disallow: /api/
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /_next/
+Disallow: /api/
+
+User-agent: Claude-User
+Allow: /
+Disallow: /_next/
+Disallow: /api/
 
 User-agent: ClaudeBot
 Allow: /
+Disallow: /_next/
+Disallow: /api/
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /_next/
+Disallow: /api/
+
+User-agent: Perplexity-User
+Allow: /
+Disallow: /_next/
+Disallow: /api/
