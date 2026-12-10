@@ -883,6 +883,24 @@
   -webkit-overflow-scrolling: touch;
 }
 
+/* 3D card flip utilities for ProductCards */
+.perspective-1000 {
+  perspective: 1000px;
+}
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+.group:hover .group-hover\:rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
 /* Blog article hero ambient keyframes (GPU-composited only) */
 @keyframes hero-signal-flow {
   0% { stroke-dashoffset: 120; opacity: 0.25; }

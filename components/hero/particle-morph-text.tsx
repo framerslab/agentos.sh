@@ -107,6 +107,7 @@ export function ParticleMorphTextImpl({
   const [mounted, setMounted] = useState(false);
   const [activeWordIndex, setActiveWordIndex] = useState(startIndex);
   const [painted, setPainted] = useState(false);
+  const [wordWidths, setWordWidths] = useState<[number, number] | null>(null);
 
   // Canvas backing size generously fits the wider word plus glow margin on left/right.
   const canvasW = useMemo(
@@ -244,6 +245,15 @@ export function ParticleMorphTextImpl({
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const fontStr = resolveFont();
+    // Measure actual canvas-painted glyph widths so the inline box is guaranteed
+    // to clear the particle word on every viewport (desktop and 390px mobile).
+    ctx.save();
+    ctx.font = fontStr;
+    const wA = Math.ceil(ctx.measureText(wordA).width) + PAD_X;
+    const wB = Math.ceil(ctx.measureText(wordB).width) + PAD_X;
+    ctx.restore();
+    setWordWidths([wA, wB]);
+
     particlesARef.current = sampleText(wordA, fontStr);
     particlesBRef.current = sampleText(wordB, fontStr);
     const sprites = buildSprites(hexToRgb(gradientFrom), hexToRgb(gradientTo));
@@ -379,12 +389,16 @@ export function ParticleMorphTextImpl({
     smoothstep,
   ]);
 
+  const activeWidth = wordWidths ? wordWidths[activeWordIndex] : undefined;
+
   return (
     <span
       ref={hostRef}
       className={`relative inline-block align-baseline ${className}`}
       style={{
         verticalAlign: 'baseline',
+        marginRight: '0.26em',
+        minWidth: activeWidth ? `${activeWidth}px` : undefined,
         top: nudgeY ? `${nudgeY}em` : undefined,
       }}
       aria-label={`${wordA} / ${wordB}`}
