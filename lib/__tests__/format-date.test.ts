@@ -43,6 +43,7 @@ describe('estimateReadingTimeMinutes', () => {
     expect(countMarkdownWords('')).toBe(0);
     expect(countMarkdownWords(prose)).toBe(440);
     expect(countMarkdownWords('long-term memory — five hyphen-joined words')).toBe(5);
+    expect(countMarkdownWords('Use 1 < 2.\n\nKeep <em>reading</em>.')).toBe(6);
   });
 });
 

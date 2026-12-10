@@ -407,18 +407,63 @@ function isLineStart(code: string, idx: number): boolean {
 function tokenizeDiff(code: string): CodeToken[] {
   const tokens: CodeToken[] = [];
   const lines = code.split('\n');
+  let inHunk = false;
   for (let idx = 0; idx < lines.length; idx++) {
     const line = lines[idx]!;
     const suffix = idx < lines.length - 1 ? '\n' : '';
     let kind: TokenKind = 'plain';
-    if (line.startsWith('@@')) kind = 'keyword';
-    else if (line.startsWith('diff ') || line.startsWith('+++') || line.startsWith('---') || line.startsWith('index ')) {
+    if (line.startsWith('diff ')) {
+      inHunk = false;
       kind = 'function';
-    } else if (line.startsWith('+')) kind = 'string';
-    else if (line.startsWith('-')) kind = 'builtin';
+    } else if (line.startsWith('@@')) {
+      inHunk = true;
+      kind = 'keyword';
+    } else if (!inHunk && (line.startsWith('+++') || line.startsWith('---') || line.startsWith('index '))) {
+      kind = 'function';
+    } else if (line.startsWith('+')) {
+      kind = 'string';
+    } else if (line.startsWith('-')) {
+      kind = 'builtin';
+    }
     pushToken(tokens, kind, line + suffix);
   }
   return tokens;
+}
+
+function scanShellQuoted(code: string, start: number, tokens: CodeToken[]): number {
+  const len = code.length;
+  const quote = code[start]!;
+  let i = start + 1;
+  let segStart = start;
+  while (i < len) {
+    const cur = code[i]!;
+    if (cur === '\\' && quote !== "'" && i + 1 < len) {
+      i += 2;
+      continue;
+    }
+    if (quote === '"' && cur === '$' && i + 1 < len && (code[i + 1] === '{' || isIdentStart(code[i + 1]!))) {
+      if (i > segStart) pushToken(tokens, 'string', code.slice(segStart, i));
+      const varStart = i;
+      i += 1;
+      if (code[i] === '{') {
+        while (i < len && code[i] !== '}' && code[i] !== '\n') i++;
+        if (i < len && code[i] === '}') i++;
+      } else {
+        while (i < len && isIdentPart(code[i]!)) i++;
+      }
+      pushToken(tokens, 'env', code.slice(varStart, i));
+      segStart = i;
+      continue;
+    }
+    if (cur === quote) {
+      i += 1;
+      break;
+    }
+    if (quote !== '`' && cur === '\n') break;
+    i += 1;
+  }
+  if (i > segStart) pushToken(tokens, 'string', code.slice(segStart, i));
+  return i;
 }
 
 function tokenizeShell(code: string): CodeToken[] {
@@ -427,7 +472,8 @@ function tokenizeShell(code: string): CodeToken[] {
   let i = 0;
   let expectCommand = true;
   let lineContinued = false;
-  let pendingHeredoc: { delimiter: string; stripTabs: boolean } | null = null;
+  let arithDepth = 0;
+  const pendingHeredocs: Array<{ delimiter: string; stripTabs: boolean }> = [];
 
   while (i < len) {
     const ch = code[i]!;
@@ -436,9 +482,8 @@ function tokenizeShell(code: string): CodeToken[] {
     if (ch === '\n') {
       pushToken(tokens, 'plain', '\n');
       i += 1;
-      if (pendingHeredoc) {
-        const { delimiter, stripTabs } = pendingHeredoc;
-        pendingHeredoc = null;
+      while (pendingHeredocs.length > 0 && i < len) {
+        const { delimiter, stripTabs } = pendingHeredocs.shift()!;
         while (i < len) {
           const lineStart = i;
           while (i < len && code[i] !== '\n') i++;
@@ -458,7 +503,6 @@ function tokenizeShell(code: string): CodeToken[] {
         }
         expectCommand = true;
         lineContinued = false;
-        continue;
       }
       if (!lineContinued) expectCommand = true;
       lineContinued = false;
@@ -488,6 +532,21 @@ function tokenizeShell(code: string): CodeToken[] {
       continue;
     }
 
+    // Arithmetic expansion `$(( ... ))` so bitwise shift `<<` inside it never starts a heredoc
+    if (ch === '$' && next === '(' && code[i + 2] === '(') {
+      arithDepth += 1;
+      pushToken(tokens, 'operator', '$((');
+      i += 3;
+      expectCommand = false;
+      continue;
+    }
+    if (arithDepth > 0 && ch === ')' && next === ')') {
+      arithDepth -= 1;
+      pushToken(tokens, 'operator', '))');
+      i += 2;
+      continue;
+    }
+
     // Here-string (`<<<`) must be matched before heredoc (`<<`)
     if (ch === '<' && next === '<' && code[i + 2] === '<') {
       pushToken(tokens, 'operator', '<<<');
@@ -495,8 +554,8 @@ function tokenizeShell(code: string): CodeToken[] {
       continue;
     }
 
-    // Here-document (`<<EOF`, `<<'EOF'`, `<<-EOF`)
-    if (ch === '<' && next === '<') {
+    // Here-document (`<<EOF`, `<<'EOF'`, `<<-EOF`), never inside arithmetic expansion
+    if (arithDepth === 0 && ch === '<' && next === '<') {
       let opEnd = i + 2;
       const stripTabs = code[opEnd] === '-';
       if (stripTabs) opEnd += 1;
@@ -520,7 +579,7 @@ function tokenizeShell(code: string): CodeToken[] {
           delimiter = code.slice(dStart, i).replace(/^\\/, '');
         }
         pushToken(tokens, 'keyword', code.slice(dStart, i));
-        if (delimiter) pendingHeredoc = { delimiter, stripTabs };
+        if (delimiter) pendingHeredocs.push({ delimiter, stripTabs });
       }
       expectCommand = false;
       continue;
@@ -533,32 +592,16 @@ function tokenizeShell(code: string): CodeToken[] {
       i += 2;
       continue;
     }
-    if (ch === '|' || ch === ';' || ch === '>' || ch === '<') {
+    if (ch === '|' || ch === ';' || ch === '&' || ch === '>' || ch === '<') {
       pushToken(tokens, 'operator', ch);
-      if (ch === '|' || ch === ';') expectCommand = true;
+      if (ch === '|' || ch === ';' || ch === '&') expectCommand = true;
       i += 1;
       continue;
     }
 
-    // Quoted strings
+    // Quoted strings (double-quoted strings highlight unescaped `$VAR` / `${VAR}`)
     if (ch === '"' || ch === "'" || ch === '`') {
-      const quote = ch;
-      const start = i;
-      i += 1;
-      while (i < len) {
-        const cur = code[i]!;
-        if (cur === '\\' && quote !== "'" && i + 1 < len) {
-          i += 2;
-          continue;
-        }
-        if (cur === quote) {
-          i += 1;
-          break;
-        }
-        if (quote !== '`' && cur === '\n') break;
-        i += 1;
-      }
-      pushToken(tokens, 'string', code.slice(start, i));
+      i = scanShellQuoted(code, i, tokens);
       expectCommand = false;
       continue;
     }
@@ -614,23 +657,7 @@ function tokenizeShell(code: string): CodeToken[] {
         pushToken(tokens, 'operator', '=');
         i = j + 1;
         if (i < len && (code[i] === '"' || code[i] === "'")) {
-          const quote = code[i]!;
-          const valStart = i;
-          i += 1;
-          while (i < len) {
-            const cur = code[i]!;
-            if (cur === '\\' && quote !== "'" && i + 1 < len) {
-              i += 2;
-              continue;
-            }
-            if (cur === quote) {
-              i += 1;
-              break;
-            }
-            if (cur === '\n') break;
-            i += 1;
-          }
-          pushToken(tokens, 'string', code.slice(valStart, i));
+          i = scanShellQuoted(code, i, tokens);
         } else if (i < len && !/\s/.test(code[i]!)) {
           const valStart = i;
           while (i < len && !/[\s;|&]/.test(code[i]!)) i++;
@@ -687,10 +714,10 @@ function classifyYamlScalar(tokens: CodeToken[], raw: string): void {
     return;
   }
 
-  // Split trailing inline comment (` # ...`) outside quotes
+  // Split trailing inline comment (` # ...`) outside quoted scalars (only quotes at start of scalar)
   let commentAt = -1;
-  let inQuote: string | null = null;
-  for (let k = 0; k < afterLead.length; k++) {
+  let inQuote: string | null = afterLead[0] === '"' || afterLead[0] === "'" ? afterLead[0]! : null;
+  for (let k = inQuote ? 1 : 0; k < afterLead.length; k++) {
     const c = afterLead[k]!;
     if (inQuote) {
       if (c === '\\' && inQuote === '"' && k + 1 < afterLead.length) {
@@ -698,8 +725,6 @@ function classifyYamlScalar(tokens: CodeToken[], raw: string): void {
       } else if (c === inQuote) {
         inQuote = null;
       }
-    } else if (c === '"' || c === "'") {
-      inQuote = c;
     } else if (c === '#' && k > 0 && /\s/.test(afterLead[k - 1]!)) {
       commentAt = k;
       break;
@@ -771,6 +796,8 @@ function tokenizeJs(code: string): CodeToken[] {
   let i = 0;
   // Each entry tracks nested `{` depth inside an active `${ ... }` interpolation.
   const templateBraceStack: number[] = [];
+  // High-water mark preventing repeated failed regex scans on the same line (guarantees O(n)).
+  let failedRegexLineEnd = -1;
 
   const scanTemplateChunk = () => {
     const chunkStart = i;
@@ -819,13 +846,13 @@ function tokenizeJs(code: string): CodeToken[] {
       continue;
     }
 
-    // Regex literals (`/pattern/flags`) when `/` cannot be division or JSX closing tag (`</tag>`)
-    if (ch === '/' && next !== '/' && next !== '*') {
+    // Regex literals (`/pattern/flags`) when `/` cannot be division or JSX tag (`</tag>`, `/>`)
+    if (ch === '/' && next !== '/' && next !== '*' && next !== '>' && i >= failedRegexLineEnd) {
       const prev = prevNonWsToken(tokens);
       const canBeRegex =
         !prev ||
         (prev.kind === 'operator' && prev.value !== '<') ||
-        (prev.kind === 'punctuation' && prev.value !== ')' && prev.value !== ']') ||
+        (prev.kind === 'punctuation' && prev.value !== ')' && prev.value !== ']' && prev.value !== '}') ||
         (prev.kind === 'keyword' && REGEX_PRECEDING_KEYWORDS.has(prev.value));
       if (canBeRegex) {
         let j = i + 1;
@@ -852,6 +879,7 @@ function tokenizeJs(code: string): CodeToken[] {
           i = j;
           continue;
         }
+        failedRegexLineEnd = j;
       }
     }
 
@@ -942,6 +970,14 @@ function tokenizeJs(code: string): CodeToken[] {
         if (i < len && code[i] === '.' && i + 1 < len && isDigit(code[i + 1]!)) {
           i++;
           while (i < len && (isDigit(code[i]!) || code[i] === '_')) i++;
+        }
+        if (i < len && (code[i] === 'e' || code[i] === 'E')) {
+          let exp = i + 1;
+          if (exp < len && (code[exp] === '+' || code[exp] === '-')) exp++;
+          if (exp < len && isDigit(code[exp]!)) {
+            i = exp;
+            while (i < len && (isDigit(code[i]!) || code[i] === '_')) i++;
+          }
         }
       }
       pushToken(tokens, 'number', code.slice(start, i));
@@ -1139,19 +1175,19 @@ export function tokenizeCode(code: string, language = 'typescript'): CodeToken[]
       continue;
     }
 
-    // Quoted strings (SQL single-quoted strings escape via `''`, not `\`)
+    // Quoted strings (SQL single and double quotes escape by doubling `''` / `""`, not `\`)
     if (ch === '"' || (mode !== 'json' && ch === "'")) {
       const quote = ch;
       const start = i;
       i += 1;
       while (i < len) {
         const cur = code[i]!;
-        if (mode === 'sql' && quote === "'") {
-          if (cur === "'" && i + 1 < len && code[i + 1] === "'") {
+        if (mode === 'sql') {
+          if (cur === quote && i + 1 < len && code[i + 1] === quote) {
             i += 2;
             continue;
           }
-          if (cur === "'") {
+          if (cur === quote) {
             i += 1;
             break;
           }
@@ -1192,6 +1228,14 @@ export function tokenizeCode(code: string, language = 'typescript'): CodeToken[]
         if (i < len && code[i] === '.' && i + 1 < len && isDigit(code[i + 1]!)) {
           i++;
           while (i < len && isDigit(code[i]!)) i++;
+        }
+        if (i < len && (code[i] === 'e' || code[i] === 'E')) {
+          let exp = i + 1;
+          if (exp < len && (code[exp] === '+' || code[exp] === '-')) exp++;
+          if (exp < len && isDigit(code[exp]!)) {
+            i = exp;
+            while (i < len && isDigit(code[i]!)) i++;
+          }
         }
       }
       pushToken(tokens, 'number', code.slice(start, i));

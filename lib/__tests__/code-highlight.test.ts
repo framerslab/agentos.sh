@@ -111,10 +111,10 @@ describe('tokenizeCode', () => {
     expect(pyTokens.map((t) => t.value).join('')).toBe(py);
     expect(pyTokens.filter((t) => t.kind === 'function').map((t) => t.value)).toEqual(['@decorator', 'mul']);
 
-    const diff = '@@ -1,2 +1,2 @@\n-old\n+new';
+    const diff = '--- a/query.sql\n+++ b/query.sql\n@@ -1,2 +1,2 @@\n--- note\n+++added';
     const diffTokens = tokenizeCode(diff, 'diff');
     expect(diffTokens.map((t) => t.value).join('')).toBe(diff);
-    expect(diffTokens.map((t) => t.kind)).toEqual(['keyword', 'builtin', 'string']);
+    expect(diffTokens.map((t) => t.kind)).toEqual(['function', 'keyword', 'builtin', 'string']);
   });
 
   it('handles bash here-strings, console prompts, JSX closing tags, optional chaining, and typed declarations', () => {
@@ -124,11 +124,32 @@ describe('tokenizeCode', () => {
     expect(hereTokens.filter((t) => t.kind === 'operator').map((t) => t.value)).toEqual(['<<<']);
     expect(hereTokens.filter((t) => t.kind === 'command').map((t) => t.value)).toEqual(['grep', 'echo']);
 
-    const jsx = 'const el: Record<string, number> = event?.type;\nreturn <div><span>hi</span></div>;';
+    const jsx = 'const el: Record<string, number> = event?.type;\nreturn <div><img alt={label} /><span>hi</span></div>;';
     const jsxTokens = tokenizeCode(jsx, 'tsx');
     expect(jsxTokens.map((t) => t.value).join('')).toBe(jsx);
     expect(jsxTokens.filter((t) => t.kind === 'string')).toEqual([]);
     expect(jsxTokens.filter((t) => t.kind === 'property').map((t) => t.value)).toEqual(['type']);
     expect(jsxTokens.filter((t) => t.kind === 'type').map((t) => t.value)).toEqual(['Record', 'string', 'number']);
+
+    const arith = 'echo $((1 << 2))\necho done';
+    const arithTokens = tokenizeCode(arith, 'bash');
+    expect(arithTokens.map((t) => t.value).join('')).toBe(arith);
+    expect(arithTokens.filter((t) => t.kind === 'command').map((t) => t.value)).toEqual(['echo', 'echo']);
+
+    const yamlQuote = "greeting: it's fine # note\n";
+    const yqTokens = tokenizeCode(yamlQuote, 'yaml');
+    expect(yqTokens.map((t) => t.value).join('')).toBe(yamlQuote);
+    expect(yqTokens.filter((t) => t.kind === 'comment').map((t) => t.value)).toEqual(['# note']);
+
+    const sciSql = 'SELECT 1e3, 2.5e-4 FROM scores;';
+    const sciTokens = tokenizeCode(sciSql, 'sql');
+    expect(sciTokens.map((t) => t.value).join('')).toBe(sciSql);
+    expect(sciTokens.filter((t) => t.kind === 'number').map((t) => t.value)).toEqual(['1e3', '2.5e-4']);
+
+    const quotedEnv = 'API_URL="${BASE}/v1" echo "$TOKEN" \'literal $NO\' & node run.js';
+    const qeTokens = tokenizeCode(quotedEnv, 'bash');
+    expect(qeTokens.map((t) => t.value).join('')).toBe(quotedEnv);
+    expect(qeTokens.filter((t) => t.kind === 'env').map((t) => t.value)).toEqual(['API_URL', '${BASE}', '$TOKEN']);
+    expect(qeTokens.filter((t) => t.kind === 'command').map((t) => t.value)).toEqual(['echo', 'node']);
   });
 });

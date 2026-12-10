@@ -34,16 +34,16 @@ export function formatUtcDate(
 
 /**
  * Counts actual readable words in a markdown article (unweighted, keeping
- * hyphenated words intact) for Schema.org `BlogPosting.wordCount`.
+ * hyphenated words intact and preserving math comparisons like `p < 0.05`)
+ * for Schema.org `BlogPosting.wordCount`.
  */
 export function countMarkdownWords(markdown: string): number {
   if (!markdown || !markdown.trim()) return 0;
-  const plain = stripAngleBracketTags(
-    markdown
-      .replace(/```[^\n]*\n?([\s\S]*?)```/g, ' $1 ')
-      .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
-      .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1'),
-  )
+  const plain = markdown
+    .replace(/```[^\n]*\n?([\s\S]*?)```/g, ' $1 ')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/<\/?[A-Za-z][A-Za-z0-9-]*(?:\s[^<>\n]*)?\/?>/g, ' ')
     .replace(/[#>*_`|~]+/g, ' ')
     .replace(/(?:^|\s)[-–—]+(?=\s|$)/g, ' ');
 

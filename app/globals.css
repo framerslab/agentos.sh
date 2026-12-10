@@ -1085,7 +1085,7 @@
   --syn-flag: #c4b5fd;
   --syn-env: #fde047;
   --syn-punctuation: #94a3b8;
-  --syn-gutter: #8294ae;
+  --syn-gutter: #94a3b8;
 }
 .syntax-light {
   --syn-plain: #0f172a;
@@ -1102,7 +1102,7 @@
   --syn-flag: #5b21b6;
   --syn-env: #78350f;
   --syn-punctuation: #475569;
-  --syn-gutter: #52627a;
+  --syn-gutter: #475569;
 }
 .code-line-num::before {
   content: attr(data-line);
