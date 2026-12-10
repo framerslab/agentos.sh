@@ -111,7 +111,7 @@ export function ParticleMorphTextImpl({
 
   // Canvas backing size generously fits the wider word plus glow margin on left/right.
   const canvasW = useMemo(
-    () => Math.ceil(Math.max(wordA.length, wordB.length) * fontSize * 0.64) + PAD_X * 2 + 12,
+    () => Math.ceil(Math.max(wordA.length, wordB.length) * fontSize * 0.72) + PAD_X * 2 + 16,
     [wordA, wordB, fontSize],
   );
   const height = useMemo(() => Math.ceil(fontSize * 1.2), [fontSize]);
@@ -244,18 +244,29 @@ export function ParticleMorphTextImpl({
     canvas.height = Math.round(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const fontStr = resolveFont();
-    // Measure actual canvas-painted glyph widths so the inline box is guaranteed
-    // to clear the particle word on every viewport (desktop and 390px mobile).
-    ctx.save();
-    ctx.font = fontStr;
-    const wA = Math.ceil(ctx.measureText(wordA).width) + PAD_X;
-    const wB = Math.ceil(ctx.measureText(wordB).width) + PAD_X;
-    ctx.restore();
-    setWordWidths([wA, wB]);
+    const buildWordState = () => {
+      const fontStr = resolveFont();
+      particlesARef.current = sampleText(wordA, fontStr);
+      particlesBRef.current = sampleText(wordB, fontStr);
 
-    particlesARef.current = sampleText(wordA, fontStr);
-    particlesBRef.current = sampleText(wordB, fontStr);
+      // Measure BOTH canvas text metrics AND actual rightmost painted particle
+      // coordinate (including each sprite's radial glow halo) so the inline box
+      // always clears the particle word cleanly before the following space on
+      // every viewport (desktop 1440px and mobile 390px).
+      ctx.save();
+      ctx.font = fontStr;
+      const measureRight = (word: string, pts: Particle[]) => {
+        const textW = ctx.measureText(word).width;
+        const glowRight = pts.reduce((max, p) => Math.max(max, p.x + p.r * 2.55), 0) - PAD_X;
+        return Math.ceil(Math.max(textW, glowRight)) + Math.ceil(fontSize * 0.1);
+      };
+      const wA = measureRight(wordA, particlesARef.current);
+      const wB = measureRight(wordB, particlesBRef.current);
+      ctx.restore();
+      setWordWidths([wA, wB]);
+    };
+
+    buildWordState();
     const sprites = buildSprites(hexToRgb(gradientFrom), hexToRgb(gradientTo));
 
     let cancelled = false;
@@ -333,6 +344,18 @@ export function ParticleMorphTextImpl({
     drawParticles(0, performance.now());
     setPainted(true);
 
+    // Re-sample and re-measure once web fonts finish loading so glyph metrics
+    // and inline box width stay locked to the final rendered font.
+    if (typeof document !== 'undefined' && document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        if (cancelled) return;
+        buildWordState();
+        if (morphT === 0) {
+          drawParticles(0, performance.now());
+        }
+      });
+    }
+
     if (!reduceMotionRef.current) {
       const startCycle = () => {
         if (cancelled) return;
@@ -397,6 +420,7 @@ export function ParticleMorphTextImpl({
       className={`relative inline-block align-baseline ${className}`}
       style={{
         verticalAlign: 'baseline',
+        width: activeWidth ? `${activeWidth}px` : undefined,
         minWidth: activeWidth ? `${activeWidth}px` : undefined,
         top: nudgeY ? `${nudgeY}em` : undefined,
       }}

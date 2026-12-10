@@ -299,7 +299,7 @@ export default async function AboutPage({ params: { locale } }: Props) {
         <GMISectionLazy />
       </div>
 
-      <div className="lazy-section">
+      <div id="capabilities" className="lazy-section scroll-mt-20">
         <ProductCardsLazy />
       </div>
 

@@ -531,7 +531,7 @@
     "mission": {
       "title": "Notre Mission",
       "p1": "Nous construisons le runtime d’agents IA le plus avancé pour les développeurs qui veulent créer des systèmes intelligents et adaptatifs sans compromettre le contrôle, la sécurité ou les performances.",
-      "p2": "AgentOS combine une orchestration IA de pointe avec une infrastructure prête pour la production, permettant aux développeurs de construire de simples chatbots aux systèmes multi-agents complexes avec une architecture de mémoire {span}."
+      "p2": "AgentOS combine une orchestration IA de pointe avec une infrastructure prête pour la production, permettant aux développeurs de construire de simples chatbots aux systèmes multi-agents complexes avec une architecture de mémoire cognitive."
     },
     "team": {
       "title": "L’Équipe",
