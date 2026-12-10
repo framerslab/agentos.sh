@@ -1111,5 +1111,8 @@
     "launch": "Iniciar simulação",
     "learnMore": "Saiba mais sobre o Paracosm",
     "learnMoreAria": "Saiba mais sobre o Paracosm: leia o post de lançamento"
+  },
+  "themeSelector": {
+    "footerDefault": "Padrão: Twilight Neo · troca instantânea"
   }
 }

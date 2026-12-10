@@ -1111,5 +1111,8 @@
     "launch": "启动仿真",
     "learnMore": "进一步了解 Paracosm",
     "learnMoreAria": "进一步了解 Paracosm:阅读发布文章"
+  },
+  "themeSelector": {
+    "footerDefault": "默认：Twilight Neo · 随时流畅切换"
   }
 }

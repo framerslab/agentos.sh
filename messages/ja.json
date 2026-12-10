@@ -1111,5 +1111,8 @@
     "launch": "シミュレーションを開始",
     "learnMore": "Paracosm について詳しく",
     "learnMoreAria": "Paracosm について詳しく: ローンチ記事を読む"
+  },
+  "themeSelector": {
+    "footerDefault": "標準: Twilight Neo · いつでも切替可能"
   }
 }

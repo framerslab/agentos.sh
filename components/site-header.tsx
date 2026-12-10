@@ -152,13 +152,8 @@ export function SiteHeader() {
       className="fixed top-0 z-50 w-full animate-fade-in"
       style={{ willChange: 'transform' }}
     >
-      {/* Crisp translucent glass header bar with whisper-thin iridescent bottom hairline */}
-      <div
-        className="absolute inset-0 backdrop-blur-xl border-b border-[var(--color-border-subtle)] shadow-[0_4px_20px_rgba(4,6,15,0.28)]"
-        style={{
-          backgroundColor: 'color-mix(in oklab, var(--color-background-primary) 95%, transparent)',
-        }}
-      />
+      {/* Crisp translucent glass header bar with Safari 16.1 @supports fallback + whisper-thin iridescent bottom hairline */}
+      <div className="site-header-backdrop absolute inset-0 backdrop-blur-xl border-b border-[var(--color-border-subtle)] shadow-[0_4px_20px_rgba(4,6,15,0.28)]" />
       {/* Iridescent bottom hairline */}
       <div
         className="pointer-events-none absolute bottom-0 left-0 right-0 h-[1px] opacity-60"
@@ -226,7 +221,7 @@ export function SiteHeader() {
           {/* GitHub — desktop only */}
           <a
             href="https://github.com/framerslab/agentos"
-            className="relative hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--color-border-subtle)] bg-white/60 dark:bg-white/[0.04] text-[13px] text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)]/60 transition-colors duration-200 group"
+            className="relative hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--color-border-subtle)] bg-white/60 dark:bg-white/[0.04] text-[13px] text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors duration-200 group"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Open AgentOS on GitHub"
@@ -255,7 +250,7 @@ export function SiteHeader() {
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
             onClick={() => setMenuOpen((open) => !open)}
-            className="inline-flex items-center justify-center p-1.5 rounded-lg border border-[var(--color-border-subtle)] bg-white/60 dark:bg-white/[0.04] hover:border-[var(--color-accent-primary)]/60 transition-colors xl:hidden min-h-[38px] min-w-[38px]"
+            className="inline-flex items-center justify-center p-1.5 rounded-lg border border-[var(--color-border-subtle)] bg-white/60 dark:bg-white/[0.04] hover:border-[var(--color-accent-primary)] transition-colors xl:hidden min-h-[38px] min-w-[38px]"
           >
             {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>

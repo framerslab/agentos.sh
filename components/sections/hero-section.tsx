@@ -20,7 +20,6 @@ import { useLocale, useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
 import { LinkButton } from '../ui/LinkButton';
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard';
-import { applyVisualTheme } from '@/lib/visual-design-system';
 import { loadPublicStats } from '@/lib/public-stats';
 import { useTheme } from 'next-themes';
 
@@ -49,41 +48,17 @@ const ParticleMorphText = dynamic(
 const HeroSectionInner = memo(function HeroSectionInner() {
   const t = useTranslations('hero');
   const locale = useLocale();
-  const { theme: currentTheme, resolvedTheme } = useTheme();
+  const { resolvedTheme } = useTheme();
   const { copied, copy: copyToClipboard } = useCopyToClipboard();
   const [githubStars, setGithubStars] = useState<number | null>(null);
   const [githubForks, setGithubForks] = useState<number | null>(null);
   const [npmWeekly, setNpmWeekly] = useState<number | null>(null);
   const [mounted, setMounted] = useState(false);
-  const [morphFontSize, setMorphFontSize] = useState(48);
   const isDark = mounted ? resolvedTheme !== 'light' : true;
 
   useEffect(() => {
     setMounted(true);
   }, []);
-
-  useEffect(() => {
-    if (!mounted) return;
-    const update = () => {
-      const w = window.innerWidth;
-      setMorphFontSize(w >= 1024 ? 52 : w >= 640 ? 42 : 32);
-    };
-    update();
-    window.addEventListener('resize', update, { passive: true });
-    return () => window.removeEventListener('resize', update);
-  }, [mounted]);
-
-  useEffect(() => {
-    if (!mounted) return;
-    const themeMap: Record<string, string> = {
-      'sakura-sunset': 'sakura-sunset',
-      'twilight-neo': 'twilight-neo',
-      'aurora-daybreak': 'aurora-daybreak',
-      'warm-embrace': 'warm-embrace',
-      'retro-terminus': 'retro-terminus',
-    };
-    applyVisualTheme(themeMap[currentTheme || ''] || 'aurora-daybreak', isDark);
-  }, [currentTheme, isDark, mounted]);
 
   useEffect(() => {
     let cancelled = false;
@@ -115,28 +90,32 @@ const HeroSectionInner = memo(function HeroSectionInner() {
       detail: 'Mid-task JavaScript functions, judge-approved and sandboxed.',
       href: `${prefix}/features/#emergent`,
       icon: Wrench,
-      accent: '#22d3ee',
+      accentDark: '#38ebff',
+      accentLight: '#005b70',
     },
     {
       title: 'Specialist spawning',
       detail: 'spawn_specialist mints new agents at runtime when rosters fall short.',
       href: `${prefix}/features/#agency`,
       icon: Network,
-      accent: '#a78bfa',
+      accentDark: '#caa3ff',
+      accentLight: '#5b21b6',
     },
     {
       title: 'Cognitive memory',
       detail: 'Ebbinghaus decay, reconsolidation, and retrieval-induced forgetting.',
       href: `${prefix}/features/#cognitive`,
       icon: Brain,
-      accent: '#f472b6',
+      accentDark: '#f9a8d4',
+      accentLight: '#9d174d',
     },
     {
       title: '85.6% LongMemEval-S',
       detail: 'Reader router (gpt-4o + gpt-5-mini); 84.2% on gpt-4o alone.',
       href: `${prefix}/blog/agentos-memory-sota-longmemeval/`,
       icon: Trophy,
-      accent: '#34d399',
+      accentDark: '#5eead4',
+      accentLight: '#047857',
     },
   ];
 
@@ -174,10 +153,10 @@ const HeroSectionInner = memo(function HeroSectionInner() {
               <span aria-hidden="true">
                 <ParticleMorphText
                   words={['Emergent', 'Adaptive']}
-                  interval={6200}
-                  fontSize={morphFontSize}
-                  gradientFrom={isDark ? '#8b74ff' : '#5b21b6'}
-                  gradientTo={isDark ? '#e879f9' : '#a21caf'}
+                  interval={4200}
+                  gradientFrom={isDark ? '#38ebff' : '#005b70'}
+                  gradientTo={isDark ? '#caa3ff' : '#5b21b6'}
+                  fallbackColorVar="--color-accent-primary"
                   startIndex={0}
                   synchronized
                 />{' '}
@@ -186,10 +165,10 @@ const HeroSectionInner = memo(function HeroSectionInner() {
                 <span className="text-[var(--color-text-secondary)]">for </span>
                 <ParticleMorphText
                   words={['adaptive', 'emergent']}
-                  interval={6200}
-                  fontSize={morphFontSize}
-                  gradientFrom={isDark ? '#c084fc' : '#7e22ce'}
-                  gradientTo={isDark ? '#f472b6' : '#db2777'}
+                  interval={4200}
+                  gradientFrom={isDark ? '#caa3ff' : '#5b21b6'}
+                  gradientTo={isDark ? '#4ef0ff' : '#005b70'}
+                  fallbackColorVar="--color-accent-secondary"
                   startIndex={0}
                   synchronized
                 />{' '}
@@ -197,12 +176,12 @@ const HeroSectionInner = memo(function HeroSectionInner() {
               </span>
             </h1>
 
-            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-text-link)]">
+            <p className="mb-4 text-[14px] font-semibold uppercase tracking-[0.16em] text-[var(--color-text-link)]">
               Open-Source TypeScript AI Agent Framework
             </p>
 
             <p
-              className="mb-6 max-w-xl text-[15px] sm:text-[17px] leading-[1.65] text-[var(--color-text-secondary)]"
+              className="mb-6 max-w-xl text-[17px] sm:text-[18.5px] leading-[1.68] text-[var(--color-text-secondary)]"
               style={{ textWrap: 'pretty' }}
               itemProp="abstract"
             >
@@ -227,7 +206,7 @@ const HeroSectionInner = memo(function HeroSectionInner() {
                 href="https://github.com/framerslab/agentos"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.14] bg-white/80 dark:bg-white/[0.04] backdrop-blur-md px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] transition-all hover:border-[var(--color-accent-primary)]/60 hover:bg-white dark:hover:bg-white/[0.08]"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.14] bg-white/80 dark:bg-white/[0.04] backdrop-blur-md px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] transition-all hover:border-[var(--color-accent-primary)] hover:bg-white dark:hover:bg-white/[0.08]"
                 itemProp="codeRepository"
               >
                 <Github className="h-4 w-4" aria-hidden="true" />
@@ -241,29 +220,29 @@ const HeroSectionInner = memo(function HeroSectionInner() {
                 type="button"
                 onClick={copyCommand}
                 aria-label={copied ? t('copiedToClipboard') : t('copyAria')}
-                className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.12] bg-white/80 dark:bg-white/[0.035] backdrop-blur-md px-3.5 py-1.5 font-mono text-[13.5px] text-[var(--color-text-primary)] transition-colors hover:border-[var(--color-accent-primary)]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.18] bg-white/85 dark:bg-white/[0.045] backdrop-blur-md px-3.5 py-1.5 font-mono text-[14px] text-[var(--color-text-primary)] transition-colors hover:border-[var(--color-accent-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
               >
-                <Terminal className="h-3.5 w-3.5 shrink-0 text-[var(--color-text-link)]" aria-hidden="true" />
+                <Terminal className="h-4 w-4 shrink-0 text-[var(--color-text-link)]" aria-hidden="true" />
                 <span>{copied ? t('copiedToClipboard') : t('codeLabel')}</span>
                 {copied ? (
-                  <Check className="h-3.5 w-3.5 shrink-0 text-emerald-400" aria-hidden="true" />
+                  <Check className="h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
                 ) : (
-                  <Copy className="h-3.5 w-3.5 shrink-0 text-[var(--color-text-muted)]" aria-hidden="true" />
+                  <Copy className="h-4 w-4 shrink-0 text-[var(--color-text-secondary)]" aria-hidden="true" />
                 )}
               </button>
               <a
                 href="#code"
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-violet-500/35 dark:border-cyan-400/30 bg-violet-500/[0.07] dark:bg-cyan-400/[0.07] px-3.5 py-1.5 text-[13.5px] font-semibold text-[var(--color-text-link)] transition-colors hover:border-[var(--color-accent-primary)] hover:bg-violet-500/15 dark:hover:bg-cyan-400/15"
+                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-violet-500/40 dark:border-cyan-400/40 bg-violet-500/[0.08] dark:bg-cyan-400/[0.09] px-3.5 py-1.5 text-[14px] font-semibold text-[var(--color-text-link)] transition-colors hover:border-[var(--color-accent-primary)] hover:bg-violet-500/15 dark:hover:bg-cyan-400/20"
               >
-                <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <Code2 className="h-4 w-4" aria-hidden="true" />
                 <span>See code examples</span>
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </a>
             </div>
 
             {/* Live GitHub & npm telemetry */}
             <div
-              className="mb-3 flex min-h-[22px] flex-wrap items-center gap-x-4 gap-y-1.5 text-[13.5px] text-[var(--color-text-muted)] tabular-nums"
+              className="mb-3 flex min-h-[24px] flex-wrap items-center gap-x-4 gap-y-1.5 text-[14.5px] text-[var(--color-text-secondary)] tabular-nums"
               aria-label="Project statistics"
             >
               {githubStars !== null && (
@@ -420,29 +399,30 @@ const HeroSectionInner = memo(function HeroSectionInner() {
         >
           {highlights.map((h, i) => {
             const Icon = h.icon;
+            const accent = isDark ? h.accentDark : h.accentLight;
             return (
               <a
                 key={h.title}
                 href={h.href}
-                className="group relative overflow-hidden rounded-xl border border-slate-200/80 dark:border-white/[0.08] bg-white/75 dark:bg-white/[0.03] backdrop-blur-md p-3.5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-violet-400/50 dark:hover:border-cyan-400/35 hover:bg-white dark:hover:bg-white/[0.055] hover:shadow-[0_8px_24px_rgba(15,23,42,0.12)] dark:hover:shadow-[0_8px_28px_rgba(0,0,0,0.35)]"
+                className="hero-cap-card group relative overflow-hidden rounded-xl border backdrop-blur-md p-4 text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(15,23,42,0.12)] dark:hover:shadow-[0_8px_28px_rgba(0,0,0,0.45)]"
               >
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] opacity-60 group-hover:opacity-100 transition-opacity"
+                  className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] opacity-75 group-hover:opacity-100 transition-opacity"
                   style={{
-                    background: `linear-gradient(90deg, transparent, ${h.accent}, transparent)`,
+                    background: `linear-gradient(90deg, transparent, ${accent}, transparent)`,
                   }}
                 />
-                <div className="mb-1.5 flex items-center gap-2">
+                <div className="mb-2 flex items-center gap-2.5">
                   <span
-                    className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-black/5 dark:border-white/10"
-                    style={{ backgroundColor: `${h.accent}18`, color: h.accent }}
+                    className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-black/15 dark:border-white/15"
+                    style={{ backgroundColor: `${accent}18`, color: accent }}
                     aria-hidden="true"
                   >
-                    <Icon className="h-3.5 w-3.5" />
+                    <Icon className="h-4 w-4" />
                   </span>
                   <div
-                    className={`text-[14px] font-semibold leading-snug ${
+                    className={`text-[15.5px] font-semibold leading-snug ${
                       i === 0
                         ? 'brand-gradient-text'
                         : 'text-[var(--color-text-primary)] group-hover:text-[var(--color-text-link)] transition-colors'
@@ -451,7 +431,7 @@ const HeroSectionInner = memo(function HeroSectionInner() {
                     {h.title}
                   </div>
                 </div>
-                <div className="text-[13px] leading-relaxed text-[var(--color-text-muted)]">
+                <div className="text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">
                   {h.detail}
                 </div>
               </a>
@@ -460,9 +440,9 @@ const HeroSectionInner = memo(function HeroSectionInner() {
         </div>
 
         {/* Compliance row */}
-        <div className="mt-4 flex flex-wrap items-center gap-3 text-xs text-[var(--color-text-muted)]">
-          <span className="inline-flex items-center gap-1">
-            <Shield className="h-3.5 w-3.5 text-[var(--color-text-link)]" aria-hidden="true" />
+        <div className="mt-5 flex flex-wrap items-center gap-3 text-[14px] text-[var(--color-text-secondary)]">
+          <span className="inline-flex items-center gap-1.5">
+            <Shield className="h-4 w-4 text-[var(--color-text-link)]" aria-hidden="true" />
             {t('compliance.gdpr')}
           </span>
           <span aria-hidden="true">·</span>

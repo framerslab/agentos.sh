@@ -42,19 +42,32 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             __html: `
               (function() {
                 try {
-                  var THEME_VERSION = '2026-04-29-twilight-default';
+                  var THEME_VERSION = '2026-12-10-twilight-neo-aaa';
                   var modeKey = 'agentos-mode';
                   var themeKey = 'agentos-theme';
                   var versionKey = 'agentos-theme-version';
+                  var validThemes = {
+                    'sakura-sunset': 1,
+                    'twilight-neo': 1,
+                    'aurora-daybreak': 1,
+                    'warm-embrace': 1,
+                    'retro-terminus': 1
+                  };
 
-                  var ver = localStorage.getItem(versionKey);
-                  if (ver !== THEME_VERSION) {
-                    localStorage.setItem(versionKey, THEME_VERSION);
-                    localStorage.removeItem(themeKey);
-                  }
+                  var savedTheme = localStorage.getItem(themeKey);
+                  var theme = (savedTheme && Object.prototype.hasOwnProperty.call(validThemes, savedTheme)) ? savedTheme : 'twilight-neo';
+
+                  try {
+                    var ver = localStorage.getItem(versionKey);
+                    if (ver !== THEME_VERSION) {
+                      localStorage.setItem(versionKey, THEME_VERSION);
+                    }
+                  } catch (e) { /* quota-full storage must not discard read preferences */ }
 
                   var mode = localStorage.getItem(modeKey);
-                  if (!mode || mode === 'system') {
+                  if (!mode) {
+                    mode = 'dark';
+                  } else if (mode === 'system') {
                     mode = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
                   }
                   if (mode === 'dark') {
@@ -65,7 +78,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                     document.documentElement.style.colorScheme = 'light';
                   }
 
-                  var theme = localStorage.getItem(themeKey) || 'twilight-neo';
                   document.documentElement.setAttribute('data-theme', theme);
 
                   // BenchmarkBanner dismissal — sync-check before paint so
