@@ -1,7 +1,8 @@
 name: Analytics choices
 
-# Builds the static export with made-up Google Analytics and Clarity ids, serves out/ and checks in
-# Chromium that nothing reaches Google or Microsoft before a visitor's yes (e2e/consent.spec.mjs).
+# Builds the static export with made-up Plausible, Google Analytics, PostHog, and Clarity ids,
+# serves out/ and checks in Chromium that nothing reaches Google, PostHog, or Microsoft before a
+# visitor's yes and that Plausible respects Reject all and GPC/DNT (e2e/consent.spec.mjs).
 
 on:
   pull_request:

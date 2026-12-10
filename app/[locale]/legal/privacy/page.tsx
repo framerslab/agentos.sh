@@ -28,7 +28,7 @@ export async function generateMetadata({ params: { locale } }: MetadataProps): P
   };
 }
 
-const Sections = [
+const getSections = (locale: string) => [
   {
     title: "Open-source, self-hosted runtime",
     body: (
@@ -83,7 +83,7 @@ const Sections = [
         <p>
           If your browser sends Global Privacy Control or Do Not Track, all analytics purposes (including cookieless
           page counts) stay off. The{" "}
-          <a href="/en/legal/cookies/" className="font-semibold text-brand hover:underline">cookie policy</a> lists every
+          <a href={`/${locale}/legal/cookies/`} className="font-semibold text-brand hover:underline">cookie policy</a> lists every
           cookie and local storage key and how long it lasts.
         </p>
       </div>
@@ -102,7 +102,8 @@ const Sections = [
   }
 ];
 
-export default function PrivacyPage() {
+export default function PrivacyPage({ params: { locale } }: MetadataProps) {
+  const Sections = getSections(locale);
   return (
     <article className="space-y-12">
       <header className="space-y-4 text-center">

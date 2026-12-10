@@ -137,12 +137,13 @@ for (const path of PAGES) {
       expect(seen.gated.some((u) => u.includes('posthog.com/static/array.js'))).toBe(true);
       expect(seen.gated.some((u) => u.includes('clarity.ms'))).toBe(false);
 
-      // PostHog initialized with opt_out_capturing_by_default, opted in, and sent one path-only $pageview (no query string).
+      // PostHog initialized with opt_out_capturing_by_default, opted in without $opt_in URL leak, and sent one path-only $pageview.
       const phCalls = await page.evaluate(() => window.__phCalls || []);
       const initCall = phCalls.find((c) => c[0] === 'init');
       expect(initCall?.[2]?.opt_out_capturing_by_default).toBe(true);
       expect(initCall?.[2]?.person_profiles).toBe('identified_only');
       expect(initCall?.[2]?.autocapture).toBe(false);
+      expect(initCall?.[2]?.save_campaign_params).toBe(false);
       const pvCalls = phCalls.filter((c) => c[0] === 'capture' && c[1] === '$pageview');
       expect(pvCalls).toHaveLength(1);
       expect(pvCalls[0][2].$current_url).not.toContain('secret123');
@@ -154,6 +155,17 @@ for (const path of PAGES) {
       await settle(page);
       const pvAfter = await page.evaluate(() => (window.__phCalls || []).filter((c) => c[0] === 'capture' && c[1] === '$pageview'));
       expect(pvAfter).toHaveLength(1);
+    });
+
+    test('pre-existing localStorage.plausible_ignore is respected on first visit and never wiped', async ({ context, page }) => {
+      await context.addInitScript(() => {
+        localStorage.setItem('plausible_ignore', 'true');
+      });
+      const seen = await watch(context, page);
+      await page.goto(BASE + path);
+      await settle(page);
+      expect(seen.plausible).toEqual([]);
+      expect(await page.evaluate(() => localStorage.getItem('plausible_ignore'))).toBe('true');
     });
 
     test('returning visitor with pre-PostHog GA-only consent does NOT load PostHog until re-disclosed', async ({ context, page }) => {

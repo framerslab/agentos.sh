@@ -287,7 +287,7 @@ export default async function LocaleLayout({
           id="analytics-choices"
           src="/consent/consent.js"
           strategy="lazyOnload"
-          data-plausible-domain={process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN || 'agentos.sh'}
+          data-plausible-domain={process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN || undefined}
           data-plausible-host="https://analytics.manic.agency"
           data-ga={process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || undefined}
           data-posthog={process.env.NEXT_PUBLIC_POSTHOG_KEY || undefined}

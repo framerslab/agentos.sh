@@ -56,10 +56,18 @@ const Sections = [
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
               <tr>
-                <td className="py-2 pr-4"><code>theme</code></td>
+                <td className="py-2 pr-4"><code>agentos-mode</code>, <code>agentos-theme</code>, <code>agentos-theme-version</code></td>
                 <td className="py-2 pr-4">Functional</td>
                 <td className="py-2 pr-4">
-                  Stores your light/dark mode preference so the site does not flash on reload.
+                  Stores your light/dark mode and theme palette preference so the site does not flash on reload.
+                </td>
+                <td className="py-2">Persistent (localStorage)</td>
+              </tr>
+              <tr>
+                <td className="py-2 pr-4"><code>agentos-banner-2026-04-29</code></td>
+                <td className="py-2 pr-4">Functional</td>
+                <td className="py-2 pr-4">
+                  Remembers if you dismissed the top benchmark announcement banner.
                 </td>
                 <td className="py-2">Persistent (localStorage)</td>
               </tr>
@@ -89,16 +97,16 @@ const Sections = [
                 <td className="py-2">Up to 2 years</td>
               </tr>
               <tr>
-                <td className="py-2 pr-4"><code>ph_*</code></td>
+                <td className="py-2 pr-4"><code>ph_*</code>, <code>__ph_opt_in_out_*</code></td>
                 <td className="py-2 pr-4">Measurement</td>
                 <td className="py-2 pr-4">
-                  PostHog (when configured) &mdash; anonymous product analytics with path-only page views
-                  and no autocapture or recordings. Set only after you turn Measurement on.
+                  PostHog (when configured) &mdash; anonymous product analytics cookies and browser storage
+                  with path-only page views and no autocapture or recordings. Set only after you turn Measurement on.
                 </td>
-                <td className="py-2">Up to 1 year</td>
+                <td className="py-2">Up to 1 year (cookies / localStorage / sessionStorage)</td>
               </tr>
               <tr>
-                <td className="py-2 pr-4"><code>_clck</code>, <code>_clsk</code>, <code>CLID</code></td>
+                <td className="py-2 pr-4"><code>_clck</code>, <code>_clsk</code>, <code>CLID</code>, <code>MUID</code></td>
                 <td className="py-2 pr-4">Session recordings</td>
                 <td className="py-2 pr-4">
                   Microsoft Clarity &mdash; session recordings and heatmaps, with all page text masked.
@@ -158,6 +166,19 @@ const Sections = [
     )
   },
   {
+    title: "Plausible Analytics (self-hosted)",
+    body: (
+      <div className="space-y-3 text-slate-700 dark:text-slate-200">
+        <p>
+          We run our own self-hosted Plausible Community Edition instance (<code>analytics.manic.agency</code>)
+          for aggregate, cookieless page counts. It sets no cookies, stores no personal identifiers, and does
+          not track you across sites. Choosing <strong>Reject all</strong>, turning off{" "}
+          <strong>Cookieless page counts</strong>, or sending Global Privacy Control / Do Not Track stops it.
+        </p>
+      </div>
+    )
+  },
+  {
     title: "Google Analytics",
     body: (
       <div className="space-y-3 text-slate-700 dark:text-slate-200">
@@ -175,6 +196,37 @@ const Sections = [
             rel="noopener noreferrer"
           >
             Google Privacy Policy
+          </a>
+          .
+        </p>
+      </div>
+    )
+  },
+  {
+    title: "PostHog",
+    body: (
+      <div className="space-y-3 text-slate-700 dark:text-slate-200">
+        <p>
+          When configured, PostHog (US Cloud, <code>us.i.posthog.com</code>) loads only after you turn
+          Measurement on. We configure it with <code>person_profiles: &apos;identified_only&apos;</code>,
+          autocapture off, session recording and surveys off, and path-only page views (no query parameters).
+          PostHog processes this data for us as a processor under the{" "}
+          <a
+            href="https://posthog.com/dpa"
+            className="font-semibold text-brand hover:underline"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            PostHog Data Processing Agreement
+          </a>
+          {" "}and{" "}
+          <a
+            href="https://posthog.com/privacy"
+            className="font-semibold text-brand hover:underline"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Privacy Policy
           </a>
           .
         </p>

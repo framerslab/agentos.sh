@@ -30,14 +30,18 @@
   var PLAUSIBLE_IGNORE_KEY = 'plausible_ignore';
   var VERSION = '2026-12-10';
   var GOOGLE_COOKIES = ['_ga', '_gid', '_gat'];
-  var CLARITY_COOKIES = ['_clck', '_clsk', 'CLID', 'MUID', 'ANONCHK'];
+  var CLARITY_COOKIES = ['_clck', '_clsk', 'CLID', 'MUID', 'ANONCHK', 'MR', 'SM'];
   var POSTHOG_COOKIES = ['ph', '__ph'];
 
   var script = document.currentScript || document.querySelector('script[src*="/consent/consent.js"]');
   var data = (script && script.dataset) || {};
+  var rawHost = (data.plausibleHost || 'https://analytics.manic.agency').trim().replace(/\/+$/, '');
+  var safeHost = /^https:\/\//i.test(rawHost) ? rawHost : 'https://analytics.manic.agency';
+  var rawPolicy = (data.policy || '/legal/cookies').trim();
+  var safePolicy = /^(\/|https:\/\/)/i.test(rawPolicy) ? rawPolicy : '/legal/cookies';
   var ids = {
     plausibleDomain: (data.plausibleDomain || '').trim(),
-    plausibleHost: (data.plausibleHost || 'https://analytics.manic.agency').trim().replace(/\/+$/, ''),
+    plausibleHost: safeHost,
     ga: (data.ga || '').trim(),
     posthog: (data.posthog || '').trim(),
     clarity: (data.clarity || '').trim(),
@@ -45,7 +49,7 @@
   var hasCount = Boolean(ids.plausibleDomain);
   var hasMeasure = Boolean(ids.ga || ids.posthog);
   var hasRecord = Boolean(ids.clarity);
-  var policy = data.policy || '/legal/cookies';
+  var policy = safePolicy;
   var site = data.site || location.hostname;
 
   var PURPOSES = [];
@@ -68,7 +72,8 @@
       name: 'Measurement',
       text:
         measureVendors.join(' and ') +
-        ' measure visits, pages read, and traffic sources. Sets ' +
+        (measureVendors.length === 1 ? ' measures ' : ' measure ') +
+        'visits, pages read, and traffic sources. Sets ' +
         measureCookies.join(' and ') +
         ' cookies.',
     });
@@ -85,8 +90,16 @@
     return { count: false, measure: false, record: false };
   }
 
+  function hasPreexistingPlausibleIgnore() {
+    try {
+      return localStorage.getItem(PLAUSIBLE_IGNORE_KEY) === 'true';
+    } catch (e) {
+      return false;
+    }
+  }
+
   function defaults() {
-    return { count: hasCount, measure: false, record: false };
+    return { count: hasCount && !hasPreexistingPlausibleIgnore(), measure: false, record: false };
   }
 
   function currentVendors() {
@@ -289,7 +302,9 @@
 
   function startPlausible(domain, host) {
     plausibleActive = true;
-    setPlausibleIgnore(false);
+    // Never wipe a visitor's pre-existing plausible_ignore on first-visit auto-boot; store() handles
+    // clearing it when the visitor explicitly accepts or enables Cookieless page counts.
+    if (readStored() !== null) setPlausibleIgnore(false);
     if (loaded.count || loading.count) {
       installPlausibleGate();
       return;
@@ -395,15 +410,21 @@
         autocapture: false,
         capture_pageview: false,
         capture_pageleave: false,
+        capture_dead_clicks: false,
+        capture_heatmaps: false,
+        capture_performance: false,
+        save_campaign_params: false,
+        save_referrer: false,
         disable_session_recording: true,
         disable_surveys: true,
       });
     }
     // Only opt in and emit the initial pageview on an inactive -> active transition so toggling
     // unrelated purposes or receiving a cross-tab storage event never duplicates $pageview.
+    // captureEventName: false suppresses PostHog's automatic $opt_in event (which carries full URL).
     if (!posthogActive) {
       if (typeof window.posthog.opt_in_capturing === 'function') {
-        window.posthog.opt_in_capturing();
+        window.posthog.opt_in_capturing({ captureEventName: false });
       }
       posthogActive = true;
       lastPostHogPath = null;
@@ -725,9 +746,10 @@
     if (root) root.style.display = menuOpen ? 'none' : '';
   });
 
-  // A choice saved in another tab applies here too, so withdrawing in one tab stops the vendors in all.
+  // A choice saved or cleared in another tab applies here too, so withdrawing in one tab stops vendors in all.
   window.addEventListener('storage', function (event) {
-    if (event.key !== KEY) return;
+    if (event.storageArea && event.storageArea !== localStorage) return;
+    if (event.key !== null && event.key !== KEY) return;
     // Another tab wrote or removed the choice, so storage works and holds the newest answer.
     remembered = null;
     rememberedVendors = null;
@@ -737,7 +759,7 @@
   });
 
   document.addEventListener('keydown', function (event) {
-    if (event.key === 'Escape' && root && readStored() !== null) close();
+    if (event.key === 'Escape' && root && (signalOff() || readStored() !== null)) close();
   });
 
   function start() {
