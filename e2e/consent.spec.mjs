@@ -14,6 +14,9 @@ const PAGES = (process.env.CONSENT_PAGES || '/').split(',').map((p) => p.trim())
 const PICTURES = process.env.CONSENT_PICTURES || '';
 const GATED_VENDOR = /(^|\.)(googletagmanager\.com|google-analytics\.com|doubleclick\.net|clarity\.ms|bing\.com|posthog\.com)$/;
 const PLAUSIBLE_HOST = /(^|\.)analytics\.manic\.agency$/;
+const POSTHOG_HOST = /(^|\.)posthog\.com$/;
+const GTM_HOST = /(^|\.)googletagmanager\.com$/;
+const CLARITY_HOST = /(^|\.)clarity\.ms$/;
 const ANALYTICS_COOKIE = /^(_ga|_gid|_gat|_clck|_clsk|MUID|CLID|ANONCHK|ph|__ph)(_|$)/;
 
 const POSTHOG_MOCK = `
@@ -39,6 +42,16 @@ function matchesHost(url, pattern) {
   }
 }
 
+function matchesUrl(url, hostPattern, pathPrefix) {
+  try {
+    const parsed = new URL(url);
+    if (!hostPattern.test(parsed.hostname)) return false;
+    return pathPrefix ? parsed.pathname.startsWith(pathPrefix) : true;
+  } catch {
+    return false;
+  }
+}
+
 async function watch(context, page) {
   const seen = { gated: [], plausible: [] };
   await context.route(
@@ -46,8 +59,8 @@ async function watch(context, page) {
     (route) => {
       const urlStr = route.request().url();
       let body = '';
-      if (urlStr.includes('posthog.com/static/array.js')) body = POSTHOG_MOCK;
-      else if (urlStr.includes('analytics.manic.agency/js/script.js')) body = PLAUSIBLE_MOCK;
+      if (matchesUrl(urlStr, POSTHOG_HOST, '/static/array.js')) body = POSTHOG_MOCK;
+      else if (matchesUrl(urlStr, PLAUSIBLE_HOST, '/js/script.js')) body = PLAUSIBLE_MOCK;
       return route.fulfill({ status: 200, contentType: 'application/javascript', body });
     },
   );
@@ -92,7 +105,7 @@ for (const path of PAGES) {
       const classes = await bar(page).locator('.aoc-keys button').evaluateAll((b) => b.map((x) => x.className));
       expect(new Set(classes).size).toBe(1);
       await settle(page);
-      expect(seen.plausible.some((u) => u.includes('/js/script.js'))).toBe(true);
+      expect(seen.plausible.some((u) => matchesUrl(u, PLAUSIBLE_HOST, '/js/script.js'))).toBe(true);
       expect(seen.gated).toEqual([]);
       expect(await analyticsCookies(context)).toEqual([]);
     });
@@ -133,9 +146,9 @@ for (const path of PAGES) {
       await bar(page).getByRole('switch', { name: 'Measurement' }).click();
       await key(page, 'Save choices').click();
       await settle(page);
-      expect(seen.gated.some((u) => u.includes('googletagmanager.com/gtag/js'))).toBe(true);
-      expect(seen.gated.some((u) => u.includes('posthog.com/static/array.js'))).toBe(true);
-      expect(seen.gated.some((u) => u.includes('clarity.ms'))).toBe(false);
+      expect(seen.gated.some((u) => matchesUrl(u, GTM_HOST, '/gtag/js'))).toBe(true);
+      expect(seen.gated.some((u) => matchesUrl(u, POSTHOG_HOST, '/static/array.js'))).toBe(true);
+      expect(seen.gated.some((u) => matchesHost(u, CLARITY_HOST))).toBe(false);
 
       // PostHog initialized with opt_out_capturing_by_default, opted in without $opt_in URL leak, and sent one path-only $pageview.
       const phCalls = await page.evaluate(() => window.__phCalls || []);
@@ -178,8 +191,8 @@ for (const path of PAGES) {
       const seen = await watch(context, page);
       await page.goto(BASE + path);
       await settle(page);
-      expect(seen.gated.some((u) => u.includes('googletagmanager.com/gtag/js'))).toBe(true);
-      expect(seen.gated.some((u) => u.includes('posthog.com'))).toBe(false);
+      expect(seen.gated.some((u) => matchesUrl(u, GTM_HOST, '/gtag/js'))).toBe(true);
+      expect(seen.gated.some((u) => matchesHost(u, POSTHOG_HOST))).toBe(false);
     });
 
     test('Accept all loads GA4, PostHog, and Clarity, and turning them off from footer opts out PostHog and clears all cookies', async ({ context, page }) => {
@@ -187,9 +200,9 @@ for (const path of PAGES) {
       await page.goto(BASE + path);
       await key(page, 'Accept all').click();
       await settle(page);
-      expect(seen.gated.some((u) => u.includes('googletagmanager.com/gtag/js'))).toBe(true);
-      expect(seen.gated.some((u) => u.includes('posthog.com/static/array.js'))).toBe(true);
-      expect(seen.gated.some((u) => u.includes('clarity.ms/tag/'))).toBe(true);
+      expect(seen.gated.some((u) => matchesUrl(u, GTM_HOST, '/gtag/js'))).toBe(true);
+      expect(seen.gated.some((u) => matchesUrl(u, POSTHOG_HOST, '/static/array.js'))).toBe(true);
+      expect(seen.gated.some((u) => matchesUrl(u, CLARITY_HOST, '/tag/'))).toBe(true);
 
       const host = new URL(BASE).hostname;
       await context.addCookies(
