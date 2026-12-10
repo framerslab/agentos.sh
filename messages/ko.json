@@ -43,7 +43,8 @@
       "githubStars": "GitHub 스타",
       "contributors": "기여자",
       "forks": "포크",
-      "securityScore": "보안 점수"
+      "securityScore": "보안 점수",
+      "npmWeekly": "npm/주"
     },
     "compliance": {
       "gdpr": "PII 마스킹 가드레일 팩",

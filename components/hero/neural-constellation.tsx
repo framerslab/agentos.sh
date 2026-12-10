@@ -296,14 +296,18 @@ export const NeuralConstellation = memo(function NeuralConstellation({
 
     let last = performance.now();
     const loop = (now: number) => {
+      // Cap canvas repaints near ~30fps (32ms) to cut mobile main-thread/GPU work.
+      // `last` intentionally advances only on painted frames so `dt` accumulates across skipped frames.
       const elapsed = now - last;
       if (elapsed >= 32) {
         const dt = Math.min(48, elapsed);
         last = now;
         if (isVisibleRef.current && !document.hidden) {
           tRef.current += dt;
-          pointerRef.current.x += (pointerRef.current.tx - pointerRef.current.x) * 0.06;
-          pointerRef.current.y += (pointerRef.current.ty - pointerRef.current.y) * 0.06;
+          // Frame-rate-independent smoothing equivalent to 0.06 per 60Hz tick
+          const alpha = 1 - Math.pow(0.94, dt / 16.67);
+          pointerRef.current.x += (pointerRef.current.tx - pointerRef.current.x) * alpha;
+          pointerRef.current.y += (pointerRef.current.ty - pointerRef.current.y) * alpha;
           drawFrame(tRef.current);
         }
       }

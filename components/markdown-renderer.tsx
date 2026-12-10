@@ -416,7 +416,7 @@ const CodeBlock = memo(function CodeBlock({
         <pre className="m-0 font-mono text-[14px] leading-[1.65] whitespace-pre">
           <code>
             {lines.map((lineTokens, lineIdx) => (
-              <span key={lineIdx} className="block">
+              <span key={lineIdx} className="block min-h-[1.65em]">
                 {showLineNumbers && (
                   <span
                     aria-hidden="true"
@@ -427,15 +427,11 @@ const CodeBlock = memo(function CodeBlock({
                     {lineIdx + 1}
                   </span>
                 )}
-                {lineTokens.length === 0 ? (
-                  '\u200B'
-                ) : (
-                  lineTokens.map((tok, tokIdx) => (
-                    <span key={tokIdx} className={tokenClasses[tok.kind]}>
-                      {tok.value}
-                    </span>
-                  ))
-                )}
+                {lineTokens.map((tok, tokIdx) => (
+                  <span key={tokIdx} className={tokenClasses[tok.kind]}>
+                    {tok.value}
+                  </span>
+                ))}
               </span>
             ))}
           </code>

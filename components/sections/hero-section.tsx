@@ -299,7 +299,7 @@ const HeroSectionInner = memo(function HeroSectionInner() {
                   <strong className="font-semibold text-[var(--color-text-primary)]">
                     {npmWeekly.toLocaleString()}
                   </strong>{' '}
-                  npm/wk
+                  {t('stats.npmWeekly')}
                 </a>
               )}
             </div>

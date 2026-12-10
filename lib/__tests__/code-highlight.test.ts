@@ -33,4 +33,27 @@ describe('tokenizeCode', () => {
       '# Install AgentOS',
     ]);
   });
+
+  it('handles Python floor division without mislabeling it as a comment', () => {
+    const snippet = '# Math\ndef half(n):\n  return n // 2\n';
+    const tokens = tokenizeCode(snippet, 'python');
+    expect(tokens.map((t) => t.value).join('')).toBe(snippet);
+    expect(tokens.filter((t) => t.kind === 'comment').map((t) => t.value)).toEqual(['# Math']);
+    expect(tokens.filter((t) => t.kind === 'keyword').map((t) => t.value)).toEqual(['def', 'return']);
+    expect(tokens.filter((t) => t.kind === 'number').map((t) => t.value)).toEqual(['2']);
+  });
+
+  it('classifies JSON object keys as properties and leaves plain text uncolored', () => {
+    const jsonSnippet = '{"score": 85.6, "verified": true}';
+    const jsonTokens = tokenizeCode(jsonSnippet, 'json');
+    expect(jsonTokens.map((t) => t.value).join('')).toBe(jsonSnippet);
+    expect(jsonTokens.filter((t) => t.kind === 'property').map((t) => t.value)).toEqual([
+      '"score"',
+      '"verified"',
+    ]);
+    expect(jsonTokens.filter((t) => t.kind === 'keyword').map((t) => t.value)).toEqual(['true']);
+
+    const plainSnippet = 'return value from memory // not a JS comment';
+    expect(tokenizeCode(plainSnippet, 'text')).toEqual([{ kind: 'plain', value: plainSnippet }]);
+  });
 });
