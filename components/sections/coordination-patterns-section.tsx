@@ -111,7 +111,7 @@ export function CoordinationPatternsSection() {
                   onClick={() => setActivePattern(pattern.id)}
                   className={`flex items-center gap-2 px-4 sm:px-6 py-3 rounded-lg font-semibold transition-all duration-[var(--duration-smooth)] text-sm whitespace-nowrap ${
                     activePattern === pattern.id
-                      ? `bg-[linear-gradient(135deg,#0e7490_0%,#6d28d9_52%,#a21caf_100%)] text-white shadow-lg shadow-violet-500/25`
+                      ? `bg-[linear-gradient(135deg,#155e75_0%,#5b21b6_52%,#86198f_100%)] text-white shadow-lg shadow-violet-500/25`
                       : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-background-elevated)] border border-transparent hover:border-[var(--color-border-subtle)]'
                   }`}
                 >
@@ -247,7 +247,7 @@ export function CoordinationPatternsSection() {
         >
           <a
             href="https://docs.agentos.sh/coordination"
-            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg font-semibold bg-[linear-gradient(135deg,#0e7490_0%,#6d28d9_52%,#a21caf_100%)] text-white shadow-lg shadow-violet-500/25 hover:shadow-xl hover:brightness-110 transition-all duration-[var(--duration-fast)]"
+            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg font-semibold bg-[linear-gradient(135deg,#155e75_0%,#5b21b6_52%,#86198f_100%)] text-white shadow-lg shadow-violet-500/25 hover:shadow-xl hover:brightness-110 transition-all duration-[var(--duration-fast)]"
           >
             Explore Coordination Docs
             <ArrowRight className="w-4 h-4" />

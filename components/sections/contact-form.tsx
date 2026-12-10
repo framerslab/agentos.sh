@@ -230,7 +230,7 @@ export function ContactForm() {
       <button
         type="submit"
         disabled={status.kind === 'submitting'}
-        className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[linear-gradient(135deg,#0e7490_0%,#6d28d9_52%,#a21caf_100%)] px-8 py-3 text-base font-semibold text-white shadow-lg shadow-violet-500/25 transition-all hover:-translate-y-0.5 hover:brightness-110 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60"
+        className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[linear-gradient(135deg,#155e75_0%,#5b21b6_52%,#86198f_100%)] px-8 py-3 text-base font-semibold text-white shadow-lg shadow-violet-500/25 transition-all hover:-translate-y-0.5 hover:brightness-110 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60"
       >
         {status.kind === 'submitting' ? (
           <>

@@ -274,6 +274,7 @@ export function ParticleMorphTextImpl({
     let morphTimer: ReturnType<typeof setTimeout> | null = null;
     let unsubscribeSync: (() => void) | null = null;
     let morphT = 0;
+    let isMorphing = false;
     let fromIdx = stateRef.current.wordIdx;
 
     const drawParticles = (mt: number, t: number) => {
@@ -303,11 +304,13 @@ export function ParticleMorphTextImpl({
       if (targetIdx === stateRef.current.wordIdx) return;
       fromIdx = stateRef.current.wordIdx;
       morphT = 0;
+      isMorphing = true;
 
       const animateMorph = (t: number) => {
         if (cancelled) return;
         morphT += 0.042; // ~0.4s crisp liquid-particle melt at 60fps
         if (morphT >= 1) {
+          isMorphing = false;
           stateRef.current.wordIdx = targetIdx;
           fromIdx = targetIdx;
           setActiveWordIndex(targetIdx);
@@ -344,13 +347,13 @@ export function ParticleMorphTextImpl({
     drawParticles(0, performance.now());
     setPainted(true);
 
-    // Re-sample and re-measure once web fonts finish loading so glyph metrics
-    // and inline box width stay locked to the final rendered font.
-    if (typeof document !== 'undefined' && document.fonts?.ready) {
+    // Re-sample and re-measure only if web fonts are still loading so warm loads
+    // and resize/theme updates never repeat offscreen canvas sampling.
+    if (typeof document !== 'undefined' && document.fonts && document.fonts.status !== 'loaded') {
       document.fonts.ready.then(() => {
         if (cancelled) return;
         buildWordState();
-        if (morphT === 0) {
+        if (!isMorphing) {
           drawParticles(0, performance.now());
         }
       });
