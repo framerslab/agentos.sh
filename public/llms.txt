@@ -1,98 +1,35 @@
 # AgentOS
 
-> Open-source TypeScript runtime for autonomous AI agents with cognitive memory, HEXACO personality, and emergent tool forging.
+> Open-source TypeScript AI agent framework for building production autonomous agents with cognitive memory, runtime tool generation, specialist spawning, multi-agent orchestration, multimodal RAG, guardrails, and voice pipelines across 14 LLM providers. Apache-2.0 licensed, maintained by Framers Lab, Inc. (Frame.dev).
 
-AgentOS is built by [Framers Lab, Inc.](https://frame.dev). Its full runtime (`AgentOS.processRequest`) serves each session with a Generalized Mind Instance (GMI) that holds the session's persona, conversation history and mood and can be given cognitive memory; `gmi()` and `agent({ runtime: 'gmi' })` create GMIs too, while a plain `agent()` calls the model directly.
-
-## Links
-
-- Homepage: https://agentos.sh
-- Documentation: https://docs.agentos.sh
+## Quick facts
+- Package: `@framers/agentos` on npm (`npm install @framers/agentos`)
+- License: Apache 2.0 (core runtime, curated extensions, guardrail packs, curated skills); `@framers/sql-storage-adapter` is MIT
+- Source: https://github.com/framerslab/agentos
+- Benchmarks: https://github.com/framerslab/agentos-bench (85.6% on LongMemEval-S with reader router, 84.2% on gpt-4o alone; 70.2% on LongMemEval-M)
+- Documentation: https://docs.agentos.sh/
 - API Reference: https://docs.agentos.sh/api
-- npm: https://www.npmjs.com/package/@framers/agentos
-- GitHub: https://github.com/framerslab/agentos
-- Discord: https://wilds.ai/discord
-- Blog: https://agentos.sh/blog/
-- Sitemap: https://agentos.sh/sitemap.xml
+- Community / Support: https://wilds.ai/discord · team@frame.dev
 
-## Install
+## Core pages
+- [Home](https://agentos.sh/): Overview, runtime agent spawning example, LongMemEval benchmarks, live script outputs
+- [Features](https://agentos.sh/features/): Multi-agent orchestration (6 strategies), emergent tool forging, adaptive prompt intelligence, cognitive memory (8 mechanisms), guardrails, voice pipeline, extension catalog
+- [Guides](https://agentos.sh/guides/): Architecture, planning engine, human-in-the-loop approvals, RAG & memory, cognitive memory, agent communication, guardrails, voice pipeline
+- [Blog](https://agentos.sh/blog/): Engineering posts, benchmark methodology, framework comparisons, tutorials
+- [About](https://agentos.sh/about/): Generalized Mind Instances (GMIs), ecosystem (Paracosm, Wilds.ai, Wunderland), sponsors, licensing
+- [FAQ](https://agentos.sh/faq/): General, technical, getting-started, enterprise questions and cognitive science citations
+- [Contact](https://agentos.sh/contact/): Discord, GitHub issues, direct email (`team@frame.dev`)
 
-```bash
-npm install @framers/agentos
-```
-
-## Core Capabilities
-
-- **14 LLM Providers**: OpenAI, Anthropic, Gemini, Groq, Ollama, OpenRouter, Requesty, LiteLLM, Together, Mistral, xAI, MiniMax, Claude Code CLI, Gemini CLI
-- **Cognitive Memory**: 8 mechanisms from cognitive science, active when `cognitiveMechanisms` is set: reconsolidation, retrieval-induced forgetting, involuntary recall, feeling-of-knowing, temporal gist extraction, schema encoding, source confidence decay, emotion regulation
-- **HEXACO Personality**: 6 traits (Honesty-Humility, Emotionality, Extraversion, Agreeableness, Conscientiousness, Openness) modulate memory, retrieval, and response style
-- **Multi-Agent Teams**: 6 strategies — sequential, parallel, debate, review-loop, hierarchical, graph (DAG)
-- **RAG Pipeline**: 7 vector backends, 4 retrieval strategies, GraphRAG
-- **Orchestration**: workflow() DAGs, AgentGraph with conditional, personality and discovery edges and checkpoints, mission() with a research, Q&A or creative plan template or a plan you pass in
-- **Guardrails**: 6 opt-in packs (PII, ML classifiers, topicality, code safety, grounding, content policy) and a built-in phrase-list guard, run by the full AgentOS runtime on input and output
-- **Emergent Capabilities**: Runtime tool forging in JavaScript with LLM-judge review, skill management, automatic promotion of a forged tool from session to agent scope
-- **Voice & Telephony**: ElevenLabs, Deepgram, OpenAI Whisper; Twilio, Telnyx, Plivo
-- **37 Channel Adapters**: Telegram, Discord, Slack, WhatsApp, webchat
-- **Structured Output**: Zod-validated JSON extraction with retry
-- **Observability**: OpenTelemetry, usage ledger, cost guard, circuit breaker
-
-## Quick Examples
-
-```typescript
-import { generateText, agent, agency } from '@framers/agentos';
-
-// Generate text
-const { text } = await generateText({ provider: 'openai', prompt: 'Explain TCP.' });
-
-// Create an agent
-const bot = agent({ provider: 'anthropic', instructions: 'Helpful assistant.' });
-const reply = await bot.session('s1').send('What is 2+2?');
-
-// Multi-agent team
-const team = agency({
-  strategy: 'graph',
-  agents: {
-    researcher: { provider: 'anthropic', instructions: 'Find facts.' },
-    writer: { provider: 'openai', instructions: 'Summarize.', dependsOn: ['researcher'] },
-  },
-});
-await team.generate('Compare TCP vs UDP.');
-```
-
-## Documentation
-
-- [Getting Started](https://docs.agentos.sh/getting-started)
-- [High-Level API](https://docs.agentos.sh/getting-started/high-level-api)
-- [Architecture](https://docs.agentos.sh/architecture/system-architecture)
-- [Cognitive Memory](https://docs.agentos.sh/features/cognitive-memory)
-- [Multi-Agent Teams](https://docs.agentos.sh/features/agency-collaboration)
-- [Orchestration](https://docs.agentos.sh/features/orchestration-guide)
-- [Guardrails](https://docs.agentos.sh/features/guardrails)
-- [RAG Configuration](https://docs.agentos.sh/features/rag-memory)
-
-## Blog
-
+## Key engineering articles & benchmarks
+- [AgentOS on LongMemEval: 85.6% on S, 70.2% on M](https://agentos.sh/blog/agentos-memory-sota-longmemeval/)
+- [Memory Benchmark Transparency Audit](https://agentos.sh/blog/memory-benchmark-transparency-audit/)
+- [Paracosm: A structured world-model engine for LLM agent swarms](https://agentos.sh/blog/paracosm-launch/)
 - [AgentOS vs LangGraph vs CrewAI vs Mastra vs VoltAgent](https://agentos.sh/blog/agentos-vs-langgraph-vs-crewai/)
-- [Build a TypeScript AI Agent Runtime in 5 Minutes](https://agentos.sh/blog/build-typescript-ai-agent-5-minutes/)
 - [Adaptive vs. Emergent Intelligence](https://agentos.sh/blog/adaptive-vs-emergent/)
+- [Build a TypeScript AI Agent Runtime in 5 Minutes](https://agentos.sh/blog/build-typescript-ai-agent-5-minutes/)
 
-## Ecosystem
-
-- [@framers/agentos](https://www.npmjs.com/package/@framers/agentos) — Core runtime
-- [@framers/agentos-extensions](https://www.npmjs.com/package/@framers/agentos-extensions) — 100+ extensions
-- [@framers/agentos-skills](https://www.npmjs.com/package/@framers/agentos-skills) — 88 skill definitions
-- [@framers/sql-storage-adapter](https://www.npmjs.com/package/@framers/sql-storage-adapter) — SQL persistence
-
-## Related
-
-- [Wilds.ai](https://wilds.ai) — AI game worlds powered by AgentOS
-- [Frame.dev](https://frame.dev) — Developer tools
-- [Framers Lab, Inc.](https://frame.dev) — The company behind AgentOS
-
-## Policy
-
-- Usage: Indexing, search, summarization, educational use permitted
-- Attribution: Link back to https://agentos.sh
-- Training: Permitted for reputable organizations that honor robots.txt
-- Contact: team@frame.dev
-- License: AgentOS is Apache 2.0; the source of this site is MIT
+## Related projects
+- [Docs](https://docs.agentos.sh/): Full guides and TypeDoc API reference
+- [Paracosm](https://paracosm.agentos.sh/): Open-source structured world-model engine for agent swarms
+- [Frame](https://frame.dev/): Framers Lab, Inc.
+- [Wilds.ai](https://wilds.ai/): Interactive fiction and AI RPG platform powered by AgentOS

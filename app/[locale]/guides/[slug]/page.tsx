@@ -6,6 +6,7 @@ import { MarkdownRenderer } from '../../../../components/markdown-renderer';
 import { locales } from '../../../../i18n';
 import { canonical } from '@/lib/seo/canonical';
 import { hreflangAlternates } from '@/lib/seo/hreflang';
+import { formatUtcDate, slugifyHeading } from '@/lib/format-date';
 
 type Props = {
   params: {
@@ -75,7 +76,7 @@ export default function GuidePage({ params }: Props) {
   const toc = headings.map(h => {
     const level = h.match(/^#+/)?.[0].length || 1;
     const text = h.replace(/^#+\s+/, '');
-    const id = text.toLowerCase().replace(/\s+/g, '-').replace(/[^\w-]/g, '');
+    const id = slugifyHeading(text);
     return { level, text, id };
   }).filter(h => h.level <= 3);
   return (
@@ -96,17 +97,17 @@ export default function GuidePage({ params }: Props) {
 
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-8">
           {/* Main Content */}
-          <main>
+          <div className="min-w-0">
             {/* Header */}
             <header className="mb-8 pb-8 border-b border-[var(--color-border-subtle)]">
-              <div className="flex items-center gap-2 mb-4">
-                <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[var(--color-accent-primary)]/10 text-[var(--color-accent-primary)]">
+              <div className="flex flex-wrap items-center gap-3 mb-4">
+                <span className="px-3 py-1 rounded-full text-sm font-semibold border border-violet-500/30 bg-violet-500/12 text-[var(--color-text-link)]">
                   {guide.category}
                 </span>
                 {guide.lastModified && (
-                  <span className="flex items-center gap-1 text-xs text-[var(--color-text-muted)]">
-                    <Clock className="w-3 h-3" />
-                    Updated {new Date(guide.lastModified).toLocaleDateString()}
+                  <span className="flex items-center gap-1.5 text-sm text-[var(--color-text-muted)] tabular-nums">
+                    <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+                    Updated {formatUtcDate(guide.lastModified, 'short')}
                   </span>
                 )}
               </div>
@@ -154,7 +155,7 @@ export default function GuidePage({ params }: Props) {
                 )}
               </div>
             </nav>
-          </main>
+          </div>
 
           {/* Sidebar */}
           <aside className="hidden lg:block">

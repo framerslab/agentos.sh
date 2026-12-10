@@ -2,28 +2,22 @@
 
 import Image from 'next/image';
 import type { Post } from '@/lib/markdown';
+import { estimateReadingTimeMinutes, formatUtcDate } from '@/lib/format-date';
 
 /**
- * Blog post hero. Three layout paths, picked in this order:
+ * Blog post hero. Three clean layout paths (zero text overlaid on text-baked images):
  *
- *   1. Posts with `image` in frontmatter render the *image* layout:
- *      the post.image fills the canvas, the brand top-row stays
- *      overlaid for identity, and the post title sits over a
- *      dark-gradient scrim at the bottom for legibility. Matches
- *      the index card preview so navigating from the listing into
- *      the article keeps visual continuity.
+ *   1. Benchmark / headline-number posts (`heroStat` + `heroLabel`):
+ *      Animated neural-grid dark glass canvas with oversized tabular gradient figures
+ *      and concise methodology summary beneath a hairline.
  *
- *   2. Posts with `heroStat` + `heroLabel` in frontmatter (benchmarks,
- *      announcements with a headline number) get the *stat* layout:
- *      brand top-row, big gradient figures, summary under a hairline.
+ *   2. Real product screenshots / artwork (`post.image` not in `/img/blog/og/`):
+ *      Clean, unoccluded 16:9 image in a bordered glass frame with optional `imageCaption`
+ *      below — zero scrims or duplicate headings over the image.
  *
- *   3. Every other post gets the *brand* layout: dark canvas with
- *      cyan + violet radial accents, brand top-row, post category
- *      as eyebrow, post title in gradient text, date as bottom-line.
- *
- * The brand wordmark in the top row defaults to "AgentOS" but can be
- * overridden per-post via the `heroBrand` frontmatter field (used by
- * launch posts for sister products like Paracosm).
+ *   3. Editorial / OG-only posts (no non-OG image):
+ *      Compact, cohesive animated SVG signal header tailored to the post category,
+ *      with flowing CSS neural paths and zero repeated `<h1>` text.
  */
 interface BlogPostHeroProps {
   post: Post;
@@ -35,227 +29,99 @@ interface ParsedStat {
 }
 
 function parseStats(heroStat: string, heroLabel: string): ParsedStat[] {
-  const values = heroStat.split('/').map((v) => v.trim()).filter(Boolean);
+  const values = heroStat
+    .split('/')
+    .map((v) => v.trim())
+    .filter(Boolean);
   if (values.length <= 1) {
-    return [{ value: heroStat.trim(), label: '' }];
+    return [{ value: heroStat.trim(), label: heroLabel.trim() }];
   }
-  // Try to split the label on " and " to give each figure its own
-  // mini-label. Fall back to no per-figure label when the shape
-  // doesn't fit so the figures don't get duplicate noisy labels.
-  const labelParts = heroLabel.split(/\s+and\s+/i);
+  const cleanLabel = heroLabel.replace(/\([^)]*\)/g, '').trim();
+  const labelParts = cleanLabel.split(/\s+and\s+/i);
   if (labelParts.length === values.length) {
-    return values.map((value, i) => ({ value, label: labelParts[i].trim() }));
+    const firstPrefixMatch = labelParts[0].match(/^(?:on\s+)?(.+?)-([A-Za-z0-9]+)$/i);
+    return values.map((value, i) => {
+      let part = labelParts[i].replace(/^on\s+/i, '').trim();
+      if (i > 0 && part.startsWith('-') && firstPrefixMatch) {
+        part = `${firstPrefixMatch[1]}${part}`;
+      }
+      return { value, label: part };
+    });
   }
   return values.map((value) => ({ value, label: '' }));
 }
 
-/**
- * Strip the redundant "on " prefix from per-figure labels. Authors
- * write "on LongMemEval-S and -M" so the natural split produces
- * "on LongMemEval-S" / "-M". The leading "on" reads awkwardly under
- * a single figure so we trim it for the inline mini-label only.
- */
-function trimMiniLabel(label: string): string {
-  return label.replace(/^on\s+/i, '').trim();
-}
-
-/**
- * Reduce the heroLabel to a short post-figures summary. Drops the
- * variant list (everything before " (" or before " and ") since the
- * mini-labels under each figure already say which variant. What
- * remains is the parenthetical methodology hint, e.g. "(matched
- * gpt-4o reader)" → "matched gpt-4o reader".
- */
-function trimSummaryLabel(heroLabel: string): string {
+function extractSummaryNote(heroLabel: string, fallback?: string): string {
   const paren = heroLabel.match(/\(([^)]+)\)/);
   if (paren) return paren[1].trim();
-  return heroLabel.trim();
+  return fallback || heroLabel.trim();
 }
 
-/**
- * Brand top-row used by every layout: AgentOS icon on the left,
- * brand wordmark + eyebrow stacked next to it, optional right-meta
- * tag for the benchmark name / category. The wordmark defaults to
- * "AgentOS" but flips to the post's `heroBrand` field when set
- * (paracosm-launch and other sister-product launches).
- */
-function BrandRow({
-  brand,
-  eyebrow,
-  rightMeta,
-  onImage,
-}: {
-  brand: string;
-  eyebrow: string;
-  rightMeta?: string;
-  onImage?: boolean;
-}) {
+function NeuralGridBackdrop({ variant = 'benchmark' }: { variant?: 'benchmark' | 'editorial' }) {
   return (
-    <div className="flex items-center justify-between gap-4">
-      <div className="flex items-center gap-3">
-        <Image
-          src="/logos/agentos-icon.svg"
-          alt="AgentOS"
-          width={32}
-          height={32}
-          className={`h-8 w-8 shrink-0 ${onImage ? 'drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]' : ''}`}
-          aria-hidden
-        />
-        <div className="flex flex-col leading-tight">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-cyan-200/60">
-            {brand}
-          </span>
-          <span className="text-sm font-semibold text-white">{eyebrow}</span>
-        </div>
-      </div>
-      {rightMeta && (
-        <div className="hidden text-right text-[11px] font-medium uppercase tracking-[0.16em] text-white/50 sm:block">
-          {rightMeta}
-        </div>
-      )}
-    </div>
-  );
-}
-
-/**
- * Shared shell: dark canvas, cyan + violet radial accents, brand
- * row at the top. Used by the stat layout and the typographic
- * brand layout so the visual identity is consistent. The image
- * layout uses its own shell (HeroImageShell) since the canvas
- * is the image itself rather than the dark gradient.
- */
-function HeroShell({
-  brand,
-  eyebrow,
-  rightMeta,
-  children,
-}: {
-  brand: string;
-  eyebrow: string;
-  rightMeta?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section
-      aria-label="Article hero"
-      className="relative my-10 overflow-hidden rounded-2xl border border-[var(--color-border-subtle)] bg-gradient-to-br from-[hsl(220,30%,8%)] via-[hsl(220,28%,11%)] to-[hsl(220,32%,7%)]"
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 960 320"
+      preserveAspectRatio="xMidYMid slice"
+      className="pointer-events-none absolute inset-0 h-full w-full opacity-55"
     >
-      {/* Faint radial accents */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full opacity-30 blur-3xl"
-        style={{
-          background:
-            'radial-gradient(circle, hsla(180, 95%, 60%, 0.45), transparent 60%)',
-        }}
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full opacity-25 blur-3xl"
-        style={{
-          background:
-            'radial-gradient(circle, hsla(270, 85%, 65%, 0.45), transparent 60%)',
-        }}
-      />
+      <defs>
+        <pattern
+          id={`blog-grid-${variant}`}
+          width="48"
+          height="48"
+          patternUnits="userSpaceOnUse"
+        >
+          <path
+            d="M 48 0 L 0 0 0 48"
+            fill="none"
+            stroke="rgba(148, 163, 184, 0.08)"
+            strokeWidth="1"
+          />
+        </pattern>
+        <linearGradient id={`blog-signal-${variant}`} x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="#8b5cf6" stopOpacity="0.15" />
+          <stop offset="50%" stopColor="#22d3ee" stopOpacity="0.95" />
+          <stop offset="100%" stopColor="#d946ef" stopOpacity="0.2" />
+        </linearGradient>
+      </defs>
 
-      <div className="relative px-6 py-8 sm:px-10 sm:py-10">
-        <div className="mb-8">
-          <BrandRow brand={brand} eyebrow={eyebrow} rightMeta={rightMeta} />
-        </div>
-        {children}
-      </div>
-    </section>
-  );
-}
+      <rect width="960" height="320" fill={`url(#blog-grid-${variant})`} />
 
-/**
- * Image-hero shell: post.image fills the canvas, brand row sits
- * overlaid at the top inside a dark scrim for legibility, post
- * title sits at the bottom over a darker scrim. Matches the
- * 16:9 aspect ratio used by the index card so navigating from
- * the listing into the article keeps visual continuity.
- */
-function HeroImageShell({
-  image,
-  alt,
-  brand,
-  eyebrow,
-  rightMeta,
-  title,
-  date,
-  author,
-}: {
-  image: string;
-  alt: string;
-  brand: string;
-  eyebrow: string;
-  rightMeta?: string;
-  title: string;
-  date: string;
-  author?: string;
-}) {
-  return (
-    <section
-      aria-label="Article hero"
-      className="relative my-10 overflow-hidden rounded-2xl border border-[var(--color-border-subtle)]"
-    >
-      <div className="relative aspect-[16/9] w-full bg-[hsl(220,30%,8%)]">
-        {/* Background image. Uses next/image fill to span the
-            16:9 container; priority since this is the LCP element. */}
-        <Image
-          src={image}
-          alt={alt}
-          fill
-          priority
-          sizes="(min-width: 1024px) 768px, 100vw"
-          className="object-cover"
+      {/* Subtle architectural circuit traces */}
+      <g fill="none" stroke="rgba(139, 92, 246, 0.22)" strokeWidth="1.25">
+        <path d="M 40 260 C 180 260, 220 110, 380 110 S 590 220, 740 160 T 930 90" />
+        <path d="M 80 70 C 240 70, 310 215, 480 215 S 710 85, 900 185" />
+        <path d="M 160 300 C 310 240, 420 155, 580 155 S 780 245, 940 230" />
+      </g>
+
+      {/* GPU-animated signal pulses traveling along the circuit */}
+      <g fill="none" stroke={`url(#blog-signal-${variant})`} strokeWidth="2.2" strokeLinecap="round">
+        <path
+          d="M 40 260 C 180 260, 220 110, 380 110 S 590 220, 740 160 T 930 90"
+          className="animate-hero-signal"
         />
-
-        {/* Top scrim for the brand row legibility */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 h-24"
-          style={{
-            background:
-              'linear-gradient(180deg, hsla(220, 30%, 8%, 0.78) 0%, hsla(220, 30%, 8%, 0.45) 60%, transparent 100%)',
-          }}
+        <path
+          d="M 80 70 C 240 70, 310 215, 480 215 S 710 85, 900 185"
+          className="animate-hero-signal"
+          style={{ animationDelay: '-2.2s', animationDuration: '6.8s' }}
         />
+      </g>
 
-        {/* Bottom scrim for the title legibility */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3"
-          style={{
-            background:
-              'linear-gradient(180deg, transparent 0%, hsla(220, 30%, 8%, 0.55) 45%, hsla(220, 32%, 6%, 0.92) 100%)',
-          }}
-        />
-
-        {/* Brand row, top-overlaid */}
-        <div className="absolute left-0 right-0 top-0 px-6 py-5 sm:px-8 sm:py-6">
-          <BrandRow brand={brand} eyebrow={eyebrow} rightMeta={rightMeta} onImage />
-        </div>
-
-        {/* Title + meta, bottom-overlaid */}
-        <div className="absolute inset-x-0 bottom-0 px-6 pb-6 sm:px-10 sm:pb-8">
-          <h2
-            className="bg-clip-text text-transparent text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight leading-tight drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)]"
-            style={{
-              backgroundImage:
-                'linear-gradient(135deg, hsl(180, 95%, 70%) 0%, hsl(270, 85%, 78%) 100%)',
-            }}
-          >
-            {title}
-          </h2>
-          {(date || author) && (
-            <div className="mt-3 text-[11px] font-medium uppercase tracking-[0.18em] text-white/70">
-              {date}
-              {author ? ` · ${author}` : ''}
-            </div>
-          )}
-        </div>
-      </div>
-    </section>
+      {/* Breathing cognitive nodes */}
+      {[
+        { cx: 380, cy: 110, fill: '#22d3ee', delay: '0s' },
+        { cx: 580, cy: 155, fill: '#a855f7', delay: '1.1s' },
+        { cx: 740, cy: 160, fill: '#d946ef', delay: '2.2s' },
+        { cx: 480, cy: 215, fill: '#38bdf8', delay: '0.6s' },
+        { cx: 220, cy: 150, fill: '#8b5cf6', delay: '1.7s' },
+      ].map((node, i) => (
+        <g key={i} className="animate-hero-node" style={{ animationDelay: node.delay }}>
+          <circle cx={node.cx} cy={node.cy} r="10" fill={node.fill} fillOpacity="0.16" />
+          <circle cx={node.cx} cy={node.cy} r="3.5" fill={node.fill} />
+        </g>
+      ))}
+    </svg>
   );
 }
 
@@ -263,102 +129,176 @@ export function BlogPostHero({ post }: BlogPostHeroProps) {
   const heroStat = post.heroStat as string | undefined;
   const heroLabel = post.heroLabel as string | undefined;
   const heroBrand = (post.heroBrand as string | undefined) || 'AgentOS';
-  const date = post.date
-    ? new Date(post.date).toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-      })
-    : '';
+  const imageCaption = post.imageCaption as string | undefined;
+  const isRealArtwork = Boolean(post.image && !post.image.startsWith('/img/blog/og/'));
+  const formattedDate = formatUtcDate(post.date, 'long');
+  const readMinutes = estimateReadingTimeMinutes(post.content || '');
 
-  // Path 1: image layout for posts with a frontmatter image. The
-  // image becomes the hero canvas so the in-page hero matches the
-  // listing card preview. Brand row stays overlaid for identity.
-  if (post.image) {
-    return (
-      <HeroImageShell
-        image={post.image}
-        alt=""
-        brand={heroBrand}
-        eyebrow={post.category ? `${post.category} Notes` : 'Engineering Notes'}
-        rightMeta={post.category || undefined}
-        title={post.title}
-        date={date}
-        author={post.author}
-      />
-    );
-  }
-
-  // Path 2: stat layout for benchmark/headline-number posts.
-  if (heroStat && heroLabel) {
+  // Path 1: Benchmark / headline-number posts render live animated neural-grid stat card
+  // (takes precedence over generated `/img/blog/og/` social cards so figures are razor-sharp).
+  if (heroStat && heroLabel && !isRealArtwork) {
     const stats = parseStats(heroStat, heroLabel);
-    const summary = trimSummaryLabel(heroLabel);
+    const summary = extractSummaryNote(
+      heroLabel,
+      post.benchmarkBadge || 'Reproducible open-source benchmark',
+    );
 
     return (
-      <HeroShell brand={heroBrand} eyebrow="Benchmark Result" rightMeta="LongMemEval">
+      <section
+        aria-label="Benchmark headline results"
+        className="relative my-8 overflow-hidden rounded-2xl border border-violet-500/25 bg-[hsl(232,36%,8%)] text-white shadow-[0_24px_60px_-24px_rgba(124,58,237,0.35)]"
+      >
         <div
-          className={`grid items-end ${
-            stats.length === 1
-              ? 'grid-cols-1'
-              : 'grid-cols-1 gap-y-8 sm:grid-cols-2 sm:gap-x-12'
-          }`}
-        >
-          {stats.map((stat, idx) => (
-            <div key={idx} className="text-center sm:text-left">
-              <div
-                className="bg-clip-text text-transparent text-6xl sm:text-7xl lg:text-[5.5rem] font-bold tracking-tight leading-none"
-                style={{
-                  backgroundImage:
-                    'linear-gradient(135deg, hsl(180, 95%, 62%) 0%, hsl(270, 85%, 68%) 100%)',
-                }}
-              >
-                {stat.value}
-              </div>
-              {stat.label && (
-                <div className="mt-3 text-sm font-medium text-cyan-100/70">
-                  {trimMiniLabel(stat.label)}
-                </div>
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full opacity-35 blur-3xl"
+          style={{
+            background: 'radial-gradient(circle, rgba(34,211,238,0.45), transparent 65%)',
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-24 -left-20 h-72 w-72 rounded-full opacity-35 blur-3xl"
+          style={{
+            background: 'radial-gradient(circle, rgba(168,85,247,0.48), transparent 65%)',
+          }}
+        />
+        <NeuralGridBackdrop variant="benchmark" />
+
+        <div className="relative z-10 px-6 py-7 sm:px-10 sm:py-9">
+          <div className="mb-7 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <Image
+                src="/logos/agentos-icon.svg"
+                alt=""
+                width={32}
+                height={32}
+                className="h-8 w-8 shrink-0"
+                aria-hidden="true"
+              />
+              <span className="text-sm font-semibold text-white/95">{heroBrand}</span>
+              {post.category && (
+                <span className="rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-0.5 text-sm font-medium text-cyan-200">
+                  {post.category}
+                </span>
               )}
             </div>
-          ))}
-        </div>
-
-        {summary && (
-          <div className="mt-8 border-t border-white/[0.06] pt-4 text-center text-xs font-medium uppercase tracking-[0.18em] text-white/45 sm:text-left">
-            {summary}
+            <span className="text-sm font-medium text-slate-300 tabular-nums">
+              {readMinutes} min read
+            </span>
           </div>
-        )}
-      </HeroShell>
+
+          <div
+            className={`grid items-end gap-6 ${
+              stats.length === 1 ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2 sm:gap-10'
+            }`}
+          >
+            {stats.map((stat, idx) => (
+              <div key={idx} className="min-w-0">
+                <div
+                  className="bg-clip-text text-5xl font-extrabold leading-none tracking-tight text-transparent tabular-nums sm:text-6xl lg:text-[4.75rem]"
+                  style={{
+                    backgroundImage:
+                      idx === 0
+                        ? 'linear-gradient(135deg, #67e8f9 0%, #c084fc 55%, #f0abfc 100%)'
+                        : 'linear-gradient(135deg, #a78bfa 0%, #38bdf8 100%)',
+                  }}
+                >
+                  {stat.value}
+                </div>
+                {stat.label && (
+                  <p className="mt-2.5 text-base font-medium text-slate-200">{stat.label}</p>
+                )}
+              </div>
+            ))}
+          </div>
+
+          {summary && (
+            <div className="mt-7 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-4 text-sm text-slate-300">
+              <span>{summary}</span>
+              {formattedDate && <span className="tabular-nums text-slate-400">{formattedDate}</span>}
+            </div>
+          )}
+        </div>
+      </section>
     );
   }
 
-  // Path 3: brand-only typographic layout (fallback for posts
-  // without an image).
-  return (
-    <HeroShell brand={heroBrand} eyebrow="Engineering Notes" rightMeta={post.category || undefined}>
-      <div className="text-center sm:text-left">
-        <h2
-          className="bg-clip-text text-transparent text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-tight"
-          style={{
-            backgroundImage:
-              'linear-gradient(135deg, hsl(180, 95%, 62%) 0%, hsl(270, 85%, 68%) 100%)',
-          }}
-        >
-          {post.title}
-        </h2>
-        {post.excerpt && (
-          <p className="mt-4 max-w-3xl text-sm sm:text-base text-cyan-100/70 leading-relaxed line-clamp-3">
-            {post.excerpt}
-          </p>
-        )}
-      </div>
-
-      {(date || post.author) && (
-        <div className="mt-8 border-t border-white/[0.06] pt-4 text-center text-xs font-medium uppercase tracking-[0.18em] text-white/45 sm:text-left">
-          {date}
-          {post.author ? ` · ${post.author}` : ''}
+  // Path 2: Real product screenshot or original editorial artwork (unoccluded, no overlaid text).
+  if (isRealArtwork && post.image) {
+    return (
+      <figure className="my-8">
+        <div className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl border border-[var(--color-border-primary)] bg-[hsl(232,36%,8%)] shadow-lg">
+          <Image
+            src={post.image}
+            alt={imageCaption || post.title}
+            fill
+            priority
+            sizes="(min-width: 1024px) 768px, 100vw"
+            className="object-cover"
+          />
         </div>
-      )}
-    </HeroShell>
+        {imageCaption && (
+          <figcaption className="mt-3 text-sm leading-relaxed text-[var(--color-text-secondary)]">
+            {imageCaption}
+          </figcaption>
+        )}
+      </figure>
+    );
+  }
+
+  // Path 3: Cohesive animated editorial banner (never duplicates the `<h1>` title right below it).
+  return (
+    <section
+      aria-label="Article visual banner"
+      className="relative my-8 overflow-hidden rounded-2xl border border-violet-500/25 bg-[hsl(232,36%,8%)] text-white shadow-[0_20px_50px_-24px_rgba(124,58,237,0.3)]"
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full opacity-35 blur-3xl"
+        style={{
+          background: 'radial-gradient(circle, rgba(34,211,238,0.45), transparent 65%)',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-24 -left-16 h-64 w-64 rounded-full opacity-35 blur-3xl"
+        style={{
+          background: 'radial-gradient(circle, rgba(168,85,247,0.45), transparent 65%)',
+        }}
+      />
+      <NeuralGridBackdrop variant="editorial" />
+
+      <div className="relative z-10 flex min-h-[150px] flex-col justify-between gap-6 px-6 py-6 sm:min-h-[176px] sm:px-9 sm:py-7">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <Image
+              src="/logos/agentos-icon.svg"
+              alt=""
+              width={32}
+              height={32}
+              className="h-8 w-8 shrink-0"
+              aria-hidden="true"
+            />
+            <span className="text-base font-semibold tracking-tight text-white">{heroBrand}</span>
+          </div>
+          {post.category && (
+            <span className="rounded-full border border-violet-400/35 bg-violet-500/15 px-3 py-1 text-sm font-medium text-violet-200">
+              {post.category}
+            </span>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4 text-sm text-slate-300">
+          <span className="font-medium text-slate-200">
+            {post.author ? `By ${post.author}` : 'AgentOS Engineering'}
+          </span>
+          <div className="flex items-center gap-3 tabular-nums text-slate-300">
+            {formattedDate && <span>{formattedDate}</span>}
+            <span aria-hidden="true">·</span>
+            <span>{readMinutes} min read</span>
+          </div>
+        </div>
+      </div>
+    </section>
   );
 }

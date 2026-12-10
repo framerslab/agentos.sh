@@ -105,6 +105,11 @@ async function run() {
     console.warn('[post-export] Failed to overwrite root index.html:', error.message);
   }
 
+  // Mirror the English RSC flight payload (`out/en/index.txt`) to root
+  // `out/index.txt` as well. Without it, Next.js App Router client-side
+  // prefetching requests `/index.txt?_rsc=...` and logs a 404 on every visit.
+  await copyIfExists(path.join(outDir, 'en', 'index.txt'), path.join(outDir, 'index.txt'));
+
   // Copy locale index files
   await Promise.all(
     locales.map(async (locale) => {

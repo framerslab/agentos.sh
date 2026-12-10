@@ -5,7 +5,8 @@ import { canonical } from '@/lib/seo/canonical';
 import { hreflangAlternates } from '@/lib/seo/hreflang';
 import { DiscordCTA } from '@/components/sections/discord-cta';
 import { PaginatedPosts, type PaginatedPost } from '@/components/blog/PaginatedPosts';
-import { Calendar, ArrowRight, Tag } from 'lucide-react';
+import { Calendar, ArrowRight, Clock, Tag } from 'lucide-react';
+import { estimateReadingTimeMinutes, formatUtcDate } from '@/lib/format-date';
 
 type Props = {
   params: { locale: string };
@@ -17,14 +18,16 @@ export async function generateMetadata({ params: { locale } }: Props) {
 
   return {
     title: 'AgentOS Blog | TypeScript AI Agent Framework Tutorials & Benchmarks',
-    description: 'Technical articles, framework comparisons, tutorials, and engineering insights from the AgentOS team. Learn how to build production AI agents with TypeScript.',
+    description:
+      'Technical articles, framework comparisons, tutorials, and engineering insights from the AgentOS team. Learn how to build production AI agents with TypeScript.',
     alternates: {
       canonical: url,
       languages: hreflangAlternates(path),
     },
     openGraph: {
       title: 'AgentOS Blog | TypeScript AI Agent Framework Tutorials & Benchmarks',
-      description: 'Technical articles, framework comparisons, tutorials, and engineering insights from the AgentOS team.',
+      description:
+        'Technical articles, framework comparisons, tutorials, and engineering insights from the AgentOS team.',
       url,
       siteName: 'AgentOS',
       images: [{ url: '/og-image-v2.png' }],
@@ -33,29 +36,28 @@ export async function generateMetadata({ params: { locale } }: Props) {
     twitter: {
       card: 'summary_large_image' as const,
       title: 'AgentOS Blog | TypeScript AI Agent Framework Tutorials & Benchmarks',
-      description: 'Technical articles, framework comparisons, and tutorials for building AI agents with TypeScript.',
+      description:
+        'Technical articles, framework comparisons, and tutorials for building AI agents with TypeScript.',
     },
   };
 }
 
 const categoryColors: Record<string, string> = {
-  Engineering: 'bg-blue-500/10 text-blue-600 dark:text-blue-400',
-  Announcements: 'bg-green-500/10 text-green-600 dark:text-green-400',
-  Comparison: 'bg-purple-500/10 text-purple-600 dark:text-purple-400',
-  Tutorial: 'bg-orange-500/10 text-orange-600 dark:text-orange-400',
+  Engineering: 'bg-blue-500/12 text-blue-700 dark:text-blue-300 border-blue-500/25',
+  Announcements: 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/25',
+  Comparison: 'bg-purple-500/12 text-purple-700 dark:text-purple-300 border-purple-500/25',
+  Tutorial: 'bg-orange-500/12 text-orange-700 dark:text-orange-300 border-orange-500/25',
+  'Case Study': 'bg-cyan-500/12 text-cyan-700 dark:text-cyan-300 border-cyan-500/25',
 };
 
 export default async function BlogPage({ params: { locale } }: Props) {
   const posts = getAllPosts();
 
-  // Posts marked `featured: true` in frontmatter render at the top in a
-  // larger hero grid. Editorial control: bump the field per-post when
-  // we want a piece of writing elevated above the chronological list.
   const featuredPosts = posts.filter((p) => p.featured === true);
   const standardPosts = posts.filter((p) => p.featured !== true);
 
   return (
-    <main id="main-content" className="relative overflow-x-clip bg-[var(--color-background-primary)] text-[var(--color-text-primary)]">
+    <div className="relative overflow-x-clip bg-[var(--color-background-primary)] text-[var(--color-text-primary)]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -63,22 +65,25 @@ export default async function BlogPage({ params: { locale } }: Props) {
             '@context': 'https://schema.org',
             '@type': 'BreadcrumbList',
             itemListElement: [
-              { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://agentos.sh' },
-              { '@type': 'ListItem', position: 2, name: 'Blog', item: `https://agentos.sh/${locale}/blog/` },
+              { '@type': 'ListItem', position: 1, name: 'Home', item: canonical(locale, '/') },
+              { '@type': 'ListItem', position: 2, name: 'Blog', item: canonical(locale, '/blog') },
             ],
           }),
         }}
       />
 
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 via-transparent to-blue-500/10" />
+      <div className="pointer-events-none absolute inset-0">
+        <div className="absolute inset-0 bg-gradient-to-br from-purple-500/8 via-transparent to-cyan-500/8" />
       </div>
 
-      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
-        <header className="mb-16 text-center">
-          <h1 className="text-4xl sm:text-5xl font-bold mb-4 text-[var(--color-text-primary)]">Blog</h1>
-          <p className="text-lg text-[var(--color-text-secondary)] max-w-2xl mx-auto">
-            Technical articles, framework comparisons, and tutorials for building production AI agents with TypeScript.
+      <div className="relative z-10 mx-auto max-w-6xl px-4 pb-24 pt-24 sm:px-6 sm:pt-28 lg:px-8">
+        <header className="mb-14 text-center">
+          <h1 className="mb-4 text-4xl font-extrabold tracking-tight text-[var(--color-text-primary)] sm:text-5xl">
+            Blog
+          </h1>
+          <p className="mx-auto max-w-2xl text-lg text-[var(--color-text-secondary)]">
+            Technical articles, framework comparisons, benchmarks, and engineering notes on building
+            production AI agents with TypeScript.
           </p>
         </header>
 
@@ -86,70 +91,73 @@ export default async function BlogPage({ params: { locale } }: Props) {
           <section aria-labelledby="featured-heading" className="mb-16">
             <div className="mb-6 flex items-center gap-3">
               <span
-                aria-hidden
+                aria-hidden="true"
                 className="block h-[2px] w-10 rounded-full"
-                style={{ background: 'linear-gradient(90deg, hsl(180, 95%, 60%), hsl(270, 85%, 65%))' }}
+                style={{
+                  background: 'linear-gradient(90deg, #22d3ee, var(--color-accent-primary))',
+                }}
               />
-              <h2 id="featured-heading" className="text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--color-text-muted)]">
+              <h2
+                id="featured-heading"
+                className="text-base font-bold text-[var(--color-text-primary)]"
+              >
                 Featured
               </h2>
             </div>
-            <div className={`grid gap-6 ${featuredPosts.length === 1 ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-2'}`}>
+            <div
+              className={`grid gap-6 ${featuredPosts.length === 1 ? 'grid-cols-1' : 'grid-cols-1 md:grid-cols-2'}`}
+            >
               {featuredPosts.map((post) => {
                 const href = `/${locale}/blog/${post.slug}`;
-                const colorClass = categoryColors[post.category || ''] || 'bg-gray-500/10 text-gray-600 dark:text-gray-400';
+                const colorClass =
+                  categoryColors[post.category || ''] ||
+                  'bg-slate-500/12 text-slate-700 dark:text-slate-300 border-slate-500/25';
+                const readMins = estimateReadingTimeMinutes(post.content);
                 return (
                   <article key={post.slug} className="group">
                     <Link
                       href={href as Route}
-                      className="relative flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card,var(--color-background-elevated))] transition-all hover:border-[var(--color-text-link)]/40 hover:shadow-xl"
+                      className="relative flex h-full flex-col overflow-hidden rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--color-accent-primary)] hover:shadow-xl"
                     >
                       {post.image && (
                         <div className="relative aspect-[16/9] w-full overflow-hidden bg-[var(--color-background-tertiary)]">
-                          {/* `aria-hidden` keeps screen readers from
-                              double-reading the image alongside the
-                              link title above; `alt` is still populated
-                              so Google Image Search can index the post
-                              thumbnail with the post title as context. */}
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src={post.image}
                             alt={post.title}
                             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-                            aria-hidden
-                          />
-                          <div
-                            aria-hidden
-                            className="pointer-events-none absolute inset-0"
-                            style={{
-                              background:
-                                'linear-gradient(180deg, transparent 50%, hsla(220, 30%, 8%, 0.45))',
-                            }}
+                            aria-hidden="true"
                           />
                         </div>
                       )}
-                      <div className="flex flex-1 flex-col p-6 sm:p-8">
-                        <div className="mb-3 flex items-center gap-3 text-sm">
+                      <div className="flex flex-1 flex-col p-6 sm:p-7">
+                        <div className="mb-3 flex flex-wrap items-center gap-3 text-sm">
                           {post.category && (
-                            <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${colorClass}`}>
-                              <Tag className="h-3 w-3" aria-hidden="true" />
+                            <span
+                              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-sm font-semibold ${colorClass}`}
+                            >
+                              <Tag className="h-3.5 w-3.5" aria-hidden="true" />
                               {post.category}
                             </span>
                           )}
-                          <span className="flex items-center gap-1 text-[var(--color-text-muted)]">
+                          <span className="inline-flex items-center gap-1.5 text-[var(--color-text-muted)] tabular-nums">
                             <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-                            {new Date(post.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+                            {formatUtcDate(post.date, 'long')}
+                          </span>
+                          <span className="inline-flex items-center gap-1 text-[var(--color-text-muted)] tabular-nums">
+                            <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                            {readMins} min
                           </span>
                         </div>
-                        <h3 className="mb-3 text-2xl font-bold leading-tight text-[var(--color-text-primary)] transition-colors group-hover:text-[var(--color-text-link)] sm:text-3xl">
+                        <h3 className="mb-3 text-2xl font-bold leading-snug text-[var(--color-text-primary)] transition-colors group-hover:text-[var(--color-text-link)] sm:text-[1.65rem]">
                           {post.title}
                         </h3>
                         {post.excerpt && (
-                          <p className="mb-5 line-clamp-4 text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
+                          <p className="mb-5 line-clamp-3 text-base leading-relaxed text-[var(--color-text-secondary)]">
                             {post.excerpt}
                           </p>
                         )}
-                        <span className="mt-auto inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--color-text-link)] transition-all group-hover:gap-3">
+                        <span className="mt-auto inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--color-text-link)] transition-all group-hover:gap-2.5">
                           Read article
                           <ArrowRight className="h-4 w-4" aria-hidden="true" />
                         </span>
@@ -167,10 +175,13 @@ export default async function BlogPage({ params: { locale } }: Props) {
             {featuredPosts.length > 0 && (
               <div className="mb-6 flex items-center gap-3">
                 <span
-                  aria-hidden
+                  aria-hidden="true"
                   className="block h-[2px] w-10 rounded-full bg-[var(--color-border-primary)]"
                 />
-                <h2 id="all-posts-heading" className="text-[11px] font-bold uppercase tracking-[0.2em] text-[var(--color-text-muted)]">
+                <h2
+                  id="all-posts-heading"
+                  className="text-base font-bold text-[var(--color-text-primary)]"
+                >
                   All posts
                 </h2>
               </div>
@@ -182,6 +193,7 @@ export default async function BlogPage({ params: { locale } }: Props) {
                 excerpt: p.excerpt,
                 date: p.date,
                 category: p.category,
+                readingMinutes: estimateReadingTimeMinutes(p.content),
               }))}
               locale={locale}
               pageSize={10}
@@ -190,15 +202,13 @@ export default async function BlogPage({ params: { locale } }: Props) {
         )}
 
         {posts.length === 0 && (
-          <div className="text-center py-20">
-            <p className="text-[var(--color-text-muted)] text-lg">No posts yet. Check back soon.</p>
+          <div className="py-20 text-center">
+            <p className="text-lg text-[var(--color-text-muted)]">No posts yet. Check back soon.</p>
           </div>
         )}
 
-        {/* Discord CTA at the bottom — community pitch lands AFTER readers
-            have scanned (or paginated through) the actual writing. */}
         {posts.length > 0 && <DiscordCTA variant="section" className="mt-16" />}
       </div>
-    </main>
+    </div>
   );
 }

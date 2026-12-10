@@ -1135,12 +1135,12 @@ export function LiveRunDemoSection() {
         {/* Code panel — matches the output panel's chrome (glass, accent
             top line, real macOS dots, hover ring) so the pair reads as
             one composed surface, not two stacked rectangles. */}
-        <div className="group/panel relative overflow-hidden rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-elevated)]/70 backdrop-blur-xl shadow-[0_8px_30px_-12px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_30px_-12px_rgba(0,0,0,0.6)] ring-1 ring-[var(--color-accent-primary)]/5 transition-all duration-300 hover:ring-[var(--color-accent-primary)]/15 hover:shadow-[0_12px_40px_-12px_rgba(0,0,0,0.25)] dark:hover:shadow-[0_12px_40px_-12px_rgba(0,0,0,0.7)]">
+        <div className="group/panel relative overflow-hidden rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-elevated)] backdrop-blur-xl shadow-[0_8px_30px_-12px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_30px_-12px_rgba(0,0,0,0.6)] ring-1 ring-violet-500/10 transition-all duration-300 hover:ring-violet-500/25 hover:shadow-[0_12px_40px_-12px_rgba(0,0,0,0.25)] dark:hover:shadow-[0_12px_40px_-12px_rgba(0,0,0,0.7)]">
           <div
-            className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-[var(--color-accent-primary)]/60 via-[var(--color-accent-primary)]/30 to-transparent"
+            className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-violet-500/60 via-cyan-400/30 to-transparent"
             aria-hidden="true"
           />
-          <div className="flex items-center justify-between border-b border-[var(--color-border-subtle)] bg-[var(--color-background-tertiary)]/50 backdrop-blur-sm px-4 py-2.5">
+          <div className="flex items-center justify-between border-b border-[var(--color-border-subtle)] bg-[var(--color-background-tertiary)] px-4 py-2.5">
             <div className="flex items-center gap-3 min-w-0">
               <div className="flex gap-1.5 shrink-0">
                 <div className="h-2.5 w-2.5 rounded-full bg-[#ff5f57] shadow-[inset_0_0_0_0.5px_rgba(0,0,0,0.15)]" />
@@ -1152,7 +1152,7 @@ export function LiveRunDemoSection() {
               </span>
             </div>
             <div className="flex items-center gap-3 shrink-0">
-              <span className="rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)]/60 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[var(--color-text-muted)]">
+              <span className="rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] px-2.5 py-0.5 font-mono text-xs uppercase tracking-wider text-[var(--color-text-secondary)]">
                 JavaScript
               </span>
               <CopyCodeButton code={active.code} />
@@ -1180,7 +1180,7 @@ export function LiveRunDemoSection() {
 
       {/* Caption — border-left callout treatment to set the explanation
           apart from the surrounding panels. */}
-      <div className="mt-6 max-w-3xl border-l-2 border-[var(--color-accent-primary)]/40 pl-4">
+      <div className="mt-6 max-w-3xl border-l-2 border-violet-500/50 pl-4">
         <p className="text-sm leading-relaxed text-[var(--color-text-secondary)]">
           {active.caption}
         </p>

@@ -3,6 +3,7 @@ import { BookOpen, ChevronRight, Clock, Layers, Cpu, Database, Settings, Sparkle
 import { getAllGuides, getGuideCategories } from '../../../lib/guides';
 import { canonical } from '@/lib/seo/canonical';
 import { hreflangAlternates } from '@/lib/seo/hreflang';
+import { formatUtcDate } from '@/lib/format-date';
 
 const categoryIcons: Record<string, typeof BookOpen> = {
   Core: Layers,
@@ -62,6 +63,7 @@ export async function generateMetadata({ params: { locale } }: Props) {
       description: 'AgentOS guides on architecture, planning, memory, guardrails and voice.',
       url,
       siteName: 'AgentOS',
+      images: [{ url: '/og-image-v2.png' }],
       type: 'website',
     },
   };
@@ -73,18 +75,27 @@ export default function GuidesPage({ params }: Props) {
 
   return (
     <div className="min-h-screen bg-[var(--color-background-primary)]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Home', item: canonical(params.locale, '/') },
+              { '@type': 'ListItem', position: 2, name: 'Guides', item: canonical(params.locale, '/guides') },
+            ],
+          }),
+        }}
+      />
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-16">
         {/* Header */}
-        <div className="mb-12 text-center">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-morphism mb-6">
-            <BookOpen className="w-4 h-4 text-accent-primary" />
-            <span className="text-sm font-semibold text-text-secondary">Documentation</span>
-          </div>
-          <h1 className="text-4xl sm:text-5xl font-bold gradient-text mb-4">Guides & Tutorials</h1>
+        <header className="mb-12 text-center">
+          <h1 className="text-4xl sm:text-5xl font-extrabold gradient-text mb-4">Guides &amp; Tutorials</h1>
           <p className="text-lg text-[var(--color-text-secondary)] max-w-2xl mx-auto">
             In-depth guides covering architecture, features, integrations, and best practices for building with AgentOS.
           </p>
-        </div>
+        </header>
 
         {/* Quick Stats (only when this build has guide files) */}
         {guides.length > 0 && (
@@ -106,26 +117,26 @@ export default function GuidesPage({ params }: Props) {
 
         {/* Without local guide files, link to the guides on docs.agentos.sh */}
         {guides.length === 0 && (
-          <section className="mb-12">
-            <div className="grid gap-4 md:grid-cols-2">
+          <section className="mb-12" aria-label="AgentOS guides">
+            <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
               {DOCS_SITE_GUIDES.map(guide => (
                 <a
                   key={guide.href}
                   href={guide.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group holographic-card p-6 transition-all hover:scale-[1.02] hover:shadow-lg"
+                  className="group holographic-card flex flex-col p-6 transition-all hover:-translate-y-0.5 hover:shadow-lg"
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex-1 min-w-0">
-                      <h3 className="text-lg font-semibold text-[var(--color-text-primary)] group-hover:text-[var(--color-accent-primary)] transition-colors mb-2">
+                      <h2 className="text-lg font-bold text-[var(--color-text-primary)] group-hover:text-[var(--color-text-link)] transition-colors mb-2">
                         {guide.title}
-                      </h3>
-                      <p className="text-sm text-[var(--color-text-secondary)] line-clamp-2">
+                      </h2>
+                      <p className="text-sm leading-relaxed text-[var(--color-text-secondary)]">
                         {guide.description}
                       </p>
                     </div>
-                    <ChevronRight className="w-5 h-5 text-[var(--color-text-muted)] group-hover:text-[var(--color-accent-primary)] group-hover:translate-x-1 transition-all flex-shrink-0" />
+                    <ChevronRight className="w-5 h-5 text-[var(--color-text-muted)] group-hover:text-[var(--color-text-link)] group-hover:translate-x-1 transition-all flex-shrink-0 mt-0.5" aria-hidden="true" />
                   </div>
                 </a>
               ))}
@@ -165,9 +176,9 @@ export default function GuidesPage({ params }: Props) {
                           {guide.description}
                         </p>
                         {guide.lastModified && (
-                          <div className="flex items-center gap-1 mt-3 text-xs text-[var(--color-text-muted)]">
-                            <Clock className="w-3 h-3" />
-                            <span>Updated {new Date(guide.lastModified).toLocaleDateString()}</span>
+                          <div className="flex items-center gap-1.5 mt-3 text-sm text-[var(--color-text-muted)] tabular-nums">
+                            <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+                            <span>Updated {formatUtcDate(guide.lastModified, 'short')}</span>
                           </div>
                         )}
                       </div>

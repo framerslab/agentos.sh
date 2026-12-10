@@ -49,11 +49,12 @@
     --color-background-card: hsl(0, 0%, 100%);
     --color-background-amber: hsl(35, 100%, 96%);
 
-    /* Text: High contrast, deep blue-grays for readability - WCAG AA compliant (4.5:1 minimum) */
-    --color-text-primary: hsl(222, 47%, 11%); /* Very dark - contrast ratio ~15:1 on white */
-    --color-text-secondary: hsl(220, 35%, 25%); /* Dark - contrast ratio ~9:1 on white */
-    --color-text-muted: hsl(220, 25%, 32%); /* Medium - contrast ratio ~7.5:1 on light backgrounds */
-    --color-text-placeholder: hsl(220, 20%, 50%); /* Light enough for placeholder, ~4.5:1 */
+    /* Text: High contrast, deep blue-grays for readability - WCAG AAA / 12:1+ body */
+    --color-text-primary: hsl(222, 47%, 10%); /* ~17:1 on light bg */
+    --color-text-secondary: hsl(220, 38%, 21%); /* ~12.4:1 on light bg */
+    --color-text-muted: hsl(220, 26%, 32%); /* ~8.0:1 on light bg */
+    --color-text-tertiary: hsl(220, 26%, 34%); /* ~7.4:1 on light bg */
+    --color-text-placeholder: hsl(220, 20%, 44%); /* ~5.3:1 on light bg */
     --color-text-contrast: hsl(0, 0%, 100%);
     --color-text-on-accent: hsl(0, 0%, 100%);
     --color-text-link: hsl(250, 95%, 35%); /* Darker purple for better contrast ~7:1 */
@@ -146,11 +147,12 @@
     --color-background-amber: hsl(30, 30%, 10%);
     --color-background-elevated: hsl(240, 18%, 10%);
 
-    /* Text: Crisp white, soft gray-blues - WCAG AA compliant for dark mode (4.5:1 minimum) */
-    --color-text-primary: hsl(220, 30%, 97%); /* Near-white - contrast ratio ~15:1 on dark bg */
-    --color-text-secondary: hsl(220, 25%, 82%); /* Light gray - contrast ratio ~9:1 on dark bg */
-    --color-text-muted: hsl(220, 22%, 74%); /* Medium gray - contrast ratio ~8:1 on dark bg */
-    --color-text-placeholder: hsl(220, 18%, 55%); /* Dimmer but still ~4.5:1 on dark bg */
+    /* Text: Crisp white, high-contrast slate-blues - 12:1+ body / 7:1+ muted */
+    --color-text-primary: hsl(220, 30%, 97%); /* ~18:1 on dark bg */
+    --color-text-secondary: hsl(220, 28%, 88%); /* ~13.5:1 on dark bg */
+    --color-text-muted: hsl(220, 22%, 75%); /* ~9.2:1 on dark bg */
+    --color-text-tertiary: hsl(220, 22%, 72%); /* ~8.4:1 on dark bg */
+    --color-text-placeholder: hsl(220, 18%, 60%); /* ~5.8:1 on dark bg */
     --color-text-contrast: hsl(0, 0%, 100%); /* Pure white for accents */
     --color-text-on-accent: hsl(0, 0%, 100%); /* Ensure white on accent colors */
     --color-text-link: hsl(250, 100%, 75%); /* Bright purple link - ~7:1 contrast */
@@ -838,21 +840,76 @@
   }
 }
 
-/* --- Scrollbar --- */
+  /* --- Reduced Motion Guards --- */
+  @media (prefers-reduced-motion: reduce) {
+    .animate-gradient,
+    .animate-float,
+    .animate-pulse-soft,
+    .animate-slow-spin,
+    .animate-pulse-glow {
+      animation: none !important;
+    }
+  }
+
+  /* --- Brand Text Selection --- */
+  ::selection {
+    background: color-mix(in srgb, var(--color-accent-primary) 32%, transparent);
+    color: var(--color-text-primary);
+  }
+
+  /* --- Scrollbar (whisper-thin, unobtrusive across light and dark) --- */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--color-border-interactive);
-  border-radius: 99px;
-  opacity: 0.5;
+  background: rgba(100, 116, 139, 0.32);
+  border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--color-accent-primary);
+  background: rgba(148, 163, 184, 0.55);
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.24);
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.48);
+}
+
+/* Subtle horizontal scroll hint cue for wide tables on narrow viewports */
+.table-scroll-wrap {
+  position: relative;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Blog article hero ambient keyframes (GPU-composited only) */
+@keyframes hero-signal-flow {
+  0% { stroke-dashoffset: 120; opacity: 0.25; }
+  45% { opacity: 0.85; }
+  100% { stroke-dashoffset: 0; opacity: 0.25; }
+}
+@keyframes hero-node-breathe {
+  0%, 100% { transform: scale(1); opacity: 0.65; }
+  50% { transform: scale(1.22); opacity: 1; }
+}
+.animate-hero-signal {
+  stroke-dasharray: 24 96;
+  animation: hero-signal-flow 5.5s ease-in-out infinite;
+}
+.animate-hero-node {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hero-node-breathe 4.2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-hero-signal,
+  .animate-hero-node {
+    animation: none !important;
+  }
 }
 
 /* ------------------------------------------------------------------ */

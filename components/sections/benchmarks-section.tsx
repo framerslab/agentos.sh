@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { useTranslations } from 'next-intl'
-import { ArrowRight, ExternalLink, Trophy, Github } from 'lucide-react'
+import { ArrowRight, ExternalLink, Github } from 'lucide-react'
 
 /**
  * Benchmark data is hardcoded (numbers + citations) since accuracy
@@ -157,8 +157,6 @@ export function BenchmarksSection() {
   const t = useTranslations('benchmarks')
   const [activeTab, setActiveTab] = useState<'s' | 'm'>('s')
 
-  const accent = 'var(--color-accent-primary)'
-
   return (
     <section
       id="benchmarks"
@@ -166,33 +164,21 @@ export function BenchmarksSection() {
       aria-labelledby="benchmarks-heading"
     >
       <div className="mx-auto max-w-7xl px-6">
-        {/* Badge */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-100px' }}
-          transition={{ duration: 0.5 }}
-          className="mb-6 inline-flex items-center gap-2 rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] px-4 py-2 text-xs font-medium uppercase tracking-wider text-[var(--color-text-secondary)] backdrop-blur"
-        >
-          <Trophy className="h-3.5 w-3.5" style={{ color: accent }} aria-hidden />
-          {t('badge')}
-        </motion.div>
-
         {/* Title + subtitle */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-100px' }}
-          transition={{ duration: 0.5, delay: 0.05 }}
+          transition={{ duration: 0.45 }}
           className="mb-12 max-w-3xl"
         >
           <h2
             id="benchmarks-heading"
-            className="mb-4 text-4xl font-bold tracking-tight md:text-5xl"
+            className="mb-4 text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight"
           >
             <span className="gradient-text">{t('title')}</span>
           </h2>
-          <p className="text-lg leading-relaxed text-[var(--color-text-secondary)]">{t('subtitle')}</p>
+          <p className="text-base sm:text-lg leading-relaxed text-[var(--color-text-secondary)]">{t('subtitle')}</p>
         </motion.div>
 
         {/* Headline numbers */}
@@ -273,7 +259,7 @@ export function BenchmarksSection() {
           className="mb-6"
         >
           <p className="mb-4 text-sm text-[var(--color-text-muted)]">{t('matrixIntro')}</p>
-          <div className="overflow-x-auto rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)]/40 backdrop-blur">
+          <div className="table-scroll-wrap rounded-2xl border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)]">
             {activeTab === 's' ? (
               <table className="w-full text-sm">
                 <thead>
@@ -390,7 +376,7 @@ export function BenchmarksSection() {
           whileInView={{ opacity: 1 }}
           viewport={{ once: true, margin: '-100px' }}
           transition={{ duration: 0.5, delay: 0.25 }}
-          className="mb-10 max-w-4xl text-xs leading-relaxed text-[var(--color-text-muted)]"
+          className="mb-10 max-w-4xl text-sm leading-relaxed text-[var(--color-text-muted)]"
         >
           {t('footnote')}
         </motion.p>

@@ -92,11 +92,10 @@ export default async function AboutPage({ params: { locale } }: Props) {
 
   const connectLinks = [
     { label: t('connect.github'), href: 'https://github.com/framerslab/agentos', icon: Github },
-    { label: 'Frame', href: 'https://frame.dev', icon: Globe },
+    { label: t('connect.frameDev'), href: 'https://frame.dev', icon: Globe },
     { label: 'Paracosm', href: 'https://paracosm.agentos.sh', icon: Globe },
     { label: 'Wilds.ai', href: 'https://wilds.ai', icon: Globe },
     { label: 'Wunderland', href: 'https://wunderland.sh', icon: Globe },
-    { label: t('connect.frameDev'), href: 'https://frame.dev', icon: Globe },
     { label: t('connect.linkedin'), href: 'https://www.linkedin.com/company/framerslab', icon: Linkedin },
     { label: t('connect.twitter'), href: 'https://twitter.com/framerslab', icon: Twitter },
   ];
@@ -120,7 +119,7 @@ export default async function AboutPage({ params: { locale } }: Props) {
   ];
 
   return (
-    <main id="main-content" className="relative overflow-x-hidden bg-[var(--color-background-primary)] text-[var(--color-text-primary)]">
+    <div className="relative overflow-x-clip bg-[var(--color-background-primary)] text-[var(--color-text-primary)]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -128,27 +127,24 @@ export default async function AboutPage({ params: { locale } }: Props) {
             '@context': 'https://schema.org',
             '@type': 'BreadcrumbList',
             itemListElement: [
-              { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://agentos.sh' },
-              { '@type': 'ListItem', position: 2, name: 'About', item: `https://agentos.sh/${locale}/about/` },
+              { '@type': 'ListItem', position: 1, name: 'Home', item: canonical(locale, '/') },
+              { '@type': 'ListItem', position: 2, name: 'About', item: canonical(locale, '/about') },
             ],
           }),
         }}
       />
       <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 via-transparent to-blue-500/10" />
-        <div className="absolute inset-y-0 right-0 w-1/2 bg-gradient-to-l from-accent-primary/10 to-transparent blur-3xl opacity-40" />
+        <div className="absolute inset-0 bg-gradient-to-br from-purple-500/8 via-transparent to-cyan-500/8" />
+        <div className="absolute inset-y-0 right-0 w-1/2 bg-gradient-to-l from-violet-500/10 to-transparent blur-3xl opacity-40" />
       </div>
 
-      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-24 space-y-20">
+      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-24 space-y-20">
         {/* Hero */}
         <section className="space-y-8 text-center">
-          <p className="uppercase tracking-[0.5em] text-xs text-accent-primary">
-            {t('hero.weAreFramers')}
-          </p>
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight gradient-text">
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-tight gradient-text">
             {t('hero.title')}
           </h1>
-          <p className="text-lg sm:text-xl text-[var(--color-text-secondary)] max-w-3xl mx-auto">
+          <p className="text-lg sm:text-xl text-[var(--color-text-secondary)] max-w-3xl mx-auto leading-relaxed">
             {t.rich('hero.description', richLinks)}
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -156,25 +152,25 @@ export default async function AboutPage({ params: { locale } }: Props) {
               href="https://github.com/framerslab/agentos"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#5b21b6] dark:bg-gradient-to-r dark:from-accent-primary dark:to-accent-secondary text-white font-semibold shadow-lg shadow-accent-primary/30 hover:bg-[#6d28d9] dark:hover:from-accent-primary dark:hover:to-accent-secondary transition-colors"
+              className="inline-flex min-h-[48px] items-center justify-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-[var(--color-accent-primary)] to-[var(--color-accent-secondary)] text-white font-semibold shadow-lg shadow-violet-500/25 hover:brightness-110 transition-all"
             >
-              <Github className="w-4 h-4" />
+              <Github className="w-4 h-4" aria-hidden="true" />
               {t('cta.viewOnGithub')}
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </a>
             <Link
               href={`/${locale}/contact` as Route}
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full border border-[var(--color-accent-primary)] bg-[var(--color-accent-primary)]/10 text-[var(--color-accent-primary)] font-semibold hover:bg-[var(--color-accent-primary)]/20 transition-colors"
+              className="inline-flex min-h-[48px] items-center justify-center gap-2 px-6 py-3 rounded-full border border-[var(--color-accent-primary)] bg-violet-500/10 text-[var(--color-text-link)] font-semibold hover:bg-violet-500/20 transition-colors"
             >
-              <Mail className="w-4 h-4" />
+              <Mail className="w-4 h-4" aria-hidden="true" />
               Contact us
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </Link>
             <Link
               href={homeHref as Route}
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full border border-border-subtle text-[var(--color-text-primary)] font-semibold hover:border-accent-primary transition-colors"
+              className="inline-flex min-h-[48px] items-center justify-center gap-2 px-6 py-3 rounded-full border border-[var(--color-border-primary)] text-[var(--color-text-primary)] font-semibold hover:border-[var(--color-accent-primary)] transition-colors"
             >
-              <ArrowLeft className="w-4 h-4" />
+              <ArrowLeft className="w-4 h-4" aria-hidden="true" />
               {t('cta.backToHome')}
             </Link>
           </div>
@@ -183,47 +179,46 @@ export default async function AboutPage({ params: { locale } }: Props) {
         <DiscordCTA variant="section" className="!py-0" />
 
         {/* Mission */}
-        <section className="rounded-[32px] border border-border-subtle/60 bg-white/70 dark:bg-white/5 p-10 space-y-6 shadow-2xl shadow-black/5">
+        <section className="rounded-3xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-8 sm:p-10 space-y-6 shadow-lg">
           <h2 className="text-3xl font-bold">{t('mission.title')}</h2>
-          <p className="text-lg text-[var(--color-text-secondary)]">{t('mission.p1')}</p>
-          <p className="text-lg text-[var(--color-text-secondary)]">{t('mission.p2')}</p>
+          <p className="text-lg leading-relaxed text-[var(--color-text-secondary)]">{t('mission.p1')}</p>
+          <p className="text-lg leading-relaxed text-[var(--color-text-secondary)]">{t('mission.p2')}</p>
         </section>
 
         {/* Partners & Sponsors */}
-        <section id="partners" className="rounded-3xl bg-gradient-to-r from-accent-primary/10 via-transparent to-accent-secondary/10 p-8 sm:p-12 border border-border-subtle/60 space-y-10">
+        <section id="partners" className="rounded-3xl bg-gradient-to-r from-violet-500/10 via-transparent to-cyan-500/10 p-8 sm:p-12 border border-[var(--color-border-subtle)] space-y-10">
           <div className="text-center space-y-4">
-            <p className="uppercase tracking-[0.3em] text-xs text-accent-primary">Partners &amp; Sponsors</p>
             <h2 className="text-3xl sm:text-4xl font-bold gradient-text">Build with us</h2>
             <p className="text-lg text-[var(--color-text-secondary)] max-w-2xl mx-auto">
               AgentOS is Apache-2.0 and free, funded by{' '}
-              <a href="https://frame.dev" target="_blank" rel="noopener noreferrer" className="text-accent-primary hover:underline font-semibold">Frame</a>{' '}
+              <a href="https://frame.dev" target="_blank" rel="noopener noreferrer" className="text-[var(--color-text-link)] hover:underline font-semibold">Frame</a>{' '}
               and the companies that build with it. There are three ways to work together.
             </p>
           </div>
           <div className="grid gap-6 sm:grid-cols-3 text-left">
-            <a href="https://github.com/framerslab/agentos/blob/master/SPONSORS.md" target="_blank" rel="noopener noreferrer" className="rounded-2xl border border-border-subtle/60 bg-[var(--color-background-secondary)] dark:bg-white/5 p-6 hover:border-accent-primary transition-colors">
-              <Handshake className="w-7 h-7 mb-3 text-accent-primary" aria-hidden="true" />
+            <a href="https://github.com/framerslab/agentos/blob/master/SPONSORS.md" target="_blank" rel="noopener noreferrer" className="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-6 hover:border-[var(--color-accent-primary)] transition-colors">
+              <Handshake className="w-7 h-7 mb-3 text-[var(--color-accent-primary)]" aria-hidden="true" />
               <h3 className="text-lg font-semibold mb-2 text-[var(--color-text-primary)]">Sponsor</h3>
-              <p className="text-sm text-[var(--color-text-secondary)]">Fund maintenance, releases, and benchmarks. Sponsors get clearly-labeled, featured placement in the README and docs, sized by tier.</p>
+              <p className="text-sm leading-relaxed text-[var(--color-text-secondary)]">Fund maintenance, releases, and benchmarks. Sponsors get clearly-labeled, featured placement in the README and docs, sized by tier.</p>
             </a>
-            <a href="https://docs.agentos.sh/contributing/new-provider" target="_blank" rel="noopener noreferrer" className="rounded-2xl border border-border-subtle/60 bg-[var(--color-background-secondary)] dark:bg-white/5 p-6 hover:border-accent-primary transition-colors">
-              <Cpu className="w-7 h-7 mb-3 text-accent-primary" aria-hidden="true" />
+            <a href="https://docs.agentos.sh/contributing/new-provider" target="_blank" rel="noopener noreferrer" className="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-6 hover:border-[var(--color-accent-primary)] transition-colors">
+              <Cpu className="w-7 h-7 mb-3 text-[var(--color-accent-primary)]" aria-hidden="true" />
               <h3 className="text-lg font-semibold mb-2 text-[var(--color-text-primary)]">Provider integration</h3>
-              <p className="text-sm text-[var(--color-text-secondary)]">Ship your model or API as a first-class provider. Free and on technical merit; partners can be featured near the top of the provider list and in examples.</p>
+              <p className="text-sm leading-relaxed text-[var(--color-text-secondary)]">Ship your model or API as a first-class provider. Free and on technical merit; partners can be featured near the top of the provider list and in examples.</p>
             </a>
-            <a href="mailto:team@frame.dev" className="rounded-2xl border border-border-subtle/60 bg-[var(--color-background-secondary)] dark:bg-white/5 p-6 hover:border-accent-primary transition-colors">
-              <Rocket className="w-7 h-7 mb-3 text-accent-primary" aria-hidden="true" />
+            <a href="mailto:team@frame.dev" className="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-6 hover:border-[var(--color-accent-primary)] transition-colors">
+              <Rocket className="w-7 h-7 mb-3 text-[var(--color-accent-primary)]" aria-hidden="true" />
               <h3 className="text-lg font-semibold mb-2 text-[var(--color-text-primary)]">Startup &amp; credit programs</h3>
-              <p className="text-sm text-[var(--color-text-secondary)]">AgentOS and its sister platforms (paracosm.agentos.sh, wilds.ai) run real production workloads, and we credit the services that power them.</p>
+              <p className="text-sm leading-relaxed text-[var(--color-text-secondary)]">AgentOS and its sister platforms (paracosm.agentos.sh, wilds.ai) run real production workloads, and we credit the services that power them.</p>
             </a>
           </div>
           <div className="text-center space-y-4">
             <p className="text-sm text-[var(--color-text-secondary)] max-w-2xl mx-auto">
               Current partner:{' '}
-              <a href="https://deepgram.com/startup-program" target="_blank" rel="noopener noreferrer" className="text-accent-primary hover:underline font-semibold">Deepgram</a>{' '}
+              <a href="https://deepgram.com/startup-program" target="_blank" rel="noopener noreferrer" className="text-[var(--color-text-link)] hover:underline font-semibold">Deepgram</a>{' '}
               (Startup Program), speech-to-text and text-to-speech credits powering the voice pipeline. Every partner placement is labeled as such.
             </p>
-            <a href="mailto:team@frame.dev" className="inline-flex items-center gap-2 text-lg font-semibold text-accent-primary hover:underline">
+            <a href="mailto:team@frame.dev" className="inline-flex items-center gap-2 text-lg font-semibold text-[var(--color-text-link)] hover:underline">
               Partner with us: team@frame.dev <ArrowRight className="w-5 h-5" aria-hidden="true" />
             </a>
           </div>
@@ -233,21 +228,20 @@ export default async function AboutPage({ params: { locale } }: Props) {
         <section className="space-y-8">
           <div className="space-y-4">
             <h2 className="text-3xl font-bold">{t('team.title')}</h2>
-            <p className="text-[var(--color-text-secondary)] max-w-3xl">{t.rich('team.description', richLinks)}</p>
+            <p className="text-base leading-relaxed text-[var(--color-text-secondary)] max-w-3xl">{t.rich('team.description', richLinks)}</p>
           </div>
           <div className="grid gap-6 md:grid-cols-3">
             {contactCards.map((card) => (
-              <div key={card.title} className="rounded-2xl border border-border-subtle/60 bg-white/70 dark:bg-white/5 p-6 flex flex-col gap-4">
+              <div key={card.title} className="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-6 flex flex-col gap-4">
                 <div>
-                  <p className="text-sm uppercase tracking-[0.3em] text-accent-primary">{t('team.title')}</p>
-                  <h3 className="text-xl font-semibold text-[var(--color-text-primary)] mt-2">{card.title}</h3>
-                  <p className="text-sm text-[var(--color-text-secondary)] mt-2">{card.description}</p>
+                  <h3 className="text-xl font-bold text-[var(--color-text-primary)]">{card.title}</h3>
+                  <p className="text-sm leading-relaxed text-[var(--color-text-secondary)] mt-2">{card.description}</p>
                 </div>
                 <a
                   href={`mailto:${card.email}`}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[var(--color-background-tertiary)] text-[var(--color-text-primary)] text-sm font-semibold hover:bg-[var(--color-accent-primary)]/10 hover:text-[var(--color-accent-primary)] transition-colors w-fit border border-[var(--color-border-subtle)]"
+                  className="mt-auto inline-flex min-h-[44px] items-center gap-2 px-4 py-2 rounded-full bg-[var(--color-background-tertiary)] text-[var(--color-text-primary)] text-sm font-semibold hover:bg-violet-500/15 hover:text-[var(--color-text-link)] transition-colors w-fit border border-[var(--color-border-subtle)]"
                 >
-                  <Mail className="w-4 h-4" />
+                  <Mail className="w-4 h-4" aria-hidden="true" />
                   {card.email}
                 </a>
               </div>
@@ -256,7 +250,7 @@ export default async function AboutPage({ params: { locale } }: Props) {
         </section>
 
         {/* Connect */}
-        <section className="rounded-3xl bg-gradient-to-r from-accent-primary/10 via-transparent to-accent-secondary/10 p-8 border border-border-subtle/60">
+        <section className="rounded-3xl bg-gradient-to-r from-violet-500/10 via-transparent to-cyan-500/10 p-8 border border-[var(--color-border-subtle)]">
           <h2 className="text-3xl font-bold mb-6">{t('connect.title')}</h2>
           <div className="grid gap-4 sm:grid-cols-2">
             {connectLinks.map(({ label, href, icon: Icon }) => (
@@ -265,11 +259,11 @@ export default async function AboutPage({ params: { locale } }: Props) {
                 href={href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-4 rounded-2xl border border-border-subtle/60 bg-[var(--color-background-secondary)] dark:bg-white/5 px-5 py-4 hover:border-accent-primary hover:bg-[var(--color-accent-primary)]/5 transition-colors"
+                className="flex min-h-[56px] items-center gap-4 rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] px-5 py-4 hover:border-[var(--color-accent-primary)] transition-colors"
               >
-                <Icon className="w-5 h-5 text-accent-primary" />
+                <Icon className="w-5 h-5 text-[var(--color-accent-primary)]" aria-hidden="true" />
                 <span className="text-lg font-semibold text-[var(--color-text-primary)]">{label}</span>
-                <ArrowRight className="w-4 h-4 ml-auto text-[var(--color-text-secondary)]" />
+                <ArrowRight className="w-4 h-4 ml-auto text-[var(--color-text-secondary)]" aria-hidden="true" />
               </a>
             ))}
           </div>
@@ -279,19 +273,19 @@ export default async function AboutPage({ params: { locale } }: Props) {
         <section className="space-y-8">
           <h2 className="text-3xl font-bold">{t('license.title')}</h2>
           <div className="grid gap-6 md:grid-cols-2">
-            <div className="rounded-2xl border border-border-subtle/60 bg-[var(--color-background-secondary)] dark:bg-white/5 p-6">
+            <div className="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-6">
               <h3 className="text-2xl font-semibold text-[var(--color-text-primary)] mb-2">{t('license.core')}</h3>
-              <p className="text-[var(--color-text-secondary)]">{t('license.coreDesc')}</p>
+              <p className="text-base leading-relaxed text-[var(--color-text-secondary)]">{t('license.coreDesc')}</p>
             </div>
-            <div className="rounded-2xl border border-border-subtle/60 bg-[var(--color-background-secondary)] dark:bg-white/5 p-6">
+            <div className="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-6">
               <h3 className="text-2xl font-semibold text-[var(--color-text-primary)] mb-2">{t('license.extensions')}</h3>
-              <p className="text-[var(--color-text-secondary)]">{t('license.extensionsDesc')}</p>
+              <p className="text-base leading-relaxed text-[var(--color-text-secondary)]">{t('license.extensionsDesc')}</p>
             </div>
           </div>
           <p className="text-sm text-[var(--color-text-secondary)]">
             {t.rich('license.footer', {
               link: (chunks) => (
-                <a href="mailto:team@frame.dev" className="text-accent-primary hover:underline font-semibold">
+                <a href="mailto:team@frame.dev" className="text-[var(--color-text-link)] hover:underline font-semibold">
                   {chunks}
                 </a>
               ),
@@ -316,6 +310,6 @@ export default async function AboutPage({ params: { locale } }: Props) {
       <div className="lazy-section">
         <SocialProofSectionLazy />
       </div>
-    </main>
+    </div>
   );
 }

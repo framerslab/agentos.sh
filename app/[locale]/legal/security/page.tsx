@@ -261,11 +261,8 @@ const Sections = [
 export default function SecurityPage() {
   return (
     <article className="space-y-12">
-      <header className="space-y-6 text-center">
-        <p className="text-xs uppercase tracking-[0.4em] text-slate-500 dark:text-slate-400">
-          Trust &amp; Safety
-        </p>
-        <h1 className="text-4xl font-bold tracking-tight text-slate-900 dark:text-white">
+      <header className="space-y-4 text-center">
+        <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
           AgentOS Security
         </h1>
         <p className="mx-auto max-w-2xl text-lg text-slate-600 dark:text-slate-300">

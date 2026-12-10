@@ -18,6 +18,7 @@ import {
   Workflow,
   Share2,
 } from 'lucide-react'
+import { CodeSnippet } from '@/components/ui/CodeSnippet'
 
 /* ------------------------------------------------------------------ */
 /*  Strategy type definitions                                          */
@@ -193,7 +194,7 @@ function FlowDot({
     <motion.circle
       r="3"
       fill={color}
-      opacity={0.9}
+      opacity={0}
     >
       <animateMotion
         path={path}
@@ -570,7 +571,7 @@ export function AgencySection() {
                 key={s.id}
                 onClick={() => setActiveStrategy(s.id)}
                 aria-pressed={isActive}
-                className="flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-all duration-200 cursor-pointer"
+                className="flex min-h-[44px] items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-all duration-200 cursor-pointer"
                 style={{
                   background: isActive
                     ? `color-mix(in srgb, ${s.color} 22%, var(--color-background-primary))`
@@ -627,28 +628,12 @@ export function AgencySection() {
 
               {/* Right: code snippet */}
               <div className="flex flex-col">
-                <div className="flex items-center gap-2 mb-3">
-                  <div
-                    className="h-2 w-2 rounded-full"
-                    style={{ background: activeStrategyDef.color }}
-                  />
-                  <span
-                    className="text-xs font-semibold uppercase tracking-wide"
-                    style={{ color: 'var(--color-text-muted)' }}
-                  >
-                    {t('codeExampleLabel')}
-                  </span>
-                </div>
-                <div
-                  className="flex-1 rounded-2xl p-4 sm:p-5 font-mono text-xs sm:text-sm leading-relaxed overflow-auto"
-                  style={{
-                    background: 'var(--color-background-primary)',
-                    border: '1px solid var(--color-border-primary)',
-                    color: 'var(--color-text-secondary)',
-                  }}
-                >
-                  <pre className="whitespace-pre-wrap">{CODE_SNIPPETS[activeStrategy]}</pre>
-                </div>
+                <CodeSnippet
+                  code={CODE_SNIPPETS[activeStrategy]}
+                  language="typescript"
+                  title={t('codeExampleLabel')}
+                  className="flex-1"
+                />
               </div>
             </div>
           </motion.div>
@@ -707,8 +692,8 @@ export function AgencySection() {
             })}
           </div>
           <p
-            className="text-xs mt-5 leading-relaxed"
-            style={{ color: 'var(--color-text-muted)' }}
+            className="text-sm mt-5 leading-relaxed"
+            style={{ color: 'var(--color-text-secondary)' }}
           >
             <strong style={{ color: 'var(--color-text-secondary)' }}>
               {t('sharedCapabilitiesScopeNoteLabel')}

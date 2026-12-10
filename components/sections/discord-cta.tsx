@@ -46,9 +46,9 @@ export function DiscordCTA({ variant = 'compact', className = '' }: Props) {
         href={WILDS_DISCORD_URL}
         target="_blank"
         rel="noopener noreferrer"
-        className={`group flex items-center gap-4 rounded-xl border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)]/60 ${
+        className={`group flex items-center gap-4 rounded-xl border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] ${
           isSection ? 'p-6 sm:p-8' : 'p-4 sm:p-5'
-        } backdrop-blur-sm transition-all hover:border-[var(--color-accent-primary)] hover:bg-[var(--color-accent-primary)]/5`}
+        } transition-all hover:border-[var(--color-accent-primary)]`}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -72,7 +72,7 @@ export function DiscordCTA({ variant = 'compact', className = '' }: Props) {
           </div>
           <div
             className={`text-[var(--color-text-secondary)] ${
-              isSection ? 'text-sm sm:text-base mt-1' : 'text-xs sm:text-sm'
+              isSection ? 'text-base mt-1' : 'text-sm'
             }`}
           >
             Official community for AgentOS and Paracosm support, developer onboarding, and questions.

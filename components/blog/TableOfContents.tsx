@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { ChevronDown, List } from 'lucide-react';
+import { slugifyHeading } from '@/lib/format-date';
 
 interface TocItem {
   id: string;
@@ -9,23 +11,8 @@ interface TocItem {
 }
 
 /**
- * Slug logic mirrors components/markdown-renderer.tsx exactly so the
- * TOC anchor hrefs match the heading ids react-markdown injects:
- *
- *   const id = String(children).toLowerCase().replace(/\s+/g, '-').replace(/[^\w-]/g, '');
- *
- * Drift between the two slug functions silently breaks every link in
- * the TOC, so the implementation is duplicated here rather than
- * imported to keep the contract obvious in both call sites.
- */
-function slugify(text: string): string {
-  return text.toLowerCase().replace(/\s+/g, '-').replace(/[^\w-]/g, '');
-}
-
-/**
- * Parse markdown source for H2 + H3 headings. Skips headings inside
- * fenced code blocks (lines between ```...```), since those are
- * sample code, not real article structure.
+ * Parse markdown source for H2 + H3 headings, skipping fenced code blocks.
+ * Uses `slugifyHeading` shared with `MarkdownRenderer` so anchors always resolve.
  */
 function extractToc(markdown: string): TocItem[] {
   const items: TocItem[] = [];
@@ -43,8 +30,14 @@ function extractToc(markdown: string): TocItem[] {
     if (!match) continue;
 
     const level = match[1].length as 2 | 3;
-    const text = match[2].replace(/\*\*/g, '').replace(/`/g, '');
-    items.push({ id: slugify(text), text, level });
+    const text = match[2]
+      .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+      .replace(/[*_`~]/g, '')
+      .trim();
+    const id = slugifyHeading(text);
+    if (id) {
+      items.push({ id, text, level });
+    }
   }
 
   return items;
@@ -52,17 +45,9 @@ function extractToc(markdown: string): TocItem[] {
 
 /**
  * Two placements:
- *
- *   - `placement="sidebar"` (default) renders a sticky right-rail
- *     TOC at lg+ breakpoints. Hidden under lg.
- *   - `placement="inline"` renders a plain block above the article
- *     body, visible only under lg, so phones and small tablets still
- *     get a TOC when the sidebar isn't on the page.
- *
- * The header at the top shows the article title (if `articleTitle`
- * is provided) above the "Table of Contents" eyebrow. The
- * active-item highlight uses IntersectionObserver and is shared
- * across both placements.
+ *   - `placement="sidebar"` (default): sticky right-rail TOC at lg+ breakpoints.
+ *   - `placement="inline"`: compact collapsible `<details>` block on mobile/tablet (< lg)
+ *     so readers reach the opening paragraphs immediately without scrolling past a long list.
  */
 export function TableOfContents({
   content,
@@ -76,18 +61,6 @@ export function TableOfContents({
   const items = useMemo(() => extractToc(content), [content]);
   const [activeId, setActiveId] = useState<string | null>(null);
 
-  /**
-   * Highlight the heading whose section is currently in view.
-   *
-   * `rootMargin: '-80px 0px -70% 0px'` gives a band that starts 80px
-   * below the top of the viewport (the rough height of any sticky
-   * site header) and ends 30% from the top, which keeps the active
-   * indicator anchored to whatever section is currently being read.
-   *
-   * When multiple headings sit inside the band at once we pick the
-   * one that appears earliest in document order (matches the
-   * top-of-band behavior most readers intuit).
-   */
   useEffect(() => {
     if (items.length === 0) return;
 
@@ -110,7 +83,7 @@ export function TableOfContents({
           if (ordered.length > 0) setActiveId(ordered[0]);
         }
       },
-      { rootMargin: '-80px 0px -70% 0px', threshold: [0, 1] },
+      { rootMargin: '-84px 0px -68% 0px', threshold: [0, 1] },
     );
 
     for (const el of headingElements) observer.observe(el);
@@ -120,25 +93,25 @@ export function TableOfContents({
   if (items.length === 0) return null;
 
   const list = (
-    <ul className="space-y-px border-l border-[var(--color-border-subtle)]">
+    <ul className="space-y-0.5 border-l border-[var(--color-border-subtle)]">
       {items.map((item) => {
         const isActive = activeId === item.id;
         return (
           <li key={item.id} className="relative">
             {isActive && (
               <span
-                aria-hidden
-                className="absolute -left-px top-0 bottom-0 w-[2px] rounded-full"
+                aria-hidden="true"
+                className="absolute bottom-0 -left-px top-0 w-[2px] rounded-full"
                 style={{
                   background:
-                    'linear-gradient(180deg, hsl(180, 95%, 60%), hsl(270, 85%, 65%))',
+                    'linear-gradient(180deg, #22d3ee 0%, var(--color-accent-primary) 100%)',
                 }}
               />
             )}
             <a
               href={`#${item.id}`}
-              className={`block py-1.5 text-[13px] leading-snug transition-colors ${
-                item.level === 3 ? 'pl-7 text-[12px]' : 'pl-4'
+              className={`block py-1.5 text-sm leading-snug transition-colors ${
+                item.level === 3 ? 'pl-7' : 'pl-4'
               } ${
                 isActive
                   ? 'font-semibold text-[var(--color-text-link)]'
@@ -153,46 +126,46 @@ export function TableOfContents({
     </ul>
   );
 
-  const header = (
-    <div className="mb-4 pb-4 border-b border-[var(--color-border-subtle)]">
-      <div
-        aria-hidden
-        className="mb-3 h-[2px] w-10 rounded-full"
-        style={{
-          background:
-            'linear-gradient(90deg, hsl(180, 95%, 60%), hsl(270, 85%, 65%))',
-        }}
-      />
-      {articleTitle && (
-        <div
-          className="mb-2 text-[13px] font-semibold leading-snug text-[var(--color-text-primary)]"
-          title={articleTitle}
-        >
-          {articleTitle}
-        </div>
-      )}
-      <h2 className="text-[10px] font-bold uppercase tracking-[0.22em] text-[var(--color-text-muted)]">
-        Table of Contents
-      </h2>
-    </div>
-  );
-
   if (placement === 'inline') {
     return (
-      <nav
-        aria-label="Table of contents"
-        className="my-8 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] p-5 lg:hidden"
-      >
-        {header}
-        {list}
-      </nav>
+      <details className="group my-7 rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] lg:hidden">
+        <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-3 px-5 py-3.5 text-sm font-semibold text-[var(--color-text-primary)] select-none">
+          <span className="inline-flex items-center gap-2.5">
+            <List className="h-4 w-4 text-[var(--color-accent-primary)]" aria-hidden="true" />
+            On this page ({items.length})
+          </span>
+          <ChevronDown
+            className="h-4 w-4 text-[var(--color-text-secondary)] transition-transform duration-200 group-open:rotate-180"
+            aria-hidden="true"
+          />
+        </summary>
+        <nav aria-label="Table of contents" className="px-5 pb-5 pt-1">
+          {list}
+        </nav>
+      </details>
     );
   }
 
   return (
     <aside aria-label="Table of contents" className="hidden lg:block">
-      <div className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-1">
-        {header}
+      <div className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2">
+        <div className="mb-4 border-b border-[var(--color-border-subtle)] pb-4">
+          <div
+            aria-hidden="true"
+            className="mb-3 h-[2px] w-10 rounded-full"
+            style={{
+              background: 'linear-gradient(90deg, #22d3ee, var(--color-accent-primary))',
+            }}
+          />
+          <h2 className="text-sm font-semibold text-[var(--color-text-primary)]">
+            On this page
+          </h2>
+          {articleTitle && (
+            <p className="mt-1 line-clamp-2 text-sm text-[var(--color-text-muted)]">
+              {articleTitle}
+            </p>
+          )}
+        </div>
         {list}
       </div>
     </aside>

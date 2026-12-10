@@ -6,6 +6,7 @@ import type { Locale } from '../../../i18n';
 import { canonical } from '@/lib/seo/canonical';
 import { hreflangAlternates } from '@/lib/seo/hreflang';
 import { DiscordCTA } from '@/components/sections/discord-cta';
+import { CodeSnippet } from '@/components/ui/CodeSnippet';
 
 /**
  * Map of inline citation text (as it appears in prose) to its DOI/URL.
@@ -207,17 +208,17 @@ function FAQSection({
 /** Single FAQ item rendered as a details/summary element for native expand/collapse. */
 function FAQItem({ question, children }: { question: string; children: ReactNode }) {
   return (
-    <details className="group rounded-2xl border border-[var(--color-border-subtle)]/60 bg-white/70 dark:bg-white/5 shadow-sm transition-shadow hover:shadow-md">
+    <details className="group rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] shadow-sm transition-shadow hover:shadow-md">
       <summary className="cursor-pointer select-none list-none px-6 py-5 text-lg font-semibold text-[var(--color-text-primary)] flex items-center justify-between gap-4">
         <span>{question}</span>
         <span
-          className="shrink-0 w-6 h-6 flex items-center justify-center rounded-full border border-[var(--color-border-subtle)] text-[var(--color-text-secondary)] transition-transform group-open:rotate-45"
+          className="shrink-0 w-7 h-7 flex items-center justify-center rounded-full border border-[var(--color-border-primary)] text-[var(--color-text-secondary)] transition-transform group-open:rotate-45"
           aria-hidden="true"
         >
           +
         </span>
       </summary>
-      <div className="px-6 pb-6 text-[var(--color-text-secondary)] leading-relaxed space-y-3">
+      <div className="px-6 pb-6 text-base text-[var(--color-text-secondary)] leading-relaxed space-y-3">
         {children}
       </div>
     </details>
@@ -237,17 +238,17 @@ function ReferenceItem({
   url: string;
 }) {
   return (
-    <li className="rounded-xl border border-[var(--color-border-subtle)]/60 bg-white/70 dark:bg-white/5 p-5 space-y-1">
-      <p className="text-sm font-semibold text-[var(--color-text-primary)]">{label}</p>
+    <li className="rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-5 space-y-1.5">
+      <p className="text-base font-semibold text-[var(--color-text-primary)]">{label}</p>
       <p className="text-sm italic text-[var(--color-text-secondary)]">{title}</p>
-      <p className="text-xs text-[var(--color-text-secondary)]">{detail}</p>
+      <p className="text-sm text-[var(--color-text-muted)]">{detail}</p>
       <a
         href={url}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center gap-1 text-xs font-medium text-[var(--color-accent-primary)] hover:underline mt-1"
+        className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--color-text-link)] hover:underline mt-1"
       >
-        View source <ExternalLink className="w-3 h-3" />
+        View source <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
       </a>
     </li>
   );
@@ -268,10 +269,7 @@ export default async function FAQPage({ params: { locale } }: Props) {
   ] as const;
 
   return (
-    <main
-      id="main-content"
-      className="relative overflow-x-hidden bg-[var(--color-background-primary)] text-[var(--color-text-primary)]"
-    >
+    <div className="relative overflow-x-clip bg-[var(--color-background-primary)] text-[var(--color-text-primary)]">
       <FAQJsonLd locale={locale} />
       <script
         type="application/ld+json"
@@ -280,8 +278,8 @@ export default async function FAQPage({ params: { locale } }: Props) {
             '@context': 'https://schema.org',
             '@type': 'BreadcrumbList',
             itemListElement: [
-              { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://agentos.sh' },
-              { '@type': 'ListItem', position: 2, name: 'FAQ', item: `https://agentos.sh/${locale}/faq/` },
+              { '@type': 'ListItem', position: 1, name: 'Home', item: canonical(locale, '/') },
+              { '@type': 'ListItem', position: 2, name: 'FAQ', item: canonical(locale, '/faq') },
             ],
           }),
         }}
@@ -289,17 +287,14 @@ export default async function FAQPage({ params: { locale } }: Props) {
 
       {/* Subtle gradient backdrop matching the about page */}
       <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 via-transparent to-blue-500/10" />
-        <div className="absolute inset-y-0 right-0 w-1/2 bg-gradient-to-l from-accent-primary/10 to-transparent blur-3xl opacity-40" />
+        <div className="absolute inset-0 bg-gradient-to-br from-purple-500/8 via-transparent to-cyan-500/8" />
+        <div className="absolute inset-y-0 right-0 w-1/2 bg-gradient-to-l from-violet-500/10 to-transparent blur-3xl opacity-40" />
       </div>
 
-      <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-24 space-y-16">
+      <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-24 space-y-16">
         {/* Hero */}
         <header className="space-y-4 text-center">
-          <p className="uppercase tracking-[0.5em] text-xs text-accent-primary">
-            {t('sections.general')}
-          </p>
-          <h1 className="text-4xl sm:text-5xl font-bold leading-tight gradient-text">
+          <h1 className="text-4xl sm:text-5xl font-extrabold leading-tight gradient-text">
             {t('title')}
           </h1>
           <p className="text-lg text-[var(--color-text-secondary)] max-w-2xl mx-auto">
@@ -390,14 +385,14 @@ export default async function FAQPage({ params: { locale } }: Props) {
         >
           <FAQItem question={t('gettingStarted.install.question')}>
             <p>{t('gettingStarted.install.answer')}</p>
-            <div className="mt-2 rounded-lg bg-[var(--color-background-tertiary)] px-4 py-3 font-mono text-sm">
-              npm install @framers/agentos
-            </div>
+            <CodeSnippet code="npm install @framers/agentos" language="bash" className="mt-3" />
           </FAQItem>
           <FAQItem question={t('gettingStarted.firstAgent.question')}>
             <p>Import the <code className="px-1.5 py-0.5 rounded bg-[var(--color-background-tertiary)] text-sm font-mono">agent</code> function and configure it with a provider, instructions, and optional personality traits:</p>
-            <pre className="mt-2 rounded-lg bg-[var(--color-background-tertiary)] px-4 py-3 text-sm font-mono overflow-x-auto leading-relaxed">
-{`import { agent } from '@framers/agentos'
+            <CodeSnippet
+              language="typescript"
+              className="mt-3"
+              code={`import { agent } from '@framers/agentos'
 
 const myAgent = agent({
   provider: 'openai',
@@ -410,7 +405,7 @@ const myAgent = agent({
 
 const reply = await myAgent.generate('Hello!')
 console.log(reply.text)`}
-            </pre>
+            />
           </FAQItem>
           <FAQItem question={t('gettingStarted.voice.question')}>
             <p>{t('gettingStarted.voice.answer')}</p>
@@ -490,7 +485,7 @@ console.log(reply.text)`}
         {/* ---------------------------------------------------------------- */}
         {/*  See Also                                                        */}
         {/* ---------------------------------------------------------------- */}
-        <section className="rounded-3xl bg-gradient-to-r from-accent-primary/10 via-transparent to-accent-secondary/10 p-8 border border-[var(--color-border-subtle)]/60">
+        <section className="rounded-3xl bg-gradient-to-r from-violet-500/10 via-transparent to-cyan-500/10 p-8 border border-[var(--color-border-subtle)]">
           <h2 className="text-2xl font-bold mb-4 text-[var(--color-text-primary)]">{t('seeAlso')}</h2>
           <ul className="grid gap-3 sm:grid-cols-2">
             <li>
@@ -498,9 +493,9 @@ console.log(reply.text)`}
                 href="https://docs.agentos.sh/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2 text-[var(--color-accent-primary)] hover:underline font-semibold"
+                className="flex items-center gap-2 text-[var(--color-text-link)] hover:underline font-semibold"
               >
-                Documentation <ExternalLink className="w-3.5 h-3.5" />
+                Documentation <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
               </a>
             </li>
             <li>
@@ -508,9 +503,9 @@ console.log(reply.text)`}
                 href="https://github.com/framerslab/agentos"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2 text-[var(--color-accent-primary)] hover:underline font-semibold"
+                className="flex items-center gap-2 text-[var(--color-text-link)] hover:underline font-semibold"
               >
-                GitHub Repository <ExternalLink className="w-3.5 h-3.5" />
+                GitHub Repository <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
               </a>
             </li>
             <li>
@@ -518,14 +513,14 @@ console.log(reply.text)`}
                 href="https://frame.dev"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2 text-[var(--color-accent-primary)] hover:underline font-semibold"
+                className="flex items-center gap-2 text-[var(--color-text-link)] hover:underline font-semibold"
               >
-                {t('links.frameDev')} <ExternalLink className="w-3.5 h-3.5" />
+                {t('links.frameDev')} <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
               </a>
             </li>
           </ul>
         </section>
       </div>
-    </main>
+    </div>
   );
 }

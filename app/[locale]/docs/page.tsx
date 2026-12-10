@@ -4,6 +4,7 @@ import { getAllGuides } from "../../../lib/guides";
 import { MethodologyCTA } from "../../../components/sections/methodology-cta";
 import { canonical } from '@/lib/seo/canonical';
 import { hreflangAlternates } from '@/lib/seo/hreflang';
+import { CodeSnippet } from '@/components/ui/CodeSnippet';
 
 type Props = {
   params: {
@@ -37,17 +38,26 @@ export default function DocsPage({ params }: Props) {
 
   return (
     <div className="min-h-screen bg-[var(--color-background-primary)]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Home', item: canonical(params.locale, '/') },
+              { '@type': 'ListItem', position: 2, name: 'Documentation', item: canonical(params.locale, '/docs') },
+            ],
+          }),
+        }}
+      />
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-16">
-        <div className="mb-12 text-center">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-morphism mb-6">
-            <BookOpen className="w-4 h-4 text-accent-primary" />
-            <span className="text-sm font-semibold text-text-secondary">Documentation Hub</span>
-          </div>
-          <h1 className="text-4xl sm:text-5xl font-bold gradient-text mb-4">AgentOS Documentation</h1>
+        <header className="mb-12 text-center">
+          <h1 className="text-4xl sm:text-5xl font-extrabold gradient-text mb-4">AgentOS Documentation</h1>
           <p className="text-lg text-[var(--color-text-secondary)] max-w-2xl mx-auto">
             API reference, guides and examples for building with AgentOS
           </p>
-        </div>
+        </header>
 
         {/* Featured: Guides */}
         <div className="mb-8">
@@ -157,7 +167,7 @@ export default function DocsPage({ params }: Props) {
                 href="https://github.com/framerslab/agentos"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-lg border-2 border-[var(--color-border-primary)] bg-[var(--color-background-card)] px-6 py-3 text-sm font-semibold text-[var(--color-text-primary)] shadow-sm transition hover:border-[var(--color-accent-primary)] hover:text-[var(--color-accent-primary)] hover:bg-[var(--color-accent-primary)]/10"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border-2 border-[var(--color-border-primary)] bg-[var(--color-background-card)] px-6 py-3 text-sm font-semibold text-[var(--color-text-primary)] shadow-sm transition hover:border-[var(--color-accent-primary)] hover:text-[var(--color-text-link)] hover:bg-violet-500/10"
               >
                 <Github className="h-4 w-4" aria-hidden="true" />
                 View on GitHub
@@ -175,8 +185,9 @@ export default function DocsPage({ params }: Props) {
               New to AgentOS? Start here with installation instructions and your first agent.
             </p>
             <div>
-              <pre className="code-block overflow-x-auto text-xs sm:text-sm">
-                <code>{`npm install @framers/agentos
+              <CodeSnippet
+                language="typescript"
+                code={`npm install @framers/agentos
 
 // Set a provider key via env or pass it inline
 // export OPENAI_API_KEY=sk-...
@@ -187,13 +198,13 @@ const result = await generateText({
   apiKey: process.env.OPENAI_API_KEY, // optional — auto-detected from env
   prompt: 'Explain quantum computing in one sentence.',
 })
-console.log(result.text)`}</code>
-              </pre>
+console.log(result.text)`}
+              />
               <a
                 href="https://docs.agentos.sh/getting-started"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[var(--color-accent-primary)] hover:text-[var(--color-accent-secondary)] transition-colors"
+                className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[var(--color-text-link)] hover:underline transition-colors"
               >
                 Read the Getting Started guide →
               </a>

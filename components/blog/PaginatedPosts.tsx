@@ -3,28 +3,26 @@
 import { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import type { Route } from 'next';
-import { Calendar, ArrowRight, Tag, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Calendar, Clock, ArrowRight, Tag, ChevronLeft, ChevronRight } from 'lucide-react';
+import { formatUtcDate } from '@/lib/format-date';
 
-/**
- * Minimal post shape used by the blog index. Mirrors the fields actually
- * rendered here; the upstream `getAllPosts()` returns more, but anything
- * beyond this is wasted prop weight on the client island.
- */
 export type PaginatedPost = {
   slug: string;
   title: string;
   excerpt?: string;
   date: string;
   category?: string;
+  readingMinutes?: number;
 };
 
 const DEFAULT_PAGE_SIZE = 10;
 
 const categoryColors: Record<string, string> = {
-  Engineering: 'bg-blue-500/10 text-blue-600 dark:text-blue-400',
-  Announcements: 'bg-green-500/10 text-green-600 dark:text-green-400',
-  Comparison: 'bg-purple-500/10 text-purple-600 dark:text-purple-400',
-  Tutorial: 'bg-orange-500/10 text-orange-600 dark:text-orange-400',
+  Engineering: 'bg-blue-500/12 text-blue-700 dark:text-blue-300 border-blue-500/25',
+  Announcements: 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/25',
+  Comparison: 'bg-purple-500/12 text-purple-700 dark:text-purple-300 border-purple-500/25',
+  Tutorial: 'bg-orange-500/12 text-orange-700 dark:text-orange-300 border-orange-500/25',
+  'Case Study': 'bg-cyan-500/12 text-cyan-700 dark:text-cyan-300 border-cyan-500/25',
 };
 
 interface PaginatedPostsProps {
@@ -33,34 +31,21 @@ interface PaginatedPostsProps {
   pageSize?: number;
 }
 
-/**
- * Client-side pagination for the blog index.
- *
- * Renders one page (default 10) of post cards plus a Previous / page
- * numbers / Next control row. The page state lives in the URL hash
- * (`#page=2`) so refreshes and shared links land on the same page
- * without requiring per-page routes (this site uses `output: 'export'`,
- * which makes server-side `?page=N` rewrites awkward; hash state
- * keeps it static-friendly).
- *
- * On first render the component shows page 1 to avoid SSR/CSR markup
- * mismatch — then a `useEffect` reads `window.location.hash` and
- * clamps to the correct page. That brief one-frame flicker on direct
- * `#page=N` loads is preferable to a hydration warning.
- */
 export function PaginatedPosts({ posts, locale, pageSize = DEFAULT_PAGE_SIZE }: PaginatedPostsProps) {
   const [page, setPage] = useState(1);
+  const [jumpInput, setJumpInput] = useState('1');
   const totalPages = Math.max(1, Math.ceil(posts.length / pageSize));
 
-  // Sync from URL hash on mount + when user uses browser back/forward.
   useEffect(() => {
     const readHash = () => {
       const m = window.location.hash.match(/page=(\d+)/);
       if (m) {
         const n = Math.min(Math.max(1, Number(m[1])), totalPages);
         setPage(n);
+        setJumpInput(String(n));
       } else {
         setPage(1);
+        setJumpInput('1');
       }
     };
     readHash();
@@ -75,15 +60,13 @@ export function PaginatedPosts({ posts, locale, pageSize = DEFAULT_PAGE_SIZE }: 
 
   const goTo = (nextPage: number) => {
     const clamped = Math.min(Math.max(1, nextPage), totalPages);
+    setJumpInput(String(clamped));
     if (clamped === page) return;
     setPage(clamped);
-    // Push the new hash so back-button works; clear the hash for page 1.
     if (typeof window !== 'undefined') {
       const url = new URL(window.location.href);
       url.hash = clamped === 1 ? '' : `page=${clamped}`;
       window.history.pushState({}, '', url.toString());
-      // Scroll back to the top of the post list so users see the new
-      // page from the top, not partway down where they were.
       const list = document.getElementById('blog-list-top');
       if (list) {
         list.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -91,43 +74,51 @@ export function PaginatedPosts({ posts, locale, pageSize = DEFAULT_PAGE_SIZE }: 
     }
   };
 
-  // Build the visible page-number window: always show 1 + last + a few
-  // around current. Avoids 50+ buttons for 500-post archives.
   const pageNumbers = useMemo(() => buildPageNumbers(page, totalPages), [page, totalPages]);
 
   return (
     <>
-      <div id="blog-list-top" className="space-y-6 max-w-4xl mx-auto scroll-mt-24">
+      <div id="blog-list-top" className="mx-auto max-w-4xl space-y-5 scroll-mt-24">
         {visiblePosts.map((post) => {
           const href = `/${locale}/blog/${post.slug}`;
-          const colorClass = categoryColors[post.category || ''] || 'bg-gray-500/10 text-gray-600 dark:text-gray-400';
+          const colorClass =
+            categoryColors[post.category || ''] ||
+            'bg-slate-500/12 text-slate-700 dark:text-slate-300 border-slate-500/25';
           return (
             <article key={post.slug} className="group">
               <Link
                 href={href as Route}
-                className="block rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card,var(--color-background-elevated))] p-6 transition-all hover:border-[var(--color-text-link)]/40 hover:shadow-lg sm:p-8"
+                className="block rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--color-accent-primary)] hover:shadow-lg sm:p-7"
               >
-                <div className="mb-3 flex items-center gap-3 text-sm">
+                <div className="mb-3 flex flex-wrap items-center gap-3 text-sm">
                   {post.category && (
-                    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${colorClass}`}>
-                      <Tag className="h-3 w-3" aria-hidden="true" />
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-sm font-semibold ${colorClass}`}
+                    >
+                      <Tag className="h-3.5 w-3.5" aria-hidden="true" />
                       {post.category}
                     </span>
                   )}
-                  <span className="flex items-center gap-1 text-[var(--color-text-muted)]">
+                  <span className="inline-flex items-center gap-1.5 text-[var(--color-text-muted)] tabular-nums">
                     <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-                    {new Date(post.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+                    {formatUtcDate(post.date, 'long')}
                   </span>
+                  {post.readingMinutes && (
+                    <span className="inline-flex items-center gap-1 text-[var(--color-text-muted)] tabular-nums">
+                      <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                      {post.readingMinutes} min
+                    </span>
+                  )}
                 </div>
-                <h2 className="mb-2 text-xl font-bold text-[var(--color-text-primary)] transition-colors group-hover:text-[var(--color-text-link)] sm:text-2xl">
+                <h3 className="mb-2 text-xl font-bold leading-snug text-[var(--color-text-primary)] transition-colors group-hover:text-[var(--color-text-link)] sm:text-2xl">
                   {post.title}
-                </h2>
+                </h3>
                 {post.excerpt && (
-                  <p className="mb-4 leading-relaxed text-[var(--color-text-secondary)]">
+                  <p className="mb-4 text-base leading-relaxed text-[var(--color-text-secondary)]">
                     {post.excerpt}
                   </p>
                 )}
-                <span className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--color-text-link)] transition-all group-hover:gap-2">
+                <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--color-text-link)] transition-all group-hover:gap-2.5">
                   Read article
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </span>
@@ -140,23 +131,24 @@ export function PaginatedPosts({ posts, locale, pageSize = DEFAULT_PAGE_SIZE }: 
       {totalPages > 1 && (
         <nav
           aria-label="Blog pagination"
-          className="mt-10 flex items-center justify-center gap-2"
+          className="mt-10 flex flex-wrap items-center justify-center gap-2"
         >
           <button
             type="button"
             onClick={() => goTo(page - 1)}
             disabled={page === 1}
             aria-label="Previous page"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--color-border-subtle)] text-[var(--color-text-secondary)] transition-all hover:border-[var(--color-text-link)] hover:text-[var(--color-text-link)] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-[var(--color-border-subtle)] disabled:hover:text-[var(--color-text-secondary)]"
+            className="inline-flex min-h-[44px] items-center gap-1 rounded-lg border border-[var(--color-border-subtle)] px-3.5 text-sm font-semibold text-[var(--color-text-secondary)] transition-all hover:border-[var(--color-accent-primary)] hover:text-[var(--color-text-link)] disabled:cursor-not-allowed disabled:opacity-40"
           >
             <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+            <span>Previous</span>
           </button>
           {pageNumbers.map((n, i) =>
             n === '…' ? (
               <span
                 key={`ellipsis-${i}`}
                 aria-hidden="true"
-                className="inline-flex h-10 min-w-[2rem] items-center justify-center text-sm text-[var(--color-text-muted)]"
+                className="inline-flex h-11 min-w-[2rem] items-center justify-center text-sm text-[var(--color-text-muted)]"
               >
                 …
               </span>
@@ -167,10 +159,10 @@ export function PaginatedPosts({ posts, locale, pageSize = DEFAULT_PAGE_SIZE }: 
                 onClick={() => goTo(n as number)}
                 aria-label={`Go to page ${n}`}
                 aria-current={n === page ? 'page' : undefined}
-                className={`inline-flex h-10 min-w-[2.5rem] items-center justify-center rounded-lg px-3 text-sm font-semibold transition-all ${
+                className={`inline-flex h-11 min-w-[2.75rem] items-center justify-center rounded-lg px-3 text-sm font-semibold transition-all ${
                   n === page
-                    ? 'border border-[var(--color-text-link)] bg-[var(--color-text-link)]/10 text-[var(--color-text-link)]'
-                    : 'border border-[var(--color-border-subtle)] text-[var(--color-text-secondary)] hover:border-[var(--color-text-link)] hover:text-[var(--color-text-link)]'
+                    ? 'border border-[var(--color-accent-primary)] bg-violet-500/15 text-[var(--color-text-link)]'
+                    : 'border border-[var(--color-border-subtle)] text-[var(--color-text-secondary)] hover:border-[var(--color-accent-primary)] hover:text-[var(--color-text-link)]'
                 }`}
               >
                 {n}
@@ -182,27 +174,40 @@ export function PaginatedPosts({ posts, locale, pageSize = DEFAULT_PAGE_SIZE }: 
             onClick={() => goTo(page + 1)}
             disabled={page === totalPages}
             aria-label="Next page"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--color-border-subtle)] text-[var(--color-text-secondary)] transition-all hover:border-[var(--color-text-link)] hover:text-[var(--color-text-link)] disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-[var(--color-border-subtle)] disabled:hover:text-[var(--color-text-secondary)]"
+            className="inline-flex min-h-[44px] items-center gap-1 rounded-lg border border-[var(--color-border-subtle)] px-3.5 text-sm font-semibold text-[var(--color-text-secondary)] transition-all hover:border-[var(--color-accent-primary)] hover:text-[var(--color-text-link)] disabled:cursor-not-allowed disabled:opacity-40"
           >
+            <span>Next</span>
             <ChevronRight className="h-4 w-4" aria-hidden="true" />
           </button>
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const parsed = Number.parseInt(jumpInput, 10);
+              if (Number.isFinite(parsed)) goTo(parsed);
+            }}
+            className="ml-2 inline-flex items-center gap-2 text-sm text-[var(--color-text-secondary)]"
+          >
+            <label htmlFor="blog-jump-page" className="sr-only">
+              Jump to page
+            </label>
+            <input
+              id="blog-jump-page"
+              type="number"
+              min={1}
+              max={totalPages}
+              value={jumpInput}
+              onChange={(e) => setJumpInput(e.target.value)}
+              className="h-11 w-16 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] px-2 text-center text-sm font-semibold text-[var(--color-text-primary)] tabular-nums"
+            />
+            <span className="tabular-nums text-[var(--color-text-muted)]">of {totalPages}</span>
+          </form>
         </nav>
       )}
     </>
   );
 }
 
-/**
- * Build a compact pagination window: always include first and last
- * pages plus a 1-page neighbourhood around the current page, with
- * `…` placeholders for elided ranges.
- *
- * Examples (current shown in brackets):
- *   total=3,  page=1: [1] 2 3
- *   total=10, page=1: [1] 2 3 … 10
- *   total=10, page=5: 1 … 4 [5] 6 … 10
- *   total=10, page=10: 1 … 8 9 [10]
- */
 function buildPageNumbers(current: number, total: number): Array<number | '…'> {
   if (total <= 7) {
     return Array.from({ length: total }, (_, i) => i + 1);

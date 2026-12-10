@@ -392,7 +392,7 @@ pnpm dev   # opens http://localhost:5175`
         <div 
           className="absolute inset-0 opacity-30"
           style={{
-            background: 'radial-gradient(ellipse 80% 50% at 50% 0%, var(--color-accent-primary)/0.08, transparent 60%)',
+            background: 'radial-gradient(ellipse 80% 50% at 50% 0%, rgba(139, 92, 246, 0.14), transparent 60%)',
           }}
         />
       </div>
@@ -432,14 +432,14 @@ pnpm dev   # opens http://localhost:5175`
                   }}
                 >
                   {/* Puzzle notch indicators */}
-                  <div className="absolute -top-1 left-1/4 w-8 h-2 bg-[var(--color-accent-primary)]/20 rounded-b-full" />
-                  <div className="absolute -bottom-1 right-1/4 w-8 h-2 bg-[var(--color-accent-secondary)]/20 rounded-t-full" />
+                  <div className="absolute -top-1 left-1/4 w-8 h-2 bg-violet-500/25 rounded-b-full" />
+                  <div className="absolute -bottom-1 right-1/4 w-8 h-2 bg-fuchsia-500/25 rounded-t-full" />
                   
                   {/* Subtle gradient background on hover */}
                   <div 
                     className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
                     style={{
-                      background: `linear-gradient(135deg, var(--color-accent-primary)/0.05, var(--color-accent-secondary)/0.05)`,
+                      background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.08), rgba(217, 70, 239, 0.08))',
                     }}
                   />
 
@@ -451,7 +451,7 @@ pnpm dev   # opens http://localhost:5175`
 
                     {/* Pill and Code Button */}
                     <div className="flex items-center gap-2 mb-3">
-                      <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-[var(--color-accent-primary)]/10 text-xs font-semibold text-[var(--color-accent-primary)]">
+                      <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-violet-500/12 text-xs font-semibold text-[var(--color-text-link)]">
                         {card.pill}
                       </span>
                       <CodePopover

@@ -1,7 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { FileText, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
 /**
  * MethodologyCTA points research-minded readers at how the memory
@@ -61,14 +61,6 @@ export function MethodologyCTA() {
           ))}
 
           <div className="relative">
-            {/* Label pill */}
-            <div className="mb-5 flex justify-center">
-              <span className="inline-flex items-center gap-2 rounded-full border border-cyan-400/40 bg-cyan-400/[0.08] px-4 py-1.5 text-[11px] font-bold tracking-[0.2em] text-cyan-300">
-                <FileText className="h-3.5 w-3.5" aria-hidden />
-                BENCHMARK METHODOLOGY
-              </span>
-            </div>
-
             {/* Title */}
             <h2 className="mb-4 text-center text-3xl sm:text-4xl font-bold tracking-tight text-white leading-tight">
               <span
@@ -112,10 +104,10 @@ export function MethodologyCTA() {
                   key={card.title}
                   className="rounded-2xl border border-white/10 bg-white/[0.02] p-5"
                 >
-                  <div className="mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-cyan-300">
+                  <div className="mb-2 text-sm font-bold text-cyan-300">
                     {card.title}
                   </div>
-                  <div className="text-sm text-white/75 leading-relaxed">
+                  <div className="text-sm text-white/85 leading-relaxed">
                     {card.body}
                   </div>
                 </div>

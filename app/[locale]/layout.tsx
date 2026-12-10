@@ -18,7 +18,7 @@ const SiteHeaderDynamic = dynamic(
   { 
     ssr: true,
     loading: () => (
-      <header className="sticky top-0 z-50 w-full border-b border-[var(--color-border-subtle)] bg-[var(--color-background-primary)]/80 backdrop-blur-xl">
+      <header className="sticky top-0 z-50 w-full border-b border-[var(--color-border-subtle)] bg-[var(--color-background-primary)] backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-2">
             <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-violet-500 to-cyan-500 animate-pulse" />
@@ -184,11 +184,9 @@ export default async function LocaleLayout({
   return (
     <NextIntlClientProvider messages={messages} locale={locale}>
       <ThemeProvider>
-        {/* Preconnect to critical external origins — limit to 4 max */}
-        <link rel="preconnect" href="https://api.github.com" crossOrigin="anonymous" />
-        <link rel="preconnect" href="https://img.shields.io" crossOrigin="anonymous" />
+        {/* Preconnect to critical external origins */}
+        <link rel="dns-prefetch" href="https://api.github.com" />
         <link rel="dns-prefetch" href="https://api.npmjs.org" />
-        <link rel="dns-prefetch" href="https://static.cloudflareinsights.com" />
         
         {/* JSON-LD Structured Data for SEO */}
         <script

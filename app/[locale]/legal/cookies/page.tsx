@@ -44,7 +44,7 @@ const Sections = [
     body: (
       <div className="space-y-4 text-slate-700 dark:text-slate-200">
         <p>The following table lists all cookies and local storage keys set by agentos.sh:</p>
-        <div style={{ overflowX: "auto" }}>
+        <div className="table-scroll-wrap">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-slate-200 dark:border-slate-700">
@@ -238,11 +238,8 @@ const Sections = [
 export default function CookiesPage() {
   return (
     <article className="space-y-12">
-      <header className="space-y-6 text-center">
-        <p className="text-xs uppercase tracking-[0.4em] text-slate-500 dark:text-slate-400">
-          Legal &amp; Compliance
-        </p>
-        <h1 className="text-4xl font-bold tracking-tight text-slate-900 dark:text-white">
+      <header className="space-y-4 text-center">
+        <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
           Cookie Policy
         </h1>
         <p className="mx-auto max-w-2xl text-lg text-slate-600 dark:text-slate-300">

@@ -62,20 +62,14 @@ export function RuntimeIntelligenceSection() {
           variants={fadeUp}
           className="text-center mb-12"
         >
-          <p
-            className="text-xs sm:text-sm font-semibold uppercase tracking-[0.18em] mb-3"
-            style={{ color: 'var(--color-accent-primary)' }}
-          >
-            Two Runtime Adaptation Surfaces
-          </p>
           <h2
             id="runtime-intel-heading"
-            className="text-4xl sm:text-5xl font-extrabold mb-4"
+            className="text-3xl sm:text-4xl lg:text-5xl font-extrabold mb-4"
           >
             <span className="gradient-text">Agents that change shape mid-run</span>
           </h2>
           <p
-            className="text-lg max-w-3xl mx-auto"
+            className="text-base sm:text-lg max-w-3xl mx-auto leading-relaxed"
             style={{ color: 'var(--color-text-secondary)' }}
           >
             Most agent frameworks freeze the persona, the tool set, and the prompt at startup.
@@ -125,15 +119,8 @@ export function RuntimeIntelligenceSection() {
               >
                 <Sparkles className="w-5 h-5" />
               </span>
-              <p
-                className="text-xs font-bold uppercase tracking-[0.16em]"
-                style={{ color: 'var(--color-accent-primary)' }}
-              >
-                Capability surface
-              </p>
+              <h3 className="text-2xl sm:text-3xl font-bold">Emergent Tool Forging</h3>
             </div>
-
-            <h3 className="text-2xl sm:text-3xl font-bold mb-3">Emergent Tool Forging</h3>
             <p
               className="text-base mb-5 leading-relaxed"
               style={{ color: 'var(--color-text-secondary)' }}
@@ -199,7 +186,7 @@ export function RuntimeIntelligenceSection() {
                       strokeDasharray="4,3"
                       markerEnd="url(#forge-mini-arrow)"
                     />
-                    <circle r={2.5} fill="var(--color-accent-primary)">
+                    <circle cx={x} cy={40} r={2.5} fill="var(--color-accent-primary)" opacity={0}>
                       <animate
                         attributeName="cx"
                         values={`${x};${x + 8}`}
@@ -300,15 +287,8 @@ export function RuntimeIntelligenceSection() {
               >
                 <Brain className="w-5 h-5" />
               </span>
-              <p
-                className="text-xs font-bold uppercase tracking-[0.16em]"
-                style={{ color: 'var(--color-accent-secondary)' }}
-              >
-                Voice surface
-              </p>
+              <h3 className="text-2xl sm:text-3xl font-bold">Adaptive Prompt Intelligence</h3>
             </div>
-
-            <h3 className="text-2xl sm:text-3xl font-bold mb-3">Adaptive Prompt Intelligence</h3>
             <p
               className="text-base mb-5 leading-relaxed"
               style={{ color: 'var(--color-text-secondary)' }}
@@ -372,7 +352,7 @@ export function RuntimeIntelligenceSection() {
                       strokeDasharray="4,3"
                       markerEnd="url(#adaptive-mini-arrow)"
                     />
-                    <circle r={2.5} fill="var(--color-accent-secondary)">
+                    <circle cx={x} cy={40} r={2.5} fill="var(--color-accent-secondary)" opacity={0}>
                       <animate
                         attributeName="cx"
                         values={`${x};${x + 8}`}

@@ -16,6 +16,7 @@ import {
   X,
 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import { CodeSnippet } from '@/components/ui/CodeSnippet'
 
 /* ------------------------------------------------------------------ */
 /*  Layer definitions                                                   */
@@ -79,7 +80,7 @@ function FlowDot({
   color?: string
 }) {
   return (
-    <circle r="2.5" fill={color} opacity="0.7">
+    <circle r="2.5" fill={color} opacity="0">
       <animateMotion
         path={`M${cx + radius},${cy} A${radius},${radius} 0 1,1 ${cx + radius - 0.01},${cy}`}
         dur={`${duration}s`}
@@ -326,9 +327,9 @@ export function GMISection() {
                   const x2 = CX + 50 * Math.cos(rad)
                   const y2 = CY + 50 * Math.sin(rad)
                   return (
-                    <circle key={`radial-${i}`} r="2" fill="var(--color-accent-primary)" opacity="0.6">
+                    <circle key={`radial-${i}`} r="2" fill="var(--color-accent-primary)" opacity="0">
                       <animateMotion
-                        path={`M${x1 - CX},${y1 - CY} L${x2 - CX},${y2 - CY}`}
+                        path={`M${x1},${y1} L${x2},${y2}`}
                         dur="4s"
                         begin={`${i * 1}s`}
                         repeatCount="indefinite"
@@ -519,28 +520,11 @@ export function GMISection() {
           className="mb-14"
         >
           <div className="max-w-3xl mx-auto">
-            <div className="flex items-center gap-2 mb-3">
-              <div
-                className="h-2 w-2 rounded-full"
-                style={{ background: 'var(--color-accent-primary)' }}
-              />
-              <span
-                className="text-xs font-semibold uppercase tracking-wide"
-                style={{ color: 'var(--color-text-muted)' }}
-              >
-                {t('codeExampleLabel')}
-              </span>
-            </div>
-            <div
-              className="rounded-2xl p-5 font-mono text-xs sm:text-sm leading-relaxed overflow-auto"
-              style={{
-                background: 'var(--color-background-primary)',
-                border: '1px solid var(--color-border-primary)',
-                color: 'var(--color-text-secondary)',
-              }}
-            >
-              <pre className="whitespace-pre-wrap">{CODE_EXAMPLE}</pre>
-            </div>
+            <CodeSnippet
+              code={CODE_EXAMPLE}
+              language="typescript"
+              title={t('codeExampleLabel')}
+            />
           </div>
         </motion.div>
 

@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Play, ExternalLink } from 'lucide-react';
 
 interface DemoVideo {
   id: string;
@@ -12,7 +12,11 @@ interface DemoVideo {
 }
 
 function getYouTubeEmbedUrl(videoId: string): string {
-  return `https://www.youtube-nocookie.com/embed/${videoId}?rel=0&modestbranding=1`;
+  return `https://www.youtube-nocookie.com/embed/${videoId}?rel=0&modestbranding=1&autoplay=1`;
+}
+
+function getYouTubePosterUrl(videoId: string): string {
+  return `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
 }
 
 function getDemoVideos(t: ReturnType<typeof useTranslations>): DemoVideo[] {
@@ -44,106 +48,141 @@ function getDemoVideos(t: ReturnType<typeof useTranslations>): DemoVideo[] {
   ];
 }
 
+/**
+ * Click-to-play facade YouTube player.
+ * Eliminates automatic third-party YouTube iframe JavaScript on scroll (big
+ * Core Web Vitals win) and prevents empty dark boxes when YouTube is slow or
+ * blocked by privacy extensions.
+ */
 export function DemoVideoPlayer() {
   const t = useTranslations('videoDemo');
   const DEMO_VIDEOS = getDemoVideos(t);
 
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isVisible, setIsVisible] = useState(false);
-  const sectionRef = useRef<HTMLElement>(null);
+  const [playingId, setPlayingId] = useState<string | null>(null);
 
   const activeVideo = DEMO_VIDEOS[activeIndex];
+  const isPlaying = playingId === activeVideo.youtubeId;
 
-  // Lazy load iframe only when section is visible
-  useEffect(() => {
-    if (!sectionRef.current) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.1, rootMargin: '100px' }
-    );
-
-    observer.observe(sectionRef.current);
-    return () => observer.disconnect();
-  }, []);
+  const selectVideo = (index: number) => {
+    setActiveIndex(index);
+    setPlayingId(null);
+  };
 
   const goToPrevious = () => {
-    setActiveIndex(i => (i - 1 + DEMO_VIDEOS.length) % DEMO_VIDEOS.length);
+    selectVideo((activeIndex - 1 + DEMO_VIDEOS.length) % DEMO_VIDEOS.length);
   };
 
   const goToNext = () => {
-    setActiveIndex(i => (i + 1) % DEMO_VIDEOS.length);
+    selectVideo((activeIndex + 1) % DEMO_VIDEOS.length);
   };
 
   return (
-    <section ref={sectionRef} className="py-16 md:py-24 bg-[var(--color-background)]">
-      <div className="container mx-auto px-4">
-        {/* YouTube Embed */}
-        <div className="max-w-5xl mx-auto">
-          <div id={`video-panel-${activeVideo.id}`} role="tabpanel" className="relative aspect-video bg-slate-900 rounded-2xl overflow-hidden shadow-2xl shadow-violet-500/10">
-            {isVisible ? (
-              <iframe
-                key={activeVideo.youtubeId}
-                src={getYouTubeEmbedUrl(activeVideo.youtubeId)}
-                title={activeVideo.title}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                allowFullScreen
-                loading="lazy"
-                className="w-full h-full border-0"
-              />
-            ) : (
-              <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-slate-900 via-violet-950/20 to-slate-900">
-                <h3 className="text-xl font-semibold text-white mb-2">{activeVideo.title}</h3>
-                <p className="text-slate-400 text-sm">{activeVideo.description}</p>
-              </div>
-            )}
-          </div>
-
-          {/* Video Selector */}
-          <div className="mt-6 flex items-center justify-center gap-2">
-            <button
-              onClick={goToPrevious}
-              className="p-2 hover:bg-[var(--color-background-tertiary)] rounded-full transition-colors"
-              aria-label="Previous video"
-            >
-              <ChevronLeft className="w-5 h-5 text-[var(--color-text-muted)]" aria-hidden="true" />
-            </button>
-
-            <div className="flex gap-2 overflow-x-auto px-4 py-2 scrollbar-hide" role="tablist" aria-label="Demo video selection">
-              {DEMO_VIDEOS.map((video, index) => (
-                <button
-                  key={video.id}
-                  onClick={() => setActiveIndex(index)}
-                  role="tab"
-                  aria-selected={index === activeIndex}
-                  aria-controls={`video-panel-${video.id}`}
-                  className={`flex-shrink-0 px-4 py-2 rounded-xl text-sm font-medium transition-all ${
-                    index === activeIndex
-                      ? 'bg-violet-600 text-white shadow-lg shadow-violet-500/25'
-                      : 'bg-[var(--color-background-secondary)] text-[var(--color-text-muted)] hover:bg-[var(--color-background-tertiary)] hover:text-[var(--color-text-primary)]'
-                  }`}
-                >
-                  {video.title}
-                </button>
-              ))}
-            </div>
-
-            <button
-              onClick={goToNext}
-              className="p-2 hover:bg-[var(--color-background-tertiary)] rounded-full transition-colors"
-              aria-label="Next video"
-            >
-              <ChevronRight className="w-5 h-5 text-[var(--color-text-muted)]" aria-hidden="true" />
-            </button>
-          </div>
-        </div>
+    <div className="mx-auto max-w-5xl px-4 sm:px-6">
+      <div
+        id={`video-panel-${activeVideo.id}`}
+        role="tabpanel"
+        className="relative aspect-video overflow-hidden rounded-2xl border border-[var(--color-border-primary)] bg-[#0b0d17] shadow-2xl shadow-black/30"
+      >
+        {isPlaying ? (
+          <iframe
+            key={activeVideo.youtubeId}
+            src={getYouTubeEmbedUrl(activeVideo.youtubeId)}
+            title={activeVideo.title}
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowFullScreen
+            className="h-full w-full border-0"
+          />
+        ) : (
+          <button
+            type="button"
+            onClick={() => setPlayingId(activeVideo.youtubeId)}
+            aria-label={`Play demo video: ${activeVideo.title}`}
+            className="group relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-[#0c0e1c] via-[#13112b] to-[#0a0c16] p-6 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
+          >
+            {/* Poster image (gracefully falls back to dark gradient if network blocks ytimg) */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={getYouTubePosterUrl(activeVideo.youtubeId)}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35 transition-transform duration-500 group-hover:scale-[1.03]"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#060609]/95 via-[#060609]/55 to-[#060609]/40"
+            />
+            <span className="relative z-10 mb-5 flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-full border border-white/25 bg-gradient-to-br from-violet-600 to-fuchsia-500 text-white shadow-xl shadow-violet-500/35 transition-transform duration-200 group-hover:scale-105">
+              <Play className="ml-1 h-7 w-7 sm:h-8 sm:w-8 fill-current" aria-hidden="true" />
+            </span>
+            <h3 className="relative z-10 max-w-xl text-xl sm:text-2xl font-bold text-white">
+              {activeVideo.title}
+            </h3>
+            <p className="relative z-10 mt-2 max-w-xl text-sm sm:text-base text-slate-200">
+              {activeVideo.description}
+            </p>
+          </button>
+        )}
       </div>
-    </section>
+
+      {/* Selector row: wraps cleanly on mobile without horizontal overflow */}
+      <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+        <button
+          type="button"
+          onClick={goToPrevious}
+          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-accent-primary)] hover:text-[var(--color-text-primary)]"
+          aria-label="Previous demo video"
+        >
+          <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+        </button>
+
+        <div
+          className="flex flex-wrap items-center justify-center gap-2"
+          role="tablist"
+          aria-label="Demo video selection"
+        >
+          {DEMO_VIDEOS.map((video, index) => (
+            <button
+              key={video.id}
+              type="button"
+              onClick={() => selectVideo(index)}
+              role="tab"
+              aria-selected={index === activeIndex}
+              aria-controls={`video-panel-${video.id}`}
+              className={`min-h-[44px] rounded-xl px-4 py-2 text-sm font-semibold transition-all ${
+                index === activeIndex
+                  ? 'bg-violet-600 text-white shadow-md shadow-violet-500/25'
+                  : 'border border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] text-[var(--color-text-secondary)] hover:border-[var(--color-accent-primary)] hover:text-[var(--color-text-primary)]'
+              }`}
+            >
+              {video.title}
+            </button>
+          ))}
+        </div>
+
+        <button
+          type="button"
+          onClick={goToNext}
+          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-accent-primary)] hover:text-[var(--color-text-primary)]"
+          aria-label="Next demo video"
+        >
+          <ChevronRight className="h-5 w-5" aria-hidden="true" />
+        </button>
+      </div>
+
+      <div className="mt-3 text-center">
+        <a
+          href={`https://www.youtube.com/watch?v=${activeVideo.youtubeId}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-medium text-[var(--color-text-muted)] hover:text-[var(--color-text-link)] hover:underline"
+        >
+          <span>Watch on YouTube</span>
+          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+        </a>
+      </div>
+    </div>
   );
 }
 

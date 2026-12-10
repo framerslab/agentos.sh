@@ -32,16 +32,16 @@ export default async function CareersPage({ params: { locale } }: Props) {
   const jobs = getAllJobs();
 
   return (
-    <div className="min-h-screen py-20 px-4 sm:px-6 lg:px-8 bg-[var(--color-background-primary)]">
+    <div className="min-h-screen pt-24 sm:pt-28 pb-20 px-4 sm:px-6 lg:px-8 bg-[var(--color-background-primary)]">
       <div className="max-w-5xl mx-auto">
-        <div className="text-center mb-16">
-          <h1 className="text-4xl sm:text-5xl font-bold mb-4 gradient-text">
+        <header className="text-center mb-14">
+          <h1 className="text-4xl sm:text-5xl font-extrabold mb-4 gradient-text">
             Join the Mission
           </h1>
-          <p className="text-lg text-muted max-w-2xl mx-auto">
+          <p className="text-lg text-[var(--color-text-secondary)] max-w-2xl mx-auto">
             We&apos;re building the operating system for the agentic web. If you love TypeScript, distributed systems, and open source, we want to hear from you.
           </p>
-        </div>
+        </header>
 
         <div className="space-y-6">
           {jobs.length === 0 ? (
@@ -76,8 +76,8 @@ export default async function CareersPage({ params: { locale } }: Props) {
                         </div>
                       </div>
                     </div>
-                    <div className="flex items-center text-sm font-semibold text-accent-primary opacity-0 sm:opacity-100 sm:-translate-x-4 group-hover:translate-x-0 group-hover:opacity-100 transition-all">
-                      View Role <ArrowRight className="w-4 h-4 ml-2" />
+                    <div className="flex items-center text-sm font-semibold text-[var(--color-text-link)] transition-transform group-hover:translate-x-0.5">
+                      View Role <ArrowRight className="w-4 h-4 ml-2" aria-hidden="true" />
                     </div>
                   </div>
                 </div>
