@@ -157,6 +157,7 @@ const HeroSectionInner = memo(function HeroSectionInner() {
                   gradientFrom={isDark ? '#38ebff' : '#005b70'}
                   gradientTo={isDark ? '#caa3ff' : '#5b21b6'}
                   fallbackColorVar="--color-accent-primary"
+                  fallbackToColorVar="--color-accent-secondary"
                   startIndex={0}
                   synchronized
                 />{' '}
@@ -169,6 +170,7 @@ const HeroSectionInner = memo(function HeroSectionInner() {
                   gradientFrom={isDark ? '#caa3ff' : '#5b21b6'}
                   gradientTo={isDark ? '#4ef0ff' : '#005b70'}
                   fallbackColorVar="--color-accent-secondary"
+                  fallbackToColorVar="--color-accent-primary"
                   startIndex={0}
                   synchronized
                 />{' '}

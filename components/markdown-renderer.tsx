@@ -304,26 +304,21 @@ function ImageLightbox({
   );
 }
 
-const DARK_TOKEN_CLASSES: Record<TokenKind, string> = {
-  plain: 'text-slate-100',
-  comment: 'text-slate-400 italic',
-  string: 'text-emerald-300',
-  keyword: 'text-violet-300 font-medium',
-  number: 'text-amber-300',
-  function: 'text-cyan-300',
-  property: 'text-sky-200',
-  punctuation: 'text-slate-400',
-};
-
-const LIGHT_TOKEN_CLASSES: Record<TokenKind, string> = {
-  plain: 'text-slate-900',
-  comment: 'text-slate-500 italic',
-  string: 'text-emerald-700',
-  keyword: 'text-violet-700 font-medium',
-  number: 'text-amber-700',
-  function: 'text-sky-700',
-  property: 'text-indigo-700',
-  punctuation: 'text-slate-500',
+const TOKEN_CLASSES: Record<TokenKind, string> = {
+  plain: 'syn-plain',
+  comment: 'syn-comment',
+  string: 'syn-string',
+  keyword: 'syn-keyword',
+  function: 'syn-function',
+  type: 'syn-type',
+  property: 'syn-property',
+  number: 'syn-number',
+  builtin: 'syn-builtin',
+  operator: 'syn-operator',
+  command: 'syn-command',
+  flag: 'syn-flag',
+  env: 'syn-env',
+  punctuation: 'syn-punctuation',
 };
 
 function splitTokensByLine(tokens: CodeToken[]): CodeToken[][] {
@@ -361,7 +356,6 @@ const CodeBlock = memo(function CodeBlock({
   // never mismatches the default dark theme on hydration.
   const isDark = mounted ? resolvedTheme !== 'light' : true;
   const displayLang = language && language !== 'text' ? language : 'code';
-  const tokenClasses = isDark ? DARK_TOKEN_CLASSES : LIGHT_TOKEN_CLASSES;
 
   const lines = useMemo(
     () => splitTokensByLine(tokenizeCode(children, language || 'text')),
@@ -376,14 +370,14 @@ const CodeBlock = memo(function CodeBlock({
   return (
     <div
       className={`my-7 overflow-hidden rounded-xl border border-[var(--color-border-primary)] shadow-sm ${
-        isDark ? 'bg-[#0f1424]' : 'bg-[#fafafa]'
+        isDark ? 'syntax-dark bg-[#0b0f1d]' : 'syntax-light bg-[#f8fafc]'
       }`}
     >
       <div
         className={`flex items-center justify-between gap-3 border-b px-4 py-2 ${
           isDark
-            ? 'border-white/10 bg-[#151b30] text-slate-300'
-            : 'border-slate-200 bg-slate-100 text-slate-700'
+            ? 'border-white/10 bg-[#11172b] text-slate-200'
+            : 'border-slate-200 bg-slate-100 text-slate-800'
         }`}
       >
         <span className="font-mono text-sm font-semibold uppercase tracking-wider">
@@ -394,8 +388,8 @@ const CodeBlock = memo(function CodeBlock({
           onClick={copyCode}
           className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border px-3 py-1 text-sm font-semibold transition-colors ${
             isDark
-              ? 'border-white/15 bg-white/5 text-slate-200 hover:border-cyan-400/50 hover:text-white'
-              : 'border-slate-300 bg-white text-slate-700 hover:border-violet-500 hover:text-violet-700'
+              ? 'border-white/15 bg-white/5 text-slate-100 hover:border-cyan-400/50 hover:text-white'
+              : 'border-slate-300 bg-white text-slate-800 hover:border-violet-500 hover:text-violet-700'
           }`}
           aria-label="Copy code"
         >
@@ -428,7 +422,7 @@ const CodeBlock = memo(function CodeBlock({
                   </span>
                 )}
                 {lineTokens.map((tok, tokIdx) => (
-                  <span key={tokIdx} className={tokenClasses[tok.kind]}>
+                  <span key={tokIdx} className={TOKEN_CLASSES[tok.kind]}>
                     {tok.value}
                   </span>
                 ))}

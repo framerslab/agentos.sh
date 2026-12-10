@@ -11,7 +11,7 @@ import { Calendar, ArrowLeft, ArrowRight, Clock, Tag, User } from 'lucide-react'
 import { locales } from '../../../../i18n';
 import { canonical as canonicalUrl } from '@/lib/seo/canonical';
 import { hreflangAlternates } from '@/lib/seo/hreflang';
-import { estimateReadingTimeMinutes, formatUtcDate } from '@/lib/format-date';
+import { countMarkdownWords, estimateReadingTimeMinutes, formatUtcDate } from '@/lib/format-date';
 
 type Props = {
   params: { locale: string; slug: string };
@@ -91,6 +91,7 @@ export default function BlogPostPage({ params: { locale, slug } }: Props) {
   const blogHref = `/${locale}/blog`;
   const canonical = canonicalUrl(locale, `/blog/${slug}`);
   const formattedDate = formatUtcDate(post.date, 'long');
+  const wordCount = countMarkdownWords(post.content);
   const readMinutes = estimateReadingTimeMinutes(post.content);
   const isOrgAuthor = !post.author || /\b(team|inc|llc|ai|labs|group)\b/i.test(post.author);
   const isJohnny = !isOrgAuthor && post.author?.trim().toLowerCase() === 'johnny dunn';
@@ -118,6 +119,7 @@ export default function BlogPostPage({ params: { locale, slug } }: Props) {
             dateModified: post.updated || post.lastModified || post.date,
             inLanguage: locale,
             timeRequired: `PT${readMinutes}M`,
+            wordCount,
             ...(post.category ? { articleSection: post.category } : {}),
             author: isOrgAuthor
               ? {
@@ -212,8 +214,8 @@ export default function BlogPostPage({ params: { locale, slug } }: Props) {
                     {formattedDate}
                   </time>
                 )}
-                <span className="inline-flex items-center gap-1.5 tabular-nums">
-                  <Clock className="h-4 w-4 text-[var(--color-text-muted)]" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1.5 font-medium text-[var(--color-text-primary)] tabular-nums">
+                  <Clock className="h-4 w-4 text-[var(--color-text-link)]" aria-hidden="true" />
                   {readMinutes} min read
                 </span>
                 {post.author && (
@@ -272,15 +274,20 @@ export default function BlogPostPage({ params: { locale, slug } }: Props) {
                 <div className="grid gap-4 sm:grid-cols-3">
                   {relatedPosts.map((rel) => {
                     const safeSlug = encodeURIComponent(rel.slug.replace(/[^a-zA-Z0-9_-]/g, ''));
+                    const relReadMins = estimateReadingTimeMinutes(rel.content);
                     return (
                     <Link
                       key={safeSlug}
                       href={`/${locale}/blog/${safeSlug}` as Route}
                       className="group flex flex-col rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-5 transition-all hover:-translate-y-0.5 hover:border-[var(--color-accent-primary)] hover:shadow-lg"
                     >
-                      <span className="text-sm font-medium text-[var(--color-text-muted)] tabular-nums">
-                        {formatUtcDate(rel.date, 'short')}
-                      </span>
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium text-[var(--color-text-secondary)] tabular-nums">
+                        <span>{formatUtcDate(rel.date, 'short')}</span>
+                        <span className="inline-flex items-center gap-1">
+                          <Clock className="h-3.5 w-3.5 text-[var(--color-text-link)]" aria-hidden="true" />
+                          {relReadMins} min read
+                        </span>
+                      </div>
                       <h3 className="mt-2 text-base font-bold leading-snug text-[var(--color-text-primary)] transition-colors group-hover:text-[var(--color-text-link)]">
                         {rel.title}
                       </h3>

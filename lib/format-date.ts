@@ -33,11 +33,11 @@ export function formatUtcDate(
 }
 
 /**
- * Estimates reading time in whole minutes for markdown content, stripping fenced
- * code blocks' punctuation noise while still counting prose and code tokens fairly.
+ * Counts readable words in markdown content, weighting fenced code blocks at
+ * half prose speed so reading times and JSON-LD `wordCount` stay realistic.
  */
-export function estimateReadingTimeMinutes(markdown: string, wordsPerMinute = 220): number {
-  if (!markdown || !markdown.trim()) return 1;
+export function countMarkdownWords(markdown: string): number {
+  if (!markdown || !markdown.trim()) return 0;
   const plain = markdown
     .replace(/```[\s\S]*?```/g, (block) => {
       const words = block.replace(/```[^\n]*\n?/g, '').trim().split(/\s+/).filter(Boolean);
@@ -47,7 +47,16 @@ export function estimateReadingTimeMinutes(markdown: string, wordsPerMinute = 22
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
     .replace(/[#>*_`|~-]+/g, ' ');
 
-  const wordCount = plain.trim().split(/\s+/).filter(Boolean).length;
+  return plain.trim().split(/\s+/).filter(Boolean).length;
+}
+
+/**
+ * Estimates reading time in whole minutes for markdown content, stripping fenced
+ * code blocks' punctuation noise while still counting prose and code tokens fairly.
+ */
+export function estimateReadingTimeMinutes(markdown: string, wordsPerMinute = 220): number {
+  const wordCount = countMarkdownWords(markdown);
+  if (wordCount === 0) return 1;
   return Math.max(1, Math.round(wordCount / Math.max(1, wordsPerMinute)));
 }
 

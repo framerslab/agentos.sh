@@ -1,12 +1,44 @@
 'use client'
 
 import { useState, useMemo } from 'react'
-import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter'
-import { atomDark, oneLight } from 'react-syntax-highlighter/dist/cjs/styles/prism'
 import { useTheme } from 'next-themes'
 import { useLocale } from 'next-intl'
 import { Github, Copy, Check } from 'lucide-react'
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
+import { tokenizeCode, type CodeToken, type TokenKind } from '@/lib/code-highlight'
+
+const DEMO_TOKEN_CLASSES: Record<TokenKind, string> = {
+  plain: 'syn-plain',
+  comment: 'syn-comment',
+  string: 'syn-string',
+  keyword: 'syn-keyword',
+  function: 'syn-function',
+  type: 'syn-type',
+  property: 'syn-property',
+  number: 'syn-number',
+  builtin: 'syn-builtin',
+  operator: 'syn-operator',
+  command: 'syn-command',
+  flag: 'syn-flag',
+  env: 'syn-env',
+  punctuation: 'syn-punctuation',
+}
+
+function splitDemoTokensByLine(tokens: CodeToken[]): CodeToken[][] {
+  const lines: CodeToken[][] = [[]]
+  for (const tok of tokens) {
+    if (!tok.value.includes('\n')) {
+      lines[lines.length - 1]!.push(tok)
+      continue
+    }
+    const parts = tok.value.split('\n')
+    for (let i = 0; i < parts.length; i++) {
+      if (i > 0) lines.push([])
+      if (parts[i]) lines[lines.length - 1]!.push({ kind: tok.kind, value: parts[i]! })
+    }
+  }
+  return lines
+}
 
 /**
  * Live-run demos section.
@@ -1037,7 +1069,11 @@ export function LiveRunDemoSection() {
   const locale = useLocale()
   const [activeId, setActiveId] = useState(demos[0].id)
   const active = demos.find((d) => d.id === activeId) ?? demos[0]
-  const codeStyle = useMemo(() => (resolvedTheme === 'light' ? oneLight : atomDark), [resolvedTheme])
+  const isDark = resolvedTheme !== 'light'
+  const codeLines = useMemo(
+    () => splitDemoTokensByLine(tokenizeCode(active.code, active.language)),
+    [active.code, active.language],
+  )
 
   return (
     <section className="relative mx-auto max-w-7xl px-6 py-24 md:py-32">
@@ -1062,7 +1098,7 @@ export function LiveRunDemoSection() {
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
             <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
           </span>
-          <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+          <span className="font-mono text-sm font-medium uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
             Runnable examples
           </span>
         </div>
@@ -1153,25 +1189,38 @@ export function LiveRunDemoSection() {
             </div>
             <div className="flex items-center gap-3 shrink-0">
               <span className="rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] px-2.5 py-0.5 font-mono text-xs uppercase tracking-wider text-[var(--color-text-secondary)]">
-                JavaScript
+                {active.language}
               </span>
               <CopyCodeButton code={active.code} />
             </div>
           </div>
-          <SyntaxHighlighter
-            language={active.language}
-            style={codeStyle}
-            customStyle={{
-              margin: 0,
-              padding: '18px 20px',
-              background: 'transparent',
-              fontSize: '13px',
-              lineHeight: '1.65',
-            }}
-            codeTagProps={{ style: { fontFamily: 'JetBrains Mono, Menlo, Consolas, monospace' } }}
+          <div
+            className={`overflow-x-auto px-5 py-4 ${
+              isDark ? 'syntax-dark bg-[#0b0f1d]' : 'syntax-light bg-[#f8fafc]'
+            }`}
           >
-            {active.code}
-          </SyntaxHighlighter>
+            <pre className="m-0 font-mono text-[14px] leading-[1.65] whitespace-pre">
+              <code>
+                {codeLines.map((lineTokens, lineIdx) => (
+                  <span key={lineIdx} className="block min-h-[1.65em]">
+                    <span
+                      aria-hidden="true"
+                      className={`inline-block w-8 pr-4 text-right select-none tabular-nums ${
+                        isDark ? 'text-slate-500' : 'text-slate-400'
+                      }`}
+                    >
+                      {lineIdx + 1}
+                    </span>
+                    {lineTokens.map((tok, tokIdx) => (
+                      <span key={tokIdx} className={DEMO_TOKEN_CLASSES[tok.kind]}>
+                        {tok.value}
+                      </span>
+                    ))}
+                  </span>
+                ))}
+              </code>
+            </pre>
+          </div>
         </div>
 
         {/* Output panel */}

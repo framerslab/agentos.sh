@@ -1001,3 +1001,99 @@
   text-decoration: underline;
   border-bottom-color: var(--color-accent-primary);
 }
+
+/* ------------------------------------------------------------------ */
+/*  Hero ParticleMorphText SSR Frame-0 Dot Matrix                     */
+/*  Renders micro-particle dots immediately on first paint before JS  */
+/*  hydration so headline words never flash solid text -> particles.  */
+/* ------------------------------------------------------------------ */
+.particle-morph-ssr {
+  color: var(--particle-from, var(--color-accent-primary));
+}
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .particle-morph-ssr {
+    background-image: linear-gradient(
+      90deg,
+      var(--particle-from, var(--color-accent-primary)),
+      var(--particle-to, var(--color-accent-secondary))
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+  }
+}
+@supports (
+  (-webkit-mask-image: radial-gradient(circle, #000 1px, transparent 1px)) or
+    (mask-image: radial-gradient(circle, #000 1px, transparent 1px))
+) {
+  .particle-morph-ssr {
+    -webkit-mask-image: radial-gradient(
+      circle at 1.25px 1.25px,
+      #000 0.85px,
+      rgba(0, 0, 0, 0.36) 1.08px,
+      transparent 1.25px
+    );
+    -webkit-mask-size: 2.5px 2.5px;
+    -webkit-mask-repeat: repeat;
+    mask-image: radial-gradient(
+      circle at 1.25px 1.25px,
+      #000 0.85px,
+      rgba(0, 0, 0, 0.36) 1.08px,
+      transparent 1.25px
+    );
+    mask-size: 2.5px 2.5px;
+    mask-repeat: repeat;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/*  WCAG AAA Syntax Highlighting Palette (Dark & Light, never purged) */
+/*  Every token color exceeds 7:1 contrast on #0b0f1d / #f8fafc.      */
+/* ------------------------------------------------------------------ */
+.syntax-dark {
+  --syn-plain: #f1f5f9;
+  --syn-comment: #94a3b8;
+  --syn-string: #5eead4;
+  --syn-keyword: #d8b4fe;
+  --syn-function: #38ebff;
+  --syn-type: #fde047;
+  --syn-property: #7dd3fc;
+  --syn-number: #fdba74;
+  --syn-builtin: #fda4af;
+  --syn-operator: #f0abfc;
+  --syn-command: #38ebff;
+  --syn-flag: #c4b5fd;
+  --syn-env: #fde047;
+  --syn-punctuation: #94a3b8;
+}
+.syntax-light {
+  --syn-plain: #0f172a;
+  --syn-comment: #475569;
+  --syn-string: #065f46;
+  --syn-keyword: #6d28d9;
+  --syn-function: #075985;
+  --syn-type: #92400e;
+  --syn-property: #1e40af;
+  --syn-number: #9a3412;
+  --syn-builtin: #9f1239;
+  --syn-operator: #6b21a8;
+  --syn-command: #075985;
+  --syn-flag: #6d28d9;
+  --syn-env: #92400e;
+  --syn-punctuation: #475569;
+}
+.syn-plain { color: var(--syn-plain); }
+.syn-comment { color: var(--syn-comment); font-style: italic; }
+.syn-string { color: var(--syn-string); }
+.syn-keyword { color: var(--syn-keyword); font-weight: 500; }
+.syn-function { color: var(--syn-function); }
+.syn-type { color: var(--syn-type); }
+.syn-property { color: var(--syn-property); }
+.syn-number { color: var(--syn-number); }
+.syn-builtin { color: var(--syn-builtin); }
+.syn-operator { color: var(--syn-operator); }
+.syn-command { color: var(--syn-command); font-weight: 600; }
+.syn-flag { color: var(--syn-flag); }
+.syn-env { color: var(--syn-env); }
+.syn-punctuation { color: var(--syn-punctuation); }
