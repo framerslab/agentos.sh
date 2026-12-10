@@ -2,7 +2,7 @@
 import { canonical } from '@/lib/seo/canonical';
 import { hreflangAlternates } from '@/lib/seo/hreflang';
 
-const updated = "November 11, 2026";
+const updated = "December 10, 2026";
 
 type MetadataProps = { params: { locale: string } };
 
@@ -28,7 +28,7 @@ export async function generateMetadata({ params: { locale } }: MetadataProps): P
   };
 }
 
-const Sections = [
+const getSections = (locale: string) => [
   {
     title: "Open-source, self-hosted runtime",
     body: (
@@ -58,23 +58,33 @@ const Sections = [
     body: (
       <div className="space-y-3 text-slate-700 dark:text-slate-200">
         <p>
-          The agentos.sh and docs.agentos.sh websites ask before any analytics run. Each purpose stays off until
-          you turn it on in the bar or under <strong>Analytics choices</strong> in the footer of every page:
+          The agentos.sh website runs cookieless page counts by default and keeps cookie-based measurement and
+          session recordings off until you turn them on in the bar or under <strong>Analytics choices</strong> in
+          the footer of every page:
         </p>
         <ul className="list-disc space-y-2 pl-5">
           <li>
-            <strong>Measurement</strong> &mdash; Google Analytics counts visits, the pages read and where visitors
-            came from. Google processes this data for us as a processor.
+            <strong>Cookieless page counts</strong> &mdash; self-hosted Plausible Analytics counts page views without
+            cookies, personal identifiers, or cross-site tracking. Runs by default; choosing <strong>Reject all</strong>{" "}
+            or turning its switch off writes <code>plausible_ignore</code> locally and stops counting.
           </li>
           <li>
-            <strong>Session recordings</strong> &mdash; Microsoft Clarity records clicks and scrolling with all page
-            text masked. Microsoft acts as an independent controller of this data under the Clarity terms.
+            <strong>Measurement</strong> &mdash; off until you turn it on. Loads Google Analytics 4 (and PostHog when
+            enabled) to measure visits, pages read, and traffic sources. Google and PostHog process this data for us
+            as processors; Google signals and ad personalisation stay off, and PostHog runs with{" "}
+            <code>person_profiles: &apos;identified_only&apos;</code> and path-only page views.
+          </li>
+          <li>
+            <strong>Session recordings</strong> &mdash; off until you turn it on. Loads Microsoft Clarity to record
+            clicks and scrolling with all page text masked. Microsoft acts as an independent controller of this data
+            under the Clarity terms.
           </li>
         </ul>
         <p>
-          If your browser sends Global Privacy Control or Do Not Track, both stay off. The{" "}
-          <a href="/en/legal/cookies/" className="font-semibold text-brand hover:underline">cookie policy</a> lists every
-          cookie and how long it lasts.
+          If your browser sends Global Privacy Control or Do Not Track, all analytics purposes (including cookieless
+          page counts) stay off. The{" "}
+          <a href={`/${locale}/legal/cookies/`} className="font-semibold text-brand hover:underline">cookie policy</a> lists every
+          cookie and local storage key and how long it lasts.
         </p>
       </div>
     )
@@ -92,7 +102,8 @@ const Sections = [
   }
 ];
 
-export default function PrivacyPage() {
+export default function PrivacyPage({ params: { locale } }: MetadataProps) {
+  const Sections = getSections(locale);
   return (
     <article className="space-y-12">
       <header className="space-y-4 text-center">
