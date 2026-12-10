@@ -280,14 +280,17 @@ export default async function LocaleLayout({
           }}
         />
 
-        {/* Analytics choices. public/consent/consent.js shows the choices and loads Google Analytics
-            or Microsoft Clarity only after the visitor turns that purpose on. It runs after the page
-            has loaded, so the elements it adds never meet React's hydration. */}
+        {/* Analytics choices. public/consent/consent.js runs cookieless Plausible counts by default
+            (stopped by Reject all, the count switch, or GPC/DNT) and loads Google Analytics, PostHog,
+            and Microsoft Clarity strictly after the visitor turns those purposes on. */}
         <Script
           id="analytics-choices"
           src="/consent/consent.js"
           strategy="lazyOnload"
+          data-plausible-domain={process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN || 'agentos.sh'}
+          data-plausible-host="https://analytics.manic.agency"
           data-ga={process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || undefined}
+          data-posthog={process.env.NEXT_PUBLIC_POSTHOG_KEY || undefined}
           data-clarity={process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID || undefined}
           data-policy={`/${locale}/legal/cookies/`}
           data-site="agentos.sh"

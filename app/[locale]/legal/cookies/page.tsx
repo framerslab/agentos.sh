@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { canonical } from '@/lib/seo/canonical';
 import { hreflangAlternates } from '@/lib/seo/hreflang';
 
-const updated = "November 11, 2026";
+const updated = "December 10, 2026";
 
 type MetadataProps = { params: { locale: string } };
 
@@ -72,6 +72,14 @@ const Sections = [
                 <td className="py-2">Persistent (localStorage)</td>
               </tr>
               <tr>
+                <td className="py-2 pr-4"><code>plausible_ignore</code></td>
+                <td className="py-2 pr-4">Strictly necessary</td>
+                <td className="py-2 pr-4">
+                  Set locally when you reject or turn off Cookieless page counts so self-hosted Plausible skips your visits.
+                </td>
+                <td className="py-2">Persistent (localStorage)</td>
+              </tr>
+              <tr>
                 <td className="py-2 pr-4"><code>_ga</code>, <code>_ga_*</code></td>
                 <td className="py-2 pr-4">Measurement</td>
                 <td className="py-2 pr-4">
@@ -79,6 +87,15 @@ const Sections = [
                   Measurement on.
                 </td>
                 <td className="py-2">Up to 2 years</td>
+              </tr>
+              <tr>
+                <td className="py-2 pr-4"><code>ph_*</code></td>
+                <td className="py-2 pr-4">Measurement</td>
+                <td className="py-2 pr-4">
+                  PostHog (when configured) &mdash; anonymous product analytics with path-only page views
+                  and no autocapture or recordings. Set only after you turn Measurement on.
+                </td>
+                <td className="py-2">Up to 1 year</td>
               </tr>
               <tr>
                 <td className="py-2 pr-4"><code>_clck</code>, <code>_clsk</code>, <code>CLID</code></td>
@@ -110,10 +127,9 @@ const Sections = [
       <div className="space-y-3 text-slate-700 dark:text-slate-200">
         <p>
           On your first visit a bar offers three keys of equal weight: <strong>Reject all</strong>,{" "}
-          <strong>Choose</strong> and <strong>Accept all</strong>. Choose shows one switch per purpose, each
-          off until you turn it on, and <strong>Save choices</strong>. Nothing from Google or Microsoft
-          loads before you answer. Your answer is kept in the <code>analytics_consent_purposes</code> local
-          storage key on this device.
+          <strong>Choose</strong> and <strong>Accept all</strong>. Choose shows one switch per purpose and{" "}
+          <strong>Save choices</strong>. Nothing from Google, PostHog, or Microsoft loads before you answer.
+          Your answer is kept in the <code>analytics_consent_purposes</code> local storage key on this device.
         </p>
         <ul className="list-disc space-y-2 pl-5">
           <li>
@@ -121,8 +137,13 @@ const Sections = [
             theme on this device.
           </li>
           <li>
-            <strong>Measurement</strong> &mdash; off until you turn it on. Loads Google Analytics, which
-            counts visits, the pages read and where visitors came from.
+            <strong>Cookieless page counts</strong> &mdash; on by default. Self-hosted Plausible counts page views
+            without cookies or personal identifiers. Choosing <strong>Reject all</strong> or switching it off sets{" "}
+            <code>plausible_ignore</code> and stops counting.
+          </li>
+          <li>
+            <strong>Measurement</strong> &mdash; off until you turn it on. Loads Google Analytics 4 (and PostHog when
+            configured), which measure visits, pages read, and where visitors came from.
           </li>
           <li>
             <strong>Session recordings</strong> &mdash; off until you turn it on. Loads Microsoft Clarity,
@@ -130,8 +151,8 @@ const Sections = [
           </li>
         </ul>
         <p>
-          If your browser sends Global Privacy Control or Do Not Track, both purposes stay off and the bar
-          does not show.
+          If your browser sends Global Privacy Control or Do Not Track, all purposes (including cookieless page counts)
+          stay off and the bar does not show.
         </p>
       </div>
     )
