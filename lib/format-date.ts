@@ -47,7 +47,10 @@ export function countMarkdownWords(markdown: string): number {
     .replace(/[#>*_`|~]+/g, ' ')
     .replace(/(?:^|\s)[-–—]+(?=\s|$)/g, ' ');
 
-  return plain.trim().split(/\s+/).filter(Boolean).length;
+  return plain
+    .trim()
+    .split(/\s+/)
+    .filter((token) => /[\p{L}\p{N}]/u.test(token)).length;
 }
 
 /**

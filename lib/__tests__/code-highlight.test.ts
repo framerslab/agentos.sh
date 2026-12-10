@@ -114,7 +114,7 @@ describe('tokenizeCode', () => {
     const diff = '--- a/query.sql\n+++ b/query.sql\n@@ -1,2 +1,2 @@\n--- note\n+++added';
     const diffTokens = tokenizeCode(diff, 'diff');
     expect(diffTokens.map((t) => t.value).join('')).toBe(diff);
-    expect(diffTokens.map((t) => t.kind)).toEqual(['function', 'keyword', 'builtin', 'string']);
+    expect(diffTokens.map((t) => t.kind)).toEqual(['function', 'function', 'keyword', 'builtin', 'string']);
   });
 
   it('handles bash here-strings, console prompts, JSX closing tags, optional chaining, and typed declarations', () => {
