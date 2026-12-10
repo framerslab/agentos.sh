@@ -121,8 +121,8 @@ export function ThemeSelector() {
 
   useEffect(() => {
     if (mounted) {
-      const actualMode = mode === 'system' ? systemTheme : mode;
-      const isDark = actualMode === 'dark';
+      const actualMode = mode === 'system' ? systemTheme : (mode ?? 'dark');
+      const isDark = actualMode !== 'light';
       applyTheme(currentTheme, isDark);
     }
   }, [mode, systemTheme, currentTheme, mounted]);
@@ -141,8 +141,8 @@ export function ThemeSelector() {
 
   const handleThemeChange = (themeName: ThemeName) => {
     setCurrentTheme(themeName);
-    const actualMode = mode === 'system' ? systemTheme : mode;
-    const isDark = actualMode === 'dark';
+    const actualMode = mode === 'system' ? systemTheme : (mode ?? 'dark');
+    const isDark = actualMode !== 'light';
     applyTheme(themeName, isDark);
     setIsOpen(false);
   };
@@ -174,8 +174,8 @@ export function ThemeSelector() {
             {Object.entries(themes).map(([key, theme]) => {
               const themeName = key as ThemeName;
               const isActive = currentTheme === themeName;
-              const actualMode = mode === 'system' ? systemTheme : mode;
-              const isDark = actualMode === 'dark';
+              const actualMode = mode === 'system' ? systemTheme : (mode ?? 'dark');
+              const isDark = actualMode !== 'light';
               const palette = isDark ? theme.dark : theme.light;
               const Icon = THEME_ICONS[themeName];
               return (
@@ -186,16 +186,16 @@ export function ThemeSelector() {
                   aria-selected={isActive}
                   className={`group flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-colors ${
                     isActive
-                      ? 'bg-violet-500/15'
+                      ? 'bg-cyan-500/15'
                       : 'hover:bg-slate-100 dark:hover:bg-slate-800'
                   }`}
                 >
                   <Icon className="h-5 w-5 shrink-0" />
                   <div className="flex-1 min-w-0">
-                    <div className={`text-sm font-semibold truncate ${isActive ? 'text-[var(--color-accent-primary)]' : 'text-slate-900 dark:text-white'}`}>
+                    <div className={`text-[14.5px] font-semibold truncate ${isActive ? 'text-[var(--color-accent-primary)]' : 'text-slate-900 dark:text-white'}`}>
                       {theme.name}
                     </div>
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                    <div className="text-[13.5px] text-slate-600 dark:text-slate-300 truncate">
                       {theme.description}
                     </div>
                   </div>
@@ -220,10 +220,10 @@ export function ThemeSelector() {
             })}
           </div>
 
-          <div className="border-t border-slate-200 bg-slate-50 px-3 py-2 text-[11px] text-slate-500 dark:border-slate-700 dark:bg-slate-800/50 dark:text-slate-400">
+          <div className="border-t border-slate-200 bg-slate-50 px-3 py-2 text-[13.5px] text-slate-700 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-200">
             <div className="flex items-center gap-1.5">
-              <Monitor className="h-3 w-3" />
-              <span>Themes adapt to light/dark mode</span>
+              <Monitor className="h-3.5 w-3.5" />
+              <span>Default: Twilight Neo · switches cleanly</span>
             </div>
           </div>
         </div>

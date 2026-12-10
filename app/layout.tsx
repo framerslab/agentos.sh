@@ -42,7 +42,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             __html: `
               (function() {
                 try {
-                  var THEME_VERSION = '2026-04-29-twilight-default';
+                  var THEME_VERSION = '2026-12-10-twilight-neo-aaa';
                   var modeKey = 'agentos-mode';
                   var themeKey = 'agentos-theme';
                   var versionKey = 'agentos-theme-version';
@@ -54,7 +54,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                   }
 
                   var mode = localStorage.getItem(modeKey);
-                  if (!mode || mode === 'system') {
+                  if (!mode) {
+                    mode = 'dark';
+                  } else if (mode === 'system') {
                     mode = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
                   }
                   if (mode === 'dark') {

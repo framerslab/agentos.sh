@@ -156,7 +156,7 @@ export function SiteHeader() {
       <div
         className="absolute inset-0 backdrop-blur-xl border-b border-[var(--color-border-subtle)] shadow-[0_4px_20px_rgba(4,6,15,0.28)]"
         style={{
-          backgroundColor: 'color-mix(in oklab, var(--color-background-primary) 95%, transparent)',
+          backgroundColor: 'color-mix(in oklab, var(--color-background-primary) 98%, transparent)',
         }}
       />
       {/* Iridescent bottom hairline */}

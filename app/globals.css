@@ -31,6 +31,8 @@
     overflow-x: clip;
     background: var(--color-background-primary);
     color: var(--color-text-primary);
+    font-size: 1rem;
+    line-height: 1.65;
     font-feature-settings: "ss01", "ss02", "cv01", "cv02";
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -159,10 +161,13 @@
     --color-text-on-accent: hsl(0, 0%, 100%); /* Ensure white on accent colors */
     --color-text-link: hsl(250, 100%, 75%); /* Bright purple link - ~7:1 contrast */
 
-    /* Accents: Neon, Glowing, Electric */
-    --color-accent-primary: hsl(250, 100%, 70%);
-    --color-accent-secondary: hsl(290, 100%, 70%);
-    --color-accent-tertiary: hsl(330, 100%, 70%);
+    /* Accents: Neon, Glowing, Electric — WCAG AAA >= 9:1 on dark void */
+    --color-accent-primary: #38ebff;
+    --color-accent-secondary: #caa3ff;
+    --color-accent-tertiary: #f9a8d4;
+    --accent-primary: #38ebff;
+    --accent-secondary: #caa3ff;
+    --accent-tertiary: #f9a8d4;
     --color-accent-warm: hsl(30, 100%, 65%);
     --color-accent-warm-soft: hsla(30, 100%, 65%, 0.15);
     
@@ -234,17 +239,39 @@
     --border-interactive: var(--color-border-interactive);
   }
 
-  /* Theme-aware link colors with WCAG AA contrast.
-   * `--color-text-link` is the canonical link color used by markdown prose.
-   * The :root default (purple) suits most themes; twilight-neo overrides it
-   * to a deep teal in light mode (the cyan accent at 45% lightness fails
-   * AA at ~1.8:1 on the near-white background) and a brighter teal in dark
-   * mode where the deep navy floor lets it stay vivid. */
+  /* Theme-aware WCAG AAA tokens for Twilight Neo (default theme) in both dark & light.
+   * Ensures first paint (before JS hydration) and post-hydration match identically. */
   [data-theme="twilight-neo"]:not(.dark) {
-    --color-text-link: hsl(192, 95%, 27%);
+    --color-background-primary: #f7fbff;
+    --color-background-secondary: #ecf3fc;
+    --color-background-tertiary: #e1ecf9;
+    --color-text-primary: #081124;
+    --color-text-secondary: #142542;
+    --color-text-muted: #2a4066;
+    --color-text-link: #00556b;
+    --color-accent-primary: #005b70;
+    --color-accent-secondary: #5b21b6;
+    --accent-primary: #005b70;
+    --accent-secondary: #5b21b6;
+    --accent-tertiary: #86198f;
+    --color-border-primary: #b5c8e0;
+    --color-border-subtle: #d4e1f2;
   }
   [data-theme="twilight-neo"].dark {
-    --color-text-link: hsl(180, 90%, 70%);
+    --color-background-primary: #060912;
+    --color-background-secondary: #0c1222;
+    --color-background-tertiary: #131c33;
+    --color-text-primary: #f4f8ff;
+    --color-text-secondary: #d9e8ff;
+    --color-text-muted: #adc7eb;
+    --color-text-link: #4ef0ff;
+    --color-accent-primary: #38ebff;
+    --color-accent-secondary: #caa3ff;
+    --accent-primary: #38ebff;
+    --accent-secondary: #caa3ff;
+    --accent-tertiary: #f9a8d4;
+    --color-border-primary: #2b3d63;
+    --color-border-subtle: #1c2947;
   }
 }
 
