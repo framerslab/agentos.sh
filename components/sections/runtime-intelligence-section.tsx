@@ -91,11 +91,7 @@ export function RuntimeIntelligenceSection() {
                 transition: { ...fadeUp.visible.transition, delay: 0.15 },
               },
             }}
-            className="rounded-3xl p-6 sm:p-8 relative overflow-hidden flex flex-col"
-            style={{
-              border: '1px solid var(--color-border-primary)',
-              background: 'var(--color-background-primary)',
-            }}
+            className="rounded-2xl p-6 sm:p-8 relative overflow-hidden flex flex-col border border-slate-200/80 dark:border-white/[0.09] bg-white/80 dark:bg-white/[0.03] backdrop-blur-md"
           >
             {/* Top stripe */}
             <div
@@ -259,11 +255,7 @@ export function RuntimeIntelligenceSection() {
                 transition: { ...fadeUp.visible.transition, delay: 0.28 },
               },
             }}
-            className="rounded-3xl p-6 sm:p-8 relative overflow-hidden flex flex-col"
-            style={{
-              border: '1px solid var(--color-border-primary)',
-              background: 'var(--color-background-primary)',
-            }}
+            className="rounded-2xl p-6 sm:p-8 relative overflow-hidden flex flex-col border border-slate-200/80 dark:border-white/[0.09] bg-white/80 dark:bg-white/[0.03] backdrop-blur-md"
           >
             {/* Top stripe */}
             <div

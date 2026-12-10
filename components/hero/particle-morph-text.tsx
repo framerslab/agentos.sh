@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, useCallback, memo } from 'react';
+import { useEffect, useRef, useState, useCallback, memo, useMemo } from 'react';
 import { clampDpr } from '@/lib/hero/dpr';
 
 interface ParticleMorphTextProps {
@@ -11,25 +11,22 @@ interface ParticleMorphTextProps {
   gradientFrom?: string;
   gradientTo?: string;
   startIndex?: number;
-  /** Extra vertical offset in em units (unused for crisp DOM baseline, kept for API compat). */
+  /** Extra vertical offset in em units (e.g. 0.04 to nudge down). */
   nudgeY?: number;
   /**
-   * When true, paired instances morph in lockstep on the SAME per-cycle
-   * deterministic cadence so the headline stays coherent.
+   * When true, paired instances morph in lockstep on the SAME cadence so the
+   * headline stays coherent ("Emergent intelligence for adaptive agents" <->
+   * "Adaptive intelligence for emergent agents").
    */
   synchronized?: boolean;
 }
 
-type Spark = {
-  sx: number;
-  sy: number;
-  tx: number;
-  ty: number;
-  vx: number;
-  vy: number;
-  size: number;
-  phase: number;
-  tint: number; // 0..1 across gradient
+type Particle = {
+  x: number;
+  y: number;
+  r: number;
+  colorIdx: number;
+  seed: number;
 };
 
 type SyncGroup = {
@@ -67,31 +64,33 @@ function subscribeSync(interval: number, listener: (step: number) => void): () =
   };
 }
 
+const SPRITE_STOPS = 12;
+const PAD_X = 4;
+
 /**
- * High-craft, zero-TBT particle-dissolve morphing headline word.
+ * Luminous particle-melt morphing headline word.
  *
- * AT REST: renders razor-sharp real DOM gradient text with exact headline
- * typography, natural inline word spacing, and zero glyph blur or overlap
- * ("for adaptive" never collides into "foradaptive").
+ * Keeps the original AgentOS aesthetic where the highlighted word is ALWAYS
+ * composed of living, glowing dotted particles (with an inline SVG dotted
+ * fallback at t=0 so it renders as particles from the very first pixel) and
+ * melts cleanly into the paired word on morph.
  *
- * DURING A MORPH (~520ms): a lightweight GPU-friendly canvas overlay fades in
- * using a SINGLE pre-rendered offscreen glow sprite blitted via `drawImage`
- * (zero per-frame `createRadialGradient` allocations — cuts desktop TBT by
- * >1,400ms vs the prior pixel-gradient implementation). Luminous particles
- * scatter along the glyph contours and coalesce cleanly into the next word
- * before crossfading back to sharp DOM text.
- *
- * Respects `prefers-reduced-motion` (static crisp gradient text, zero canvas).
- * Emits only a single text node in SSR HTML so crawlers never read doubled words.
+ * Three engineering refinements over the earlier version:
+ *   1. Pre-baked offscreen 16x16 radial-glow sprites blitted via `drawImage`
+ *      (eliminating per-particle `createRadialGradient` allocations each frame).
+ *   2. Exact left-aligned glyph box with natural word spacing so adjacent
+ *      headline words ("for adaptive agents") never collide on desktop or 390px mobile.
+ *   3. Lockstep synchronized cadence so paired instances never desync.
  */
 export function ParticleMorphTextImpl({
   words,
   className = '',
-  interval = 4500,
+  interval = 6200,
   fontSize = 48,
   gradientFrom = '#8b5cf6',
   gradientTo = '#ec4899',
   startIndex = 0,
+  nudgeY = 0,
   synchronized = false,
 }: ParticleMorphTextProps) {
   const [wordA, wordB] = words;
@@ -101,84 +100,108 @@ export function ParticleMorphTextImpl({
   const isVisibleRef = useRef(true);
   const reduceMotionRef = useRef(false);
   const cycleRef = useRef(0);
-  const wordIdxRef = useRef(startIndex);
+  const particlesARef = useRef<Particle[]>([]);
+  const particlesBRef = useRef<Particle[]>([]);
+  const stateRef = useRef({ wordIdx: startIndex });
 
   const [mounted, setMounted] = useState(false);
   const [activeWordIndex, setActiveWordIndex] = useState(startIndex);
-  const [morphing, setMorphing] = useState(false);
-  const [reservedWidth, setReservedWidth] = useState<number | undefined>(undefined);
+  const [painted, setPainted] = useState(false);
+
+  // Canvas backing size generously fits the wider word plus glow margin on left/right.
+  const canvasW = useMemo(
+    () => Math.ceil(Math.max(wordA.length, wordB.length) * fontSize * 0.64) + PAD_X * 2 + 12,
+    [wordA, wordB, fontSize],
+  );
+  const height = useMemo(() => Math.ceil(fontSize * 1.2), [fontSize]);
+  const dotPatternId = useMemo(
+    () => `morphdots-${wordA}-${wordB}`.replace(/[^a-z0-9-]/gi, ''),
+    [wordA, wordB],
+  );
 
   const hexToRgb = useCallback((hex: string): [number, number, number] => {
     const clean = hex.replace('#', '');
-    const v = parseInt(clean.length === 3 ? clean.split('').map((c) => c + c).join('') : clean, 16);
+    const full = clean.length === 3 ? clean.split('').map((c) => c + c).join('') : clean;
+    const v = parseInt(full, 16);
     return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
   }, []);
 
-  /**
-   * Builds 3 tiny 16x16 pre-rendered radial-glow sprites (start, mid, end gradient)
-   * ONCE per morph setup so animation frames use fast `drawImage` blits only.
-   */
+  const smoothstep = useCallback((t: number) => t * t * (3 - 2 * t), []);
+
   const buildSprites = useCallback(
     (c1: [number, number, number], c2: [number, number, number]): HTMLCanvasElement[] => {
-      const stops = [0, 0.5, 1];
-      return stops.map((t) => {
+      const sprites: HTMLCanvasElement[] = [];
+      for (let i = 0; i < SPRITE_STOPS; i++) {
+        const t = i / (SPRITE_STOPS - 1);
+        const r = Math.round(c1[0] + (c2[0] - c1[0]) * t);
+        const g = Math.round(c1[1] + (c2[1] - c1[1]) * t);
+        const b = Math.round(c1[2] + (c2[2] - c1[2]) * t);
         const s = document.createElement('canvas');
         s.width = 16;
         s.height = 16;
         const sctx = s.getContext('2d');
-        if (!sctx) return s;
-        const r = Math.round(c1[0] + (c2[0] - c1[0]) * t);
-        const g = Math.round(c1[1] + (c2[1] - c1[1]) * t);
-        const b = Math.round(c1[2] + (c2[2] - c1[2]) * t);
-        const grad = sctx.createRadialGradient(8, 8, 0.5, 8, 8, 8);
-        grad.addColorStop(0, `rgba(255,255,255,0.95)`);
-        grad.addColorStop(0.35, `rgba(${r},${g},${b},0.9)`);
-        grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
-        sctx.fillStyle = grad;
-        sctx.fillRect(0, 0, 16, 16);
-        return s;
-      });
+        if (sctx) {
+          const pg = sctx.createRadialGradient(8, 8, 0, 8, 8, 8);
+          pg.addColorStop(0, `rgb(${r},${g},${b})`);
+          pg.addColorStop(0.58, `rgba(${r},${g},${b},0.62)`);
+          pg.addColorStop(1, `rgba(${r},${g},${b},0)`);
+          sctx.fillStyle = pg;
+          sctx.fillRect(0, 0, 16, 16);
+        }
+        sprites.push(s);
+      }
+      return sprites;
     },
     [],
   );
 
-  /**
-   * Samples a capped budget (~180–260) of points along a word's rendered glyph
-   * pixels on an offscreen canvas. Runs only on idle after LCP, never blocking
-   * initial hydration.
-   */
-  const sampleGlyphPoints = useCallback(
-    (text: string, width: number, height: number, fontStr: string, maxPoints = 220): Array<[number, number]> => {
+  const resolveFont = useCallback(() => {
+    const el = hostRef.current || canvasRef.current;
+    let fam = el ? getComputedStyle(el).fontFamily : 'system-ui, sans-serif';
+    fam = fam.replace(/^\s*ui-sans-serif\s*,\s*/i, '');
+    return `700 ${fontSize}px ${fam}`;
+  }, [fontSize]);
+
+  const sampleText = useCallback(
+    (text: string, fontStr: string): Particle[] => {
       const off = document.createElement('canvas');
-      off.width = width;
-      off.height = height;
       const ctx = off.getContext('2d', { willReadFrequently: true });
       if (!ctx) return [];
+      off.width = canvasW;
+      off.height = height;
       ctx.font = fontStr;
       ctx.textAlign = 'left';
-      ctx.textBaseline = 'middle';
+      ctx.textBaseline = 'alphabetic';
       ctx.fillStyle = '#fff';
-      ctx.fillText(text, 8, height / 2 + 1);
-      const data = ctx.getImageData(0, 0, width, height).data;
+      ctx.fillText(text, PAD_X, fontSize * 0.94);
 
-      const raw: Array<[number, number]> = [];
-      const stride = Math.max(2, Math.round(fontSize / 16));
-      for (let y = 0; y < height; y += stride) {
-        for (let x = 0; x < width; x += stride) {
-          if (data[(y * width + x) * 4 + 3] > 110) {
-            raw.push([x, y]);
+      const measuredW = Math.max(1, ctx.measureText(text).width);
+      const data = ctx.getImageData(0, 0, canvasW, height).data;
+      const step = Math.max(2, Math.round(fontSize / 26));
+      const out: Particle[] = [];
+      let seedCounter = 1;
+      for (let y = 0; y < height; y += step) {
+        for (let x = 0; x < canvasW; x += step) {
+          if (data[(y * canvasW + x) * 4 + 3] > 95) {
+            const normX = Math.max(0, Math.min(1, (x - PAD_X) / measuredW));
+            const colorIdx = Math.min(
+              SPRITE_STOPS - 1,
+              Math.floor(normX * (SPRITE_STOPS - 1) + 0.5),
+            );
+            seedCounter = (seedCounter * 16807) % 2147483647;
+            out.push({
+              x,
+              y,
+              r: fontSize >= 44 ? 1.25 : 1.05,
+              colorIdx,
+              seed: (seedCounter % 1000) / 1,
+            });
           }
         }
       }
-      if (raw.length <= maxPoints) return raw;
-      const step = raw.length / maxPoints;
-      const sampled: Array<[number, number]> = [];
-      for (let i = 0; i < maxPoints; i++) {
-        sampled.push(raw[Math.floor(i * step)]);
-      }
-      return sampled;
+      return out;
     },
-    [fontSize],
+    [canvasW, height, fontSize],
   );
 
   useEffect(() => {
@@ -188,198 +211,144 @@ export function ParticleMorphTextImpl({
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     reduceMotionRef.current = mq.matches;
-    const onChange = (e: MediaQueryListEvent) => {
+    const on = (e: MediaQueryListEvent) => {
       reduceMotionRef.current = e.matches;
     };
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
   }, []);
 
   useEffect(() => {
-    if (!mounted || !hostRef.current) return;
+    if (!mounted) return;
+    const el = hostRef.current;
+    if (!el) return;
     const obs = new IntersectionObserver(
-      ([entry]) => {
-        isVisibleRef.current = entry.isIntersecting;
+      ([e]) => {
+        isVisibleRef.current = e.isIntersecting;
       },
-      { rootMargin: '80px' },
+      { rootMargin: '60px' },
     );
-    obs.observe(hostRef.current);
+    obs.observe(el);
     return () => obs.disconnect();
   }, [mounted]);
 
   useEffect(() => {
-    if (!mounted || reduceMotionRef.current) return;
+    if (!mounted) return;
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext('2d');
+    if (!canvas || !ctx) return;
 
+    const dpr = clampDpr(window.devicePixelRatio || 1, window.innerWidth);
+    canvas.width = Math.round(canvasW * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const fontStr = resolveFont();
+    particlesARef.current = sampleText(wordA, fontStr);
+    particlesBRef.current = sampleText(wordB, fontStr);
+    const sprites = buildSprites(hexToRgb(gradientFrom), hexToRgb(gradientTo));
+
+    let cancelled = false;
     let idleId = 0;
     let morphTimer: ReturnType<typeof setTimeout> | null = null;
-    let cancelled = false;
-    let sprites: HTMLCanvasElement[] | null = null;
-    let ptsA: Array<[number, number]> = [];
-    let ptsB: Array<[number, number]> = [];
-    let boxW = 0;
-    let boxH = 0;
+    let unsubscribeSync: (() => void) | null = null;
+    let morphT = 0;
+    let fromIdx = stateRef.current.wordIdx;
 
-    const initResources = () => {
-      const host = hostRef.current;
-      const canvas = canvasRef.current;
-      if (!host || !canvas || cancelled) return false;
-
-      const style = getComputedStyle(host);
-      const computedSize = parseFloat(style.fontSize) || fontSize;
-      const family = (style.fontFamily || 'system-ui, sans-serif').replace(/^\s*ui-sans-serif\s*,\s*/i, '');
-      const fontStr = `700 ${computedSize}px ${family}`;
-
-      const rect = host.getBoundingClientRect();
-      boxW = Math.ceil(Math.max(rect.width + 24, Math.max(wordA.length, wordB.length) * computedSize * 0.65 + 24));
-      boxH = Math.ceil(computedSize * 1.45);
-
-      const dpr = clampDpr(window.devicePixelRatio || 1, window.innerWidth);
-      canvas.width = Math.round(boxW * dpr);
-      canvas.height = Math.round(boxH * dpr);
-      canvas.style.width = `${boxW}px`;
-      canvas.style.height = `${boxH}px`;
-
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return false;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      const sampledA = sampleGlyphPoints(wordA, boxW, boxH, fontStr);
-      const sampledB = sampleGlyphPoints(wordB, boxW, boxH, fontStr);
-      if (sampledA.length === 0 || sampledB.length === 0) {
-        return false;
+    const drawParticles = (mt: number, t: number) => {
+      ctx.clearRect(0, 0, canvasW, height);
+      const from = fromIdx === 0 ? particlesARef.current : particlesBRef.current;
+      const to = fromIdx === 0 ? particlesBRef.current : particlesARef.current;
+      const len = Math.max(from.length, to.length);
+      if (len === 0) return;
+      for (let i = 0; i < len; i++) {
+        const fp = from[i % from.length];
+        const tp = to[i % to.length];
+        const stagger = ((fp.seed % 100) / 100) * 0.14;
+        const pt = Math.max(0, Math.min(1, (mt - stagger) / (1 - stagger)));
+        const e = smoothstep(pt);
+        const wob =
+          mt > 0 ? Math.sin(t * 0.002 + fp.seed) * 0.6 * (1 - Math.abs(e - 0.5) * 2) : 0;
+        const x = fp.x + (tp.x - fp.x) * e + wob;
+        const y = fp.y + (tp.y - fp.y) * e;
+        const colorIdx = Math.round(fp.colorIdx + (tp.colorIdx - fp.colorIdx) * e);
+        const drawR = fp.r * 2.55;
+        ctx.drawImage(sprites[colorIdx], x - drawR, y - drawR, drawR * 2, drawR * 2);
       }
-      ptsA = sampledA;
-      ptsB = sampledB;
-      sprites = buildSprites(hexToRgb(gradientFrom), hexToRgb(gradientTo));
-      return true;
     };
 
-    const runMorph = (forcedTargetIdx?: number) => {
+    const runMorphTo = (targetIdx: number) => {
       if (cancelled || reduceMotionRef.current) return;
-      if (!sprites && !initResources()) {
-        if (!synchronized) scheduleNext();
-        return;
-      }
-      const canvas = canvasRef.current;
-      const ctx = canvas?.getContext('2d');
-      if (!canvas || !ctx || !sprites || ptsA.length === 0 || ptsB.length === 0) return;
-      const activeSprites = sprites;
+      if (targetIdx === stateRef.current.wordIdx) return;
+      fromIdx = stateRef.current.wordIdx;
+      morphT = 0;
 
-      const fromIdx = wordIdxRef.current;
-      const nextIdx = forcedTargetIdx !== undefined ? forcedTargetIdx : 1 - fromIdx;
-      if (nextIdx === fromIdx) return;
-      const fromPts = fromIdx === 0 ? ptsA : ptsB;
-      const toPts = nextIdx === 0 ? ptsA : ptsB;
-      const count = Math.max(fromPts.length, toPts.length);
-
-      const sparks: Spark[] = Array.from({ length: count }, (_, i) => {
-        const [sx, sy] = fromPts[i % fromPts.length];
-        const [tx, ty] = toPts[i % toPts.length];
-        // Deterministic organic burst vector (no jitter jumps)
-        const angle = ((i * 2.39996) % (Math.PI * 2));
-        const spread = 6 + ((i * 17) % 14);
-        return {
-          sx,
-          sy,
-          tx,
-          ty,
-          vx: Math.cos(angle) * spread,
-          vy: Math.sin(angle) * spread * 0.65 - 2,
-          size: 3.5 + ((i * 7) % 4),
-          phase: ((i * 31) % 100) / 100 * 0.14,
-          tint: Math.min(1, Math.max(0, sx / Math.max(1, boxW))),
-        };
-      });
-
-      const DURATION = 540; // ms
-      const startTime = performance.now();
-      let swapped = false;
-      const hostWidth = hostRef.current ? Math.ceil(hostRef.current.getBoundingClientRect().width) : 0;
-      if (hostWidth > 0) setReservedWidth(hostWidth);
-      setMorphing(true);
-
-      const tick = (now: number) => {
+      const animateMorph = (t: number) => {
         if (cancelled) return;
-        const progress = Math.min(1, (now - startTime) / DURATION);
-
-        // Swap the underlying crisp DOM word right at the scatter peak
-        if (!swapped && progress >= 0.48) {
-          swapped = true;
-          wordIdxRef.current = nextIdx;
-          setActiveWordIndex(nextIdx);
-        }
-
-        ctx.clearRect(0, 0, boxW, boxH);
-        const envelope = Math.sin(progress * Math.PI); // 0 -> 1 -> 0
-
-        for (let i = 0; i < sparks.length; i++) {
-          const sp = sparks[i];
-          const local = Math.min(1, Math.max(0, (progress - sp.phase) / (1 - sp.phase)));
-          const eased = local * local * (3 - 2 * local);
-          const burst = Math.sin(local * Math.PI);
-          const x = sp.sx + (sp.tx - sp.sx) * eased + sp.vx * burst;
-          const y = sp.sy + (sp.ty - sp.sy) * eased + sp.vy * burst;
-          const spriteIdx = sp.tint < 0.34 ? 0 : sp.tint < 0.68 ? 1 : 2;
-          const drawSize = sp.size * (0.7 + burst * 0.55);
-
-          ctx.globalAlpha = Math.min(1, envelope * 1.15);
-          ctx.drawImage(activeSprites[spriteIdx], x - drawSize / 2, y - drawSize / 2, drawSize, drawSize);
-        }
-        ctx.globalAlpha = 1;
-
-        if (progress < 1) {
-          animRef.current = requestAnimationFrame(tick);
-        } else {
-          ctx.clearRect(0, 0, boxW, boxH);
-          setMorphing(false);
-          setReservedWidth(undefined);
+        morphT += 0.042; // ~0.4s crisp liquid-particle melt at 60fps
+        if (morphT >= 1) {
+          stateRef.current.wordIdx = targetIdx;
+          fromIdx = targetIdx;
+          setActiveWordIndex(targetIdx);
+          drawParticles(0, t);
           if (!synchronized) scheduleNext();
+          return;
         }
+        drawParticles(morphT, t);
+        animRef.current = requestAnimationFrame(animateMorph);
       };
 
-      animRef.current = requestAnimationFrame(tick);
+      cancelAnimationFrame(animRef.current);
+      animRef.current = requestAnimationFrame(animateMorph);
     };
 
     const scheduleNext = () => {
       if (cancelled) return;
       cycleRef.current += 1;
-      const wait = Math.max(2600, interval + ((cycleRef.current % 3) - 1) * 450);
+      const hash = Math.sin(cycleRef.current * 12.9898) * 43758.5453;
+      const frac = hash - Math.floor(hash);
+      const wait = Math.max(2400, interval + (frac - 0.5) * 1400);
       morphTimer = setTimeout(() => {
         if (cancelled) return;
         if (!isVisibleRef.current || document.hidden) {
           scheduleNext();
           return;
         }
-        runMorph();
+        runMorphTo(1 - stateRef.current.wordIdx);
       }, wait);
     };
 
-    let unsubscribeSync: (() => void) | null = null;
+    // Draw the luminous resting dotted word immediately on hydration, then defer
+    // the morph scheduler until idle so it never blocks LCP.
+    drawParticles(0, performance.now());
+    setPainted(true);
 
-    // Defer sprite & glyph sampling entirely until browser is idle after LCP
-    const kickOff = () => {
-      if (cancelled) return;
-      if (synchronized) {
-        unsubscribeSync = subscribeSync(interval, (step) => {
-          if (cancelled || reduceMotionRef.current) return;
-          const targetIdx = (startIndex + step) % 2;
-          if (!isVisibleRef.current) {
-            // Keep parity locked in step silently while scrolled out of view
-            wordIdxRef.current = targetIdx;
-            setActiveWordIndex(targetIdx);
-            return;
-          }
-          runMorph(targetIdx);
-        });
+    if (!reduceMotionRef.current) {
+      const startCycle = () => {
+        if (cancelled) return;
+        if (synchronized) {
+          unsubscribeSync = subscribeSync(interval, (step) => {
+            if (cancelled || reduceMotionRef.current) return;
+            const targetIdx = (startIndex + step) % 2;
+            if (!isVisibleRef.current) {
+              stateRef.current.wordIdx = targetIdx;
+              fromIdx = targetIdx;
+              setActiveWordIndex(targetIdx);
+              drawParticles(0, performance.now());
+              return;
+            }
+            runMorphTo(targetIdx);
+          });
+        } else {
+          scheduleNext();
+        }
+      };
+
+      if (typeof window.requestIdleCallback === 'function') {
+        idleId = window.requestIdleCallback(startCycle, { timeout: 1500 });
       } else {
-        scheduleNext();
+        morphTimer = setTimeout(startCycle, 500);
       }
-    };
-
-    if (typeof window.requestIdleCallback === 'function') {
-      idleId = window.requestIdleCallback(kickOff, { timeout: 2200 });
-    } else {
-      morphTimer = setTimeout(kickOff, 1400);
     }
 
     return () => {
@@ -390,32 +359,84 @@ export function ParticleMorphTextImpl({
       if (idleId && typeof window.cancelIdleCallback === 'function') {
         window.cancelIdleCallback(idleId);
       }
-      setMorphing(false);
-      setReservedWidth(undefined);
-      const canvas = canvasRef.current;
-      const ctx = canvas?.getContext('2d');
-      if (canvas && ctx) {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-      }
     };
-  }, [mounted, wordA, wordB, fontSize, interval, startIndex, synchronized, gradientFrom, gradientTo, buildSprites, hexToRgb, sampleGlyphPoints]);
+  }, [
+    mounted,
+    canvasW,
+    height,
+    wordA,
+    wordB,
+    fontSize,
+    interval,
+    startIndex,
+    synchronized,
+    gradientFrom,
+    gradientTo,
+    sampleText,
+    resolveFont,
+    buildSprites,
+    hexToRgb,
+    smoothstep,
+  ]);
 
   return (
     <span
       ref={hostRef}
       className={`relative inline-block align-baseline ${className}`}
-      style={{ verticalAlign: 'baseline', minWidth: reservedWidth ? `${reservedWidth}px` : undefined }}
+      style={{
+        verticalAlign: 'baseline',
+        top: nudgeY ? `${nudgeY}em` : undefined,
+      }}
+      aria-label={`${wordA} / ${wordB}`}
     >
+      {/* Pre-hydration dotted SVG fallback (invisible sizer keeps exact natural word width) */}
       <span
-        className="inline-block bg-clip-text text-transparent transition-opacity duration-200"
         style={{
-          backgroundImage: `linear-gradient(110deg, ${gradientFrom} 0%, ${gradientTo} 100%)`,
-          opacity: morphing ? 0.14 : 1,
-          filter: morphing ? 'blur(2px)' : 'none',
-          transition: 'opacity 180ms ease-out, filter 180ms ease-out',
+          position: 'relative',
+          display: 'inline-block',
+          whiteSpace: 'nowrap',
+          opacity: painted ? 0 : 1,
+          transition: 'opacity 180ms ease-out',
         }}
       >
-        {words[activeWordIndex]}
+        <span aria-hidden="true" style={{ fontWeight: 700, visibility: 'hidden', whiteSpace: 'nowrap' }}>
+          {words[activeWordIndex]}
+        </span>
+        <svg
+          aria-hidden="true"
+          width={canvasW}
+          height={height}
+          viewBox={`0 0 ${canvasW} ${height}`}
+          style={{
+            position: 'absolute',
+            left: -PAD_X,
+            top: '50%',
+            transform: 'translateY(-50%)',
+            overflow: 'visible',
+            pointerEvents: 'none',
+          }}
+        >
+          <defs>
+            <pattern
+              id={`${dotPatternId}-${activeWordIndex}`}
+              width="3.4"
+              height="3.4"
+              patternUnits="userSpaceOnUse"
+            >
+              <circle cx="1.7" cy="1.7" r="1.05" fill={gradientFrom} />
+            </pattern>
+          </defs>
+          <text
+            x={PAD_X}
+            y={fontSize * 0.94}
+            fontFamily="system-ui, sans-serif"
+            fontWeight={700}
+            fontSize={fontSize}
+            fill={`url(#${dotPatternId}-${activeWordIndex})`}
+          >
+            {words[activeWordIndex]}
+          </text>
+        </svg>
       </span>
       {mounted && (
         <canvas
@@ -423,12 +444,14 @@ export function ParticleMorphTextImpl({
           aria-hidden="true"
           style={{
             position: 'absolute',
-            left: -8,
             top: '50%',
+            left: -PAD_X,
             transform: 'translateY(-50%)',
+            width: canvasW,
+            height,
             pointerEvents: 'none',
-            opacity: morphing ? 1 : 0,
-            transition: 'opacity 140ms ease-out',
+            opacity: painted ? 1 : 0,
+            transition: 'opacity 180ms ease-out',
           }}
         />
       )}

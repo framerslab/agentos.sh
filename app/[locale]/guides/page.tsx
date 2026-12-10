@@ -202,7 +202,7 @@ export default function GuidesPage({ params }: Props) {
               href="https://docs.agentos.sh/api"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-gradient-to-r from-[var(--color-accent-primary)] to-[var(--color-accent-secondary)] text-white font-semibold hover:brightness-110 transition-all"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[linear-gradient(135deg,#0e7490_0%,#6d28d9_52%,#a21caf_100%)] text-white border border-white/15 shadow-[0_4px_18px_rgba(109,40,217,0.32)] font-semibold hover:brightness-110 transition-all"
             >
               <BookOpen className="w-4 h-4" />
               API Reference

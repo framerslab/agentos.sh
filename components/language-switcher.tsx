@@ -103,13 +103,13 @@ export function LanguageSwitcher() {
         ref={triggerRef}
         type="button"
         onClick={toggle}
-        className="inline-flex items-center gap-2 px-3 py-2 rounded-xl glass-morphism hover:bg-accent-primary/10 transition-all min-h-[44px] min-w-[44px]"
+        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--color-border-subtle)] bg-white/60 dark:bg-white/[0.04] hover:border-[var(--color-accent-primary)]/60 transition-colors h-8 text-[13px] text-[var(--color-text-primary)]"
         aria-label="Select language"
         aria-expanded={isOpen}
         aria-haspopup="true"
       >
-        <Globe className="w-4 h-4" />
-        <span className="hidden sm:inline text-sm font-medium">
+        <Globe className="w-3.5 h-3.5" />
+        <span className="hidden sm:inline font-medium">
           {localeNames[locale]}
         </span>
       </button>

@@ -152,7 +152,7 @@ export default async function AboutPage({ params: { locale } }: Props) {
               href="https://github.com/framerslab/agentos"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[48px] items-center justify-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-[var(--color-accent-primary)] to-[var(--color-accent-secondary)] text-white font-semibold shadow-lg shadow-violet-500/25 hover:brightness-110 transition-all"
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-[linear-gradient(135deg,#0e7490_0%,#6d28d9_52%,#a21caf_100%)] text-white font-semibold border border-white/15 shadow-[0_4px_18px_rgba(109,40,217,0.32)] hover:brightness-110 transition-all"
             >
               <Github className="w-4 h-4" aria-hidden="true" />
               {t('cta.viewOnGithub')}

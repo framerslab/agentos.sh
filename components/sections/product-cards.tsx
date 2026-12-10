@@ -53,7 +53,7 @@ function getProductCards(t: ReturnType<typeof useTranslations>): ProductCard[] {
       ],
       features: [t('cards.cognitiveMemory.features.0'), t('cards.cognitiveMemory.features.1'), t('cards.cognitiveMemory.features.2'), t('cards.cognitiveMemory.features.3')],
       bgAnimation: 'neural',
-      accentColor: '#FF00FF',
+      accentColor: '#a78bfa',
       capabilities: [
         { name: t('cards.cognitiveMemory.capabilities.0'), icon: Brain },
         { name: t('cards.cognitiveMemory.capabilities.1'), icon: Activity },
@@ -72,7 +72,7 @@ function getProductCards(t: ReturnType<typeof useTranslations>): ProductCard[] {
       ],
       features: [t('cards.graphRag.features.0'), t('cards.graphRag.features.1'), t('cards.graphRag.features.2'), t('cards.graphRag.features.3')],
       bgAnimation: 'grid',
-      accentColor: '#FFFF00',
+      accentColor: '#38bdf8',
       capabilities: [
         { name: t('cards.graphRag.capabilities.0'), icon: Search },
         { name: t('cards.graphRag.capabilities.1'), icon: Network },
@@ -91,7 +91,7 @@ function getProductCards(t: ReturnType<typeof useTranslations>): ProductCard[] {
       ],
       features: [t('cards.orchestration.features.0'), t('cards.orchestration.features.1'), t('cards.orchestration.features.2'), t('cards.orchestration.features.3')],
       bgAnimation: 'flow',
-      accentColor: '#00FFFF',
+      accentColor: '#22d3ee',
       capabilities: [
         { name: t('cards.orchestration.capabilities.0'), icon: Layers },
         { name: t('cards.orchestration.capabilities.1'), icon: GitBranch },
@@ -110,7 +110,7 @@ function getProductCards(t: ReturnType<typeof useTranslations>): ProductCard[] {
       ],
       features: [t('cards.streaming.features.0'), t('cards.streaming.features.1'), t('cards.streaming.features.2'), t('cards.streaming.features.3')],
       bgAnimation: 'pulse',
-      accentColor: '#00FF00',
+      accentColor: '#34d399',
       capabilities: [
         { name: t('cards.streaming.capabilities.0'), icon: Radio },
         { name: t('cards.streaming.capabilities.1'), icon: Zap },
@@ -129,7 +129,7 @@ function getProductCards(t: ReturnType<typeof useTranslations>): ProductCard[] {
       ],
       features: [t('cards.hexaco.features.0'), t('cards.hexaco.features.1'), t('cards.hexaco.features.2'), t('cards.hexaco.features.3')],
       bgAnimation: 'neural',
-      accentColor: '#FF6B6B',
+      accentColor: '#f472b6',
       capabilities: [
         { name: t('cards.hexaco.capabilities.0'), icon: Fingerprint },
         { name: t('cards.hexaco.capabilities.1'), icon: Brain },
@@ -148,7 +148,7 @@ function getProductCards(t: ReturnType<typeof useTranslations>): ProductCard[] {
       ],
       features: [t('cards.guardrails.features.0'), t('cards.guardrails.features.1'), t('cards.guardrails.features.2'), t('cards.guardrails.features.3')],
       bgAnimation: 'grid',
-      accentColor: '#4ECDC4',
+      accentColor: '#2dd4bf',
       capabilities: [
         { name: t('cards.guardrails.capabilities.0'), icon: Shield },
         { name: t('cards.guardrails.capabilities.1'), icon: Search },
@@ -442,9 +442,9 @@ export function ProductCards() {
               >
                 {/* FRONT FACE */}
                 <div className="absolute inset-0 backface-hidden rounded-2xl overflow-hidden">
-                   <div className="holographic-card h-full p-6 flex flex-col border-2 border-white/10 dark:border-white/10 border-[var(--color-border-subtle)] group-hover:border-accent-primary/50 transition-colors shadow-xl bg-[var(--color-background-glass)] backdrop-blur-xl">
+                   <div className="holographic-card h-full p-6 flex flex-col border border-slate-200/80 dark:border-white/[0.09] group-hover:border-violet-400/50 dark:group-hover:border-cyan-400/40 transition-colors shadow-xl bg-white/85 dark:bg-[#0d1120]/90 backdrop-blur-xl">
                     {/* Background Animation — content-visibility skips rendering when offscreen */}
-                    <div className="absolute inset-0 overflow-hidden rounded-2xl opacity-30 dark:opacity-40" style={{ contentVisibility: 'auto' }}>
+                    <div className="absolute inset-0 overflow-hidden rounded-2xl opacity-20 dark:opacity-30" style={{ contentVisibility: 'auto' }}>
                       <AnimatedSVGBackground type={card.bgAnimation} color={card.accentColor} />
                     </div>
 
@@ -453,29 +453,29 @@ export function ProductCards() {
                       {/* Icon */}
                       <div className="mb-4">
                         <div
-                          className="w-14 h-14 rounded-2xl flex items-center justify-center backdrop-blur-md"
+                          className="w-12 h-12 rounded-xl flex items-center justify-center backdrop-blur-md"
                           style={{
-                            background: `linear-gradient(135deg, ${card.accentColor}20, ${card.accentColor}10)`,
-                            boxShadow: `0 4px 20px ${card.accentColor}20`,
+                            background: `linear-gradient(135deg, ${card.accentColor}22, ${card.accentColor}0e)`,
+                            boxShadow: `0 4px 18px ${card.accentColor}22`,
                             border: `1px solid ${card.accentColor}40`
                           }}
                         >
-                          <card.icon className="w-7 h-7" style={{ color: card.accentColor }} />
+                          <card.icon className="w-6 h-6" style={{ color: card.accentColor }} />
                         </div>
                       </div>
 
                       {/* Title & Description */}
-                      <h3 className="text-xl font-bold mb-2 tracking-tight text-[var(--color-text-primary)]">{card.title}</h3>
-                      <p className="text-sm text-[var(--color-text-secondary)] mb-6 leading-relaxed font-medium">{card.description}</p>
+                      <h3 className="text-lg font-bold mb-2 tracking-tight text-[var(--color-text-primary)]">{card.title}</h3>
+                      <p className="text-sm text-[var(--color-text-secondary)] mb-5 leading-relaxed">{card.description}</p>
 
                       {/* Stats */}
-                      <div className="space-y-3 mt-auto">
+                      <div className="space-y-2 mt-auto">
                         {card.stats.map((stat, i) => {
                           return (
-                            <div key={i} className="flex items-center justify-between bg-[var(--color-background-primary)]/50 dark:bg-white/5 p-2 rounded-lg border border-[var(--color-border-subtle)] backdrop-blur-sm hover:bg-[var(--color-background-secondary)] transition-colors">
-                              <span className="text-xs font-bold text-[var(--color-text-muted)]">{stat.label}</span>
+                            <div key={i} className="flex items-center justify-between bg-slate-100/80 dark:bg-white/[0.04] px-3 py-2 rounded-lg border border-slate-200/80 dark:border-white/[0.07] transition-colors">
+                              <span className="text-xs font-medium text-[var(--color-text-muted)]">{stat.label}</span>
                               <div className="flex items-center gap-2">
-                                <span className="text-sm font-bold tracking-tight text-[var(--color-text-primary)]">
+                                <span className="text-sm font-semibold tracking-tight text-[var(--color-text-primary)] tabular-nums">
                                   {stat.value}
                                 </span>
                                 {stat.trend && (
@@ -496,26 +496,26 @@ export function ProductCards() {
                 <div 
                   className="absolute inset-0 backface-hidden rotate-y-180 rounded-2xl overflow-hidden"
                 >
-                  <div className="holographic-card h-full p-6 flex flex-col items-center justify-center border-2 border-accent-primary/30 bg-[var(--color-background-elevated)] backdrop-blur-xl">
+                  <div className="holographic-card h-full p-6 flex flex-col items-center justify-center border border-violet-500/30 dark:border-cyan-400/25 bg-white/95 dark:bg-[#0d1120]/95 backdrop-blur-xl">
                     <AnimatedSVGBackground type={card.bgAnimation} color={card.accentColor} />
                     
-                    <div className="grid grid-cols-1 gap-3 w-full relative z-10 mb-4">
+                    <div className="grid grid-cols-1 gap-2.5 w-full relative z-10 mb-5">
                       {card.capabilities.map((tech, i) => (
                         <div 
                           key={i}
-                          className="flex items-center gap-3 p-3 rounded-xl bg-gradient-to-r from-[var(--color-background-secondary)] to-transparent border border-[var(--color-border-subtle)] hover:border-[var(--color-accent-primary)]/50 transition-colors"
+                          className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-slate-100/80 dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/[0.08] transition-colors"
                         >
-                          {tech.icon && <tech.icon className="w-5 h-5 text-[var(--color-accent-primary)]" />}
-                          <span className="font-mono text-sm font-semibold text-[var(--color-text-primary)]">{tech.name}</span>
+                          {tech.icon && <tech.icon className="w-4 h-4 shrink-0" style={{ color: card.accentColor }} />}
+                          <span className="font-mono text-sm font-medium text-[var(--color-text-primary)]">{tech.name}</span>
                         </div>
                       ))}
                     </div>
 
-                    <div className="flex flex-wrap justify-center gap-2 relative z-10">
+                    <div className="flex flex-wrap justify-center gap-1.5 relative z-10">
                       {card.features.map((feature, i) => (
                         <span
                           key={i}
-                          className="text-[11px] px-3 py-1.5 rounded-full font-semibold bg-gradient-to-r from-[var(--color-accent-primary)]/20 to-[var(--color-accent-secondary)]/20 border border-[var(--color-accent-primary)]/30 text-[var(--color-text-primary)]"
+                          className="text-xs px-2.5 py-1 rounded-full font-medium bg-violet-500/10 dark:bg-white/[0.06] border border-violet-500/25 dark:border-white/[0.12] text-[var(--color-text-primary)]"
                         >
                           {feature}
                         </span>
