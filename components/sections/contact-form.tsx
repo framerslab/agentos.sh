@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useCallback, type FormEvent } from 'react';
-import { Send, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
+import { Send, CheckCircle2, AlertCircle, Loader2, ChevronDown } from 'lucide-react';
 
 /**
  * Endpoint that relays the form to Resend. Lives on the wilds.ai
@@ -155,25 +155,31 @@ export function ContactForm() {
         <span className="text-sm font-semibold text-[var(--color-text-primary)]">
           Topic <span aria-hidden="true">*</span>
         </span>
-        <select
-          name="subject"
-          required
-          defaultValue=""
-          disabled={status.kind === 'submitting'}
-          className="mt-2 block w-full rounded-xl border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] px-4 py-3 text-base text-[var(--color-text-primary)] focus:border-[var(--color-accent-primary)] focus:outline-none focus:ring-2 focus:ring-violet-500/35"
-        >
-          <option value="" disabled>
-            Pick the closest match…
-          </option>
-          <option value="General inquiry">General inquiry</option>
-          <option value="Partnership / collaboration">Partnership / collaboration</option>
-          <option value="Investment / VC">Investment / VC</option>
-          <option value="Business / enterprise">Business / enterprise</option>
-          <option value="Press / media">Press / media</option>
-          <option value="Security disclosure">Security disclosure</option>
-          <option value="Hiring / careers">Hiring / careers</option>
-          <option value="Other">Other</option>
-        </select>
+        <div className="relative mt-2">
+          <select
+            name="subject"
+            required
+            defaultValue=""
+            disabled={status.kind === 'submitting'}
+            className="block w-full appearance-none bg-none rounded-xl border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] px-4 py-3 pr-10 text-base text-[var(--color-text-primary)] focus:border-[var(--color-accent-primary)] focus:outline-none focus:ring-2 focus:ring-violet-500/35"
+          >
+            <option value="" disabled>
+              Pick the closest match…
+            </option>
+            <option value="General inquiry">General inquiry</option>
+            <option value="Partnership / collaboration">Partnership / collaboration</option>
+            <option value="Investment / VC">Investment / VC</option>
+            <option value="Business / enterprise">Business / enterprise</option>
+            <option value="Press / media">Press / media</option>
+            <option value="Security disclosure">Security disclosure</option>
+            <option value="Hiring / careers">Hiring / careers</option>
+            <option value="Other">Other</option>
+          </select>
+          <ChevronDown
+            className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-text-muted)]"
+            aria-hidden="true"
+          />
+        </div>
       </label>
 
       <label className="block">

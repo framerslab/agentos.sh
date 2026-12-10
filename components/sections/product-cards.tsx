@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { motion } from 'framer-motion'
 import {
@@ -413,6 +413,7 @@ function AnimatedSVGBackground({ type, color }: { type: string; color: string })
 export function ProductCards() {
   const t = useTranslations('productCards')
   const productCards = useMemo(() => getProductCards(t), [t])
+  const [flippedId, setFlippedId] = useState<string | null>(null)
 
   return (
     <section id="capabilities" className="py-12 sm:py-14 px-4 sm:px-6 lg:px-8 perspective-1000">
@@ -432,13 +433,31 @@ export function ProductCards() {
         </motion.div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {productCards.map((card, index) => (
-            <div key={card.id} className="relative group h-[440px] cursor-pointer perspective-1000">
-              <motion.div
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.8, delay: index * 0.1 }}
-                className="w-full h-full relative preserve-3d transition-transform duration-700 group-hover:rotate-y-180"
+          {productCards.map((card, index) => {
+            const isFlipped = flippedId === card.id
+            return (
+            <motion.div
+              key={card.id}
+              initial={{ opacity: 0, scale: 0.94 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.55, delay: index * 0.06 }}
+              className="relative group h-[440px] cursor-pointer perspective-1000 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
+              role="button"
+              tabIndex={0}
+              aria-pressed={isFlipped}
+              aria-label={`${card.title} — activate to flip for technical capabilities`}
+              onClick={() => setFlippedId((prev) => (prev === card.id ? null : card.id))}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  setFlippedId((prev) => (prev === card.id ? null : card.id))
+                }
+              }}
+            >
+              <div
+                className={`w-full h-full relative preserve-3d transition-transform duration-700 group-hover:rotate-y-180 group-focus-within:rotate-y-180 ${
+                  isFlipped ? 'rotate-y-180' : ''
+                }`}
               >
                 {/* FRONT FACE */}
                 <div className="absolute inset-0 backface-hidden rounded-2xl overflow-hidden">
@@ -523,9 +542,10 @@ export function ProductCards() {
                     </div>
                   </div>
                 </div>
-              </motion.div>
-            </div>
-          ))}
+              </div>
+            </motion.div>
+            )
+          })}
         </div>
       </div>
     </section>

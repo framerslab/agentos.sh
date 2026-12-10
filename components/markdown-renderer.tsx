@@ -413,8 +413,8 @@ const CodeBlock = memo(function CodeBlock({
         </button>
       </div>
       <div className="overflow-x-auto px-5 py-4">
-        <pre className="m-0 font-mono text-[14px] leading-[1.65] whitespace-pre">
-          <code>
+        <pre className="!m-0 !border-0 !bg-transparent !p-0 !shadow-none !rounded-none font-mono text-[14px] leading-[1.65] whitespace-pre">
+          <code className="!bg-transparent !p-0 !border-0">
             {lines.map((lineTokens, lineIdx) => (
               <span key={lineIdx} className="block min-h-[1.65em]">
                 {showLineNumbers && (
