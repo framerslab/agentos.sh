@@ -243,13 +243,6 @@ export function ParticleMorphTextImpl({
       if (!ctx) return false;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      // Measure both words client-side (zero duplicate DOM nodes) so inline width stays stable during morphs
-      ctx.save();
-      ctx.font = fontStr;
-      const maxWordW = Math.ceil(Math.max(ctx.measureText(wordA).width, ctx.measureText(wordB).width));
-      ctx.restore();
-      if (maxWordW > 0) setReservedWidth(maxWordW);
-
       const sampledA = sampleGlyphPoints(wordA, boxW, boxH, fontStr);
       const sampledB = sampleGlyphPoints(wordB, boxW, boxH, fontStr);
       if (sampledA.length === 0 || sampledB.length === 0) {
@@ -301,6 +294,8 @@ export function ParticleMorphTextImpl({
       const DURATION = 540; // ms
       const startTime = performance.now();
       let swapped = false;
+      const hostWidth = hostRef.current ? Math.ceil(hostRef.current.getBoundingClientRect().width) : 0;
+      if (hostWidth > 0) setReservedWidth(hostWidth);
       setMorphing(true);
 
       const tick = (now: number) => {
@@ -337,6 +332,7 @@ export function ParticleMorphTextImpl({
         } else {
           ctx.clearRect(0, 0, boxW, boxH);
           setMorphing(false);
+          setReservedWidth(undefined);
           if (!synchronized) scheduleNext();
         }
       };
@@ -395,6 +391,7 @@ export function ParticleMorphTextImpl({
         window.cancelIdleCallback(idleId);
       }
       setMorphing(false);
+      setReservedWidth(undefined);
       const canvas = canvasRef.current;
       const ctx = canvas?.getContext('2d');
       if (canvas && ctx) {

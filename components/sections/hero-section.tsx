@@ -39,7 +39,7 @@ const HeroSectionInner = memo(function HeroSectionInner() {
   const { copied, copy: copyToClipboard } = useCopyToClipboard();
   const [githubStars, setGithubStars] = useState<number | null>(null);
   const [githubForks, setGithubForks] = useState<number | null>(null);
-  const [npmMonthly, setNpmMonthly] = useState<number | null>(null);
+  const [npmWeekly, setNpmWeekly] = useState<number | null>(null);
   const [mounted, setMounted] = useState(false);
   const [morphFontSize, setMorphFontSize] = useState(48);
   const isDark = mounted ? resolvedTheme !== 'light' : true;
@@ -82,7 +82,7 @@ const HeroSectionInner = memo(function HeroSectionInner() {
       }
       const dl = blob.npm?.['@framers/agentos'];
       if (typeof dl === 'number' && dl > 0) {
-        setNpmMonthly(dl);
+        setNpmWeekly(dl);
       }
     });
     return () => {
@@ -268,7 +268,7 @@ const HeroSectionInner = memo(function HeroSectionInner() {
                   <span aria-hidden="true">·</span>
                 </>
               )}
-              {npmMonthly !== null && (
+              {npmWeekly !== null && (
                 <>
                   <a
                     href="https://www.npmjs.com/package/@framers/agentos"
@@ -277,9 +277,9 @@ const HeroSectionInner = memo(function HeroSectionInner() {
                     className="hover:text-[var(--color-text-primary)] transition-colors"
                   >
                     <strong className="font-semibold text-[var(--color-text-primary)]">
-                      {npmMonthly.toLocaleString()}
+                      {npmWeekly.toLocaleString()}
                     </strong>{' '}
-                    npm/mo
+                    npm/wk
                   </a>
                   <span aria-hidden="true">·</span>
                 </>

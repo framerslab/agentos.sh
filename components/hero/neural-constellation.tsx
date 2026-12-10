@@ -296,13 +296,16 @@ export const NeuralConstellation = memo(function NeuralConstellation({
 
     let last = performance.now();
     const loop = (now: number) => {
-      const dt = Math.min(48, now - last);
-      last = now;
-      if (isVisibleRef.current && !document.hidden) {
-        tRef.current += dt;
-        pointerRef.current.x += (pointerRef.current.tx - pointerRef.current.x) * 0.06;
-        pointerRef.current.y += (pointerRef.current.ty - pointerRef.current.y) * 0.06;
-        drawFrame(tRef.current);
+      const elapsed = now - last;
+      if (elapsed >= 32) {
+        const dt = Math.min(48, elapsed);
+        last = now;
+        if (isVisibleRef.current && !document.hidden) {
+          tRef.current += dt;
+          pointerRef.current.x += (pointerRef.current.tx - pointerRef.current.x) * 0.06;
+          pointerRef.current.y += (pointerRef.current.ty - pointerRef.current.y) * 0.06;
+          drawFrame(tRef.current);
+        }
       }
       animRef.current = requestAnimationFrame(loop);
     };

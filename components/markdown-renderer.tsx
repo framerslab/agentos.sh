@@ -3,15 +3,15 @@
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeRaw from 'rehype-raw';
-import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
-import { vscDarkPlus, oneLight } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import { Copy, Check, X, ZoomIn, ZoomOut, Maximize2 } from 'lucide-react';
 import {
   createContext,
   isValidElement,
+  memo,
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type CSSProperties,
@@ -22,6 +22,7 @@ import {
 } from 'react';
 import { useTheme } from 'next-themes';
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard';
+import { tokenizeCode, type CodeToken, type TokenKind } from '@/lib/code-highlight';
 import { createHeadingSlugger, slugifyHeading } from '@/lib/format-date';
 
 const ListKindContext = createContext<'ul' | 'ol'>('ul');
@@ -303,7 +304,51 @@ function ImageLightbox({
   );
 }
 
-function CodeBlock({ language, children }: { language: string; children: string }) {
+const DARK_TOKEN_CLASSES: Record<TokenKind, string> = {
+  plain: 'text-slate-100',
+  comment: 'text-slate-400 italic',
+  string: 'text-emerald-300',
+  keyword: 'text-violet-300 font-medium',
+  number: 'text-amber-300',
+  function: 'text-cyan-300',
+  property: 'text-sky-200',
+  punctuation: 'text-slate-400',
+};
+
+const LIGHT_TOKEN_CLASSES: Record<TokenKind, string> = {
+  plain: 'text-slate-900',
+  comment: 'text-slate-500 italic',
+  string: 'text-emerald-700',
+  keyword: 'text-violet-700 font-medium',
+  number: 'text-amber-700',
+  function: 'text-sky-700',
+  property: 'text-indigo-700',
+  punctuation: 'text-slate-500',
+};
+
+function splitTokensByLine(tokens: CodeToken[]): CodeToken[][] {
+  const lines: CodeToken[][] = [[]];
+  for (const tok of tokens) {
+    if (!tok.value.includes('\n')) {
+      lines[lines.length - 1].push(tok);
+      continue;
+    }
+    const parts = tok.value.split('\n');
+    for (let i = 0; i < parts.length; i++) {
+      if (i > 0) lines.push([]);
+      if (parts[i]) lines[lines.length - 1].push({ kind: tok.kind, value: parts[i] });
+    }
+  }
+  return lines;
+}
+
+const CodeBlock = memo(function CodeBlock({
+  language,
+  children,
+}: {
+  language: string;
+  children: string;
+}) {
   const { copied, copy } = useCopyToClipboard();
   const { resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
@@ -316,13 +361,24 @@ function CodeBlock({ language, children }: { language: string; children: string 
   // never mismatches the default dark theme on hydration.
   const isDark = mounted ? resolvedTheme !== 'light' : true;
   const displayLang = language && language !== 'text' ? language : 'code';
+  const tokenClasses = isDark ? DARK_TOKEN_CLASSES : LIGHT_TOKEN_CLASSES;
+
+  const lines = useMemo(
+    () => splitTokensByLine(tokenizeCode(children, language || 'text')),
+    [children, language],
+  );
+  const showLineNumbers = lines.length > 5;
 
   const copyCode = useCallback(() => {
     copy(children);
   }, [children, copy]);
 
   return (
-    <div className="my-7 overflow-hidden rounded-xl border border-[var(--color-border-primary)] bg-[#0f1424] shadow-sm dark:bg-[#0f1424]">
+    <div
+      className={`my-7 overflow-hidden rounded-xl border border-[var(--color-border-primary)] shadow-sm ${
+        isDark ? 'bg-[#0f1424]' : 'bg-[#fafafa]'
+      }`}
+    >
       <div
         className={`flex items-center justify-between gap-3 border-b px-4 py-2 ${
           isDark
@@ -356,32 +412,38 @@ function CodeBlock({ language, children }: { language: string; children: string 
           )}
         </button>
       </div>
-      <div className="overflow-x-auto">
-        <SyntaxHighlighter
-          language={language || 'text'}
-          style={isDark ? vscDarkPlus : oneLight}
-          customStyle={{
-            margin: 0,
-            borderRadius: 0,
-            padding: '1.15rem 1.25rem',
-            fontSize: '0.9rem',
-            lineHeight: 1.65,
-            background: isDark ? '#0f1424' : '#fafafa',
-          }}
-          showLineNumbers={children.split('\n').length > 5}
-          lineNumberStyle={{
-            minWidth: '2.5rem',
-            paddingRight: '1rem',
-            color: isDark ? '#64748b' : '#94a3b8',
-            userSelect: 'none',
-          }}
-        >
-          {children}
-        </SyntaxHighlighter>
+      <div className="overflow-x-auto px-5 py-4">
+        <pre className="m-0 font-mono text-[14px] leading-[1.65] whitespace-pre">
+          <code>
+            {lines.map((lineTokens, lineIdx) => (
+              <span key={lineIdx} className="block">
+                {showLineNumbers && (
+                  <span
+                    aria-hidden="true"
+                    className={`inline-block w-9 pr-4 text-right select-none tabular-nums ${
+                      isDark ? 'text-slate-500' : 'text-slate-400'
+                    }`}
+                  >
+                    {lineIdx + 1}
+                  </span>
+                )}
+                {lineTokens.length === 0 ? (
+                  '\u200B'
+                ) : (
+                  lineTokens.map((tok, tokIdx) => (
+                    <span key={tokIdx} className={tokenClasses[tok.kind]}>
+                      {tok.value}
+                    </span>
+                  ))
+                )}
+              </span>
+            ))}
+          </code>
+        </pre>
       </div>
     </div>
   );
-}
+});
 
 function ListItem({
   children,

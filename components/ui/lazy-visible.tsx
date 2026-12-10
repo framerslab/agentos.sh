@@ -18,18 +18,24 @@ export function LazyVisible({
   fallback: ReactNode;
   rootMargin?: string;
 }) {
-  const eager =
-    typeof window === 'undefined' ||
-    shouldRenderImmediately({
-      hasWindow: typeof window !== 'undefined',
-      hasIO: typeof IntersectionObserver !== 'undefined',
-      saveData: false,
-    });
-  const [show, setShow] = useState(eager);
+  // Always start with `false` on both SSR and the initial client hydration pass so the rendered
+  // wrapper matches 1:1 and never triggers React hydration errors (#418/#422). All below-fold
+  // callers already pass `dynamic(..., { ssr: false })` children whose SSR output is the fallback.
+  const [show, setShow] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (show) return;
+    if (
+      shouldRenderImmediately({
+        hasWindow: typeof window !== 'undefined',
+        hasIO: typeof IntersectionObserver !== 'undefined',
+        saveData: false,
+      })
+    ) {
+      setShow(true);
+      return;
+    }
     const el = ref.current;
     if (!el) return;
     const obs = new IntersectionObserver(
