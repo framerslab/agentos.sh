@@ -62,7 +62,8 @@
       "githubStars": "GitHub スター",
       "contributors": "貢献者",
       "forks": "フォーク",
-      "securityScore": "セキュリティスコア"
+      "securityScore": "セキュリティスコア",
+      "npmWeekly": "npm/週"
     },
     "compliance": {
       "gdpr": "PII 編集ガードレールパック",

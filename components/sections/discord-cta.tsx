@@ -46,9 +46,9 @@ export function DiscordCTA({ variant = 'compact', className = '' }: Props) {
         href={WILDS_DISCORD_URL}
         target="_blank"
         rel="noopener noreferrer"
-        className={`group flex items-center gap-4 rounded-xl border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] ${
+        className={`group flex items-center gap-4 rounded-xl border border-slate-200/80 dark:border-white/[0.09] bg-white/75 dark:bg-white/[0.03] backdrop-blur-md ${
           isSection ? 'p-6 sm:p-8' : 'p-4 sm:p-5'
-        } transition-all hover:border-[var(--color-accent-primary)]`}
+        } transition-all hover:border-indigo-400/50 hover:bg-white dark:hover:bg-white/[0.055]`}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img

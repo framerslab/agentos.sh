@@ -154,7 +154,7 @@ export function ThemeSelector() {
       <button
         ref={triggerRef}
         onClick={toggle}
-        className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white/80 p-2 text-sm text-slate-700 shadow-sm transition hover:bg-white hover:shadow-md dark:border-slate-600 dark:bg-slate-800/80 dark:text-slate-200 dark:hover:bg-slate-800"
+        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--color-border-subtle)] bg-white/60 dark:bg-white/[0.04] text-slate-700 transition-colors hover:border-[var(--color-accent-primary)]/60 dark:text-slate-200"
         aria-label="Select theme"
         aria-expanded={isOpen}
       >

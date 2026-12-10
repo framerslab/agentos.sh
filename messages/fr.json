@@ -62,7 +62,8 @@
       "githubStars": "Étoiles GitHub",
       "contributors": "Contributeurs",
       "forks": "Forks",
-      "securityScore": "Score de sécurité"
+      "securityScore": "Score de sécurité",
+      "npmWeekly": "npm/sem."
     },
     "compliance": {
       "gdpr": "Pack de guardrail de rédaction de PII",

@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { useTranslations } from 'next-intl'
-import { ArrowRight, ExternalLink, Github } from 'lucide-react'
+import { ArrowRight, ExternalLink, Trophy, Github } from 'lucide-react'
 
 /**
  * Benchmark data is hardcoded (numbers + citations) since accuracy
@@ -164,6 +164,18 @@ export function BenchmarksSection() {
       aria-labelledby="benchmarks-heading"
     >
       <div className="mx-auto max-w-7xl px-6">
+        {/* Badge */}
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-80px' }}
+          transition={{ duration: 0.4 }}
+          className="mb-5 inline-flex items-center gap-2 rounded-full border border-slate-200/80 dark:border-white/[0.1] bg-white/75 dark:bg-white/[0.04] px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--color-text-secondary)] backdrop-blur-md"
+        >
+          <Trophy className="h-3.5 w-3.5 text-[var(--color-text-link)]" aria-hidden="true" />
+          {t('badge')}
+        </motion.div>
+
         {/* Title + subtitle */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -259,7 +271,7 @@ export function BenchmarksSection() {
           className="mb-6"
         >
           <p className="mb-4 text-sm text-[var(--color-text-muted)]">{t('matrixIntro')}</p>
-          <div className="table-scroll-wrap rounded-2xl border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)]">
+          <div className="table-scroll-wrap rounded-2xl border border-slate-200/80 dark:border-white/[0.09] bg-white/75 dark:bg-white/[0.025] backdrop-blur-md">
             {activeTab === 's' ? (
               <table className="w-full text-sm">
                 <thead>

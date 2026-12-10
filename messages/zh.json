@@ -62,7 +62,8 @@
       "githubStars": "GitHub 星标",
       "contributors": "贡献者",
       "forks": "分支",
-      "securityScore": "安全评分"
+      "securityScore": "安全评分",
+      "npmWeekly": "npm/周"
     },
     "compliance": {
       "gdpr": "PII 脱敏护栏包",

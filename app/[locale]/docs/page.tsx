@@ -104,7 +104,7 @@ export default function DocsPage({ params }: Props) {
                   href="https://docs.agentos.sh/api"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[var(--color-accent-primary)] to-[var(--color-accent-secondary)] px-6 py-3 text-sm font-semibold text-white shadow-lg transition hover:shadow-xl hover:brightness-110"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-[linear-gradient(135deg,#0e7490_0%,#6d28d9_52%,#a21caf_100%)] px-6 py-3 text-sm font-semibold text-white border border-white/15 shadow-[0_4px_18px_rgba(109,40,217,0.32)] transition hover:shadow-xl hover:brightness-110"
                 >
                   <BookOpen className="h-4 w-4" aria-hidden="true" />
                   API Reference

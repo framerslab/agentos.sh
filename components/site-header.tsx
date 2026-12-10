@@ -152,43 +152,35 @@ export function SiteHeader() {
       className="fixed top-0 z-50 w-full animate-fade-in"
       style={{ willChange: 'transform' }}
     >
-      {/* Holographic glass panel with subtle iridescent edge */}
+      {/* Crisp translucent glass header bar with whisper-thin iridescent bottom hairline */}
       <div
-        className="absolute inset-0 backdrop-blur-xl border-b border-transparent shadow-[0_10px_35px_rgba(4,6,15,0.45)]"
+        className="absolute inset-0 backdrop-blur-xl border-b border-[var(--color-border-subtle)] shadow-[0_4px_20px_rgba(4,6,15,0.22)]"
         style={{
-          backgroundColor: 'var(--color-background-primary)',
-          backgroundImage:
-            'linear-gradient(135deg,' +
-            ' color-mix(in oklab, var(--color-background-primary) 90%, transparent),' +
-            ' color-mix(in oklab, var(--color-accent-primary) 16%, transparent) 55%,' +
-            ' color-mix(in oklab, var(--color-accent-secondary) 12%, transparent))',
+          backgroundColor: 'color-mix(in oklab, var(--color-background-primary) 86%, transparent)',
         }}
       />
       {/* Iridescent bottom hairline */}
       <div
-        className="pointer-events-none absolute bottom-0 left-0 right-0 h-[1px] opacity-70"
+        className="pointer-events-none absolute bottom-0 left-0 right-0 h-[1px] opacity-60"
         style={{
           background:
             'linear-gradient(90deg,' +
-            ' color-mix(in oklab, var(--color-accent-primary) 55%, transparent),' +
-            ' color-mix(in oklab, var(--color-accent-secondary) 35%, transparent) 50%,' +
-            ' color-mix(in oklab, var(--color-accent-primary) 55%, transparent))',
-          boxShadow: '0 0 24px color-mix(in oklab, var(--color-accent-primary) 25%, transparent)',
+            ' transparent,' +
+            ' color-mix(in oklab, var(--color-accent-primary) 50%, transparent) 30%,' +
+            ' color-mix(in oklab, var(--color-accent-secondary) 45%, transparent) 70%,' +
+            ' transparent)',
         }}
       />
-      
+
       <div className="relative z-10 w-full">
-        <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-2 sm:px-5 lg:px-6 py-3">
-        <Link href={homeHref as Route} aria-label="AgentOS home" className="group flex items-center gap-2 transition-all hover:scale-[1.02] leading-none" onClick={closeMenu}>
-          <div className="relative overflow-visible">
-            <div className="absolute inset-0 bg-violet-500/20 blur-xl rounded-full animate-pulse-glow" />
-            <AgentOSWordmark className="h-10 relative z-10 transform scale-[1.18]" size="md" />
-            <span className="sr-only">AgentOS</span>
-          </div>
+        <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-3 sm:px-5 lg:px-6 py-1.5 sm:py-2">
+        <Link href={homeHref as Route} aria-label="AgentOS home" className="group flex items-center gap-2 transition-opacity hover:opacity-90 leading-none" onClick={closeMenu}>
+          <AgentOSWordmark className="h-8 w-auto" size="md" />
+          <span className="sr-only">AgentOS</span>
         </Link>
 
         {/* Desktop Navigation */}
-        <nav className="hidden items-center gap-5 lg:gap-7 text-sm font-medium xl:flex" aria-label="Main navigation">
+        <nav className="hidden items-center gap-4 lg:gap-6 text-[13.5px] font-medium xl:flex" aria-label="Main navigation">
           {NAV_LINKS.map((link) => {
             const localizedHref = localizeHref(link.href);
             const isExternal = localizedHref.startsWith('http');
@@ -199,12 +191,12 @@ export function SiteHeader() {
                     key={link.href}
                     href={localizedHref}
                     onClick={hasHash && !isExternal ? (e) => handleHashClick(e, localizedHref) : undefined}
-                    className="nav-link group relative inline-block whitespace-nowrap py-2 px-1 text-[var(--color-text-primary)] font-semibold transition-all duration-300 ease-out hover:text-[var(--color-accent-primary)]"
+                    className="nav-link group relative inline-block whitespace-nowrap py-1.5 px-1 text-[var(--color-text-secondary)] font-medium transition-colors duration-200 hover:text-[var(--color-text-primary)]"
                   >
-                    <span className="relative z-10 transition-all duration-300 ease-out">
+                    <span className="relative z-10">
                       {link.label}
                     </span>
-                    <span className="absolute bottom-0 left-0 h-[2px] w-0 bg-gradient-to-r from-[var(--color-accent-primary)] to-[var(--color-accent-secondary)] transition-all duration-500 ease-out group-hover:w-full" />
+                    <span className="absolute bottom-0 left-0 h-[2px] w-0 bg-gradient-to-r from-[var(--color-accent-primary)] to-[var(--color-accent-secondary)] transition-all duration-300 ease-out group-hover:w-full" />
                   </a>
                 );
               }
@@ -212,38 +204,35 @@ export function SiteHeader() {
                 <Link
                   key={link.href}
                   href={localizedHref as Route}
-                  className="nav-link group relative inline-block whitespace-nowrap py-2 px-1 text-[var(--color-text-primary)] font-semibold transition-all duration-300 ease-out hover:text-[var(--color-accent-primary)]"
+                  className="nav-link group relative inline-block whitespace-nowrap py-1.5 px-1 text-[var(--color-text-secondary)] font-medium transition-colors duration-200 hover:text-[var(--color-text-primary)]"
                 >
-                  <span className="relative z-10 transition-all duration-300 ease-out">
+                  <span className="relative z-10">
                     {link.label}
                   </span>
-                  <span className="absolute bottom-0 left-0 h-[2px] w-0 bg-gradient-to-r from-[var(--color-accent-primary)] to-[var(--color-accent-secondary)] transition-all duration-500 ease-out group-hover:w-full" />
+                  <span className="absolute bottom-0 left-0 h-[2px] w-0 bg-gradient-to-r from-[var(--color-accent-primary)] to-[var(--color-accent-secondary)] transition-all duration-300 ease-out group-hover:w-full" />
                 </Link>
               );
             })}
           </nav>
 
         {/* Right side actions */}
-        <div className="flex items-center gap-1 sm:gap-2">
+        <div className="flex items-center gap-1 sm:gap-1.5">
           {/* Search icon — opens DocSearch modal */}
           <DocSearch
-            triggerClassName="hidden sm:inline-flex items-center justify-center p-2 rounded-xl text-[var(--color-text-primary)] hover:text-[var(--color-accent-primary)] hover:bg-violet-500/10 transition-all duration-300"
+            triggerClassName="hidden sm:inline-flex items-center justify-center p-1.5 rounded-lg text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-white/10 transition-colors duration-200"
             triggerLabel=""
           />
 
           {/* GitHub — desktop only */}
           <a
             href="https://github.com/framerslab/agentos"
-            className="relative hidden lg:inline-flex items-center gap-2 px-3 py-2 rounded-full border border-border-subtle text-[var(--color-text-primary)] hover:text-accent-primary transition-all duration-300 hover:-translate-y-0.5 group"
+            className="relative hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--color-border-subtle)] bg-white/60 dark:bg-white/[0.04] text-[13px] text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)]/60 transition-colors duration-200 group"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Open AgentOS on GitHub"
             title="Open AgentOS on GitHub"
           >
-            <span className="pointer-events-none absolute inset-0 rounded-full opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-              style={{ background: 'linear-gradient(90deg, color-mix(in oklab, var(--color-accent-primary) 18%, transparent), color-mix(in oklab, var(--color-accent-secondary) 14%, transparent))' }}
-            />
-            <Github className="w-4 h-4" aria-hidden="true" />
+            <Github className="w-3.5 h-3.5" aria-hidden="true" />
             <span className="font-semibold">{t('github')}</span>
           </a>
 
@@ -266,9 +255,9 @@ export function SiteHeader() {
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
             onClick={() => setMenuOpen((open) => !open)}
-            className="inline-flex items-center justify-center p-2 rounded-xl glass-morphism hover:bg-violet-500/10 transition-all xl:hidden min-h-[44px] min-w-[44px]"
+            className="inline-flex items-center justify-center p-1.5 rounded-lg border border-[var(--color-border-subtle)] bg-white/60 dark:bg-white/[0.04] hover:border-[var(--color-accent-primary)]/60 transition-colors xl:hidden min-h-[38px] min-w-[38px]"
           >
-            {menuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </div>
@@ -281,7 +270,7 @@ export function SiteHeader() {
           the whole menu scrolls as one list, from a swipe anywhere on it. */}
       <div
         ref={menuRef}
-        className={`xl:hidden flex-col max-h-[calc(100dvh-4.25rem)] [@media(max-height:20rem)]:overflow-y-auto [@media(max-height:20rem)]:overscroll-contain transition-all duration-200 ${menuOpen ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4 pointer-events-none'}`}
+        className={`xl:hidden flex-col max-h-[calc(100dvh-3.5rem)] [@media(max-height:20rem)]:overflow-y-auto [@media(max-height:20rem)]:overscroll-contain transition-all duration-200 ${menuOpen ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4 pointer-events-none'}`}
         id="mobile-menu"
         style={{ display: menuOpen ? 'flex' : 'none' }}
       >

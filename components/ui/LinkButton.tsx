@@ -19,32 +19,32 @@ interface LinkButtonProps extends React.ComponentProps<typeof Link> {
 const variantStyles: Record<LinkButtonVariant, string> = {
   primary: `
     relative overflow-hidden
-    bg-gradient-to-r from-[var(--color-accent-primary)] via-[var(--color-accent-secondary)] to-[var(--color-accent-tertiary)]
+    bg-[linear-gradient(135deg,#0e7490_0%,#6d28d9_52%,#a21caf_100%)]
     text-white
-    shadow-lg shadow-violet-500/20
-    hover:shadow-xl hover:shadow-violet-500/30
+    border border-white/15
+    shadow-[0_4px_18px_rgba(109,40,217,0.32),inset_0_1px_0_rgba(255,255,255,0.22)]
+    hover:shadow-[0_8px_26px_rgba(109,40,217,0.46),inset_0_1px_0_rgba(255,255,255,0.3)]
     hover:brightness-110
     active:scale-[0.98]
     transition-all duration-200
   `,
-  
+
   secondary: `
     relative
-    bg-[var(--color-background-card)]
-    backdrop-blur-xl
-    border-2 border-[var(--color-border-primary)]
+    bg-white/80 dark:bg-white/[0.04]
+    backdrop-blur-md
+    border border-slate-300/80 dark:border-white/[0.14]
     text-[var(--color-text-primary)]
     shadow-sm
-    hover:bg-violet-500/10
-    hover:border-[var(--color-accent-primary)]
-    hover:text-[var(--color-accent-primary)]
+    hover:bg-white dark:hover:bg-white/[0.08]
+    hover:border-[var(--color-accent-primary)]/60
     active:scale-[0.98]
     transition-all duration-200
   `,
-  
+
   ghost: `
     relative
-    text-[var(--color-accent-primary)]
+    text-[var(--color-text-link)]
     hover:text-[var(--color-accent-secondary)]
     hover:underline underline-offset-4
     transition-all duration-200

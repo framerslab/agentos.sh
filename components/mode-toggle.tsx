@@ -15,7 +15,7 @@ export function ModeToggle() {
   if (!mounted) {
     return (
       <button
-        className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300 bg-white/80 text-slate-700 shadow-sm transition-theme dark:border-slate-600 dark:bg-slate-800/80 dark:text-slate-200"
+        className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--color-border-subtle)] bg-white/60 dark:bg-white/[0.04] text-slate-700 transition-colors dark:text-slate-200"
         aria-label="Toggle theme"
       >
         <div className="h-4 w-4 rounded-full bg-gradient-to-tr from-purple-300 to-pink-300" />
@@ -28,7 +28,7 @@ export function ModeToggle() {
   return (
     <button
       onClick={() => setTheme(isDark ? "light" : "dark")}
-      className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300 bg-white/80 text-slate-700 shadow-sm transition-theme hover:bg-white hover:shadow-md dark:border-slate-600 dark:bg-slate-800/80 dark:text-slate-200 dark:hover:bg-slate-800"
+      className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--color-border-subtle)] bg-white/60 dark:bg-white/[0.04] text-slate-700 transition-colors hover:border-[var(--color-accent-primary)]/60 dark:text-slate-200"
       aria-label={`Switch to ${isDark ? "light" : "dark"} mode`}
       aria-pressed={isDark}
     >
