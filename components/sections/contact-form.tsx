@@ -161,7 +161,7 @@ export function ContactForm() {
             required
             defaultValue=""
             disabled={status.kind === 'submitting'}
-            className="block w-full appearance-none rounded-xl border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] px-4 py-3 pr-10 text-base text-[var(--color-text-primary)] focus:border-[var(--color-accent-primary)] focus:outline-none focus:ring-2 focus:ring-violet-500/35"
+            className="block w-full appearance-none bg-none rounded-xl border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] px-4 py-3 pr-10 text-base text-[var(--color-text-primary)] focus:border-[var(--color-accent-primary)] focus:outline-none focus:ring-2 focus:ring-violet-500/35"
           >
             <option value="" disabled>
               Pick the closest match…

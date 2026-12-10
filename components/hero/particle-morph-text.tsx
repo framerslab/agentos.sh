@@ -397,7 +397,6 @@ export function ParticleMorphTextImpl({
       className={`relative inline-block align-baseline ${className}`}
       style={{
         verticalAlign: 'baseline',
-        marginRight: '0.26em',
         minWidth: activeWidth ? `${activeWidth}px` : undefined,
         top: nudgeY ? `${nudgeY}em` : undefined,
       }}
