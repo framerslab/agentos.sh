@@ -181,6 +181,12 @@
     return readStored() || defaults();
   }
 
+  function gaDisclosed() {
+    if (!ids.ga) return false;
+    var rec = readRecord();
+    return Boolean(rec && rec.vendors && rec.vendors.ga === true);
+  }
+
   function posthogDisclosed() {
     if (!ids.posthog) return false;
     var rec = readRecord();
@@ -272,8 +278,16 @@
 
   function clearPostHogStorage() {
     var prefixes = ['ph_', '__ph_'];
-    clearStorageWithPrefix(localStorage, prefixes);
-    clearStorageWithPrefix(sessionStorage, prefixes);
+    try {
+      clearStorageWithPrefix(window.localStorage, prefixes);
+    } catch (e) {
+      /* localStorage getter blocked */
+    }
+    try {
+      clearStorageWithPrefix(window.sessionStorage, prefixes);
+    } catch (e) {
+      /* sessionStorage getter blocked */
+    }
   }
 
   var loaded = { count: false, ga: false, posthog: false, record: false };
@@ -399,6 +413,43 @@
     window.addEventListener('popstate', capturePostHogPathView);
   }
 
+  function stripUrlQueryAndHash(raw) {
+    if (typeof raw !== 'string' || !raw) return raw;
+    try {
+      var parsed = new URL(raw, location.origin);
+      return parsed.origin + parsed.pathname;
+    } catch (e) {
+      return raw.split(/[?#]/)[0];
+    }
+  }
+
+  function sanitizePostHogEvent(event) {
+    if (!event || typeof event !== 'object') return event;
+    var props = event.properties;
+    if (!props || typeof props !== 'object') return event;
+    var keys = Object.keys(props);
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      var val = props[k];
+      if (typeof val !== 'string') continue;
+      if (
+        k === '$current_url' ||
+        k === '$session_entry_url' ||
+        k === '$initial_current_url' ||
+        k === '$referrer' ||
+        k === '$initial_referrer' ||
+        k.slice(-4) === '_url' ||
+        /^https?:\/\//i.test(val)
+      ) {
+        props[k] = stripUrlQueryAndHash(val);
+      } else if (k === '$pathname' || k === '$session_entry_pathname') {
+        props[k] = val.split(/[?#]/)[0];
+      }
+    }
+    props.$current_url = location.origin + location.pathname;
+    return event;
+  }
+
   function initPostHogClient(key) {
     if (!window.posthog || typeof window.posthog.init !== 'function') return;
     if (!posthogInitialized) {
@@ -417,6 +468,7 @@
         save_referrer: false,
         disable_session_recording: true,
         disable_surveys: true,
+        before_send: sanitizePostHogEvent,
       });
     }
     // Only opt in and emit the initial pageview on an inactive -> active transition so toggling
@@ -511,7 +563,7 @@
     if (purposes.count && hasCount) startPlausible(ids.plausibleDomain, ids.plausibleHost);
     else stopPlausible();
 
-    if (purposes.measure && ids.ga) startGoogle(ids.ga);
+    if (purposes.measure && ids.ga && gaDisclosed()) startGoogle(ids.ga);
     else stopGoogle(ids.ga);
 
     if (purposes.measure && ids.posthog && posthogDisclosed()) startPostHog(ids.posthog);
@@ -748,7 +800,11 @@
 
   // A choice saved or cleared in another tab applies here too, so withdrawing in one tab stops vendors in all.
   window.addEventListener('storage', function (event) {
-    if (event.storageArea && event.storageArea !== localStorage) return;
+    try {
+      if (event.storageArea && event.storageArea !== window.localStorage) return;
+    } catch (e) {
+      /* localStorage getter blocked */
+    }
     if (event.key !== null && event.key !== KEY) return;
     // Another tab wrote or removed the choice, so storage works and holds the newest answer.
     remembered = null;

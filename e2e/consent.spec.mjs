@@ -150,16 +150,43 @@ for (const path of PAGES) {
       expect(seen.gated.some((u) => matchesUrl(u, POSTHOG_HOST, '/static/array.js'))).toBe(true);
       expect(seen.gated.some((u) => matchesHost(u, CLARITY_HOST))).toBe(false);
 
-      // PostHog initialized with opt_out_capturing_by_default, opted in without $opt_in URL leak, and sent one path-only $pageview.
-      const phCalls = await page.evaluate(() => window.__phCalls || []);
-      const initCall = phCalls.find((c) => c[0] === 'init');
-      expect(initCall?.[2]?.opt_out_capturing_by_default).toBe(true);
-      expect(initCall?.[2]?.person_profiles).toBe('identified_only');
-      expect(initCall?.[2]?.autocapture).toBe(false);
-      expect(initCall?.[2]?.save_campaign_params).toBe(false);
-      const pvCalls = phCalls.filter((c) => c[0] === 'capture' && c[1] === '$pageview');
-      expect(pvCalls).toHaveLength(1);
-      expect(pvCalls[0][2].$current_url).not.toContain('secret123');
+      // PostHog initialized with opt_out_capturing_by_default, before_send URL sanitizer, and path-only $pageview.
+      const phCheck = await page.evaluate(() => {
+        const calls = window.__phCalls || [];
+        const init = calls.find((c) => c[0] === 'init');
+        const opts = init && init[2];
+        const sanitized =
+          opts && typeof opts.before_send === 'function'
+            ? opts.before_send({
+                event: '$pageview',
+                properties: {
+                  $current_url: location.href,
+                  $session_entry_url: location.origin + location.pathname + '?token=secret123#frag',
+                  $referrer: 'https://example.com/landing?utm_source=x&secret=1',
+                  $pathname: location.pathname + '?token=secret123',
+                },
+              })
+            : null;
+        return {
+          optOutDefault: opts?.opt_out_capturing_by_default,
+          personProfiles: opts?.person_profiles,
+          autocapture: opts?.autocapture,
+          saveCampaignParams: opts?.save_campaign_params,
+          sanitizedProps: sanitized?.properties || null,
+          pvCalls: calls.filter((c) => c[0] === 'capture' && c[1] === '$pageview'),
+        };
+      });
+      expect(phCheck.optOutDefault).toBe(true);
+      expect(phCheck.personProfiles).toBe('identified_only');
+      expect(phCheck.autocapture).toBe(false);
+      expect(phCheck.saveCampaignParams).toBe(false);
+      expect(phCheck.sanitizedProps?.$current_url).not.toContain('secret123');
+      expect(phCheck.sanitizedProps?.$session_entry_url).not.toContain('secret123');
+      expect(phCheck.sanitizedProps?.$session_entry_url).not.toContain('#frag');
+      expect(phCheck.sanitizedProps?.$referrer).toBe('https://example.com/landing');
+      expect(phCheck.sanitizedProps?.$pathname).not.toContain('secret123');
+      expect(phCheck.pvCalls).toHaveLength(1);
+      expect(phCheck.pvCalls[0][2].$current_url).not.toContain('secret123');
 
       // Saving an unrelated toggle must NOT emit a duplicate $pageview.
       await page.locator('[data-analytics-choices]').first().click();
@@ -193,6 +220,25 @@ for (const path of PAGES) {
       await settle(page);
       expect(seen.gated.some((u) => matchesUrl(u, GTM_HOST, '/gtag/js'))).toBe(true);
       expect(seen.gated.some((u) => matchesHost(u, POSTHOG_HOST))).toBe(false);
+    });
+
+    test('returning visitor with PostHog-only consent does NOT load GA4 until re-disclosed', async ({ context, page }) => {
+      await context.addInitScript(() => {
+        localStorage.setItem(
+          'analytics_consent_purposes',
+          JSON.stringify({
+            purposes: { count: true, measure: true, record: false },
+            vendors: { ga: false, posthog: true, clarity: false, plausible: true },
+            chosenAt: '2026-12-10T00:00:00Z',
+            version: '2026-12-10',
+          }),
+        );
+      });
+      const seen = await watch(context, page);
+      await page.goto(BASE + path);
+      await settle(page);
+      expect(seen.gated.some((u) => matchesHost(u, GTM_HOST))).toBe(false);
+      expect(seen.gated.some((u) => matchesUrl(u, POSTHOG_HOST, '/static/array.js'))).toBe(true);
     });
 
     test('Accept all loads GA4, PostHog, and Clarity, and turning them off from footer opts out PostHog and clears all cookies', async ({ context, page }) => {
