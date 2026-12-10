@@ -31,8 +31,9 @@ function extractToc(markdown: string): TocItem[] {
 
     const level = match[1].length as 2 | 3;
     const text = match[2]
+      .replace(/<[^>]+>/g, '')
       .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
-      .replace(/[*_`~]/g, '')
+      .replace(/[*`~]/g, '')
       .trim();
     const id = slugifyHeading(text);
     if (id) {

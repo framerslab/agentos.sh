@@ -180,9 +180,7 @@ const HeroSectionInner = memo(function HeroSectionInner() {
               style={{ textWrap: 'pretty' }}
               itemProp="abstract"
             >
-              AgentOS is an open-source TypeScript runtime for AI agents that remember, adapt, and
-              forge new tools at runtime. Cognitive memory with Ebbinghaus decay, specialist
-              spawning, and 85.6% on LongMemEval-S across 14 LLM providers.
+              {t('subtitle')}
             </p>
 
             {/* Primary CTA row */}
@@ -207,7 +205,7 @@ const HeroSectionInner = memo(function HeroSectionInner() {
                 itemProp="codeRepository"
               >
                 <Github className="h-4 w-4" aria-hidden="true" />
-                <span>View on GitHub</span>
+                <span>{t('viewOnGithub')}</span>
               </a>
             </nav>
 
@@ -216,11 +214,11 @@ const HeroSectionInner = memo(function HeroSectionInner() {
               <button
                 type="button"
                 onClick={copyCommand}
-                aria-label={copied ? 'Copied npm install command' : 'Copy npm install @framers/agentos'}
+                aria-label={copied ? t('copiedToClipboard') : t('copyAria')}
                 className="inline-flex min-h-[44px] items-center gap-2.5 rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] px-4 py-2 font-mono text-sm text-[var(--color-text-primary)] transition-colors hover:border-[var(--color-accent-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
               >
                 <Terminal className="h-4 w-4 shrink-0 text-[var(--color-accent-primary)]" aria-hidden="true" />
-                <span>{copied ? 'Copied to clipboard' : 'npm install @framers/agentos'}</span>
+                <span>{copied ? t('copiedToClipboard') : t('codeLabel')}</span>
                 {copied ? (
                   <Check className="h-4 w-4 shrink-0 text-emerald-500" aria-hidden="true" />
                 ) : (
@@ -236,34 +234,42 @@ const HeroSectionInner = memo(function HeroSectionInner() {
               </a>
             </div>
 
-            {/* Clean inline project stats (zero external shields.io requests) */}
+            {/* Clean inline project stats sourced strictly from /stats.json (zero external shields.io requests, zero hardcoded fallbacks) */}
             <div
-              className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[var(--color-text-muted)] tabular-nums"
+              className="flex min-h-[24px] flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[var(--color-text-muted)] tabular-nums"
               aria-label="Project statistics"
             >
-              <a
-                href="https://github.com/framerslab/agentos"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 hover:text-[var(--color-text-primary)] transition-colors"
-              >
-                <Star className="h-4 w-4 text-[var(--color-accent-primary)]" aria-hidden="true" />
-                <strong className="font-semibold text-[var(--color-text-primary)]">
-                  {githubStars !== null ? githubStars.toLocaleString() : '696'}
-                </strong>
-                <span>{t('stats.githubStars')}</span>
-              </a>
-              <span aria-hidden="true">·</span>
-              <span className="inline-flex items-center gap-1.5">
-                <GitBranch className="h-4 w-4 text-[var(--color-accent-primary)]" aria-hidden="true" />
-                <strong className="font-semibold text-[var(--color-text-primary)]">
-                  {githubForks !== null ? githubForks.toLocaleString() : '103'}
-                </strong>
-                <span>{t('stats.forks')}</span>
-              </span>
+              {githubStars !== null && (
+                <>
+                  <a
+                    href="https://github.com/framerslab/agentos"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 hover:text-[var(--color-text-primary)] transition-colors"
+                  >
+                    <Star className="h-4 w-4 text-[var(--color-accent-primary)]" aria-hidden="true" />
+                    <strong className="font-semibold text-[var(--color-text-primary)]">
+                      {githubStars.toLocaleString()}
+                    </strong>
+                    <span>{t('stats.githubStars')}</span>
+                  </a>
+                  <span aria-hidden="true">·</span>
+                </>
+              )}
+              {githubForks !== null && (
+                <>
+                  <span className="inline-flex items-center gap-1.5">
+                    <GitBranch className="h-4 w-4 text-[var(--color-accent-primary)]" aria-hidden="true" />
+                    <strong className="font-semibold text-[var(--color-text-primary)]">
+                      {githubForks.toLocaleString()}
+                    </strong>
+                    <span>{t('stats.forks')}</span>
+                  </span>
+                  <span aria-hidden="true">·</span>
+                </>
+              )}
               {npmMonthly !== null && (
                 <>
-                  <span aria-hidden="true">·</span>
                   <a
                     href="https://www.npmjs.com/package/@framers/agentos"
                     target="_blank"
@@ -275,9 +281,9 @@ const HeroSectionInner = memo(function HeroSectionInner() {
                     </strong>{' '}
                     npm/mo
                   </a>
+                  <span aria-hidden="true">·</span>
                 </>
               )}
-              <span aria-hidden="true">·</span>
               <a
                 href="https://github.com/framerslab/agentos/blob/master/LICENSE"
                 target="_blank"

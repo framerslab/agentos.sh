@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { ChevronLeft, ChevronRight, Play, ExternalLink } from 'lucide-react';
 
@@ -60,9 +60,16 @@ export function DemoVideoPlayer() {
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [playingId, setPlayingId] = useState<string | null>(null);
+  const iframeRef = useRef<HTMLIFrameElement | null>(null);
 
   const activeVideo = DEMO_VIDEOS[activeIndex];
   const isPlaying = playingId === activeVideo.youtubeId;
+
+  useEffect(() => {
+    if (isPlaying && iframeRef.current) {
+      iframeRef.current.focus();
+    }
+  }, [isPlaying, activeVideo.youtubeId]);
 
   const selectVideo = (index: number) => {
     setActiveIndex(index);
@@ -86,12 +93,14 @@ export function DemoVideoPlayer() {
       >
         {isPlaying ? (
           <iframe
+            ref={iframeRef}
             key={activeVideo.youtubeId}
+            tabIndex={-1}
             src={getYouTubeEmbedUrl(activeVideo.youtubeId)}
             title={activeVideo.title}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             allowFullScreen
-            className="h-full w-full border-0"
+            className="h-full w-full border-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
           />
         ) : (
           <button

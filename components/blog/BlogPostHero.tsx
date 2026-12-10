@@ -28,6 +28,16 @@ interface ParsedStat {
   label: string;
 }
 
+/**
+ * Parse slash-separated headline stats (e.g. `heroStat: "85.6% / 70.2%"`) and pair
+ * them with per-figure labels from `heroLabel` (e.g. `"on LongMemEval-S and -M"`).
+ *
+ * Parenthetical methodology notes are stripped here because they render separately
+ * in the footer summary bar. The leading `"on "` preposition is removed for clean
+ * standalone captions, and abbreviated dash-prefixed variants (`"-M"`) inherit the
+ * shared benchmark prefix (`"LongMemEval"`) from the first figure so every stat
+ * reads cleanly on its own (e.g. `"LongMemEval-S"` and `"LongMemEval-M"`).
+ */
 function parseStats(heroStat: string, heroLabel: string): ParsedStat[] {
   const values = heroStat
     .split('/')

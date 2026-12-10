@@ -24,7 +24,6 @@ const STATIC_PAGES: ReadonlyArray<{ path: string; lastModified: string }> = [
   { path: '/faq', lastModified: '2026-12-10' },
   { path: '/careers', lastModified: '2026-12-10' },
   { path: '/guides', lastModified: '2026-12-10' },
-  { path: '/docs', lastModified: '2026-12-10' },
   { path: '/legal/terms', lastModified: '2026-10-11' },
   { path: '/legal/privacy', lastModified: '2026-12-10' },
   { path: '/legal/security', lastModified: '2026-10-12' },

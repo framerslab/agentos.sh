@@ -44,5 +44,11 @@ describe('slugifyHeading', () => {
     expect(slugifyHeading('Using `spawn_specialist` in **agency()**')).toBe(
       'using-spawn_specialist-in-agency',
     );
+    expect(slugifyHeading('The reuse economy: call_forged_tool')).toBe(
+      'the-reuse-economy-call_forged_tool',
+    );
+    expect(slugifyHeading('<em>Adaptive</em> Intelligence')).toBe(
+      'adaptive-intelligence',
+    );
   });
 });

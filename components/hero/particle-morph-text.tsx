@@ -207,10 +207,15 @@ export function ParticleMorphTextImpl({
       if (!ctx) return false;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
+      const sampledA = sampleGlyphPoints(wordA, boxW, boxH, fontStr);
+      const sampledB = sampleGlyphPoints(wordB, boxW, boxH, fontStr);
+      if (sampledA.length === 0 || sampledB.length === 0) {
+        return false;
+      }
+      ptsA = sampledA;
+      ptsB = sampledB;
       sprites = buildSprites(hexToRgb(gradientFrom), hexToRgb(gradientTo));
-      ptsA = sampleGlyphPoints(wordA, boxW, boxH, fontStr);
-      ptsB = sampleGlyphPoints(wordB, boxW, boxH, fontStr);
-      return ptsA.length > 0 && ptsB.length > 0;
+      return true;
     };
 
     const runMorph = () => {
@@ -221,7 +226,7 @@ export function ParticleMorphTextImpl({
       }
       const canvas = canvasRef.current;
       const ctx = canvas?.getContext('2d');
-      if (!canvas || !ctx || !sprites) return;
+      if (!canvas || !ctx || !sprites || ptsA.length === 0 || ptsB.length === 0) return;
       const activeSprites = sprites;
 
       const fromIdx = wordIdxRef.current;
@@ -327,6 +332,12 @@ export function ParticleMorphTextImpl({
       if (morphTimer) clearTimeout(morphTimer);
       if (idleId && typeof window.cancelIdleCallback === 'function') {
         window.cancelIdleCallback(idleId);
+      }
+      setMorphing(false);
+      const canvas = canvasRef.current;
+      const ctx = canvas?.getContext('2d');
+      if (canvas && ctx) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
       }
     };
   }, [mounted, wordA, wordB, fontSize, interval, synchronized, gradientFrom, gradientTo, buildSprites, hexToRgb, sampleGlyphPoints]);

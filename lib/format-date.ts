@@ -54,10 +54,13 @@ export function estimateReadingTimeMinutes(markdown: string, wordsPerMinute = 22
 
 /**
  * Generates a URL-safe heading anchor slug matching MarkdownRenderer and TableOfContents.
+ * Preserves literal underscores inside identifiers (e.g. `spawn_specialist`, `call_forged_tool`)
+ * while stripping inline HTML tags and Markdown emphasis/code delimiters.
  */
 export function slugifyHeading(text: string): string {
   return text
-    .replace(/[`*_~]/g, '')
+    .replace(/<[^>]+>/g, '')
+    .replace(/[`*~]/g, '')
     .trim()
     .toLowerCase()
     .replace(/\s+/g, '-')
