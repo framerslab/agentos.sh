@@ -59,7 +59,7 @@ describe('slugifyHeading and createHeadingSlugger', () => {
   });
 
   it('strips nested angle-bracket sequences cleanly', () => {
-    expect(stripAngleBracketTags('Hello <scr<script>ipt>world')).toBe('Hello iptworld');
+    expect(stripAngleBracketTags('Hello <scr<script>ipt>world')).toBe('Hello world');
   });
 
   it('deduplicates repeated headings deterministically', () => {
