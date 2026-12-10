@@ -20,7 +20,6 @@ import { useLocale, useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
 import { LinkButton } from '../ui/LinkButton';
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard';
-import { applyVisualTheme } from '@/lib/visual-design-system';
 import { loadPublicStats } from '@/lib/public-stats';
 import { useTheme } from 'next-themes';
 
@@ -55,47 +54,11 @@ const HeroSectionInner = memo(function HeroSectionInner() {
   const [githubForks, setGithubForks] = useState<number | null>(null);
   const [npmWeekly, setNpmWeekly] = useState<number | null>(null);
   const [mounted, setMounted] = useState(false);
-  const [morphFontSize, setMorphFontSize] = useState(52);
-  const [activePalette, setActivePalette] = useState('twilight-neo');
   const isDark = mounted ? resolvedTheme !== 'light' : true;
 
   useEffect(() => {
     setMounted(true);
-    const initial =
-      document.documentElement.getAttribute('data-theme') ||
-      localStorage.getItem('agentos-theme') ||
-      'twilight-neo';
-    setActivePalette(initial);
-    const onThemeChange = (e: Event) => {
-      const detail = (e as CustomEvent<{ themeName?: string }>).detail;
-      if (detail?.themeName) setActivePalette(detail.themeName);
-    };
-    window.addEventListener('agentos-theme-change', onThemeChange);
-    return () => window.removeEventListener('agentos-theme-change', onThemeChange);
   }, []);
-
-  useEffect(() => {
-    if (!mounted) return;
-    const update = () => {
-      const w = window.innerWidth;
-      setMorphFontSize(w >= 1024 ? 52 : w >= 640 ? 42 : 32);
-    };
-    update();
-    window.addEventListener('resize', update, { passive: true });
-    return () => window.removeEventListener('resize', update);
-  }, [mounted]);
-
-  useEffect(() => {
-    if (!mounted) return;
-    const themeMap: Record<string, string> = {
-      'sakura-sunset': 'sakura-sunset',
-      'twilight-neo': 'twilight-neo',
-      'aurora-daybreak': 'aurora-daybreak',
-      'warm-embrace': 'warm-embrace',
-      'retro-terminus': 'retro-terminus',
-    };
-    applyVisualTheme(themeMap[activePalette] || 'twilight-neo', isDark);
-  }, [activePalette, isDark, mounted]);
 
   useEffect(() => {
     let cancelled = false;
@@ -127,28 +90,32 @@ const HeroSectionInner = memo(function HeroSectionInner() {
       detail: 'Mid-task JavaScript functions, judge-approved and sandboxed.',
       href: `${prefix}/features/#emergent`,
       icon: Wrench,
-      accent: '#22d3ee',
+      accentDark: '#38ebff',
+      accentLight: '#005b70',
     },
     {
       title: 'Specialist spawning',
       detail: 'spawn_specialist mints new agents at runtime when rosters fall short.',
       href: `${prefix}/features/#agency`,
       icon: Network,
-      accent: '#a78bfa',
+      accentDark: '#caa3ff',
+      accentLight: '#5b21b6',
     },
     {
       title: 'Cognitive memory',
       detail: 'Ebbinghaus decay, reconsolidation, and retrieval-induced forgetting.',
       href: `${prefix}/features/#cognitive`,
       icon: Brain,
-      accent: '#f472b6',
+      accentDark: '#f9a8d4',
+      accentLight: '#9d174d',
     },
     {
       title: '85.6% LongMemEval-S',
       detail: 'Reader router (gpt-4o + gpt-5-mini); 84.2% on gpt-4o alone.',
       href: `${prefix}/blog/agentos-memory-sota-longmemeval/`,
       icon: Trophy,
-      accent: '#34d399',
+      accentDark: '#5eead4',
+      accentLight: '#047857',
     },
   ];
 
@@ -186,10 +153,10 @@ const HeroSectionInner = memo(function HeroSectionInner() {
               <span aria-hidden="true">
                 <ParticleMorphText
                   words={['Emergent', 'Adaptive']}
-                  interval={4600}
-                  fontSize={morphFontSize}
+                  interval={4200}
                   gradientFrom={isDark ? '#38ebff' : '#005b70'}
                   gradientTo={isDark ? '#caa3ff' : '#5b21b6'}
+                  fallbackColorVar="--color-accent-primary"
                   startIndex={0}
                   synchronized
                 />{' '}
@@ -198,10 +165,10 @@ const HeroSectionInner = memo(function HeroSectionInner() {
                 <span className="text-[var(--color-text-secondary)]">for </span>
                 <ParticleMorphText
                   words={['adaptive', 'emergent']}
-                  interval={4600}
-                  fontSize={morphFontSize}
+                  interval={4200}
                   gradientFrom={isDark ? '#caa3ff' : '#5b21b6'}
                   gradientTo={isDark ? '#4ef0ff' : '#005b70'}
+                  fallbackColorVar="--color-accent-secondary"
                   startIndex={0}
                   synchronized
                 />{' '}
@@ -239,7 +206,7 @@ const HeroSectionInner = memo(function HeroSectionInner() {
                 href="https://github.com/framerslab/agentos"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.14] bg-white/80 dark:bg-white/[0.04] backdrop-blur-md px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] transition-all hover:border-[var(--color-accent-primary)]/60 hover:bg-white dark:hover:bg-white/[0.08]"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.14] bg-white/80 dark:bg-white/[0.04] backdrop-blur-md px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] transition-all hover:border-[var(--color-accent-primary)] hover:bg-white dark:hover:bg-white/[0.08]"
                 itemProp="codeRepository"
               >
                 <Github className="h-4 w-4" aria-hidden="true" />
@@ -258,14 +225,14 @@ const HeroSectionInner = memo(function HeroSectionInner() {
                 <Terminal className="h-4 w-4 shrink-0 text-[var(--color-text-link)]" aria-hidden="true" />
                 <span>{copied ? t('copiedToClipboard') : t('codeLabel')}</span>
                 {copied ? (
-                  <Check className="h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
+                  <Check className="h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
                 ) : (
                   <Copy className="h-4 w-4 shrink-0 text-[var(--color-text-secondary)]" aria-hidden="true" />
                 )}
               </button>
               <a
                 href="#code"
-                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-violet-500/40 dark:border-cyan-400/40 bg-violet-500/[0.08] dark:bg-cyan-400/[0.09] px-3.5 py-1.5 text-[14px] font-semibold text-[var(--color-text-link)] transition-colors hover:border-[var(--color-accent-primary)] hover:bg-violet-500/15 dark:hover:bg-cyan-400/18"
+                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-lg border border-violet-500/40 dark:border-cyan-400/40 bg-violet-500/[0.08] dark:bg-cyan-400/[0.09] px-3.5 py-1.5 text-[14px] font-semibold text-[var(--color-text-link)] transition-colors hover:border-[var(--color-accent-primary)] hover:bg-violet-500/15 dark:hover:bg-cyan-400/20"
               >
                 <Code2 className="h-4 w-4" aria-hidden="true" />
                 <span>See code examples</span>
@@ -432,23 +399,24 @@ const HeroSectionInner = memo(function HeroSectionInner() {
         >
           {highlights.map((h, i) => {
             const Icon = h.icon;
+            const accent = isDark ? h.accentDark : h.accentLight;
             return (
               <a
                 key={h.title}
                 href={h.href}
-                className="group relative overflow-hidden rounded-xl border border-slate-300/80 dark:border-white/[0.14] bg-white/85 dark:bg-[var(--color-background-secondary)]/85 backdrop-blur-md p-4 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-violet-500/60 dark:hover:border-cyan-400/55 hover:bg-white dark:hover:bg-[var(--color-background-tertiary)]/90 hover:shadow-[0_8px_24px_rgba(15,23,42,0.12)] dark:hover:shadow-[0_8px_28px_rgba(0,0,0,0.45)]"
+                className="hero-cap-card group relative overflow-hidden rounded-xl border backdrop-blur-md p-4 text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(15,23,42,0.12)] dark:hover:shadow-[0_8px_28px_rgba(0,0,0,0.45)]"
               >
                 <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] opacity-75 group-hover:opacity-100 transition-opacity"
                   style={{
-                    background: `linear-gradient(90deg, transparent, ${h.accent}, transparent)`,
+                    background: `linear-gradient(90deg, transparent, ${accent}, transparent)`,
                   }}
                 />
                 <div className="mb-2 flex items-center gap-2.5">
                   <span
-                    className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-black/10 dark:border-white/15"
-                    style={{ backgroundColor: `${h.accent}22`, color: h.accent }}
+                    className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-black/15 dark:border-white/15"
+                    style={{ backgroundColor: `${accent}18`, color: accent }}
                     aria-hidden="true"
                   >
                     <Icon className="h-4 w-4" />

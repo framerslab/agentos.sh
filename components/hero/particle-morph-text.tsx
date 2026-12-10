@@ -1,14 +1,17 @@
 'use client';
 
-import { useEffect, useRef, useState, useCallback, memo, useMemo } from 'react';
+import { useEffect, useRef, useState, useCallback, memo } from 'react';
 
 interface ParticleMorphTextProps {
   words: [string, string];
   className?: string;
   interval?: number;
+  /** Optional fallback font size hint; actual canvas measurement always reads computed `<h1>` styles. */
   fontSize?: number;
   gradientFrom?: string;
   gradientTo?: string;
+  /** CSS custom property used to color the SSR/pre-hydration text so light & dark first paint match immediately. */
+  fallbackColorVar?: string;
   startIndex?: number;
   /** Extra vertical offset in em units (e.g. 0.04 to nudge down). */
   nudgeY?: number;
@@ -38,10 +41,17 @@ type SyncGroup = {
 
 const syncGroups = new Map<number, SyncGroup>();
 
+const SPRITE_STOPS = 14;
+const PAD_X = 6;
+const PAD_Y = 8;
+const MORPH_DURATION_MS = 820;
+const FIRST_MORPH_DELAY_MS = 1800;
+
 /**
  * Shared lockstep morph clock so paired headline words always dissolve and
- * reform together. First morph triggers quickly (2.4s) so visitors actually see
- * the animation above the fold, then cycles cleanly at `interval`.
+ * reform together. First morph triggers at FIRST_MORPH_DELAY_MS (1.8s) so
+ * visitors see the particle swirl immediately above the fold, then cycles at
+ * `interval`.
  */
 function subscribeSync(interval: number, listener: (step: number) => void): () => void {
   let group = syncGroups.get(interval);
@@ -56,18 +66,20 @@ function subscribeSync(interval: number, listener: (step: number) => void): () =
     if (!active) return;
     if (typeof document !== 'undefined' && document.hidden) return;
     active.step += 1;
-    active.listeners.forEach((cb) => cb(active.step));
+    // Snapshot listeners so unsubscribing inside a callback cannot mutate iteration or leak timers.
+    for (const cb of [...active.listeners]) cb(active.step);
   };
 
   if (!group.firstTimer && !group.timer) {
-    const firstDelay = Math.min(2400, Math.max(1600, Math.round(interval * 0.45)));
     group.firstTimer = setTimeout(() => {
       const active = syncGroups.get(interval);
       if (!active) return;
       active.firstTimer = null;
       fire();
-      active.timer = setInterval(fire, interval);
-    }, firstDelay);
+      if (syncGroups.get(interval) === active && active.listeners.size > 0) {
+        active.timer = setInterval(fire, interval);
+      }
+    }, FIRST_MORPH_DELAY_MS);
   }
 
   return () => {
@@ -84,30 +96,64 @@ function subscribeSync(interval: number, listener: (step: number) => void): () =
   };
 }
 
-const SPRITE_STOPS = 14;
-const PAD_X = 6;
-const PAD_Y = 8;
-const MORPH_DURATION_MS = 760;
+function hexToRgb(hex: string): [number, number, number] {
+  const clean = hex.replace('#', '');
+  const full = clean.length === 3 ? clean.split('').map((c) => c + c).join('') : clean;
+  const v = parseInt(full, 16);
+  if (Number.isNaN(v)) return [56, 235, 255];
+  return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+}
+
+function easeInOutCubic(t: number): number {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
+function buildSprites(c1: [number, number, number], c2: [number, number, number]): HTMLCanvasElement[] {
+  const sprites: HTMLCanvasElement[] = [];
+  for (let i = 0; i < SPRITE_STOPS; i++) {
+    const t = i / (SPRITE_STOPS - 1);
+    const r = Math.round(c1[0] + (c2[0] - c1[0]) * t);
+    const g = Math.round(c1[1] + (c2[1] - c1[1]) * t);
+    const b = Math.round(c1[2] + (c2[2] - c1[2]) * t);
+    const s = document.createElement('canvas');
+    s.width = 16;
+    s.height = 16;
+    const sctx = s.getContext('2d');
+    if (sctx) {
+      // Crisp luminous core with tight controlled rim (no blurry ballooning)
+      const pg = sctx.createRadialGradient(8, 8, 0, 8, 8, 8);
+      pg.addColorStop(0, `rgb(${Math.min(255, r + 35)},${Math.min(255, g + 35)},${Math.min(255, b + 35)})`);
+      pg.addColorStop(0.42, `rgb(${r},${g},${b})`);
+      pg.addColorStop(0.72, `rgba(${r},${g},${b},0.42)`);
+      pg.addColorStop(1, `rgba(${r},${g},${b},0)`);
+      sctx.fillStyle = pg;
+      sctx.fillRect(0, 0, 16, 16);
+    }
+    sprites.push(s);
+  }
+  return sprites;
+}
 
 /**
  * Crisp luminous micro-particle morphing headline word.
  *
- * - Reads the real computed `<h1>` font size, font family, and line height so
- *   sampled particle glyphs align within sub-pixel accuracy to adjacent DOM
- *   words on every breakpoint (390px mobile through 1440px+ desktop).
- * - Uses crisp pinpoint dot sprites (no bloated halo inflation) at 2x Retina
- *   DPR on both desktop and mobile so particles stay razor-sharp.
- * - Uses wall-clock delta time (`MORPH_DURATION_MS = 760ms`) so 60Hz and 120Hz
- *   ProMotion displays play the exact same smooth particle-swirl melt, with a
- *   subtle living shimmer at rest (paused when offscreen or reduced-motion).
+ * - SSR/pre-hydration renders a native inline span styled with `var(--color-accent-*)`
+ *   that inherits the exact responsive `<h1>` font size, line height, and tracking
+ *   with zero mobile overlap or dark-on-light flash.
+ * - Reads real computed `<h1>` font metrics (`fontSize`, `lineHeight`, `letterSpacing`,
+ *   `fontBoundingBoxAscent/Descent`) so particle strokes sit on the exact CSS baseline.
+ * - Uses crisp 2x Retina dot sprites (`step = 2` on both mobile and desktop), wall-clock
+ *   `MORPH_DURATION_MS` timing (60Hz/120Hz identical), smooth inline width interpolation
+ *   so morphing words never overlap adjacent text, and zero idle rAF spin when resting,
+ *   offscreen, hidden, or under `prefers-reduced-motion`.
  */
 export function ParticleMorphTextImpl({
   words,
   className = '',
-  interval = 4600,
-  fontSize = 48,
+  interval = 4200,
   gradientFrom = '#38ebff',
-  gradientTo = '#b794ff',
+  gradientTo = '#caa3ff',
+  fallbackColorVar = '--color-accent-primary',
   startIndex = 0,
   nudgeY = 0,
   synchronized = false,
@@ -117,104 +163,53 @@ export function ParticleMorphTextImpl({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animRef = useRef<number>(0);
   const isVisibleRef = useRef(true);
-  const reduceMotionRef = useRef(false);
   const particlesARef = useRef<Particle[]>([]);
   const particlesBRef = useRef<Particle[]>([]);
+  const spritesRef = useRef<HTMLCanvasElement[]>([]);
+  const drawCurrentRestRef = useRef<(() => void) | null>(null);
   const stateRef = useRef({ wordIdx: startIndex });
 
   const [mounted, setMounted] = useState(false);
+  const [reduceMotion, setReduceMotion] = useState(false);
   const [activeWordIndex, setActiveWordIndex] = useState(startIndex);
   const [painted, setPainted] = useState(false);
   const [metricsBox, setMetricsBox] = useState<{
-    fontSize: number;
-    lineHeight: number;
-    baselineY: number;
     canvasW: number;
     canvasH: number;
     widths: [number, number];
   } | null>(null);
-
-  const fallbackLineH = useMemo(() => Math.ceil(fontSize * 1.15), [fontSize]);
-  const fallbackCanvasW = useMemo(
-    () => Math.ceil(Math.max(wordA.length, wordB.length) * fontSize * 0.68) + PAD_X * 2 + 12,
-    [wordA, wordB, fontSize],
-  );
-  const fallbackCanvasH = fallbackLineH + PAD_Y * 2;
-  const fallbackBaselineY = PAD_Y + Math.round(fallbackLineH * 0.8);
-
-  const dotPatternId = useMemo(
-    () => `morphdots-${wordA}-${wordB}`.replace(/[^a-z0-9-]/gi, ''),
-    [wordA, wordB],
-  );
-
-  const hexToRgb = useCallback((hex: string): [number, number, number] => {
-    const clean = hex.replace('#', '');
-    const full = clean.length === 3 ? clean.split('').map((c) => c + c).join('') : clean;
-    const v = parseInt(full, 16);
-    return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
-  }, []);
-
-  const easeInOutCubic = useCallback(
-    (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2),
-    [],
-  );
-
-  const buildSprites = useCallback(
-    (c1: [number, number, number], c2: [number, number, number]): HTMLCanvasElement[] => {
-      const sprites: HTMLCanvasElement[] = [];
-      for (let i = 0; i < SPRITE_STOPS; i++) {
-        const t = i / (SPRITE_STOPS - 1);
-        const r = Math.round(c1[0] + (c2[0] - c1[0]) * t);
-        const g = Math.round(c1[1] + (c2[1] - c1[1]) * t);
-        const b = Math.round(c1[2] + (c2[2] - c1[2]) * t);
-        const s = document.createElement('canvas');
-        s.width = 16;
-        s.height = 16;
-        const sctx = s.getContext('2d');
-        if (sctx) {
-          // Crisp luminous core with tight, controlled rim (no blurry ballooning)
-          const pg = sctx.createRadialGradient(8, 8, 0, 8, 8, 8);
-          pg.addColorStop(0, `rgb(${Math.min(255, r + 35)},${Math.min(255, g + 35)},${Math.min(255, b + 35)})`);
-          pg.addColorStop(0.42, `rgb(${r},${g},${b})`);
-          pg.addColorStop(0.72, `rgba(${r},${g},${b},0.42)`);
-          pg.addColorStop(1, `rgba(${r},${g},${b},0)`);
-          sctx.fillStyle = pg;
-          sctx.fillRect(0, 0, 16, 16);
-        }
-        sprites.push(s);
-      }
-      return sprites;
-    },
-    [],
-  );
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
   useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    reduceMotionRef.current = mq.matches;
-    const on = (e: MediaQueryListEvent) => {
-      reduceMotionRef.current = e.matches;
-    };
+    setReduceMotion(mq.matches);
+    const on = (e: MediaQueryListEvent) => setReduceMotion(e.matches);
     mq.addEventListener('change', on);
     return () => mq.removeEventListener('change', on);
   }, []);
 
+  // Rebuild colored particle sprites without tearing down timers or sync group state.
   useEffect(() => {
     if (!mounted) return;
-    const el = hostRef.current;
-    if (!el) return;
-    const obs = new IntersectionObserver(
-      ([e]) => {
-        isVisibleRef.current = e.isIntersecting;
-      },
-      { rootMargin: '80px' },
-    );
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, [mounted]);
+    spritesRef.current = buildSprites(hexToRgb(gradientFrom), hexToRgb(gradientTo));
+    drawCurrentRestRef.current?.();
+  }, [mounted, gradientFrom, gradientTo]);
+
+  const applyLetterSpacing = useCallback((ctx: CanvasRenderingContext2D, spacing: string) => {
+    if (!spacing || spacing === 'normal') return;
+    const extended = ctx as CanvasRenderingContext2D & { letterSpacing?: string };
+    if ('letterSpacing' in extended) {
+      try {
+        extended.letterSpacing = spacing;
+      } catch {
+        // Ignore browsers that reject non-px letterSpacing values
+      }
+    }
+  }, []);
 
   useEffect(() => {
     if (!mounted) return;
@@ -223,41 +218,104 @@ export function ParticleMorphTextImpl({
     const ctx = canvas?.getContext('2d');
     if (!host || !canvas || !ctx) return;
 
+    if (spritesRef.current.length === 0) {
+      spritesRef.current = buildSprites(hexToRgb(gradientFrom), hexToRgb(gradientTo));
+    }
+
     let cancelled = false;
     let morphStart: number | null = null;
     let isMorphing = false;
     let fromIdx = stateRef.current.wordIdx;
     let toIdx = stateRef.current.wordIdx;
+    let pendingTarget: number | null = null;
     let morphTimer: ReturnType<typeof setTimeout> | null = null;
+    let resizeTimer: ReturnType<typeof setTimeout> | null = null;
     let unsubscribeSync: (() => void) | null = null;
-    let lastIdlePaint = 0;
 
-    let curCanvasW = fallbackCanvasW;
-    let curCanvasH = fallbackCanvasH;
+    let curCanvasW = 0;
+    let curCanvasH = 0;
+    let curWidths: [number, number] = [0, 0];
+    let lastMetricSig = '';
 
-    const sprites = buildSprites(hexToRgb(gradientFrom), hexToRgb(gradientTo));
+    const setSlotWidth = (widthPx: number) => {
+      if (widthPx > 0) {
+        host.style.width = `${Math.ceil(widthPx)}px`;
+      }
+    };
 
-    const sampleAndMeasure = () => {
+    const stopRaf = () => {
+      if (animRef.current) {
+        cancelAnimationFrame(animRef.current);
+        animRef.current = 0;
+      }
+    };
+
+    const drawFrame = (mt: number, now: number) => {
+      const sprites = spritesRef.current;
+      if (sprites.length === 0 || curCanvasW === 0 || curCanvasH === 0) return;
+      ctx.clearRect(0, 0, curCanvasW, curCanvasH);
+      const from = fromIdx === 0 ? particlesARef.current : particlesBRef.current;
+      const to = toIdx === 0 ? particlesARef.current : particlesBRef.current;
+      const len = mt > 0 ? Math.max(from.length, to.length) : from.length;
+      if (len === 0) return;
+
+      for (let i = 0; i < len; i++) {
+        const fp = from[i % from.length]!;
+        if (mt === 0) {
+          const drawR = fp.r * 1.35;
+          ctx.globalAlpha = 1;
+          ctx.drawImage(sprites[fp.colorIdx]!, fp.x - drawR, fp.y - drawR, drawR * 2, drawR * 2);
+        } else {
+          const tp = to[i % to.length]!;
+          const stagger = (fp.seed / 1000) * 0.18;
+          const pt = Math.max(0, Math.min(1, (mt - stagger) / (1 - stagger)));
+          const e = easeInOutCubic(pt);
+          const arc = Math.sin(e * Math.PI);
+          const swirlX = Math.sin(fp.phase * 2.1 + now * 0.004) * 3.4 * arc;
+          const swirlY = Math.cos(fp.phase * 1.7 + now * 0.0035) * 4.0 * arc;
+          const x = fp.x + (tp.x - fp.x) * e + swirlX;
+          const y = fp.y + (tp.y - fp.y) * e + swirlY;
+          const colorIdx = Math.round(fp.colorIdx + (tp.colorIdx - fp.colorIdx) * e);
+          const drawR = fp.r * (1.35 + 0.32 * arc);
+          ctx.globalAlpha = 0.85 + 0.15 * (1 - arc);
+          ctx.drawImage(sprites[colorIdx]!, x - drawR, y - drawR, drawR * 2, drawR * 2);
+        }
+      }
+      ctx.globalAlpha = 1;
+    };
+
+    const sampleAndMeasure = (force = false) => {
       const style = getComputedStyle(host);
-      const actualFontSize = parseFloat(style.fontSize) || fontSize;
+      const actualFontSize = parseFloat(style.fontSize) || 48;
       const parsedLH = parseFloat(style.lineHeight);
       const actualLineHeight = Number.isFinite(parsedLH) ? parsedLH : actualFontSize * 1.15;
       let fam = style.fontFamily || 'system-ui, sans-serif';
       fam = fam.replace(/^\s*ui-sans-serif\s*,\s*/i, '');
       const fontWeight = style.fontWeight || '700';
-      const fontStr = `${fontWeight} ${actualFontSize}px ${fam}`;
+      const letterSpacing = style.letterSpacing || 'normal';
+      const rawDpr = Number.isFinite(window.devicePixelRatio) ? window.devicePixelRatio : 1;
+      const dpr = Math.min(Math.max(rawDpr, 1), 2);
 
+      const sig = `${actualFontSize}|${actualLineHeight}|${fontWeight}|${fam}|${letterSpacing}|${dpr}`;
+      if (!force && sig === lastMetricSig) return false;
+      lastMetricSig = sig;
+
+      const fontStr = `${fontWeight} ${actualFontSize}px ${fam}`;
       const probe = document.createElement('canvas').getContext('2d');
-      if (!probe) return;
+      if (!probe) return false;
       probe.font = fontStr;
+      applyLetterSpacing(probe, letterSpacing);
+
       const mA = probe.measureText(wordA);
       const mB = probe.measureText(wordB);
       const mRef = probe.measureText('Hg');
 
-      const wA = Math.ceil(mA.width) + 2;
-      const wB = Math.ceil(mB.width) + 2;
+      const dotR = actualFontSize >= 46 ? 1.15 : actualFontSize >= 38 ? 1.02 : 0.88;
+      const dotPad = Math.ceil(dotR * 1.5);
+      const wA = Math.ceil(Math.max(mA.width, mA.actualBoundingBoxRight || 0)) + dotPad;
+      const wB = Math.ceil(Math.max(mB.width, mB.actualBoundingBoxRight || 0)) + dotPad;
       const maxWordW = Math.max(wA, wB);
-      const cW = maxWordW + PAD_X * 2 + 6;
+      const cW = maxWordW + PAD_X * 2 + 8;
       const cH = Math.ceil(actualLineHeight) + PAD_Y * 2;
 
       // Exact CSS line-box baseline inside the inline-block span
@@ -268,12 +326,13 @@ export function ParticleMorphTextImpl({
 
       curCanvasW = cW;
       curCanvasH = cH;
+      curWidths = [wA, wB];
 
-      // Crisp 2x Retina backing on BOTH desktop and mobile (small canvas footprint)
-      const rawDpr = Number.isFinite(window.devicePixelRatio) ? window.devicePixelRatio : 1;
-      const dpr = Math.min(Math.max(rawDpr, 1), 2);
+      // Update backing store and CSS dimensions synchronously so no 1-frame stretch can occur.
       canvas.width = Math.round(cW * dpr);
       canvas.height = Math.round(cH * dpr);
+      canvas.style.width = `${cW}px`;
+      canvas.style.height = `${cH}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       const sampleWord = (text: string, wordW: number): Particle[] => {
@@ -283,20 +342,20 @@ export function ParticleMorphTextImpl({
         off.width = cW;
         off.height = cH;
         octx.font = fontStr;
+        applyLetterSpacing(octx, letterSpacing);
         octx.textAlign = 'left';
         octx.textBaseline = 'alphabetic';
         octx.fillStyle = '#fff';
         octx.fillText(text, PAD_X, baselineY);
 
         const data = octx.getImageData(0, 0, cW, cH).data;
-        // Fine grid: dense pinpoint particles that preserve true letterform strokes
-        const step = actualFontSize >= 40 ? 2 : 1;
-        const dotR = actualFontSize >= 46 ? 1.18 : actualFontSize >= 38 ? 1.05 : 0.72;
+        // Consistent 2px grid across mobile and desktop keeps dotted texture sharp and lightweight.
+        const step = 2;
         const out: Particle[] = [];
         let seedCounter = 17;
         for (let y = 0; y < cH; y += step) {
           for (let x = 0; x < cW; x += step) {
-            if (data[(y * cW + x) * 4 + 3] > 110) {
+            if (data[(y * cW + x) * 4 + 3]! > 105) {
               const normX = Math.max(0, Math.min(1, (x - PAD_X) / Math.max(1, wordW)));
               const colorIdx = Math.min(
                 SPRITE_STOPS - 1,
@@ -320,63 +379,59 @@ export function ParticleMorphTextImpl({
 
       particlesARef.current = sampleWord(wordA, wA);
       particlesBRef.current = sampleWord(wordB, wB);
-      setMetricsBox({
-        fontSize: actualFontSize,
-        lineHeight: actualLineHeight,
-        baselineY,
-        canvasW: cW,
-        canvasH: cH,
-        widths: [wA, wB],
-      });
+      setSlotWidth(curWidths[stateRef.current.wordIdx]!);
+      setMetricsBox((prev) =>
+        prev && prev.canvasW === cW && prev.canvasH === cH && prev.widths[0] === wA && prev.widths[1] === wB
+          ? prev
+          : { canvasW: cW, canvasH: cH, widths: [wA, wB] },
+      );
+      return true;
     };
 
-    const drawFrame = (mt: number, now: number) => {
-      ctx.clearRect(0, 0, curCanvasW, curCanvasH);
-      const from = fromIdx === 0 ? particlesARef.current : particlesBRef.current;
-      const to = toIdx === 0 ? particlesARef.current : particlesBRef.current;
-      const len = mt > 0 ? Math.max(from.length, to.length) : from.length;
-      if (len === 0) return;
-
-      const animateRest = !reduceMotionRef.current && mt === 0;
-      for (let i = 0; i < len; i++) {
-        const fp = from[i % from.length];
-        if (mt === 0) {
-          // Subtle living micro-shimmer at rest (keeps letterforms razor-sharp)
-          const dx = animateRest ? Math.sin(now * 0.0022 + fp.phase) * 0.28 : 0;
-          const dy = animateRest ? Math.cos(now * 0.0019 + fp.phase * 1.3) * 0.24 : 0;
-          const drawR = fp.r * 1.35;
-          ctx.globalAlpha = animateRest ? 0.86 + 0.14 * Math.sin(now * 0.003 + fp.phase) : 1;
-          ctx.drawImage(sprites[fp.colorIdx], fp.x + dx - drawR, fp.y + dy - drawR, drawR * 2, drawR * 2);
-        } else {
-          const tp = to[i % to.length];
-          const stagger = (fp.seed / 1000) * 0.18;
-          const pt = Math.max(0, Math.min(1, (mt - stagger) / (1 - stagger)));
-          const e = easeInOutCubic(pt);
-          const arc = Math.sin(e * Math.PI);
-          const swirlX = Math.sin(fp.phase * 2.1 + now * 0.004) * 3.6 * arc;
-          const swirlY = Math.cos(fp.phase * 1.7 + now * 0.0035) * 4.2 * arc;
-          const x = fp.x + (tp.x - fp.x) * e + swirlX;
-          const y = fp.y + (tp.y - fp.y) * e + swirlY;
-          const colorIdx = Math.round(fp.colorIdx + (tp.colorIdx - fp.colorIdx) * e);
-          const drawR = fp.r * (1.35 + 0.35 * arc);
-          ctx.globalAlpha = 0.82 + 0.18 * (1 - arc);
-          ctx.drawImage(sprites[colorIdx], x - drawR, y - drawR, drawR * 2, drawR * 2);
-        }
+    const tick = (now: number) => {
+      animRef.current = 0;
+      if (cancelled) return;
+      if (!isMorphing || morphStart === null || !isVisibleRef.current || document.hidden) {
+        return;
       }
-      ctx.globalAlpha = 1;
+      const mt = (now - morphStart) / MORPH_DURATION_MS;
+      if (mt >= 1) {
+        isMorphing = false;
+        morphStart = null;
+        stateRef.current.wordIdx = toIdx;
+        fromIdx = toIdx;
+        setSlotWidth(curWidths[toIdx]!);
+        setActiveWordIndex(toIdx);
+        drawFrame(0, now);
+        return;
+      }
+      // Lead inline slot width slightly ahead of particle migration so longer words never overlap adjacent text.
+      const wFrom = curWidths[fromIdx]!;
+      const wTo = curWidths[toIdx]!;
+      const lead = easeInOutCubic(Math.min(1, mt * 1.35));
+      setSlotWidth(wFrom + (wTo - wFrom) * lead);
+      drawFrame(mt, now);
+      animRef.current = requestAnimationFrame(tick);
     };
 
     const startMorphTo = (targetIdx: number) => {
-      if (cancelled || reduceMotionRef.current) return;
-      if (targetIdx === stateRef.current.wordIdx) return;
+      if (cancelled || reduceMotion) return;
+      if (targetIdx === stateRef.current.wordIdx && !isMorphing) return;
       fromIdx = stateRef.current.wordIdx;
       toIdx = targetIdx;
       morphStart = performance.now();
       isMorphing = true;
+      if (!animRef.current) {
+        animRef.current = requestAnimationFrame(tick);
+      }
+    };
+
+    drawCurrentRestRef.current = () => {
+      if (!cancelled && !isMorphing) drawFrame(0, performance.now());
     };
 
     const scheduleOwnNext = () => {
-      if (cancelled || synchronized) return;
+      if (cancelled || synchronized || reduceMotion) return;
       morphTimer = setTimeout(() => {
         if (cancelled) return;
         if (isVisibleRef.current && !document.hidden) {
@@ -386,63 +441,100 @@ export function ParticleMorphTextImpl({
       }, interval);
     };
 
-    sampleAndMeasure();
+    sampleAndMeasure(true);
     drawFrame(0, performance.now());
     setPainted(true);
 
-    // Re-sample once fonts settle if still loading, and on viewport resize.
-    if (typeof document !== 'undefined' && document.fonts && document.fonts.status !== 'loaded') {
-      document.fonts.ready.then(() => {
-        if (cancelled) return;
-        sampleAndMeasure();
-        if (!isMorphing) drawFrame(0, performance.now());
-      });
-    }
-
-    const onResize = () => {
-      if (cancelled) return;
-      sampleAndMeasure();
-      if (!isMorphing) drawFrame(0, performance.now());
-    };
-    window.addEventListener('resize', onResize, { passive: true });
-
-    const tick = (now: number) => {
-      if (cancelled) return;
-      if (isVisibleRef.current && !document.hidden) {
-        if (isMorphing && morphStart !== null) {
-          const mt = (now - morphStart) / MORPH_DURATION_MS;
-          if (mt >= 1) {
+    // Track intersection so offscreen canvases never schedule rAF or paint.
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        const visible = entry.isIntersecting;
+        isVisibleRef.current = visible;
+        if (!visible) {
+          stopRaf();
+          if (isMorphing) {
             isMorphing = false;
             morphStart = null;
             stateRef.current.wordIdx = toIdx;
             fromIdx = toIdx;
+            setSlotWidth(curWidths[toIdx]!);
             setActiveWordIndex(toIdx);
-            drawFrame(0, now);
-            lastIdlePaint = now;
-          } else {
-            drawFrame(mt, now);
           }
-        } else if (!reduceMotionRef.current && now - lastIdlePaint >= 33) {
-          // Gentle ~30fps living particle shimmer while resting in view
-          drawFrame(0, now);
-          lastIdlePaint = now;
+        } else if (pendingTarget !== null) {
+          const target = pendingTarget;
+          pendingTarget = null;
+          stateRef.current.wordIdx = target;
+          fromIdx = target;
+          toIdx = target;
+          setSlotWidth(curWidths[target]!);
+          setActiveWordIndex(target);
+          drawFrame(0, performance.now());
         }
+      },
+      { rootMargin: '80px' },
+    );
+    obs.observe(host);
+
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        stopRaf();
+        if (isMorphing) {
+          isMorphing = false;
+          morphStart = null;
+          stateRef.current.wordIdx = toIdx;
+          fromIdx = toIdx;
+          setSlotWidth(curWidths[toIdx]!);
+          setActiveWordIndex(toIdx);
+        }
+      } else if (isVisibleRef.current) {
+        drawFrame(0, performance.now());
       }
-      animRef.current = requestAnimationFrame(tick);
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    const resampleIfChanged = (force = false) => {
+      if (cancelled) return;
+      if (sampleAndMeasure(force) && !isMorphing) {
+        drawFrame(0, performance.now());
+      }
     };
 
-    if (!reduceMotionRef.current) {
-      animRef.current = requestAnimationFrame(tick);
+    const onFontsDone = () => resampleIfChanged(true);
+    if (typeof document !== 'undefined' && document.fonts) {
+      document.fonts.ready.then(onFontsDone);
+      document.fonts.addEventListener?.('loadingdone', onFontsDone);
+    }
+
+    const onResize = () => {
+      if (resizeTimer) clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        resizeTimer = null;
+        resampleIfChanged(false);
+      }, 150);
+    };
+    window.addEventListener('resize', onResize, { passive: true });
+
+    let cleanupDpr: (() => void) | null = null;
+    const bindDprListener = () => {
+      if (cancelled || typeof window === 'undefined' || !window.matchMedia) return;
+      const mq = window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+      const onDprChange = () => {
+        if (cancelled) return;
+        resampleIfChanged(true);
+        bindDprListener();
+      };
+      mq.addEventListener('change', onDprChange, { once: true });
+      cleanupDpr = () => mq.removeEventListener('change', onDprChange);
+    };
+    bindDprListener();
+
+    if (!reduceMotion) {
       if (synchronized) {
         unsubscribeSync = subscribeSync(interval, (step) => {
-          if (cancelled || reduceMotionRef.current) return;
+          if (cancelled) return;
           const targetIdx = (startIndex + step) % 2;
-          if (!isVisibleRef.current) {
-            stateRef.current.wordIdx = targetIdx;
-            fromIdx = targetIdx;
-            toIdx = targetIdx;
-            setActiveWordIndex(targetIdx);
-            drawFrame(0, performance.now());
+          if (!isVisibleRef.current || document.hidden) {
+            pendingTarget = targetIdx;
             return;
           }
           startMorphTo(targetIdx);
@@ -454,39 +546,37 @@ export function ParticleMorphTextImpl({
             startMorphTo(1 - stateRef.current.wordIdx);
           }
           scheduleOwnNext();
-        }, 2400);
+        }, FIRST_MORPH_DELAY_MS);
       }
     }
 
     return () => {
       cancelled = true;
-      cancelAnimationFrame(animRef.current);
+      drawCurrentRestRef.current = null;
+      stopRaf();
+      obs.disconnect();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      if (typeof document !== 'undefined' && document.fonts) {
+        document.fonts.removeEventListener?.('loadingdone', onFontsDone);
+      }
       if (morphTimer) clearTimeout(morphTimer);
+      if (resizeTimer) clearTimeout(resizeTimer);
       if (unsubscribeSync) unsubscribeSync();
+      if (cleanupDpr) cleanupDpr();
       window.removeEventListener('resize', onResize);
     };
   }, [
     mounted,
+    reduceMotion,
     wordA,
     wordB,
-    fontSize,
     interval,
     startIndex,
     synchronized,
-    gradientFrom,
-    gradientTo,
-    fallbackCanvasW,
-    fallbackCanvasH,
-    buildSprites,
-    hexToRgb,
-    easeInOutCubic,
+    applyLetterSpacing,
   ]);
 
   const activeWidth = metricsBox ? metricsBox.widths[activeWordIndex] : undefined;
-  const cW = metricsBox ? metricsBox.canvasW : fallbackCanvasW;
-  const cH = metricsBox ? metricsBox.canvasH : fallbackCanvasH;
-  const svgBaselineY = metricsBox ? metricsBox.baselineY : fallbackBaselineY;
-  const svgFontSize = metricsBox ? metricsBox.fontSize : fontSize;
 
   return (
     <span
@@ -495,58 +585,24 @@ export function ParticleMorphTextImpl({
       style={{
         verticalAlign: 'baseline',
         width: activeWidth ? `${activeWidth}px` : undefined,
-        minWidth: activeWidth ? `${activeWidth}px` : undefined,
         top: nudgeY ? `${nudgeY}em` : undefined,
       }}
       aria-label={`${wordA} / ${wordB}`}
     >
-      {/* Pre-hydration dotted SVG fallback aligned to the exact same line-box baseline */}
+      {/* Native SSR / pre-hydration inline span inherits exact responsive <h1> size, tracking, and theme token */}
       <span
+        aria-hidden="true"
         style={{
           position: 'relative',
           display: 'inline-block',
           whiteSpace: 'nowrap',
+          fontWeight: 'inherit',
+          color: `var(${fallbackColorVar})`,
           opacity: painted ? 0 : 1,
-          transition: 'opacity 160ms ease-out',
+          transition: 'opacity 140ms ease-out',
         }}
       >
-        <span aria-hidden="true" style={{ fontWeight: 700, visibility: 'hidden', whiteSpace: 'nowrap' }}>
-          {words[activeWordIndex]}
-        </span>
-        <svg
-          aria-hidden="true"
-          width={cW}
-          height={cH}
-          viewBox={`0 0 ${cW} ${cH}`}
-          style={{
-            position: 'absolute',
-            left: -PAD_X,
-            top: -PAD_Y,
-            overflow: 'visible',
-            pointerEvents: 'none',
-          }}
-        >
-          <defs>
-            <pattern
-              id={`${dotPatternId}-${activeWordIndex}`}
-              width="3"
-              height="3"
-              patternUnits="userSpaceOnUse"
-            >
-              <circle cx="1.5" cy="1.5" r="0.95" fill={gradientFrom} />
-            </pattern>
-          </defs>
-          <text
-            x={PAD_X}
-            y={svgBaselineY}
-            fontFamily="system-ui, sans-serif"
-            fontWeight={700}
-            fontSize={svgFontSize}
-            fill={`url(#${dotPatternId}-${activeWordIndex})`}
-          >
-            {words[activeWordIndex]}
-          </text>
-        </svg>
+        {words[activeWordIndex]}
       </span>
       {mounted && (
         <canvas
@@ -556,11 +612,9 @@ export function ParticleMorphTextImpl({
             position: 'absolute',
             top: -PAD_Y,
             left: -PAD_X,
-            width: cW,
-            height: cH,
             pointerEvents: 'none',
             opacity: painted ? 1 : 0,
-            transition: 'opacity 160ms ease-out',
+            transition: 'opacity 140ms ease-out',
           }}
         />
       )}
@@ -569,4 +623,3 @@ export function ParticleMorphTextImpl({
 }
 
 export const ParticleMorphText = memo(ParticleMorphTextImpl);
-export default ParticleMorphText;

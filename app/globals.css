@@ -251,9 +251,15 @@
     --color-text-link: #00556b;
     --color-accent-primary: #005b70;
     --color-accent-secondary: #5b21b6;
+    --color-accent-tertiary: #86198f;
     --accent-primary: #005b70;
     --accent-secondary: #5b21b6;
     --accent-tertiary: #86198f;
+    --brand-text-start: #005b70;
+    --brand-text-mid: #5b21b6;
+    --brand-text-end: #86198f;
+    --glass-surface: rgba(247, 251, 255, 0.92);
+    --glass-border: #b5c8e0;
     --color-border-primary: #b5c8e0;
     --color-border-subtle: #d4e1f2;
   }
@@ -267,9 +273,15 @@
     --color-text-link: #4ef0ff;
     --color-accent-primary: #38ebff;
     --color-accent-secondary: #caa3ff;
+    --color-accent-tertiary: #f9a8d4;
     --accent-primary: #38ebff;
     --accent-secondary: #caa3ff;
     --accent-tertiary: #f9a8d4;
+    --brand-text-start: #38ebff;
+    --brand-text-mid: #caa3ff;
+    --brand-text-end: #f9a8d4;
+    --glass-surface: rgba(6, 9, 18, 0.90);
+    --glass-border: #2b3d63;
     --color-border-primary: #2b3d63;
     --color-border-subtle: #1c2947;
   }
@@ -795,11 +807,11 @@
   .brand-gradient-text {
     background: linear-gradient(
       90deg,
-      var(--accent-primary),
-      var(--accent-secondary),
-      var(--accent-tertiary),
-      var(--accent-primary),
-      var(--accent-secondary)
+      var(--brand-text-start, var(--accent-primary)),
+      var(--brand-text-mid, var(--accent-secondary)),
+      var(--brand-text-end, var(--accent-tertiary)),
+      var(--brand-text-start, var(--accent-primary)),
+      var(--brand-text-mid, var(--accent-secondary))
     );
     background-size: 220% 100%;
     -webkit-background-clip: text;
@@ -807,6 +819,17 @@
     color: transparent;
     -webkit-text-fill-color: transparent;
     animation: brand-gradient-flow 9s linear infinite;
+  }
+
+  /* High-contrast theme-aware hero capability card surface (works across Tailwind v3, Safari 16.1, and all 5 palettes) */
+  .hero-cap-card {
+    background-color: var(--color-background-secondary);
+    background-color: color-mix(in srgb, var(--color-background-secondary) 92%, transparent);
+    border-color: var(--color-border-primary);
+  }
+  .hero-cap-card:hover {
+    background-color: var(--color-background-tertiary);
+    border-color: var(--color-accent-primary);
   }
   @media (prefers-reduced-motion: reduce) {
     .brand-gradient-text {

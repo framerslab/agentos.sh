@@ -52,6 +52,30 @@ export interface Theme {
   };
 }
 
+/** Contrast-safe 3-stop text gradient colors per theme and mode (WCAG AA+ on theme surfaces). */
+const THEME_TEXT_GRADIENTS: Record<ThemeName, { light: [string, string, string]; dark: [string, string, string] }> = {
+  'twilight-neo': {
+    light: ['#005b70', '#5b21b6', '#86198f'],
+    dark: ['#38ebff', '#caa3ff', '#f9a8d4'],
+  },
+  'sakura-sunset': {
+    light: ['#9d174d', '#be185d', '#7e22ce'],
+    dark: ['#f9a8d4', '#f472b6', '#e9d5ff'],
+  },
+  'aurora-daybreak': {
+    light: ['#9d174d', '#6d28d9', '#0369a1'],
+    dark: ['#f472b6', '#c4b5fd', '#7dd3fc'],
+  },
+  'warm-embrace': {
+    light: ['#9a3412', '#92400e', '#7c2d12'],
+    dark: ['#fdba74', '#fcd34d', '#fca5a5'],
+  },
+  'retro-terminus': {
+    light: ['#14532d', '#166534', '#15803d'],
+    dark: ['#4ade80', '#86efac', '#22c55e'],
+  },
+};
+
 export const themes: Record<ThemeName, Theme> = {
   'sakura-sunset': {
     name: 'Sakura Sunset',
@@ -475,13 +499,19 @@ export const themes: Record<ThemeName, Theme> = {
 };
 
 // Helper function to apply theme to CSS variables
-export function applyTheme(themeName: ThemeName, isDark?: boolean) {
+export function applyTheme(
+  themeName: ThemeName,
+  isDark?: boolean,
+  options?: { persist?: boolean },
+) {
   const theme = themes[themeName];
+  if (!theme) return;
   const root = document.documentElement;
 
   // Determine if dark mode based on parameter or current HTML class
   const useDarkMode = isDark ?? root.classList.contains('dark');
   const colors = useDarkMode ? theme.dark : theme.light;
+  const [gradStart, gradMid, gradEnd] = THEME_TEXT_GRADIENTS[themeName][useDarkMode ? 'dark' : 'light'];
 
   // Apply colors with neumorphic enhancements
   Object.entries(colors).forEach(([category, values]) => {
@@ -490,10 +520,21 @@ export function applyTheme(themeName: ThemeName, isDark?: boolean) {
     });
   });
 
-  // Keep brand-gradient and semantic bridge tokens in sync with high-contrast theme accents
+  // Keep brand-gradient and semantic bridge tokens in sync with contrast-safe theme stops
   root.style.setProperty('--accent-primary', colors.accent.primary);
   root.style.setProperty('--accent-secondary', colors.accent.secondary);
-  root.style.setProperty('--accent-tertiary', useDarkMode ? '#f9a8d4' : '#86198f');
+  root.style.setProperty('--accent-tertiary', gradEnd);
+  root.style.setProperty('--color-accent-tertiary', gradEnd);
+  root.style.setProperty('--brand-text-start', gradStart);
+  root.style.setProperty('--brand-text-mid', gradMid);
+  root.style.setProperty('--brand-text-end', gradEnd);
+
+  // Keep glass surface & border mode-aware across every route and palette
+  if (colors.background.glass) {
+    root.style.setProperty('--glass-surface', colors.background.glass);
+  }
+  root.style.setProperty('--glass-border', colors.border.primary);
+
   if (themeName === 'twilight-neo') {
     root.style.setProperty('--color-text-link', useDarkMode ? '#4ef0ff' : '#00556b');
   } else {
@@ -518,35 +559,39 @@ export function applyTheme(themeName: ThemeName, isDark?: boolean) {
   root.style.setProperty('--animation-glows', theme.animations.glows);
   root.style.setProperty('--animation-hover', theme.animations.hover);
 
-  // Focus ring color for accessibility
-  root.style.setProperty('--focus-ring', colors.accent.primary);
+  // Focus ring box-shadow token for accessibility (matches globals.css box-shadow format)
+  root.style.setProperty('--focus-ring', `0 0 0 3px ${colors.accent.primary}`);
 
-  // Store theme preference
-  localStorage.setItem('agentos-theme', themeName);
+  // Store theme preference unless explicitly skipped (e.g., mode-sync effect)
+  if (options?.persist !== false) {
+    try {
+      localStorage.setItem('agentos-theme', themeName);
+    } catch {
+      // Ignore storage errors in restricted contexts
+    }
+  }
   root.setAttribute('data-theme', themeName);
-  window.dispatchEvent(new CustomEvent('agentos-theme-change', { detail: { themeName, isDark: useDarkMode } }));
+  if (typeof window !== 'undefined' && typeof CustomEvent !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('agentos-theme-change', { detail: { themeName, isDark: useDarkMode } }));
+  }
 }
 
-const THEME_VERSION = '2026-12-10-twilight-neo-aaa';
+export const THEME_VERSION = '2026-12-10-twilight-neo-aaa';
 
-// Get default theme. Honors saved user preference if present, otherwise
-// returns `twilight-neo` regardless of system light/dark preference. The
-// site's brand identity is the dark-mode neon-cyan palette; the
-// twilight-neo theme is the canonical look for first-time visitors.
-//
-// THEME_VERSION bump forces a one-time reset of stale localStorage values
-// (e.g., users who picked `sakura-sunset` before the launch push). After
-// the reset fires once, explicit user selection is honored as before.
+// Get default theme. Always preserves an explicit valid user palette choice
+// across token updates; defaults unset or unknown entries to `twilight-neo`.
 export function getDefaultTheme(): ThemeName {
   if (typeof window !== 'undefined') {
-    const ver = localStorage.getItem('agentos-theme-version');
-    if (ver !== THEME_VERSION) {
-      localStorage.setItem('agentos-theme-version', THEME_VERSION);
-      localStorage.removeItem('agentos-theme');
-      return 'twilight-neo';
+    try {
+      const ver = localStorage.getItem('agentos-theme-version');
+      if (ver !== THEME_VERSION) {
+        localStorage.setItem('agentos-theme-version', THEME_VERSION);
+      }
+      const saved = localStorage.getItem('agentos-theme') as ThemeName | null;
+      if (saved && saved in themes) return saved;
+    } catch {
+      // Ignore storage errors in restricted contexts
     }
-    const saved = localStorage.getItem('agentos-theme') as ThemeName;
-    if (saved && themes[saved]) return saved;
   }
   return 'twilight-neo';
 }

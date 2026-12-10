@@ -394,7 +394,9 @@ export function applyVisualTheme(themeName: string, isDark: boolean) {
 
   if (!theme) return;
 
-  // Apply CSS variables
+  // Apply non-text-contrast decorative tokens only; `--glass-surface`, `--glass-border`,
+  // and mode-sensitive backgrounds are managed by `applyTheme()` in `lib/themes.ts` so
+  // light/dark contrast never degrades across routes or palettes.
   Object.entries(theme.holographic).forEach(([key, value]) => {
     root.style.setProperty(`--holographic-${key}`, value);
   });
@@ -403,13 +405,7 @@ export function applyVisualTheme(themeName: string, isDark: boolean) {
     root.style.setProperty(`--neumorphic-${key}`, value);
   });
 
-  Object.entries(theme.glass).forEach(([key, value]) => {
-    root.style.setProperty(`--glass-${key}`, value);
-  });
-
-  Object.entries(themeGradients[themeName as keyof typeof themeGradients]).forEach(([key, value]) => {
-    root.style.setProperty(`--gradient-${key}`, value);
-  });
+  root.style.setProperty('--glass-reflection', theme.glass.reflection);
 
   // Add theme attribute
   root.setAttribute('data-visual-theme', themeName);

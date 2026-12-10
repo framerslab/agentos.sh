@@ -46,11 +46,17 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                   var modeKey = 'agentos-mode';
                   var themeKey = 'agentos-theme';
                   var versionKey = 'agentos-theme-version';
+                  var validThemes = {
+                    'sakura-sunset': 1,
+                    'twilight-neo': 1,
+                    'aurora-daybreak': 1,
+                    'warm-embrace': 1,
+                    'retro-terminus': 1
+                  };
 
                   var ver = localStorage.getItem(versionKey);
                   if (ver !== THEME_VERSION) {
                     localStorage.setItem(versionKey, THEME_VERSION);
-                    localStorage.removeItem(themeKey);
                   }
 
                   var mode = localStorage.getItem(modeKey);
@@ -67,7 +73,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                     document.documentElement.style.colorScheme = 'light';
                   }
 
-                  var theme = localStorage.getItem(themeKey) || 'twilight-neo';
+                  var savedTheme = localStorage.getItem(themeKey);
+                  var theme = (savedTheme && validThemes[savedTheme]) ? savedTheme : 'twilight-neo';
                   document.documentElement.setAttribute('data-theme', theme);
 
                   // BenchmarkBanner dismissal — sync-check before paint so

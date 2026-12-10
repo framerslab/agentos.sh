@@ -1111,5 +1111,8 @@
     "launch": "시뮬레이션 시작",
     "learnMore": "Paracosm 자세히 알아보기",
     "learnMoreAria": "Paracosm 자세히 알아보기: 출시 글 읽기"
+  },
+  "themeSelector": {
+    "footerDefault": "기본값: Twilight Neo · 자유롭게 전환"
   }
 }
