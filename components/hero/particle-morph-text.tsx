@@ -111,7 +111,7 @@ export function ParticleMorphTextImpl({
 
   // Canvas backing size generously fits the wider word plus glow margin on left/right.
   const canvasW = useMemo(
-    () => Math.ceil(Math.max(wordA.length, wordB.length) * fontSize * 0.64) + PAD_X * 2 + 12,
+    () => Math.ceil(Math.max(wordA.length, wordB.length) * fontSize * 0.72) + PAD_X * 2 + 16,
     [wordA, wordB, fontSize],
   );
   const height = useMemo(() => Math.ceil(fontSize * 1.2), [fontSize]);
@@ -244,18 +244,29 @@ export function ParticleMorphTextImpl({
     canvas.height = Math.round(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const fontStr = resolveFont();
-    // Measure actual canvas-painted glyph widths so the inline box is guaranteed
-    // to clear the particle word on every viewport (desktop and 390px mobile).
-    ctx.save();
-    ctx.font = fontStr;
-    const wA = Math.ceil(ctx.measureText(wordA).width) + PAD_X;
-    const wB = Math.ceil(ctx.measureText(wordB).width) + PAD_X;
-    ctx.restore();
-    setWordWidths([wA, wB]);
+    const buildWordState = () => {
+      const fontStr = resolveFont();
+      particlesARef.current = sampleText(wordA, fontStr);
+      particlesBRef.current = sampleText(wordB, fontStr);
 
-    particlesARef.current = sampleText(wordA, fontStr);
-    particlesBRef.current = sampleText(wordB, fontStr);
+      // Measure BOTH canvas text metrics AND actual rightmost painted particle
+      // coordinate (including each sprite's radial glow halo) so the inline box
+      // always clears the particle word cleanly before the following space on
+      // every viewport (desktop 1440px and mobile 390px).
+      ctx.save();
+      ctx.font = fontStr;
+      const measureRight = (word: string, pts: Particle[]) => {
+        const textW = ctx.measureText(word).width;
+        const glowRight = pts.reduce((max, p) => Math.max(max, p.x + p.r * 2.55), 0) - PAD_X;
+        return Math.ceil(Math.max(textW, glowRight)) + Math.ceil(fontSize * 0.1);
+      };
+      const wA = measureRight(wordA, particlesARef.current);
+      const wB = measureRight(wordB, particlesBRef.current);
+      ctx.restore();
+      setWordWidths([wA, wB]);
+    };
+
+    buildWordState();
     const sprites = buildSprites(hexToRgb(gradientFrom), hexToRgb(gradientTo));
 
     let cancelled = false;
@@ -263,6 +274,7 @@ export function ParticleMorphTextImpl({
     let morphTimer: ReturnType<typeof setTimeout> | null = null;
     let unsubscribeSync: (() => void) | null = null;
     let morphT = 0;
+    let isMorphing = false;
     let fromIdx = stateRef.current.wordIdx;
 
     const drawParticles = (mt: number, t: number) => {
@@ -292,11 +304,13 @@ export function ParticleMorphTextImpl({
       if (targetIdx === stateRef.current.wordIdx) return;
       fromIdx = stateRef.current.wordIdx;
       morphT = 0;
+      isMorphing = true;
 
       const animateMorph = (t: number) => {
         if (cancelled) return;
         morphT += 0.042; // ~0.4s crisp liquid-particle melt at 60fps
         if (morphT >= 1) {
+          isMorphing = false;
           stateRef.current.wordIdx = targetIdx;
           fromIdx = targetIdx;
           setActiveWordIndex(targetIdx);
@@ -332,6 +346,18 @@ export function ParticleMorphTextImpl({
     // the morph scheduler until idle so it never blocks LCP.
     drawParticles(0, performance.now());
     setPainted(true);
+
+    // Re-sample and re-measure only if web fonts are still loading so warm loads
+    // and resize/theme updates never repeat offscreen canvas sampling.
+    if (typeof document !== 'undefined' && document.fonts && document.fonts.status !== 'loaded') {
+      document.fonts.ready.then(() => {
+        if (cancelled) return;
+        buildWordState();
+        if (!isMorphing) {
+          drawParticles(0, performance.now());
+        }
+      });
+    }
 
     if (!reduceMotionRef.current) {
       const startCycle = () => {
@@ -397,6 +423,7 @@ export function ParticleMorphTextImpl({
       className={`relative inline-block align-baseline ${className}`}
       style={{
         verticalAlign: 'baseline',
+        width: activeWidth ? `${activeWidth}px` : undefined,
         minWidth: activeWidth ? `${activeWidth}px` : undefined,
         top: nudgeY ? `${nudgeY}em` : undefined,
       }}

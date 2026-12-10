@@ -161,7 +161,8 @@ export function ContactForm() {
             required
             defaultValue=""
             disabled={status.kind === 'submitting'}
-            className="block w-full appearance-none bg-none rounded-xl border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] px-4 py-3 pr-10 text-base text-[var(--color-text-primary)] focus:border-[var(--color-accent-primary)] focus:outline-none focus:ring-2 focus:ring-violet-500/35"
+            style={{ backgroundImage: 'none', WebkitAppearance: 'none', appearance: 'none' }}
+            className="w-full appearance-none !bg-none rounded-xl border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] px-4 py-3 pr-10 text-base text-[var(--color-text-primary)] focus:border-[var(--color-accent-primary)] focus:outline-none focus:ring-2 focus:ring-violet-500/35"
           >
             <option value="" disabled>
               Pick the closest match…
@@ -229,7 +230,7 @@ export function ContactForm() {
       <button
         type="submit"
         disabled={status.kind === 'submitting'}
-        className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[var(--color-accent-primary)] to-[var(--color-accent-secondary)] px-8 py-3 text-base font-semibold text-white shadow-lg shadow-violet-500/25 transition-all hover:-translate-y-0.5 hover:brightness-110 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60"
+        className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-[linear-gradient(135deg,#155e75_0%,#5b21b6_52%,#86198f_100%)] px-8 py-3 text-base font-semibold text-white shadow-lg shadow-violet-500/25 transition-all hover:-translate-y-0.5 hover:brightness-110 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60"
       >
         {status.kind === 'submitting' ? (
           <>

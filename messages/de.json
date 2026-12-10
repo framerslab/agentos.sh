@@ -491,7 +491,7 @@
     "mission": {
       "title": "Unsere Mission",
       "p1": "Wir bauen die fortschrittlichste KI-Agent-Runtime für Entwickler, die intelligente, adaptive Systeme erstellen möchten, ohne Kompromisse bei Kontrolle, Sicherheit oder Performance einzugehen.",
-      "p2": "AgentOS kombiniert modernste KI-Orchestrierung mit produktionsreifer Infrastruktur und ermöglicht Entwicklern, von einfachen Chatbots bis zu komplexen Multi-Agenten-Systemen mit {span}-Memory-Architektur zu bauen."
+      "p2": "AgentOS kombiniert modernste KI-Orchestrierung mit produktionsreifer Infrastruktur und ermöglicht Entwicklern, von einfachen Chatbots bis zu komplexen Multi-Agenten-Systemen mit kognitiver Memory-Architektur zu bauen."
     },
     "team": {
       "title": "Das Team",

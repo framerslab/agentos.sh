@@ -416,7 +416,7 @@ export function ProductCards() {
   const [flippedId, setFlippedId] = useState<string | null>(null)
 
   return (
-    <section id="capabilities" className="py-12 sm:py-14 px-4 sm:px-6 lg:px-8 perspective-1000">
+    <section className="py-12 sm:py-14 px-4 sm:px-6 lg:px-8 perspective-1000">
       <div className="max-w-7xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
