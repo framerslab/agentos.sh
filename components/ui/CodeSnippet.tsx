@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react';
 import { Check, Copy } from 'lucide-react';
-import { tokenizeCode, type CodeToken, type TokenKind } from '@/lib/code-highlight';
+import { splitTokensByLine, TOKEN_CLASSES, tokenizeCode } from '@/lib/code-highlight';
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard';
 
 interface CodeSnippetProps {
@@ -13,39 +13,6 @@ interface CodeSnippetProps {
   className?: string;
   showCopy?: boolean;
   showLineNumbers?: boolean;
-}
-
-const TOKEN_CLASSES: Record<TokenKind, string> = {
-  plain: 'syn-plain',
-  comment: 'syn-comment',
-  string: 'syn-string',
-  keyword: 'syn-keyword',
-  function: 'syn-function',
-  type: 'syn-type',
-  property: 'syn-property',
-  number: 'syn-number',
-  builtin: 'syn-builtin',
-  operator: 'syn-operator',
-  command: 'syn-command',
-  flag: 'syn-flag',
-  env: 'syn-env',
-  punctuation: 'syn-punctuation',
-};
-
-function splitTokensByLine(tokens: CodeToken[]): CodeToken[][] {
-  const lines: CodeToken[][] = [[]];
-  for (const tok of tokens) {
-    if (!tok.value.includes('\n')) {
-      lines[lines.length - 1]!.push(tok);
-      continue;
-    }
-    const parts = tok.value.split('\n');
-    for (let i = 0; i < parts.length; i++) {
-      if (i > 0) lines.push([]);
-      if (parts[i]) lines[lines.length - 1]!.push({ kind: tok.kind, value: parts[i]! });
-    }
-  }
-  return lines;
 }
 
 /**
@@ -107,20 +74,17 @@ export function CodeSnippet({
         <pre className="m-0 font-mono text-[14px] leading-[1.65] whitespace-pre">
           <code>
             {lines.map((lineTokens, lineIdx) => (
-              <span key={lineIdx} className="block min-h-[1.65em]">
-                {withLineNumbers && (
-                  <span
-                    aria-hidden="true"
-                    className="inline-block w-9 pr-4 text-right select-none tabular-nums text-slate-500"
-                  >
-                    {lineIdx + 1}
-                  </span>
-                )}
+              <span
+                key={lineIdx}
+                data-line={withLineNumbers ? String(lineIdx + 1) : undefined}
+                className={withLineNumbers ? 'code-line-num' : undefined}
+              >
                 {lineTokens.map((tok, tokIdx) => (
                   <span key={tokIdx} className={TOKEN_CLASSES[tok.kind]}>
                     {tok.value}
                   </span>
                 ))}
+                {lineIdx < lines.length - 1 ? '\n' : null}
               </span>
             ))}
           </code>

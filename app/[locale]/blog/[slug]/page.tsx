@@ -119,7 +119,7 @@ export default function BlogPostPage({ params: { locale, slug } }: Props) {
             dateModified: post.updated || post.lastModified || post.date,
             inLanguage: locale,
             timeRequired: `PT${readMinutes}M`,
-            wordCount,
+            ...(wordCount > 0 ? { wordCount } : {}),
             ...(post.category ? { articleSection: post.category } : {}),
             author: isOrgAuthor
               ? {

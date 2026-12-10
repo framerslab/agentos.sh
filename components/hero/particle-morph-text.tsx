@@ -592,28 +592,37 @@ export function ParticleMorphTextImpl({
       }}
       aria-label={`${wordA} / ${wordB}`}
     >
-      {/* Native SSR / pre-hydration inline span renders a CSS dot-matrix mask on Frame 0 so headline words never flash solid text before switching to canvas particles */}
+      {/* Native SSR / pre-hydration dot-matrix fallback: separates outer mask from inner gradient text-clip for Safari/WebKit safety */}
       <span
         aria-hidden="true"
-        className="particle-morph-ssr"
-        style={
-          {
-            position: 'relative',
-            display: 'inline-block',
-            whiteSpace: 'nowrap',
-            fontWeight: 'inherit',
-            '--particle-from': `var(${fallbackColorVar})`,
-            '--particle-to': `var(${fallbackToColorVar})`,
-            opacity: painted ? 0 : 1,
-          } as CSSProperties
-        }
+        className="particle-morph-ssr-mask"
+        style={{
+          display: 'inline-block',
+          whiteSpace: 'nowrap',
+          fontWeight: 'inherit',
+          opacity: painted ? 0 : 1,
+        }}
       >
-        {words[activeWordIndex]}
+        <span
+          className="particle-morph-ssr-fill"
+          style={
+            {
+              display: 'inline-block',
+              whiteSpace: 'nowrap',
+              fontWeight: 'inherit',
+              '--particle-from': `var(${fallbackColorVar})`,
+              '--particle-to': `var(${fallbackToColorVar})`,
+            } as CSSProperties
+          }
+        >
+          {words[activeWordIndex]}
+        </span>
       </span>
       {mounted && (
         <canvas
           ref={canvasRef}
           aria-hidden="true"
+          className="particle-morph-canvas"
           style={{
             position: 'absolute',
             top: -PAD_Y,

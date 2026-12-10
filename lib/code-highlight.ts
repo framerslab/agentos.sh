@@ -1,13 +1,9 @@
 /**
- * Zero-dependency, linear-time O(n) syntax tokenizer for static and client
- * code blocks across AgentOS (homepage Forge demo, live-run code gallery,
- * /features, /blog, /guides, /docs). Uses a single-pass character scanner
- * rather than backtracking regexes so it is guaranteed immune to ReDoS.
- *
- * Supports TypeScript/JavaScript (including template-literal `${...}`
- * interpolation), Bash/Shell (commands, flags, env vars, pipes — without
- * falsely coloring digits inside model IDs or dates), Python, JSON/JSONC/JSON5,
- * YAML, SQL, and Diff, while leaving plain text uncolored.
+ * Zero-dependency, single-pass linear-time O(n) syntax tokenizer for static
+ * and client code blocks across AgentOS (homepage Forge demo, live-run code
+ * gallery, /features, /blog, /guides, /docs). Uses an iterative character
+ * scanner (with an explicit brace stack for nested JS template literals) so
+ * it is immune to ReDoS and stack overflow on arbitrary input.
  */
 
 export type TokenKind =
@@ -29,6 +25,39 @@ export type TokenKind =
 export interface CodeToken {
   kind: TokenKind;
   value: string;
+}
+
+export const TOKEN_CLASSES: Record<TokenKind, string> = {
+  plain: 'syn-plain',
+  comment: 'syn-comment',
+  string: 'syn-string',
+  keyword: 'syn-keyword',
+  function: 'syn-function',
+  type: 'syn-type',
+  property: 'syn-property',
+  number: 'syn-number',
+  builtin: 'syn-builtin',
+  operator: 'syn-operator',
+  command: 'syn-command',
+  flag: 'syn-flag',
+  env: 'syn-env',
+  punctuation: 'syn-punctuation',
+};
+
+export function splitTokensByLine(tokens: CodeToken[]): CodeToken[][] {
+  const lines: CodeToken[][] = [[]];
+  for (const tok of tokens) {
+    if (!tok.value.includes('\n')) {
+      lines[lines.length - 1]!.push(tok);
+      continue;
+    }
+    const parts = tok.value.split('\n');
+    for (let i = 0; i < parts.length; i++) {
+      if (i > 0) lines.push([]);
+      if (parts[i]) lines[lines.length - 1]!.push({ kind: tok.kind, value: parts[i]! });
+    }
+  }
+  return lines;
 }
 
 type LangMode = 'js' | 'shell' | 'python' | 'json' | 'json5' | 'yaml' | 'sql' | 'diff' | 'plain';
@@ -82,6 +111,21 @@ const TS_KEYWORDS = new Set([
   'satisfies',
   'declare',
   'namespace',
+  'delete',
+]);
+
+const REGEX_PRECEDING_KEYWORDS = new Set([
+  'return',
+  'case',
+  'throw',
+  'in',
+  'of',
+  'typeof',
+  'void',
+  'delete',
+  'new',
+  'yield',
+  'await',
 ]);
 
 const TS_BUILTINS = new Set([
@@ -195,6 +239,7 @@ const SHELL_KEYWORDS = new Set([
   'do',
   'done',
   'while',
+  'until',
   'case',
   'esac',
   'function',
@@ -203,7 +248,10 @@ const SHELL_KEYWORDS = new Set([
   'set',
   'unset',
   'source',
+  'time',
 ]);
+
+const SHELL_COMMAND_FOLLOWS = new Set(['if', 'then', 'elif', 'else', 'do', 'while', 'until', 'time']);
 
 const JSON_KEYWORDS = new Set(['true', 'false', 'null']);
 
@@ -308,11 +356,15 @@ function isDigit(ch: string): boolean {
   return c >= 48 && c <= 57;
 }
 
+function isHexDigit(ch: string): boolean {
+  const c = ch.charCodeAt(0);
+  return (c >= 48 && c <= 57) || (c >= 65 && c <= 70) || (c >= 97 && c <= 102);
+}
+
 function isPascalType(word: string): boolean {
   if (word.length < 2) return false;
   const first = word.charCodeAt(0);
   if (first < 65 || first > 90) return false;
-  // Require at least one lowercase letter so ALL_CAPS_CONSTANTS stay plain/env
   for (let k = 1; k < word.length; k++) {
     const c = word.charCodeAt(k);
     if (c >= 97 && c <= 122) return true;
@@ -325,7 +377,7 @@ function isJsPunct(ch: string): boolean {
 }
 
 function isJsOpChar(ch: string): boolean {
-  return '=+-*/%<>!&|?^~'.includes(ch);
+  return '=+-*/%<>!&|?^~@'.includes(ch);
 }
 
 function pushToken(tokens: CodeToken[], kind: TokenKind, value: string): void {
@@ -340,9 +392,16 @@ function pushToken(tokens: CodeToken[], kind: TokenKind, value: string): void {
 
 function prevNonWsToken(tokens: readonly CodeToken[]): CodeToken | undefined {
   for (let k = tokens.length - 1; k >= 0; k--) {
-    if (tokens[k]!.value.trim() !== '') return tokens[k];
+    const tok = tokens[k]!;
+    if (tok.kind !== 'comment' && tok.value.trim() !== '') return tok;
   }
   return undefined;
+}
+
+function isLineStart(code: string, idx: number): boolean {
+  let k = idx - 1;
+  while (k >= 0 && (code[k] === ' ' || code[k] === '\t')) k--;
+  return k < 0 || code[k] === '\n';
 }
 
 function tokenizeDiff(code: string): CodeToken[] {
@@ -368,6 +427,7 @@ function tokenizeShell(code: string): CodeToken[] {
   let i = 0;
   let expectCommand = true;
   let lineContinued = false;
+  let pendingHeredoc: { delimiter: string; stripTabs: boolean } | null = null;
 
   while (i < len) {
     const ch = code[i]!;
@@ -375,9 +435,33 @@ function tokenizeShell(code: string): CodeToken[] {
 
     if (ch === '\n') {
       pushToken(tokens, 'plain', '\n');
+      i += 1;
+      if (pendingHeredoc) {
+        const { delimiter, stripTabs } = pendingHeredoc;
+        pendingHeredoc = null;
+        while (i < len) {
+          const lineStart = i;
+          while (i < len && code[i] !== '\n') i++;
+          const lineText = code.slice(lineStart, i);
+          const candidate = (stripTabs ? lineText.replace(/^\t+/, '') : lineText).replace(/\r$/, '');
+          const hasNewline = i < len && code[i] === '\n';
+          if (candidate === delimiter) {
+            pushToken(tokens, 'keyword', lineText);
+            if (hasNewline) {
+              pushToken(tokens, 'plain', '\n');
+              i += 1;
+            }
+            break;
+          }
+          pushToken(tokens, 'string', lineText + (hasNewline ? '\n' : ''));
+          if (hasNewline) i += 1;
+        }
+        expectCommand = true;
+        lineContinued = false;
+        continue;
+      }
       if (!lineContinued) expectCommand = true;
       lineContinued = false;
-      i += 1;
       continue;
     }
 
@@ -401,6 +485,44 @@ function tokenizeShell(code: string): CodeToken[] {
       pushToken(tokens, 'operator', '\\');
       lineContinued = true;
       i += 1;
+      continue;
+    }
+
+    // Here-string (`<<<`) must be matched before heredoc (`<<`)
+    if (ch === '<' && next === '<' && code[i + 2] === '<') {
+      pushToken(tokens, 'operator', '<<<');
+      i += 3;
+      continue;
+    }
+
+    // Here-document (`<<EOF`, `<<'EOF'`, `<<-EOF`)
+    if (ch === '<' && next === '<') {
+      let opEnd = i + 2;
+      const stripTabs = code[opEnd] === '-';
+      if (stripTabs) opEnd += 1;
+      pushToken(tokens, 'operator', code.slice(i, opEnd));
+      i = opEnd;
+      const wsStart = i;
+      while (i < len && (code[i] === ' ' || code[i] === '\t')) i++;
+      if (i > wsStart) pushToken(tokens, 'plain', code.slice(wsStart, i));
+      if (i < len && code[i] !== '\n') {
+        const dStart = i;
+        let delimiter = '';
+        if (code[i] === "'" || code[i] === '"') {
+          const q = code[i]!;
+          i += 1;
+          const innerStart = i;
+          while (i < len && code[i] !== q && code[i] !== '\n') i++;
+          delimiter = code.slice(innerStart, i);
+          if (i < len && code[i] === q) i += 1;
+        } else {
+          while (i < len && !/[\s;|&><]/.test(code[i]!)) i++;
+          delimiter = code.slice(dStart, i).replace(/^\\/, '');
+        }
+        pushToken(tokens, 'keyword', code.slice(dStart, i));
+        if (delimiter) pendingHeredoc = { delimiter, stripTabs };
+      }
+      expectCommand = false;
       continue;
     }
 
@@ -491,7 +613,6 @@ function tokenizeShell(code: string): CodeToken[] {
         pushToken(tokens, 'env', code.slice(i, j));
         pushToken(tokens, 'operator', '=');
         i = j + 1;
-        // Consume value immediately (quoted or unquoted) while preserving expectCommand
         if (i < len && (code[i] === '"' || code[i] === "'")) {
           const quote = code[i]!;
           const valStart = i;
@@ -529,10 +650,15 @@ function tokenizeShell(code: string): CodeToken[] {
     }
     const word = code.slice(start, i);
     if (expectCommand) {
-      if (SHELL_KEYWORDS.has(word)) {
+      if (word === '$' && (i === len || code[i] === ' ' || code[i] === '\t')) {
+        pushToken(tokens, 'punctuation', word);
+        expectCommand = true;
+      } else if (SHELL_KEYWORDS.has(word)) {
         pushToken(tokens, 'keyword', word);
-        // After `export`, next word is an env var rather than a new command
-        expectCommand = false;
+        expectCommand = SHELL_COMMAND_FOLLOWS.has(word);
+      } else if (word === '!') {
+        pushToken(tokens, 'operator', word);
+        expectCommand = true;
       } else {
         pushToken(tokens, 'command', word);
         expectCommand = false;
@@ -547,6 +673,53 @@ function tokenizeShell(code: string): CodeToken[] {
   }
 
   return tokens;
+}
+
+function classifyYamlScalar(tokens: CodeToken[], raw: string): void {
+  if (!raw) return;
+  const leadLen = raw.length - raw.trimStart().length;
+  if (leadLen > 0) pushToken(tokens, 'plain', raw.slice(0, leadLen));
+  const afterLead = raw.slice(leadLen);
+  if (!afterLead) return;
+
+  if (afterLead.startsWith('#')) {
+    pushToken(tokens, 'comment', afterLead);
+    return;
+  }
+
+  // Split trailing inline comment (` # ...`) outside quotes
+  let commentAt = -1;
+  let inQuote: string | null = null;
+  for (let k = 0; k < afterLead.length; k++) {
+    const c = afterLead[k]!;
+    if (inQuote) {
+      if (c === '\\' && inQuote === '"' && k + 1 < afterLead.length) {
+        k += 1;
+      } else if (c === inQuote) {
+        inQuote = null;
+      }
+    } else if (c === '"' || c === "'") {
+      inQuote = c;
+    } else if (c === '#' && k > 0 && /\s/.test(afterLead[k - 1]!)) {
+      commentAt = k;
+      break;
+    }
+  }
+
+  const valPart = commentAt >= 0 ? afterLead.slice(0, commentAt) : afterLead;
+  const commentPart = commentAt >= 0 ? afterLead.slice(commentAt) : '';
+  const trimmedVal = valPart.trimEnd();
+  const trailingWs = valPart.slice(trimmedVal.length);
+
+  if (trimmedVal === 'true' || trimmedVal === 'false' || trimmedVal === 'null' || trimmedVal === '~') {
+    pushToken(tokens, 'keyword', trimmedVal);
+  } else if (/^-?(?:0x[0-9a-fA-F]+|\d+(?:\.\d+)?)$/.test(trimmedVal)) {
+    pushToken(tokens, 'number', trimmedVal);
+  } else if (trimmedVal) {
+    pushToken(tokens, 'string', trimmedVal);
+  }
+  if (trailingWs) pushToken(tokens, 'plain', trailingWs);
+  if (commentPart) pushToken(tokens, 'comment', commentPart);
 }
 
 function tokenizeYaml(code: string): CodeToken[] {
@@ -571,44 +744,58 @@ function tokenizeYaml(code: string): CodeToken[] {
       rest = rest.slice(2);
     }
 
-    const colonIdx = rest.indexOf(':');
-    if (colonIdx > 0 && !rest.startsWith('"') && !rest.startsWith("'") && !rest.slice(0, colonIdx).includes('://')) {
-      const key = rest.slice(0, colonIdx);
+    // YAML mapping keys must be followed by `: ` or `:` at end-of-line (never `https://`)
+    const mapping = /^([^:'"#\n]+?):(?=[ \t\r]|$)/.exec(rest);
+    if (mapping) {
+      const key = mapping[1]!;
       pushToken(tokens, 'property', key);
       pushToken(tokens, 'punctuation', ':');
-      const val = rest.slice(colonIdx + 1);
-      if (val) {
-        const valTrim = val.trim();
-        const lead = val.slice(0, val.length - val.trimStart().length);
-        if (lead) pushToken(tokens, 'plain', lead);
-        const afterLead = val.slice(lead.length);
-        if (afterLead.startsWith('#')) {
-          pushToken(tokens, 'comment', afterLead);
-        } else if (valTrim === 'true' || valTrim === 'false' || valTrim === 'null') {
-          pushToken(tokens, 'keyword', afterLead);
-        } else if (/^-?\d+(\.\d+)?$/.test(valTrim)) {
-          pushToken(tokens, 'number', afterLead);
-        } else if (valTrim) {
-          pushToken(tokens, 'string', afterLead);
-        }
-      }
+      classifyYamlScalar(tokens, rest.slice(key.length + 1));
       if (suffix) pushToken(tokens, 'plain', suffix);
       continue;
     }
 
-    pushToken(tokens, 'plain', rest + suffix);
+    classifyYamlScalar(tokens, rest);
+    if (suffix) pushToken(tokens, 'plain', suffix);
   }
   return tokens;
 }
 
 /**
- * Tokenize a JS/TS snippet into flat tokens; supports recursive `${...}`
- * interpolation inside template literals.
+ * Single-pass iterative JS/TS tokenizer using an explicit brace-depth stack
+ * for nested template literals (`templateBraceStack`), avoiding recursion.
  */
 function tokenizeJs(code: string): CodeToken[] {
   const tokens: CodeToken[] = [];
   const len = code.length;
   let i = 0;
+  // Each entry tracks nested `{` depth inside an active `${ ... }` interpolation.
+  const templateBraceStack: number[] = [];
+
+  const scanTemplateChunk = () => {
+    const chunkStart = i;
+    while (i < len) {
+      const cur = code[i]!;
+      if (cur === '\\' && i + 1 < len) {
+        i += 2;
+        continue;
+      }
+      if (cur === '$' && i + 1 < len && code[i + 1] === '{') {
+        if (i > chunkStart) pushToken(tokens, 'string', code.slice(chunkStart, i));
+        pushToken(tokens, 'operator', '${');
+        i += 2;
+        templateBraceStack.push(0);
+        return;
+      }
+      if (cur === '`') {
+        i += 1;
+        pushToken(tokens, 'string', code.slice(chunkStart, i));
+        return;
+      }
+      i += 1;
+    }
+    if (i > chunkStart) pushToken(tokens, 'string', code.slice(chunkStart, i));
+  };
 
   while (i < len) {
     const ch = code[i]!;
@@ -630,6 +817,42 @@ function tokenizeJs(code: string): CodeToken[] {
       if (i < len) i += 2;
       pushToken(tokens, 'comment', code.slice(start, i));
       continue;
+    }
+
+    // Regex literals (`/pattern/flags`) when `/` cannot be division or JSX closing tag (`</tag>`)
+    if (ch === '/' && next !== '/' && next !== '*') {
+      const prev = prevNonWsToken(tokens);
+      const canBeRegex =
+        !prev ||
+        (prev.kind === 'operator' && prev.value !== '<') ||
+        (prev.kind === 'punctuation' && prev.value !== ')' && prev.value !== ']') ||
+        (prev.kind === 'keyword' && REGEX_PRECEDING_KEYWORDS.has(prev.value));
+      if (canBeRegex) {
+        let j = i + 1;
+        let inClass = false;
+        let closed = false;
+        while (j < len && code[j] !== '\n') {
+          const c = code[j]!;
+          if (c === '\\' && j + 1 < len && code[j + 1] !== '\n') {
+            j += 2;
+            continue;
+          }
+          if (c === '[') inClass = true;
+          else if (c === ']') inClass = false;
+          else if (c === '/' && !inClass) {
+            j += 1;
+            while (j < len && /[a-z]/i.test(code[j]!)) j++;
+            closed = true;
+            break;
+          }
+          j += 1;
+        }
+        if (closed) {
+          pushToken(tokens, 'string', code.slice(i, j));
+          i = j;
+          continue;
+        }
+      }
     }
 
     // Single and double quoted strings
@@ -654,10 +877,12 @@ function tokenizeJs(code: string): CodeToken[] {
       continue;
     }
 
-    // Template literals (`` `...${expr}...` ``) with live interpolation highlighting
+    // Template literals (`` `...${expr}...` ``) — iterative, supports arbitrary nesting
     if (ch === '`') {
-      let chunkStart = i;
+      const openIdx = i;
       i += 1;
+      // Include opening backtick in the first string chunk
+      let chunkStart = openIdx;
       while (i < len) {
         const cur = code[i]!;
         if (cur === '\\' && i + 1 < len) {
@@ -665,54 +890,17 @@ function tokenizeJs(code: string): CodeToken[] {
           continue;
         }
         if (cur === '$' && i + 1 < len && code[i + 1] === '{') {
-          if (i > chunkStart) pushToken(tokens, 'string', code.slice(chunkStart, i));
+          pushToken(tokens, 'string', code.slice(chunkStart, i));
           pushToken(tokens, 'operator', '${');
           i += 2;
-          const exprStart = i;
-          let depth = 1;
-          while (i < len && depth > 0) {
-            const c = code[i]!;
-            if (c === '"' || c === "'") {
-              const q = c;
-              i += 1;
-              while (i < len) {
-                if (code[i] === '\\' && i + 1 < len) {
-                  i += 2;
-                  continue;
-                }
-                if (code[i] === q) {
-                  i += 1;
-                  break;
-                }
-                if (code[i] === '\n') break;
-                i += 1;
-              }
-              continue;
-            }
-            if (c === '\\' && i + 1 < len) {
-              i += 2;
-              continue;
-            }
-            if (c === '{') depth += 1;
-            else if (c === '}') {
-              depth -= 1;
-              if (depth === 0) break;
-            }
-            i += 1;
-          }
-          const inner = code.slice(exprStart, i);
-          if (inner) {
-            for (const sub of tokenizeJs(inner)) tokens.push(sub);
-          }
-          if (i < len && code[i] === '}') {
-            pushToken(tokens, 'operator', '}');
-            i += 1;
-          }
+          templateBraceStack.push(0);
           chunkStart = i;
-          continue;
+          break;
         }
         if (cur === '`') {
           i += 1;
+          pushToken(tokens, 'string', code.slice(chunkStart, i));
+          chunkStart = i;
           break;
         }
         i += 1;
@@ -721,12 +909,34 @@ function tokenizeJs(code: string): CodeToken[] {
       continue;
     }
 
+    // Brace tracking for active template literal interpolations
+    if (ch === '{' && templateBraceStack.length > 0) {
+      templateBraceStack[templateBraceStack.length - 1]! += 1;
+      pushToken(tokens, 'punctuation', '{');
+      i += 1;
+      continue;
+    }
+    if (ch === '}' && templateBraceStack.length > 0) {
+      const depth = templateBraceStack[templateBraceStack.length - 1]!;
+      if (depth === 0) {
+        templateBraceStack.pop();
+        pushToken(tokens, 'operator', '}');
+        i += 1;
+        scanTemplateChunk();
+        continue;
+      }
+      templateBraceStack[templateBraceStack.length - 1] = depth - 1;
+      pushToken(tokens, 'punctuation', '}');
+      i += 1;
+      continue;
+    }
+
     // Numbers (`42`, `3.14`, `0xff`, `1_000`)
     if (isDigit(ch) && (i === 0 || !isIdentPart(code[i - 1]!))) {
       const start = i;
       if (ch === '0' && (next === 'x' || next === 'X')) {
         i += 2;
-        while (i < len && /[0-9a-fA-F_]/.test(code[i]!)) i++;
+        while (i < len && (isHexDigit(code[i]!) || code[i] === '_')) i++;
       } else {
         while (i < len && (isDigit(code[i]!) || code[i] === '_')) i++;
         if (i < len && code[i] === '.' && i + 1 < len && isDigit(code[i + 1]!)) {
@@ -738,13 +948,13 @@ function tokenizeJs(code: string): CodeToken[] {
       continue;
     }
 
-    // Identifiers, keywords, builtins, functions, types, properties
+    // Identifiers, keywords, builtins, constructors/types, functions, properties
     if (isIdentStart(ch)) {
       const start = i;
       while (i < len && isIdentPart(code[i]!)) i++;
       const word = code.slice(start, i);
       const prev = prevNonWsToken(tokens);
-      const afterDot = prev?.value === '.';
+      const afterDot = prev?.value === '.' || prev?.value === '?.';
 
       let look = i;
       while (look < len && (code[look] === ' ' || code[look] === '\t')) look++;
@@ -756,16 +966,29 @@ function tokenizeJs(code: string): CodeToken[] {
         kind = 'keyword';
       } else if (!afterDot && TS_BUILTINS.has(word)) {
         kind = 'builtin';
+      } else if (prev?.value === 'new' && isPascalType(word)) {
+        kind = 'type';
       } else if (beforeParen) {
         kind = 'function';
       } else if (afterDot) {
         kind = 'property';
-      } else if (beforeColon && prev?.value !== '?') {
+      } else if (
+        beforeColon &&
+        prev?.value !== '?' &&
+        prev?.value !== 'const' &&
+        prev?.value !== 'let' &&
+        prev?.value !== 'var'
+      ) {
         kind = 'property';
       } else if (
         TS_PRIMITIVE_TYPES.has(word) &&
         prev &&
-        (prev.value === ':' || prev.value === '<' || prev.value === '|' || prev.value === 'as')
+        (prev.value === ':' ||
+          prev.value === '<' ||
+          prev.value === '|' ||
+          prev.value === '&' ||
+          prev.value === ',' ||
+          prev.value === 'as')
       ) {
         kind = 'type';
       } else if (isPascalType(word)) {
@@ -775,18 +998,13 @@ function tokenizeJs(code: string): CodeToken[] {
       continue;
     }
 
-    // Multi-char operators (`===`, `!==`, `=>`, `??`, `?.`, `&&`, `||`, `<=`, `>=`, `==`, `!=`, `...`)
+    // Multi-char operators
     if (ch === '.' && next === '.' && i + 2 < len && code[i + 2] === '.') {
       pushToken(tokens, 'operator', '...');
       i += 3;
       continue;
     }
-    if (
-      (ch === '=' || ch === '!') &&
-      next === '=' &&
-      i + 2 < len &&
-      code[i + 2] === '='
-    ) {
+    if ((ch === '=' || ch === '!') && next === '=' && i + 2 < len && code[i + 2] === '=') {
       pushToken(tokens, 'operator', code.slice(i, i + 3));
       i += 3;
       continue;
@@ -892,8 +1110,8 @@ export function tokenizeCode(code: string, language = 'typescript'): CodeToken[]
       continue;
     }
 
-    // Python decorators (`@dataclass`)
-    if (mode === 'python' && ch === '@' && isIdentStart(next)) {
+    // Python decorators (`@dataclass`) only at start of line (never matrix multiply `a @b`)
+    if (mode === 'python' && ch === '@' && isIdentStart(next) && isLineStart(code, i)) {
       const start = i;
       i += 1;
       while (i < len && (isIdentPart(code[i]!) || code[i] === '.')) i++;
@@ -921,13 +1139,25 @@ export function tokenizeCode(code: string, language = 'typescript'): CodeToken[]
       continue;
     }
 
-    // Quoted strings
+    // Quoted strings (SQL single-quoted strings escape via `''`, not `\`)
     if (ch === '"' || (mode !== 'json' && ch === "'")) {
       const quote = ch;
       const start = i;
       i += 1;
       while (i < len) {
         const cur = code[i]!;
+        if (mode === 'sql' && quote === "'") {
+          if (cur === "'" && i + 1 < len && code[i + 1] === "'") {
+            i += 2;
+            continue;
+          }
+          if (cur === "'") {
+            i += 1;
+            break;
+          }
+          i += 1;
+          continue;
+        }
         if (cur === '\\' && i + 1 < len) {
           i += 2;
           continue;
@@ -951,13 +1181,18 @@ export function tokenizeCode(code: string, language = 'typescript'): CodeToken[]
       continue;
     }
 
-    // Numbers
+    // Numbers (including hex `0x...` for JSON5 and Python)
     if (isDigit(ch) && (i === 0 || !isIdentPart(code[i - 1]!))) {
       const start = i;
-      while (i < len && isDigit(code[i]!)) i++;
-      if (i < len && code[i] === '.' && i + 1 < len && isDigit(code[i + 1]!)) {
-        i++;
+      if ((mode === 'json5' || mode === 'python') && ch === '0' && (next === 'x' || next === 'X')) {
+        i += 2;
+        while (i < len && (isHexDigit(code[i]!) || code[i] === '_')) i++;
+      } else {
         while (i < len && isDigit(code[i]!)) i++;
+        if (i < len && code[i] === '.' && i + 1 < len && isDigit(code[i + 1]!)) {
+          i++;
+          while (i < len && isDigit(code[i]!)) i++;
+        }
       }
       pushToken(tokens, 'number', code.slice(start, i));
       continue;
@@ -981,8 +1216,8 @@ export function tokenizeCode(code: string, language = 'typescript'): CodeToken[]
         else if (beforeParen) kind = 'function';
         else if (isPascalType(word)) kind = 'type';
       } else if (isJson) {
-        if (JSON_KEYWORDS.has(word)) kind = 'keyword';
-        else if (mode === 'json5' && beforeColon) kind = 'property';
+        if (mode === 'json5' && beforeColon) kind = 'property';
+        else if (JSON_KEYWORDS.has(word)) kind = 'keyword';
       } else if (mode === 'sql') {
         if (SQL_KEYWORDS.has(word.toUpperCase())) kind = 'keyword';
         else if (beforeParen) kind = 'function';

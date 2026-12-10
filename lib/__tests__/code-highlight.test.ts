@@ -57,8 +57,8 @@ describe('tokenizeCode', () => {
     expect(tokenizeCode(plainSnippet, 'text')).toEqual([{ kind: 'plain', value: plainSnippet }]);
   });
 
-  it('highlights template literal interpolations, builtins, types, and operators in TypeScript', () => {
-    const snippet = 'const msg: string = `spawned "${event.agentName}" ok=${event.approved}`;\nconsole.log(new CitationVerifier());';
+  it('highlights template literal interpolations, constructors, regexes, builtins, types, and operators in TypeScript', () => {
+    const snippet = 'const msg: string = `spawned "${/* } */ event.agentName}" ok=${`nested ${event.approved}`}`;\nconst re = /\\//g;\nconsole.log(new CitationVerifier());';
     const tokens = tokenizeCode(snippet, 'typescript');
     expect(tokens.map((t) => t.value).join('')).toBe(snippet);
     const byKind = (kind: string) => tokens.filter((t) => t.kind === kind).map((t) => t.value);
@@ -66,38 +66,69 @@ describe('tokenizeCode', () => {
     expect(byKind('type')).toEqual(expect.arrayContaining(['string', 'CitationVerifier']));
     expect(byKind('property')).toEqual(expect.arrayContaining(['agentName', 'approved']));
     expect(byKind('operator')).toContain('${');
+    expect(byKind('comment')).toEqual(['/* } */']);
+    expect(byKind('string')).toContain('/\\//g');
   });
 
-  it('highlights bash commands, env vars, flags, and standalone numbers without coloring embedded digits', () => {
-    const snippet = 'NODE_OPTIONS="--max-old-space-size=8192" node ./dist/cli.js run \\\n  --reader gpt-4o \\\n  --embedder-model text-embedding-3-small \\\n  --seed 42 && pnpm build';
+  it('highlights bash commands, control keywords, heredocs, env vars, flags, and standalone numbers', () => {
+    const snippet = "NODE_OPTIONS=\"--max-old-space-size=8192\" node ./dist/cli.js run \\\n  --reader gpt-4o \\\n  --embedder-model text-embedding-3-small \\\n  --seed 42 && pnpm build\nif true; then printf x; fi\ncat <<'EOF'\n# not a comment\nEOF";
     const tokens = tokenizeCode(snippet, 'bash');
     expect(tokens.map((t) => t.value).join('')).toBe(snippet);
     const byKind = (kind: string) => tokens.filter((t) => t.kind === kind).map((t) => t.value);
     expect(byKind('env')).toEqual(['NODE_OPTIONS']);
-    expect(byKind('command')).toEqual(['node', 'pnpm']);
+    expect(byKind('command')).toEqual(['node', 'pnpm', 'true', 'printf', 'cat']);
     expect(byKind('flag')).toEqual(['--reader', '--embedder-model', '--seed']);
     expect(byKind('number')).toEqual(['42']);
     expect(byKind('operator')).toContain('&&');
+    expect(byKind('comment')).toEqual([]);
+    expect(byKind('string')).toContain('# not a comment\n');
   });
 
-  it('supports json5 comments/unquoted keys, yaml, sql, and diff', () => {
-    const j5 = '{ // note\n  agent: \'scout\', enabled: true }';
+  it('supports json5, yaml, sql, and python edge cases accurately', () => {
+    const j5 = "{ // note\n  true: 0x10, agent: 'scout', enabled: true }";
     const j5Tokens = tokenizeCode(j5, 'json5');
     expect(j5Tokens.map((t) => t.value).join('')).toBe(j5);
     expect(j5Tokens.some((t) => t.kind === 'comment')).toBe(true);
-    expect(j5Tokens.some((t) => t.kind === 'property' && t.value === 'agent')).toBe(true);
+    expect(j5Tokens.filter((t) => t.kind === 'property').map((t) => t.value)).toEqual(['true', 'agent', 'enabled']);
+    expect(j5Tokens.filter((t) => t.kind === 'number').map((t) => t.value)).toEqual(['0x10']);
 
-    const yaml = 'reader: gpt-4o\nretries: 3\n';
-    expect(tokenizeCode(yaml, 'yaml').map((t) => t.value).join('')).toBe(yaml);
+    const yaml = 'url: https://agentos.sh\n- https://frame.dev\nretries: 3 # note\n';
+    const yamlTokens = tokenizeCode(yaml, 'yaml');
+    expect(yamlTokens.map((t) => t.value).join('')).toBe(yaml);
+    expect(yamlTokens.filter((t) => t.kind === 'property').map((t) => t.value)).toEqual(['url', 'retries']);
+    expect(yamlTokens.filter((t) => t.kind === 'number').map((t) => t.value)).toEqual(['3']);
+    expect(yamlTokens.filter((t) => t.kind === 'comment').map((t) => t.value)).toEqual(['# note']);
 
-    const sql = 'SELECT id FROM memories WHERE score > 0.5;';
+    const sql = "SELECT 'C:\\', 1 FROM memories WHERE score > 0.5;";
     const sqlTokens = tokenizeCode(sql, 'sql');
     expect(sqlTokens.map((t) => t.value).join('')).toBe(sql);
     expect(sqlTokens.filter((t) => t.kind === 'keyword').map((t) => t.value)).toEqual(['SELECT', 'FROM', 'WHERE']);
+    expect(sqlTokens.filter((t) => t.kind === 'string').map((t) => t.value)).toEqual(["'C:\\'"]);
+    expect(sqlTokens.filter((t) => t.kind === 'number').map((t) => t.value)).toEqual(['1', '0.5']);
+
+    const py = '@decorator\ndef mul(a, b):\n  return a @b\n';
+    const pyTokens = tokenizeCode(py, 'python');
+    expect(pyTokens.map((t) => t.value).join('')).toBe(py);
+    expect(pyTokens.filter((t) => t.kind === 'function').map((t) => t.value)).toEqual(['@decorator', 'mul']);
 
     const diff = '@@ -1,2 +1,2 @@\n-old\n+new';
     const diffTokens = tokenizeCode(diff, 'diff');
     expect(diffTokens.map((t) => t.value).join('')).toBe(diff);
     expect(diffTokens.map((t) => t.kind)).toEqual(['keyword', 'builtin', 'string']);
+  });
+
+  it('handles bash here-strings, console prompts, JSX closing tags, optional chaining, and typed declarations', () => {
+    const hereStr = '$ grep foo <<< "hello world"\necho done';
+    const hereTokens = tokenizeCode(hereStr, 'console');
+    expect(hereTokens.map((t) => t.value).join('')).toBe(hereStr);
+    expect(hereTokens.filter((t) => t.kind === 'operator').map((t) => t.value)).toEqual(['<<<']);
+    expect(hereTokens.filter((t) => t.kind === 'command').map((t) => t.value)).toEqual(['grep', 'echo']);
+
+    const jsx = 'const el: Record<string, number> = event?.type;\nreturn <div><span>hi</span></div>;';
+    const jsxTokens = tokenizeCode(jsx, 'tsx');
+    expect(jsxTokens.map((t) => t.value).join('')).toBe(jsx);
+    expect(jsxTokens.filter((t) => t.kind === 'string')).toEqual([]);
+    expect(jsxTokens.filter((t) => t.kind === 'property').map((t) => t.value)).toEqual(['type']);
+    expect(jsxTokens.filter((t) => t.kind === 'type').map((t) => t.value)).toEqual(['Record', 'string', 'number']);
   });
 });

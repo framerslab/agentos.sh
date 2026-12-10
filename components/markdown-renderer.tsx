@@ -22,7 +22,7 @@ import {
 } from 'react';
 import { useTheme } from 'next-themes';
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard';
-import { tokenizeCode, type CodeToken, type TokenKind } from '@/lib/code-highlight';
+import { splitTokensByLine, TOKEN_CLASSES, tokenizeCode } from '@/lib/code-highlight';
 import { createHeadingSlugger, slugifyHeading } from '@/lib/format-date';
 
 const ListKindContext = createContext<'ul' | 'ol'>('ul');
@@ -304,39 +304,6 @@ function ImageLightbox({
   );
 }
 
-const TOKEN_CLASSES: Record<TokenKind, string> = {
-  plain: 'syn-plain',
-  comment: 'syn-comment',
-  string: 'syn-string',
-  keyword: 'syn-keyword',
-  function: 'syn-function',
-  type: 'syn-type',
-  property: 'syn-property',
-  number: 'syn-number',
-  builtin: 'syn-builtin',
-  operator: 'syn-operator',
-  command: 'syn-command',
-  flag: 'syn-flag',
-  env: 'syn-env',
-  punctuation: 'syn-punctuation',
-};
-
-function splitTokensByLine(tokens: CodeToken[]): CodeToken[][] {
-  const lines: CodeToken[][] = [[]];
-  for (const tok of tokens) {
-    if (!tok.value.includes('\n')) {
-      lines[lines.length - 1].push(tok);
-      continue;
-    }
-    const parts = tok.value.split('\n');
-    for (let i = 0; i < parts.length; i++) {
-      if (i > 0) lines.push([]);
-      if (parts[i]) lines[lines.length - 1].push({ kind: tok.kind, value: parts[i] });
-    }
-  }
-  return lines;
-}
-
 const CodeBlock = memo(function CodeBlock({
   language,
   children,
@@ -369,7 +336,7 @@ const CodeBlock = memo(function CodeBlock({
 
   return (
     <div
-      className={`my-7 overflow-hidden rounded-xl border border-[var(--color-border-primary)] shadow-sm ${
+      className={`not-prose my-7 overflow-hidden rounded-xl border border-[var(--color-border-primary)] shadow-sm ${
         isDark ? 'syntax-dark bg-[#0b0f1d]' : 'syntax-light bg-[#f8fafc]'
       }`}
     >
@@ -395,7 +362,10 @@ const CodeBlock = memo(function CodeBlock({
         >
           {copied ? (
             <>
-              <Check className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
+              <Check
+                className={`h-3.5 w-3.5 ${isDark ? 'text-emerald-400' : 'text-emerald-700'}`}
+                aria-hidden="true"
+              />
               <span>Copied</span>
             </>
           ) : (
@@ -410,22 +380,17 @@ const CodeBlock = memo(function CodeBlock({
         <pre className="!m-0 !border-0 !bg-transparent !p-0 !shadow-none !rounded-none font-mono text-[14px] leading-[1.65] whitespace-pre">
           <code className="!bg-transparent !p-0 !border-0">
             {lines.map((lineTokens, lineIdx) => (
-              <span key={lineIdx} className="block min-h-[1.65em]">
-                {showLineNumbers && (
-                  <span
-                    aria-hidden="true"
-                    className={`inline-block w-9 pr-4 text-right select-none tabular-nums ${
-                      isDark ? 'text-slate-500' : 'text-slate-400'
-                    }`}
-                  >
-                    {lineIdx + 1}
-                  </span>
-                )}
+              <span
+                key={lineIdx}
+                data-line={showLineNumbers ? String(lineIdx + 1) : undefined}
+                className={showLineNumbers ? 'code-line-num' : undefined}
+              >
                 {lineTokens.map((tok, tokIdx) => (
                   <span key={tokIdx} className={TOKEN_CLASSES[tok.kind]}>
                     {tok.value}
                   </span>
                 ))}
+                {lineIdx < lines.length - 1 ? '\n' : null}
               </span>
             ))}
           </code>

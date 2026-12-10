@@ -33,12 +33,30 @@ export function formatUtcDate(
 }
 
 /**
- * Counts readable words in markdown content, weighting fenced code blocks at
- * half prose speed so reading times and JSON-LD `wordCount` stay realistic.
+ * Counts actual readable words in a markdown article (unweighted, keeping
+ * hyphenated words intact) for Schema.org `BlogPosting.wordCount`.
  */
 export function countMarkdownWords(markdown: string): number {
   if (!markdown || !markdown.trim()) return 0;
-  const plain = markdown
+  const plain = stripAngleBracketTags(
+    markdown
+      .replace(/```[^\n]*\n?([\s\S]*?)```/g, ' $1 ')
+      .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+      .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1'),
+  )
+    .replace(/[#>*_`|~]+/g, ' ')
+    .replace(/(?:^|\s)[-–—]+(?=\s|$)/g, ' ');
+
+  return plain.trim().split(/\s+/).filter(Boolean).length;
+}
+
+/**
+ * Estimates reading time in whole minutes for markdown content, stripping fenced
+ * code blocks' punctuation noise while weighting code tokens at half prose speed.
+ */
+export function estimateReadingTimeMinutes(markdown: string, wordsPerMinute = 220): number {
+  if (!markdown || !markdown.trim()) return 1;
+  const weighted = markdown
     .replace(/```[\s\S]*?```/g, (block) => {
       const words = block.replace(/```[^\n]*\n?/g, '').trim().split(/\s+/).filter(Boolean);
       return ' word'.repeat(Math.ceil(words.length * 0.5));
@@ -47,16 +65,7 @@ export function countMarkdownWords(markdown: string): number {
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
     .replace(/[#>*_`|~-]+/g, ' ');
 
-  return plain.trim().split(/\s+/).filter(Boolean).length;
-}
-
-/**
- * Estimates reading time in whole minutes for markdown content, stripping fenced
- * code blocks' punctuation noise while still counting prose and code tokens fairly.
- */
-export function estimateReadingTimeMinutes(markdown: string, wordsPerMinute = 220): number {
-  const wordCount = countMarkdownWords(markdown);
-  if (wordCount === 0) return 1;
+  const wordCount = weighted.trim().split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.round(wordCount / Math.max(1, wordsPerMinute)));
 }
 

@@ -1004,14 +1004,14 @@
 
 /* ------------------------------------------------------------------ */
 /*  Hero ParticleMorphText SSR Frame-0 Dot Matrix                     */
-/*  Renders micro-particle dots immediately on first paint before JS  */
-/*  hydration so headline words never flash solid text -> particles.  */
+/*  Separates mask-image (outer wrapper) from background-clip: text   */
+/*  (inner span) to avoid WebKit/Safari single-node compositing bugs. */
 /* ------------------------------------------------------------------ */
-.particle-morph-ssr {
+.particle-morph-ssr-fill {
   color: var(--particle-from, var(--color-accent-primary));
 }
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
-  .particle-morph-ssr {
+  .particle-morph-ssr-fill {
     background-image: linear-gradient(
       90deg,
       var(--particle-from, var(--color-accent-primary)),
@@ -1027,23 +1027,42 @@
   (-webkit-mask-image: radial-gradient(circle, #000 1px, transparent 1px)) or
     (mask-image: radial-gradient(circle, #000 1px, transparent 1px))
 ) {
-  .particle-morph-ssr {
+  .particle-morph-ssr-mask {
+    /* 2px grid matches ParticleMorphText canvas sampling step (step = 2) with crisp stop <= 1px */
     -webkit-mask-image: radial-gradient(
-      circle at 1.25px 1.25px,
-      #000 0.85px,
-      rgba(0, 0, 0, 0.36) 1.08px,
-      transparent 1.25px
+      circle at 1px 1px,
+      #000 0.72px,
+      rgba(0, 0, 0, 0.35) 0.9px,
+      transparent 1px
     );
-    -webkit-mask-size: 2.5px 2.5px;
+    -webkit-mask-size: 2px 2px;
     -webkit-mask-repeat: repeat;
     mask-image: radial-gradient(
-      circle at 1.25px 1.25px,
-      #000 0.85px,
-      rgba(0, 0, 0, 0.36) 1.08px,
-      transparent 1.25px
+      circle at 1px 1px,
+      #000 0.72px,
+      rgba(0, 0, 0, 0.35) 0.9px,
+      transparent 1px
     );
-    mask-size: 2.5px 2.5px;
+    mask-size: 2px 2px;
     mask-repeat: repeat;
+  }
+}
+/* Forced-colors & print safety: restore solid visible glyphs and suppress canvas overlay */
+@media (forced-colors: active), print {
+  .particle-morph-ssr-mask {
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+    opacity: 1 !important;
+  }
+  .particle-morph-ssr-fill {
+    background: none !important;
+    -webkit-background-clip: border-box !important;
+    background-clip: border-box !important;
+    color: CanvasText !important;
+    -webkit-text-fill-color: currentColor !important;
+  }
+  .particle-morph-canvas {
+    display: none !important;
   }
 }
 
@@ -1066,22 +1085,35 @@
   --syn-flag: #c4b5fd;
   --syn-env: #fde047;
   --syn-punctuation: #94a3b8;
+  --syn-gutter: #8294ae;
 }
 .syntax-light {
   --syn-plain: #0f172a;
   --syn-comment: #475569;
   --syn-string: #065f46;
-  --syn-keyword: #6d28d9;
+  --syn-keyword: #5b21b6;
   --syn-function: #075985;
-  --syn-type: #92400e;
+  --syn-type: #78350f;
   --syn-property: #1e40af;
-  --syn-number: #9a3412;
+  --syn-number: #7c2d12;
   --syn-builtin: #9f1239;
   --syn-operator: #6b21a8;
   --syn-command: #075985;
-  --syn-flag: #6d28d9;
-  --syn-env: #92400e;
+  --syn-flag: #5b21b6;
+  --syn-env: #78350f;
   --syn-punctuation: #475569;
+  --syn-gutter: #52627a;
+}
+.code-line-num::before {
+  content: attr(data-line);
+  content: attr(data-line) / "";
+  display: inline-block;
+  min-width: 2.5rem;
+  padding-right: 1rem;
+  text-align: right;
+  user-select: none;
+  font-variant-numeric: tabular-nums;
+  color: var(--syn-gutter);
 }
 .syn-plain { color: var(--syn-plain); }
 .syn-comment { color: var(--syn-comment); font-style: italic; }

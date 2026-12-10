@@ -1,44 +1,11 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { useTheme } from 'next-themes'
 import { useLocale } from 'next-intl'
 import { Github, Copy, Check } from 'lucide-react'
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
-import { tokenizeCode, type CodeToken, type TokenKind } from '@/lib/code-highlight'
-
-const DEMO_TOKEN_CLASSES: Record<TokenKind, string> = {
-  plain: 'syn-plain',
-  comment: 'syn-comment',
-  string: 'syn-string',
-  keyword: 'syn-keyword',
-  function: 'syn-function',
-  type: 'syn-type',
-  property: 'syn-property',
-  number: 'syn-number',
-  builtin: 'syn-builtin',
-  operator: 'syn-operator',
-  command: 'syn-command',
-  flag: 'syn-flag',
-  env: 'syn-env',
-  punctuation: 'syn-punctuation',
-}
-
-function splitDemoTokensByLine(tokens: CodeToken[]): CodeToken[][] {
-  const lines: CodeToken[][] = [[]]
-  for (const tok of tokens) {
-    if (!tok.value.includes('\n')) {
-      lines[lines.length - 1]!.push(tok)
-      continue
-    }
-    const parts = tok.value.split('\n')
-    for (let i = 0; i < parts.length; i++) {
-      if (i > 0) lines.push([])
-      if (parts[i]) lines[lines.length - 1]!.push({ kind: tok.kind, value: parts[i]! })
-    }
-  }
-  return lines
-}
+import { splitTokensByLine, TOKEN_CLASSES, tokenizeCode } from '@/lib/code-highlight'
 
 /**
  * Live-run demos section.
@@ -50,8 +17,8 @@ function splitDemoTokensByLine(tokens: CodeToken[]): CodeToken[][] {
  * captured from one run against the OpenAI API; the mission and bus
  * examples call no model, so every run takes the same steps.
  *
- * Theme-aware: panels swap to light backgrounds in light mode, atomDark
- * code theme swaps to oneLight, output text colors flip via CSS variables.
+ * Theme-aware: panels swap to light backgrounds in light mode, syntax tokens
+ * swap between `.syntax-dark` and `.syntax-light`, and output colors flip via CSS variables.
  */
 
 interface AgentCall {
@@ -1067,11 +1034,15 @@ function OutputPanel({ demo }: { demo: DemoData }) {
 export function LiveRunDemoSection() {
   const { resolvedTheme } = useTheme()
   const locale = useLocale()
+  const [mounted, setMounted] = useState(false)
   const [activeId, setActiveId] = useState(demos[0].id)
+  useEffect(() => {
+    setMounted(true)
+  }, [])
   const active = demos.find((d) => d.id === activeId) ?? demos[0]
-  const isDark = resolvedTheme !== 'light'
+  const isDark = mounted ? resolvedTheme !== 'light' : true
   const codeLines = useMemo(
-    () => splitDemoTokensByLine(tokenizeCode(active.code, active.language)),
+    () => splitTokensByLine(tokenizeCode(active.code, active.language)),
     [active.code, active.language],
   )
 
@@ -1202,20 +1173,17 @@ export function LiveRunDemoSection() {
             <pre className="m-0 font-mono text-[14px] leading-[1.65] whitespace-pre">
               <code>
                 {codeLines.map((lineTokens, lineIdx) => (
-                  <span key={lineIdx} className="block min-h-[1.65em]">
-                    <span
-                      aria-hidden="true"
-                      className={`inline-block w-8 pr-4 text-right select-none tabular-nums ${
-                        isDark ? 'text-slate-500' : 'text-slate-400'
-                      }`}
-                    >
-                      {lineIdx + 1}
-                    </span>
+                  <span
+                    key={lineIdx}
+                    data-line={String(lineIdx + 1)}
+                    className="code-line-num"
+                  >
                     {lineTokens.map((tok, tokIdx) => (
-                      <span key={tokIdx} className={DEMO_TOKEN_CLASSES[tok.kind]}>
+                      <span key={tokIdx} className={TOKEN_CLASSES[tok.kind]}>
                         {tok.value}
                       </span>
                     ))}
+                    {lineIdx < codeLines.length - 1 ? '\n' : null}
                   </span>
                 ))}
               </code>
