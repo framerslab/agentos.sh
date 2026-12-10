@@ -9,6 +9,7 @@ interface CodeSnippetProps {
   code: string;
   language?: string;
   filename?: string;
+  title?: string;
   className?: string;
   showCopy?: boolean;
 }
@@ -34,24 +35,26 @@ export function CodeSnippet({
   code,
   language = 'typescript',
   filename,
+  title,
   className = '',
   showCopy = true,
 }: CodeSnippetProps) {
   const { copied, copy } = useCopyToClipboard();
   const tokens = useMemo(() => tokenizeCode(code), [code]);
+  const headerLabel = filename || title || language;
 
   return (
     <div
       className={`overflow-hidden rounded-xl border border-white/10 bg-[#0b0d17] text-slate-100 shadow-lg shadow-black/25 ${className}`}
     >
-      {(filename || language || showCopy) && (
+      {(headerLabel || showCopy) && (
         <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-white/[0.03] px-4 py-2.5">
           <div className="flex items-center gap-2 min-w-0">
             <span className="h-2.5 w-2.5 rounded-full bg-rose-400/70" aria-hidden="true" />
             <span className="h-2.5 w-2.5 rounded-full bg-amber-300/70" aria-hidden="true" />
             <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/70" aria-hidden="true" />
             <span className="ml-2 truncate font-mono text-xs sm:text-sm text-slate-300">
-              {filename || language}
+              {headerLabel}
             </span>
           </div>
           {showCopy && (

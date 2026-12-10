@@ -222,6 +222,7 @@ export function ParticleMorphTextImpl({
       const canvas = canvasRef.current;
       const ctx = canvas?.getContext('2d');
       if (!canvas || !ctx || !sprites) return;
+      const activeSprites = sprites;
 
       const fromIdx = wordIdxRef.current;
       const nextIdx = 1 - fromIdx;
@@ -278,7 +279,7 @@ export function ParticleMorphTextImpl({
           const drawSize = sp.size * (0.7 + burst * 0.55);
 
           ctx.globalAlpha = Math.min(1, envelope * 1.15);
-          ctx.drawImage(sprites[spriteIdx], x - drawSize / 2, y - drawSize / 2, drawSize, drawSize);
+          ctx.drawImage(activeSprites[spriteIdx], x - drawSize / 2, y - drawSize / 2, drawSize, drawSize);
         }
         ctx.globalAlpha = 1;
 
