@@ -54,10 +54,15 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                     'retro-terminus': 1
                   };
 
-                  var ver = localStorage.getItem(versionKey);
-                  if (ver !== THEME_VERSION) {
-                    localStorage.setItem(versionKey, THEME_VERSION);
-                  }
+                  var savedTheme = localStorage.getItem(themeKey);
+                  var theme = (savedTheme && Object.prototype.hasOwnProperty.call(validThemes, savedTheme)) ? savedTheme : 'twilight-neo';
+
+                  try {
+                    var ver = localStorage.getItem(versionKey);
+                    if (ver !== THEME_VERSION) {
+                      localStorage.setItem(versionKey, THEME_VERSION);
+                    }
+                  } catch (e) { /* quota-full storage must not discard read preferences */ }
 
                   var mode = localStorage.getItem(modeKey);
                   if (!mode) {
@@ -73,8 +78,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                     document.documentElement.style.colorScheme = 'light';
                   }
 
-                  var savedTheme = localStorage.getItem(themeKey);
-                  var theme = (savedTheme && validThemes[savedTheme]) ? savedTheme : 'twilight-neo';
                   document.documentElement.setAttribute('data-theme', theme);
 
                   // BenchmarkBanner dismissal — sync-check before paint so

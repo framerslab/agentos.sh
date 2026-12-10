@@ -152,13 +152,8 @@ export function SiteHeader() {
       className="fixed top-0 z-50 w-full animate-fade-in"
       style={{ willChange: 'transform' }}
     >
-      {/* Crisp translucent glass header bar with solid fallback for Safari 16.1 + whisper-thin iridescent bottom hairline */}
-      <div
-        className="absolute inset-0 bg-[var(--color-background-primary)] backdrop-blur-xl border-b border-[var(--color-border-subtle)] shadow-[0_4px_20px_rgba(4,6,15,0.28)]"
-        style={{
-          backgroundColor: 'color-mix(in oklab, var(--color-background-primary) 98%, transparent)',
-        }}
-      />
+      {/* Crisp translucent glass header bar with Safari 16.1 @supports fallback + whisper-thin iridescent bottom hairline */}
+      <div className="site-header-backdrop absolute inset-0 backdrop-blur-xl border-b border-[var(--color-border-subtle)] shadow-[0_4px_20px_rgba(4,6,15,0.28)]" />
       {/* Iridescent bottom hairline */}
       <div
         className="pointer-events-none absolute bottom-0 left-0 right-0 h-[1px] opacity-60"

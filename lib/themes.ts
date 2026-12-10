@@ -498,14 +498,19 @@ export const themes: Record<ThemeName, Theme> = {
   }
 };
 
+/** Type guard that accepts only own keys of `themes` (rejects prototype keys like `'constructor'`). */
+export function isThemeName(value: unknown): value is ThemeName {
+  return typeof value === 'string' && Object.prototype.hasOwnProperty.call(themes, value);
+}
+
 // Helper function to apply theme to CSS variables
 export function applyTheme(
   themeName: ThemeName,
   isDark?: boolean,
   options?: { persist?: boolean },
 ) {
+  if (!isThemeName(themeName)) return;
   const theme = themes[themeName];
-  if (!theme) return;
   const root = document.documentElement;
 
   // Determine if dark mode based on parameter or current HTML class
@@ -582,16 +587,21 @@ export const THEME_VERSION = '2026-12-10-twilight-neo-aaa';
 // across token updates; defaults unset or unknown entries to `twilight-neo`.
 export function getDefaultTheme(): ThemeName {
   if (typeof window !== 'undefined') {
+    let saved: string | null = null;
+    try {
+      saved = localStorage.getItem('agentos-theme');
+    } catch {
+      return 'twilight-neo';
+    }
     try {
       const ver = localStorage.getItem('agentos-theme-version');
       if (ver !== THEME_VERSION) {
         localStorage.setItem('agentos-theme-version', THEME_VERSION);
       }
-      const saved = localStorage.getItem('agentos-theme') as ThemeName | null;
-      if (saved && saved in themes) return saved;
     } catch {
-      // Ignore storage errors in restricted contexts
+      // Ignore quota/write errors so valid read preferences still apply
     }
+    if (isThemeName(saved)) return saved;
   }
   return 'twilight-neo';
 }

@@ -457,6 +457,7 @@ export function ParticleMorphTextImpl({
             morphStart = null;
             stateRef.current.wordIdx = toIdx;
             fromIdx = toIdx;
+            pendingTarget = toIdx;
             setSlotWidth(curWidths[toIdx]!);
             setActiveWordIndex(toIdx);
           }

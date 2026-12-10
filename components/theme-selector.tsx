@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Monitor } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { themes, ThemeName, applyTheme, getDefaultTheme } from '@/lib/themes';
+import { themes, ThemeName, applyTheme, getDefaultTheme, isThemeName } from '@/lib/themes';
 import { revealInScrollingAncestor } from '@/lib/ui/reveal-in-scroller';
 import { useTheme } from 'next-themes';
 
@@ -97,8 +97,8 @@ export function ThemeSelector() {
     setCurrentTheme(defaultTheme);
     const onThemeChange = (e: Event) => {
       const detail = (e as CustomEvent<{ themeName?: string }>).detail;
-      if (detail?.themeName && detail.themeName in themes) {
-        setCurrentTheme(detail.themeName as ThemeName);
+      if (isThemeName(detail?.themeName)) {
+        setCurrentTheme(detail.themeName);
       }
     };
     window.addEventListener('agentos-theme-change', onThemeChange);
@@ -178,13 +178,13 @@ export function ThemeSelector() {
       {isOpen && (
         <div
           ref={popupRef}
-          className={`absolute left-1/2 -translate-x-1/2 sm:left-auto sm:right-0 sm:translate-x-0 z-[60] w-72 max-w-[calc(100vw-2rem)] max-h-[min(80vh,calc(100vh-6rem))] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-slate-900 ${
+          className={`absolute left-1/2 -translate-x-1/2 sm:left-auto sm:right-0 sm:translate-x-0 z-[60] flex flex-col w-72 max-w-[calc(100vw-2rem)] max-h-[min(80vh,calc(100vh-6rem))] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-slate-900 ${
             flipUp ? 'bottom-full mb-2' : 'top-full mt-2'
           }`}
           role="listbox"
           aria-label="Theme presets"
         >
-          <div className="p-1.5 max-h-[inherit] overflow-y-auto">
+          <div className="min-h-0 flex-1 overflow-y-auto p-1.5">
             {Object.entries(themes).map(([key, theme]) => {
               const themeName = key as ThemeName;
               const isActive = currentTheme === themeName;
@@ -232,7 +232,7 @@ export function ThemeSelector() {
             })}
           </div>
 
-          <div className="border-t border-slate-200 bg-slate-50 px-3 py-2 text-[13.5px] text-slate-700 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-200">
+          <div className="shrink-0 border-t border-slate-200 bg-slate-50 px-3 py-2 text-[13.5px] text-slate-700 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-200">
             <div className="flex items-center gap-1.5">
               <Monitor className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>{t('footerDefault')}</span>

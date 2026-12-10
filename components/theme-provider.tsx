@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { ThemeProvider as NextThemesProvider, useTheme } from "next-themes";
 import type { ThemeProviderProps } from "next-themes/dist/types";
-import { applyTheme, getDefaultTheme, themes, type ThemeName } from "@/lib/themes";
+import { applyTheme, getDefaultTheme, isThemeName, type ThemeName } from "@/lib/themes";
 import { applyVisualTheme } from "@/lib/visual-design-system";
 
 /**
@@ -18,8 +18,8 @@ function ThemePaletteSync() {
   useEffect(() => {
     if (resolvedTheme !== "light" && resolvedTheme !== "dark") return;
     const isDark = resolvedTheme === "dark";
-    const attr = document.documentElement.getAttribute("data-theme") as ThemeName | null;
-    const active: ThemeName = attr && attr in themes ? attr : getDefaultTheme();
+    const attr = document.documentElement.getAttribute("data-theme");
+    const active: ThemeName = isThemeName(attr) ? attr : getDefaultTheme();
     applyTheme(active, isDark, { persist: false });
     applyVisualTheme(active, isDark);
   }, [resolvedTheme]);
@@ -27,7 +27,7 @@ function ThemePaletteSync() {
   useEffect(() => {
     const onThemeChange = (e: Event) => {
       const detail = (e as CustomEvent<{ themeName?: string; isDark?: boolean }>).detail;
-      if (detail?.themeName && detail.themeName in themes) {
+      if (isThemeName(detail?.themeName)) {
         applyVisualTheme(detail.themeName, detail.isDark ?? document.documentElement.classList.contains("dark"));
       }
     };

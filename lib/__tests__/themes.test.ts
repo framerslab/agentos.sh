@@ -146,9 +146,31 @@ describe('lib/themes', () => {
     expect(env.storage.getItem('agentos-theme')).toBe('sakura-sunset');
     expect(env.storage.getItem('agentos-theme-version')).toBe(THEME_VERSION);
 
-    // Invalid stored palette falls back to twilight-neo.
+    // Invalid and inherited prototype keys fall back to twilight-neo without throwing.
     env.storage.setItem('agentos-theme', 'nonexistent-palette');
     expect(getDefaultTheme()).toBe('twilight-neo');
+    env.storage.setItem('agentos-theme', 'constructor');
+    expect(getDefaultTheme()).toBe('twilight-neo');
+    expect(() => applyTheme('constructor' as unknown as 'twilight-neo', true)).not.toThrow();
+  });
+
+  it('preserves a valid saved palette when localStorage reads succeed but quota blocks writes', () => {
+    Object.defineProperty(globalThis, 'localStorage', {
+      value: {
+        getItem(k: string) {
+          if (k === 'agentos-theme') return 'sakura-sunset';
+          if (k === 'agentos-theme-version') return '2026-04-01-old';
+          return null;
+        },
+        setItem() {
+          throw new Error('QuotaExceededError');
+        },
+      },
+      configurable: true,
+      writable: true,
+    });
+
+    expect(getDefaultTheme()).toBe('sakura-sunset');
   });
 
   it('survives SecurityError when localStorage is blocked', () => {

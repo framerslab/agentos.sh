@@ -821,11 +821,21 @@
     animation: brand-gradient-flow 9s linear infinite;
   }
 
-  /* High-contrast theme-aware hero capability card surface (works across Tailwind v3, Safari 16.1, and all 5 palettes) */
+  /* High-contrast theme-aware hero capability card & header surfaces with Safari 16.1 @supports fallback */
   .hero-cap-card {
     background-color: var(--color-background-secondary);
-    background-color: color-mix(in srgb, var(--color-background-secondary) 92%, transparent);
     border-color: var(--color-border-primary);
+  }
+  .site-header-backdrop {
+    background-color: var(--color-background-primary);
+  }
+  @supports (background-color: color-mix(in srgb, white 50%, black)) {
+    .hero-cap-card {
+      background-color: color-mix(in srgb, var(--color-background-secondary) 92%, transparent);
+    }
+    .site-header-backdrop {
+      background-color: color-mix(in oklab, var(--color-background-primary) 98%, transparent);
+    }
   }
   .hero-cap-card:hover {
     background-color: var(--color-background-tertiary);
