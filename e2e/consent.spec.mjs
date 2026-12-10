@@ -2,8 +2,9 @@
 //
 // CONSENT_BASE is where the built site is served, CONSENT_PAGES the paths to load (comma-separated),
 // CONSENT_PICTURES a folder for screenshots of the bar. The build under test carries made-up ids for
-// Plausible, Google Analytics 4, PostHog, and Microsoft Clarity. Every vendor request is answered
-// locally with an empty script so nothing leaves the runner.
+// Plausible, Google Analytics 4, PostHog, and Microsoft Clarity. Vendor requests are answered locally
+// with deterministic doubles so nothing leaves the runner while real client init/capture/opt-out
+// behavior is exercised end-to-end.
 import { test, expect } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -13,7 +14,22 @@ const PAGES = (process.env.CONSENT_PAGES || '/').split(',').map((p) => p.trim())
 const PICTURES = process.env.CONSENT_PICTURES || '';
 const GATED_VENDOR = /(^|\.)(googletagmanager\.com|google-analytics\.com|doubleclick\.net|clarity\.ms|bing\.com|posthog\.com)$/;
 const PLAUSIBLE_HOST = /(^|\.)analytics\.manic\.agency$/;
-const ANALYTICS_COOKIE = /^(_ga|_gid|_gat|_clck|_clsk|MUID|CLID|ANONCHK|ph)(_|$)/;
+const ANALYTICS_COOKIE = /^(_ga|_gid|_gat|_clck|_clsk|MUID|CLID|ANONCHK|ph|__ph)(_|$)/;
+
+const POSTHOG_MOCK = `
+window.__phCalls = window.__phCalls || [];
+window.posthog = {
+  init: function(key, opts) { window.__phCalls.push(['init', key, opts]); },
+  opt_in_capturing: function() { window.__phCalls.push(['opt_in']); },
+  opt_out_capturing: function() { window.__phCalls.push(['opt_out']); },
+  capture: function(ev, props) { window.__phCalls.push(['capture', ev, props]); }
+};
+`;
+
+const PLAUSIBLE_MOCK = `
+window.__plausibleEvents = window.__plausibleEvents || [];
+window.plausible = function(name, opts) { window.__plausibleEvents.push([name, opts]); };
+`;
 
 function matchesHost(url, pattern) {
   try {
@@ -27,7 +43,13 @@ async function watch(context, page) {
   const seen = { gated: [], plausible: [] };
   await context.route(
     (url) => GATED_VENDOR.test(url.hostname) || PLAUSIBLE_HOST.test(url.hostname),
-    (route) => route.fulfill({ status: 200, contentType: 'application/javascript', body: '' }),
+    (route) => {
+      const urlStr = route.request().url();
+      let body = '';
+      if (urlStr.includes('posthog.com/static/array.js')) body = POSTHOG_MOCK;
+      else if (urlStr.includes('analytics.manic.agency/js/script.js')) body = PLAUSIBLE_MOCK;
+      return route.fulfill({ status: 200, contentType: 'application/javascript', body });
+    },
   );
   page.on('request', (request) => {
     if (matchesHost(request.url(), GATED_VENDOR)) seen.gated.push(request.url());
@@ -56,7 +78,7 @@ async function gaDisabled(page, id) {
 async function settle(page) {
   await page.waitForLoadState('load');
   await page.waitForFunction(() => Boolean(window.agentosConsent), null, { timeout: 20000 });
-  await page.waitForTimeout(1800);
+  await page.waitForTimeout(1500);
 }
 
 for (const path of PAGES) {
@@ -75,12 +97,17 @@ for (const path of PAGES) {
       expect(await analyticsCookies(context)).toEqual([]);
     });
 
-    test('Reject all keeps gated vendors off and disables Plausible on the next page', async ({ context, page }) => {
+    test('Reject all keeps gated vendors off, blocks same-page Plausible calls, and disables Plausible on reload', async ({ context, page }) => {
       const seen = await watch(context, page);
       await page.goto(BASE + path);
+      await settle(page);
       await key(page, 'Reject all').click();
       await expect(bar(page)).toHaveCount(0);
       expect(await page.evaluate(() => localStorage.getItem('plausible_ignore'))).toBe('true');
+
+      // Runtime Plausible gate blocks same-page calls immediately after rejection.
+      await page.evaluate(() => window.plausible && window.plausible('test-after-reject'));
+      expect(await page.evaluate(() => window.__plausibleEvents || [])).toEqual([]);
 
       seen.gated.length = 0;
       seen.plausible.length = 0;
@@ -92,9 +119,9 @@ for (const path of PAGES) {
       expect(await analyticsCookies(context)).toEqual([]);
     });
 
-    test('Choose shows count on by default, measure & record off, and Measurement alone loads GA4 + PostHog only', async ({ context, page }) => {
+    test('Choose shows count on by default, measure & record off, and Measurement alone loads GA4 + PostHog with path-only pageview', async ({ context, page }) => {
       const seen = await watch(context, page);
-      await page.goto(BASE + path);
+      await page.goto(BASE + path + '?token=secret123');
       await key(page, 'Choose').click();
       const switches = bar(page).getByRole('switch');
       await expect(switches).toHaveCount(3);
@@ -109,9 +136,41 @@ for (const path of PAGES) {
       expect(seen.gated.some((u) => u.includes('googletagmanager.com/gtag/js'))).toBe(true);
       expect(seen.gated.some((u) => u.includes('posthog.com/static/array.js'))).toBe(true);
       expect(seen.gated.some((u) => u.includes('clarity.ms'))).toBe(false);
+
+      // PostHog initialized with opt_out_capturing_by_default, opted in, and sent one path-only $pageview (no query string).
+      const phCalls = await page.evaluate(() => window.__phCalls || []);
+      const initCall = phCalls.find((c) => c[0] === 'init');
+      expect(initCall?.[2]?.opt_out_capturing_by_default).toBe(true);
+      expect(initCall?.[2]?.person_profiles).toBe('identified_only');
+      expect(initCall?.[2]?.autocapture).toBe(false);
+      const pvCalls = phCalls.filter((c) => c[0] === 'capture' && c[1] === '$pageview');
+      expect(pvCalls).toHaveLength(1);
+      expect(pvCalls[0][2].$current_url).not.toContain('secret123');
+
+      // Saving an unrelated toggle must NOT emit a duplicate $pageview.
+      await page.locator('[data-analytics-choices]').first().click();
+      await bar(page).getByRole('switch', { name: 'Cookieless page counts' }).click();
+      await key(page, 'Save choices').click();
+      await settle(page);
+      const pvAfter = await page.evaluate(() => (window.__phCalls || []).filter((c) => c[0] === 'capture' && c[1] === '$pageview'));
+      expect(pvAfter).toHaveLength(1);
     });
 
-    test('Accept all loads GA4, PostHog, and Clarity, and turning them off from footer clears all vendor cookies', async ({ context, page }) => {
+    test('returning visitor with pre-PostHog GA-only consent does NOT load PostHog until re-disclosed', async ({ context, page }) => {
+      await context.addInitScript(() => {
+        localStorage.setItem(
+          'analytics_consent_purposes',
+          JSON.stringify({ purposes: { measure: true, record: false }, chosenAt: '2026-11-11T00:00:00Z', version: '2026-11-11' }),
+        );
+      });
+      const seen = await watch(context, page);
+      await page.goto(BASE + path);
+      await settle(page);
+      expect(seen.gated.some((u) => u.includes('googletagmanager.com/gtag/js'))).toBe(true);
+      expect(seen.gated.some((u) => u.includes('posthog.com'))).toBe(false);
+    });
+
+    test('Accept all loads GA4, PostHog, and Clarity, and turning them off from footer opts out PostHog and clears all cookies', async ({ context, page }) => {
       const seen = await watch(context, page);
       await page.goto(BASE + path);
       await key(page, 'Accept all').click();
@@ -122,7 +181,12 @@ for (const path of PAGES) {
 
       const host = new URL(BASE).hostname;
       await context.addCookies(
-        ['_ga', '_ga_TEST', '_clck', '_clsk', 'ph_test_posthog'].map((name) => ({ name, value: '1', domain: host, path: '/' })),
+        ['_ga', '_ga_TEST', '_clck', '_clsk', 'ph_test_posthog', '__ph_opt_in_out_test'].map((name) => ({
+          name,
+          value: '1',
+          domain: host,
+          path: '/',
+        })),
       );
       await page.reload();
       await settle(page);
@@ -138,6 +202,7 @@ for (const path of PAGES) {
       await record.click();
       await key(page, 'Save choices').click();
       expect(await analyticsCookies(context)).toEqual([]);
+      expect(await page.evaluate(() => (window.__phCalls || []).some((c) => c[0] === 'opt_out'))).toBe(true);
 
       seen.gated.length = 0;
       seen.plausible.length = 0;
@@ -147,7 +212,7 @@ for (const path of PAGES) {
       expect(seen.plausible).toEqual([]);
     });
 
-    test('turning a purpose off in one tab stops it in another open tab', async ({ context, page }) => {
+    test('turning a purpose off in one tab stops GA4, PostHog, and Clarity in another open tab', async ({ context, page }) => {
       await watch(context, page);
       await page.goto(BASE + path);
       await key(page, 'Accept all').click();
@@ -169,6 +234,7 @@ for (const path of PAGES) {
       await key(page, 'Save choices').click();
       const id = await gaId(other);
       await expect.poll(() => gaDisabled(other, id)).toBe(true);
+      await expect.poll(() => other.evaluate(() => (window.__phCalls || []).some((c) => c[0] === 'opt_out'))).toBe(true);
       await expect.poll(() => other.evaluate(() => window.__clarityCalls.some((c) => c[0] === 'stop'))).toBe(true);
     });
 
@@ -217,7 +283,12 @@ for (const path of PAGES) {
       await context.addInitScript(() => {
         Storage.prototype.getItem = function (k) {
           return k === 'analytics_consent_purposes'
-            ? JSON.stringify({ purposes: { count: true, measure: true, record: true }, chosenAt: '2026-12-10T00:00:00Z', version: 'test' })
+            ? JSON.stringify({
+                purposes: { count: true, measure: true, record: true },
+                vendors: { ga: true, posthog: true, clarity: true, plausible: true },
+                chosenAt: '2026-12-10T00:00:00Z',
+                version: 'test',
+              })
             : null;
         };
         Storage.prototype.setItem = () => {
@@ -253,7 +324,12 @@ for (const path of PAGES) {
         Object.defineProperty(Navigator.prototype, 'globalPrivacyControl', { get: () => true });
         localStorage.setItem(
           'analytics_consent_purposes',
-          JSON.stringify({ purposes: { count: true, measure: true, record: true }, chosenAt: '2026-12-10T00:00:00Z', version: 'test' }),
+          JSON.stringify({
+            purposes: { count: true, measure: true, record: true },
+            vendors: { ga: true, posthog: true, clarity: true, plausible: true },
+            chosenAt: '2026-12-10T00:00:00Z',
+            version: 'test',
+          }),
         );
       });
       const seen = await watch(context, page);

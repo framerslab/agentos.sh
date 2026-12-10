@@ -18,7 +18,8 @@
  * No request goes to Google, PostHog, or Microsoft before its purpose is on.
  * A browser sending Global Privacy Control or Do Not Track gets zero vendors
  * (Plausible included) and no bar. Any element with [data-analytics-choices]
- * reopens the choices. Listens to `agentos:menu` to stay out of the mobile nav drawer.
+ * reopens the choices. Reads the mobile menu button's aria-expanded state on
+ * start and listens to `agentos:menu` so the bar never covers the nav drawer.
  */
 (function () {
   'use strict';
@@ -30,7 +31,7 @@
   var VERSION = '2026-12-10';
   var GOOGLE_COOKIES = ['_ga', '_gid', '_gat'];
   var CLARITY_COOKIES = ['_clck', '_clsk', 'CLID', 'MUID', 'ANONCHK'];
-  var POSTHOG_COOKIES = ['ph'];
+  var POSTHOG_COOKIES = ['ph', '__ph'];
 
   var script = document.currentScript || document.querySelector('script[src*="/consent/consent.js"]');
   var data = (script && script.dataset) || {};
@@ -88,6 +89,15 @@
     return { count: hasCount, measure: false, record: false };
   }
 
+  function currentVendors() {
+    return {
+      ga: Boolean(ids.ga),
+      posthog: Boolean(ids.posthog),
+      clarity: Boolean(ids.clarity),
+      plausible: hasCount,
+    };
+  }
+
   function signalOff() {
     var n = navigator;
     return (
@@ -98,7 +108,10 @@
     );
   }
 
+  // The choice made on this page, kept in memory too. When storage refuses writes, the page's own
+  // choice wins over anything older that storage still holds.
   var remembered = null;
+  var rememberedVendors = null;
   var writeFailed = false;
 
   function copy(purposes) {
@@ -111,8 +124,10 @@
       : null;
   }
 
-  function readStored() {
-    if (writeFailed && remembered) return copy(remembered);
+  function readRecord() {
+    if (writeFailed && remembered) {
+      return { purposes: copy(remembered), vendors: rememberedVendors || currentVendors() };
+    }
     try {
       var raw = localStorage.getItem(KEY);
       if (!raw) return null;
@@ -126,10 +141,26 @@
         typeof p.count === 'boolean'
           ? p.count === true
           : hasCount && (measure || record);
-      return { count: count, measure: measure, record: record };
+      // Vendors disclosed when the visitor saved this record. Older records (or records saved before
+      // PostHog was configured) omit `vendors.posthog: true`, keeping PostHog off until re-disclosed.
+      var v = value.vendors && typeof value.vendors === 'object' ? value.vendors : null;
+      var vendors = {
+        ga: v ? v.ga === true : Boolean(ids.ga),
+        posthog: v ? v.posthog === true : false,
+        clarity: v ? v.clarity === true : Boolean(ids.clarity),
+        plausible: v ? v.plausible === true : hasCount,
+      };
+      return { purposes: { count: count, measure: measure, record: record }, vendors: vendors };
     } catch (e) {
-      return copy(remembered);
+      return remembered
+        ? { purposes: copy(remembered), vendors: rememberedVendors || currentVendors() }
+        : null;
     }
+  }
+
+  function readStored() {
+    var rec = readRecord();
+    return rec ? rec.purposes : null;
   }
 
   function effective() {
@@ -137,17 +168,26 @@
     return readStored() || defaults();
   }
 
+  function posthogDisclosed() {
+    if (!ids.posthog) return false;
+    var rec = readRecord();
+    return Boolean(rec && rec.vendors && rec.vendors.posthog === true);
+  }
+
   function setPlausibleIgnore(ignore) {
     try {
       if (ignore) localStorage.setItem(PLAUSIBLE_IGNORE_KEY, 'true');
       else localStorage.removeItem(PLAUSIBLE_IGNORE_KEY);
+      return true;
     } catch (e) {
-      /* storage blocked */
+      /* Storage blocked: runtime gate below still suppresses same-page Plausible calls. */
+      return false;
     }
   }
 
   function store(purposes) {
     remembered = copy(purposes);
+    rememberedVendors = currentVendors();
     setPlausibleIgnore(!purposes.count);
     try {
       localStorage.setItem(
@@ -158,6 +198,7 @@
             measure: purposes.measure === true,
             record: purposes.record === true,
           },
+          vendors: rememberedVendors,
           chosenAt: new Date().toISOString(),
           version: VERSION,
         }),
@@ -166,9 +207,13 @@
       writeFailed = false;
     } catch (e) {
       writeFailed = true;
+      /* Storage blocked: the choice holds in memory for this page. */
     }
   }
 
+  // A vendor may write its cookie host-only or on any parent domain (Google Analytics writes _ga on
+  // the top domain it can reach), so the cookie is expired once without a domain and once on each
+  // parent domain. A domain the browser refuses is ignored.
   function dropCookie(name) {
     var parts = location.hostname.split('.');
     var domains = [''];
@@ -178,6 +223,8 @@
     }
   }
 
+  // Removes every cookie named exactly as a prefix or starting with prefix + "_" (_ga_<property id>,
+  // ph_<key>_posthog, __ph_opt_in_out_<key>).
   function clearCookies(prefixes) {
     var cookies = document.cookie ? document.cookie.split(';') : [];
     for (var i = 0; i < cookies.length; i++) {
@@ -191,36 +238,84 @@
     }
   }
 
-  function clearPostHogStorage() {
+  function clearStorageWithPrefix(storageObj, prefixes) {
     try {
       var toRemove = [];
-      for (var i = 0; i < localStorage.length; i++) {
-        var k = localStorage.key(i);
-        if (k && k.indexOf('ph_') === 0) toRemove.push(k);
+      for (var i = 0; i < storageObj.length; i++) {
+        var k = storageObj.key(i);
+        if (!k) continue;
+        for (var j = 0; j < prefixes.length; j++) {
+          if (k.indexOf(prefixes[j]) === 0) {
+            toRemove.push(k);
+            break;
+          }
+        }
       }
-      for (var j = 0; j < toRemove.length; j++) localStorage.removeItem(toRemove[j]);
+      for (var r = 0; r < toRemove.length; r++) storageObj.removeItem(toRemove[r]);
     } catch (e) {
       /* storage blocked */
     }
   }
 
+  function clearPostHogStorage() {
+    var prefixes = ['ph_', '__ph_'];
+    clearStorageWithPrefix(localStorage, prefixes);
+    clearStorageWithPrefix(sessionStorage, prefixes);
+  }
+
   var loaded = { count: false, ga: false, posthog: false, record: false };
+  var loading = { count: false, posthog: false };
   var clarityStopped = false;
   var posthogInitialized = false;
+  var posthogActive = false;
+  var lastPostHogPath = null;
+  var plausibleActive = false;
+  var originalPlausible = null;
+  var historyBridged = false;
+
+  function installPlausibleGate() {
+    // Wrap window.plausible so same-page rejection suppresses custom/SPA Plausible calls even if
+    // localStorage refuses writes for plausible_ignore.
+    if (typeof window.plausible === 'function' && !window.plausible.__aocWrapped) {
+      originalPlausible = window.plausible;
+      var gated = function () {
+        if (!plausibleActive || !effective().count) return;
+        return originalPlausible.apply(this, arguments);
+      };
+      gated.__aocWrapped = true;
+      window.plausible = gated;
+    }
+  }
 
   function startPlausible(domain, host) {
+    plausibleActive = true;
     setPlausibleIgnore(false);
-    if (loaded.count) return;
-    loaded.count = true;
+    if (loaded.count || loading.count) {
+      installPlausibleGate();
+      return;
+    }
+    loading.count = true;
     var tag = document.createElement('script');
     tag.defer = true;
     tag.setAttribute('data-domain', domain);
     tag.src = host + '/js/script.js';
+    tag.onload = function () {
+      loading.count = false;
+      loaded.count = true;
+      installPlausibleGate();
+    };
+    tag.onerror = function () {
+      loading.count = false;
+      loaded.count = false;
+      if (tag.parentNode) tag.parentNode.removeChild(tag);
+    };
     document.head.appendChild(tag);
   }
 
   function stopPlausible() {
+    plausibleActive = false;
     setPlausibleIgnore(true);
+    installPlausibleGate();
   }
 
   function startGoogle(id) {
@@ -253,6 +348,7 @@
     document.head.appendChild(tag);
   }
 
+  // Google's documented opt-out: with window['ga-disable-<id>'] true, gtag.js sends nothing more.
   function stopGoogle(id) {
     if (id) window['ga-disable-' + id] = true;
     if (typeof window.gtag === 'function') {
@@ -261,12 +357,40 @@
     clearCookies(GOOGLE_COOKIES);
   }
 
+  function capturePostHogPathView() {
+    if (!posthogActive || !effective().measure || !posthogDisclosed()) return;
+    if (!window.posthog || typeof window.posthog.capture !== 'function') return;
+    var path = location.pathname;
+    if (path === lastPostHogPath) return;
+    lastPostHogPath = path;
+    window.posthog.capture('$pageview', {
+      $current_url: location.origin + path,
+    });
+  }
+
+  function ensureHistoryBridge() {
+    if (historyBridged || typeof history === 'undefined') return;
+    historyBridged = true;
+    // Capture SPA route changes within the persistent Next.js layout (path-only, never query strings).
+    ['pushState', 'replaceState'].forEach(function (method) {
+      var orig = history[method];
+      if (typeof orig !== 'function') return;
+      history[method] = function () {
+        var result = orig.apply(this, arguments);
+        capturePostHogPathView();
+        return result;
+      };
+    });
+    window.addEventListener('popstate', capturePostHogPathView);
+  }
+
   function initPostHogClient(key) {
     if (!window.posthog || typeof window.posthog.init !== 'function') return;
     if (!posthogInitialized) {
       posthogInitialized = true;
       window.posthog.init(key, {
         api_host: 'https://us.i.posthog.com',
+        opt_out_capturing_by_default: true,
         person_profiles: 'identified_only',
         autocapture: false,
         capture_pageview: false,
@@ -274,39 +398,56 @@
         disable_session_recording: true,
         disable_surveys: true,
       });
-    } else if (typeof window.posthog.opt_in_capturing === 'function') {
-      window.posthog.opt_in_capturing();
     }
-    if (typeof window.posthog.capture === 'function') {
-      window.posthog.capture('$pageview', {
-        $current_url: location.origin + location.pathname,
-      });
+    // Only opt in and emit the initial pageview on an inactive -> active transition so toggling
+    // unrelated purposes or receiving a cross-tab storage event never duplicates $pageview.
+    if (!posthogActive) {
+      if (typeof window.posthog.opt_in_capturing === 'function') {
+        window.posthog.opt_in_capturing();
+      }
+      posthogActive = true;
+      lastPostHogPath = null;
+      ensureHistoryBridge();
+      capturePostHogPathView();
     }
   }
 
   function startPostHog(key) {
+    if (!posthogDisclosed()) return;
     if (loaded.posthog) {
       initPostHogClient(key);
       return;
     }
-    loaded.posthog = true;
+    if (loading.posthog) return;
+    loading.posthog = true;
     var tag = document.createElement('script');
     tag.async = true;
     tag.src = 'https://us-assets.i.posthog.com/static/array.js';
     tag.onload = function () {
-      if (effective().measure) initPostHogClient(key);
+      loading.posthog = false;
+      loaded.posthog = true;
+      if (effective().measure && posthogDisclosed()) initPostHogClient(key);
+    };
+    tag.onerror = function () {
+      loading.posthog = false;
+      loaded.posthog = false;
+      if (tag.parentNode) tag.parentNode.removeChild(tag);
     };
     document.head.appendChild(tag);
   }
 
+  // Stop PostHog capturing without calling reset() (which would generate a new anonymous id),
+  // and clear both ph_* and __ph_* cookies/storage entries.
   function stopPostHog() {
-    if (window.posthog && typeof window.posthog.opt_out_capturing === 'function') {
+    if (posthogActive && window.posthog && typeof window.posthog.opt_out_capturing === 'function') {
       try {
         window.posthog.opt_out_capturing();
       } catch (e) {
         /* ignore */
       }
     }
+    posthogActive = false;
+    lastPostHogPath = null;
     clearCookies(POSTHOG_COOKIES);
     clearPostHogStorage();
   }
@@ -325,12 +466,15 @@
       tag.src = 'https://www.clarity.ms/tag/' + encodeURIComponent(id);
       document.head.appendChild(tag);
     } else if (clarityStopped) {
+      // Turned off and on again on the same page: stop ended the recording, so start resumes it.
       window.clarity('start');
     }
     clarityStopped = false;
     window.clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: 'granted' });
   }
 
+  // consentv2 with analytics_Storage denied makes Clarity drop its cookies; stop ends the recording on
+  // this page, which otherwise carries on cookieless until a full page load.
   function stopClarity() {
     if (typeof window.clarity === 'function') {
       window.clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: 'denied' });
@@ -349,7 +493,7 @@
     if (purposes.measure && ids.ga) startGoogle(ids.ga);
     else stopGoogle(ids.ga);
 
-    if (purposes.measure && ids.posthog) startPostHog(ids.posthog);
+    if (purposes.measure && ids.posthog && posthogDisclosed()) startPostHog(ids.posthog);
     else stopPostHog();
 
     if (purposes.record && hasRecord) startClarity(ids.clarity);
@@ -388,10 +532,15 @@
     '@media (prefers-reduced-motion:reduce){.aoc-track,.aoc-track::after{transition:none}}' +
     '@media print{.aoc{display:none}}';
 
+  function readMenuOpenFromDom() {
+    var btn = document.querySelector('[aria-controls="mobile-menu"]');
+    return Boolean(btn && btn.getAttribute('aria-expanded') === 'true');
+  }
+
   var root = null;
   var draft = defaults();
   var expanded = false;
-  var menuOpen = false;
+  var menuOpen = readMenuOpenFromDom();
 
   function el(tag, className, text) {
     var node = document.createElement(tag);
@@ -576,9 +725,12 @@
     if (root) root.style.display = menuOpen ? 'none' : '';
   });
 
+  // A choice saved in another tab applies here too, so withdrawing in one tab stops the vendors in all.
   window.addEventListener('storage', function (event) {
     if (event.key !== KEY) return;
+    // Another tab wrote or removed the choice, so storage works and holds the newest answer.
     remembered = null;
+    rememberedVendors = null;
     writeFailed = false;
     apply(effective());
     if (root && readStored() !== null) close();
@@ -589,6 +741,7 @@
   });
 
   function start() {
+    menuOpen = readMenuOpenFromDom();
     apply(effective());
     if (PURPOSES.length > 0 && !signalOff() && readStored() === null) {
       draft = defaults();
