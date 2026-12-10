@@ -1,5 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { formatUtcDate, estimateReadingTimeMinutes, slugifyHeading } from '../format-date';
+import {
+  createHeadingSlugger,
+  estimateReadingTimeMinutes,
+  formatUtcDate,
+  slugifyHeading,
+  stripAngleBracketTags,
+} from '../format-date';
 
 describe('formatUtcDate', () => {
   it('formats YYYY-MM-DD deterministically in UTC without off-by-one shift', () => {
@@ -36,7 +42,7 @@ describe('estimateReadingTimeMinutes', () => {
   });
 });
 
-describe('slugifyHeading', () => {
+describe('slugifyHeading and createHeadingSlugger', () => {
   it('produces consistent anchors across MarkdownRenderer and TableOfContents', () => {
     expect(slugifyHeading('Part 1: LongMemEval-S, with and without the reader router')).toBe(
       'part-1-longmemeval-s-with-and-without-the-reader-router',
@@ -50,5 +56,17 @@ describe('slugifyHeading', () => {
     expect(slugifyHeading('<em>Adaptive</em> Intelligence')).toBe(
       'adaptive-intelligence',
     );
+  });
+
+  it('strips nested angle-bracket sequences cleanly', () => {
+    expect(stripAngleBracketTags('Hello <scr<script>ipt>world')).toBe('Hello iptworld');
+  });
+
+  it('deduplicates repeated headings deterministically', () => {
+    const nextSlug = createHeadingSlugger();
+    expect(nextSlug('Architecture')).toBe('architecture');
+    expect(nextSlug('Benchmarks')).toBe('benchmarks');
+    expect(nextSlug('Architecture')).toBe('architecture-2');
+    expect(nextSlug('Architecture')).toBe('architecture-3');
   });
 });

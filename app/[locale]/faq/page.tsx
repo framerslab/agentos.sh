@@ -287,7 +287,7 @@ export default async function FAQPage({ params: { locale } }: Props) {
 
       {/* Subtle gradient backdrop matching the about page */}
       <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute inset-0 bg-gradient-to-br from-purple-500/8 via-transparent to-cyan-500/8" />
+        <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 via-transparent to-cyan-500/10" />
         <div className="absolute inset-y-0 right-0 w-1/2 bg-gradient-to-l from-violet-500/10 to-transparent blur-3xl opacity-40" />
       </div>
 

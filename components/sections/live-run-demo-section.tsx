@@ -925,15 +925,15 @@ function UsageBlock({ usage }: { usage: DemoOutput['usage'] }) {
 function OutputPanel({ demo }: { demo: DemoData }) {
   const { output } = demo
   return (
-    <div className="group/panel relative overflow-hidden rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-elevated)]/70 backdrop-blur-xl shadow-[0_8px_30px_-12px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_30px_-12px_rgba(0,0,0,0.6)] ring-1 ring-[var(--color-accent-primary)]/5 transition-all duration-300 hover:ring-[var(--color-accent-primary)]/15 hover:shadow-[0_12px_40px_-12px_rgba(0,0,0,0.25)] dark:hover:shadow-[0_12px_40px_-12px_rgba(0,0,0,0.7)]">
+        <div className="group/panel relative overflow-hidden rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-elevated)] backdrop-blur-xl shadow-[0_8px_30px_-12px_rgba(0,0,0,0.15)] dark:shadow-[0_8px_30px_-12px_rgba(0,0,0,0.6)] ring-1 ring-violet-500/10 transition-all duration-300 hover:ring-violet-500/25 hover:shadow-[0_12px_40px_-12px_rgba(0,0,0,0.25)] dark:hover:shadow-[0_12px_40px_-12px_rgba(0,0,0,0.7)]">
       {/* Top accent gradient line — subtle but signals "this is the live
           surface" without screaming. Stronger on the right where the
           status badge sits. */}
       <div
-        className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[var(--color-accent-primary)]/40 to-emerald-400/60"
+        className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-violet-500/40 to-emerald-400/60"
         aria-hidden="true"
       />
-      <div className="flex items-center justify-between border-b border-[var(--color-border-subtle)] bg-[var(--color-background-tertiary)]/50 backdrop-blur-sm px-4 py-2.5">
+      <div className="flex items-center justify-between border-b border-[var(--color-border-subtle)] bg-[var(--color-background-tertiary)] px-4 py-2.5">
         <div className="flex items-center gap-3">
           {/* Real macOS traffic-light dots — subtle nostalgia, evokes
               "this is a terminal session" without the gray-pellet look. */}
@@ -1091,12 +1091,12 @@ export function LiveRunDemoSection() {
       <div className="relative mb-6 -mx-4 sm:mx-0">
         {/* Left edge fade — only visible on horizontal-scroll viewports */}
         <div
-          className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-[var(--color-background-primary)] via-[var(--color-background-primary)]/80 to-transparent sm:hidden"
+          className="pointer-events-none absolute inset-y-0 left-0 z-10 w-10 bg-gradient-to-r from-[var(--color-background-primary)] to-transparent sm:hidden"
           aria-hidden="true"
         />
         {/* Right edge fade */}
         <div
-          className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-[var(--color-background-primary)] via-[var(--color-background-primary)]/80 to-transparent sm:hidden"
+          className="pointer-events-none absolute inset-y-0 right-0 z-10 w-10 bg-gradient-to-l from-[var(--color-background-primary)] to-transparent sm:hidden"
           aria-hidden="true"
         />
         <div className="overflow-x-auto px-4 sm:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -1109,7 +1109,7 @@ export function LiveRunDemoSection() {
                 className={
                   'group inline-flex shrink-0 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-all duration-200 ' +
                   (d.id === activeId
-                    ? 'border border-[var(--color-border-interactive)] bg-[var(--color-background-elevated)] text-[var(--color-text-primary)] shadow-sm ring-1 ring-[var(--color-accent-primary)]/25'
+                    ? 'border border-[var(--color-border-interactive)] bg-[var(--color-background-elevated)] text-[var(--color-text-primary)] shadow-sm ring-1 ring-violet-500/25'
                     : 'border border-transparent bg-transparent text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-background-secondary)]')
                 }
               >

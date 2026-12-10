@@ -43,11 +43,11 @@ export async function generateMetadata({ params: { locale } }: Props) {
 }
 
 const categoryColors: Record<string, string> = {
-  Engineering: 'bg-blue-500/12 text-blue-700 dark:text-blue-300 border-blue-500/25',
-  Announcements: 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/25',
-  Comparison: 'bg-purple-500/12 text-purple-700 dark:text-purple-300 border-purple-500/25',
-  Tutorial: 'bg-orange-500/12 text-orange-700 dark:text-orange-300 border-orange-500/25',
-  'Case Study': 'bg-cyan-500/12 text-cyan-700 dark:text-cyan-300 border-cyan-500/25',
+  Engineering: 'bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/25',
+  Announcements: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/25',
+  Comparison: 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/25',
+  Tutorial: 'bg-orange-500/15 text-orange-700 dark:text-orange-300 border-orange-500/25',
+  'Case Study': 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border-cyan-500/25',
 };
 
 export default async function BlogPage({ params: { locale } }: Props) {
@@ -73,7 +73,7 @@ export default async function BlogPage({ params: { locale } }: Props) {
       />
 
       <div className="pointer-events-none absolute inset-0">
-        <div className="absolute inset-0 bg-gradient-to-br from-purple-500/8 via-transparent to-cyan-500/8" />
+        <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 via-transparent to-cyan-500/10" />
       </div>
 
       <div className="relative z-10 mx-auto max-w-6xl px-4 pb-24 pt-24 sm:px-6 sm:pt-28 lg:px-8">
@@ -111,7 +111,7 @@ export default async function BlogPage({ params: { locale } }: Props) {
                 const href = `/${locale}/blog/${post.slug}`;
                 const colorClass =
                   categoryColors[post.category || ''] ||
-                  'bg-slate-500/12 text-slate-700 dark:text-slate-300 border-slate-500/25';
+                  'bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/25';
                 const readMins = estimateReadingTimeMinutes(post.content);
                 return (
                   <article key={post.slug} className="group">
@@ -172,7 +172,7 @@ export default async function BlogPage({ params: { locale } }: Props) {
 
         {standardPosts.length > 0 && (
           <section aria-labelledby="all-posts-heading">
-            {featuredPosts.length > 0 && (
+            {featuredPosts.length > 0 ? (
               <div className="mb-6 flex items-center gap-3">
                 <span
                   aria-hidden="true"
@@ -185,6 +185,10 @@ export default async function BlogPage({ params: { locale } }: Props) {
                   All posts
                 </h2>
               </div>
+            ) : (
+              <h2 id="all-posts-heading" className="sr-only">
+                All posts
+              </h2>
             )}
             <PaginatedPosts
               posts={standardPosts.map<PaginatedPost>((p) => ({

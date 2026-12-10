@@ -101,7 +101,7 @@ export default function GuidePage({ params }: Props) {
             {/* Header */}
             <header className="mb-8 pb-8 border-b border-[var(--color-border-subtle)]">
               <div className="flex flex-wrap items-center gap-3 mb-4">
-                <span className="px-3 py-1 rounded-full text-sm font-semibold border border-violet-500/30 bg-violet-500/12 text-[var(--color-text-link)]">
+                <span className="px-3 py-1 rounded-full text-sm font-semibold border border-violet-500/30 bg-violet-500/15 text-[var(--color-text-link)]">
                   {guide.category}
                 </span>
                 {guide.lastModified && (

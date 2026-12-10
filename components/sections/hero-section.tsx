@@ -16,7 +16,7 @@ const ResponsiveNeuralConstellation = dynamic(
     ssr: false,
     loading: () => (
       <div
-        className="mx-auto h-[320px] w-[320px] sm:h-[400px] sm:w-[400px] rounded-full"
+        className="mx-auto h-[280px] w-[280px] rounded-full sm:h-[360px] sm:w-[360px] lg:h-[420px] lg:w-[420px] xl:h-[480px] xl:w-[480px]"
         style={{
           background:
             'radial-gradient(circle, rgba(139,92,246,0.18) 0%, rgba(56,224,245,0.06) 50%, transparent 72%)',
@@ -42,7 +42,7 @@ const HeroSectionInner = memo(function HeroSectionInner() {
   const [npmMonthly, setNpmMonthly] = useState<number | null>(null);
   const [mounted, setMounted] = useState(false);
   const [morphFontSize, setMorphFontSize] = useState(48);
-  const isDark = resolvedTheme !== 'light';
+  const isDark = mounted ? resolvedTheme !== 'light' : true;
 
   useEffect(() => {
     setMounted(true);
@@ -147,7 +147,7 @@ const HeroSectionInner = memo(function HeroSectionInner() {
             <h1
               aria-label="Emergent intelligence for adaptive agents"
               className="mb-5 font-bold tracking-[-0.025em] text-[34px] sm:text-[44px] lg:text-[56px] leading-[1.12] text-[var(--color-text-primary)]"
-              itemProp="name"
+              itemProp="headline"
             >
               <span aria-hidden="true">
                 <ParticleMorphText

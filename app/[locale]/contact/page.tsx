@@ -79,7 +79,7 @@ export default function ContactPage({ params: { locale } }: Props) {
       />
 
       <div className="pointer-events-none absolute inset-0">
-        <div className="absolute inset-0 bg-gradient-to-br from-purple-500/8 via-transparent to-cyan-500/8" />
+        <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 via-transparent to-cyan-500/10" />
       </div>
 
       <div className="relative z-10 mx-auto max-w-5xl space-y-14 px-4 pb-24 pt-24 sm:px-6 sm:pt-28 lg:px-8">

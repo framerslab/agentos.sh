@@ -1,5 +1,5 @@
 /**
- * Deterministic UTC date formatting and reading-time utilities.
+ * Deterministic UTC date formatting, reading-time estimation, and heading anchor helpers.
  *
  * All blog/guide frontmatter dates are ISO date strings (`YYYY-MM-DD`).
  * Passing them directly to `new Date(s).toLocaleDateString()` without an
@@ -41,7 +41,6 @@ export function estimateReadingTimeMinutes(markdown: string, wordsPerMinute = 22
   const plain = markdown
     .replace(/```[\s\S]*?```/g, (block) => {
       const words = block.replace(/```[^\n]*\n?/g, '').trim().split(/\s+/).filter(Boolean);
-      // Code reads slower than prose but shorter lines; count ~half weight.
       return ' word'.repeat(Math.ceil(words.length * 0.5));
     })
     .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
@@ -53,16 +52,54 @@ export function estimateReadingTimeMinutes(markdown: string, wordsPerMinute = 22
 }
 
 /**
+ * Linear-time angle-bracket tag stripper for deriving plain display labels and
+ * anchor IDs from Markdown headings that contain inline HTML (e.g. `<em>...</em>`).
+ * Uses a single-pass character scan rather than regex replacement so nested or
+ * malformed angle brackets leave no residual tag delimiters.
+ */
+export function stripAngleBracketTags(input: string): string {
+  let out = '';
+  let depth = 0;
+  for (let i = 0; i < input.length; i++) {
+    const ch = input[i];
+    if (ch === '<') {
+      depth += 1;
+    } else if (ch === '>') {
+      if (depth > 0) depth -= 1;
+    } else if (depth === 0) {
+      out += ch;
+    }
+  }
+  return out;
+}
+
+/**
  * Generates a URL-safe heading anchor slug matching MarkdownRenderer and TableOfContents.
  * Preserves literal underscores inside identifiers (e.g. `spawn_specialist`, `call_forged_tool`)
  * while stripping inline HTML tags and Markdown emphasis/code delimiters.
  */
 export function slugifyHeading(text: string): string {
-  return text
-    .replace(/<[^>]+>/g, '')
+  return stripAngleBracketTags(text)
     .replace(/[`*~]/g, '')
     .trim()
     .toLowerCase()
     .replace(/\s+/g, '-')
     .replace(/[^\w-]/g, '');
+}
+
+/**
+ * Creates a per-document deduplicating heading slugger so repeated headings in
+ * the same article (e.g. three `### Architecture` sections) receive unique,
+ * stable IDs (`architecture`, `architecture-2`, `architecture-3`) identically in
+ * both `TableOfContents` and `MarkdownRenderer`.
+ */
+export function createHeadingSlugger(): (text: string) => string {
+  const counts = new Map<string, number>();
+  return (text: string) => {
+    const base = slugifyHeading(text);
+    if (!base) return '';
+    const seen = counts.get(base) ?? 0;
+    counts.set(base, seen + 1);
+    return seen === 0 ? base : `${base}-${seen + 1}`;
+  };
 }

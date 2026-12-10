@@ -40,7 +40,7 @@ export function CodeSnippet({
   showCopy = true,
 }: CodeSnippetProps) {
   const { copied, copy } = useCopyToClipboard();
-  const tokens = useMemo(() => tokenizeCode(code), [code]);
+  const tokens = useMemo(() => tokenizeCode(code, language), [code, language]);
   const headerLabel = filename || title || language;
 
   return (
@@ -53,7 +53,7 @@ export function CodeSnippet({
             <span className="h-2.5 w-2.5 rounded-full bg-rose-400/70" aria-hidden="true" />
             <span className="h-2.5 w-2.5 rounded-full bg-amber-300/70" aria-hidden="true" />
             <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/70" aria-hidden="true" />
-            <span className="ml-2 truncate font-mono text-xs sm:text-sm text-slate-300">
+            <span className="ml-2 truncate font-mono text-sm text-slate-300">
               {headerLabel}
             </span>
           </div>
@@ -62,7 +62,7 @@ export function CodeSnippet({
               type="button"
               onClick={() => copy(code)}
               aria-label={copied ? 'Code copied' : 'Copy code'}
-              className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs sm:text-sm font-medium text-slate-200 transition-colors hover:border-violet-400/60 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
+              className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-sm font-medium text-slate-200 transition-colors hover:border-violet-400/60 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400"
             >
               {copied ? (
                 <>
@@ -80,7 +80,7 @@ export function CodeSnippet({
         </div>
       )}
       <div className="overflow-x-auto p-4 sm:p-5">
-        <pre className="m-0 font-mono text-[13.5px] sm:text-sm leading-relaxed whitespace-pre">
+        <pre className="m-0 font-mono text-sm leading-relaxed whitespace-pre">
           <code>
             {tokens.map((tok, idx) => (
               <span key={idx} className={TOKEN_CLASSES[tok.kind]}>

@@ -118,19 +118,19 @@ export function DemoVideoPlayer() {
               decoding="async"
               className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35 transition-transform duration-500 group-hover:scale-[1.03]"
             />
-            <div
+            <span
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#060609]/95 via-[#060609]/55 to-[#060609]/40"
+              className="pointer-events-none absolute inset-0 block bg-gradient-to-t from-[#060609]/95 via-[#060609]/55 to-[#060609]/40"
             />
             <span className="relative z-10 mb-5 flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-full border border-white/25 bg-gradient-to-br from-violet-600 to-fuchsia-500 text-white shadow-xl shadow-violet-500/35 transition-transform duration-200 group-hover:scale-105">
               <Play className="ml-1 h-7 w-7 sm:h-8 sm:w-8 fill-current" aria-hidden="true" />
             </span>
-            <h3 className="relative z-10 max-w-xl text-xl sm:text-2xl font-bold text-white">
+            <span className="relative z-10 block max-w-xl text-xl sm:text-2xl font-bold text-white">
               {activeVideo.title}
-            </h3>
-            <p className="relative z-10 mt-2 max-w-xl text-sm sm:text-base text-slate-200">
+            </span>
+            <span className="relative z-10 mt-2 block max-w-xl text-sm sm:text-base text-slate-200">
               {activeVideo.description}
-            </p>
+            </span>
           </button>
         )}
       </div>

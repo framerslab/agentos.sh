@@ -41,7 +41,7 @@ export function ForgeDemoSection() {
   return (
     <section
       id="forge-demo"
-      className="relative py-14 sm:py-18 px-4 sm:px-6 lg:px-8"
+      className="relative py-14 sm:py-16 px-4 sm:px-6 lg:px-8"
       aria-labelledby="forge-demo-heading"
     >
       <div className="mx-auto max-w-6xl">

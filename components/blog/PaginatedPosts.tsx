@@ -18,11 +18,11 @@ export type PaginatedPost = {
 const DEFAULT_PAGE_SIZE = 10;
 
 const categoryColors: Record<string, string> = {
-  Engineering: 'bg-blue-500/12 text-blue-700 dark:text-blue-300 border-blue-500/25',
-  Announcements: 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/25',
-  Comparison: 'bg-purple-500/12 text-purple-700 dark:text-purple-300 border-purple-500/25',
-  Tutorial: 'bg-orange-500/12 text-orange-700 dark:text-orange-300 border-orange-500/25',
-  'Case Study': 'bg-cyan-500/12 text-cyan-700 dark:text-cyan-300 border-cyan-500/25',
+  Engineering: 'bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/25',
+  Announcements: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/25',
+  Comparison: 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/25',
+  Tutorial: 'bg-orange-500/15 text-orange-700 dark:text-orange-300 border-orange-500/25',
+  'Case Study': 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border-cyan-500/25',
 };
 
 interface PaginatedPostsProps {
@@ -50,7 +50,11 @@ export function PaginatedPosts({ posts, locale, pageSize = DEFAULT_PAGE_SIZE }: 
     };
     readHash();
     window.addEventListener('hashchange', readHash);
-    return () => window.removeEventListener('hashchange', readHash);
+    window.addEventListener('popstate', readHash);
+    return () => {
+      window.removeEventListener('hashchange', readHash);
+      window.removeEventListener('popstate', readHash);
+    };
   }, [totalPages]);
 
   const visiblePosts = useMemo(() => {
@@ -83,7 +87,7 @@ export function PaginatedPosts({ posts, locale, pageSize = DEFAULT_PAGE_SIZE }: 
           const href = `/${locale}/blog/${post.slug}`;
           const colorClass =
             categoryColors[post.category || ''] ||
-            'bg-slate-500/12 text-slate-700 dark:text-slate-300 border-slate-500/25';
+            'bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/25';
           return (
             <article key={post.slug} className="group">
               <Link

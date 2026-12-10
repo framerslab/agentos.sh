@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { ChevronDown, List } from 'lucide-react';
-import { slugifyHeading } from '@/lib/format-date';
+import { createHeadingSlugger, stripAngleBracketTags } from '@/lib/format-date';
 
 interface TocItem {
   id: string;
@@ -16,6 +16,7 @@ interface TocItem {
  */
 function extractToc(markdown: string): TocItem[] {
   const items: TocItem[] = [];
+  const nextSlug = createHeadingSlugger();
   const lines = markdown.split('\n');
   let inCodeFence = false;
 
@@ -30,12 +31,11 @@ function extractToc(markdown: string): TocItem[] {
     if (!match) continue;
 
     const level = match[1].length as 2 | 3;
-    const text = match[2]
-      .replace(/<[^>]+>/g, '')
+    const text = stripAngleBracketTags(match[2])
       .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
       .replace(/[*`~]/g, '')
       .trim();
-    const id = slugifyHeading(text);
+    const id = nextSlug(text);
     if (id) {
       items.push({ id, text, level });
     }

@@ -85,8 +85,8 @@ export default function LandingPageRedesigned() {
       {/* Animated Background - deferred client-side */}
       <AnimatedBackgroundLazy />
 
-      {/* Main Content */}
-      <div>
+      {/* Main Content — clears the fixed SiteHeader whether or not BenchmarkBanner is dismissed */}
+      <div className="pt-[64px] sm:pt-[68px]">
         {/* Latest benchmark headline - dismissible per visit */}
         <BenchmarkBanner />
 

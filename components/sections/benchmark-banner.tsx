@@ -33,7 +33,7 @@ export function BenchmarkBanner() {
     <aside
       role="region"
       aria-label="Latest benchmark result"
-      className="relative mt-[64px] w-full sm:mt-[68px] bg-slate-100/95 text-slate-900 dark:bg-[#0c0e1c] dark:text-white"
+      className="relative w-full bg-slate-100/95 text-slate-900 dark:bg-[#0c0e1c] dark:text-white"
       style={{
         borderBottom: '2px solid transparent',
         borderImage:

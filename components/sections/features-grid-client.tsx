@@ -451,14 +451,14 @@ pnpm dev   # opens http://localhost:5175`
 
                     {/* Pill and Code Button */}
                     <div className="flex items-center gap-2 mb-3">
-                      <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-violet-500/12 text-xs font-semibold text-[var(--color-text-link)]">
+                      <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-violet-500/15 text-sm font-semibold text-[var(--color-text-link)]">
                         {card.pill}
                       </span>
                       <CodePopover
                         examples={[card.codeExample]}
                         trigger={
                           <button 
-                            className="p-1.5 rounded-lg hover:bg-[var(--color-accent-primary)]/10 transition-colors"
+                            className="p-1.5 rounded-lg hover:bg-violet-500/10 transition-colors"
                             aria-label={`View code example for ${card.title}`}
                           >
                             <Code2 className="w-4 h-4 text-[var(--color-accent-primary)]" />

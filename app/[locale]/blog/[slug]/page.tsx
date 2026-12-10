@@ -157,7 +157,7 @@ export default function BlogPostPage({ params: { locale, slug } }: Props) {
               width: 1200,
               height: 630,
             },
-          }),
+          }).replace(/</g, '\\u003c'),
         }}
       />
       {/* BreadcrumbList JSON-LD */}
@@ -172,12 +172,12 @@ export default function BlogPostPage({ params: { locale, slug } }: Props) {
               { '@type': 'ListItem', position: 2, name: 'Blog', item: canonicalUrl(locale, '/blog') },
               { '@type': 'ListItem', position: 3, name: post.title, item: canonical },
             ],
-          }),
+          }).replace(/</g, '\\u003c'),
         }}
       />
 
       <div className="pointer-events-none absolute inset-0">
-        <div className="absolute inset-0 bg-gradient-to-br from-purple-500/8 via-transparent to-cyan-500/8" />
+        <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 via-transparent to-cyan-500/10" />
       </div>
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 pb-24 pt-24 sm:px-6 sm:pt-28 lg:px-8">
@@ -270,10 +270,12 @@ export default function BlogPostPage({ params: { locale, slug } }: Props) {
                   Keep reading
                 </h2>
                 <div className="grid gap-4 sm:grid-cols-3">
-                  {relatedPosts.map((rel) => (
+                  {relatedPosts.map((rel) => {
+                    const safeSlug = encodeURIComponent(rel.slug.replace(/[^a-zA-Z0-9_-]/g, ''));
+                    return (
                     <Link
-                      key={rel.slug}
-                      href={`/${locale}/blog/${rel.slug}` as Route}
+                      key={safeSlug}
+                      href={`/${locale}/blog/${safeSlug}` as Route}
                       className="group flex flex-col rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-5 transition-all hover:-translate-y-0.5 hover:border-[var(--color-accent-primary)] hover:shadow-lg"
                     >
                       <span className="text-sm font-medium text-[var(--color-text-muted)] tabular-nums">
@@ -290,7 +292,8 @@ export default function BlogPostPage({ params: { locale, slug } }: Props) {
                         />
                       </span>
                     </Link>
-                  ))}
+                    );
+                  })}
                 </div>
               </section>
             )}

@@ -589,7 +589,7 @@ export function AgencySection() {
         </div>
 
         {/* ---- Active strategy card ---- */}
-        <AnimatePresence mode="wait">
+        <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={activeStrategy}
             initial={{ opacity: 0, y: 12 }}

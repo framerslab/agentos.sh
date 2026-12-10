@@ -22,7 +22,7 @@ import {
 } from 'react';
 import { useTheme } from 'next-themes';
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard';
-import { slugifyHeading } from '@/lib/format-date';
+import { createHeadingSlugger, slugifyHeading } from '@/lib/format-date';
 
 const ListKindContext = createContext<'ul' | 'ol'>('ul');
 
@@ -330,13 +330,13 @@ function CodeBlock({ language, children }: { language: string; children: string 
             : 'border-slate-200 bg-slate-100 text-slate-700'
         }`}
       >
-        <span className="font-mono text-xs font-semibold uppercase tracking-wider">
+        <span className="font-mono text-sm font-semibold uppercase tracking-wider">
           {displayLang}
         </span>
         <button
           type="button"
           onClick={copyCode}
-          className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border px-3 py-1 text-xs font-semibold transition-colors ${
+          className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border px-3 py-1 text-sm font-semibold transition-colors ${
             isDark
               ? 'border-white/15 bg-white/5 text-slate-200 hover:border-cyan-400/50 hover:text-white'
               : 'border-slate-300 bg-white text-slate-700 hover:border-violet-500 hover:text-violet-700'
@@ -419,6 +419,7 @@ function ListItem({
 
 export function MarkdownRenderer({ content }: MarkdownRendererProps) {
   const [zoomed, setZoomed] = useState<{ src: string; alt: string } | null>(null);
+  const nextSlug = createHeadingSlugger();
 
   const openZoom = useCallback((src: string, alt: string) => {
     setZoomed({ src, alt });
@@ -458,6 +459,11 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
         remarkPlugins={[remarkGfm]}
         rehypePlugins={[rehypeRaw]}
         components={{
+          // Fenced code blocks render inside <CodeBlock> which already emits its own <pre>.
+          // Unwrapping react-markdown's outer <pre> prevents invalid <pre><div><pre> nesting.
+          pre({ children }) {
+            return <>{children}</>;
+          },
           code({ node: _node, className, children, ...props }) {
             const match = /language-(\w+)/.exec(className || '');
             const isInline = !match && !String(children).includes('\n');
@@ -506,11 +512,11 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
             return <h1 id={id} {...props}>{children}</h1>;
           },
           h2({ node: _node, children, ...props }) {
-            const id = slugifyHeading(extractPlainText(children));
+            const id = nextSlug(extractPlainText(children));
             return <h2 id={id} {...props}>{children}</h2>;
           },
           h3({ node: _node, children, ...props }) {
-            const id = slugifyHeading(extractPlainText(children));
+            const id = nextSlug(extractPlainText(children));
             return <h3 id={id} {...props}>{children}</h3>;
           },
           ul({ node: _node, children, ...props }) {

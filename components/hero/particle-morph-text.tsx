@@ -32,6 +32,41 @@ type Spark = {
   tint: number; // 0..1 across gradient
 };
 
+type SyncGroup = {
+  timer: ReturnType<typeof setInterval> | null;
+  step: number;
+  listeners: Set<(step: number) => void>;
+};
+
+const syncGroups = new Map<number, SyncGroup>();
+
+function subscribeSync(interval: number, listener: (step: number) => void): () => void {
+  let group = syncGroups.get(interval);
+  if (!group) {
+    group = { timer: null, step: 0, listeners: new Set() };
+    syncGroups.set(interval, group);
+  }
+  group.listeners.add(listener);
+  if (!group.timer) {
+    const activeGroup = group;
+    activeGroup.timer = setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
+      activeGroup.step += 1;
+      activeGroup.listeners.forEach((cb) => cb(activeGroup.step));
+    }, interval);
+  }
+  return () => {
+    const current = syncGroups.get(interval);
+    if (!current) return;
+    current.listeners.delete(listener);
+    if (current.listeners.size === 0 && current.timer) {
+      clearInterval(current.timer);
+      current.timer = null;
+      syncGroups.delete(interval);
+    }
+  };
+}
+
 /**
  * High-craft, zero-TBT particle-dissolve morphing headline word.
  *
@@ -71,6 +106,7 @@ export function ParticleMorphTextImpl({
   const [mounted, setMounted] = useState(false);
   const [activeWordIndex, setActiveWordIndex] = useState(startIndex);
   const [morphing, setMorphing] = useState(false);
+  const [reservedWidth, setReservedWidth] = useState<number | undefined>(undefined);
 
   const hexToRgb = useCallback((hex: string): [number, number, number] => {
     const clean = hex.replace('#', '');
@@ -207,6 +243,13 @@ export function ParticleMorphTextImpl({
       if (!ctx) return false;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
+      // Measure both words client-side (zero duplicate DOM nodes) so inline width stays stable during morphs
+      ctx.save();
+      ctx.font = fontStr;
+      const maxWordW = Math.ceil(Math.max(ctx.measureText(wordA).width, ctx.measureText(wordB).width));
+      ctx.restore();
+      if (maxWordW > 0) setReservedWidth(maxWordW);
+
       const sampledA = sampleGlyphPoints(wordA, boxW, boxH, fontStr);
       const sampledB = sampleGlyphPoints(wordB, boxW, boxH, fontStr);
       if (sampledA.length === 0 || sampledB.length === 0) {
@@ -218,10 +261,10 @@ export function ParticleMorphTextImpl({
       return true;
     };
 
-    const runMorph = () => {
+    const runMorph = (forcedTargetIdx?: number) => {
       if (cancelled || reduceMotionRef.current) return;
       if (!sprites && !initResources()) {
-        scheduleNext();
+        if (!synchronized) scheduleNext();
         return;
       }
       const canvas = canvasRef.current;
@@ -230,7 +273,8 @@ export function ParticleMorphTextImpl({
       const activeSprites = sprites;
 
       const fromIdx = wordIdxRef.current;
-      const nextIdx = 1 - fromIdx;
+      const nextIdx = forcedTargetIdx !== undefined ? forcedTargetIdx : 1 - fromIdx;
+      if (nextIdx === fromIdx) return;
       const fromPts = fromIdx === 0 ? ptsA : ptsB;
       const toPts = nextIdx === 0 ? ptsA : ptsB;
       const count = Math.max(fromPts.length, toPts.length);
@@ -293,7 +337,7 @@ export function ParticleMorphTextImpl({
         } else {
           ctx.clearRect(0, 0, boxW, boxH);
           setMorphing(false);
-          scheduleNext();
+          if (!synchronized) scheduleNext();
         }
       };
 
@@ -303,7 +347,7 @@ export function ParticleMorphTextImpl({
     const scheduleNext = () => {
       if (cancelled) return;
       cycleRef.current += 1;
-      const wait = synchronized ? interval : Math.max(2600, interval + ((cycleRef.current % 3) - 1) * 450);
+      const wait = Math.max(2600, interval + ((cycleRef.current % 3) - 1) * 450);
       morphTimer = setTimeout(() => {
         if (cancelled) return;
         if (!isVisibleRef.current || document.hidden) {
@@ -314,10 +358,26 @@ export function ParticleMorphTextImpl({
       }, wait);
     };
 
+    let unsubscribeSync: (() => void) | null = null;
+
     // Defer sprite & glyph sampling entirely until browser is idle after LCP
     const kickOff = () => {
       if (cancelled) return;
-      scheduleNext();
+      if (synchronized) {
+        unsubscribeSync = subscribeSync(interval, (step) => {
+          if (cancelled || reduceMotionRef.current) return;
+          const targetIdx = (startIndex + step) % 2;
+          if (!isVisibleRef.current) {
+            // Keep parity locked in step silently while scrolled out of view
+            wordIdxRef.current = targetIdx;
+            setActiveWordIndex(targetIdx);
+            return;
+          }
+          runMorph(targetIdx);
+        });
+      } else {
+        scheduleNext();
+      }
     };
 
     if (typeof window.requestIdleCallback === 'function') {
@@ -330,6 +390,7 @@ export function ParticleMorphTextImpl({
       cancelled = true;
       cancelAnimationFrame(animRef.current);
       if (morphTimer) clearTimeout(morphTimer);
+      if (unsubscribeSync) unsubscribeSync();
       if (idleId && typeof window.cancelIdleCallback === 'function') {
         window.cancelIdleCallback(idleId);
       }
@@ -340,13 +401,13 @@ export function ParticleMorphTextImpl({
         ctx.clearRect(0, 0, canvas.width, canvas.height);
       }
     };
-  }, [mounted, wordA, wordB, fontSize, interval, synchronized, gradientFrom, gradientTo, buildSprites, hexToRgb, sampleGlyphPoints]);
+  }, [mounted, wordA, wordB, fontSize, interval, startIndex, synchronized, gradientFrom, gradientTo, buildSprites, hexToRgb, sampleGlyphPoints]);
 
   return (
     <span
       ref={hostRef}
       className={`relative inline-block align-baseline ${className}`}
-      style={{ verticalAlign: 'baseline' }}
+      style={{ verticalAlign: 'baseline', minWidth: reservedWidth ? `${reservedWidth}px` : undefined }}
     >
       <span
         className="inline-block bg-clip-text text-transparent transition-opacity duration-200"

@@ -56,7 +56,7 @@ export const NeuralConstellation = memo(function NeuralConstellation({
   const isVisibleRef = useRef(true);
   const { resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
-  const isDark = resolvedTheme !== 'light';
+  const isDark = mounted ? resolvedTheme !== 'light' : true;
 
   const palette = useMemo(
     () => ({
@@ -396,11 +396,8 @@ export function ResponsiveNeuralConstellation({ className = '' }: { className?: 
     return (
       <div className={`flex items-center justify-center ${className}`} aria-hidden="true">
         <div
-          className="rounded-full"
+          className="h-[280px] w-[280px] max-w-full rounded-full sm:h-[360px] sm:w-[360px] lg:h-[420px] lg:w-[420px] xl:h-[480px] xl:w-[480px]"
           style={{
-            width: 360,
-            height: 360,
-            maxWidth: '100%',
             background:
               'radial-gradient(circle, rgba(139,92,246,0.22) 0%, rgba(56,224,245,0.08) 50%, transparent 72%)',
           }}
