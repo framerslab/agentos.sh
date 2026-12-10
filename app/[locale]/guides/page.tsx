@@ -3,7 +3,7 @@ import { BookOpen, ChevronRight, Clock, Layers, Cpu, Database, Settings, Sparkle
 import { getAllGuides, getGuideCategories } from '../../../lib/guides';
 import { canonical } from '@/lib/seo/canonical';
 import { hreflangAlternates } from '@/lib/seo/hreflang';
-import { formatUtcDate } from '@/lib/format-date';
+import { estimateReadingTimeMinutes, formatUtcDate } from '@/lib/format-date';
 
 const categoryIcons: Record<string, typeof BookOpen> = {
   Core: Layers,
@@ -175,12 +175,17 @@ export default function GuidesPage({ params }: Props) {
                         <p className="text-sm text-[var(--color-text-secondary)] line-clamp-2">
                           {guide.description}
                         </p>
-                        {guide.lastModified && (
-                          <div className="flex items-center gap-1.5 mt-3 text-sm text-[var(--color-text-muted)] tabular-nums">
-                            <Clock className="w-3.5 h-3.5" aria-hidden="true" />
-                            <span>Updated {formatUtcDate(guide.lastModified, 'short')}</span>
-                          </div>
-                        )}
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-3 text-sm text-[var(--color-text-secondary)] tabular-nums">
+                          <span className="inline-flex items-center gap-1.5 font-medium">
+                            <Clock className="w-3.5 h-3.5 text-[var(--color-text-link)]" aria-hidden="true" />
+                            <span>{estimateReadingTimeMinutes(guide.content)} min read</span>
+                          </span>
+                          {guide.lastModified && (
+                            <span className="text-[var(--color-text-muted)]">
+                              Updated {formatUtcDate(guide.lastModified, 'short')}
+                            </span>
+                          )}
+                        </div>
                       </div>
                       <ChevronRight className="w-5 h-5 text-[var(--color-text-muted)] group-hover:text-[var(--color-accent-primary)] group-hover:translate-x-1 transition-all flex-shrink-0" />
                     </div>

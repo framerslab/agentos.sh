@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, useCallback, memo } from 'react';
+import { useEffect, useRef, useState, useCallback, memo, type CSSProperties } from 'react';
 
 interface ParticleMorphTextProps {
   words: [string, string];
@@ -10,8 +10,9 @@ interface ParticleMorphTextProps {
   fontSize?: number;
   gradientFrom?: string;
   gradientTo?: string;
-  /** CSS custom property used to color the SSR/pre-hydration text so light & dark first paint match immediately. */
+  /** CSS custom properties used to color the SSR/pre-hydration dot matrix so light & dark first paint match immediately. */
   fallbackColorVar?: string;
+  fallbackToColorVar?: string;
   startIndex?: number;
   /** Extra vertical offset in em units (e.g. 0.04 to nudge down). */
   nudgeY?: number;
@@ -154,6 +155,7 @@ export function ParticleMorphTextImpl({
   gradientFrom = '#38ebff',
   gradientTo = '#caa3ff',
   fallbackColorVar = '--color-accent-primary',
+  fallbackToColorVar = '--color-accent-secondary',
   startIndex = 0,
   nudgeY = 0,
   synchronized = false,
@@ -590,32 +592,43 @@ export function ParticleMorphTextImpl({
       }}
       aria-label={`${wordA} / ${wordB}`}
     >
-      {/* Native SSR / pre-hydration inline span inherits exact responsive <h1> size, tracking, and theme token */}
+      {/* Native SSR / pre-hydration dot-matrix fallback: separates outer mask from inner gradient text-clip for Safari/WebKit safety */}
       <span
         aria-hidden="true"
+        className="particle-morph-ssr-mask"
         style={{
-          position: 'relative',
           display: 'inline-block',
           whiteSpace: 'nowrap',
           fontWeight: 'inherit',
-          color: `var(${fallbackColorVar})`,
           opacity: painted ? 0 : 1,
-          transition: 'opacity 140ms ease-out',
         }}
       >
-        {words[activeWordIndex]}
+        <span
+          className="particle-morph-ssr-fill"
+          style={
+            {
+              display: 'inline-block',
+              whiteSpace: 'nowrap',
+              fontWeight: 'inherit',
+              '--particle-from': `var(${fallbackColorVar})`,
+              '--particle-to': `var(${fallbackToColorVar})`,
+            } as CSSProperties
+          }
+        >
+          {words[activeWordIndex]}
+        </span>
       </span>
       {mounted && (
         <canvas
           ref={canvasRef}
           aria-hidden="true"
+          className="particle-morph-canvas"
           style={{
             position: 'absolute',
             top: -PAD_Y,
             left: -PAD_X,
             pointerEvents: 'none',
             opacity: painted ? 1 : 0,
-            transition: 'opacity 140ms ease-out',
           }}
         />
       )}

@@ -6,7 +6,7 @@ import { MarkdownRenderer } from '../../../../components/markdown-renderer';
 import { locales } from '../../../../i18n';
 import { canonical } from '@/lib/seo/canonical';
 import { hreflangAlternates } from '@/lib/seo/hreflang';
-import { formatUtcDate, slugifyHeading } from '@/lib/format-date';
+import { estimateReadingTimeMinutes, formatUtcDate, slugifyHeading } from '@/lib/format-date';
 
 type Props = {
   params: {
@@ -104,9 +104,12 @@ export default function GuidePage({ params }: Props) {
                 <span className="px-3 py-1 rounded-full text-sm font-semibold border border-violet-500/30 bg-violet-500/15 text-[var(--color-text-link)]">
                   {guide.category}
                 </span>
+                <span className="flex items-center gap-1.5 text-sm font-medium text-[var(--color-text-secondary)] tabular-nums">
+                  <Clock className="w-3.5 h-3.5 text-[var(--color-text-link)]" aria-hidden="true" />
+                  {estimateReadingTimeMinutes(guide.content)} min read
+                </span>
                 {guide.lastModified && (
-                  <span className="flex items-center gap-1.5 text-sm text-[var(--color-text-muted)] tabular-nums">
-                    <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span className="text-sm text-[var(--color-text-muted)] tabular-nums">
                     Updated {formatUtcDate(guide.lastModified, 'short')}
                   </span>
                 )}

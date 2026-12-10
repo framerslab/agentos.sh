@@ -1,12 +1,11 @@
 'use client'
 
-import { useState, useMemo } from 'react'
-import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter'
-import { atomDark, oneLight } from 'react-syntax-highlighter/dist/cjs/styles/prism'
+import { useState, useMemo, useEffect } from 'react'
 import { useTheme } from 'next-themes'
 import { useLocale } from 'next-intl'
 import { Github, Copy, Check } from 'lucide-react'
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
+import { splitTokensByLine, TOKEN_CLASSES, tokenizeCode } from '@/lib/code-highlight'
 
 /**
  * Live-run demos section.
@@ -18,8 +17,8 @@ import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
  * captured from one run against the OpenAI API; the mission and bus
  * examples call no model, so every run takes the same steps.
  *
- * Theme-aware: panels swap to light backgrounds in light mode, atomDark
- * code theme swaps to oneLight, output text colors flip via CSS variables.
+ * Theme-aware: panels swap to light backgrounds in light mode, syntax tokens
+ * swap between `.syntax-dark` and `.syntax-light`, and output colors flip via CSS variables.
  */
 
 interface AgentCall {
@@ -1035,9 +1034,17 @@ function OutputPanel({ demo }: { demo: DemoData }) {
 export function LiveRunDemoSection() {
   const { resolvedTheme } = useTheme()
   const locale = useLocale()
+  const [mounted, setMounted] = useState(false)
   const [activeId, setActiveId] = useState(demos[0].id)
+  useEffect(() => {
+    setMounted(true)
+  }, [])
   const active = demos.find((d) => d.id === activeId) ?? demos[0]
-  const codeStyle = useMemo(() => (resolvedTheme === 'light' ? oneLight : atomDark), [resolvedTheme])
+  const isDark = mounted ? resolvedTheme !== 'light' : true
+  const codeLines = useMemo(
+    () => splitTokensByLine(tokenizeCode(active.code, active.language)),
+    [active.code, active.language],
+  )
 
   return (
     <section className="relative mx-auto max-w-7xl px-6 py-24 md:py-32">
@@ -1062,7 +1069,7 @@ export function LiveRunDemoSection() {
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
             <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
           </span>
-          <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+          <span className="font-mono text-sm font-medium uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
             Runnable examples
           </span>
         </div>
@@ -1153,25 +1160,35 @@ export function LiveRunDemoSection() {
             </div>
             <div className="flex items-center gap-3 shrink-0">
               <span className="rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] px-2.5 py-0.5 font-mono text-xs uppercase tracking-wider text-[var(--color-text-secondary)]">
-                JavaScript
+                {active.language}
               </span>
               <CopyCodeButton code={active.code} />
             </div>
           </div>
-          <SyntaxHighlighter
-            language={active.language}
-            style={codeStyle}
-            customStyle={{
-              margin: 0,
-              padding: '18px 20px',
-              background: 'transparent',
-              fontSize: '13px',
-              lineHeight: '1.65',
-            }}
-            codeTagProps={{ style: { fontFamily: 'JetBrains Mono, Menlo, Consolas, monospace' } }}
+          <div
+            className={`overflow-x-auto px-5 py-4 ${
+              isDark ? 'syntax-dark bg-[#0b0f1d]' : 'syntax-light bg-[#f8fafc]'
+            }`}
           >
-            {active.code}
-          </SyntaxHighlighter>
+            <pre className="m-0 font-mono text-[14px] leading-[1.65] whitespace-pre">
+              <code>
+                {codeLines.map((lineTokens, lineIdx) => (
+                  <span
+                    key={lineIdx}
+                    data-line={String(lineIdx + 1)}
+                    className="code-line-num"
+                  >
+                    {lineTokens.map((tok, tokIdx) => (
+                      <span key={tokIdx} className={TOKEN_CLASSES[tok.kind]}>
+                        {tok.value}
+                      </span>
+                    ))}
+                    {lineIdx < codeLines.length - 1 ? '\n' : null}
+                  </span>
+                ))}
+              </code>
+            </pre>
+          </div>
         </div>
 
         {/* Output panel */}

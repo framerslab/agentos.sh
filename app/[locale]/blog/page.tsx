@@ -144,9 +144,9 @@ export default async function BlogPage({ params: { locale } }: Props) {
                             <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
                             {formatUtcDate(post.date, 'long')}
                           </span>
-                          <span className="inline-flex items-center gap-1 text-[var(--color-text-muted)] tabular-nums">
-                            <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                            {readMins} min
+                          <span className="inline-flex items-center gap-1.5 text-[var(--color-text-secondary)] font-medium tabular-nums">
+                            <Clock className="h-3.5 w-3.5 text-[var(--color-text-link)]" aria-hidden="true" />
+                            {readMins} min read
                           </span>
                         </div>
                         <h3 className="mb-3 text-2xl font-bold leading-snug text-[var(--color-text-primary)] transition-colors group-hover:text-[var(--color-text-link)] sm:text-[1.65rem]">

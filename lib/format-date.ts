@@ -33,12 +33,33 @@ export function formatUtcDate(
 }
 
 /**
+ * Counts actual readable words in a markdown article (unweighted, keeping
+ * hyphenated words intact and preserving math comparisons like `p < 0.05`)
+ * for Schema.org `BlogPosting.wordCount`.
+ */
+export function countMarkdownWords(markdown: string): number {
+  if (!markdown || !markdown.trim()) return 0;
+  const plain = markdown
+    .replace(/```[^\n]*\n?([\s\S]*?)```/g, ' $1 ')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/<\/?[A-Za-z][A-Za-z0-9-]*(?:\s[^<>\n]*)?\/?>/g, ' ')
+    .replace(/[#>*_`|~]+/g, ' ')
+    .replace(/(?:^|\s)[-–—]+(?=\s|$)/g, ' ');
+
+  return plain
+    .trim()
+    .split(/\s+/)
+    .filter((token) => /[\p{L}\p{N}]/u.test(token)).length;
+}
+
+/**
  * Estimates reading time in whole minutes for markdown content, stripping fenced
- * code blocks' punctuation noise while still counting prose and code tokens fairly.
+ * code blocks' punctuation noise while weighting code tokens at half prose speed.
  */
 export function estimateReadingTimeMinutes(markdown: string, wordsPerMinute = 220): number {
   if (!markdown || !markdown.trim()) return 1;
-  const plain = markdown
+  const weighted = markdown
     .replace(/```[\s\S]*?```/g, (block) => {
       const words = block.replace(/```[^\n]*\n?/g, '').trim().split(/\s+/).filter(Boolean);
       return ' word'.repeat(Math.ceil(words.length * 0.5));
@@ -47,7 +68,7 @@ export function estimateReadingTimeMinutes(markdown: string, wordsPerMinute = 22
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
     .replace(/[#>*_`|~-]+/g, ' ');
 
-  const wordCount = plain.trim().split(/\s+/).filter(Boolean).length;
+  const wordCount = weighted.trim().split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.round(wordCount / Math.max(1, wordsPerMinute)));
 }
 

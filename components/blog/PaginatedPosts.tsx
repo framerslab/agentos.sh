@@ -108,9 +108,9 @@ export function PaginatedPosts({ posts, locale, pageSize = DEFAULT_PAGE_SIZE }: 
                     {formatUtcDate(post.date, 'long')}
                   </span>
                   {post.readingMinutes && (
-                    <span className="inline-flex items-center gap-1 text-[var(--color-text-muted)] tabular-nums">
-                      <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                      {post.readingMinutes} min
+                    <span className="inline-flex items-center gap-1.5 font-medium text-[var(--color-text-secondary)] tabular-nums">
+                      <Clock className="h-3.5 w-3.5 text-[var(--color-text-link)]" aria-hidden="true" />
+                      {post.readingMinutes} min read
                     </span>
                   )}
                 </div>

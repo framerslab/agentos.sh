@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
+  countMarkdownWords,
   createHeadingSlugger,
   estimateReadingTimeMinutes,
   formatUtcDate,
@@ -39,6 +40,10 @@ describe('estimateReadingTimeMinutes', () => {
 
     const withCode = prose + '\n```ts\n' + 'const x = 1;\n'.repeat(110) + '```\n';
     expect(estimateReadingTimeMinutes(withCode)).toBeGreaterThanOrEqual(3);
+    expect(countMarkdownWords('')).toBe(0);
+    expect(countMarkdownWords(prose)).toBe(440);
+    expect(countMarkdownWords('long-term memory — five hyphen-joined words')).toBe(5);
+    expect(countMarkdownWords('Use 1 < 2.\n\nKeep <em>reading</em>.')).toBe(5);
   });
 });
 
