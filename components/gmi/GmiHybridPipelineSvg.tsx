@@ -292,7 +292,7 @@ const NODES: PipelineNodeSpec[] = [
     subtitle: 'Injected GMI turn context',
     x: 714,
     y: 162,
-    w: 152,
+    w: 170,
     h: 76,
     accent: '#22d3ee',
     activeIn: ['sdk-default', 'sdk-hybrid', 'wilds-prod'],
@@ -459,7 +459,7 @@ export function GmiHybridPipelineSvg() {
         className="bg-[#050914] p-3 sm:p-5 border-b border-[var(--color-border-subtle)] overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cyan-400"
       >
         <svg
-          viewBox="0 0 884 446"
+          viewBox="0 0 904 446"
           role="group"
           aria-label={`Interactive GMI memory recall pipeline diagram showing ${presetInfo.label}. Click or focus any stage node to inspect its preset configuration and documentation links.`}
           className="h-auto w-full min-w-[660px] select-none"
@@ -482,8 +482,8 @@ export function GmiHybridPipelineSvg() {
             </filter>
           </defs>
 
-          <rect x="0" y="0" width="884" height="446" rx="14" fill="#060b18" />
-          <rect x="0" y="0" width="884" height="446" rx="14" fill={`url(#${gridId})`} />
+          <rect x="0" y="0" width="904" height="446" rx="14" fill="#060b18" />
+          <rect x="0" y="0" width="904" height="446" rx="14" fill={`url(#${gridId})`} />
 
           {/* Column guide headings */}
           <text x="91" y="144" textAnchor="middle" fill="#94a3b8" fontSize="10.5" fontWeight="700" letterSpacing="0.08em">
@@ -495,7 +495,7 @@ export function GmiHybridPipelineSvg() {
           <text x="573" y="144" textAnchor="middle" fill="#94a3b8" fontSize="10.5" fontWeight="700" letterSpacing="0.08em">
             FUSION &amp; RANKING
           </text>
-          <text x="790" y="144" textAnchor="middle" fill="#94a3b8" fontSize="10.5" fontWeight="700" letterSpacing="0.08em">
+          <text x="799" y="144" textAnchor="middle" fill="#94a3b8" fontSize="10.5" fontWeight="700" letterSpacing="0.08em">
             GMI PROMPT
           </text>
 
@@ -519,10 +519,12 @@ export function GmiHybridPipelineSvg() {
                   <circle
                     r={touchesSelected ? 4.2 : 3.2}
                     fill={edge.accent}
+                    opacity="0"
                     filter={`url(#${glowId})`}
                     className="pointer-events-none"
                   >
                     <animateMotion path={edge.d} dur={edge.dur} repeatCount="indefinite" />
+                    <animate attributeName="opacity" values="0;1;1;0" dur={edge.dur} repeatCount="indefinite" />
                   </circle>
                 )}
               </g>

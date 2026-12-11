@@ -486,15 +486,15 @@ export function GmiInteractiveArchitectureSvg({
           </div>
         </div>
 
-        {/* Main 2-column workbench: Animated SVG Blueprint + Live Feature & Docs Inspector */}
-        <div className="grid grid-cols-1 lg:grid-cols-[1.28fr_1fr]">
+        {/* Main stacked showcase: Full-width Animated SVG Blueprint on top + 2-column Live Inspector below */}
+        <div className="flex flex-col">
           {/* Interactive Animated SVG Canvas */}
-          <div className="relative bg-[#050914] p-3 sm:p-5 border-b lg:border-b-0 lg:border-r border-white/10 flex flex-col justify-between">
+          <div className="relative bg-[#050914] p-3 sm:p-6 border-b border-[var(--color-border-subtle)]">
             <svg
               viewBox="0 0 700 536"
               role="group"
               aria-label="Interactive 7-layer AgentOS Generalized Mind Instance architecture diagram. Use Tab and Arrow keys or click any concentric ring or numbered layer pill to inspect capabilities and documentation links."
-              className="h-auto w-full select-none"
+              className="mx-auto h-auto w-full max-w-[780px] select-none"
             >
               <defs>
                 <pattern id={gridId} width="24" height="24" patternUnits="userSpaceOnUse">
@@ -735,11 +735,18 @@ export function GmiInteractiveArchitectureSvg({
                         r={isActive ? 4 : 2.3}
                         fill={layer.accent}
                         filter={isActive ? `url(#${glowId})` : undefined}
-                        opacity={isActive ? 0.95 : 0.55}
+                        opacity="0"
                         className="pointer-events-none"
                       >
                         <animateMotion
                           path={`M ${CX + layer.radius},${CY} A ${layer.radius},${layer.radius} 0 1,1 ${CX + layer.radius - 0.01},${CY}`}
+                          dur={`${Math.max(4.5, 13.5 - layer.order * 1.2)}s`}
+                          begin={`${layer.order * 0.4}s`}
+                          repeatCount="indefinite"
+                        />
+                        <animate
+                          attributeName="opacity"
+                          values={isActive ? '0;0.95;0.95;0' : '0;0.55;0.55;0'}
                           dur={`${Math.max(4.5, 13.5 - layer.order * 1.2)}s`}
                           begin={`${layer.order * 0.4}s`}
                           repeatCount="indefinite"
@@ -770,11 +777,11 @@ export function GmiInteractiveArchitectureSvg({
               {/* Animated radial turn-signal packets (Inbound / Outbound / Loop) */}
               {isPlaying && inboundActive && (
                 <>
-                  <circle r="4" fill="#38bdf8" filter={`url(#${glowId})`} className="pointer-events-none">
+                  <circle r="4" fill="#38bdf8" opacity="0" filter={`url(#${glowId})`} className="pointer-events-none">
                     <animateMotion path={`M ${CX},30 L ${CX},${CY - 30}`} dur="2.2s" repeatCount="indefinite" />
                     <animate attributeName="opacity" values="0;1;1;0" dur="2.2s" repeatCount="indefinite" />
                   </circle>
-                  <circle r="3" fill="#22d3ee" className="pointer-events-none">
+                  <circle r="3" fill="#22d3ee" opacity="0" className="pointer-events-none">
                     <animateMotion path={`M ${CX},30 L ${CX},${CY - 30}`} dur="2.2s" begin="1.1s" repeatCount="indefinite" />
                     <animate attributeName="opacity" values="0;0.9;0.9;0" dur="2.2s" begin="1.1s" repeatCount="indefinite" />
                   </circle>
@@ -782,11 +789,11 @@ export function GmiInteractiveArchitectureSvg({
               )}
               {isPlaying && outboundActive && (
                 <>
-                  <circle r="4" fill="#c084fc" filter={`url(#${glowId})`} className="pointer-events-none">
+                  <circle r="4" fill="#c084fc" opacity="0" filter={`url(#${glowId})`} className="pointer-events-none">
                     <animateMotion path={`M ${CX},${CY + 30} L ${CX},504`} dur="2.2s" begin="0.4s" repeatCount="indefinite" />
                     <animate attributeName="opacity" values="0;1;1;0" dur="2.2s" begin="0.4s" repeatCount="indefinite" />
                   </circle>
-                  <circle r="3" fill="#f472b6" className="pointer-events-none">
+                  <circle r="3" fill="#f472b6" opacity="0" className="pointer-events-none">
                     <animateMotion path={`M ${CX},${CY + 30} L ${CX},504`} dur="2.2s" begin="1.5s" repeatCount="indefinite" />
                     <animate attributeName="opacity" values="0;0.9;0.9;0" dur="2.2s" begin="1.5s" repeatCount="indefinite" />
                   </circle>
@@ -819,8 +826,9 @@ export function GmiInteractiveArchitectureSvg({
                       opacity={isActive || isHovered || isRailFocused ? 1 : 0.55}
                     />
                     {isActive && isPlaying && (
-                      <circle r="3.5" fill="#ffffff" filter={`url(#${glowId})`} className="pointer-events-none">
+                      <circle r="3.5" fill="#ffffff" opacity="0" filter={`url(#${glowId})`} className="pointer-events-none">
                         <animateMotion path={path} dur="1.4s" repeatCount="indefinite" />
+                        <animate attributeName="opacity" values="0;1;1;0" dur="1.4s" repeatCount="indefinite" />
                       </circle>
                     )}
 
@@ -899,115 +907,117 @@ export function GmiInteractiveArchitectureSvg({
               })}
             </svg>
 
-            <p className="mt-2 px-1 text-[13px] text-slate-300">
+            <p className="mt-3 text-center text-[13px] text-slate-300">
               Click any concentric ring or numbered node (or press Tab and arrow keys) to lock the inspector and jump straight to its docs.
             </p>
           </div>
 
-          {/* Live Feature & Documentation Reference Inspector */}
-          <div className="flex flex-col justify-between p-5 sm:p-6 bg-[var(--color-background-card)]">
-            <div>
-              {/* Layer badge + title */}
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0">
+          {/* 2-Column Live Feature & Documentation Reference Inspector */}
+          <div className="grid grid-cols-1 gap-6 p-5 sm:p-6 md:grid-cols-[1.15fr_1fr] bg-[var(--color-background-card)]">
+            <div className="flex flex-col justify-between">
+              <div>
+                {/* Layer badge + title */}
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span
+                      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border"
+                      style={{
+                        backgroundColor: activeLayer.accentSoft,
+                        borderColor: activeLayer.accent,
+                        color: activeLayer.accent,
+                      }}
+                      aria-hidden="true"
+                    >
+                      <ActiveIcon className="h-5 w-5" />
+                    </span>
+                    <div className="min-w-0">
+                      <h3 className="text-[19px] font-bold leading-snug text-[var(--color-text-primary)]">
+                        0{activeLayer.order} · {localizedName(activeLayer)}
+                      </h3>
+                      <p className="text-[13.5px] text-[var(--color-text-muted)]">
+                        {activeLayer.tagline}
+                      </p>
+                    </div>
+                  </div>
                   <span
-                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border"
+                    className="shrink-0 rounded-full border px-2.5 py-0.5 text-[12px] font-bold"
                     style={{
                       backgroundColor: activeLayer.accentSoft,
                       borderColor: activeLayer.accent,
-                      color: activeLayer.accent,
+                      color: 'var(--color-text-primary)',
                     }}
-                    aria-hidden="true"
                   >
-                    <ActiveIcon className="h-5 w-5" />
+                    {activeLayer.status}
                   </span>
-                  <div className="min-w-0">
-                    <h3 className="text-[18px] font-bold leading-snug text-[var(--color-text-primary)]">
-                      0{activeLayer.order} · {localizedName(activeLayer)}
-                    </h3>
-                    <p className="text-[13.5px] text-[var(--color-text-muted)]">
-                      {activeLayer.tagline}
-                    </p>
+                </div>
+
+                <p className="mt-3.5 text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
+                  {localizedDescription(activeLayer)}
+                </p>
+
+                {/* Config / API Hook */}
+                <div className="mt-4 rounded-xl border border-[var(--color-border-subtle)] bg-[#080d1c] px-3.5 py-2.5">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                    Runtime Hook / API Surface
                   </div>
+                  <code className="mt-1 block overflow-x-auto font-mono text-[13px] text-cyan-200 whitespace-nowrap">
+                    {activeLayer.configHook}
+                  </code>
                 </div>
-                <span
-                  className="shrink-0 rounded-full border px-2.5 py-0.5 text-[12px] font-bold"
-                  style={{
-                    backgroundColor: activeLayer.accentSoft,
-                    borderColor: activeLayer.accent,
-                    color: 'var(--color-text-primary)',
-                  }}
-                >
-                  {activeLayer.status}
-                </span>
+
+                {/* Eval / Runtime Note */}
+                <p className="mt-3.5 rounded-lg border border-cyan-500/25 bg-cyan-500/[0.06] px-3 py-2 text-[13.5px] leading-snug text-[var(--color-text-secondary)]">
+                  {activeLayer.runtimeNote}
+                </p>
               </div>
 
-              <p className="mt-3.5 text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
-                {localizedDescription(activeLayer)}
-              </p>
-
-              {/* Config / API Hook */}
-              <div className="mt-4 rounded-xl border border-[var(--color-border-subtle)] bg-[#080d1c] px-3.5 py-2.5">
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                  Runtime Hook / API Surface
+              {/* Verified Docs Reference Links */}
+              <div className="mt-5 border-t border-[var(--color-border-subtle)] pt-4">
+                <div className="mb-2 flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
+                  <BookOpen className="h-3.5 w-3.5 text-[var(--color-text-link)]" aria-hidden="true" />
+                  <span>Reference Docs</span>
                 </div>
-                <code className="mt-1 block overflow-x-auto font-mono text-[13px] text-cyan-200 whitespace-nowrap">
-                  {activeLayer.configHook}
-                </code>
-              </div>
-
-              {/* Layer Features List */}
-              <div className="mt-4 space-y-2">
-                <div className="flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
-                  <Sparkles className="h-3.5 w-3.5 text-[var(--color-text-link)]" aria-hidden="true" />
-                  <span>Capabilities in This Layer</span>
-                </div>
-                <ul className="space-y-2">
-                  {activeLayer.features.map((feat) => (
-                    <li
-                      key={feat.name}
-                      className="flex items-start gap-2 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] px-3 py-2"
+                <div className="flex flex-wrap gap-2">
+                  {activeLayer.docs.map((doc) => (
+                    <a
+                      key={doc.href}
+                      href={doc.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] px-3 py-1.5 text-[13.5px] font-semibold text-[var(--color-text-link)] hover:border-[var(--color-accent-primary)] hover:underline transition-colors"
                     >
-                      <CheckCircle2
-                        className="mt-0.5 h-4 w-4 shrink-0"
-                        style={{ color: activeLayer.accent }}
-                        aria-hidden="true"
-                      />
-                      <div className="text-[13.5px] leading-snug">
-                        <strong className="text-[var(--color-text-primary)]">{feat.name}:</strong>{' '}
-                        <span className="text-[var(--color-text-secondary)]">{feat.detail}</span>
-                      </div>
-                    </li>
+                      <span>{doc.label}</span>
+                      <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    </a>
                   ))}
-                </ul>
+                </div>
               </div>
-
-              {/* Eval / Runtime Note */}
-              <p className="mt-3.5 rounded-lg border border-cyan-500/25 bg-cyan-500/[0.06] px-3 py-2 text-[13.5px] leading-snug text-[var(--color-text-secondary)]">
-                {activeLayer.runtimeNote}
-              </p>
             </div>
 
-            {/* Verified Docs Reference Links */}
-            <div className="mt-5 border-t border-[var(--color-border-subtle)] pt-4">
-              <div className="mb-2 flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
-                <BookOpen className="h-3.5 w-3.5 text-[var(--color-text-link)]" aria-hidden="true" />
-                <span>Reference Docs</span>
+            {/* Right column: Layer Features List */}
+            <div className="space-y-2.5">
+              <div className="flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
+                <Sparkles className="h-3.5 w-3.5 text-[var(--color-text-link)]" aria-hidden="true" />
+                <span>Capabilities in This Layer</span>
               </div>
-              <div className="flex flex-wrap gap-2">
-                {activeLayer.docs.map((doc) => (
-                  <a
-                    key={doc.href}
-                    href={doc.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] px-3 py-1.5 text-[13.5px] font-semibold text-[var(--color-text-link)] hover:border-[var(--color-accent-primary)] hover:underline transition-colors"
+              <ul className="space-y-2.5">
+                {activeLayer.features.map((feat) => (
+                  <li
+                    key={feat.name}
+                    className="flex items-start gap-2.5 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] px-3.5 py-2.5"
                   >
-                    <span>{doc.label}</span>
-                    <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  </a>
+                    <CheckCircle2
+                      className="mt-0.5 h-4 w-4 shrink-0"
+                      style={{ color: activeLayer.accent }}
+                      aria-hidden="true"
+                    />
+                    <div className="text-[14px] leading-snug">
+                      <strong className="text-[var(--color-text-primary)]">{feat.name}:</strong>{' '}
+                      <span className="text-[var(--color-text-secondary)]">{feat.detail}</span>
+                    </div>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </div>
           </div>
         </div>
