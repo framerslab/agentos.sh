@@ -193,7 +193,10 @@ const mind = await souledAgent({
     },
     recall: {
       budget: { totalTokens: 6400 },
-      retrieval: 'hybrid',   // scales from dense + MemoryGraph to FTS5 hybrid & GraphRAG
+      // 'dense' is the default (semantic vectors + associative MemoryGraph).
+      // Opt into 'hybrid' with a reranker for SQLite FTS5 lexical recall,
+      // and attach GraphRAGEngine separately for entity/community graphs.
+      retrieval: 'dense',
     },
   },
   maxSteps: 6,
@@ -201,7 +204,10 @@ const mind = await souledAgent({
 
 // Named sessions persist episodic memory, traits, and context across weeks
 const session = mind.session('user-42');
-await session.send('Track our Q2 infrastructure roadmap and flag latency regressions.');
+await session.send(
+  'Our Q2 infrastructure priorities are keeping p95 recall under 200 ms and migrating vector indexes to Postgres.',
+);
+// Recalls both Q2 priorities ("p95 recall under 200 ms" and "Postgres vector indexes")
 const reply = await session.send('What priorities did we set for Q2 infrastructure?');
 console.log(reply.text);`;
 
@@ -373,22 +379,22 @@ export default async function GmiPage({ params: { locale } }: Props) {
             className="mt-7 flex flex-nowrap items-center gap-x-6 overflow-x-auto pb-1 text-[14.5px] font-medium text-[var(--color-text-secondary)]"
           >
             <a href="#personas" className="shrink-0 whitespace-nowrap hover:text-[var(--color-text-link)] transition-colors">
-              Persistent Personas
+              {t('navPersonas')}
             </a>
             <a href="#architecture" className="shrink-0 whitespace-nowrap hover:text-[var(--color-text-link)] transition-colors">
-              7-Layer Architecture
+              {t('navArchitecture')}
             </a>
             <a href="#memory" className="shrink-0 whitespace-nowrap hover:text-[var(--color-text-link)] transition-colors">
-              Hybrid &amp; GraphRAG Memory
+              {t('navMemory')}
             </a>
             <a href="#setup" className="shrink-0 whitespace-nowrap hover:text-[var(--color-text-link)] transition-colors">
-              TypeScript SDK
+              {t('navSetup')}
             </a>
             <a href="#research" className="shrink-0 whitespace-nowrap hover:text-[var(--color-text-link)] transition-colors">
-              Research &amp; 2027 Paper
+              {t('navResearch')}
             </a>
             <a href="#faq" className="shrink-0 whitespace-nowrap hover:text-[var(--color-text-link)] transition-colors">
-              FAQ
+              {t('navFaq')}
             </a>
           </nav>
 
@@ -420,13 +426,10 @@ export default async function GmiPage({ params: { locale } }: Props) {
         className="mx-auto max-w-5xl scroll-mt-24 px-4 py-14 sm:px-6 sm:py-16 lg:px-8"
       >
         <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
-          Persistent AI personas built to hold identity across every session
+          {t('personasHeading')}
         </h2>
         <p className="mt-3 max-w-3xl text-[16.5px] leading-relaxed text-[var(--color-text-secondary)]">
-          Consumer companions, synthetic user cohorts, and enterprise specialists demand continuity
-          that stateless prompt wrappers lose the moment a session resets. A Generalized Mind
-          Instance elevates persona, affective state, and long-term memory into first-class runtime
-          primitives stored on your own infrastructure.
+          {t('personasLead')}
         </p>
 
         <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2">
@@ -455,7 +458,7 @@ export default async function GmiPage({ params: { locale } }: Props) {
 
         {/* Production Ecosystem Applications */}
         <h3 className="mt-12 text-2xl font-bold text-[var(--color-text-primary)]">
-          Built for interactive worlds, simulation, and enterprise teams
+          {t('ecosystemHeading')}
         </h3>
         <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-3">
           {MARKET_USE_CASES.map((uc) => (
@@ -480,7 +483,7 @@ export default async function GmiPage({ params: { locale } }: Props) {
                 rel={uc.external ? 'noopener noreferrer' : undefined}
                 className="mt-4 inline-flex items-center gap-1.5 text-[14.5px] font-semibold text-[var(--color-text-link)] hover:underline"
               >
-                <span>Explore {uc.product}</span>
+                <span>{t('explorePrefix')} {uc.product}</span>
                 {uc.external ? (
                   <ExternalLink className="h-4 w-4" aria-hidden="true" />
                 ) : (
@@ -499,12 +502,10 @@ export default async function GmiPage({ params: { locale } }: Props) {
       >
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
-            Seven concentric layers inside every GMI
+            {t('archHeading')}
           </h2>
           <p className="mt-3 max-w-3xl text-[16.5px] leading-relaxed text-[var(--color-text-secondary)]">
-            A GMI wraps a model-agnostic LLM core inside six composable runtime rings so persona
-            identity, affective state, cognitive memory, emergent tool forging, safety guardrails,
-            and channel I/O execute in one inspectable turn loop.
+            {t('archLead')}
           </p>
 
           <GmiInteractiveArchitectureSvg initialLayer="personality" showLayerCards />
@@ -517,7 +518,7 @@ export default async function GmiPage({ params: { locale } }: Props) {
         className="mx-auto max-w-5xl scroll-mt-24 px-4 py-14 sm:px-6 sm:py-16 lg:px-8"
       >
         <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
-          Cognitive memory from local vector recall to full GraphRAG
+          {t('memoryHeading')}
         </h2>
         <p className="mt-3 max-w-3xl text-[16.5px] leading-relaxed text-[var(--color-text-secondary)]">
           AgentOS pairs eight research-backed cognitive mechanisms (Ebbinghaus decay, 7-slot working
@@ -582,7 +583,7 @@ export default async function GmiPage({ params: { locale } }: Props) {
       >
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
-            Build a persistent GMI in TypeScript
+            {t('setupHeading')}
           </h2>
           <p className="mt-3 max-w-3xl text-[16.5px] leading-relaxed text-[var(--color-text-secondary)]">
             Launch a stateful persona with{' '}
@@ -617,11 +618,10 @@ export default async function GmiPage({ params: { locale } }: Props) {
         className="mx-auto max-w-5xl scroll-mt-24 px-4 py-14 sm:px-6 sm:py-16 lg:px-8"
       >
         <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
-          Open research, reproducible benchmarks, and our 2027 paper
+          {t('researchHeading')}
         </h2>
         <p className="mt-3 max-w-3xl text-[16.5px] leading-relaxed text-[var(--color-text-secondary)]">
-          Framers Lab develops cognitive memory and persistent persona architectures in the open,
-          backed by Apache-2.0 evaluation harnesses and published methodology audits.
+          {t('researchLead')}
         </p>
 
         {/* Forthcoming 2027 Research Paper Callout */}
@@ -629,20 +629,17 @@ export default async function GmiPage({ params: { locale } }: Props) {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 text-[14px] font-bold uppercase tracking-wider text-[var(--color-text-link)]">
               <FileText className="h-4 w-4" aria-hidden="true" />
-              <span>Forthcoming Technical Paper · Coming 2027</span>
+              <span>{t('paperBadge')}</span>
             </div>
             <span className="rounded-full border border-violet-400/40 dark:border-cyan-400/40 bg-violet-500/15 dark:bg-cyan-400/15 px-3 py-1 text-[12.5px] font-semibold text-[var(--color-text-primary)]">
-              Framers Lab Research
+              {t('paperTag')}
             </span>
           </div>
           <h3 className="mt-3 text-xl font-bold text-[var(--color-text-primary)] sm:text-2xl">
-            Generalized Mind Instances: Persistent Identity, Affective Dynamics, and Cognitive Memory in Multi-Session AI Agents
+            {t('paperTitle')}
           </h3>
           <p className="mt-3 max-w-3xl text-[15.5px] leading-relaxed text-[var(--color-text-secondary)]">
-            Our upcoming 2027 paper formalizes the seven-layer GMI runtime, full-stack hybrid and
-            GraphRAG memory evaluations on LongMemEval-S and 1.5M-token LongMemEval-M haystacks,
-            and multi-session persona continuity protocols measuring paraphrase recall, identity
-            stability, and anti-sycophancy under adversarial pressure.
+            {t('paperSummary')}
           </p>
           <div className="mt-5 flex flex-nowrap items-center gap-3 overflow-x-auto pb-1">
             <a
@@ -741,7 +738,7 @@ export default async function GmiPage({ params: { locale } }: Props) {
       >
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
-            Frequently asked questions about GMIs
+            {t('faqHeading')}
           </h2>
           <div className="mt-6 space-y-4">
             {FAQ_ITEMS.map((item) => (

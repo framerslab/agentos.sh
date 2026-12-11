@@ -1126,6 +1126,27 @@
     "ctaEvals": "Forschung & Paper 2027",
     "spotlightTitle": "Generalized Mind Instances (GMIs): Persistente KI-Personas & Kognitives Gedächtnis",
     "spotlightDescription": "Zustandsbehaftete KI-Agenten mit HEXACO-Persönlichkeit, PAD-Stimmungsdynamik, Ebbinghaus-Gedächtnis, hybrider SQLite-FTS5-Suche und GraphRAG — im produktiven Einsatz bei Wilds.ai und Paracosm.",
-    "spotlightCta": "GMIs entdecken"
+    "spotlightCta": "GMIs entdecken",
+    "navPersonas": "Persistente Personas",
+    "navArchitecture": "7-Schichten-Architektur",
+    "navMemory": "Hybrid- & GraphRAG-Gedächtnis",
+    "navSetup": "TypeScript SDK",
+    "navResearch": "Forschung & Paper 2027",
+    "navFaq": "FAQ",
+    "personasHeading": "Persistente KI-Personas, die ihre Identität über jede Sitzung hinweg bewahren",
+    "personasLead": "Interaktive Begleiter, synthetische Nutzerkohorten und Fachagenten erfordern Kontinuität über Sitzungsgrenzen hinweg. Eine GMI macht Persönlichkeit, affektiven Zustand und Langzeitgedächtnis zu nativen Runtime-Primitiven auf Ihrer eigenen Infrastruktur.",
+    "ecosystemHeading": "Entwickelt für interaktive Welten, Simulation und Unternehmensteams",
+    "explorePrefix": "Entdecken:",
+    "archHeading": "Sieben konzentrische Schichten in jeder GMI",
+    "archLead": "Eine GMI umschließt einen anbieterunabhängigen LLM-Kern mit sechs komposierbaren Ringen für Identität, Stimmung, kognitives Gedächtnis, Tool-Forging, Guardrails und Kanäle.",
+    "memoryHeading": "Kognitives Gedächtnis von lokaler Vektorsuche bis GraphRAG",
+    "setupHeading": "Eine persistente GMI in TypeScript erstellen",
+    "researchHeading": "Offene Forschung, reproduzierbare Benchmarks und unser Paper 2027",
+    "researchLead": "Framers Lab entwickelt kognitive Speicher- und Persona-Architekturen offen auf Basis von Apache-2.0-Benchmarks und veröffentlichten Methodik-Audits.",
+    "paperBadge": "Kommendes Fachpaper · 2027",
+    "paperTag": "Framers Lab Research",
+    "paperTitle": "Generalized Mind Instances: Persistente Identität, affektive Dynamik und kognitives Gedächtnis in Multi-Session-KI-Agenten",
+    "paperSummary": "Unser für 2027 geplantes Paper formalisiert die 7-Schichten-GMI-Runtime, Hybrid- und GraphRAG-Evaluationen auf LongMemEval-S und LongMemEval-M (1,5 Mio. Token) sowie Multi-Session-Persona-Protokolle.",
+    "faqHeading": "Häufig gestellte Fragen zu GMIs"
   }
 }

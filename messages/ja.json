@@ -1126,6 +1126,27 @@
     "ctaEvals": "研究と2027年論文",
     "spotlightTitle": "Generalized Mind Instances (GMIs): 永続的AIペルソナと認知メモリ",
     "spotlightDescription": "HEXACO性格モデル、PAD感情ダイナミクス、エビングハウス認知メモリ、SQLite FTS5ハイブリッド検索、GraphRAGを統合し、Wilds.aiとParacosmの本番環境を駆動します。",
-    "spotlightCta": "GMIを見る"
+    "spotlightCta": "GMIを見る",
+    "navPersonas": "永続的ペルソナ",
+    "navArchitecture": "7層アーキテクチャ",
+    "navMemory": "ハイブリッド＆GraphRAGメモリ",
+    "navSetup": "TypeScript SDK",
+    "navResearch": "研究と2027年論文",
+    "navFaq": "FAQ",
+    "personasHeading": "セッションを超えてアイデンティティを保持する永続的AIペルソナ",
+    "personasLead": "インタラクティブなコンパニオン、合成ユーザー検証、エンタープライズ専門エージェントにはステートレスなプロンプトでは維持できない連続性が必要です。GMIはペルソナ、感情状態、長期記憶を自社インフラ上のファーストクラス機能として提供します。",
+    "ecosystemHeading": "インタラクティブワールド、シミュレーション、エンタープライズ向けに構築",
+    "explorePrefix": "詳しく見る:",
+    "archHeading": "すべてのGMIに内蔵された7つの同心円レイヤー",
+    "archLead": "GMIはモデル非依存のLLMコアを6つのランタイム層で包み、ペルソナ、感情、認知メモリ、ツール生成、ガードレール、チャネルI/Oを単一の検証可能なループで実行します。",
+    "memoryHeading": "ローカルベクトル検索からフルGraphRAGへ拡張する認知メモリ",
+    "setupHeading": "TypeScriptで永続的GMIを構築する",
+    "researchHeading": "オープン研究、再現可能なベンチマーク、2027年技術論文",
+    "researchLead": "Framers LabはApache-2.0評価ハーネスと公開監査を通じて、認知メモリと永続的ペルソナアーキテクチャをオープンに研究開発しています。",
+    "paperBadge": "技術論文 · 2027年公開予定",
+    "paperTag": "Framers Lab Research",
+    "paperTitle": "Generalized Mind Instances: マルチセッションAIエージェントにおける永続的アイデンティティ・感情ダイナミクス・認知メモリ",
+    "paperSummary": "2027年公開予定の論文では、7層GMIランタイム、LongMemEval-Sおよび1.5MトークンのLongMemEval-Mでのハイブリッド/GraphRAG評価、マルチセッションペルソナ継続性プロトコルを体系化します。",
+    "faqHeading": "GMIに関するよくある質問"
   }
 }

@@ -197,8 +197,8 @@ const GMI_LAYERS: GmiLayerSpec[] = [
     railY: 326,
     icon: Database,
     summary:
-      'Attaching cognitive memory equips every GMI with Ebbinghaus decay, 7-slot working memory, episodic-to-semantic consolidation, associative MemoryGraph links, SQLite FTS5 hybrid search, and GraphRAG entity overlays.',
-    configHook: "memory: { recall: { budget: { totalTokens: 6400 }, retrieval: 'hybrid' } }",
+      'Attaching cognitive memory equips a GMI with Ebbinghaus decay, 7-slot working memory, episodic-to-semantic consolidation, dense vector recall, and associative MemoryGraph links; SQLite FTS5 hybrid search (paired with a reranker) and GraphRAGEngine overlays attach separately when needed.',
+    configHook: "memory: { recall: { budget: { totalTokens: 6400 }, retrieval: 'dense' } }",
     runtimeNote:
       'Modular recall tiers scale from sub-millisecond local vector + MemoryGraph lookup to parallel SQLite FTS5 hybrid retrieval, cross-encoder reranking, and GraphRAG community overlays.',
     features: [

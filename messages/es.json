@@ -1126,6 +1126,27 @@
     "ctaEvals": "Investigación y artículo 2027",
     "spotlightTitle": "Instancias de Mente Generalizada (GMI): Personas Persistentes y Memoria Cognitiva",
     "spotlightDescription": "Agentes de IA con personalidad HEXACO, dinámica afectiva PAD, memoria cognitiva Ebbinghaus, búsqueda híbrida SQLite FTS5 y GraphRAG en producción en Wilds.ai y Paracosm.",
-    "spotlightCta": "Explorar GMIs"
+    "spotlightCta": "Explorar GMIs",
+    "navPersonas": "Personas persistentes",
+    "navArchitecture": "Arquitectura de 7 capas",
+    "navMemory": "Memoria híbrida y GraphRAG",
+    "navSetup": "SDK TypeScript",
+    "navResearch": "Investigación y artículo 2027",
+    "navFaq": "Preguntas frecuentes",
+    "personasHeading": "Personas de IA persistentes diseñadas para mantener identidad en cada sesión",
+    "personasLead": "Los compañeros interactivos, cohortes de usuarios sintéticos y especialistas empresariales exigen continuidad más allá de un prompt sin estado. Una GMI convierte la personalidad, el estado afectivo y la memoria a largo plazo en primitivas nativas alojadas en tu propia infraestructura.",
+    "ecosystemHeading": "Diseñado para mundos interactivos, simulación y equipos empresariales",
+    "explorePrefix": "Explorar",
+    "archHeading": "Siete capas concéntricas dentro de cada GMI",
+    "archLead": "Una GMI envuelve un núcleo LLM agnóstico al proveedor en seis anillos componibles que ejecutan identidad, estado afectivo, memoria cognitiva, forja de herramientas, guardrails y canales en un solo bucle inspeccionable.",
+    "memoryHeading": "Memoria cognitiva desde búsqueda vectorial local hasta GraphRAG completo",
+    "setupHeading": "Construye una GMI persistente en TypeScript",
+    "researchHeading": "Investigación abierta, benchmarks reproducibles y nuestro artículo de 2027",
+    "researchLead": "Framers Lab desarrolla memoria cognitiva y arquitecturas de personas persistentes en abierto, con benchmarks Apache-2.0 y auditorías publicadas.",
+    "paperBadge": "Próximo artículo técnico · 2027",
+    "paperTag": "Framers Lab Research",
+    "paperTitle": "Generalized Mind Instances: Identidad persistente, dinámica afectiva y memoria cognitiva en agentes de IA multisesión",
+    "paperSummary": "Nuestro artículo técnico de 2027 formaliza el runtime GMI de siete capas, evaluaciones de memoria híbrida y GraphRAG en LongMemEval-S y LongMemEval-M (1.5M tokens), y protocolos de continuidad de persona multisesión.",
+    "faqHeading": "Preguntas frecuentes sobre GMI"
   }
 }

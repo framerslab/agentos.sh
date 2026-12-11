@@ -1126,6 +1126,27 @@
     "ctaEvals": "研究与 2027 论文",
     "spotlightTitle": "广义心智实例 (GMIs)：持久化 AI 人格与认知记忆",
     "spotlightDescription": "融合 HEXACO 人格模型、PAD 情绪动态、艾宾浩斯认知记忆、SQLite FTS5 混合检索与 GraphRAG，已稳定驱动 Wilds.ai 与 Paracosm 生产环境。",
-    "spotlightCta": "探索 GMI"
+    "spotlightCta": "探索 GMI",
+    "navPersonas": "持久化人格",
+    "navArchitecture": "七层架构",
+    "navMemory": "混合检索与 GraphRAG",
+    "navSetup": "TypeScript SDK",
+    "navResearch": "研究与 2027 论文",
+    "navFaq": "常见问题",
+    "personasHeading": "跨会话保持身份一致的持久化 AI 人格",
+    "personasLead": "交互式伴侣、合成用户仿真与企业领域专家需要超越无状态提示词的长期连续性。广义心智实例（GMI）将人格、情绪状态与长期记忆提升为部署在自有基础设施上的原生运行时原语。",
+    "ecosystemHeading": "为互动世界、仿真测试与企业团队打造",
+    "explorePrefix": "探索",
+    "archHeading": "每个 GMI 内部的七层同心架构",
+    "archLead": "GMI 将模型无关的 LLM 核心封装在六个可组合运行时环内，在单一可观测循环中协同执行人格身份、情绪状态、认知记忆、工具锻造、安全护栏与通道 I/O。",
+    "memoryHeading": "从本地向量召回扩展至完整 GraphRAG 的认知记忆",
+    "setupHeading": "使用 TypeScript 构建持久化 GMI",
+    "researchHeading": "开放研究、可复现基准与 2027 技术论文",
+    "researchLead": "Framers Lab 以开源方式研发认知记忆与持久化人格架构，并配套 Apache-2.0 评测框架与公开方法论审计。",
+    "paperBadge": "即将发布的技术论文 · 2027",
+    "paperTag": "Framers Lab Research",
+    "paperTitle": "广义心智实例（GMI）：多会话 AI 智能体的持久化身份、情绪动态与认知记忆",
+    "paperSummary": "计划于 2027 年发布的正式技术论文将系统阐述七层 GMI 运行时、LongMemEval-S 与 150 万 Token LongMemEval-M 的混合及 GraphRAG 评测，以及多会话人格连续性协议。",
+    "faqHeading": "关于 GMI 的常见问题"
   }
 }

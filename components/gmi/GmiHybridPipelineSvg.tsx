@@ -78,10 +78,10 @@ const PRESET_META: Record<
   'full-graphrag': {
     label: 'Full Cognitive GraphRAG',
     shortLabel: 'Full GraphRAG (Wilds.ai)',
-    badge: 'Dense + Reserved-Slot FTS5 + Rerank + MemoryGraph + Entity/Louvain GraphRAG',
+    badge: 'Dense + Reserved-Slot FTS5 + Rerank + MemoryGraph + Conditional GraphRAG Fallback',
     tone: 'prod',
     summary:
-      'Production cognitive stack deployed on Wilds.ai: merges hybrid episodic recall with structured entity-relation extraction and Louvain community graphs for multi-session worlds and enterprise knowledge.',
+      'Production companion stack on Wilds.ai: merges dense vectors, reserved-slot SQLite FTS5, cross-source reranking, and MemoryGraph, with two-layer GraphRAG world lore firing conditionally when fewer than two semantic memories hit in an active game session (general deployments can also query GraphRAG directly).',
   },
 };
 
@@ -244,15 +244,15 @@ const NODES: PipelineNodeSpec[] = [
     statusByPreset: {
       'semantic-graph': 'CONFIGURABLE',
       'hybrid-rerank': 'CONFIGURABLE',
-      'full-graphrag': 'ACTIVE (WORLD + DOCS)',
+      'full-graphrag': 'CONDITIONAL FALLBACK',
     },
     configByPreset: {
-      'semantic-graph': '// Attach GraphRAGEngine when deploying multi-hop lore or enterprise corpora',
-      'hybrid-rerank': '// Add GraphRAGEngine for global thematic queries across large graphs',
-      'full-graphrag': 'Two-layer GraphRAG: persistent world/domain base graph + live session overlay',
+      'semantic-graph': '// Attach GraphRAGEngine separately for multi-hop lore or enterprise corpora',
+      'hybrid-rerank': '// Attach GraphRAGEngine separately for global thematic queries across graphs',
+      'full-graphrag': 'Wilds.ai fallback: fires when < 2 semantic hits & recent game session (or query directly)',
     },
     summary:
-      'Extracts structured entities, typed relationships, and hierarchical Louvain community summaries for global reasoning across rich worlds, multi-document corpora, and evolving relationships.',
+      'Extracts structured entities, typed relationships, and hierarchical Louvain community summaries. On Wilds.ai, the two-layer world graph triggers conditionally when fewer than two semantic memories match and a recent game session exists; general enterprise deployments can query GraphRAGEngine directly.',
     architectureNote: 'Production-proven in Wilds.ai for layered world lore and persistent companion continuity.',
     docs: [
       { label: 'RAG & GraphRAG Memory', href: 'https://docs.agentos.sh/features/rag-memory' },
@@ -331,6 +331,17 @@ const EDGES: PipelineEdgeSpec[] = [
   { id: 'f-ctx', from: 'fusion', to: 'contextBlock', d: 'M 660,200 L 714,200', accent: '#38bdf8', activeIn: ['semantic-graph', 'hybrid-rerank', 'full-graphrag'], dur: '1.5s' },
 ];
 
+/**
+ * Interactive animated SVG comparing three modular AgentOS GMI cognitive memory profiles:
+ * `semantic-graph` (dense vectors + MemoryGraph), `hybrid-rerank` (parallel SQLite FTS5
+ * BM25 + cross-encoder reranking), and `full-graphrag` (Wilds.ai production stack with
+ * conditional GraphRAG world-lore fallback).
+ *
+ * - Initializes with SMIL motion paused for SSR and `prefers-reduced-motion` safety,
+ *   enabling animated flow packets after hydration only when reduced motion is off.
+ * - Uses `role="group"` on the SVG root, visible keyboard focus outlines, roving arrow-key
+ *   navigation across stage nodes, and profile-aware configuration readouts with verified docs links.
+ */
 export function GmiHybridPipelineSvg() {
   const uid = useId().replace(/:/g, '');
   const [preset, setPreset] = useState<PipelinePreset>('full-graphrag');
