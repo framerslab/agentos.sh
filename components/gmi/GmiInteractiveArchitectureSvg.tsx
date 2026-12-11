@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useEffect, useCallback, useId } from 'react';
+import { useState, useEffect, useCallback, useId, useRef } from 'react';
+import { useTranslations } from 'next-intl';
 import {
   Brain,
   Cpu,
@@ -51,7 +52,6 @@ interface GmiLayerSpec {
   title: string;
   tagline: string;
   status: string;
-  statusTone: 'core' | 'default' | 'optin';
   accent: string;
   accentSoft: string;
   radius: number;
@@ -64,6 +64,11 @@ interface GmiLayerSpec {
   docs: DocLink[];
 }
 
+/**
+ * Seven concentric GMI runtime layers (outermost ingress -> innermost LLM core).
+ * Eval figures reference framerslab/agentos-bench Core 104 paired sweeps
+ * (@framers/agentos@0.21.9, cognition: 'light') and sweep-82/83 Batch-0 runs.
+ */
 const GMI_LAYERS: GmiLayerSpec[] = [
   {
     id: 'channels',
@@ -72,7 +77,6 @@ const GMI_LAYERS: GmiLayerSpec[] = [
     title: '01 · Channels & Session Lifecycles',
     tagline: 'Ingress, identity binding, and streaming egress',
     status: '37 Adapters',
-    statusTone: 'core',
     accent: '#38bdf8',
     accentSoft: 'rgba(56, 189, 248, 0.16)',
     radius: 214,
@@ -100,24 +104,23 @@ const GMI_LAYERS: GmiLayerSpec[] = [
     order: 2,
     shortName: 'Guardrails & Safety',
     title: '02 · Input & Output Guardrails',
-    tagline: 'Policy checks before recall and before delivery',
+    tagline: 'Policy checks on ingress, streaming, and completed replies',
     status: '6 Opt-In Packs',
-    statusTone: 'optin',
     accent: '#fb923c',
     accentSoft: 'rgba(251, 146, 60, 0.16)',
     radius: 184,
     railY: 122,
     icon: Shield,
     summary:
-      'Wraps both sides of the turn loop with deterministic and model-assisted policy gates covering PII redaction, grounding checks, topic boundaries, and forged-code validation.',
+      'Wraps ingress and egress with opt-in policy gates covering PII redaction, grounding checks, topic boundaries, and forged-code validation. Packs opt into streaming validation or run on completed replies depending on configuration.',
     configHook: 'guardrails: { packs: ["pii", "grounding", "code-safety"] }',
     runtimeNote:
-      'Runs pre-ingress before memories are written and post-egress before streaming tokens reach users.',
+      'Input guardrails filter user turns before memory writes; streaming-enabled packs inspect chunks in flight while final-pass packs validate completed replies.',
     features: [
       { name: 'PII & Secret Redaction', detail: 'Masks credentials and sensitive identifiers before storage or logging.' },
       { name: 'Grounding & Topic Gates', detail: 'Flags unsupported claims and enforces domain policy boundaries.' },
-      { name: 'Policy Rewriting', detail: 'Sanitizes or deflects disallowed output without hard-crashing the session.' },
-      { name: 'Static Code Safety', detail: 'Audits emergent forged tools before sandboxed execution.' },
+      { name: 'Streaming vs Final Checks', detail: 'Choose low-latency chunk inspection or full-reply policy verification per pack.' },
+      { name: 'Static Code Safety', detail: 'Audits emergent forged tools before runtime execution.' },
     ],
     docs: [
       { label: 'Guardrails Overview', href: 'https://docs.agentos.sh/features/guardrails' },
@@ -130,23 +133,22 @@ const GMI_LAYERS: GmiLayerSpec[] = [
     shortName: 'Emergent Forge & Tools',
     title: '03 · Emergent Forge & Capability Discovery',
     tagline: 'Tiered semantic tool loading and runtime tool synthesis',
-    status: 'Sandboxed Runtime',
-    statusTone: 'default',
+    status: 'Opt-In Forge',
     accent: '#34d399',
     accentSoft: 'rgba(52, 211, 153, 0.16)',
     radius: 155,
     railY: 190,
     icon: Wrench,
     summary:
-      'Loads only the tools relevant to the turn via tiered semantic discovery, and allows GMIs to synthesize, verify, and persist new sandboxed JavaScript tools when an existing tool is missing.',
-    configHook: 'emergent: { enabled: true, sandbox: "isolated" }',
+      'Loads only relevant tools via tiered semantic discovery, and lets GMIs synthesize and vet new JavaScript tools at runtime. The default executor runs in-process via node:vm (not a hard security boundary); pair with the optional QuickJS WASM executor for strict isolation.',
+    configHook: 'emergent: { enabled: true } // default: node:vm; optional QuickJS WASM',
     runtimeNote:
-      'Eval takeaway: exposing read_memory_page triggered 36 extra calls on gpt-4o-mini (55.8%) vs +1 extra request on gpt-6.2-sol (82.7%). Match tool exposure to model tier.',
+      'agentos-bench Core 104: exposing read_memory_page triggered 36 extra calls on gpt-4o-mini (55.8%) vs +1 extra request on gpt-6.2-sol (82.7%). Match tool exposure to model tier.',
     features: [
-      { name: 'Runtime Tool Forging', detail: 'Synthesizes new JS tools on demand with dual-judge safety & correctness vetting.' },
+      { name: 'Runtime Tool Forging', detail: 'Synthesizes new JS tools with dual-judge safety & correctness vetting.' },
+      { name: 'Configurable Execution', detail: 'Fast in-process node:vm default with optional QuickJS WASM isolation.' },
       { name: 'Tiered Discovery', detail: 'Injects only relevant tool schemas to keep context prompts compact.' },
       { name: 'Skills, Tools & MCP', detail: 'Unified extension registry across native tools, skills, and MCP servers.' },
-      { name: 'Memory Inspection Tools', detail: 'Allows strong reasoning models to page deeper into memory archives.' },
     ],
     docs: [
       { label: 'Emergent Capabilities', href: 'https://docs.agentos.sh/features/emergent-capabilities' },
@@ -161,7 +163,6 @@ const GMI_LAYERS: GmiLayerSpec[] = [
     title: '04 · Orchestration, Agencies & AgentGraph',
     tagline: 'Multi-step loops, specialist spawning, and checkpoint DAGs',
     status: 'Core Runtime',
-    statusTone: 'core',
     accent: '#c084fc',
     accentSoft: 'rgba(192, 132, 252, 0.16)',
     radius: 127,
@@ -191,7 +192,6 @@ const GMI_LAYERS: GmiLayerSpec[] = [
     title: '05 · Cognitive Memory, MemoryGraph & Hybrid Search',
     tagline: 'Ebbinghaus decay, 7-slot working memory, and opt-in FTS5/GraphRAG',
     status: 'Attach via memory',
-    statusTone: 'default',
     accent: '#22d3ee',
     accentSoft: 'rgba(34, 211, 238, 0.16)',
     radius: 99,
@@ -201,11 +201,11 @@ const GMI_LAYERS: GmiLayerSpec[] = [
       'Attaching cognitive memory adds Ebbinghaus decay, 7-slot working memory, episodic-to-semantic consolidation, dense vector recall + MemoryGraph by default, and opt-in SQLite FTS5 hybrid search + GraphRAG.',
     configHook: "memory: { recall: { budget: { totalTokens: 6400 }, retrieval: 'dense' } }",
     runtimeNote:
-      'Core 104 (gpt-6.2-sol): K4m reached 82.7% (86/104, 10–0 over K2m, p = 0.00195) with 74/95 annotated direct hits and 18% smaller prompt blocks.',
+      'agentos-bench Core 104 (gpt-6.2-sol): K4m reached 82.7% (86/104, 10–0 over K2m, p = 0.00195) with 74/95 annotated direct hits and 18% smaller prompt blocks.',
     features: [
       { name: 'Dense + MemoryGraph Default', detail: 'Associative Hebbian links (maxHops: 3) ON by default when memory is attached.' },
       { name: 'Ebbinghaus & Consolidation', detail: 'Eight cognitive mechanisms including reconsolidation and retrieval-induced forgetting.' },
-      { name: 'SQLite FTS5 Hybrid (Opt-In)', detail: '3.0 ms median lexical leg; pair with a reranker or reserved slots (Wilds.ai default).' },
+      { name: 'SQLite FTS5 Hybrid (Opt-In)', detail: '3.0 ms median lexical leg (sweep-82/83); pair with a reranker or reserved slots.' },
       { name: 'GraphRAG Overlay (Opt-In)', detail: 'Entity extraction and Louvain communities for structured lore and document corpora.' },
     ],
     docs: [
@@ -221,7 +221,6 @@ const GMI_LAYERS: GmiLayerSpec[] = [
     title: '06 · HEXACO Persona, SOUL.md & PAD Mood',
     tagline: 'Six-factor personality traits and live affective state',
     status: 'light / full Profile',
-    statusTone: 'core',
     accent: '#f472b6',
     accentSoft: 'rgba(244, 114, 182, 0.16)',
     radius: 71,
@@ -251,7 +250,6 @@ const GMI_LAYERS: GmiLayerSpec[] = [
     title: '07 · Multi-Provider LLM Core & Failover',
     tagline: '14 providers, automatic fallback chains, and structured outputs',
     status: '14 Providers',
-    statusTone: 'core',
     accent: '#fbbf24',
     accentSoft: 'rgba(251, 191, 36, 0.16)',
     radius: 40,
@@ -261,7 +259,7 @@ const GMI_LAYERS: GmiLayerSpec[] = [
       'Executes inference across OpenAI (Responses & Chat Completions), Anthropic, Gemini, Groq, Ollama, and OpenRouter with automatic key rotation, fallback chains, and Zod-validated structured outputs.',
     configHook: "provider: 'openai', model: 'gpt-6.2-sol'",
     runtimeNote:
-      'Eval takeaway: gpt-6.2-sol K4m scored +18.3 pts higher than gpt-4o K4m (82.7% vs 64.4%) at 14.2% lower computed row USD ($1.34 vs $1.56).',
+      'agentos-bench Core 104: gpt-6.2-sol K4m scored +18.3 pts higher than gpt-4o K4m (82.7% vs 64.4%) at 14.2% lower computed row USD ($1.34 vs $1.56).',
     features: [
       { name: '14 LLM Providers', detail: 'Swap cloud frontier models and local Ollama weights without rewriting agent code.' },
       { name: 'Key Rotation & Failover', detail: 'Automatic rate-limit rotation and multi-provider fallback routing.' },
@@ -282,8 +280,13 @@ const RAIL_X = 486;
 const RAIL_W = 198;
 const RAIL_H = 48;
 
+/**
+ * Computes a clean orthogonal leader line from a concentric ring's right-arc anchor
+ * to its stacked side-rail callout pill. The staggered elbow X (`468 - |order - 4| * 14`)
+ * fans vertical segments symmetrically around the center layer (order 4) so no two
+ * leader stems ever overlap visually.
+ */
 function leaderPathForLayer(layer: GmiLayerSpec): { path: string; anchorX: number; anchorY: number } {
-  // Spread ring attachment points smoothly along the right arc (-66deg to +66deg)
   const angleDeg = -66 + (layer.order - 1) * 22;
   const rad = (angleDeg * Math.PI) / 180;
   const anchorX = CX + layer.radius * Math.cos(rad);
@@ -295,6 +298,20 @@ function leaderPathForLayer(layer: GmiLayerSpec): { path: string; anchorX: numbe
   return { path, anchorX, anchorY };
 }
 
+/**
+ * Interactive 7-layer animated SVG schematic for the AgentOS Generalized Mind Instance (GMI).
+ *
+ * - Initializes with motion paused for SSR / `prefers-reduced-motion` safety, then enables
+ *   SVG SMIL motion packets after hydration when reduced motion is not requested.
+ * - Uses `role="group"` on the SVG root so screen readers expose every concentric ring and
+ *   side-rail pill as interactive buttons with distinct keyboard focus rings and roving
+ *   arrow-key navigation tied to the focused control.
+ * - Resolves localized layer names and descriptions from `next-intl` (`gmiSection.layers.*`)
+ *   while exposing full runtime capabilities, config hooks, and verified `docs.agentos.sh` links.
+ *
+ * @param props.initialLayer Initial selected GMI layer (defaults to `'memory'`).
+ * @param props.showLayerCards When true, renders a synchronized 7-card quick-access grid below.
+ */
 export function GmiInteractiveArchitectureSvg({
   initialLayer = 'memory',
   showLayerCards = false,
@@ -302,18 +319,25 @@ export function GmiInteractiveArchitectureSvg({
   initialLayer?: GmiLayerId;
   showLayerCards?: boolean;
 }) {
+  const tGmi = useTranslations('gmiSection');
   const uid = useId().replace(/:/g, '');
   const [activeId, setActiveId] = useState<GmiLayerId>(initialLayer);
   const [hoveredId, setHoveredId] = useState<GmiLayerId | null>(null);
+  const [focusedControl, setFocusedControl] = useState<string | null>(null);
   const [flowMode, setFlowMode] = useState<FlowMode>('loop');
-  const [isPlaying, setIsPlaying] = useState(true);
+  // SSR-safe: start paused so static HTML never animates under prefers-reduced-motion before hydration.
+  const [isPlaying, setIsPlaying] = useState(false);
+
+  const ringRefs = useRef<Record<string, SVGCircleElement | null>>({});
+  const railRefs = useRef<Record<string, SVGGElement | null>>({});
 
   useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (mq.matches) {
-      setIsPlaying(false);
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      setIsPlaying(true);
+      return;
     }
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setIsPlaying(!mq.matches);
     const onChange = (e: MediaQueryListEvent) => setIsPlaying(!e.matches);
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);
@@ -322,6 +346,28 @@ export function GmiInteractiveArchitectureSvg({
   const activeIndex = GMI_LAYERS.findIndex((l) => l.id === activeId);
   const activeLayer = GMI_LAYERS[activeIndex] ?? GMI_LAYERS[0];
   const ActiveIcon = activeLayer.icon;
+
+  const localizedName = useCallback(
+    (layer: GmiLayerSpec) => {
+      try {
+        return tGmi(`layers.${layer.id}.name`);
+      } catch {
+        return layer.shortName;
+      }
+    },
+    [tGmi],
+  );
+
+  const localizedDescription = useCallback(
+    (layer: GmiLayerSpec) => {
+      try {
+        return tGmi(`layers.${layer.id}.description`);
+      } catch {
+        return layer.summary;
+      }
+    },
+    [tGmi],
+  );
 
   const stepLayer = useCallback(
     (delta: number) => {
@@ -332,24 +378,34 @@ export function GmiInteractiveArchitectureSvg({
   );
 
   const handleKeyNav = useCallback(
-    (e: React.KeyboardEvent, layerId: GmiLayerId) => {
+    (e: React.KeyboardEvent, layerId: GmiLayerId, group: 'ring' | 'rail') => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
         setActiveId(layerId);
       } else if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
         e.preventDefault();
-        stepLayer(1);
+        const curIdx = GMI_LAYERS.findIndex((l) => l.id === layerId);
+        const nextLayer = GMI_LAYERS[(curIdx + 1) % GMI_LAYERS.length];
+        setActiveId(nextLayer.id);
+        const targetEl = group === 'ring' ? ringRefs.current[nextLayer.id] : railRefs.current[nextLayer.id];
+        targetEl?.focus();
       } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
         e.preventDefault();
-        stepLayer(-1);
+        const curIdx = GMI_LAYERS.findIndex((l) => l.id === layerId);
+        const prevLayer = GMI_LAYERS[(curIdx - 1 + GMI_LAYERS.length) % GMI_LAYERS.length];
+        setActiveId(prevLayer.id);
+        const targetEl = group === 'ring' ? ringRefs.current[prevLayer.id] : railRefs.current[prevLayer.id];
+        targetEl?.focus();
       }
     },
-    [stepLayer],
+    [],
   );
 
   const glowId = `gmi-glow-${uid}`;
   const gridId = `gmi-grid-${uid}`;
   const coreGradId = `gmi-core-${uid}`;
+  const inboundActive = flowMode === 'loop' || flowMode === 'inbound';
+  const outboundActive = flowMode === 'loop' || flowMode === 'outbound';
 
   return (
     <div className="mt-8">
@@ -436,8 +492,8 @@ export function GmiInteractiveArchitectureSvg({
           <div className="relative bg-[#050914] p-3 sm:p-5 border-b lg:border-b-0 lg:border-r border-white/10 flex flex-col justify-between">
             <svg
               viewBox="0 0 700 536"
-              role="img"
-              aria-label="Interactive 7-layer AgentOS Generalized Mind Instance architecture diagram. Select any concentric ring or numbered layer pill to inspect its runtime features and documentation links."
+              role="group"
+              aria-label="Interactive 7-layer AgentOS Generalized Mind Instance architecture diagram. Use Tab and Arrow keys or click any concentric ring or numbered layer pill to inspect capabilities and documentation links."
               className="h-auto w-full select-none"
             >
               <defs>
@@ -468,18 +524,97 @@ export function GmiInteractiveArchitectureSvg({
               <rect x="0" y="0" width="700" height="536" rx="14" fill={`url(#${gridId})`} />
               <circle cx={CX} cy={CY} r="236" fill={`url(#${coreGradId})`} />
 
-              {/* Subtle radial axis ticks */}
-              <line x1={CX} y1="28" x2={CX} y2="508" stroke="rgba(148,163,184,0.16)" strokeDasharray="3 5" strokeWidth="1" />
-              <line x1="16" y1={CY} x2="466" y2={CY} stroke="rgba(148,163,184,0.14)" strokeDasharray="3 5" strokeWidth="1" />
+              {/* Static directional turn-spine rails (stay visibly distinct even when motion is paused) */}
+              <line
+                x1="16"
+                y1={CY}
+                x2="466"
+                y2={CY}
+                stroke="rgba(148,163,184,0.14)"
+                strokeDasharray="3 5"
+                strokeWidth="1"
+              />
+              {/* Inbound top spine (Ingress -> Core) */}
+              <line
+                x1={CX}
+                y1="30"
+                x2={CX}
+                y2={CY - 30}
+                stroke={inboundActive ? '#38bdf8' : 'rgba(148,163,184,0.2)'}
+                strokeWidth={inboundActive ? 2.2 : 1}
+                strokeDasharray={inboundActive ? undefined : '3 5'}
+                opacity={inboundActive ? 0.85 : 0.35}
+              />
+              {inboundActive && (
+                <polygon
+                  points={`${CX},${CY - 30} ${CX - 5},${CY - 39} ${CX + 5},${CY - 39}`}
+                  fill="#38bdf8"
+                  opacity="0.95"
+                />
+              )}
+              {/* Outbound bottom spine (Core -> Streamed Response) */}
+              <line
+                x1={CX}
+                y1={CY + 30}
+                x2={CX}
+                y2="504"
+                stroke={outboundActive ? '#c084fc' : 'rgba(148,163,184,0.2)'}
+                strokeWidth={outboundActive ? 2.2 : 1}
+                strokeDasharray={outboundActive ? undefined : '3 5'}
+                opacity={outboundActive ? 0.85 : 0.35}
+              />
+              {outboundActive && (
+                <polygon
+                  points={`${CX},504 ${CX - 5},495 ${CX + 5},495`}
+                  fill="#c084fc"
+                  opacity="0.95"
+                />
+              )}
 
               {/* Top Ingress & Bottom Egress turn-spine badges */}
               <g>
-                <rect x={CX - 68} y="6" width="136" height="22" rx="11" fill="#0d172f" stroke="rgba(56,189,248,0.48)" strokeWidth="1" />
-                <text x={CX} y="20.5" textAnchor="middle" fill="#bae6fd" fontSize="10.5" fontWeight="700" letterSpacing="0.06em">
+                <rect
+                  x={CX - 68}
+                  y="6"
+                  width="136"
+                  height="22"
+                  rx="11"
+                  fill={inboundActive ? '#0d1c3a' : '#0a1020'}
+                  stroke={inboundActive ? '#38bdf8' : 'rgba(148,163,184,0.25)'}
+                  strokeWidth={inboundActive ? 1.4 : 1}
+                  opacity={inboundActive ? 1 : 0.5}
+                />
+                <text
+                  x={CX}
+                  y="20.5"
+                  textAnchor="middle"
+                  fill={inboundActive ? '#bae6fd' : '#64748b'}
+                  fontSize="10.5"
+                  fontWeight="700"
+                  letterSpacing="0.06em"
+                >
                   USER TURN INGRESS
                 </text>
-                <rect x={CX - 68} y="508" width="136" height="22" rx="11" fill="#0d172f" stroke="rgba(192,132,252,0.48)" strokeWidth="1" />
-                <text x={CX} y="522.5" textAnchor="middle" fill="#e9d5ff" fontSize="10.5" fontWeight="700" letterSpacing="0.06em">
+                <rect
+                  x={CX - 68}
+                  y="508"
+                  width="136"
+                  height="22"
+                  rx="11"
+                  fill={outboundActive ? '#1a1036' : '#0a1020'}
+                  stroke={outboundActive ? '#c084fc' : 'rgba(148,163,184,0.25)'}
+                  strokeWidth={outboundActive ? 1.4 : 1}
+                  opacity={outboundActive ? 1 : 0.5}
+                />
+                <text
+                  x={CX}
+                  y="522.5"
+                  textAnchor="middle"
+                  fill={outboundActive ? '#e9d5ff' : '#64748b'}
+                  fontSize="10.5"
+                  fontWeight="700"
+                  letterSpacing="0.06em"
+                >
                   STREAMED RESPONSE
                 </text>
               </g>
@@ -488,8 +623,10 @@ export function GmiInteractiveArchitectureSvg({
               {GMI_LAYERS.map((layer) => {
                 const isActive = layer.id === activeId;
                 const isHovered = layer.id === hoveredId;
+                const isRingFocused = focusedControl === `ring-${layer.id}`;
                 const isCore = layer.id === 'llmCore';
                 const ringStrokeWidth = isCore ? 24 : 20;
+                const name = localizedName(layer);
 
                 return (
                   <g key={layer.id}>
@@ -501,7 +638,7 @@ export function GmiInteractiveArchitectureSvg({
                       fill={isCore ? 'rgba(251, 191, 36, 0.14)' : 'none'}
                       stroke={layer.accent}
                       strokeWidth={ringStrokeWidth}
-                      opacity={isActive ? 0.34 : isHovered ? 0.24 : 0.11}
+                      opacity={isActive ? 0.34 : isHovered || isRingFocused ? 0.24 : 0.11}
                       style={{ transition: 'opacity 220ms ease' }}
                     />
 
@@ -529,8 +666,25 @@ export function GmiInteractiveArchitectureSvg({
                       )}
                     </circle>
 
+                    {/* Distinct visible keyboard focus ring */}
+                    {isRingFocused && (
+                      <circle
+                        cx={CX}
+                        cy={CY}
+                        r={layer.radius + 5}
+                        fill="none"
+                        stroke="#ffffff"
+                        strokeWidth={2}
+                        strokeDasharray="5 3"
+                        className="pointer-events-none"
+                      />
+                    )}
+
                     {/* Clickable & keyboard-focusable transparent ring hit zone */}
                     <circle
+                      ref={(el) => {
+                        ringRefs.current[layer.id] = el;
+                      }}
                       cx={CX}
                       cy={CY}
                       r={layer.radius}
@@ -540,12 +694,14 @@ export function GmiInteractiveArchitectureSvg({
                       className="cursor-pointer focus:outline-none"
                       role="button"
                       tabIndex={0}
-                      aria-label={`Inspect Layer ${layer.order}: ${layer.shortName}`}
+                      aria-label={`Inspect Layer ${layer.order}: ${name}`}
                       aria-pressed={isActive}
                       onClick={() => setActiveId(layer.id)}
                       onMouseEnter={() => setHoveredId(layer.id)}
                       onMouseLeave={() => setHoveredId(null)}
-                      onKeyDown={(e) => handleKeyNav(e, layer.id)}
+                      onFocus={() => setFocusedControl(`ring-${layer.id}`)}
+                      onBlur={() => setFocusedControl(null)}
+                      onKeyDown={(e) => handleKeyNav(e, layer.id, 'ring')}
                     />
 
                     {/* Number chip on left edge of each ring for quick spatial scanning */}
@@ -573,7 +729,7 @@ export function GmiInteractiveArchitectureSvg({
                       </g>
                     )}
 
-                    {/* Ambient orbital pulse dot on each ring */}
+                    {/* Ambient orbital pulse dot: 0.01px endpoint offset prevents SVG degenerate 360deg arc */}
                     {isPlaying && (
                       <circle
                         r={isActive ? 4 : 2.3}
@@ -612,26 +768,26 @@ export function GmiInteractiveArchitectureSvg({
               </g>
 
               {/* Animated radial turn-signal packets (Inbound / Outbound / Loop) */}
-              {isPlaying && (flowMode === 'loop' || flowMode === 'inbound') && (
+              {isPlaying && inboundActive && (
                 <>
                   <circle r="4" fill="#38bdf8" filter={`url(#${glowId})`} className="pointer-events-none">
-                    <animateMotion path={`M ${CX},30 L ${CX},${CY - 28}`} dur="2.2s" repeatCount="indefinite" />
+                    <animateMotion path={`M ${CX},30 L ${CX},${CY - 30}`} dur="2.2s" repeatCount="indefinite" />
                     <animate attributeName="opacity" values="0;1;1;0" dur="2.2s" repeatCount="indefinite" />
                   </circle>
                   <circle r="3" fill="#22d3ee" className="pointer-events-none">
-                    <animateMotion path={`M ${CX},30 L ${CX},${CY - 28}`} dur="2.2s" begin="1.1s" repeatCount="indefinite" />
+                    <animateMotion path={`M ${CX},30 L ${CX},${CY - 30}`} dur="2.2s" begin="1.1s" repeatCount="indefinite" />
                     <animate attributeName="opacity" values="0;0.9;0.9;0" dur="2.2s" begin="1.1s" repeatCount="indefinite" />
                   </circle>
                 </>
               )}
-              {isPlaying && (flowMode === 'loop' || flowMode === 'outbound') && (
+              {isPlaying && outboundActive && (
                 <>
                   <circle r="4" fill="#c084fc" filter={`url(#${glowId})`} className="pointer-events-none">
-                    <animateMotion path={`M ${CX},${CY + 28} L ${CX},504`} dur="2.2s" begin="0.4s" repeatCount="indefinite" />
+                    <animateMotion path={`M ${CX},${CY + 30} L ${CX},504`} dur="2.2s" begin="0.4s" repeatCount="indefinite" />
                     <animate attributeName="opacity" values="0;1;1;0" dur="2.2s" begin="0.4s" repeatCount="indefinite" />
                   </circle>
                   <circle r="3" fill="#f472b6" className="pointer-events-none">
-                    <animateMotion path={`M ${CX},${CY + 28} L ${CX},504`} dur="2.2s" begin="1.5s" repeatCount="indefinite" />
+                    <animateMotion path={`M ${CX},${CY + 30} L ${CX},504`} dur="2.2s" begin="1.5s" repeatCount="indefinite" />
                     <animate attributeName="opacity" values="0;0.9;0.9;0" dur="2.2s" begin="1.5s" repeatCount="indefinite" />
                   </circle>
                 </>
@@ -641,6 +797,8 @@ export function GmiInteractiveArchitectureSvg({
               {GMI_LAYERS.map((layer) => {
                 const isActive = layer.id === activeId;
                 const isHovered = layer.id === hoveredId;
+                const isRailFocused = focusedControl === `rail-${layer.id}`;
+                const name = localizedName(layer);
                 const { path, anchorX, anchorY } = leaderPathForLayer(layer);
                 return (
                   <g key={`rail-${layer.id}`}>
@@ -648,17 +806,17 @@ export function GmiInteractiveArchitectureSvg({
                       d={path}
                       fill="none"
                       stroke={layer.accent}
-                      strokeWidth={isActive ? 2 : isHovered ? 1.6 : 1}
+                      strokeWidth={isActive ? 2 : isHovered || isRailFocused ? 1.6 : 1}
                       strokeDasharray={isActive ? undefined : '3 3'}
-                      opacity={isActive ? 0.95 : isHovered ? 0.72 : 0.35}
+                      opacity={isActive ? 0.95 : isHovered || isRailFocused ? 0.72 : 0.35}
                       style={{ transition: 'opacity 200ms ease' }}
                     />
                     <circle
                       cx={anchorX}
                       cy={anchorY}
-                      r={isActive ? 4.5 : isHovered ? 3.8 : 2.8}
+                      r={isActive ? 4.5 : isHovered || isRailFocused ? 3.8 : 2.8}
                       fill={layer.accent}
-                      opacity={isActive || isHovered ? 1 : 0.55}
+                      opacity={isActive || isHovered || isRailFocused ? 1 : 0.55}
                     />
                     {isActive && isPlaying && (
                       <circle r="3.5" fill="#ffffff" filter={`url(#${glowId})`} className="pointer-events-none">
@@ -668,24 +826,43 @@ export function GmiInteractiveArchitectureSvg({
 
                     {/* Clickable SVG rail pill */}
                     <g
+                      ref={(el) => {
+                        railRefs.current[layer.id] = el;
+                      }}
                       role="button"
                       tabIndex={0}
-                      aria-label={`Select Layer ${layer.order}: ${layer.shortName} (${layer.status})`}
+                      aria-label={`Select Layer ${layer.order}: ${name} (${layer.status})`}
                       aria-pressed={isActive}
                       className="cursor-pointer focus:outline-none"
                       onClick={() => setActiveId(layer.id)}
                       onMouseEnter={() => setHoveredId(layer.id)}
                       onMouseLeave={() => setHoveredId(null)}
-                      onKeyDown={(e) => handleKeyNav(e, layer.id)}
+                      onFocus={() => setFocusedControl(`rail-${layer.id}`)}
+                      onBlur={() => setFocusedControl(null)}
+                      onKeyDown={(e) => handleKeyNav(e, layer.id, 'rail')}
                     >
+                      {isRailFocused && (
+                        <rect
+                          x={RAIL_X - 3}
+                          y={layer.railY - 3}
+                          width={RAIL_W + 6}
+                          height={RAIL_H + 6}
+                          rx="12"
+                          fill="none"
+                          stroke="#ffffff"
+                          strokeWidth="2"
+                          strokeDasharray="4 3"
+                          className="pointer-events-none"
+                        />
+                      )}
                       <rect
                         x={RAIL_X}
                         y={layer.railY}
                         width={RAIL_W}
                         height={RAIL_H}
                         rx="10"
-                        fill={isActive ? '#101b36' : isHovered ? '#0d1630' : '#0a1022'}
-                        stroke={isActive ? layer.accent : isHovered ? layer.accent : 'rgba(148,163,184,0.24)'}
+                        fill={isActive ? '#101b36' : isHovered || isRailFocused ? '#0d1630' : '#0a1022'}
+                        stroke={isActive || isHovered ? layer.accent : 'rgba(148,163,184,0.24)'}
                         strokeWidth={isActive ? 1.8 : isHovered ? 1.3 : 1}
                       />
                       {/* Left color bar */}
@@ -705,7 +882,7 @@ export function GmiInteractiveArchitectureSvg({
                         fontSize="12.5"
                         fontWeight={isActive ? '700' : '600'}
                       >
-                        0{layer.order} · {layer.shortName}
+                        0{layer.order} · {name}
                       </text>
                       <text
                         x={RAIL_X + 14}
@@ -723,7 +900,7 @@ export function GmiInteractiveArchitectureSvg({
             </svg>
 
             <p className="mt-2 px-1 text-[13px] text-slate-300">
-              Click any concentric ring or numbered node (or press arrow keys) to lock the inspector and jump straight to its docs.
+              Click any concentric ring or numbered node (or press Tab and arrow keys) to lock the inspector and jump straight to its docs.
             </p>
           </div>
 
@@ -746,7 +923,7 @@ export function GmiInteractiveArchitectureSvg({
                   </span>
                   <div className="min-w-0">
                     <h3 className="text-[18px] font-bold leading-snug text-[var(--color-text-primary)]">
-                      {activeLayer.title}
+                      0{activeLayer.order} · {localizedName(activeLayer)}
                     </h3>
                     <p className="text-[13.5px] text-[var(--color-text-muted)]">
                       {activeLayer.tagline}
@@ -766,7 +943,7 @@ export function GmiInteractiveArchitectureSvg({
               </div>
 
               <p className="mt-3.5 text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
-                {activeLayer.summary}
+                {localizedDescription(activeLayer)}
               </p>
 
               {/* Config / API Hook */}
@@ -869,7 +1046,7 @@ export function GmiInteractiveArchitectureSvg({
                     <Icon className="h-4 w-4" />
                   </span>
                   <span className="text-[14.5px] font-bold text-[var(--color-text-primary)]">
-                    {layer.order}. {layer.shortName}
+                    {layer.order}. {localizedName(layer)}
                   </span>
                 </button>
                 <p className="mt-2 text-[13.5px] leading-snug text-[var(--color-text-secondary)]">

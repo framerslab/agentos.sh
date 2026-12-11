@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useId } from 'react';
+import { useState, useEffect, useId, useRef, useCallback } from 'react';
 import {
   BookOpen,
   ExternalLink,
@@ -39,8 +39,8 @@ interface PipelineNodeSpec {
   accent: string;
   activeIn: PipelinePreset[];
   statusByPreset: Record<PipelinePreset, string>;
+  configByPreset: Record<PipelinePreset, string>;
   summary: string;
-  configLine: string;
   evalReceipt: string;
   docs: PipelineDocLink[];
 }
@@ -85,6 +85,10 @@ const PRESET_META: Record<
   },
 };
 
+/**
+ * Pipeline nodes and preset-aware configurations verified against @framers/agentos
+ * and framerslab/agentos-bench sweep-82 (0.21.9) and sweep-83 (0.24.3).
+ */
 const NODES: PipelineNodeSpec[] = [
   {
     id: 'query',
@@ -101,10 +105,14 @@ const NODES: PipelineNodeSpec[] = [
       'sdk-hybrid': 'ACTIVE',
       'wilds-prod': 'ACTIVE + HyDE',
     },
+    configByPreset: {
+      'sdk-default': "session.send('When did I order the photo album?')",
+      'sdk-hybrid': "session.send('When did I order the photo album?') // query feeds dense + FTS5",
+      'wilds-prod': 'CompanionMemoryBridge: query + optional HyDE expansion before parallel recall',
+    },
     summary:
       'Incoming user message bound to userId and sessionId. In Wilds.ai production, CompanionMemoryBridge can also expand sparse queries via HyDE before parallel retrieval.',
-    configLine: "session.send('When did I order the photo album?')",
-    evalReceipt: 'LongMemEval-S Core 104 & Batch-0 (n = 30) tested with --turn-dates all.',
+    evalReceipt: 'agentos-bench LongMemEval-S Core 104 & Batch-0 (n = 30) tested with --turn-dates all.',
     docs: [
       { label: 'Turn Lifecycle', href: 'https://docs.agentos.sh/architecture/turn-lifecycle' },
       { label: 'Soul Entry Points', href: 'https://docs.agentos.sh/features/soul-entry-points' },
@@ -125,10 +133,14 @@ const NODES: PipelineNodeSpec[] = [
       'sdk-hybrid': 'ON (top-60 pool)',
       'wilds-prod': 'ON (semantic leg)',
     },
+    configByPreset: {
+      'sdk-default': "memory: { recall: { retrieval: 'dense' } } // default top-20 candidates",
+      'sdk-hybrid': "memory: { recall: { retrieval: 'hybrid' } } // expands dense leg to 60 candidates",
+      'wilds-prod': 'Wilds.ai CompanionMemoryBridge: dense semantic leg fused with reserved FTS5 slots',
+    },
     summary:
       'Cosine semantic vector recall over episodic and semantic memory traces. This is the zero-config default in @framers/agentos when memory is attached.',
-    configLine: "memory: { recall: { retrieval: 'dense' } }",
-    evalReceipt: 'Dense-20 K4m delivered 24/28 direct hits (26/30 = 86.7%) on both 0.21.9 and 0.24.3.',
+    evalReceipt: 'sweep-82/83: Dense-20 K4m delivered 24/28 direct hits (26/30 = 86.7%) on both 0.21.9 and 0.24.3.',
     docs: [
       { label: 'Cognitive Memory', href: 'https://docs.agentos.sh/features/cognitive-memory' },
       { label: 'Memory Model', href: 'https://docs.agentos.sh/architecture/memory-model' },
@@ -149,9 +161,13 @@ const NODES: PipelineNodeSpec[] = [
       'sdk-hybrid': 'ON (3.0 ms · top-60)',
       'wilds-prod': 'ON (reserved slots)',
     },
+    configByPreset: {
+      'sdk-default': "// Inactive under default retrieval: 'dense' (opt in via retrieval: 'hybrid')",
+      'sdk-hybrid': "memory: { recall: { retrieval: 'hybrid' } } // 60 FTS5 candidates, 0.7/0.3 RRF",
+      'wilds-prod': 'Wilds.ai production: parallel memory_traces_fts BM25 leg with reserved lexical slots',
+    },
     summary:
       'SQLite FTS5 full-text BM25 index for exact names, dates, and rare tokens. Executes in 3.0 ms median, but needs a reranker or reserved lexical slots to prevent crowding out dense hits.',
-    configLine: "memory: { recall: { retrieval: 'hybrid' } }",
     evalReceipt: 'sweep-82/83: FTS5 executed on 30/30 cases in 3.0 ms median inside 218–248 ms full recall.',
     docs: [
       { label: 'Lexical & Hybrid Search', href: 'https://docs.agentos.sh/text/lexical-and-hybrid-search' },
@@ -173,10 +189,14 @@ const NODES: PipelineNodeSpec[] = [
       'sdk-hybrid': 'ON (+10 recency)',
       'wilds-prod': 'ON (decay + salience)',
     },
+    configByPreset: {
+      'sdk-default': 'CognitiveMemoryManager default: Ebbinghaus decay + 7-slot working memory',
+      'sdk-hybrid': 'Adds top-10 recency candidates into 60+60+10 hybrid candidate pool',
+      'wilds-prod': 'WildsMemoryFacade: Ebbinghaus decay + emotional salience weighting',
+    },
     summary:
       'Scores traces by Ebbinghaus stability curves, recency, emotional salience, and 7-slot working memory (5–9 slots modulated by HEXACO traits in full cognition).',
-    configLine: 'workingMemory: { slots: 7 }, decay: "ebbinghaus"',
-    evalReceipt: 'Preserves recent knowledge updates (15/15 on sol K4m Core 104).',
+    evalReceipt: 'agentos-bench Core 104: sol K4m scored 15/15 on knowledge-update questions.',
     docs: [
       { label: 'Working Memory', href: 'https://docs.agentos.sh/features/working-memory' },
       { label: 'Memory Consolidation', href: 'https://docs.agentos.sh/features/memory-consolidation' },
@@ -197,9 +217,13 @@ const NODES: PipelineNodeSpec[] = [
       'sdk-hybrid': 'ON (1-hop context)',
       'wilds-prod': 'ON (WildsMemoryFacade)',
     },
+    configByPreset: {
+      'sdk-default': 'Default ON when cognitive memory attaches (disabled: false, maxHops: 3, 5% budget)',
+      'sdk-hybrid': 'Active with 1-hop graph context inside hybrid recall bundle',
+      'wilds-prod': 'WildsMemoryFacade: CognitiveMemoryManager with associative graph enabled',
+    },
     summary:
       'Associative knowledge graph linking co-activated episodic and semantic traces (disabled: false, maxHops: 3, Hebbian rate 0.1). Enabled automatically whenever cognitive memory is attached.',
-    configLine: 'graph: { disabled: false, maxHops: 3, hebbianRate: 0.1 }',
     evalReceipt: 'Near-zero overhead associative expansion; enableGraphActivation weight stays opt-in.',
     docs: [
       { label: 'Cognitive Memory', href: 'https://docs.agentos.sh/features/cognitive-memory' },
@@ -221,9 +245,13 @@ const NODES: PipelineNodeSpec[] = [
       'sdk-hybrid': 'OPT-IN (OFF)',
       'wilds-prod': 'ON (world fallback)',
     },
+    configByPreset: {
+      'sdk-default': '// Inactive (undefined by default in @framers/agentos SDK)',
+      'sdk-hybrid': '// Inactive unless explicitly configured alongside hybrid recall',
+      'wilds-prod': 'WildsGraphRAGService: world base + session overlay fallback when < 2 semantic hits',
+    },
     summary:
       'Extracts structured entities, relations, and Louvain communities. Opt-in in @framers/agentos to avoid extra ingest LLM cost; enabled on Wilds.ai as a world-lore fallback when < 2 semantic traces hit.',
-    configLine: 'graphRag: { enabled: true, louvainCommunities: true }',
     evalReceipt: 'Not invoked in bare SDK LongMemEval sweeps; isolates structured world lore in Wilds.ai.',
     docs: [
       { label: 'RAG & GraphRAG Memory', href: 'https://docs.agentos.sh/features/rag-memory' },
@@ -245,10 +273,14 @@ const NODES: PipelineNodeSpec[] = [
       'sdk-hybrid': '0.7/0.3 RRF (NO RERANK)',
       'wilds-prod': 'CROSS-SOURCE RERANK',
     },
+    configByPreset: {
+      'sdk-default': 'Dense cosine scoring only (reranker.reason = "none_configured")',
+      'sdk-hybrid': '0.7 / 0.3 Reciprocal Rank Fusion (rrfK = 60), no reranker configured',
+      'wilds-prod': 'Wilds.ai CompanionMemoryBridge: reserved lexical slots + cross-source reranking',
+    },
     summary:
       'Merges candidate pools into the final prompt window. In sweep-82/83, unreranked 60+60+10 RRF diluted direct hits from 24/28 to 18/28; Wilds.ai mitigates this with reserved lexical slots and cross-source reranking.',
-    configLine: 'reranker: { provider: "cohere" | "cross-source" }',
-    evalReceipt: 'Unreranked RRF: 18/28 direct hits vs Dense-20: 24/28 direct hits across both 0.21.9 and 0.24.3.',
+    evalReceipt: 'sweep-82/83: Unreranked RRF 18/28 direct hits vs Dense-20 24/28 direct hits on 0.21.9 & 0.24.3.',
     docs: [
       { label: 'Adaptive Memory Router', href: 'https://docs.agentos.sh/features/adaptive-memory-router' },
       { label: 'Hybrid Retriever', href: 'https://docs.agentos.sh/architecture/hybrid-retriever' },
@@ -269,10 +301,14 @@ const NODES: PipelineNodeSpec[] = [
       'sdk-hybrid': 'SPLIT (~3,640 med tok)',
       'wilds-prod': 'GMI CONTEXT BLOCK',
     },
+    configByPreset: {
+      'sdk-default': 'memory: { recall: { budget: { totalTokens: 6400 } } } // split message in 0.22+',
+      'sdk-hybrid': '6,400-token budget; sweep-82/83 median 3,624–3,640 wire tokens',
+      'wilds-prod': 'Injects reranked memory + optional world overlay block into companion turn',
+    },
     summary:
       'Packs winning traces into a dedicated split memory message inside the 6,400-token budget (default since @framers/agentos@0.22.0) before the GMI LLM core generates its reply.',
-    configLine: 'budget: { totalTokens: 6400 }, layout: "split"',
-    evalReceipt: '0.21.9 → 0.24.3 split default held dense K4m at 26/30 (86.7%) with 3,708 median wire tokens.',
+    evalReceipt: 'sweep-83: 0.21.9 → 0.24.3 split default held dense K4m at 26/30 (86.7%) with 3,708 median wire tokens.',
     docs: [
       { label: 'GMI vs Agent Study', href: 'https://docs.agentos.sh/benchmarks/gmi-vs-agent' },
       { label: 'Benchmarks Overview', href: 'https://docs.agentos.sh/benchmarks' },
@@ -281,36 +317,69 @@ const NODES: PipelineNodeSpec[] = [
 ];
 
 const EDGES: PipelineEdgeSpec[] = [
-  // Query -> 5 lanes
   { id: 'q-dense', from: 'query', to: 'dense', d: 'M 164,186 C 192,186 190,57 222,57', accent: '#22d3ee', activeIn: ['sdk-default', 'sdk-hybrid', 'wilds-prod'], dur: '2.0s' },
   { id: 'q-fts5', from: 'query', to: 'fts5', d: 'M 164,193 C 192,193 192,141 222,141', accent: '#34d399', activeIn: ['sdk-hybrid', 'wilds-prod'], dur: '1.7s' },
   { id: 'q-recency', from: 'query', to: 'recency', d: 'M 164,202 C 192,202 192,225 222,225', accent: '#fbbf24', activeIn: ['sdk-default', 'sdk-hybrid', 'wilds-prod'], dur: '2.3s' },
   { id: 'q-mgraph', from: 'query', to: 'memoryGraph', d: 'M 164,210 C 192,210 190,309 222,309', accent: '#c084fc', activeIn: ['sdk-default', 'sdk-hybrid', 'wilds-prod'], dur: '2.5s' },
   { id: 'q-grag', from: 'query', to: 'graphRag', d: 'M 164,218 C 192,218 188,391 222,391', accent: '#f472b6', activeIn: ['wilds-prod'], dur: '2.8s' },
-  // 5 lanes -> Fusion
   { id: 'dense-f', from: 'dense', to: 'fusion', d: 'M 414,57 C 450,57 448,184 486,184', accent: '#22d3ee', activeIn: ['sdk-default', 'sdk-hybrid', 'wilds-prod'], dur: '2.0s' },
   { id: 'fts5-f', from: 'fts5', to: 'fusion', d: 'M 414,141 C 450,141 450,193 486,193', accent: '#34d399', activeIn: ['sdk-hybrid', 'wilds-prod'], dur: '1.7s' },
   { id: 'rec-f', from: 'recency', to: 'fusion', d: 'M 414,225 C 450,225 450,202 486,202', accent: '#fbbf24', activeIn: ['sdk-default', 'sdk-hybrid', 'wilds-prod'], dur: '2.3s' },
   { id: 'mg-f', from: 'memoryGraph', to: 'fusion', d: 'M 414,309 C 450,309 448,210 486,210', accent: '#c084fc', activeIn: ['sdk-default', 'sdk-hybrid', 'wilds-prod'], dur: '2.5s' },
   { id: 'grag-f', from: 'graphRag', to: 'fusion', d: 'M 414,391 C 450,391 446,218 486,218', accent: '#f472b6', activeIn: ['wilds-prod'], dur: '2.8s' },
-  // Fusion -> Split Block
   { id: 'f-ctx', from: 'fusion', to: 'contextBlock', d: 'M 660,200 L 714,200', accent: '#38bdf8', activeIn: ['sdk-default', 'sdk-hybrid', 'wilds-prod'], dur: '1.5s' },
 ];
 
+/**
+ * Interactive animated SVG comparing memory recall and graph pipelines across three real
+ * runtime presets: `@framers/agentos` SDK default (`dense`), SDK opt-in unreranked `hybrid`,
+ * and `Wilds.ai` production (`CompanionMemoryBridge` + `WildsGraphRAGService`).
+ *
+ * - Initializes with motion paused for SSR / `prefers-reduced-motion` safety, enabling SMIL
+ *   flow packets after hydration when reduced motion is off.
+ * - Uses `role="group"` on the SVG root, visible keyboard focus outlines, arrow-key navigation
+ *   locked to the focused node, and preset-aware configuration readouts with verified doc links.
+ */
 export function GmiHybridPipelineSvg() {
   const uid = useId().replace(/:/g, '');
   const [preset, setPreset] = useState<PipelinePreset>('sdk-default');
   const [selectedNodeId, setSelectedNodeId] = useState<PipelineNodeId>('fts5');
   const [hoveredNodeId, setHoveredNodeId] = useState<PipelineNodeId | null>(null);
-  const [isPlaying, setIsPlaying] = useState(true);
+  const [focusedNodeId, setFocusedNodeId] = useState<PipelineNodeId | null>(null);
+  // SSR-safe: start paused until client checks prefers-reduced-motion.
+  const [isPlaying, setIsPlaying] = useState(false);
+
+  const nodeRefs = useRef<Record<string, SVGGElement | null>>({});
 
   useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      setIsPlaying(true);
+      return;
+    }
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (mq.matches) setIsPlaying(false);
+    setIsPlaying(!mq.matches);
     const onChange = (e: MediaQueryListEvent) => setIsPlaying(!e.matches);
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  const handleNodeKeyDown = useCallback((e: React.KeyboardEvent, nodeId: PipelineNodeId) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      setSelectedNodeId(nodeId);
+    } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      const idx = NODES.findIndex((n) => n.id === nodeId);
+      const next = NODES[(idx + 1) % NODES.length];
+      setSelectedNodeId(next.id);
+      nodeRefs.current[next.id]?.focus();
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      const idx = NODES.findIndex((n) => n.id === nodeId);
+      const prev = NODES[(idx - 1 + NODES.length) % NODES.length];
+      setSelectedNodeId(prev.id);
+      nodeRefs.current[prev.id]?.focus();
+    }
   }, []);
 
   const selectedNode = NODES.find((n) => n.id === selectedNodeId) ?? NODES[0];
@@ -391,8 +460,8 @@ export function GmiHybridPipelineSvg() {
       >
         <svg
           viewBox="0 0 884 446"
-          role="img"
-          aria-label={`Interactive GMI memory recall pipeline diagram showing ${presetInfo.label}. Click any stage node to inspect its defaults, configuration, and documentation links.`}
+          role="group"
+          aria-label={`Interactive GMI memory recall pipeline diagram showing ${presetInfo.label}. Click or focus any stage node to inspect its preset configuration and documentation links.`}
           className="h-auto w-full min-w-[660px] select-none"
         >
           <defs>
@@ -465,11 +534,15 @@ export function GmiHybridPipelineSvg() {
             const isNodeActive = node.activeIn.includes(preset);
             const isSelected = node.id === selectedNodeId;
             const isHovered = node.id === hoveredNodeId;
+            const isFocused = node.id === focusedNodeId;
             const statusText = node.statusByPreset[preset];
 
             return (
               <g
                 key={node.id}
+                ref={(el) => {
+                  nodeRefs.current[node.id] = el;
+                }}
                 role="button"
                 tabIndex={0}
                 aria-label={`${node.title}: ${statusText}. Press Enter to inspect.`}
@@ -478,20 +551,31 @@ export function GmiHybridPipelineSvg() {
                 onClick={() => setSelectedNodeId(node.id)}
                 onMouseEnter={() => setHoveredNodeId(node.id)}
                 onMouseLeave={() => setHoveredNodeId(null)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    setSelectedNodeId(node.id);
-                  }
-                }}
+                onFocus={() => setFocusedNodeId(node.id)}
+                onBlur={() => setFocusedNodeId(null)}
+                onKeyDown={(e) => handleNodeKeyDown(e, node.id)}
               >
+                {isFocused && (
+                  <rect
+                    x={node.x - 3}
+                    y={node.y - 3}
+                    width={node.w + 6}
+                    height={node.h + 6}
+                    rx="13"
+                    fill="none"
+                    stroke="#ffffff"
+                    strokeWidth="2"
+                    strokeDasharray="4 3"
+                    className="pointer-events-none"
+                  />
+                )}
                 <rect
                   x={node.x}
                   y={node.y}
                   width={node.w}
                   height={node.h}
                   rx="11"
-                  fill={isSelected ? '#121f3d' : isHovered ? '#0f1933' : isNodeActive ? '#0c1428' : '#080c18'}
+                  fill={isSelected ? '#121f3d' : isHovered || isFocused ? '#0f1933' : isNodeActive ? '#0c1428' : '#080c18'}
                   stroke={
                     isSelected || isHovered
                       ? node.accent
@@ -545,7 +629,7 @@ export function GmiHybridPipelineSvg() {
           })}
         </svg>
         <p className="mt-2 px-1 text-[13px] text-slate-300">
-          Switch presets above to compare active paths across <code className="font-mono text-cyan-200">@framers/agentos</code> and <code className="font-mono text-pink-200">Wilds.ai</code>. Click any stage node below or in the diagram to inspect its config and docs.
+          Switch presets above to compare active paths across <code className="font-mono text-cyan-200">@framers/agentos</code> and <code className="font-mono text-pink-200">Wilds.ai</code>. Click or press arrow keys on any stage node to inspect its preset-specific config and docs.
         </p>
       </div>
 
@@ -611,10 +695,10 @@ export function GmiHybridPipelineSvg() {
         <div className="flex flex-col justify-between gap-3">
           <div className="rounded-xl border border-[var(--color-border-subtle)] bg-[#080d1c] px-3.5 py-2.5">
             <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-              Configuration &amp; Telemetry
+              Active Preset Configuration &amp; Telemetry
             </div>
             <code className="mt-1 block overflow-x-auto font-mono text-[13px] text-cyan-200 whitespace-nowrap">
-              {selectedNode.configLine}
+              {selectedNode.configByPreset[preset]}
             </code>
             <p className="mt-2 text-[12.5px] leading-snug text-slate-300">
               {selectedNode.evalReceipt}
