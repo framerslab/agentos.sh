@@ -46,6 +46,8 @@ const DEFAULT_LOCALE = 'en';
 
 const STATIC_PATHS = [
   '',
+  '/features',
+  '/gmi',
   '/about',
   '/blog',
   '/docs',

@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import type { Route } from 'next';
+import { getTranslations } from 'next-intl/server';
 import {
   ArrowRight,
   Brain,
@@ -18,6 +17,7 @@ import {
   CheckCircle2,
   AlertTriangle,
 } from 'lucide-react';
+import type { Locale } from '../../../i18n';
 import { canonical } from '@/lib/seo/canonical';
 import { hreflangAlternates } from '@/lib/seo/hreflang';
 import { CodeSnippet } from '@/components/ui/CodeSnippet';
@@ -28,9 +28,9 @@ type Props = {
 };
 
 export async function generateMetadata({ params: { locale } }: Props): Promise<Metadata> {
-  const title = 'Generalized Mind Instances (GMIs) — Architecture, Defaults & Evals | AgentOS';
-  const description =
-    'How AgentOS Generalized Mind Instances (GMIs) combine HEXACO persona, mood, cognitive memory, hybrid FTS5, and GraphRAG — with SDK vs Wilds.ai defaults and LongMemEval evals.';
+  const t = await getTranslations({ locale: locale as Locale, namespace: 'gmiPage' });
+  const title = t('metaTitle');
+  const description = t('metaDescription');
   const path = '/gmi';
   const url = canonical(locale, path);
 
@@ -46,6 +46,7 @@ export async function generateMetadata({ params: { locale } }: Props): Promise<M
       description,
       url,
       siteName: 'AgentOS',
+      locale: locale === 'en' ? 'en_US' : locale,
       images: [
         {
           url: '/img/diagrams/gmi-architecture-blueprint.webp',
@@ -60,6 +61,8 @@ export async function generateMetadata({ params: { locale } }: Props): Promise<M
       card: 'summary_large_image',
       title,
       description,
+      site: '@framerslab',
+      creator: '@framerslab',
       images: ['/img/diagrams/gmi-architecture-blueprint.webp'],
     },
   };
@@ -69,49 +72,56 @@ const SEVEN_LAYERS = [
   {
     name: '1. LLM Core',
     icon: Cpu,
-    accent: '#fbbf24',
+    badgeClass:
+      'bg-amber-500/15 text-amber-800 border-amber-700/25 dark:bg-amber-400/15 dark:text-amber-300 dark:border-amber-400/30',
     detail:
       '14 LLM providers (OpenAI, Anthropic, Gemini, Groq, Ollama, OpenRouter, and more) with automatic fallback chains and streaming deltas.',
   },
   {
     name: '2. HEXACO Persona & Mood',
     icon: Fingerprint,
-    accent: '#f472b6',
+    badgeClass:
+      'bg-pink-500/15 text-pink-800 border-pink-700/25 dark:bg-pink-400/15 dark:text-pink-300 dark:border-pink-400/30',
     detail:
       'Six personality dimensions (Honesty-Humility, Emotionality, Extraversion, Agreeableness, Conscientiousness, Openness) plus PAD mood state that modulates encoding, working-memory slots, and response style.',
   },
   {
     name: '3. Cognitive Memory',
     icon: Database,
-    accent: '#22d3ee',
+    badgeClass:
+      'bg-cyan-500/15 text-cyan-800 border-cyan-700/25 dark:bg-cyan-400/15 dark:text-cyan-300 dark:border-cyan-400/30',
     detail:
-      'Ebbinghaus forgetting curves, 7-slot working memory (5–9 via HEXACO), episodic-to-semantic consolidation, MemoryGraph associations (ON by default), and opt-in hybrid SQLite FTS5 + GraphRAG.',
+      'When cognitive memory is attached: Ebbinghaus forgetting curves, 7-slot working memory (5–9 via HEXACO), episodic-to-semantic consolidation, MemoryGraph associations (ON by default), and opt-in hybrid SQLite FTS5 + GraphRAG.',
   },
   {
     name: '4. Orchestration',
     icon: Workflow,
-    accent: '#a78bfa',
+    badgeClass:
+      'bg-violet-500/15 text-violet-800 border-violet-700/25 dark:bg-violet-400/15 dark:text-violet-300 dark:border-violet-400/30',
     detail:
       'Sequential, parallel, debate, review-loop, hierarchical specialist spawning, and AgentGraph DAGs with checkpoint fork/resume.',
   },
   {
     name: '5. Emergent Forge & Tools',
     icon: Wrench,
-    accent: '#34d399',
+    badgeClass:
+      'bg-emerald-500/15 text-emerald-800 border-emerald-700/25 dark:bg-emerald-400/15 dark:text-emerald-300 dark:border-emerald-400/30',
     detail:
       'Tiered semantic capability discovery plus runtime JavaScript tool forging vetted by a dual-judge safety and correctness gate.',
   },
   {
     name: '6. Guardrails & Safety',
     icon: Shield,
-    accent: '#f59e0b',
+    badgeClass:
+      'bg-orange-500/15 text-orange-800 border-orange-700/25 dark:bg-orange-400/15 dark:text-orange-300 dark:border-orange-400/30',
     detail:
       'Six opt-in packs covering PII redaction, toxicity/NSFW classifiers, grounding checks, topic enforcement, policy rewriting, and static code safety.',
   },
   {
     name: '7. Channels & Sessions',
     icon: Radio,
-    accent: '#60a5fa',
+    badgeClass:
+      'bg-sky-500/15 text-sky-800 border-sky-700/25 dark:bg-sky-400/15 dark:text-sky-300 dark:border-sky-400/30',
     detail:
       '37 channel adapters (Discord, Telegram, Slack, WhatsApp, web, voice STT/TTS) unified under per-session GMI lifecycles.',
   },
@@ -120,26 +130,28 @@ const SEVEN_LAYERS = [
 const DEFAULTS_MATRIX = [
   {
     feature: 'Dense vector recall (memory.recall.retrieval)',
-    sdk: "ON by default ('dense', 6,400-token budget, no reranker)",
+    sdk: "ON by default when memory is configured ('dense', 6,400-token budget, no reranker)",
     wilds: 'ON by default (semantic leg inside CompanionMemoryBridge)',
     why: 'Predictable precision across fragmented per-turn traces without requiring a reranker.',
   },
   {
     feature: 'Hybrid lexical search (SQLite FTS5 / BM25 + RRF)',
     sdk: "Opt-in via memory: { recall: { retrieval: 'hybrid' } } (0.7 / 0.3 RRF, rrfK = 60)",
-    wilds: 'ON by default (parallel memory_traces_fts BM25 leg + reserved lexical slots + HyDE + cross-source reranking)',
-    why: 'Unreranked hybrid expands candidates to ~100 traces and can dilute top-25 context; pairing with reserved slots or reranking prevents eviction.',
+    wilds:
+      'ON by default (parallel memory_traces_fts BM25 leg + reserved lexical slots + HyDE + cross-source reranking)',
+    why: 'In sweep-82/83, unreranked 60+60+10 hybrid RRF dropped direct delivery from 24/28 to 18/28; SDK keeps dense as the zero-config default.',
   },
   {
     feature: 'MemoryGraph (associative knowledge graph)',
-    sdk: 'ON by default (disabled: false, maxHops: 3, Hebbian rate 0.1, 5% budget). enableGraphActivation scoring weight defaults to false.',
+    sdk: 'ON by default when cognitive memory is attached (disabled: false, maxHops: 3, Hebbian rate 0.1, 5% budget). enableGraphActivation scoring weight defaults to false.',
     wilds: 'ON by default via WildsMemoryFacade (CognitiveMemoryManager with graph: {})',
     why: 'Links co-activated episodic and semantic traces with near-zero latency overhead.',
   },
   {
     feature: 'GraphRAGEngine (entity extraction + Louvain communities)',
     sdk: 'Opt-in (undefined by default; configure explicitly for document/world corpora)',
-    wilds: 'ON for world knowledge via WildsGraphRAGService (world base + session overlay, auto-queried as fallback when < 2 semantic traces hit)',
+    wilds:
+      'ON for world knowledge via WildsGraphRAGService (world base + session overlay, queried as fallback when a recent game session exists and < 2 semantic traces hit)',
     why: 'Adds LLM extraction cost at ingest; valuable for structured worlds and multi-hop lore, unnecessary for single-session chat.',
   },
   {
@@ -150,6 +162,12 @@ const DEFAULTS_MATRIX = [
   },
 ] as const;
 
+/**
+ * Strictly paired 104-question LongMemEval-S Core 5-arm matrix
+ * (@framers/agentos@0.21.9, cognition: 'light', embedder text-embedding-3-small).
+ * Verified directly against raw JSON across sweeps 21..23, 30..34 (mini),
+ * 40..42, 54..58 (gpt-4o), and 45..50, 52..53 (gpt-6.2-sol).
+ */
 const CORE_104_ROWS = [
   {
     arm: 'K4m — souledAgent(gmi) + cognitive memory',
@@ -168,7 +186,7 @@ const CORE_104_ROWS = [
     sol: '73.1% (76/104)',
     solJ2: '73.1% (76/104)',
     medQ: '1,896 ms',
-    usd: '$1.4910',
+    usd: '$1.4369',
     highlight: false,
   },
   {
@@ -176,36 +194,41 @@ const CORE_104_ROWS = [
     mini: '55.8% (58/104)',
     gpt4o: '57.7% (60/104)',
     sol: '63.5% (66/104)',
-    solJ2: '63.5% (66/104)',
-    medQ: '897 ms',
-    usd: '$0.4832',
+    solJ2: '65.4% (68/104)',
+    medQ: '1,441 ms',
+    usd: '$0.4539',
     highlight: false,
   },
   {
-    arm: 'K4d — souledAgent(gmi), degraded memory',
-    mini: '51.9% (54/104)',
-    gpt4o: '58.7% (61/104)',
+    arm: 'K4d — souledAgent(gmi), Soul store (no cognitive memory)',
+    mini: '57.7% (60/104)',
+    gpt4o: '55.8% (58/104)',
     sol: '63.5% (66/104)',
-    solJ2: '62.5% (65/104)',
-    medQ: '1,303 ms',
-    usd: '$0.8350',
+    solJ2: '65.4% (68/104)',
+    medQ: '1,180 ms',
+    usd: '$0.4964',
     highlight: false,
   },
   {
-    arm: 'K3 — souledAgent(gmi), no cognitive memory',
-    mini: '51.0% (53/104)',
-    gpt4o: '56.7% (59/104)',
+    arm: 'K3 — souledAgent(legacy), Soul store',
+    mini: '57.7% (60/104)',
+    gpt4o: '59.6% (62/104)',
     sol: '61.5% (64/104)',
-    solJ2: '61.5% (64/104)',
-    medQ: '1,182 ms',
-    usd: '$0.6311',
+    solJ2: '64.4% (67/104)',
+    medQ: '1,370 ms',
+    usd: '$0.4958',
     highlight: false,
   },
 ] as const;
 
-const SWEEP82_ROWS = [
+/**
+ * Same-day matched-control hybrid FTS5 mechanism & version-regression sweeps
+ * on Batch-0 (n = 30; 28 annotated non-abstention cases + 2 abstention cases),
+ * reader gpt-6.2-sol, dual-judged by gpt-4o-2024-08-06 (J1) & gpt-6.2-sol (J2).
+ */
+const SWEEP82_83_ROWS = [
   {
-    row: 'K4m (dense default control)',
+    row: 'sweep-82 · 0.21.9 · K4m (dense default)',
     backend: 'none (dense 20)',
     j1: '86.7% (26/30)',
     j2: '86.7% (26/30)',
@@ -216,7 +239,7 @@ const SWEEP82_ROWS = [
     highlight: true,
   },
   {
-    row: 'K4m-hybrid (SQLite FTS5, unreranked)',
+    row: 'sweep-82 · 0.21.9 · K4m-hybrid (unreranked)',
     backend: 'fts5 (60+60+10 RRF)',
     j1: '83.3% (25/30)',
     j2: '80.0% (24/30)',
@@ -227,7 +250,7 @@ const SWEEP82_ROWS = [
     highlight: false,
   },
   {
-    row: 'K2m (dense default control)',
+    row: 'sweep-82 · 0.21.9 · K2m (dense default)',
     backend: 'none (dense 20)',
     j1: '83.3% (25/30)',
     j2: '83.3% (25/30)',
@@ -238,7 +261,7 @@ const SWEEP82_ROWS = [
     highlight: false,
   },
   {
-    row: 'K2m-hybrid (in-process BM25, unreranked)',
+    row: 'sweep-82 · 0.21.9 · K2m-hybrid (unreranked)',
     backend: 'in_process (60+60+10 RRF)',
     j1: '73.3% (22/30)',
     j2: '76.7% (23/30)',
@@ -246,6 +269,28 @@ const SWEEP82_ROWS = [
     direct: '17 / 28',
     medQ: '1,798 ms',
     usd: '$0.4383',
+    highlight: false,
+  },
+  {
+    row: 'sweep-83 · 0.24.3 · K4m (dense default, split)',
+    backend: 'none (dense 20)',
+    j1: '86.7% (26/30)',
+    j2: '86.7% (26/30)',
+    kappa: '0.712',
+    direct: '24 / 28',
+    medQ: '1,408 ms',
+    usd: '$0.3934',
+    highlight: true,
+  },
+  {
+    row: 'sweep-83 · 0.24.3 · K4m-hybrid (unreranked, split)',
+    backend: 'fts5 (60+60+10 RRF)',
+    j1: '80.0% (24/30)',
+    j2: '80.0% (24/30)',
+    kappa: '0.792',
+    direct: '18 / 28',
+    medQ: '1,318 ms',
+    usd: '$0.3869',
     highlight: false,
   },
 ] as const;
@@ -274,7 +319,10 @@ const mind = await souledAgent({
   maxSteps: 6,
 });
 
-const reply = await mind.generate('When did I order the personalized photo album?');
+// Use a named session so turns are filed to and recalled from per-user memory
+const session = mind.session('user-42');
+await session.send('I ordered my friend a personalized photo album on April 15.');
+const reply = await session.send('When did I order the personalized photo album?');
 console.log(reply.text);`;
 
 const RUNTIME_STREAM_CODE = `import { AgentOS, AgentOSResponseChunkType, BUILT_IN_PERSONAS } from '@framers/agentos';
@@ -298,23 +346,25 @@ for await (const chunk of agentos.processRequest({
 const FAQ_ITEMS = [
   {
     q: 'What is a Generalized Mind Instance (GMI)?',
-    a: 'A GMI is the stateful runtime instance AgentOS creates for a session. Unlike a stateless agent() call that sends a system prompt and messages directly to an LLM, a GMI maintains a HEXACO persona, live mood state, 7-slot working memory, persistent cognitive memory traces with Ebbinghaus decay, reasoning traces, guardrails, and bounded self-adaptation across turns.',
+    a: 'A GMI is the stateful runtime instance AgentOS creates for a session. Unlike a stateless agent() call that sends a system prompt and messages directly to an LLM, a GMI maintains a HEXACO persona, mood state, conversation history, reasoning trace, guardrails, and bounded self-adaptation across turns—and when cognitive memory is attached via a memory config, adds 7-slot working memory, Ebbinghaus decay, and MemoryGraph recall.',
   },
   {
     q: 'Do AgentOS GMIs use hybrid search and GraphRAG by default?',
-    a: 'In @framers/agentos, MemoryGraph (associative knowledge graph) is ON by default, while memory.recall.retrieval defaults to dense vector search and GraphRAGEngine (entity/relation extraction + Louvain communities) is opt-in. In production on Wilds.ai, hybrid SQLite FTS5 + dense recall (with reserved lexical slots, HyDE, and cross-source reranking) and two-layer GraphRAG world knowledge are enabled by default.',
+    a: 'In @framers/agentos, attaching cognitive memory enables MemoryGraph (associative knowledge graph) by default, while memory.recall.retrieval defaults to dense vector search and GraphRAGEngine (entity/relation extraction + Louvain communities) is opt-in. In production on Wilds.ai, hybrid SQLite FTS5 + dense recall (with reserved lexical slots, HyDE, and cross-source reranking) and two-layer GraphRAG world knowledge (when a recent game session exists and < 2 semantic traces hit) are enabled by default.',
   },
   {
     q: 'Why does @framers/agentos default to dense recall when no reranker is configured?',
-    a: 'In our matched-control LongMemEval-S sweep (sweep-82, n = 30, gpt-6.2-sol), unreranked hybrid RRF rescued exact-match temporal recall (such as case a3045048), but expanding the candidate pool from 20 to ~100 traces without a reranker lowered direct evidence delivery from 24/28 to 18/28. Keeping dense as the zero-config default avoids top-25 context dilution until you pair hybrid recall with a reranker or reserved lexical slots.',
+    a: 'Across both matched-control LongMemEval-S sweeps (sweep-82 on 0.21.9 and sweep-83 on 0.24.3, n = 30 on gpt-6.2-sol), the full unreranked hybrid configuration (60 dense + 60 FTS5 + 10 recency fused with 0.7/0.3 RRF) lowered direct evidence delivery from 24/28 to 18/28 compared with the dense-20 control. Keeping dense as the zero-config SDK default avoids top-25 context dilution when no reranker is configured.',
   },
   {
-    q: 'When should I pick souledAgent(gmi) vs plain agent()?',
-    a: 'Use souledAgent({ runtime: "gmi", memory }) on reasoning-tier models (where K4m reached 82.7% vs 73.1% for K2m on n = 104, exact McNemar p = 0.00195, and cost 14.2% less than gpt-4o K4m). On budget models like gpt-4o-mini, start with agent() + Memory store or gmi() without extra read_memory_page tool loops to avoid tool thrashing.',
+    q: 'When should I test souledAgent(gmi) vs plain agent()?',
+    a: 'In our exploratory n = 104 paired sweep on gpt-6.2-sol, the tested K4m bundle (souledAgent(gmi) + cognitive memory, workspace recall hook, 4-step CoT prompt, read_memory_page tool, and Responses API transport) reached 82.7% vs 73.1% for K2m (exact McNemar p = 0.00195) while costing 14.2% less than gpt-4o K4m. Because those arms differ across four bundled mechanisms on one reasoning model, benchmark your own model tier first—on gpt-4o-mini, K4m fired 36 extra tool calls and trailed K2m (55.8% vs 59.6%).',
   },
 ] as const;
 
-export default function GmiPage({ params: { locale } }: Props) {
+export default async function GmiPage({ params: { locale } }: Props) {
+  const t = await getTranslations({ locale: locale as Locale, namespace: 'gmiPage' });
+  const prefix = locale === 'en' ? '' : `/${locale}`;
   const pageUrl = canonical(locale, '/gmi');
 
   const jsonLd = {
@@ -322,9 +372,8 @@ export default function GmiPage({ params: { locale } }: Props) {
     '@graph': [
       {
         '@type': 'TechArticle',
-        headline: 'Generalized Mind Instances (GMIs): Architecture, Memory Defaults & Evals',
-        description:
-          'Technical architecture of AgentOS Generalized Mind Instances (GMIs), exact SDK vs Wilds.ai hybrid FTS5 and GraphRAG defaults, and paired LongMemEval-S evaluation results.',
+        headline: t('metaTitle'),
+        description: t('metaDescription'),
         url: pageUrl,
         image: 'https://agentos.sh/img/diagrams/gmi-architecture-blueprint.webp',
         datePublished: '2026-12-10',
@@ -338,6 +387,10 @@ export default function GmiPage({ params: { locale } }: Props) {
           '@type': 'Organization',
           name: 'Framers Lab, Inc.',
           url: 'https://frame.dev',
+          logo: {
+            '@type': 'ImageObject',
+            url: 'https://agentos.sh/icon-256.png',
+          },
         },
       },
       {
@@ -380,63 +433,64 @@ export default function GmiPage({ params: { locale } }: Props) {
         />
 
         <div className="relative z-10 mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <h1 className="gradient-text text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-[54px] leading-[1.1]">
-            Generalized Mind Instances (GMIs)
+          <h1 className="text-4xl font-extrabold tracking-tight text-[var(--color-text-primary)] sm:text-5xl lg:text-[54px] leading-[1.1]">
+            {t('heroTitle')}
           </h1>
           <p className="mt-5 max-w-3xl text-[18px] sm:text-[19px] leading-[1.68] text-[var(--color-text-secondary)]">
-            Every session on the full AgentOS runtime runs inside a <strong>GMI</strong>: a stateful
-            agent instance that keeps its own HEXACO persona, mood state, 7-slot working memory, and
-            persistent cognitive memory, and adjusts its own traits within bounds over time.
+            {t('heroLead')}
           </p>
 
           <nav
             aria-label="GMI page actions"
-            className="mt-7 flex flex-wrap items-center gap-3"
+            className="mt-7 flex flex-nowrap items-center gap-3 overflow-x-auto pb-1"
           >
             <a
               href="https://docs.agentos.sh/architecture/gmi"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[linear-gradient(135deg,#0e7490_0%,#6d28d9_52%,#a21caf_100%)] px-5 py-2.5 text-[15px] font-semibold text-white border border-white/15 shadow-[0_4px_18px_rgba(109,40,217,0.32)] hover:brightness-110 transition-all"
+              className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg bg-[linear-gradient(135deg,#0e7490_0%,#6d28d9_52%,#a21caf_100%)] px-5 py-2.5 text-[15px] font-semibold text-white border border-white/15 shadow-[0_4px_18px_rgba(109,40,217,0.32)] hover:brightness-110 transition-all"
             >
               <Brain className="h-4 w-4" aria-hidden="true" />
-              <span>Read GMI Reference Docs</span>
+              <span>{t('ctaDocs')}</span>
               <ExternalLink className="h-4 w-4" aria-hidden="true" />
             </a>
             <a
               href="#defaults"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.16] bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
+              className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.16] bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
             >
               <Layers className="h-4 w-4 text-[var(--color-text-link)]" aria-hidden="true" />
-              <span>SDK vs Wilds.ai Defaults</span>
+              <span>{t('ctaDefaults')}</span>
             </a>
             <a
               href="#evals"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.16] bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
+              className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.16] bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
             >
               <BarChart3 className="h-4 w-4 text-[var(--color-text-link)]" aria-hidden="true" />
-              <span>View Paired Evals</span>
+              <span>{t('ctaEvals')}</span>
             </a>
           </nav>
 
-          {/* Compact section jump bar */}
-          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-[14.5px] font-medium text-[var(--color-text-secondary)]">
-            <a href="#architecture" className="hover:text-[var(--color-text-link)] transition-colors">
+          {/* Compact single-row scrollable section jump bar */}
+          <nav
+            aria-label="On this page"
+            className="mt-7 flex flex-nowrap items-center gap-x-6 overflow-x-auto pb-1 text-[14.5px] font-medium text-[var(--color-text-secondary)]"
+          >
+            <a href="#architecture" className="shrink-0 whitespace-nowrap hover:text-[var(--color-text-link)] transition-colors">
               7-Layer Architecture
             </a>
-            <a href="#defaults" className="hover:text-[var(--color-text-link)] transition-colors">
+            <a href="#defaults" className="shrink-0 whitespace-nowrap hover:text-[var(--color-text-link)] transition-colors">
               Hybrid &amp; GraphRAG Defaults
             </a>
-            <a href="#setup" className="hover:text-[var(--color-text-link)] transition-colors">
+            <a href="#setup" className="shrink-0 whitespace-nowrap hover:text-[var(--color-text-link)] transition-colors">
               TypeScript Setup
             </a>
-            <a href="#evals" className="hover:text-[var(--color-text-link)] transition-colors">
+            <a href="#evals" className="shrink-0 whitespace-nowrap hover:text-[var(--color-text-link)] transition-colors">
               LongMemEval-S Results
             </a>
-            <a href="#faq" className="hover:text-[var(--color-text-link)] transition-colors">
+            <a href="#faq" className="shrink-0 whitespace-nowrap hover:text-[var(--color-text-link)] transition-colors">
               FAQ
             </a>
-          </div>
+          </nav>
         </div>
       </section>
 
@@ -451,22 +505,30 @@ export default function GmiPage({ params: { locale } }: Props) {
         <p className="mt-3 max-w-3xl text-[16.5px] leading-relaxed text-[var(--color-text-secondary)]">
           A plain <code className="rounded bg-slate-200/70 dark:bg-white/10 px-1.5 py-0.5 font-mono text-[14.5px]">agent()</code>{' '}
           call wraps a single LLM request. A GMI wraps the LLM core inside six runtime rings so
-          identity, mood, cognitive memory, tool forging, guardrails, and channel I/O execute in one
-          inspectable turn loop.
+          identity, mood, optional cognitive memory, tool forging, guardrails, and channel I/O
+          execute in one inspectable turn loop.
         </p>
 
         <figure className="mt-8 overflow-hidden rounded-2xl border border-slate-300/70 dark:border-white/[0.14] bg-[#040814] shadow-2xl">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/img/diagrams/gmi-architecture-blueprint.webp"
-            alt="Concentric 7-layer AgentOS Generalized Mind Instance schematic: LLM Core, HEXACO Persona and Mood, Cognitive Memory, Orchestration, Emergent Forge and Tools, Guardrails, and Channels and Sessions"
-            width={1344}
-            height={756}
-            className="h-auto w-full block"
-          />
+          <button
+            type="button"
+            data-diagram-zoom-trigger
+            aria-label="Enlarge 7-layer GMI architecture diagram"
+            className="block w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cyan-400"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/img/diagrams/gmi-architecture-blueprint.webp"
+              alt="Concentric 7-layer AgentOS Generalized Mind Instance schematic: LLM Core, HEXACO Persona and Mood, Cognitive Memory, Orchestration, Emergent Forge and Tools, Guardrails, and Channels and Sessions"
+              width={1344}
+              height={756}
+              className="h-auto w-full block"
+            />
+          </button>
           <figcaption className="border-t border-white/10 bg-[#080d1d] px-5 py-3 text-[14px] text-slate-300">
-            Click diagram to zoom and pan. Concentric layers execute inward on input (channel →
-            guardrails → memory recall → persona/mood → LLM core) and outward on streamed output.
+            Click or press Enter to zoom; drag, touch-pan, or use arrow keys to pan. Concentric
+            layers execute inward on input (channel → guardrails → memory recall → persona/mood →
+            LLM core) and outward on streamed output.
           </figcaption>
         </figure>
 
@@ -480,8 +542,7 @@ export default function GmiPage({ params: { locale } }: Props) {
               >
                 <div className="flex items-center gap-3">
                   <span
-                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-black/10 dark:border-white/15"
-                    style={{ backgroundColor: `${layer.accent}1f`, color: layer.accent }}
+                    className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${layer.badgeClass}`}
                     aria-hidden="true"
                   >
                     <Icon className="h-5 w-5" />
@@ -502,16 +563,17 @@ export default function GmiPage({ params: { locale } }: Props) {
       {/* Section 2: Hybrid & GraphRAG Defaults Matrix + Visual 2 */}
       <section
         id="defaults"
-        className="border-y border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)]/50 py-14 sm:py-16"
+        className="scroll-mt-24 border-y border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] py-14 sm:py-16"
       >
-        <div className="mx-auto max-w-5xl scroll-mt-24 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
             Do GMIs use Hybrid Search and GraphRAG by default?
           </h2>
           <p className="mt-3 max-w-3xl text-[16.5px] leading-relaxed text-[var(--color-text-secondary)]">
             Short answer: <strong>No in the bare SDK, Yes in production on Wilds.ai.</strong> In{' '}
             <code className="rounded bg-slate-200/70 dark:bg-white/10 px-1.5 py-0.5 font-mono text-[14.5px]">@framers/agentos</code>,{' '}
-            <strong>MemoryGraph</strong> associative links run by default, while{' '}
+            attaching cognitive memory enables <strong>MemoryGraph</strong> associative links by
+            default, while{' '}
             <code className="rounded bg-slate-200/70 dark:bg-white/10 px-1.5 py-0.5 font-mono text-[14.5px]">retrieval</code>{' '}
             defaults to <code className="rounded bg-slate-200/70 dark:bg-white/10 px-1.5 py-0.5 font-mono text-[14.5px]">&apos;dense&apos;</code>{' '}
             and <strong>GraphRAGEngine</strong> is opt-in. On{' '}
@@ -525,29 +587,44 @@ export default function GmiPage({ params: { locale } }: Props) {
             </a>
             , our production companion stack enables parallel SQLite FTS5 hybrid search (with
             reserved lexical slots, HyDE, and cross-source reranking) plus two-layer GraphRAG world
-            knowledge out of the box.
+            knowledge fallback when a recent game session exists and fewer than two semantic traces
+            hit.
           </p>
 
           <figure className="mt-8 overflow-hidden rounded-2xl border border-slate-300/70 dark:border-white/[0.14] bg-[#040814] shadow-2xl">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/img/diagrams/gmi-hybrid-graph-pipeline.webp"
-              alt="AgentOS GMI hybrid recall and graph pipeline showing Dense Vectors (Default ON), SQLite FTS5 BM25 (Hybrid Opt-In, ON in wilds.ai), Episodic Recency, MemoryGraph (Default ON), and GraphRAG Engine (World Overlay ON in wilds.ai) feeding RRF Fusion into a 6,400-token Split Memory Block"
-              width={1344}
-              height={756}
-              loading="lazy"
-              className="h-auto w-full block"
-            />
+            <button
+              type="button"
+              data-diagram-zoom-trigger
+              aria-label="Enlarge GMI hybrid recall and graph pipeline diagram"
+              className="block w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cyan-400"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/img/diagrams/gmi-hybrid-graph-pipeline.webp"
+                alt="AgentOS GMI hybrid recall and graph pipeline showing Dense Vectors (Default ON), SQLite FTS5 BM25 (Hybrid Opt-In, ON in wilds.ai), Episodic Recency, MemoryGraph (Default ON), and GraphRAG Engine (World Overlay ON in wilds.ai) feeding RRF Fusion into a 6,400-token Split Memory Block"
+                width={1344}
+                height={756}
+                loading="lazy"
+                className="h-auto w-full block"
+              />
+            </button>
             <figcaption className="border-t border-white/10 bg-[#080d1d] px-5 py-3 text-[14px] text-slate-300">
-              Click diagram to zoom and pan. Solid connectors show default-on SDK paths; dashed
-              connectors show opt-in GraphRAG world overlay enabled in Wilds.ai production.
+              Click or press Enter to zoom; drag, touch-pan, or use arrow keys to pan. Dense
+              Vectors and MemoryGraph run by default when cognitive memory is attached; SQLite FTS5
+              BM25 is opt-in in @framers/agentos (ON by default in Wilds.ai); the dashed connector
+              shows the opt-in GraphRAG Engine world overlay.
             </figcaption>
           </figure>
 
-          <div className="mt-8 overflow-x-auto rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)]">
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label="SDK versus Wilds.ai memory defaults table"
+            className="mt-8 overflow-x-auto rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
+          >
             <table className="w-full min-w-[720px] border-collapse text-left text-[15px]">
               <thead>
-                <tr className="border-b border-[var(--color-border-subtle)] bg-[var(--color-background-tertiary)]/70">
+                <tr className="border-b border-[var(--color-border-subtle)] bg-[var(--color-background-tertiary)]">
                   <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">
                     Subsystem
                   </th>
@@ -588,8 +665,9 @@ export default function GmiPage({ params: { locale } }: Props) {
           Configuring a GMI in TypeScript
         </h2>
         <p className="mt-3 max-w-3xl text-[16.5px] leading-relaxed text-[var(--color-text-secondary)]">
-          Use <code className="rounded bg-slate-200/70 dark:bg-white/10 px-1.5 py-0.5 font-mono text-[14.5px]">souledAgent({'{ runtime: "gmi" }'})</code>{' '}
-          to attach a workspace, cognitive memory, and opt-in hybrid SQLite FTS5 recall, or run the
+          Use <code className="rounded bg-slate-200/70 dark:bg-white/10 px-1.5 py-0.5 font-mono text-[14.5px]">souledAgent({'{ runtime: "gmi", memory }'})</code>{' '}
+          with a named session (<code className="rounded bg-slate-200/70 dark:bg-white/10 px-1.5 py-0.5 font-mono text-[14.5px]">mind.session(&apos;user-42&apos;)</code>)
+          to file and recall per-user cognitive memory with opt-in hybrid SQLite FTS5, or run the
           full multi-session streaming runtime with{' '}
           <code className="rounded bg-slate-200/70 dark:bg-white/10 px-1.5 py-0.5 font-mono text-[14.5px]">AgentOS.create()</code>.
         </p>
@@ -611,9 +689,9 @@ export default function GmiPage({ params: { locale } }: Props) {
       {/* Section 4: Documented Evaluations */}
       <section
         id="evals"
-        className="border-y border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)]/50 py-14 sm:py-16"
+        className="scroll-mt-24 border-y border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] py-14 sm:py-16"
       >
-        <div className="mx-auto max-w-5xl scroll-mt-24 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
             Documented GMI Evaluations (LongMemEval-S)
           </h2>
@@ -627,10 +705,10 @@ export default function GmiPage({ params: { locale } }: Props) {
             >
               framerslab/agentos-bench
             </a>{' '}
-            on <code className="rounded bg-slate-200/70 dark:bg-white/10 px-1.5 py-0.5 font-mono text-[14.5px]">@framers/agentos@0.21.9</code>{' '}
             (<code className="rounded bg-slate-200/70 dark:bg-white/10 px-1.5 py-0.5 font-mono text-[14.5px]">cognition: &apos;light&apos;</code>,
             embedder <code className="rounded bg-slate-200/70 dark:bg-white/10 px-1.5 py-0.5 font-mono text-[14.5px]">text-embedding-3-small</code>),
-            dual-judged by <code className="rounded bg-slate-200/70 dark:bg-white/10 px-1.5 py-0.5 font-mono text-[14.5px]">gpt-4o-2024-08-06</code>{' '}
+            dual-judged from cached answers by{' '}
+            <code className="rounded bg-slate-200/70 dark:bg-white/10 px-1.5 py-0.5 font-mono text-[14.5px]">gpt-4o-2024-08-06</code>{' '}
             (J1) and <code className="rounded bg-slate-200/70 dark:bg-white/10 px-1.5 py-0.5 font-mono text-[14.5px]">gpt-6.2-sol</code> (J2).
           </p>
 
@@ -650,14 +728,15 @@ export default function GmiPage({ params: { locale } }: Props) {
             </div>
             <div className="rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-5">
               <div className="text-[14px] font-semibold text-[var(--color-text-secondary)]">
-                Dual-Judge Agreement &amp; Cost
+                Dual-Judge Agreement (K4m, n = 104)
               </div>
               <div className="brand-gradient-text mt-1 text-4xl font-extrabold tabular-nums">
                 99.0%
               </div>
               <p className="mt-2 text-[14.5px] leading-snug text-[var(--color-text-secondary)]">
-                Cohen&apos;s κ = 0.967 on K4m (gpt-6.2-sol). Full 104-case row cost $1.3408 — 14.2%
-                cheaper than gpt-4o K4m ($1.5620 at 64.4%) while scoring +18.3 pts higher.
+                103/104 J1/J2 agreement (Cohen&apos;s κ = 0.967) on K4m (gpt-6.2-sol). Row cost
+                $1.3408 — 14.2% cheaper than gpt-4o K4m ($1.5620 at 64.4%) while scoring +18.3 pts
+                higher.
               </p>
             </div>
             <div className="rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-5">
@@ -668,8 +747,9 @@ export default function GmiPage({ params: { locale } }: Props) {
                 74 / 104
               </div>
               <p className="mt-2 text-[14.5px] leading-snug text-[var(--color-text-secondary)]">
-                K4m delivered direct evidence on 74/104 questions vs 66/104 for K2m across all three
-                tiers, with an 18% smaller serialized memory block (3,910 vs 4,792 median tokens).
+                K4m delivered direct evidence on 74/104 questions (74/98 non-abstention) vs 66/104
+                for K2m on gpt-4o-mini/gpt-6.2-sol (67/104 on gpt-4o), with an 18% smaller median
+                memory block on gpt-6.2-sol (3,910 vs 4,792 tokens).
               </p>
             </div>
           </div>
@@ -679,14 +759,21 @@ export default function GmiPage({ params: { locale } }: Props) {
             1. Core 5-Arm Strictly Paired Sweep Across Three Model Tiers (n = 104)
           </h3>
           <p className="mt-2 text-[15px] text-[var(--color-text-secondary)]">
-            Identical 104-question ID set across all 15 configurations ($11.10 total compute). J1
-            percentages shown per model tier; J2, median live query latency, and row USD shown for{' '}
+            Identical 104-question ID set across all 15 configurations on{' '}
+            <code className="rounded bg-slate-200/70 dark:bg-white/10 px-1 py-0.5 font-mono text-[14px]">@framers/agentos@0.21.9</code>{' '}
+            ($11.10 total compute including J2). J1 shown per tier; J2, median live query latency,
+            and J1-inclusive Row USD shown for{' '}
             <code className="rounded bg-slate-200/70 dark:bg-white/10 px-1 py-0.5 font-mono text-[14px]">gpt-6.2-sol</code>.
           </p>
-          <div className="mt-4 overflow-x-auto rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)]">
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label="Core 5-arm 104-question paired benchmark results table"
+            className="mt-4 overflow-x-auto rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
+          >
             <table className="w-full min-w-[780px] border-collapse text-left text-[15px] tabular-nums">
               <thead>
-                <tr className="border-b border-[var(--color-border-subtle)] bg-[var(--color-background-tertiary)]/70">
+                <tr className="border-b border-[var(--color-border-subtle)] bg-[var(--color-background-tertiary)]">
                   <th className="px-4 py-3 font-semibold">Architecture Arm</th>
                   <th className="px-4 py-3 font-semibold">gpt-4o-mini (J1)</th>
                   <th className="px-4 py-3 font-semibold">gpt-4o (J1)</th>
@@ -721,22 +808,30 @@ export default function GmiPage({ params: { locale } }: Props) {
             </table>
           </div>
 
-          {/* Table 2: Matched-control Hybrid FTS5 ablation (sweep-82) */}
+          {/* Table 2: Matched-control Hybrid FTS5 & Version Check (sweep-82 & sweep-83) */}
           <h3 className="mt-10 text-2xl font-bold">
-            2. Matched-Control Hybrid SQLite FTS5 Ablation (sweep-82, Batch-0 n = 30)
+            2. Matched-Control Hybrid FTS5 &amp; Version Checks (sweep-82 on 0.21.9 · sweep-83 on 0.24.3)
           </h3>
           <p className="mt-2 text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
-            To test whether flipping <code className="rounded bg-slate-200/70 dark:bg-white/10 px-1 py-0.5 font-mono text-[14px]">retrieval: &apos;hybrid&apos;</code>{' '}
-            alone (without a reranker) improves GMI recall, we ran a same-day matched-control sweep
-            on <code className="rounded bg-slate-200/70 dark:bg-white/10 px-1 py-0.5 font-mono text-[14px]">gpt-6.2-sol</code>{' '}
-            (<code className="rounded bg-slate-200/70 dark:bg-white/10 px-1 py-0.5 font-mono text-[14px]">@framers/agentos@0.21.9</code>,
-            pooled dual-judge agreement 118/120 = 98.3%, κ = 0.944):
+            Same-day matched-control checks on Batch-0 (n = 30; Direct Delivery denominator is the
+            28 annotated non-abstention cases) testing{' '}
+            <code className="rounded bg-slate-200/70 dark:bg-white/10 px-1 py-0.5 font-mono text-[14px]">retrieval: &apos;hybrid&apos;</code>{' '}
+            (unreranked 60+60+10 RRF) vs <code className="rounded bg-slate-200/70 dark:bg-white/10 px-1 py-0.5 font-mono text-[14px]">&apos;dense&apos;</code>{' '}
+            across <code className="rounded bg-slate-200/70 dark:bg-white/10 px-1 py-0.5 font-mono text-[14px]">0.21.9</code>{' '}
+            (pooled agreement 118/120 = 98.3%, κ = 0.944) and{' '}
+            <code className="rounded bg-slate-200/70 dark:bg-white/10 px-1 py-0.5 font-mono text-[14px]">0.24.3</code>{' '}
+            (pooled agreement 56/60 = 93.3%, κ = 0.760; AC1 = 0.913 / 0.902):
           </p>
-          <div className="mt-4 overflow-x-auto rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)]">
-            <table className="w-full min-w-[780px] border-collapse text-left text-[15px] tabular-nums">
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label="Sweep-82 and sweep-83 hybrid FTS5 and version check table"
+            className="mt-4 overflow-x-auto rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
+          >
+            <table className="w-full min-w-[820px] border-collapse text-left text-[15px] tabular-nums">
               <thead>
-                <tr className="border-b border-[var(--color-border-subtle)] bg-[var(--color-background-tertiary)]/70">
-                  <th className="px-4 py-3 font-semibold">Row</th>
+                <tr className="border-b border-[var(--color-border-subtle)] bg-[var(--color-background-tertiary)]">
+                  <th className="px-4 py-3 font-semibold">Sweep · Version · Row</th>
                   <th className="px-4 py-3 font-semibold">Lexical Backend</th>
                   <th className="px-4 py-3 font-semibold">J1 (gpt-4o)</th>
                   <th className="px-4 py-3 font-semibold">J2 (gpt-6.2-sol)</th>
@@ -747,7 +842,7 @@ export default function GmiPage({ params: { locale } }: Props) {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--color-border-subtle)]">
-                {SWEEP82_ROWS.map((row) => (
+                {SWEEP82_83_ROWS.map((row) => (
                   <tr
                     key={row.row}
                     className={
@@ -776,24 +871,26 @@ export default function GmiPage({ params: { locale } }: Props) {
 
           {/* Transparent methodology & findings box */}
           <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/[0.06] p-5">
+            <div className="rounded-xl border border-emerald-600/30 dark:border-emerald-500/30 bg-emerald-500/[0.06] p-5">
               <div className="flex items-center gap-2 text-[16px] font-bold text-[var(--color-text-primary)]">
-                <CheckCircle2 className="h-5 w-5 text-emerald-500 shrink-0" aria-hidden="true" />
-                <span>What the hybrid FTS5 ablation proved</span>
+                <CheckCircle2 className="h-5 w-5 text-emerald-700 dark:text-emerald-400 shrink-0" aria-hidden="true" />
+                <span>What sweep-82 &amp; sweep-83 replicated</span>
               </div>
               <p className="mt-2 text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
-                SQLite FTS5 ran in <strong>3 ms median</strong> on 30/30 cases and rescued exact
-                lexical temporal recall (flipping <code className="font-mono text-[14px]">a3045048</code>{' '}
-                from miss to unanimous pass). K4m-hybrid also beat K2m-hybrid 3–0 (25/30 vs 22/30).
-                However, unreranked 60+60+10 RRF diluted top-25 context delivery from{' '}
-                <strong>24/28 to 18/28 direct</strong>, evicting semantic hits on 3 cases — proving
-                why the SDK defaults to dense recall until paired with a reranker or reserved
-                lexical slots (as Wilds.ai runs in production).
+                Upgrading <code className="font-mono text-[14px]">0.21.9 → 0.24.3</code> (split
+                memory layout default) showed zero regression on dense K4m (26/30 on both; 1–1,
+                McNemar p = 1.000). Across both versions, the full unreranked hybrid configuration
+                ran SQLite FTS5 in <strong>3 ms median</strong>, beat K2m-hybrid 3–0 on J1 (1–0 on
+                J2) in sweep-82, and flipped <code className="font-mono text-[14px]">a3045048</code>{' '}
+                (partial → direct, note upstream chronology flag), but lowered direct delivery from{' '}
+                <strong>24/28 to 18/28</strong> (3 regressions on 0.21.9; 4 on 0.24.3). Cross-encoder
+                reranking and reserved lexical slots (used in Wilds.ai) were not separately tested in
+                this sweep.
               </p>
             </div>
-            <div className="rounded-xl border border-amber-500/30 bg-amber-500/[0.06] p-5">
+            <div className="rounded-xl border border-amber-600/30 dark:border-amber-500/30 bg-amber-500/[0.06] p-5">
               <div className="flex items-center gap-2 text-[16px] font-bold text-[var(--color-text-primary)]">
-                <AlertTriangle className="h-5 w-5 text-amber-500 shrink-0" aria-hidden="true" />
+                <AlertTriangle className="h-5 w-5 text-amber-700 dark:text-amber-400 shrink-0" aria-hidden="true" />
                 <span>Honest methodology disclosures</span>
               </div>
               <p className="mt-2 text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
@@ -801,8 +898,8 @@ export default function GmiPage({ params: { locale } }: Props) {
                 across four bundled mechanisms (workspace recall hook, 4-step CoT prompt,{' '}
                 <code className="font-mono text-[14px]">read_memory_page</code> tool exposure, and
                 Responses API transport). On <code className="font-mono text-[14px]">gpt-4o-mini</code>,
-                that tool fired 36 extra calls across 22 questions, hurting K4m accuracy (55.8%).
-                Full scripts, raw logs, and dual-judge files are published in{' '}
+                that tool fired 36 extra calls across 22 questions, leaving K4m at 55.8% vs 59.6%
+                for K2m. Scripts and runner config live in{' '}
                 <a
                   href="https://github.com/framerslab/agentos-bench"
                   target="_blank"
@@ -840,20 +937,20 @@ export default function GmiPage({ params: { locale } }: Props) {
           ))}
         </div>
 
-        {/* Cross-links */}
-        <div className="mt-10 flex flex-wrap items-center gap-3">
-          <Link
-            href={`/${locale}/features` as Route}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
+        {/* Single-row scrollable cross-links */}
+        <div className="mt-10 flex flex-nowrap items-center gap-3 overflow-x-auto pb-1">
+          <a
+            href={`${prefix}/features/`}
+            className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
           >
             <span>Explore All Features</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
+          </a>
           <a
             href="https://docs.agentos.sh/benchmarks/gmi-vs-agent"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
+            className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
           >
             <span>GMI vs Agent Study Docs</span>
             <ExternalLink className="h-4 w-4" aria-hidden="true" />
@@ -862,7 +959,7 @@ export default function GmiPage({ params: { locale } }: Props) {
             href="https://github.com/framerslab/agentos"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
+            className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
           >
             <Github className="h-4 w-4" aria-hidden="true" />
             <span>framerslab/agentos</span>

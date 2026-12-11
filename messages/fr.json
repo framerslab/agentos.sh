@@ -28,7 +28,7 @@
     "codeLabel": "npm install @framers/agentos",
     "copyToast": "Copié dans le presse-papiers !",
     "copyAria": "Copier la commande",
-    "getStarted": "Commencer",
+    "getStarted": "Lire la documentation",
     "viewOnGithub": "Voir sur GitHub",
     "copiedToClipboard": "Copié dans le presse-papiers !",
     "capabilities": {
@@ -444,7 +444,7 @@
       },
       "memory": {
         "name": "Mémoire",
-        "description": "Huit mécanismes au-dessus du déclin d’Ebbinghaus : reconsolidation, oubli induit par la récupération, rappel involontaire, sentiment de savoir, essentiel temporel, encodage par schémas, déclin de la confiance en la source et régulation émotionnelle. Récupération HyDE + GraphRAG sur 7 backends vectoriels."
+        "description": "Huit mécanismes sur la courbe d'Ebbinghaus avec liens associatifs MemoryGraph actifs par défaut lorsque la mémoire cognitive est attachée. La recherche vectorielle dense est par défaut ; SQLite FTS5 hybride, HyDE et GraphRAG sont optionnels sur 7 backends vectoriels (actifs par défaut sur Wilds.ai)."
       },
       "personality": {
         "name": "Personnalité (HEXACO)",
@@ -480,7 +480,8 @@
         "traditional": "Configuration de guardrails acceptée, non appliquée",
         "gmi": "Les packs de guardrails évaluent chaque tour"
       }
-    }
+    },
+    "ctaArchitectureEvals": "Explorer l'architecture GMI et les évals"
   },
   "ecosystem": {
     "title": "L’Écosystème AgentOS",
@@ -948,15 +949,15 @@
         },
         "graphrag": {
           "name": "GraphRAG",
-          "description": "Recuperation par communautes via graphe de connaissances avec clustering Louvain.",
-          "badge": "",
+          "description": "Recherche sensible aux communautés via graphe de connaissances et clustering de Louvain (Edge et al., 2024). Optionnel dans @framers/agentos (MemoryGraph est actif par défaut) ; activé pour le monde dans Wilds.ai.",
+          "badge": "optionnel",
           "citation": "From Local to Global: A Graph RAG Approach to Query-Focused Summarization",
           "citationUrl": "https://arxiv.org/abs/2404.16130"
         },
         "hybrid": {
           "name": "Hybride",
-          "description": "Fusion mots-cles + semantique avec rang reciproque.",
-          "badge": ""
+          "description": "Fusion vecteurs denses + SQLite FTS5/BM25 par Reciprocal Rank Fusion (0,7 / 0,3). Optionnel via memory.recall.retrieval = 'hybrid' dans @framers/agentos ; activé par défaut sur Wilds.ai.",
+          "badge": "optionnel"
         }
       }
     }
@@ -1114,5 +1115,17 @@
   },
   "themeSelector": {
     "footerDefault": "Par défaut : Twilight Neo · changement fluide"
+  },
+  "gmiPage": {
+    "metaTitle": "Generalized Mind Instances (GMIs) — Architecture, Défauts & Évals | AgentOS",
+    "metaDescription": "Comment les GMI d'AgentOS combinent persona HEXACO, humeur, mémoire cognitive, FTS5 hybride et GraphRAG — avec défauts SDK vs Wilds.ai et évaluations LongMemEval.",
+    "heroTitle": "Generalized Mind Instances (GMIs)",
+    "heroLead": "Chaque session sur le runtime complet AgentOS s'exécute dans un GMI : un agent à état avec sa propre persona HEXACO, son humeur et une mémoire cognitive persistante optionnelle.",
+    "ctaDocs": "Lire la doc GMI",
+    "ctaDefaults": "Défauts SDK vs Wilds.ai",
+    "ctaEvals": "Voir les évaluations",
+    "spotlightTitle": "Generalized Mind Instances (GMIs) : Défauts SDK vs Wilds.ai & Évals",
+    "spotlightDescription": "MemoryGraph est actif par défaut lorsque la mémoire cognitive est attachée dans @framers/agentos ; SQLite FTS5 hybride et GraphRAG sont optionnels dans le SDK et actifs par défaut sur Wilds.ai.",
+    "spotlightCta": "Explorer les GMIs"
   }
 }

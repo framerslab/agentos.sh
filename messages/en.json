@@ -160,7 +160,7 @@
   "cta": {
     "title": "Ready to Build Adaptive AI Agents?",
     "description": "Join developers building the next generation of intelligent systems with AgentOS.",
-    "getStarted": "Read the Docs",
+    "getStarted": "Get Started",
     "talkToUs": "Talk to Us",
     "badge": "Join the AI Revolution",
     "exploreLabel": "Or explore AgentOS today:",
@@ -484,7 +484,7 @@
       },
       "memory": {
         "name": "Memory",
-        "description": "Eight mechanisms on top of Ebbinghaus decay with MemoryGraph associative links on by default. Dense vector recall runs by default; hybrid SQLite FTS5, HyDE, and GraphRAG community retrieval are opt-in across 7 vector backends (and enabled by default in Wilds.ai)."
+        "description": "Eight mechanisms on top of Ebbinghaus decay with MemoryGraph associative links on by default when cognitive memory is attached. Dense vector recall runs by default; hybrid SQLite FTS5, HyDE, and GraphRAG community retrieval are opt-in across 7 vector backends (and enabled by default in Wilds.ai)."
       },
       "personality": {
         "name": "Personality (HEXACO)",
@@ -520,7 +520,8 @@
         "traditional": "Guardrail config accepted, not enforced",
         "gmi": "Guardrail packs evaluate every turn"
       }
-    }
+    },
+    "ctaArchitectureEvals": "Explore GMI Architecture & Evals"
   },
   "faq": {
     "title": "Frequently Asked Questions",
@@ -948,7 +949,7 @@
         },
         "graphrag": {
           "name": "GraphRAG",
-          "description": "Community-aware retrieval via knowledge graph with Louvain clustering (Edge et al., 2024). Opt-in in @framers/agentos (MemoryGraph associative links run by default); enabled for world knowledge in Wilds.ai.",
+          "description": "Community-aware retrieval via knowledge graph with Louvain clustering (Edge et al., 2024). Opt-in in @framers/agentos (MemoryGraph associative links run by default when cognitive memory is attached); enabled for world knowledge in Wilds.ai.",
           "badge": "optional",
           "citation": "From Local to Global: A Graph RAG Approach to Query-Focused Summarization",
           "citationUrl": "https://arxiv.org/abs/2404.16130"
@@ -1114,5 +1115,17 @@
   },
   "themeSelector": {
     "footerDefault": "Default: Twilight Neo · switches cleanly"
+  },
+  "gmiPage": {
+    "metaTitle": "Generalized Mind Instances (GMIs) — Architecture, Defaults & Evals | AgentOS",
+    "metaDescription": "How AgentOS GMIs combine HEXACO persona, mood, cognitive memory, hybrid FTS5, and GraphRAG — with SDK vs Wilds.ai defaults and LongMemEval evals.",
+    "heroTitle": "Generalized Mind Instances (GMIs)",
+    "heroLead": "Every session on the full AgentOS runtime runs inside a GMI: a stateful agent with its own HEXACO persona, mood state, and optional persistent cognitive memory that adjusts its traits within bounds over time.",
+    "ctaDocs": "Read GMI Reference Docs",
+    "ctaDefaults": "SDK vs Wilds.ai Defaults",
+    "ctaEvals": "View Paired Evals",
+    "spotlightTitle": "Generalized Mind Instances (GMIs): SDK vs Wilds.ai Defaults & Evals",
+    "spotlightDescription": "MemoryGraph associative links run by default when cognitive memory is attached in @framers/agentos; hybrid SQLite FTS5 and GraphRAG are opt-in in the SDK and enabled by default in Wilds.ai production.",
+    "spotlightCta": "Explore GMIs"
   }
 }

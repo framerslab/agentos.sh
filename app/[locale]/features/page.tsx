@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import type { Route } from 'next';
 import dynamic from 'next/dynamic';
+import { getTranslations } from 'next-intl/server';
 import { ArrowRight, Brain } from 'lucide-react';
+import type { Locale } from '../../../i18n';
 import { canonical } from '@/lib/seo/canonical';
 import { hreflangAlternates } from '@/lib/seo/hreflang';
 import { AgencySection } from '@/components/sections/agency-section';
@@ -73,7 +73,9 @@ export async function generateMetadata({ params: { locale } }: Props): Promise<M
   };
 }
 
-export default function FeaturesPage({ params: { locale } }: Props) {
+export default async function FeaturesPage({ params: { locale } }: Props) {
+  const tGmi = await getTranslations({ locale: locale as Locale, namespace: 'gmiPage' });
+  const gmiHref = locale === 'en' ? '/gmi/' : `/${locale}/gmi/`;
   return (
     <div className="min-h-screen overflow-x-clip">
       <script
@@ -106,20 +108,19 @@ export default function FeaturesPage({ params: { locale } }: Props) {
           <div className="max-w-2xl">
             <div className="flex items-center gap-2 text-[16.5px] font-bold text-[var(--color-text-primary)]">
               <Brain className="h-5 w-5 text-[var(--color-text-link)] shrink-0" aria-hidden="true" />
-              <span>Generalized Mind Instances (GMIs): SDK vs Wilds.ai Defaults &amp; Evals</span>
+              <span>{tGmi('spotlightTitle')}</span>
             </div>
             <p className="mt-1.5 text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
-              MemoryGraph associative links run by default in @framers/agentos; hybrid SQLite FTS5
-              and GraphRAG are opt-in in the SDK and enabled by default in Wilds.ai production.
+              {tGmi('spotlightDescription')}
             </p>
           </div>
-          <Link
-            href={`/${locale}/gmi` as Route}
-            className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-lg bg-[linear-gradient(135deg,#0e7490_0%,#6d28d9_52%,#a21caf_100%)] px-4 py-2 text-[15px] font-semibold text-white border border-white/15 hover:brightness-110 transition-all"
+          <a
+            href={gmiHref}
+            className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg bg-[linear-gradient(135deg,#0e7490_0%,#6d28d9_52%,#a21caf_100%)] px-4 py-2 text-[15px] font-semibold text-white border border-white/15 hover:brightness-110 transition-all"
           >
-            <span>Explore GMIs</span>
+            <span>{tGmi('spotlightCta')}</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
+          </a>
         </div>
       </section>
 

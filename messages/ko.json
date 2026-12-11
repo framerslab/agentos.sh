@@ -36,7 +36,7 @@
     "codeLabel": "npm install @framers/agentos",
     "copyToast": "클립보드에 복사했습니다!",
     "copyAria": "명령어 복사",
-    "getStarted": "시작하기",
+    "getStarted": "문서 읽기",
     "viewOnGithub": "GitHub에서 보기",
     "copiedToClipboard": "클립보드에 복사했습니다!",
     "stats": {
@@ -444,7 +444,7 @@
       },
       "memory": {
         "name": "메모리",
-        "description": "Ebbinghaus 감쇠 위에서 작동하는 8가지 메커니즘: 재공고화, 인출 유도 망각, 비자발적 회상, 기지감, 시간적 요지, 스키마 부호화, 출처 신뢰도 감쇠, 정서 조절. 7개 벡터 백엔드에 걸친 HyDE + GraphRAG 검색."
+        "description": "에빙하우스 망각 곡선 위의 8가지 메커니즘과 인지 메모리 연결 시 기본 활성화되는 MemoryGraph. 기본 검색은 밀집 벡터이며 하이브리드 SQLite FTS5, HyDE, GraphRAG는 7개 벡터 백엔드에서 옵트인(Wilds.ai는 기본 활성화)입니다."
       },
       "personality": {
         "name": "성격 (HEXACO)",
@@ -480,7 +480,8 @@
         "traditional": "가드레일 설정은 받아들이지만 적용하지 않음",
         "gmi": "가드레일 팩이 매 턴을 평가합니다"
       }
-    }
+    },
+    "ctaArchitectureEvals": "GMI 아키텍처 및 평가 보기"
   },
   "about": {
     "hero": {
@@ -948,15 +949,15 @@
         },
         "graphrag": {
           "name": "GraphRAG",
-          "description": "Louvain 클러스터링 지식 그래프를 통한 커뮤니티 인식 검색.",
-          "badge": "",
+          "description": "Louvain 클러스터링 기반 지식 그래프 커뮤니티 검색(Edge et al., 2024). @framers/agentos에서는 옵트인(MemoryGraph는 기본 활성화), Wilds.ai 월드 지식에서는 기본 활성화.",
+          "badge": "선택",
           "citation": "From Local to Global: A Graph RAG Approach to Query-Focused Summarization",
           "citationUrl": "https://arxiv.org/abs/2404.16130"
         },
         "hybrid": {
           "name": "하이브리드",
-          "description": "키워드 + 의미적 융합. 양쪽의 장점.",
-          "badge": ""
+          "description": "밀집 벡터와 SQLite FTS5/BM25를 Reciprocal Rank Fusion(0.7 / 0.3)으로 결합. @framers/agentos에서는 memory.recall.retrieval = 'hybrid' 옵트인, Wilds.ai에서는 기본 활성화.",
+          "badge": "선택"
         }
       }
     }
@@ -1114,5 +1115,17 @@
   },
   "themeSelector": {
     "footerDefault": "기본값: Twilight Neo · 자유롭게 전환"
+  },
+  "gmiPage": {
+    "metaTitle": "Generalized Mind Instances (GMIs) — 아키텍처, 기본값 및 평가 | AgentOS",
+    "metaDescription": "AgentOS GMI가 HEXACO 페르소나, 무드, 인지 메모리, 하이브리드 FTS5, GraphRAG를 결합하는 방식과 SDK vs Wilds.ai 기본값 및 LongMemEval 평가 결과.",
+    "heroTitle": "Generalized Mind Instances (GMIs)",
+    "heroLead": "전체 AgentOS 런타임의 모든 세션은 GMI 안에서 실행됩니다. 고유한 HEXACO 페르소나, 무드 상태, 선택적 영구 인지 메모리를 유지하며 범위 내에서 특성을 조정합니다.",
+    "ctaDocs": "GMI 참조 문서 읽기",
+    "ctaDefaults": "SDK vs Wilds.ai 기본값",
+    "ctaEvals": "쌍대 평가 보기",
+    "spotlightTitle": "Generalized Mind Instances (GMIs): SDK vs Wilds.ai 기본값 및 평가",
+    "spotlightDescription": "@framers/agentos에서는 인지 메모리 연결 시 MemoryGraph가 기본 활성화되며, 하이브리드 SQLite FTS5와 GraphRAG는 SDK 옵트인(Wilds.ai 프로덕션 기본 활성화)입니다.",
+    "spotlightCta": "GMI 살펴보기"
   }
 }
