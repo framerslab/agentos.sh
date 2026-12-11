@@ -1,8 +1,14 @@
 'use client';
 
 import { useEffect, useRef, useState, useMemo, memo } from 'react';
+import { Pause, Play } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import { clampDpr } from '@/lib/hero/dpr';
+import {
+  resolveEffectiveReducedMotion,
+  shouldShowMotionToggle,
+  staticPulseProgress,
+} from '@/lib/hero/motion-policy';
 
 interface NeuralConstellationProps {
   size?: number;
@@ -56,7 +62,11 @@ export const NeuralConstellation = memo(function NeuralConstellation({
   const isVisibleRef = useRef(true);
   const { resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
+  const [systemReducedMotion, setSystemReducedMotion] = useState(false);
+  const [userMotionOverride, setUserMotionOverride] = useState<boolean | null>(null);
   const isDark = mounted ? resolvedTheme !== 'light' : true;
+  const effectiveReducedMotion = resolveEffectiveReducedMotion(systemReducedMotion, userMotionOverride);
+  const showMotionToggle = shouldShowMotionToggle(systemReducedMotion, userMotionOverride);
 
   const palette = useMemo(
     () => ({
@@ -121,6 +131,14 @@ export const NeuralConstellation = memo(function NeuralConstellation({
   }, []);
 
   useEffect(() => {
+    if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+      const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+      setSystemReducedMotion(mq.matches);
+      setMounted(true);
+      const onChange = (e: MediaQueryListEvent) => setSystemReducedMotion(e.matches);
+      mq.addEventListener('change', onChange);
+      return () => mq.removeEventListener('change', onChange);
+    }
     setMounted(true);
   }, []);
 
@@ -142,7 +160,7 @@ export const NeuralConstellation = memo(function NeuralConstellation({
     const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx) return;
 
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reducedMotion = effectiveReducedMotion;
     const dpr = clampDpr(window.devicePixelRatio || 1, window.innerWidth);
     canvas.width = Math.round(size * dpr);
     canvas.height = Math.round(size * dpr);
@@ -222,23 +240,23 @@ export const NeuralConstellation = memo(function NeuralConstellation({
         ctx.stroke();
       }
 
-      // Synaptic pulses traveling along edges
-      if (!reducedMotion) {
-        for (let i = 0; i < conns.length; i++) {
-          const [f, to] = conns[i];
-          const p1 = pts[f];
-          const p2 = pts[to];
-          const prog = ((t * 0.00045 + i * 0.19) % 1.45) / 1.45;
-          if (prog < 1) {
-            const x = p1.x + (p2.x - p1.x) * prog;
-            const y = p1.y + (p2.y - p1.y) * prog;
-            const alpha = Math.sin(prog * Math.PI) * 0.9;
-            ctx.globalAlpha = alpha;
-            ctx.drawImage(sprites.pulse, x - 7, y - 7, 14, 14);
-          }
+      // Synaptic pulses traveling along edges (deterministic static accents when reduced motion is active)
+      for (let i = 0; i < conns.length; i++) {
+        const [f, to] = conns[i];
+        const p1 = pts[f];
+        const p2 = pts[to];
+        const prog = reducedMotion
+          ? staticPulseProgress(i)
+          : ((t * 0.00045 + i * 0.19) % 1.45) / 1.45;
+        if (prog !== null && prog < 1) {
+          const x = p1.x + (p2.x - p1.x) * prog;
+          const y = p1.y + (p2.y - p1.y) * prog;
+          const alpha = Math.sin(prog * Math.PI) * (reducedMotion ? 0.65 : 0.9);
+          ctx.globalAlpha = alpha;
+          ctx.drawImage(sprites.pulse, x - 7, y - 7, 14, 14);
         }
-        ctx.globalAlpha = 1;
       }
+      ctx.globalAlpha = 1;
 
       // Central core halo rings
       const coreP = pts[0];
@@ -291,7 +309,7 @@ export const NeuralConstellation = memo(function NeuralConstellation({
     };
 
     // Draw one immediate crisp frame
-    drawFrame(0);
+    drawFrame(tRef.current);
     if (reducedMotion) return;
 
     let last = performance.now();
@@ -352,15 +370,13 @@ export const NeuralConstellation = memo(function NeuralConstellation({
       host?.removeEventListener('pointermove', onPointerMove);
       host?.removeEventListener('pointerleave', onPointerLeave);
     };
-  }, [mounted, size, nodes, conns, palette, showLabels]);
+  }, [mounted, size, nodes, conns, palette, showLabels, effectiveReducedMotion]);
 
   return (
     <div
       ref={containerRef}
       className={`relative flex items-center justify-center ${className}`}
       style={{ width: size, height: size, maxWidth: '100%', aspectRatio: '1 / 1' }}
-      role="img"
-      aria-label="AgentOS cognitive architecture constellation: GMI Core, Memory, Forge, Guardrails, Voice, and Specialists"
     >
       <div
         aria-hidden="true"
@@ -374,8 +390,35 @@ export const NeuralConstellation = memo(function NeuralConstellation({
       <canvas
         ref={canvasRef}
         className="relative z-10 h-full w-full"
-        aria-hidden="true"
+        role="img"
+        aria-label="AgentOS cognitive architecture constellation: GMI Core, Memory, Forge, Guardrails, Voice, and Specialists"
       />
+      {mounted && showMotionToggle && (
+        <button
+          type="button"
+          onClick={() => setUserMotionOverride(effectiveReducedMotion)}
+          aria-label={
+            effectiveReducedMotion
+              ? 'Animate cognitive architecture constellation'
+              : 'Pause cognitive architecture constellation animation'
+          }
+          title={
+            effectiveReducedMotion
+              ? systemReducedMotion
+                ? 'Reduced motion is enabled on your system — click to animate'
+                : 'Animation is paused — click to animate'
+              : 'Pause constellation animation'
+          }
+          className="absolute bottom-2 right-2 z-20 inline-flex items-center gap-1.5 rounded-full border border-[var(--color-border-primary)] bg-[var(--color-background-card)] px-2.5 py-1 text-xs font-medium text-[var(--color-text-primary)] shadow-sm backdrop-blur-md transition-colors hover:border-[var(--color-accent-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
+        >
+          {effectiveReducedMotion ? (
+            <Play className="h-3 w-3" aria-hidden="true" />
+          ) : (
+            <Pause className="h-3 w-3" aria-hidden="true" />
+          )}
+          <span>{effectiveReducedMotion ? 'Animate' : 'Pause'}</span>
+        </button>
+      )}
     </div>
   );
 });
