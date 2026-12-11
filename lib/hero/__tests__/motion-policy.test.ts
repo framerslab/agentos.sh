@@ -24,17 +24,24 @@ describe('hero reduced-motion policy', () => {
     expect(shouldShowMotionToggle(false, false)).toBe(true);
   });
 
-  it('computes deterministic pulse positions in [0, 1) for static reduced-motion frames', () => {
+  it('computes deterministic pulse positions in [0, 1) with reachable quiet gaps', () => {
+    expect(staticPulseProgress(0)).toBeCloseTo(0.31, 5);
+    expect(staticPulseProgress(4)).toBeNull();
+
     const visiblePulses: number[] = [];
+    let quietCount = 0;
     for (let i = 0; i < 27; i++) {
       const p = staticPulseProgress(i);
       if (p !== null) {
         expect(p).toBeGreaterThanOrEqual(0);
         expect(p).toBeLessThan(1);
         visiblePulses.push(p);
+      } else {
+        quietCount += 1;
       }
     }
     expect(visiblePulses.length).toBeGreaterThan(0);
+    expect(quietCount).toBeGreaterThan(0);
     expect(staticPulseProgress(-5)).toBe(staticPulseProgress(0));
     expect(staticPulseProgress(Number.NaN)).toBe(staticPulseProgress(0));
   });

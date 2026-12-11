@@ -397,7 +397,6 @@ export const NeuralConstellation = memo(function NeuralConstellation({
         <button
           type="button"
           onClick={() => setUserMotionOverride(effectiveReducedMotion)}
-          aria-pressed={!effectiveReducedMotion}
           aria-label={
             effectiveReducedMotion
               ? 'Animate cognitive architecture constellation'
@@ -405,10 +404,12 @@ export const NeuralConstellation = memo(function NeuralConstellation({
           }
           title={
             effectiveReducedMotion
-              ? 'Reduced motion is enabled on your system — click to animate'
+              ? systemReducedMotion
+                ? 'Reduced motion is enabled on your system — click to animate'
+                : 'Animation is paused — click to animate'
               : 'Pause constellation animation'
           }
-          className="absolute bottom-2 right-2 z-20 inline-flex items-center gap-1.5 rounded-full border border-[var(--color-border-primary)] bg-[var(--color-background-card)]/90 px-2.5 py-1 text-xs font-medium text-[var(--color-text-primary)] shadow-sm backdrop-blur-md transition-colors hover:border-[var(--color-accent-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
+          className="absolute bottom-2 right-2 z-20 inline-flex items-center gap-1.5 rounded-full border border-[var(--color-border-primary)] bg-[var(--color-background-card)] px-2.5 py-1 text-xs font-medium text-[var(--color-text-primary)] shadow-sm backdrop-blur-md transition-colors hover:border-[var(--color-accent-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
         >
           {effectiveReducedMotion ? (
             <Play className="h-3 w-3" aria-hidden="true" />
