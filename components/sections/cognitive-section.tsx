@@ -876,7 +876,7 @@ export function CognitiveSection() {
 
             {/* Strategy tabs */}
             <div
-              className="flex border-b max-w-2xl mx-auto"
+              className="flex flex-wrap sm:flex-nowrap overflow-x-auto border-b max-w-2xl mx-auto"
               style={{ borderColor: 'var(--color-border-primary)' }}
             >
               {STRATEGY_KEYS.map((sk) => {
@@ -885,8 +885,9 @@ export function CognitiveSection() {
                 return (
                   <button
                     key={sk}
+                    type="button"
                     onClick={() => setActiveStrategy(sk)}
-                    className="flex-1 flex items-center justify-center gap-1.5 px-3 py-3 text-xs font-bold transition-all relative cursor-pointer"
+                    className="flex-1 min-w-[130px] sm:min-w-0 whitespace-nowrap flex items-center justify-center gap-1.5 px-3 py-3 text-xs font-bold transition-all relative cursor-pointer"
                     style={{
                       color: isActive ? 'var(--color-accent-primary)' : 'var(--color-text-muted)',
                     }}

@@ -14,9 +14,10 @@
 ## Core pages
 - [Home](https://agentos.sh/): Overview, runtime agent spawning example, LongMemEval benchmarks, live script outputs
 - [Features](https://agentos.sh/features/): Multi-agent orchestration (6 strategies), emergent tool forging, adaptive prompt intelligence, cognitive memory (8 mechanisms), guardrails, voice pipeline, extension catalog
+- [Generalized Mind Instances (GMIs)](https://agentos.sh/gmi/): 7-layer GMI architecture, @framers/agentos SDK vs Wilds.ai hybrid SQLite FTS5 & GraphRAG defaults matrix, TypeScript setup, paired LongMemEval-S evaluations
 - [Guides](https://agentos.sh/guides/): Architecture, planning engine, human-in-the-loop approvals, RAG & memory, cognitive memory, agent communication, guardrails, voice pipeline
 - [Blog](https://agentos.sh/blog/): Engineering posts, benchmark methodology, framework comparisons, tutorials
-- [About](https://agentos.sh/about/): Generalized Mind Instances (GMIs), ecosystem (Paracosm, Wilds.ai, Wunderland), sponsors, licensing
+- [About](https://agentos.sh/about/): Mission, ecosystem (Paracosm, Wilds.ai, Wunderland), sponsors, licensing
 - [FAQ](https://agentos.sh/faq/): General, technical, getting-started, enterprise questions and cognitive science citations
 - [Contact](https://agentos.sh/contact/): Discord, GitHub issues, direct email (`team@frame.dev`)
 

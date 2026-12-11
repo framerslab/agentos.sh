@@ -102,9 +102,9 @@ const HeroSectionInner = memo(function HeroSectionInner() {
       accentLight: '#5b21b6',
     },
     {
-      title: 'Cognitive memory',
-      detail: 'Ebbinghaus decay, reconsolidation, and retrieval-induced forgetting.',
-      href: `${prefix}/features/#cognitive`,
+      title: 'GMIs & cognitive memory',
+      detail: 'Persona, mood, Ebbinghaus decay, and opt-in hybrid FTS5 + GraphRAG.',
+      href: `${prefix}/gmi/`,
       icon: Brain,
       accentDark: '#f9a8d4',
       accentLight: '#9d174d',
@@ -191,12 +191,12 @@ const HeroSectionInner = memo(function HeroSectionInner() {
             </p>
 
             {/* Primary CTA row */}
-            <nav className="mb-3.5 flex flex-wrap items-center gap-2.5" aria-label="Primary actions">
+            <nav className="mb-3.5 flex flex-nowrap items-center gap-2.5 overflow-x-auto pb-0.5" aria-label="Primary actions">
               <LinkButton
                 href="https://docs.agentos.sh/getting-started"
                 variant="primary"
                 size="md"
-                className="group min-h-[44px] px-5 text-[15px]"
+                className="group min-h-[44px] shrink-0 whitespace-nowrap px-5 text-[15px]"
               >
                 {t('getStarted')}
                 <ArrowRight
@@ -208,7 +208,7 @@ const HeroSectionInner = memo(function HeroSectionInner() {
                 href="https://github.com/framerslab/agentos"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.14] bg-white/80 dark:bg-white/[0.04] backdrop-blur-md px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] transition-all hover:border-[var(--color-accent-primary)] hover:bg-white dark:hover:bg-white/[0.08]"
+                className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.14] bg-white/80 dark:bg-white/[0.04] backdrop-blur-md px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] transition-all hover:border-[var(--color-accent-primary)] hover:bg-white dark:hover:bg-white/[0.08]"
                 itemProp="codeRepository"
               >
                 <Github className="h-4 w-4" aria-hidden="true" />

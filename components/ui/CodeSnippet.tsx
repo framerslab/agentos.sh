@@ -70,7 +70,12 @@ export function CodeSnippet({
           )}
         </div>
       )}
-      <div className="overflow-x-auto p-4 sm:p-5">
+      <div
+        tabIndex={0}
+        role="region"
+        aria-label={`${headerLabel} code block`}
+        className="overflow-x-auto p-4 sm:p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cyan-400"
+      >
         <pre className="m-0 font-mono text-[14px] leading-[1.65] whitespace-pre">
           <code>
             {lines.map((lineTokens, lineIdx) => (

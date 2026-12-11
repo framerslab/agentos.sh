@@ -1,5 +1,8 @@
 import type { Metadata } from 'next';
 import dynamic from 'next/dynamic';
+import { getTranslations } from 'next-intl/server';
+import { ArrowRight, Brain } from 'lucide-react';
+import type { Locale } from '../../../i18n';
 import { canonical } from '@/lib/seo/canonical';
 import { hreflangAlternates } from '@/lib/seo/hreflang';
 import { AgencySection } from '@/components/sections/agency-section';
@@ -70,7 +73,9 @@ export async function generateMetadata({ params: { locale } }: Props): Promise<M
   };
 }
 
-export default function FeaturesPage({ params: { locale } }: Props) {
+export default async function FeaturesPage({ params: { locale } }: Props) {
+  const tGmi = await getTranslations({ locale: locale as Locale, namespace: 'gmiPage' });
+  const gmiHref = locale === 'en' ? '/gmi/' : `/${locale}/gmi/`;
   return (
     <div className="min-h-screen overflow-x-clip">
       <script
@@ -97,6 +102,26 @@ export default function FeaturesPage({ params: { locale } }: Props) {
           enterprise infrastructure, and the extension catalog. Each section explains one capability
           surface in detail.
         </p>
+
+        {/* GMI Architecture & Defaults Spotlight */}
+        <div className="mt-7 flex flex-col items-start justify-between gap-4 rounded-2xl border border-violet-500/30 dark:border-cyan-400/25 bg-violet-500/[0.06] dark:bg-cyan-400/[0.05] p-5 sm:flex-row sm:items-center sm:p-6">
+          <div className="max-w-2xl">
+            <div className="flex items-center gap-2 text-[16.5px] font-bold text-[var(--color-text-primary)]">
+              <Brain className="h-5 w-5 text-[var(--color-text-link)] shrink-0" aria-hidden="true" />
+              <span>{tGmi('spotlightTitle')}</span>
+            </div>
+            <p className="mt-1.5 text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
+              {tGmi('spotlightDescription')}
+            </p>
+          </div>
+          <a
+            href={gmiHref}
+            className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg bg-[linear-gradient(135deg,#0e7490_0%,#6d28d9_52%,#a21caf_100%)] px-4 py-2 text-[15px] font-semibold text-white border border-white/15 hover:brightness-110 transition-all"
+          >
+            <span>{tGmi('spotlightCta')}</span>
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </a>
+        </div>
       </section>
 
       {/* Above-the-fold interactive section rendered via SSR for instant LCP */}

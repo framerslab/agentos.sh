@@ -18,17 +18,21 @@ export default function DiagramZoom() {
     if (typeof window === "undefined") return;
 
     let modal: HTMLDivElement | null = null;
+    let lastOpener: HTMLElement | null = null;
+    let closeBtnRef: HTMLButtonElement | null = null;
     let currentZoom = 100;
     let panX = 0;
     let panY = 0;
     let isPanning = false;
     let panStartX = 0;
     let panStartY = 0;
+    let activeContainer: HTMLDivElement | null = null;
 
     const MIN_ZOOM = 50;
     const MAX_ZOOM = 400;
     const DEFAULT_ZOOM = 100;
     const ZOOM_STEP = 10;
+    const PAN_KEY_STEP = 40;
 
     const applyTransform = () => {
       const wrap = document.getElementById("agentos-zoom-wrap");
@@ -50,14 +54,36 @@ export default function DiagramZoom() {
         modal.style.display = "none";
         document.body.style.overflow = "";
         isPanning = false;
+        if (lastOpener && typeof lastOpener.focus === "function") {
+          lastOpener.focus();
+        }
+        lastOpener = null;
       }
     };
+
+    const onWindowMouseMove = (e: MouseEvent) => {
+      if (!isPanning) return;
+      panX = e.clientX - panStartX;
+      panY = e.clientY - panStartY;
+      applyTransform();
+    };
+    const onWindowMouseUp = () => {
+      if (isPanning) {
+        isPanning = false;
+        if (activeContainer) activeContainer.style.cursor = "grab";
+      }
+    };
+    window.addEventListener("mousemove", onWindowMouseMove);
+    window.addEventListener("mouseup", onWindowMouseUp);
 
     const getModal = (): HTMLDivElement => {
       if (modal) return modal;
 
       modal = document.createElement("div");
       modal.id = "agentos-zoom-modal";
+      modal.setAttribute("role", "dialog");
+      modal.setAttribute("aria-modal", "true");
+      modal.setAttribute("aria-label", "Diagram zoom viewer");
       Object.assign(modal.style, {
         position: "fixed",
         inset: "0",
@@ -89,7 +115,7 @@ export default function DiagramZoom() {
         padding: "0.4rem 0.75rem",
         cursor: "pointer",
         color: "#fff",
-        fontSize: "0.85rem",
+        fontSize: "0.9rem",
         fontWeight: "600",
         transition: "background 0.15s",
       };
@@ -99,8 +125,10 @@ export default function DiagramZoom() {
       };
 
       const zoomOut = document.createElement("button");
+      zoomOut.type = "button";
       zoomOut.textContent = "−";
       zoomOut.title = "Zoom out";
+      zoomOut.setAttribute("aria-label", "Zoom out");
       Object.assign(zoomOut.style, btnStyle);
       zoomOut.addEventListener("click", () => setZoom(currentZoom - ZOOM_STEP));
       hover(zoomOut);
@@ -109,21 +137,24 @@ export default function DiagramZoom() {
       zoomLabel.id = "agentos-zoom-label";
       Object.assign(zoomLabel.style, {
         color: "#fff",
-        fontSize: "0.8rem",
-        minWidth: "3.5rem",
+        fontSize: "0.9rem",
+        minWidth: "3.75rem",
         textAlign: "center",
         fontFamily: "monospace",
       } as Partial<CSSStyleDeclaration>);
       zoomLabel.textContent = "100%";
 
       const zoomIn = document.createElement("button");
+      zoomIn.type = "button";
       zoomIn.textContent = "+";
       zoomIn.title = "Zoom in";
+      zoomIn.setAttribute("aria-label", "Zoom in");
       Object.assign(zoomIn.style, btnStyle);
       zoomIn.addEventListener("click", () => setZoom(currentZoom + ZOOM_STEP));
       hover(zoomIn);
 
       const resetBtn = document.createElement("button");
+      resetBtn.type = "button";
       resetBtn.textContent = "Reset";
       resetBtn.title = "Reset to 100%";
       Object.assign(resetBtn.style, { ...btnStyle, marginLeft: "0.25rem" });
@@ -144,11 +175,13 @@ export default function DiagramZoom() {
       } as Partial<CSSStyleDeclaration>);
 
       const closeBtn = document.createElement("button");
+      closeBtn.type = "button";
       closeBtn.textContent = "✕ Close";
       closeBtn.title = "Close (Escape)";
       Object.assign(closeBtn.style, { ...btnStyle, marginLeft: "0.5rem" });
       closeBtn.addEventListener("click", () => hideModal());
       hover(closeBtn);
+      closeBtnRef = closeBtn;
 
       toolbar.append(zoomOut, zoomLabel, zoomIn, resetBtn, sep, closeBtn);
 
@@ -156,6 +189,7 @@ export default function DiagramZoom() {
       // so it always matches the SVG's own @media (prefers-color-scheme) rules.
       const container = document.createElement("div");
       container.id = "agentos-zoom-container";
+      activeContainer = container;
       Object.assign(container.style, {
         overflow: "hidden",
         borderRadius: "12px",
@@ -164,6 +198,7 @@ export default function DiagramZoom() {
         width: "100%",
         cursor: "grab",
         position: "relative",
+        touchAction: "none",
       } as Partial<CSSStyleDeclaration>);
 
       const wrap = document.createElement("div");
@@ -183,17 +218,32 @@ export default function DiagramZoom() {
         container.style.cursor = "grabbing";
         e.preventDefault();
       });
-      window.addEventListener("mousemove", (e) => {
-        if (!isPanning) return;
-        panX = e.clientX - panStartX;
-        panY = e.clientY - panStartY;
-        applyTransform();
+      container.addEventListener(
+        "touchstart",
+        (e) => {
+          if (e.touches.length !== 1) return;
+          isPanning = true;
+          panStartX = e.touches[0].clientX - panX;
+          panStartY = e.touches[0].clientY - panY;
+        },
+        { passive: true },
+      );
+      container.addEventListener(
+        "touchmove",
+        (e) => {
+          if (!isPanning || e.touches.length !== 1) return;
+          panX = e.touches[0].clientX - panStartX;
+          panY = e.touches[0].clientY - panStartY;
+          applyTransform();
+          e.preventDefault();
+        },
+        { passive: false },
+      );
+      container.addEventListener("touchend", () => {
+        isPanning = false;
       });
-      window.addEventListener("mouseup", () => {
-        if (isPanning) {
-          isPanning = false;
-          container.style.cursor = "grab";
-        }
+      container.addEventListener("touchcancel", () => {
+        isPanning = false;
       });
       container.addEventListener(
         "wheel",
@@ -215,11 +265,12 @@ export default function DiagramZoom() {
       return modal;
     };
 
-    const showModal = (node: HTMLElement) => {
+    const showModal = (node: HTMLElement, opener?: HTMLElement | null) => {
       const m = getModal();
       const wrap = document.getElementById("agentos-zoom-wrap");
       if (!wrap) return;
 
+      lastOpener = opener ?? (document.activeElement as HTMLElement | null) ?? node;
       currentZoom = DEFAULT_ZOOM;
       panX = 0;
       panY = 0;
@@ -232,6 +283,8 @@ export default function DiagramZoom() {
       clone.style.display = "block";
       clone.removeAttribute("width");
       clone.removeAttribute("height");
+      clone.removeAttribute("tabindex");
+      clone.removeAttribute("role");
       clone.style.borderRadius = "0";
       clone.style.margin = "0";
       clone.style.pointerEvents = "none";
@@ -243,24 +296,82 @@ export default function DiagramZoom() {
       applyTransform();
       m.style.display = "flex";
       document.body.style.overflow = "hidden";
+      closeBtnRef?.focus();
     };
 
     const onClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
       if (!target) return;
       if (target.closest("a")) return;
-      const img = target.closest('img[src*="/img/diagrams/"]') as HTMLImageElement | null;
+      const triggerBtn = target.closest('[data-diagram-zoom-trigger]') as HTMLElement | null;
+      const img =
+        (target.closest('img[src*="/img/diagrams/"]') as HTMLImageElement | null) ||
+        (triggerBtn?.querySelector('img[src*="/img/diagrams/"]') as HTMLImageElement | null);
       if (!img) return;
       e.preventDefault();
       e.stopPropagation();
-      showModal(img);
+      showModal(img, triggerBtn ?? img);
     };
 
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") hideModal();
-      if (!modal || modal.style.display === "none") return;
+      if (!modal || modal.style.display === "none") {
+        if (e.key === "Enter" || e.key === " ") {
+          const active = document.activeElement as HTMLElement | null;
+          if (!active) return;
+          const img =
+            (active.matches('img[src*="/img/diagrams/"]') ? (active as HTMLImageElement) : null) ||
+            (active.matches('[data-diagram-zoom-trigger]')
+              ? (active.querySelector('img[src*="/img/diagrams/"]') as HTMLImageElement | null)
+              : null);
+          if (img) {
+            e.preventDefault();
+            showModal(img, active);
+          }
+        }
+        return;
+      }
+      if (e.key === "Escape") {
+        e.preventDefault();
+        hideModal();
+        return;
+      }
+      if (e.key === "Tab") {
+        const focusable = Array.from(modal.querySelectorAll<HTMLElement>("button:not([disabled])"));
+        if (focusable.length > 0) {
+          const first = focusable[0];
+          const last = focusable[focusable.length - 1];
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+        return;
+      }
       if (e.key === "+" || e.key === "=") setZoom(currentZoom + ZOOM_STEP);
       if (e.key === "-" || e.key === "_") setZoom(currentZoom - ZOOM_STEP);
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        panX += PAN_KEY_STEP;
+        applyTransform();
+      }
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        panX -= PAN_KEY_STEP;
+        applyTransform();
+      }
+      if (e.key === "ArrowUp") {
+        e.preventDefault();
+        panY += PAN_KEY_STEP;
+        applyTransform();
+      }
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        panY -= PAN_KEY_STEP;
+        applyTransform();
+      }
       if (e.key === "0") {
         setZoom(DEFAULT_ZOOM);
         panX = 0;
@@ -300,6 +411,8 @@ export default function DiagramZoom() {
     return () => {
       document.removeEventListener("click", onClick);
       document.removeEventListener("keydown", onKey);
+      window.removeEventListener("mousemove", onWindowMouseMove);
+      window.removeEventListener("mouseup", onWindowMouseUp);
       styleEl.remove();
       if (modal) {
         modal.remove();

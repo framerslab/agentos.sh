@@ -22,13 +22,13 @@
   "hero": {
     "badge": "开源 · 自适应 · 涌现",
     "title": "自适应与涌现智能的便携式AI代理运行时",
-    "subtitle": "面向会记忆、会适应、能创造新工具的 AI 智能体的开源 TypeScript 运行时。完整运行时中的每个会话都是一个 GMI(Generalized Mind Instance),它保留自己的人格、情绪和记忆,并能随时间调整自己的特质。智能体在任务中途编写自己的函数并由裁判批准;当固定名单无法覆盖任务时,管理者会创建专家。认知记忆采用艾宾浩斯遗忘曲线和 7 个槽位的工作记忆。LongMemEval-S 85.6%。Apache 2.0。",
+    "subtitle": "面向会记忆、能适应并可生成新工具的 AI 智能体的开源 TypeScript 运行时。完整运行时上的每个会话都是一个 GMI（Generalized Mind Instance），保留自身的人格、情绪和记忆，并随时间调整自身特质。",
     "ctaPrimary": "体验 Voice Chat Assistant",
     "ctaSecondary": "在 GitHub 上点星",
     "codeLabel": "npm install @framers/agentos",
     "copyToast": "已复制到剪贴板！",
     "copyAria": "复制命令",
-    "getStarted": "开始使用",
+    "getStarted": "阅读文档",
     "viewOnGithub": "在 GitHub 上查看",
     "copiedToClipboard": "已复制到剪贴板！",
     "capabilities": {
@@ -291,7 +291,7 @@
       },
       "memory": {
         "name": "记忆",
-        "description": "在 Ebbinghaus 衰减之上的八种机制：再巩固、提取诱发遗忘、非自主回忆、知晓感、时间要旨、图式编码、来源置信度衰减和情绪调节。跨 7 个向量后端的 HyDE + GraphRAG 检索。"
+        "description": "基于艾宾浩斯遗忘曲线的 8 种机制，附加认知记忆时默认开启 MemoryGraph 联想图。默认采用稠密向量检索；混合 SQLite FTS5、HyDE 与 GraphRAG 在 7 种向量后端上按需开启（在 Wilds.ai 生产环境中默认开启）。"
       },
       "personality": {
         "name": "人格 (HEXACO)",
@@ -327,7 +327,8 @@
         "traditional": "接受护栏配置但不执行",
         "gmi": "护栏包会评估每一回合"
       }
-    }
+    },
+    "ctaArchitectureEvals": "查看 GMI 架构与评测"
   },
   "about": {
     "hero": {
@@ -948,15 +949,15 @@
         },
         "graphrag": {
           "name": "GraphRAG",
-          "description": "通过Louvain聚类知识图谱进行社区感知检索。",
-          "badge": "",
+          "description": "基于 Louvain 社区聚类的知识图谱检索（Edge et al., 2024）。在 @framers/agentos 中为按需启用（MemoryGraph 默认开启），在 Wilds.ai 世界知识中默认启用。",
+          "badge": "可选",
           "citation": "From Local to Global: A Graph RAG Approach to Query-Focused Summarization",
           "citationUrl": "https://arxiv.org/abs/2404.16130"
         },
         "hybrid": {
           "name": "混合",
-          "description": "关键词 + 语义融合。两者兼得。",
-          "badge": ""
+          "description": "通过倒数排名融合（RRF 0.7 / 0.3）结合稠密向量与 SQLite FTS5/BM25。在 @framers/agentos 中通过 memory.recall.retrieval = 'hybrid' 按需开启，在 Wilds.ai 中默认开启。",
+          "badge": "可选"
         }
       }
     }
@@ -1114,5 +1115,17 @@
   },
   "themeSelector": {
     "footerDefault": "默认：Twilight Neo · 随时流畅切换"
+  },
+  "gmiPage": {
+    "metaTitle": "Generalized Mind Instances (GMIs) — 架构、默认配置与评测 | AgentOS",
+    "metaDescription": "了解 AgentOS GMI 如何结合 HEXACO 人格、情绪、认知记忆、混合 FTS5 与 GraphRAG，以及 SDK 与 Wilds.ai 默认配置对比和 LongMemEval 评测结果。",
+    "heroTitle": "Generalized Mind Instances (GMIs)",
+    "heroLead": "完整 AgentOS 运行时上的每个会话都在 GMI 内运行：具备独立的 HEXACO 人格、情绪状态与可选的持久化认知记忆，并在安全边界内随时间调整特质。",
+    "ctaDocs": "阅读 GMI 参考文档",
+    "ctaDefaults": "SDK 与 Wilds.ai 默认配置",
+    "ctaEvals": "查看配对评测",
+    "spotlightTitle": "Generalized Mind Instances (GMIs)：SDK 与 Wilds.ai 默认配置及评测",
+    "spotlightDescription": "在 @framers/agentos 中附加认知记忆后默认启用 MemoryGraph；混合 SQLite FTS5 与 GraphRAG 在 SDK 中为按需启用，在 Wilds.ai 生产环境中默认启用。",
+    "spotlightCta": "探索 GMI"
   }
 }

@@ -22,13 +22,13 @@
   "hero": {
     "badge": "オープンソース · 適応型 · 創発型",
     "title": "適応型および創発型インテリジェンスのためのポータブルAIエージェントランタイム",
-    "subtitle": "記憶し、適応し、新しいツールを生み出す AI エージェントのためのオープンソース TypeScript ランタイム。フルランタイム上の各セッションは GMI(Generalized Mind Instance)として動き、独自のペルソナ、ムード、メモリを保ち、時間とともに自らの特性を調整できます。エージェントはタスクの途中で自ら関数を書き、ジャッジが承認します。固定のロスターでタスクを賄えないとき、マネージャーがスペシャリストを生成します。エビングハウスの忘却曲線と 7 スロットのワーキングメモリを備えた認知メモリ。LongMemEval-S で 85.6%。Apache 2.0。",
+    "subtitle": "記憶し、適応し、新しいツールを生み出す AI エージェントのためのオープンソース TypeScript ランタイム。フルランタイム上の各セッションは GMI（Generalized Mind Instance）として動き、独自のペルソナ、ムード、記憶を保持し、時間とともに特性を調整します。",
     "ctaPrimary": "Voice Chat Assistantを試す",
     "ctaSecondary": "GitHubでStarする",
     "codeLabel": "npm install @framers/agentos",
     "copyToast": "クリップボードにコピーしました！",
     "copyAria": "コマンドをコピー",
-    "getStarted": "始める",
+    "getStarted": "ドキュメントを読む",
     "viewOnGithub": "GitHubで表示",
     "copiedToClipboard": "クリップボードにコピーしました！",
     "capabilities": {
@@ -291,7 +291,7 @@
       },
       "memory": {
         "name": "メモリ",
-        "description": "Ebbinghaus 減衰の上で動く 8 つのメカニズム：再固定化、検索誘発性忘却、不随意想起、既知感、時間的ジスト、スキーマ符号化、出典信頼度の減衰、感情調整。7 つのベクターバックエンドにわたる HyDE + GraphRAG 検索。"
+        "description": "エビングハウス忘却曲線上の8機構に加え、認知メモリ接続時は MemoryGraph が既定で有効。既定はデンスベクトル検索で、ハイブリッド SQLite FTS5・HyDE・GraphRAG は 7 つのベクトルバックエンドでオプトイン（Wilds.ai では既定で有効）です。"
       },
       "personality": {
         "name": "パーソナリティ(HEXACO)",
@@ -327,7 +327,8 @@
         "traditional": "ガードレール設定は受け付けるが適用されない",
         "gmi": "ガードレールパックが毎ターンを評価します"
       }
-    }
+    },
+    "ctaArchitectureEvals": "GMI アーキテクチャと評価を見る"
   },
   "ecosystem": {
     "title": "AgentOS エコシステム",
@@ -948,15 +949,15 @@
         },
         "graphrag": {
           "name": "GraphRAG",
-          "description": "Louvainクラスタリング付きナレッジグラフによるコミュニティ認識検索。",
-          "badge": "",
+          "description": "Louvain クラスタリングを用いたナレッジグラフによるコミュニティ検索（Edge et al., 2024）。@framers/agentos ではオプトイン（MemoryGraph は既定で有効）、Wilds.ai のワールド知識では既定で有効。",
+          "badge": "オプション",
           "citation": "From Local to Global: A Graph RAG Approach to Query-Focused Summarization",
           "citationUrl": "https://arxiv.org/abs/2404.16130"
         },
         "hybrid": {
           "name": "ハイブリッド",
-          "description": "キーワード + セマンティック融合。両方の長所。",
-          "badge": ""
+          "description": "デンスベクトルと SQLite FTS5/BM25 を Reciprocal Rank Fusion（0.7 / 0.3）で融合。@framers/agentos では memory.recall.retrieval = 'hybrid' でオプトイン、Wilds.ai では既定で有効。",
+          "badge": "オプション"
         }
       }
     }
@@ -1114,5 +1115,17 @@
   },
   "themeSelector": {
     "footerDefault": "標準: Twilight Neo · いつでも切替可能"
+  },
+  "gmiPage": {
+    "metaTitle": "Generalized Mind Instances (GMIs) — アーキテクチャ・デフォルト設定・評価 | AgentOS",
+    "metaDescription": "AgentOS GMI が HEXACO ペルソナ、ムード、認知メモリ、ハイブリッド FTS5、GraphRAG を統合する仕組みと、SDK と Wilds.ai のデフォルト比較・LongMemEval 評価。",
+    "heroTitle": "Generalized Mind Instances (GMIs)",
+    "heroLead": "フル AgentOS ランタイム上の各セッションは GMI 内で実行されます。独自の HEXACO ペルソナ、ムード状態、任意の永続認知メモリを備え、範囲内で特性を調整します。",
+    "ctaDocs": "GMI リファレンスを読む",
+    "ctaDefaults": "SDK と Wilds.ai の既定値",
+    "ctaEvals": "ペア評価を見る",
+    "spotlightTitle": "Generalized Mind Instances (GMIs): SDK と Wilds.ai の既定値・評価",
+    "spotlightDescription": "@framers/agentos では認知メモリ接続時に MemoryGraph が既定で有効、ハイブリッド SQLite FTS5 と GraphRAG はオプトイン（Wilds.ai 本番では既定で有効）です。",
+    "spotlightCta": "GMI を詳しく見る"
   }
 }
