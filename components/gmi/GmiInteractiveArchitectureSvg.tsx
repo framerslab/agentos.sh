@@ -729,7 +729,8 @@ export function GmiInteractiveArchitectureSvg({
                       </g>
                     )}
 
-                    {/* Ambient orbital pulse dot: 0.01px endpoint offset prevents SVG degenerate 360deg arc */}
+                    {/* Ambient orbital pulse dot: 0.01px endpoint offset prevents SVG degenerate 360deg arc;
+                        opacity="0" driven by <animate> hides the 1-frame (0,0) init speck before SMIL starts. */}
                     {isPlaying && (
                       <circle
                         r={isActive ? 4 : 2.3}
@@ -913,8 +914,8 @@ export function GmiInteractiveArchitectureSvg({
           </div>
 
           {/* 2-Column Live Feature & Documentation Reference Inspector */}
-          <div className="grid grid-cols-1 gap-6 p-5 sm:p-6 md:grid-cols-[1.15fr_1fr] bg-[var(--color-background-card)]">
-            <div className="flex flex-col justify-between">
+          <div className="grid grid-cols-1 gap-6 p-5 sm:p-6 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] bg-[var(--color-background-card)]">
+            <div className="flex min-w-0 flex-col justify-between">
               <div>
                 {/* Layer badge + title */}
                 <div className="flex items-start justify-between gap-3">
@@ -995,7 +996,7 @@ export function GmiInteractiveArchitectureSvg({
             </div>
 
             {/* Right column: Layer Features List */}
-            <div className="space-y-2.5">
+            <div className="min-w-0 space-y-2.5">
               <div className="flex items-center gap-1.5 text-[12px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
                 <Sparkles className="h-3.5 w-3.5 text-[var(--color-text-link)]" aria-hidden="true" />
                 <span>Capabilities in This Layer</span>

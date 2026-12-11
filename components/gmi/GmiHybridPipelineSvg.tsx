@@ -515,6 +515,7 @@ export function GmiHybridPipelineSvg() {
                   filter={isEdgeActive && touchesSelected ? `url(#${glowId})` : undefined}
                   style={{ transition: 'opacity 220ms ease, stroke-width 220ms ease' }}
                 />
+                {/* opacity="0" driven by <animate> hides the 1-frame (0,0) init speck before SMIL starts */}
                 {isEdgeActive && isPlaying && (
                   <circle
                     r={touchesSelected ? 4.2 : 3.2}
@@ -664,8 +665,8 @@ export function GmiHybridPipelineSvg() {
       </div>
 
       {/* Selected Node Inspector + Verified Docs Links */}
-      <div className="grid grid-cols-1 gap-4 p-5 sm:p-6 md:grid-cols-[1.35fr_1fr] bg-[var(--color-background-card)]">
-        <div>
+      <div className="grid grid-cols-1 gap-4 p-5 sm:p-6 md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] bg-[var(--color-background-card)]">
+        <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <span
               className="inline-block h-2.5 w-2.5 rounded-full"
@@ -694,7 +695,7 @@ export function GmiHybridPipelineSvg() {
           </p>
         </div>
 
-        <div className="flex flex-col justify-between gap-3">
+        <div className="flex min-w-0 flex-col justify-between gap-3">
           <div className="rounded-xl border border-[var(--color-border-subtle)] bg-[#080d1c] px-3.5 py-2.5">
             <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
               Active Preset Configuration &amp; Telemetry
