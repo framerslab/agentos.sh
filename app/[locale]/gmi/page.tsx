@@ -3,16 +3,9 @@ import { getTranslations } from 'next-intl/server';
 import {
   ArrowRight,
   Brain,
-  Cpu,
-  Database,
   ExternalLink,
-  Fingerprint,
   Github,
   Layers,
-  Radio,
-  Shield,
-  Workflow,
-  Wrench,
   BarChart3,
   CheckCircle2,
   AlertTriangle,
@@ -22,6 +15,8 @@ import { canonical } from '@/lib/seo/canonical';
 import { hreflangAlternates } from '@/lib/seo/hreflang';
 import { CodeSnippet } from '@/components/ui/CodeSnippet';
 import { CTASection } from '@/components/sections/cta-section';
+import { GmiInteractiveArchitectureSvg } from '@/components/gmi/GmiInteractiveArchitectureSvg';
+import { GmiHybridPipelineSvg } from '@/components/gmi/GmiHybridPipelineSvg';
 
 type Props = {
   params: { locale: string };
@@ -67,65 +62,6 @@ export async function generateMetadata({ params: { locale } }: Props): Promise<M
     },
   };
 }
-
-const SEVEN_LAYERS = [
-  {
-    name: '1. LLM Core',
-    icon: Cpu,
-    badgeClass:
-      'bg-amber-500/15 text-amber-800 border-amber-700/25 dark:bg-amber-400/15 dark:text-amber-300 dark:border-amber-400/30',
-    detail:
-      '14 LLM providers (OpenAI, Anthropic, Gemini, Groq, Ollama, OpenRouter, and more) with automatic fallback chains and streaming deltas.',
-  },
-  {
-    name: '2. HEXACO Persona & Mood',
-    icon: Fingerprint,
-    badgeClass:
-      'bg-pink-500/15 text-pink-800 border-pink-700/25 dark:bg-pink-400/15 dark:text-pink-300 dark:border-pink-400/30',
-    detail:
-      'Six personality dimensions (Honesty-Humility, Emotionality, Extraversion, Agreeableness, Conscientiousness, Openness) plus PAD mood state that modulates encoding, working-memory slots, and response style.',
-  },
-  {
-    name: '3. Cognitive Memory',
-    icon: Database,
-    badgeClass:
-      'bg-cyan-500/15 text-cyan-800 border-cyan-700/25 dark:bg-cyan-400/15 dark:text-cyan-300 dark:border-cyan-400/30',
-    detail:
-      'When cognitive memory is attached: Ebbinghaus forgetting curves, 7-slot working memory (5–9 via HEXACO), episodic-to-semantic consolidation, MemoryGraph associations (ON by default), and opt-in hybrid SQLite FTS5 + GraphRAG.',
-  },
-  {
-    name: '4. Orchestration',
-    icon: Workflow,
-    badgeClass:
-      'bg-violet-500/15 text-violet-800 border-violet-700/25 dark:bg-violet-400/15 dark:text-violet-300 dark:border-violet-400/30',
-    detail:
-      'Sequential, parallel, debate, review-loop, hierarchical specialist spawning, and AgentGraph DAGs with checkpoint fork/resume.',
-  },
-  {
-    name: '5. Emergent Forge & Tools',
-    icon: Wrench,
-    badgeClass:
-      'bg-emerald-500/15 text-emerald-800 border-emerald-700/25 dark:bg-emerald-400/15 dark:text-emerald-300 dark:border-emerald-400/30',
-    detail:
-      'Tiered semantic capability discovery plus runtime JavaScript tool forging vetted by a dual-judge safety and correctness gate.',
-  },
-  {
-    name: '6. Guardrails & Safety',
-    icon: Shield,
-    badgeClass:
-      'bg-orange-500/15 text-orange-800 border-orange-700/25 dark:bg-orange-400/15 dark:text-orange-300 dark:border-orange-400/30',
-    detail:
-      'Six opt-in packs covering PII redaction, toxicity/NSFW classifiers, grounding checks, topic enforcement, policy rewriting, and static code safety.',
-  },
-  {
-    name: '7. Channels & Sessions',
-    icon: Radio,
-    badgeClass:
-      'bg-sky-500/15 text-sky-800 border-sky-700/25 dark:bg-sky-400/15 dark:text-sky-300 dark:border-sky-400/30',
-    detail:
-      '37 channel adapters (Discord, Telegram, Slack, WhatsApp, web, voice STT/TTS) unified under per-session GMI lifecycles.',
-  },
-] as const;
 
 const DEFAULTS_MATRIX = [
   {
@@ -205,7 +141,7 @@ const CORE_104_ROWS = [
     gpt4o: '55.8% (58/104)',
     sol: '63.5% (66/104)',
     solJ2: '65.4% (68/104)',
-    medQ: '1,180 ms',
+    medQ: '1,181 ms',
     usd: '$0.4964',
     highlight: false,
   },
@@ -234,7 +170,7 @@ const SWEEP82_83_ROWS = [
     j2: '86.7% (26/30)',
     kappa: '1.000',
     direct: '24 / 28',
-    medQ: '1,434 ms',
+    medQ: '1,435 ms',
     usd: '$0.3806',
     highlight: true,
   },
@@ -509,55 +445,7 @@ export default async function GmiPage({ params: { locale } }: Props) {
           execute in one inspectable turn loop.
         </p>
 
-        <figure className="mt-8 overflow-hidden rounded-2xl border border-slate-300/70 dark:border-white/[0.14] bg-[#040814] shadow-2xl">
-          <button
-            type="button"
-            data-diagram-zoom-trigger
-            aria-label="Enlarge 7-layer GMI architecture diagram"
-            className="block w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cyan-400"
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/img/diagrams/gmi-architecture-blueprint.webp"
-              alt="Concentric 7-layer AgentOS Generalized Mind Instance schematic: LLM Core, HEXACO Persona and Mood, Cognitive Memory, Orchestration, Emergent Forge and Tools, Guardrails, and Channels and Sessions"
-              width={1344}
-              height={756}
-              className="h-auto w-full block"
-            />
-          </button>
-          <figcaption className="border-t border-white/10 bg-[#080d1d] px-5 py-3 text-[14px] text-slate-300">
-            Click or press Enter to zoom; drag, touch-pan, or use arrow keys to pan. Concentric
-            layers execute inward on input (channel → guardrails → memory recall → persona/mood →
-            LLM core) and outward on streamed output.
-          </figcaption>
-        </figure>
-
-        <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {SEVEN_LAYERS.map((layer) => {
-            const Icon = layer.icon;
-            return (
-              <div
-                key={layer.name}
-                className="rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-5"
-              >
-                <div className="flex items-center gap-3">
-                  <span
-                    className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${layer.badgeClass}`}
-                    aria-hidden="true"
-                  >
-                    <Icon className="h-5 w-5" />
-                  </span>
-                  <h3 className="text-[16.5px] font-bold text-[var(--color-text-primary)]">
-                    {layer.name}
-                  </h3>
-                </div>
-                <p className="mt-3 text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
-                  {layer.detail}
-                </p>
-              </div>
-            );
-          })}
-        </div>
+        <GmiInteractiveArchitectureSvg initialLayer="memory" showLayerCards />
       </section>
 
       {/* Section 2: Hybrid & GraphRAG Defaults Matrix + Visual 2 */}
@@ -591,30 +479,7 @@ export default async function GmiPage({ params: { locale } }: Props) {
             hit.
           </p>
 
-          <figure className="mt-8 overflow-hidden rounded-2xl border border-slate-300/70 dark:border-white/[0.14] bg-[#040814] shadow-2xl">
-            <button
-              type="button"
-              data-diagram-zoom-trigger
-              aria-label="Enlarge GMI hybrid recall and graph pipeline diagram"
-              className="block w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cyan-400"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/img/diagrams/gmi-hybrid-graph-pipeline.webp"
-                alt="AgentOS GMI hybrid recall and graph pipeline showing Dense Vectors (Default ON), SQLite FTS5 BM25 (Hybrid Opt-In, ON in wilds.ai), Episodic Recency, MemoryGraph (Default ON), and GraphRAG Engine (World Overlay ON in wilds.ai) feeding RRF Fusion into a 6,400-token Split Memory Block"
-                width={1344}
-                height={756}
-                loading="lazy"
-                className="h-auto w-full block"
-              />
-            </button>
-            <figcaption className="border-t border-white/10 bg-[#080d1d] px-5 py-3 text-[14px] text-slate-300">
-              Click or press Enter to zoom; drag, touch-pan, or use arrow keys to pan. Dense
-              Vectors and MemoryGraph run by default when cognitive memory is attached; SQLite FTS5
-              BM25 is opt-in in @framers/agentos (ON by default in Wilds.ai); the dashed connector
-              shows the opt-in GraphRAG Engine world overlay.
-            </figcaption>
-          </figure>
+          <GmiHybridPipelineSvg />
 
           <div
             tabIndex={0}
@@ -747,9 +612,9 @@ export default async function GmiPage({ params: { locale } }: Props) {
                 74 / 104
               </div>
               <p className="mt-2 text-[14.5px] leading-snug text-[var(--color-text-secondary)]">
-                K4m delivered direct evidence on 74/104 questions (74/98 non-abstention) vs 66/104
-                for K2m on gpt-4o-mini/gpt-6.2-sol (67/104 on gpt-4o), with an 18% smaller median
-                memory block on gpt-6.2-sol (3,910 vs 4,792 tokens).
+                K4m delivered direct evidence on 74/104 questions (74/95 annotated; 9 unannotated)
+                vs 66/104 for K2m on gpt-4o-mini/gpt-6.2-sol (67/104 on gpt-4o), with an 18% smaller
+                median memory block on gpt-6.2-sol (3,910 vs 4,792 tokens).
               </p>
             </div>
           </div>
