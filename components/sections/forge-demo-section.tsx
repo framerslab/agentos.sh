@@ -1,4 +1,5 @@
 import { CodeSnippet } from '@/components/ui/CodeSnippet';
+import { ForgeDemoVideo } from '@/components/sections/forge-demo-video';
 
 // Condensed from examples/emergent-hierarchical-spawning.mjs in framerslab/agentos.
 const EXAMPLE_CODE = `import { agency } from '@framers/agentos';
@@ -35,7 +36,7 @@ console.log(result.text);`;
 
 /**
  * ForgeDemoSection. Runtime agent spawning, directly under the hero.
- * Zero-bloat syntax highlighting + accessible copy control + links to source & captured run.
+ * Pairs the live animated MP4 capture with syntax-highlighted TypeScript source.
  */
 export function ForgeDemoSection() {
   return (
@@ -44,7 +45,7 @@ export function ForgeDemoSection() {
       className="relative py-14 sm:py-16 px-4 sm:px-6 lg:px-8"
       aria-labelledby="forge-demo-heading"
     >
-      <div className="mx-auto max-w-6xl">
+      <div className="mx-auto max-w-5xl">
         <header className="mb-8 text-center">
           <h2 id="forge-demo-heading" className="mb-3 text-3xl sm:text-4xl font-bold tracking-tight">
             <span className="gradient-text">Spawn an agent at runtime</span>
@@ -61,6 +62,7 @@ export function ForgeDemoSection() {
         </header>
 
         <figure className="overflow-hidden rounded-2xl border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] shadow-xl shadow-black/15">
+          <ForgeDemoVideo />
           <CodeSnippet
             code={EXAMPLE_CODE}
             language="typescript"

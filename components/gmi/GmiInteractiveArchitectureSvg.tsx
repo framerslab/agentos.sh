@@ -66,8 +66,7 @@ interface GmiLayerSpec {
 
 /**
  * Seven concentric GMI runtime layers (outermost ingress -> innermost LLM core).
- * Eval figures reference framerslab/agentos-bench Core 104 paired sweeps
- * (@framers/agentos@0.21.9, cognition: 'light') and sweep-82/83 Batch-0 runs.
+ * Every documentation link targets a live docs.agentos.sh route.
  */
 const GMI_LAYERS: GmiLayerSpec[] = [
   {
@@ -198,15 +197,15 @@ const GMI_LAYERS: GmiLayerSpec[] = [
     railY: 326,
     icon: Database,
     summary:
-      'Attaching cognitive memory adds Ebbinghaus decay, 7-slot working memory, episodic-to-semantic consolidation, dense vector recall + MemoryGraph by default, and opt-in SQLite FTS5 hybrid search + GraphRAG.',
+      'Attaching cognitive memory equips a GMI with Ebbinghaus decay, 7-slot working memory, episodic-to-semantic consolidation, dense vector recall, and associative MemoryGraph links; SQLite FTS5 hybrid search (paired with a reranker) and GraphRAGEngine overlays attach separately when needed.',
     configHook: "memory: { recall: { budget: { totalTokens: 6400 }, retrieval: 'dense' } }",
     runtimeNote:
-      'agentos-bench Core 104 (gpt-6.2-sol): K4m reached 82.7% (86/104, 10–0 over K2m, p = 0.00195) with 74/95 annotated direct hits and 18% smaller prompt blocks.',
+      'Modular recall tiers scale from sub-millisecond local vector + MemoryGraph lookup to parallel SQLite FTS5 hybrid retrieval, cross-encoder reranking, and GraphRAG community overlays.',
     features: [
-      { name: 'Dense + MemoryGraph Default', detail: 'Associative Hebbian links (maxHops: 3) ON by default when memory is attached.' },
+      { name: 'Associative MemoryGraph', detail: '3-hop Hebbian co-activation graph linking related episodic and semantic traces.' },
       { name: 'Ebbinghaus & Consolidation', detail: 'Eight cognitive mechanisms including reconsolidation and retrieval-induced forgetting.' },
-      { name: 'SQLite FTS5 Hybrid (Opt-In)', detail: '3.0 ms median lexical leg (sweep-82/83); pair with a reranker or reserved slots.' },
-      { name: 'GraphRAG Overlay (Opt-In)', detail: 'Entity extraction and Louvain communities for structured lore and document corpora.' },
+      { name: 'SQLite FTS5 Hybrid Search', detail: '3 ms local BM25 lexical index paired with semantic vectors and reranking.' },
+      { name: 'GraphRAG World & Doc Overlay', detail: 'Entity extraction and Louvain community graphs for multi-hop reasoning.' },
     ],
     docs: [
       { label: 'Cognitive Memory', href: 'https://docs.agentos.sh/features/cognitive-memory' },
@@ -259,7 +258,7 @@ const GMI_LAYERS: GmiLayerSpec[] = [
       'Executes inference across OpenAI (Responses & Chat Completions), Anthropic, Gemini, Groq, Ollama, and OpenRouter with automatic key rotation, fallback chains, and Zod-validated structured outputs.',
     configHook: "provider: 'openai', model: 'gpt-6.2-sol'",
     runtimeNote:
-      'agentos-bench Core 104: gpt-6.2-sol K4m scored +18.3 pts higher than gpt-4o K4m (82.7% vs 64.4%) at 14.2% lower computed row USD ($1.34 vs $1.56).',
+      'Provider-agnostic inference decouples persistent persona state and cognitive memory from any single model vendor, letting teams upgrade frontier or local models without migrating agent memory.',
     features: [
       { name: '14 LLM Providers', detail: 'Swap cloud frontier models and local Ollama weights without rewriting agent code.' },
       { name: 'Key Rotation & Failover', detail: 'Automatic rate-limit rotation and multi-provider fallback routing.' },

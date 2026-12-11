@@ -6,6 +6,7 @@ import { useLocale } from 'next-intl'
 import { Github, Copy, Check } from 'lucide-react'
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
 import { splitTokensByLine, TOKEN_CLASSES, tokenizeCode } from '@/lib/code-highlight'
+import { ForgeDemoVideo } from '@/components/sections/forge-demo-video'
 
 /**
  * Live-run demos section.
@@ -214,6 +215,14 @@ const demos: DemoData[] = [
     language: 'typescript',
     code: EMERGENT_CODE,
     output: {
+      demoGif: {
+        src: '/img/blog/og/agentos-spotlight-emergent.png',
+        mp4Src: '/img/blog/og/agentos-forge-demo.mp4',
+        poster: '/img/blog/og/agentos-spotlight-emergent.png',
+        alt: 'Animated AgentOS runtime capture showing spawn_specialist minting a new agent, EmergentAgentJudge approving the spec, and forge_tool registering a sandboxed tool.',
+        width: 1600,
+        height: 920,
+      },
       forge: {
         agent: 'security_auditor',
         approved: true,
@@ -955,40 +964,18 @@ function OutputPanel({ demo }: { demo: DemoData }) {
       </div>
       <div className="px-5 py-4">
         {output.demoGif && (
-          <figure className="mb-4 -mx-1 overflow-hidden rounded-lg border border-[var(--color-border-subtle)] bg-black/40">
+          <figure className="mb-4 -mx-1">
             {output.demoGif.mp4Src ? (
-              // Heavy animated demos ship as a muted, looping, inline <video>
-              // (H.264 MP4, ~60% smaller than the old animated WebP/GIF).
-              // preload="none" keeps it off the initial-load critical path.
-              <video
-                autoPlay
-                loop
-                muted
-                playsInline
-                preload="none"
-                poster={output.demoGif.poster}
-                width={output.demoGif.width}
-                height={output.demoGif.height}
-                aria-label={output.demoGif.alt}
-                className="w-full h-auto block"
-              >
-                <source src={output.demoGif.mp4Src} type="video/mp4" />
-                {/* MP4 is the animated source (universally supported). The
-                    <video> fallback is a STATIC poster/WebP, never the heavy
-                    animated GIF — fetching that as fallback cost ~2.5MB. */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={output.demoGif.poster ?? output.demoGif.webpSrc ?? output.demoGif.src}
-                  alt={output.demoGif.alt}
-                  width={output.demoGif.width}
-                  height={output.demoGif.height}
-                  loading="lazy"
-                  decoding="async"
-                  className="w-full h-auto block"
-                />
-              </video>
+              // Shared reduced-motion-aware inline MP4 player (H.264 MP4, preload="metadata",
+              // Pause/Play/Replay controls for WCAG 2.2.2 compliance).
+              <ForgeDemoVideo
+                src={output.demoGif.mp4Src}
+                poster={output.demoGif.poster ?? output.demoGif.webpSrc ?? output.demoGif.src}
+                ariaLabel={output.demoGif.alt}
+                compact
+              />
             ) : (
-              <picture>
+              <picture className="block overflow-hidden rounded-lg border border-[var(--color-border-subtle)] bg-black/40">
                 {output.demoGif.webpSrc && (
                   <source srcSet={output.demoGif.webpSrc} type="image/webp" />
                 )}
