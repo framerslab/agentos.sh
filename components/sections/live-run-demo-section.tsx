@@ -214,6 +214,14 @@ const demos: DemoData[] = [
     language: 'typescript',
     code: EMERGENT_CODE,
     output: {
+      demoGif: {
+        src: '/img/blog/og/agentos-spotlight-emergent.png',
+        mp4Src: '/img/blog/og/agentos-forge-demo.mp4',
+        poster: '/img/blog/og/agentos-spotlight-emergent.png',
+        alt: 'Animated AgentOS runtime capture showing spawn_specialist minting a new agent, EmergentAgentJudge approving the spec, and forge_tool registering a sandboxed tool.',
+        width: 1600,
+        height: 920,
+      },
       forge: {
         agent: 'security_auditor',
         approved: true,
@@ -965,7 +973,7 @@ function OutputPanel({ demo }: { demo: DemoData }) {
                 loop
                 muted
                 playsInline
-                preload="none"
+                preload="metadata"
                 poster={output.demoGif.poster}
                 width={output.demoGif.width}
                 height={output.demoGif.height}

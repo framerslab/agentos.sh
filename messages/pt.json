@@ -1117,15 +1117,15 @@
     "footerDefault": "Padrão: Twilight Neo · troca instantânea"
   },
   "gmiPage": {
-    "metaTitle": "Generalized Mind Instances (GMIs) — Arquitetura, Padrões e Avaliações | AgentOS",
-    "metaDescription": "Como GMIs do AgentOS combinam persona HEXACO, humor, memória cognitiva, FTS5 híbrido e GraphRAG — padrões do SDK vs Wilds.ai e avaliações LongMemEval.",
-    "heroTitle": "Generalized Mind Instances (GMIs)",
-    "heroLead": "Cada sessão no runtime completo do AgentOS executa dentro de um GMI: um agente com estado próprio, persona HEXACO, humor e memória cognitiva persistente opcional.",
-    "ctaDocs": "Ler documentação de GMI",
-    "ctaDefaults": "Padrões SDK vs Wilds.ai",
-    "ctaEvals": "Ver avaliações pareadas",
-    "spotlightTitle": "Generalized Mind Instances (GMIs): Padrões SDK vs Wilds.ai e Avaliações",
-    "spotlightDescription": "MemoryGraph fica ativo por padrão ao anexar memória cognitiva em @framers/agentos; SQLite FTS5 híbrido e GraphRAG são opcionais no SDK e ativos por padrão no Wilds.ai.",
+    "metaTitle": "Instâncias de Mente Generalizada (GMIs) — Personas de IA Persistentes | AgentOS",
+    "metaDescription": "GMIs equipam agentes de IA com personas HEXACO persistentes, dinâmica afetiva, memória cognitiva, busca híbrida FTS5 e GraphRAG em um runtime TypeScript Apache-2.0.",
+    "heroTitle": "Instâncias de Mente Generalizada (GMIs)",
+    "heroLead": "Arquitetura cognitiva persistente para personas de IA, companheiros autônomos e agentes corporativos. Cada GMI reúne perfil HEXACO, estado afetivo, memória episódica e semântica, forja de ferramentas e guardrails em TypeScript Apache-2.0.",
+    "ctaDocs": "Ler documentação GMI",
+    "ctaDefaults": "Personas de IA persistentes",
+    "ctaEvals": "Pesquisa e artigo 2027",
+    "spotlightTitle": "Instâncias de Mente Generalizada (GMIs): Personas Persistentes e Memória Cognitiva",
+    "spotlightDescription": "Agentes de IA com personalidade HEXACO, dinâmica afetiva PAD, memória cognitiva Ebbinghaus, busca híbrida SQLite FTS5 e GraphRAG em produção no Wilds.ai e Paracosm.",
     "spotlightCta": "Explorar GMIs"
   }
 }

@@ -1117,15 +1117,15 @@
     "footerDefault": "標準: Twilight Neo · いつでも切替可能"
   },
   "gmiPage": {
-    "metaTitle": "Generalized Mind Instances (GMIs) — アーキテクチャ・デフォルト設定・評価 | AgentOS",
-    "metaDescription": "AgentOS GMI が HEXACO ペルソナ、ムード、認知メモリ、ハイブリッド FTS5、GraphRAG を統合する仕組みと、SDK と Wilds.ai のデフォルト比較・LongMemEval 評価。",
+    "metaTitle": "Generalized Mind Instances (GMI) — 永続的なAIペルソナと認知アーキテクチャ | AgentOS",
+    "metaDescription": "GMIは永続的なHEXACOペルソナ、感情ダイナミクス、認知メモリ、SQLite FTS5ハイブリッド検索、GraphRAGをApache-2.0 TypeScriptランタイムに統合します。",
     "heroTitle": "Generalized Mind Instances (GMIs)",
-    "heroLead": "フル AgentOS ランタイム上の各セッションは GMI 内で実行されます。独自の HEXACO ペルソナ、ムード状態、任意の永続認知メモリを備え、範囲内で特性を調整します。",
-    "ctaDocs": "GMI リファレンスを読む",
-    "ctaDefaults": "SDK と Wilds.ai の既定値",
-    "ctaEvals": "ペア評価を見る",
-    "spotlightTitle": "Generalized Mind Instances (GMIs): SDK と Wilds.ai の既定値・評価",
-    "spotlightDescription": "@framers/agentos では認知メモリ接続時に MemoryGraph が既定で有効、ハイブリッド SQLite FTS5 と GraphRAG はオプトイン（Wilds.ai 本番では既定で有効）です。",
-    "spotlightCta": "GMI を詳しく見る"
+    "heroLead": "AIペルソナ、自律コンパニオン、エンタープライズエージェントのための永続的認知アーキテクチャ。各GMIはHEXACO性格特性、感情状態、エピソード記憶・意味記憶、ツール生成、ガードレールをApache-2.0 TypeScriptランタイムに統合します。",
+    "ctaDocs": "GMIアーキテクチャを読む",
+    "ctaDefaults": "永続的AIペルソナ",
+    "ctaEvals": "研究と2027年論文",
+    "spotlightTitle": "Generalized Mind Instances (GMIs): 永続的AIペルソナと認知メモリ",
+    "spotlightDescription": "HEXACO性格モデル、PAD感情ダイナミクス、エビングハウス認知メモリ、SQLite FTS5ハイブリッド検索、GraphRAGを統合し、Wilds.aiとParacosmの本番環境を駆動します。",
+    "spotlightCta": "GMIを見る"
   }
 }

@@ -1117,15 +1117,15 @@
     "footerDefault": "Standard: Twilight Neo · wechselt nahtlos"
   },
   "gmiPage": {
-    "metaTitle": "Generalized Mind Instances (GMIs) — Architektur, Standards & Evals | AgentOS",
-    "metaDescription": "Wie AgentOS-GMIs HEXACO-Persona, Stimmung, kognitives Gedächtnis, Hybrid-FTS5 und GraphRAG verbinden — inkl. SDK- vs. Wilds.ai-Standards und LongMemEval-Evals.",
+    "metaTitle": "Generalized Mind Instances (GMIs) — Persistente KI-Personas & Kognitive Architektur | AgentOS",
+    "metaDescription": "GMIs geben KI-Agenten persistente HEXACO-Personas, Live-Stimmungsdynamik, kognitives Gedächtnis, hybride FTS5-Suche und GraphRAG in einer Apache-2.0 TypeScript-Runtime.",
     "heroTitle": "Generalized Mind Instances (GMIs)",
-    "heroLead": "Jede Sitzung auf der vollständigen AgentOS-Runtime läuft in einem GMI: einem zustandsbehafteten Agenten mit eigener HEXACO-Persona, Stimmung und optionalem persistentem kognitivem Gedächtnis.",
-    "ctaDocs": "GMI-Referenzdoku lesen",
-    "ctaDefaults": "SDK vs. Wilds.ai Standards",
-    "ctaEvals": "Gepaarte Evals ansehen",
-    "spotlightTitle": "Generalized Mind Instances (GMIs): SDK- vs. Wilds.ai-Standards & Evals",
-    "spotlightDescription": "MemoryGraph-Assoziationen sind bei aktiviertem kognitivem Gedächtnis standardmäßig aktiv; Hybrid-SQLite-FTS5 und GraphRAG sind im SDK opt-in und in Wilds.ai standardmäßig aktiviert.",
+    "heroLead": "Persistente kognitive Architektur für KI-Personas, autonome Begleiter und Unternehmensagenten. Jede GMI vereint HEXACO-Persönlichkeit, affektiven Zustand, episodisches und semantisches Gedächtnis, Tool-Forging und Guardrails in TypeScript (Apache-2.0).",
+    "ctaDocs": "GMI-Architektur-Docs lesen",
+    "ctaDefaults": "Persistente KI-Personas",
+    "ctaEvals": "Forschung & Paper 2027",
+    "spotlightTitle": "Generalized Mind Instances (GMIs): Persistente KI-Personas & Kognitives Gedächtnis",
+    "spotlightDescription": "Zustandsbehaftete KI-Agenten mit HEXACO-Persönlichkeit, PAD-Stimmungsdynamik, Ebbinghaus-Gedächtnis, hybrider SQLite-FTS5-Suche und GraphRAG — im produktiven Einsatz bei Wilds.ai und Paracosm.",
     "spotlightCta": "GMIs entdecken"
   }
 }

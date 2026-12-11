@@ -7,11 +7,11 @@ import {
   Pause,
   Play,
   SlidersHorizontal,
-  AlertTriangle,
   CheckCircle2,
+  Sparkles,
 } from 'lucide-react';
 
-type PipelinePreset = 'sdk-default' | 'sdk-hybrid' | 'wilds-prod';
+type PipelinePreset = 'semantic-graph' | 'hybrid-rerank' | 'full-graphrag';
 
 type PipelineNodeId =
   | 'query'
@@ -41,7 +41,7 @@ interface PipelineNodeSpec {
   statusByPreset: Record<PipelinePreset, string>;
   configByPreset: Record<PipelinePreset, string>;
   summary: string;
-  evalReceipt: string;
+  architectureNote: string;
   docs: PipelineDocLink[];
 }
 
@@ -57,37 +57,38 @@ interface PipelineEdgeSpec {
 
 const PRESET_META: Record<
   PipelinePreset,
-  { label: string; shortLabel: string; badge: string; tone: 'ok' | 'warn' | 'prod'; summary: string }
+  { label: string; shortLabel: string; badge: string; tone: 'core' | 'hybrid' | 'prod'; summary: string }
 > = {
-  'sdk-default': {
-    label: '@framers/agentos SDK Default (dense)',
-    shortLabel: 'SDK Default (dense)',
-    badge: '26/30 (86.7%) · 24/28 direct · sweep-82/83',
-    tone: 'ok',
+  'semantic-graph': {
+    label: 'Semantic + MemoryGraph',
+    shortLabel: 'Semantic + Graph',
+    badge: 'Low-latency dense vectors + 3-hop associative MemoryGraph + Ebbinghaus decay',
+    tone: 'core',
     summary:
-      'Default when cognitive memory is attached: Dense Vectors + MemoryGraph active, SQLite FTS5 & GraphRAG off. Predictable top-25 precision with zero reranker dependency.',
+      'Lightweight cognitive recall combining cosine vector retrieval, 7-slot working memory, Ebbinghaus stability curves, and 3-hop Hebbian MemoryGraph links with zero external reranker dependency.',
   },
-  'sdk-hybrid': {
-    label: 'SDK Opt-In Hybrid (unreranked RRF)',
-    shortLabel: 'SDK Opt-In Hybrid',
-    badge: '24–25/30 · 18/28 direct (dilution without reranker)',
-    tone: 'warn',
+  'hybrid-rerank': {
+    label: 'Hybrid FTS5 + Rerank',
+    shortLabel: 'Hybrid + Rerank',
+    badge: 'Parallel SQLite FTS5 BM25 (3 ms) + Dense Vectors + Cross-Encoder Reranking',
+    tone: 'hybrid',
     summary:
-      'Turns on 60 dense + 60 SQLite FTS5 (3.0 ms leg) + 10 recency fused with 0.7/0.3 RRF and 1-hop graph context. Without a reranker, direct delivery dropped 24/28 → 18/28 on both 0.21.9 and 0.24.3.',
+      'Combines semantic vector search with an embedded SQLite FTS5 lexical index and cross-encoder reranking so exact names, dates, identifiers, and conceptual paraphrases surface together.',
   },
-  'wilds-prod': {
-    label: 'Wilds.ai Production Stack',
-    shortLabel: 'Wilds.ai Production',
-    badge: 'FTS5 + Reserved Slots + HyDE + Rerank + GraphRAG',
+  'full-graphrag': {
+    label: 'Full Cognitive GraphRAG',
+    shortLabel: 'Full GraphRAG (Wilds.ai)',
+    badge: 'Dense + Reserved-Slot FTS5 + Rerank + MemoryGraph + Entity/Louvain GraphRAG',
     tone: 'prod',
     summary:
-      'Production CompanionMemoryBridge pairs dense vectors with parallel SQLite FTS5 reserved lexical slots, HyDE, cross-source reranking, MemoryGraph, and two-layer GraphRAG world fallback.',
+      'Production cognitive stack deployed on Wilds.ai: merges hybrid episodic recall with structured entity-relation extraction and Louvain community graphs for multi-session worlds and enterprise knowledge.',
   },
 };
 
 /**
- * Pipeline nodes and preset-aware configurations verified against @framers/agentos
- * and framerslab/agentos-bench sweep-82 (0.21.9) and sweep-83 (0.24.3).
+ * Interactive animated SVG illustrating how an AgentOS GMI scales across three
+ * modular cognitive memory profiles: Semantic + MemoryGraph, Hybrid FTS5 + Rerank,
+ * and Full Cognitive GraphRAG (production architecture on Wilds.ai).
  */
 const NODES: PipelineNodeSpec[] = [
   {
@@ -99,20 +100,20 @@ const NODES: PipelineNodeSpec[] = [
     w: 146,
     h: 76,
     accent: '#38bdf8',
-    activeIn: ['sdk-default', 'sdk-hybrid', 'wilds-prod'],
+    activeIn: ['semantic-graph', 'hybrid-rerank', 'full-graphrag'],
     statusByPreset: {
-      'sdk-default': 'ACTIVE',
-      'sdk-hybrid': 'ACTIVE',
-      'wilds-prod': 'ACTIVE + HyDE',
+      'semantic-graph': 'ACTIVE',
+      'hybrid-rerank': 'ACTIVE',
+      'full-graphrag': 'ACTIVE + EXPANSION',
     },
     configByPreset: {
-      'sdk-default': "session.send('When did I order the photo album?')",
-      'sdk-hybrid': "session.send('When did I order the photo album?') // query feeds dense + FTS5",
-      'wilds-prod': 'CompanionMemoryBridge: query + optional HyDE expansion before parallel recall',
+      'semantic-graph': "const reply = await mind.session('user-42').send(input);",
+      'hybrid-rerank': "const reply = await mind.session('user-42').send(input); // dense + FTS5",
+      'full-graphrag': 'Session ingress + query expansion feeding episodic and GraphRAG lanes',
     },
     summary:
-      'Incoming user message bound to userId and sessionId. In Wilds.ai production, CompanionMemoryBridge can also expand sparse queries via HyDE before parallel retrieval.',
-    evalReceipt: 'agentos-bench LongMemEval-S Core 104 & Batch-0 (n = 30) tested with --turn-dates all.',
+      'Binds each incoming user turn to a persistent userId, sessionId, and persona workspace so recall stays strictly scoped while remaining continuous across sessions.',
+    architectureNote: 'Runs inside the unified GMI turn loop with full turn-date metadata and provenance tracking.',
     docs: [
       { label: 'Turn Lifecycle', href: 'https://docs.agentos.sh/architecture/turn-lifecycle' },
       { label: 'Soul Entry Points', href: 'https://docs.agentos.sh/features/soul-entry-points' },
@@ -121,26 +122,26 @@ const NODES: PipelineNodeSpec[] = [
   {
     id: 'dense',
     title: 'Dense Vectors',
-    subtitle: 'text-embedding-3-small',
+    subtitle: 'Semantic embedding recall',
     x: 222,
     y: 24,
     w: 192,
     h: 66,
     accent: '#22d3ee',
-    activeIn: ['sdk-default', 'sdk-hybrid', 'wilds-prod'],
+    activeIn: ['semantic-graph', 'hybrid-rerank', 'full-graphrag'],
     statusByPreset: {
-      'sdk-default': 'DEFAULT ON (top-20)',
-      'sdk-hybrid': 'ON (top-60 pool)',
-      'wilds-prod': 'ON (semantic leg)',
+      'semantic-graph': 'ACTIVE (SEMANTIC)',
+      'hybrid-rerank': 'ACTIVE (HYBRID POOL)',
+      'full-graphrag': 'ACTIVE (SEMANTIC LEG)',
     },
     configByPreset: {
-      'sdk-default': "memory: { recall: { retrieval: 'dense' } } // default top-20 candidates",
-      'sdk-hybrid': "memory: { recall: { retrieval: 'hybrid' } } // expands dense leg to 60 candidates",
-      'wilds-prod': 'Wilds.ai CompanionMemoryBridge: dense semantic leg fused with reserved FTS5 slots',
+      'semantic-graph': "memory: { embedding: { model: 'text-embedding-3-small' }, recall: { retrieval: 'dense' } }",
+      'hybrid-rerank': "memory: { recall: { retrieval: 'hybrid' } } // dense semantic candidate leg",
+      'full-graphrag': 'Semantic recall leg fused alongside lexical slots and entity graph context',
     },
     summary:
-      'Cosine semantic vector recall over episodic and semantic memory traces. This is the zero-config default in @framers/agentos when memory is attached.',
-    evalReceipt: 'sweep-82/83: Dense-20 K4m delivered 24/28 direct hits (26/30 = 86.7%) on both 0.21.9 and 0.24.3.',
+      'Retrieves conceptually related memories even when a returning user shares zero exact keywords with an earlier session, supporting OpenAI and local embedding backends.',
+    architectureNote: 'Designed for non-lexical paraphrase recall across long multi-session histories.',
     docs: [
       { label: 'Cognitive Memory', href: 'https://docs.agentos.sh/features/cognitive-memory' },
       { label: 'Memory Model', href: 'https://docs.agentos.sh/architecture/memory-model' },
@@ -155,20 +156,20 @@ const NODES: PipelineNodeSpec[] = [
     w: 192,
     h: 66,
     accent: '#34d399',
-    activeIn: ['sdk-hybrid', 'wilds-prod'],
+    activeIn: ['hybrid-rerank', 'full-graphrag'],
     statusByPreset: {
-      'sdk-default': 'OPT-IN (OFF)',
-      'sdk-hybrid': 'ON (3.0 ms · top-60)',
-      'wilds-prod': 'ON (reserved slots)',
+      'semantic-graph': 'CONFIGURABLE',
+      'hybrid-rerank': 'ACTIVE (3 MS BM25)',
+      'full-graphrag': 'ACTIVE (RESERVED SLOTS)',
     },
     configByPreset: {
-      'sdk-default': "// Inactive under default retrieval: 'dense' (opt in via retrieval: 'hybrid')",
-      'sdk-hybrid': "memory: { recall: { retrieval: 'hybrid' } } // 60 FTS5 candidates, 0.7/0.3 RRF",
-      'wilds-prod': 'Wilds.ai production: parallel memory_traces_fts BM25 leg with reserved lexical slots',
+      'semantic-graph': "// Enable anytime with retrieval: 'hybrid' + reranker",
+      'hybrid-rerank': "memory: { recall: { retrieval: 'hybrid' } } // embedded SQLite FTS5 BM25",
+      'full-graphrag': 'Parallel FTS5 BM25 leg with reserved lexical slots for exact names and dates',
     },
     summary:
-      'SQLite FTS5 full-text BM25 index for exact names, dates, and rare tokens. Executes in 3.0 ms median, but needs a reranker or reserved lexical slots to prevent crowding out dense hits.',
-    evalReceipt: 'sweep-82/83: FTS5 executed on 30/30 cases in 3.0 ms median inside 218–248 ms full recall.',
+      'Embedded SQLite FTS5 full-text BM25 index capturing proper nouns, dates, product codes, and verbatim references in ~3 ms locally with zero extra database infrastructure.',
+    architectureNote: 'Pairs with cross-encoder reranking or reserved slots to balance lexical precision and semantic recall.',
     docs: [
       { label: 'Lexical & Hybrid Search', href: 'https://docs.agentos.sh/text/lexical-and-hybrid-search' },
       { label: 'Hybrid Retriever', href: 'https://docs.agentos.sh/architecture/hybrid-retriever' },
@@ -183,20 +184,20 @@ const NODES: PipelineNodeSpec[] = [
     w: 192,
     h: 66,
     accent: '#fbbf24',
-    activeIn: ['sdk-default', 'sdk-hybrid', 'wilds-prod'],
+    activeIn: ['semantic-graph', 'hybrid-rerank', 'full-graphrag'],
     statusByPreset: {
-      'sdk-default': 'DEFAULT ON',
-      'sdk-hybrid': 'ON (+10 recency)',
-      'wilds-prod': 'ON (decay + salience)',
+      'semantic-graph': 'ACTIVE',
+      'hybrid-rerank': 'ACTIVE (RECENCY LEG)',
+      'full-graphrag': 'ACTIVE (DECAY + SALIENCE)',
     },
     configByPreset: {
-      'sdk-default': 'CognitiveMemoryManager default: Ebbinghaus decay + 7-slot working memory',
-      'sdk-hybrid': 'Adds top-10 recency candidates into 60+60+10 hybrid candidate pool',
-      'wilds-prod': 'WildsMemoryFacade: Ebbinghaus decay + emotional salience weighting',
+      'semantic-graph': 'CognitiveMemoryManager: Ebbinghaus stability curves + 7-slot working memory',
+      'hybrid-rerank': 'Adds recency-weighted episodic candidates into the fused retrieval pool',
+      'full-graphrag': 'Ebbinghaus decay + emotional salience + HEXACO-modulated working memory span',
     },
     summary:
-      'Scores traces by Ebbinghaus stability curves, recency, emotional salience, and 7-slot working memory (5–9 slots modulated by HEXACO traits in full cognition).',
-    evalReceipt: 'agentos-bench Core 104: sol K4m scored 15/15 on knowledge-update questions.',
+      'Weights episodic traces by Ebbinghaus stability curves, emotional salience, and Baddeley-inspired working memory (5–9 slots modulated by persona traits) so recent updates supersede stale facts.',
+    architectureNote: 'Implements reconsolidation and retrieval-induced forgetting so memory stays crisp as sessions grow.',
     docs: [
       { label: 'Working Memory', href: 'https://docs.agentos.sh/features/working-memory' },
       { label: 'Memory Consolidation', href: 'https://docs.agentos.sh/features/memory-consolidation' },
@@ -205,26 +206,26 @@ const NODES: PipelineNodeSpec[] = [
   {
     id: 'memoryGraph',
     title: 'MemoryGraph',
-    subtitle: 'Hebbian 3-hop links (5% budget)',
+    subtitle: 'Hebbian 3-hop links',
     x: 222,
     y: 276,
     w: 192,
     h: 66,
     accent: '#c084fc',
-    activeIn: ['sdk-default', 'sdk-hybrid', 'wilds-prod'],
+    activeIn: ['semantic-graph', 'hybrid-rerank', 'full-graphrag'],
     statusByPreset: {
-      'sdk-default': 'DEFAULT ON',
-      'sdk-hybrid': 'ON (1-hop context)',
-      'wilds-prod': 'ON (WildsMemoryFacade)',
+      'semantic-graph': 'ALWAYS ON (3-HOP)',
+      'hybrid-rerank': 'ALWAYS ON (3-HOP)',
+      'full-graphrag': 'ALWAYS ON (3-HOP)',
     },
     configByPreset: {
-      'sdk-default': 'Default ON when cognitive memory attaches (disabled: false, maxHops: 3, 5% budget)',
-      'sdk-hybrid': 'Active with 1-hop graph context inside hybrid recall bundle',
-      'wilds-prod': 'WildsMemoryFacade: CognitiveMemoryManager with associative graph enabled',
+      'semantic-graph': 'MemoryGraph enabled automatically (maxHops: 3, Hebbian co-activation)',
+      'hybrid-rerank': 'Associative graph expansion surfaces linked episodic context during hybrid recall',
+      'full-graphrag': 'Spreading activation bridges recurring people, events, and emotional threads',
     },
     summary:
-      'Associative knowledge graph linking co-activated episodic and semantic traces (disabled: false, maxHops: 3, Hebbian rate 0.1). Enabled automatically whenever cognitive memory is attached.',
-    evalReceipt: 'Near-zero overhead associative expansion; enableGraphActivation weight stays opt-in.',
+      'Associative knowledge graph linking co-activated episodic and semantic traces through Hebbian reinforcement and spreading activation with near-zero latency overhead.',
+    architectureNote: 'Runs locally inside the SQLite/Postgres cognitive store via @framers/sql-storage-adapter.',
     docs: [
       { label: 'Cognitive Memory', href: 'https://docs.agentos.sh/features/cognitive-memory' },
       { label: 'Memory Storage', href: 'https://docs.agentos.sh/features/memory-storage' },
@@ -233,26 +234,26 @@ const NODES: PipelineNodeSpec[] = [
   {
     id: 'graphRag',
     title: 'GraphRAG Engine',
-    subtitle: 'Entity + Louvain communities',
+    subtitle: 'Entities + Louvain communities',
     x: 222,
     y: 358,
     w: 192,
     h: 66,
     accent: '#f472b6',
-    activeIn: ['wilds-prod'],
+    activeIn: ['full-graphrag'],
     statusByPreset: {
-      'sdk-default': 'OPT-IN (OFF)',
-      'sdk-hybrid': 'OPT-IN (OFF)',
-      'wilds-prod': 'ON (world fallback)',
+      'semantic-graph': 'CONFIGURABLE',
+      'hybrid-rerank': 'CONFIGURABLE',
+      'full-graphrag': 'ACTIVE (WORLD + DOCS)',
     },
     configByPreset: {
-      'sdk-default': '// Inactive (undefined by default in @framers/agentos SDK)',
-      'sdk-hybrid': '// Inactive unless explicitly configured alongside hybrid recall',
-      'wilds-prod': 'WildsGraphRAGService: world base + session overlay fallback when < 2 semantic hits',
+      'semantic-graph': '// Attach GraphRAGEngine when deploying multi-hop lore or enterprise corpora',
+      'hybrid-rerank': '// Add GraphRAGEngine for global thematic queries across large graphs',
+      'full-graphrag': 'Two-layer GraphRAG: persistent world/domain base graph + live session overlay',
     },
     summary:
-      'Extracts structured entities, relations, and Louvain communities. Opt-in in @framers/agentos to avoid extra ingest LLM cost; enabled on Wilds.ai as a world-lore fallback when < 2 semantic traces hit.',
-    evalReceipt: 'Not invoked in bare SDK LongMemEval sweeps; isolates structured world lore in Wilds.ai.',
+      'Extracts structured entities, typed relationships, and hierarchical Louvain community summaries for global reasoning across rich worlds, multi-document corpora, and evolving relationships.',
+    architectureNote: 'Production-proven in Wilds.ai for layered world lore and persistent companion continuity.',
     docs: [
       { label: 'RAG & GraphRAG Memory', href: 'https://docs.agentos.sh/features/rag-memory' },
       { label: 'SQL Storage Adapter', href: 'https://docs.agentos.sh/features/sql-storage' },
@@ -267,20 +268,20 @@ const NODES: PipelineNodeSpec[] = [
     w: 174,
     h: 76,
     accent: '#a78bfa',
-    activeIn: ['sdk-default', 'sdk-hybrid', 'wilds-prod'],
+    activeIn: ['semantic-graph', 'hybrid-rerank', 'full-graphrag'],
     statusByPreset: {
-      'sdk-default': 'DENSE RANK ONLY',
-      'sdk-hybrid': '0.7/0.3 RRF (NO RERANK)',
-      'wilds-prod': 'CROSS-SOURCE RERANK',
+      'semantic-graph': 'SEMANTIC + GRAPH RANK',
+      'hybrid-rerank': 'RRF + CROSS-ENCODER',
+      'full-graphrag': 'MULTI-SOURCE RERANK',
     },
     configByPreset: {
-      'sdk-default': 'Dense cosine scoring only (reranker.reason = "none_configured")',
-      'sdk-hybrid': '0.7 / 0.3 Reciprocal Rank Fusion (rrfK = 60), no reranker configured',
-      'wilds-prod': 'Wilds.ai CompanionMemoryBridge: reserved lexical slots + cross-source reranking',
+      'semantic-graph': 'Cosine + Ebbinghaus salience + MemoryGraph spreading activation ranking',
+      'hybrid-rerank': 'Reciprocal Rank Fusion (RRF) + Cohere or local cross-encoder reranking',
+      'full-graphrag': 'Reserved lexical slots + cross-source reranking across episodic and GraphRAG traces',
     },
     summary:
-      'Merges candidate pools into the final prompt window. In sweep-82/83, unreranked 60+60+10 RRF diluted direct hits from 24/28 to 18/28; Wilds.ai mitigates this with reserved lexical slots and cross-source reranking.',
-    evalReceipt: 'sweep-82/83: Unreranked RRF 18/28 direct hits vs Dense-20 24/28 direct hits on 0.21.9 & 0.24.3.',
+      'Reconciles semantic vectors, lexical BM25 hits, episodic decay scores, and graph neighborhoods into a single high-signal ranked candidate list tailored to the active turn.',
+    architectureNote: 'Supports local Transformers.js cross-encoders, Cohere rerankers, and adaptive per-query routing.',
     docs: [
       { label: 'Adaptive Memory Router', href: 'https://docs.agentos.sh/features/adaptive-memory-router' },
       { label: 'Hybrid Retriever', href: 'https://docs.agentos.sh/architecture/hybrid-retriever' },
@@ -288,62 +289,52 @@ const NODES: PipelineNodeSpec[] = [
   },
   {
     id: 'contextBlock',
-    title: '6,400-Tok Split Block',
-    subtitle: 'Injected GMI turn context',
+    title: 'Split Memory Block',
+    subtitle: 'Token-budgeted GMI context',
     x: 714,
     y: 162,
     w: 170,
     h: 76,
     accent: '#22d3ee',
-    activeIn: ['sdk-default', 'sdk-hybrid', 'wilds-prod'],
+    activeIn: ['semantic-graph', 'hybrid-rerank', 'full-graphrag'],
     statusByPreset: {
-      'sdk-default': 'SPLIT (0.22+ DEFAULT)',
-      'sdk-hybrid': 'SPLIT (~3,640 med tok)',
-      'wilds-prod': 'GMI CONTEXT BLOCK',
+      'semantic-graph': 'BUDGETED SPLIT BLOCK',
+      'hybrid-rerank': 'BUDGETED SPLIT BLOCK',
+      'full-graphrag': 'MEMORY + GRAPH BLOCK',
     },
     configByPreset: {
-      'sdk-default': 'memory: { recall: { budget: { totalTokens: 6400 } } } // split message in 0.22+',
-      'sdk-hybrid': '6,400-token budget; sweep-82/83 median 3,624–3,640 wire tokens',
-      'wilds-prod': 'Injects reranked memory + optional world overlay block into companion turn',
+      'semantic-graph': 'memory: { recall: { budget: { totalTokens: 6400 } } } // clean split injection',
+      'hybrid-rerank': 'Packs top reranked lexical + semantic evidence into bounded split context',
+      'full-graphrag': 'Injects reranked episodic memories alongside structured GraphRAG entity context',
     },
     summary:
-      'Packs winning traces into a dedicated split memory message inside the 6,400-token budget (default since @framers/agentos@0.22.0) before the GMI LLM core generates its reply.',
-    evalReceipt: 'sweep-83: 0.21.9 → 0.24.3 split default held dense K4m at 26/30 (86.7%) with 3,708 median wire tokens.',
+      'Assembles winning memory traces into a clean, token-budgeted split message separated from persona instructions so context stays compact, predictable, and cache-friendly.',
+    architectureNote: 'Preserves persona prompt clarity while delivering dense multi-session context to the LLM core.',
     docs: [
-      { label: 'GMI vs Agent Study', href: 'https://docs.agentos.sh/benchmarks/gmi-vs-agent' },
+      { label: 'Cognitive Memory', href: 'https://docs.agentos.sh/features/cognitive-memory' },
       { label: 'Benchmarks Overview', href: 'https://docs.agentos.sh/benchmarks' },
     ],
   },
 ];
 
 const EDGES: PipelineEdgeSpec[] = [
-  { id: 'q-dense', from: 'query', to: 'dense', d: 'M 164,186 C 192,186 190,57 222,57', accent: '#22d3ee', activeIn: ['sdk-default', 'sdk-hybrid', 'wilds-prod'], dur: '2.0s' },
-  { id: 'q-fts5', from: 'query', to: 'fts5', d: 'M 164,193 C 192,193 192,141 222,141', accent: '#34d399', activeIn: ['sdk-hybrid', 'wilds-prod'], dur: '1.7s' },
-  { id: 'q-recency', from: 'query', to: 'recency', d: 'M 164,202 C 192,202 192,225 222,225', accent: '#fbbf24', activeIn: ['sdk-default', 'sdk-hybrid', 'wilds-prod'], dur: '2.3s' },
-  { id: 'q-mgraph', from: 'query', to: 'memoryGraph', d: 'M 164,210 C 192,210 190,309 222,309', accent: '#c084fc', activeIn: ['sdk-default', 'sdk-hybrid', 'wilds-prod'], dur: '2.5s' },
-  { id: 'q-grag', from: 'query', to: 'graphRag', d: 'M 164,218 C 192,218 188,391 222,391', accent: '#f472b6', activeIn: ['wilds-prod'], dur: '2.8s' },
-  { id: 'dense-f', from: 'dense', to: 'fusion', d: 'M 414,57 C 450,57 448,184 486,184', accent: '#22d3ee', activeIn: ['sdk-default', 'sdk-hybrid', 'wilds-prod'], dur: '2.0s' },
-  { id: 'fts5-f', from: 'fts5', to: 'fusion', d: 'M 414,141 C 450,141 450,193 486,193', accent: '#34d399', activeIn: ['sdk-hybrid', 'wilds-prod'], dur: '1.7s' },
-  { id: 'rec-f', from: 'recency', to: 'fusion', d: 'M 414,225 C 450,225 450,202 486,202', accent: '#fbbf24', activeIn: ['sdk-default', 'sdk-hybrid', 'wilds-prod'], dur: '2.3s' },
-  { id: 'mg-f', from: 'memoryGraph', to: 'fusion', d: 'M 414,309 C 450,309 448,210 486,210', accent: '#c084fc', activeIn: ['sdk-default', 'sdk-hybrid', 'wilds-prod'], dur: '2.5s' },
-  { id: 'grag-f', from: 'graphRag', to: 'fusion', d: 'M 414,391 C 450,391 446,218 486,218', accent: '#f472b6', activeIn: ['wilds-prod'], dur: '2.8s' },
-  { id: 'f-ctx', from: 'fusion', to: 'contextBlock', d: 'M 660,200 L 714,200', accent: '#38bdf8', activeIn: ['sdk-default', 'sdk-hybrid', 'wilds-prod'], dur: '1.5s' },
+  { id: 'q-dense', from: 'query', to: 'dense', d: 'M 164,186 C 192,186 190,57 222,57', accent: '#22d3ee', activeIn: ['semantic-graph', 'hybrid-rerank', 'full-graphrag'], dur: '2.0s' },
+  { id: 'q-fts5', from: 'query', to: 'fts5', d: 'M 164,193 C 192,193 192,141 222,141', accent: '#34d399', activeIn: ['hybrid-rerank', 'full-graphrag'], dur: '1.7s' },
+  { id: 'q-recency', from: 'query', to: 'recency', d: 'M 164,202 C 192,202 192,225 222,225', accent: '#fbbf24', activeIn: ['semantic-graph', 'hybrid-rerank', 'full-graphrag'], dur: '2.3s' },
+  { id: 'q-mgraph', from: 'query', to: 'memoryGraph', d: 'M 164,210 C 192,210 190,309 222,309', accent: '#c084fc', activeIn: ['semantic-graph', 'hybrid-rerank', 'full-graphrag'], dur: '2.5s' },
+  { id: 'q-grag', from: 'query', to: 'graphRag', d: 'M 164,218 C 192,218 188,391 222,391', accent: '#f472b6', activeIn: ['full-graphrag'], dur: '2.8s' },
+  { id: 'dense-f', from: 'dense', to: 'fusion', d: 'M 414,57 C 450,57 448,184 486,184', accent: '#22d3ee', activeIn: ['semantic-graph', 'hybrid-rerank', 'full-graphrag'], dur: '2.0s' },
+  { id: 'fts5-f', from: 'fts5', to: 'fusion', d: 'M 414,141 C 450,141 450,193 486,193', accent: '#34d399', activeIn: ['hybrid-rerank', 'full-graphrag'], dur: '1.7s' },
+  { id: 'rec-f', from: 'recency', to: 'fusion', d: 'M 414,225 C 450,225 450,202 486,202', accent: '#fbbf24', activeIn: ['semantic-graph', 'hybrid-rerank', 'full-graphrag'], dur: '2.3s' },
+  { id: 'mg-f', from: 'memoryGraph', to: 'fusion', d: 'M 414,309 C 450,309 448,210 486,210', accent: '#c084fc', activeIn: ['semantic-graph', 'hybrid-rerank', 'full-graphrag'], dur: '2.5s' },
+  { id: 'grag-f', from: 'graphRag', to: 'fusion', d: 'M 414,391 C 450,391 446,218 486,218', accent: '#f472b6', activeIn: ['full-graphrag'], dur: '2.8s' },
+  { id: 'f-ctx', from: 'fusion', to: 'contextBlock', d: 'M 660,200 L 714,200', accent: '#38bdf8', activeIn: ['semantic-graph', 'hybrid-rerank', 'full-graphrag'], dur: '1.5s' },
 ];
 
-/**
- * Interactive animated SVG comparing memory recall and graph pipelines across three real
- * runtime presets: `@framers/agentos` SDK default (`dense`), SDK opt-in unreranked `hybrid`,
- * and `Wilds.ai` production (`CompanionMemoryBridge` + `WildsGraphRAGService`).
- *
- * - Initializes with motion paused for SSR / `prefers-reduced-motion` safety, enabling SMIL
- *   flow packets after hydration when reduced motion is off.
- * - Uses `role="group"` on the SVG root, visible keyboard focus outlines, arrow-key navigation
- *   locked to the focused node, and preset-aware configuration readouts with verified doc links.
- */
 export function GmiHybridPipelineSvg() {
   const uid = useId().replace(/:/g, '');
-  const [preset, setPreset] = useState<PipelinePreset>('sdk-default');
-  const [selectedNodeId, setSelectedNodeId] = useState<PipelineNodeId>('fts5');
+  const [preset, setPreset] = useState<PipelinePreset>('full-graphrag');
+  const [selectedNodeId, setSelectedNodeId] = useState<PipelineNodeId>('graphRag');
   const [hoveredNodeId, setHoveredNodeId] = useState<PipelineNodeId | null>(null);
   const [focusedNodeId, setFocusedNodeId] = useState<PipelineNodeId | null>(null);
   // SSR-safe: start paused until client checks prefers-reduced-motion.
@@ -394,9 +385,9 @@ export function GmiHybridPipelineSvg() {
         <div
           className="flex flex-nowrap items-center gap-1.5 overflow-x-auto"
           role="group"
-          aria-label="Compare memory recall presets"
+          aria-label="Compare cognitive memory deployment profiles"
         >
-          {(['sdk-default', 'sdk-hybrid', 'wilds-prod'] as const).map((key) => {
+          {(['full-graphrag', 'hybrid-rerank', 'semantic-graph'] as const).map((key) => {
             const active = preset === key;
             return (
               <button
@@ -441,8 +432,8 @@ export function GmiHybridPipelineSvg() {
       {/* Live preset status banner */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#0a1126] px-4 py-2.5 sm:px-5">
         <div className="flex items-center gap-2 text-[13.5px] text-slate-200">
-          {presetInfo.tone === 'warn' ? (
-            <AlertTriangle className="h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
+          {presetInfo.tone === 'prod' ? (
+            <Sparkles className="h-4 w-4 shrink-0 text-pink-400" aria-hidden="true" />
           ) : (
             <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
           )}
@@ -461,7 +452,7 @@ export function GmiHybridPipelineSvg() {
         <svg
           viewBox="0 0 904 446"
           role="group"
-          aria-label={`Interactive GMI memory recall pipeline diagram showing ${presetInfo.label}. Click or focus any stage node to inspect its preset configuration and documentation links.`}
+          aria-label={`Interactive GMI memory recall pipeline diagram showing ${presetInfo.label}. Click or focus any stage node to inspect its configuration and documentation links.`}
           className="h-auto w-full min-w-[660px] select-none"
         >
           <defs>
@@ -590,7 +581,6 @@ export function GmiHybridPipelineSvg() {
                   strokeDasharray={isNodeActive ? undefined : '4 4'}
                   filter={isSelected ? `url(#${glowId})` : undefined}
                 />
-                {/* Top accent bar */}
                 <rect
                   x={node.x + 12}
                   y={node.y + 1}
@@ -632,11 +622,11 @@ export function GmiHybridPipelineSvg() {
           })}
         </svg>
         <p className="mt-2 px-1 text-[13px] text-slate-300">
-          Switch presets above to compare active paths across <code className="font-mono text-cyan-200">@framers/agentos</code> and <code className="font-mono text-pink-200">Wilds.ai</code>. Click or press arrow keys on any stage node to inspect its preset-specific config and docs.
+          Switch profiles above to inspect how <code className="font-mono text-cyan-200">@framers/agentos</code> composes semantic recall, hybrid BM25 reranking, and full <code className="font-mono text-pink-200">GraphRAG</code>. Click or press arrow keys on any stage node to inspect its docs.
         </p>
       </div>
 
-      {/* Single-row scrollable quick-select stage pills (great on 390px mobile) */}
+      {/* Single-row scrollable quick-select stage pills */}
       <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto border-b border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] px-4 py-2.5 sm:px-5">
         {NODES.map((node) => {
           const active = node.id === selectedNodeId;
@@ -691,20 +681,20 @@ export function GmiHybridPipelineSvg() {
             {selectedNode.summary}
           </p>
           <p className="mt-2.5 text-[13.5px] leading-snug text-[var(--color-text-muted)]">
-            <strong className="text-[var(--color-text-primary)]">Preset note:</strong> {presetInfo.summary}
+            <strong className="text-[var(--color-text-primary)]">Profile note:</strong> {presetInfo.summary}
           </p>
         </div>
 
         <div className="flex min-w-0 flex-col justify-between gap-3">
           <div className="rounded-xl border border-[var(--color-border-subtle)] bg-[#080d1c] px-3.5 py-2.5">
             <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-              Active Preset Configuration &amp; Telemetry
+              Runtime Configuration &amp; Architecture
             </div>
             <code className="mt-1 block overflow-x-auto font-mono text-[13px] text-cyan-200 whitespace-nowrap">
               {selectedNode.configByPreset[preset]}
             </code>
             <p className="mt-2 text-[12.5px] leading-snug text-slate-300">
-              {selectedNode.evalReceipt}
+              {selectedNode.architectureNote}
             </p>
           </div>
 

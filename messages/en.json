@@ -1117,15 +1117,15 @@
     "footerDefault": "Default: Twilight Neo · switches cleanly"
   },
   "gmiPage": {
-    "metaTitle": "Generalized Mind Instances (GMIs) — Architecture, Defaults & Evals | AgentOS",
-    "metaDescription": "How AgentOS GMIs combine HEXACO persona, mood, cognitive memory, hybrid FTS5, and GraphRAG — with SDK vs Wilds.ai defaults and LongMemEval evals.",
+    "metaTitle": "Generalized Mind Instances (GMIs) — Persistent AI Personas & Cognitive Architecture | AgentOS",
+    "metaDescription": "Generalized Mind Instances (GMIs) give AI agents persistent HEXACO personas, live mood dynamics, cognitive memory, hybrid FTS5 search, and GraphRAG in an Apache-2.0 TypeScript runtime.",
     "heroTitle": "Generalized Mind Instances (GMIs)",
-    "heroLead": "Every session on the full AgentOS runtime runs inside a GMI: a stateful agent with its own HEXACO persona, mood state, and optional persistent cognitive memory that adjusts its traits within bounds over time.",
-    "ctaDocs": "Read GMI Reference Docs",
-    "ctaDefaults": "SDK vs Wilds.ai Defaults",
-    "ctaEvals": "View Paired Evals",
-    "spotlightTitle": "Generalized Mind Instances (GMIs): SDK vs Wilds.ai Defaults & Evals",
-    "spotlightDescription": "MemoryGraph associative links run by default when cognitive memory is attached in @framers/agentos; hybrid SQLite FTS5 and GraphRAG are opt-in in the SDK and enabled by default in Wilds.ai production.",
+    "heroLead": "Persistent cognitive architecture for AI personas, autonomous companions, and enterprise agents. Every GMI binds a HEXACO personality profile, live affective state, episodic and semantic memory, adaptive tool forging, and guardrails inside one Apache-2.0 TypeScript runtime.",
+    "ctaDocs": "Read GMI Architecture Docs",
+    "ctaDefaults": "Persistent AI Personas",
+    "ctaEvals": "Research & 2027 Paper",
+    "spotlightTitle": "Generalized Mind Instances (GMIs): Persistent AI Personas & Cognitive Memory",
+    "spotlightDescription": "Stateful AI agents with HEXACO personality, live PAD mood dynamics, Ebbinghaus cognitive memory, hybrid SQLite FTS5 search, and GraphRAG overlays — powering Wilds.ai and Paracosm.",
     "spotlightCta": "Explore GMIs"
   }
 }

@@ -1117,15 +1117,15 @@
     "footerDefault": "Predeterminado: Twilight Neo · cambia sin cortes"
   },
   "gmiPage": {
-    "metaTitle": "Generalized Mind Instances (GMIs) — Arquitectura, Valores por Defecto y Evals | AgentOS",
-    "metaDescription": "Cómo los GMI de AgentOS combinan persona HEXACO, estado de ánimo, memoria cognitiva, FTS5 híbrido y GraphRAG, con valores del SDK frente a Wilds.ai y evals de LongMemEval.",
-    "heroTitle": "Generalized Mind Instances (GMIs)",
-    "heroLead": "Cada sesión en el runtime completo de AgentOS se ejecuta dentro de un GMI: un agente con estado propio, persona HEXACO, estado de ánimo y memoria cognitiva persistente opcional.",
-    "ctaDocs": "Leer documentación de GMI",
-    "ctaDefaults": "SDK vs. Wilds.ai por defecto",
-    "ctaEvals": "Ver evaluaciones pareadas",
-    "spotlightTitle": "Generalized Mind Instances (GMIs): SDK vs. Wilds.ai y Evals",
-    "spotlightDescription": "MemoryGraph se activa por defecto al adjuntar memoria cognitiva en @framers/agentos; SQLite FTS5 híbrido y GraphRAG son opcionales en el SDK y activos por defecto en Wilds.ai.",
+    "metaTitle": "Instancias de Mente Generalizada (GMI) — Personas de IA Persistentes | AgentOS",
+    "metaDescription": "Las GMI dotan a los agentes de IA de personalidad HEXACO persistente, estado afectivo en vivo, memoria cognitiva, búsqueda híbrida FTS5 y GraphRAG en un entorno TypeScript Apache-2.0.",
+    "heroTitle": "Instancias de Mente Generalizada (GMI)",
+    "heroLead": "Arquitectura cognitiva persistente para personas de IA, compañeros autónomos y agentes empresariales. Cada GMI integra personalidad HEXACO, estado afectivo, memoria episódica y semántica, forja de herramientas y guardrails en TypeScript Apache-2.0.",
+    "ctaDocs": "Leer documentación GMI",
+    "ctaDefaults": "Personas de IA persistentes",
+    "ctaEvals": "Investigación y artículo 2027",
+    "spotlightTitle": "Instancias de Mente Generalizada (GMI): Personas Persistentes y Memoria Cognitiva",
+    "spotlightDescription": "Agentes de IA con personalidad HEXACO, dinámica afectiva PAD, memoria cognitiva Ebbinghaus, búsqueda híbrida SQLite FTS5 y GraphRAG en producción en Wilds.ai y Paracosm.",
     "spotlightCta": "Explorar GMIs"
   }
 }
