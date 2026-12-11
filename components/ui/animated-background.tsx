@@ -30,7 +30,8 @@ export function AnimatedBackground() {
   const mouseRef = useRef({ x: 0, y: 0 })
   const isVisibleRef = useRef(true)
   const isPausedRef = useRef(false)
-  const prefersReducedMotion = useRef(false)
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false)
+  const [motionReady, setMotionReady] = useState(false)
   const { theme: currentTheme, resolvedTheme } = useTheme()
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 })
 
@@ -50,13 +51,18 @@ export function AnimatedBackground() {
     [currentTheme, themeMap]
   )
 
-  // Check for reduced motion preference
+  // Check for reduced motion preference and react live to OS changes
   useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      setMotionReady(true)
+      return
+    }
     const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-    prefersReducedMotion.current = mediaQuery.matches
+    setPrefersReducedMotion(mediaQuery.matches)
+    setMotionReady(true)
 
     const handleChange = (e: MediaQueryListEvent) => {
-      prefersReducedMotion.current = e.matches
+      setPrefersReducedMotion(e.matches)
     }
     mediaQuery.addEventListener('change', handleChange)
     return () => mediaQuery.removeEventListener('change', handleChange)
@@ -100,7 +106,7 @@ export function AnimatedBackground() {
   }, [])
 
   useEffect(() => {
-    if (!canvasRef.current || dimensions.width === 0) return
+    if (!canvasRef.current || dimensions.width === 0 || !motionReady) return
 
     const canvas = canvasRef.current
     const ctx = canvas.getContext('2d', { alpha: true })
@@ -111,11 +117,6 @@ export function AnimatedBackground() {
 
     const colors = getThemeColors()
     const isDark = resolvedTheme === 'dark'
-
-    // Skip animation entirely if user prefers reduced motion
-    if (prefersReducedMotion.current) {
-      return
-    }
 
     // Reduced particle count: 40 desktop, 15 mobile (was 80/30)
     const isMobile = window.matchMedia('(max-width: 640px)').matches
@@ -171,7 +172,7 @@ export function AnimatedBackground() {
       }
     }
 
-    // Throttled mousemove — update at most every 50ms
+    // Throttled mousemove — update at most every 50ms (only attached when animating)
     let lastMouseUpdate = 0
     const handleMouseMove = (e: MouseEvent) => {
       const now = performance.now()
@@ -179,7 +180,6 @@ export function AnimatedBackground() {
       lastMouseUpdate = now
       mouseRef.current = { x: e.clientX, y: e.clientY }
     }
-    window.addEventListener('mousemove', handleMouseMove, { passive: true })
 
     // Pre-create the background gradient (reused every frame)
     const bgGradient = ctx.createRadialGradient(
@@ -209,20 +209,16 @@ export function AnimatedBackground() {
     }
 
     let frame = 0
-    const animate = () => {
-      // Skip frame if tab hidden or canvas not in viewport
-      if (isPausedRef.current || !isVisibleRef.current) {
-        animationRef.current = requestAnimationFrame(animate)
-        return
-      }
-
+    const renderFrame = (advance: boolean) => {
       ctx.clearRect(0, 0, dimensions.width, dimensions.height)
 
       // Reuse pre-created background gradient
       ctx.fillStyle = bgGradient
       ctx.fillRect(0, 0, dimensions.width, dimensions.height)
 
-      frame++
+      if (advance) {
+        frame++
+      }
       const time = frame * 0.01
 
       // Update and render particles by layer — use solid colors + globalAlpha
@@ -231,31 +227,33 @@ export function AnimatedBackground() {
       for (let idx = 0; idx < particles.length; idx++) {
         const particle = particles[idx]
 
-        // Update position
-        particle.x += particle.vx * (1 + particle.layer * 0.3)
-        particle.y += particle.vy * (1 + particle.layer * 0.3)
-        particle.x += Math.sin(time + idx) * 0.2
-        particle.y += Math.cos(time + idx * 0.7) * 0.2
+        if (advance) {
+          // Update position
+          particle.x += particle.vx * (1 + particle.layer * 0.3)
+          particle.y += particle.vy * (1 + particle.layer * 0.3)
+          particle.x += Math.sin(time + idx) * 0.2
+          particle.y += Math.cos(time + idx * 0.7) * 0.2
 
-        // Mouse interaction
-        const mdx = particle.x - mouseRef.current.x
-        const mdy = particle.y - mouseRef.current.y
-        const mouseDistSq = mdx * mdx + mdy * mdy
+          // Mouse interaction
+          const mdx = particle.x - mouseRef.current.x
+          const mdy = particle.y - mouseRef.current.y
+          const mouseDistSq = mdx * mdx + mdy * mdy
 
-        if (mouseDistSq < 22500) { // 150^2
-          const mouseDist = Math.sqrt(mouseDistSq)
-          const angle = Math.atan2(mdy, mdx)
-          const force = (150 - mouseDist) / 150
-          particle.x += Math.cos(angle) * force * 2
-          particle.y += Math.sin(angle) * force * 2
+          if (mouseDistSq < 22500) { // 150^2
+            const mouseDist = Math.sqrt(mouseDistSq)
+            const angle = Math.atan2(mdy, mdx)
+            const force = (150 - mouseDist) / 150
+            particle.x += Math.cos(angle) * force * 2
+            particle.y += Math.sin(angle) * force * 2
+          }
+
+          // Boundary wrap
+          if (particle.x < 0) particle.x = dimensions.width
+          if (particle.x > dimensions.width) particle.x = 0
+          if (particle.y > dimensions.height) particle.y = 0
+
+          particle.pulsePhase += 0.02
         }
-
-        // Boundary wrap
-        if (particle.x < 0) particle.x = dimensions.width
-        if (particle.x > dimensions.width) particle.x = 0
-        if (particle.y > dimensions.height) particle.y = 0
-
-        particle.pulsePhase += 0.02
 
         const pulseSize = 1 + Math.sin(particle.pulsePhase) * 0.3
         const baseOpacity = isDark ? 0.2 : 0.35
@@ -280,8 +278,8 @@ export function AnimatedBackground() {
 
       ctx.globalAlpha = 1.0
 
-      // Recalculate connections every 4 frames instead of every frame
-      if (frame % 4 === 0) {
+      // Recalculate connections on first static frame or every 4 animated frames
+      if (!advance || frame % 4 === 0) {
         updateConnections()
       }
 
@@ -320,7 +318,24 @@ export function AnimatedBackground() {
         ctx.quadraticCurveTo(midX, midY, p2.x, p2.y)
         ctx.stroke()
       })
+    }
 
+    if (prefersReducedMotion) {
+      // Paint one calm static constellation frame and stop (no rAF loop)
+      renderFrame(false)
+      return
+    }
+
+    window.addEventListener('mousemove', handleMouseMove, { passive: true })
+
+    const animate = () => {
+      // Skip frame if tab hidden or canvas not in viewport
+      if (isPausedRef.current || !isVisibleRef.current) {
+        animationRef.current = requestAnimationFrame(animate)
+        return
+      }
+
+      renderFrame(true)
       animationRef.current = requestAnimationFrame(animate)
     }
 
@@ -332,7 +347,7 @@ export function AnimatedBackground() {
         cancelAnimationFrame(animationRef.current)
       }
     }
-  }, [dimensions, resolvedTheme, getThemeColors])
+  }, [dimensions, resolvedTheme, getThemeColors, prefersReducedMotion, motionReady])
 
   return (
     <canvas
