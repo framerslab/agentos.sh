@@ -914,7 +914,7 @@ export function GmiInteractiveArchitectureSvg({
           </div>
 
           {/* 2-Column Live Feature & Documentation Reference Inspector */}
-          <div className="grid min-h-[340px] grid-cols-1 gap-6 p-5 sm:p-6 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] bg-[var(--color-background-card)]">
+          <div className="grid grid-cols-1 gap-6 p-5 sm:p-6 md:min-h-[420px] md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] bg-[var(--color-background-card)]">
             <div className="flex min-w-0 flex-col justify-between">
               <div>
                 {/* Layer badge + title */}

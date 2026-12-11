@@ -665,7 +665,7 @@ export function GmiHybridPipelineSvg() {
       </div>
 
       {/* Selected Node Inspector + Verified Docs Links */}
-      <div className="grid min-h-[210px] grid-cols-1 gap-4 p-5 sm:p-6 md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] bg-[var(--color-background-card)]">
+      <div className="grid grid-cols-1 gap-4 p-5 sm:p-6 md:min-h-[240px] md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] bg-[var(--color-background-card)]">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <span
