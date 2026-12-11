@@ -5,12 +5,12 @@ import { useLocale } from 'next-intl';
 import { X } from 'lucide-react';
 
 /**
- * Top-of-page benchmark announcement banner.
- * Theme-aware across both light and dark modes (no jarring black strip on
- * light backgrounds), compact single-line CTA, and 44px touch targets.
+ * Top-of-page featured case study announcement banner.
+ * Highlights Paracosm AI digital twin playtesting with theme-aware contrast
+ * across light and dark modes and compact single-line controls.
  */
-const STORAGE_KEY = 'agentos-banner-2026-04-29';
-const BLOG_SLUG = 'agentos-memory-sota-longmemeval';
+const STORAGE_KEY = 'agentos-banner-2026-12-paracosm-playtesting';
+const BLOG_SLUG = 'paracosm-playtesting-ai-digital-twins';
 
 export function BenchmarkBanner() {
   const locale = useLocale();
@@ -32,7 +32,7 @@ export function BenchmarkBanner() {
   return (
     <aside
       role="region"
-      aria-label="Latest benchmark result"
+      aria-label="Featured Paracosm case study"
       className="relative w-full bg-indigo-50/90 text-slate-900 dark:bg-[#090d1a] dark:text-white"
       style={{
         borderBottom: '1.5px solid transparent',
@@ -42,27 +42,27 @@ export function BenchmarkBanner() {
     >
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-center gap-2 px-4 py-1.5 sm:flex-row sm:gap-3.5">
         <span className="text-center text-[13px] font-medium leading-snug sm:text-left">
-          <strong className="font-semibold">New benchmarks:</strong> 85.6% on LongMemEval-S (84.2% on gpt-4o alone, level with{' '}
+          <strong className="font-semibold">AI playtesting with Paracosm:</strong> Five HEXACO digital twins simulated a first week in{' '}
           <a
-            href="https://mastra.ai"
+            href="https://wilds.ai/@wildsai/drug-wars-1984"
             target="_blank"
             rel="noopener noreferrer"
             className="font-semibold underline decoration-1 underline-offset-2 text-[var(--color-text-link)] hover:opacity-85"
           >
-            Mastra
-          </a>
-          ) · 70.2% on LongMemEval-M.
+            Drug Wars: 1984
+          </a>{' '}
+          for $7.57.
         </span>
         <div className="inline-flex shrink-0 items-stretch overflow-hidden rounded-md border border-slate-300/90 bg-white/90 dark:border-white/20 dark:bg-white/[0.08]">
           <a
             href={locale === 'en' ? `/blog/${BLOG_SLUG}/` : `/${locale}/blog/${BLOG_SLUG}/`}
             className="inline-flex min-h-[30px] items-center whitespace-nowrap px-3 py-1 text-xs font-semibold text-slate-900 transition-colors hover:bg-slate-200/70 dark:text-white dark:hover:bg-white/15"
           >
-            Read the post →
+            Read the case study →
           </a>
           <button
             type="button"
-            aria-label="Dismiss benchmark banner"
+            aria-label="Dismiss announcement banner"
             onClick={() => {
               try {
                 window.localStorage.setItem(STORAGE_KEY, 'dismissed');
