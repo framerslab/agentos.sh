@@ -102,9 +102,9 @@ const HeroSectionInner = memo(function HeroSectionInner() {
       accentLight: '#5b21b6',
     },
     {
-      title: 'Cognitive memory',
-      detail: 'Ebbinghaus decay, reconsolidation, and retrieval-induced forgetting.',
-      href: `${prefix}/features/#cognitive`,
+      title: 'GMIs & cognitive memory',
+      detail: 'Persona, mood, Ebbinghaus decay, and opt-in hybrid FTS5 + GraphRAG.',
+      href: `${prefix}/gmi/`,
       icon: Brain,
       accentDark: '#f9a8d4',
       accentLight: '#9d174d',
@@ -204,6 +204,13 @@ const HeroSectionInner = memo(function HeroSectionInner() {
                   aria-hidden="true"
                 />
               </LinkButton>
+              <a
+                href={`${prefix}/gmi/`}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-violet-500/45 dark:border-cyan-400/40 bg-violet-500/[0.08] dark:bg-cyan-400/[0.08] backdrop-blur-md px-4 py-2 text-[15px] font-semibold text-[var(--color-text-link)] transition-all hover:border-[var(--color-accent-primary)] hover:bg-violet-500/15 dark:hover:bg-cyan-400/15"
+              >
+                <Brain className="h-4 w-4" aria-hidden="true" />
+                <span>Explore GMIs</span>
+              </a>
               <a
                 href="https://github.com/framerslab/agentos"
                 target="_blank"

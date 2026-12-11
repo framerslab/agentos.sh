@@ -18,6 +18,7 @@ import { hreflangAlternates } from '@/lib/seo/hreflang';
 const STATIC_PAGES: ReadonlyArray<{ path: string; lastModified: string }> = [
   { path: '/', lastModified: '2026-12-10' },
   { path: '/features', lastModified: '2026-12-10' },
+  { path: '/gmi', lastModified: '2026-12-10' },
   { path: '/about', lastModified: '2026-12-10' },
   { path: '/blog', lastModified: '2026-12-10' },
   { path: '/contact', lastModified: '2026-12-10' },

@@ -1,11 +1,11 @@
 {
   "metadata": {
-    "title": "AgentOS (agentos.sh): Open Source TypeScript AI Agent Framework",
-    "description": "AgentOS at agentos.sh is an open-source TypeScript AI agent framework. Build autonomous agents with cognitive memory, runtime tool generation, multi-agent orchestration, and 14 LLM providers. 85.6% on LongMemEval-S. Apache 2.0. By Frame.dev.",
-    "ogTitle": "AgentOS (agentos.sh): Open Source TypeScript AI Agent Framework",
-    "ogDescription": "AgentOS at agentos.sh: open-source TypeScript AI agent framework. Cognitive memory, runtime tool generation, multi-agent orchestration, voice pipelines, and 14 LLM providers. 85.6% on LongMemEval-S. Apache 2.0.",
-    "twitterTitle": "AgentOS (agentos.sh): Open Source TypeScript AI Agent Framework",
-    "twitterDescription": "AgentOS at agentos.sh: open-source TypeScript AI agent framework. Cognitive memory, runtime tool generation, multi-agent orchestration, and 14 LLM providers. 85.6% LongMemEval-S. Apache 2.0."
+    "title": "AgentOS: Open-Source TypeScript AI Agent Runtime & GMIs",
+    "description": "Open-source TypeScript runtime for AI agents that remember, adapt, and spawn tools. Build GMIs with cognitive memory, hybrid FTS5, and GraphRAG. Apache 2.0.",
+    "ogTitle": "AgentOS: Open-Source TypeScript AI Agent Runtime & GMIs",
+    "ogDescription": "Open-source TypeScript runtime for AI agents that remember, adapt, and spawn tools. Build Generalized Mind Instances (GMIs) with cognitive memory, hybrid FTS5, and GraphRAG. Apache 2.0.",
+    "twitterTitle": "AgentOS: Open-Source TypeScript AI Agent Runtime & GMIs",
+    "twitterDescription": "Open-source TypeScript runtime for AI agents that remember, adapt, and spawn tools. Build GMIs with cognitive memory, hybrid FTS5, and GraphRAG. Apache 2.0."
   },
   "nav": {
     "features": "Features",
@@ -22,7 +22,7 @@
   "hero": {
     "badge": "Open Source · TypeScript · Production-Ready",
     "title": "Open-Source TypeScript AI Agent Runtime",
-    "subtitle": "Open-source TypeScript runtime for AI agents that remember, adapt, and spawn new tools. Every session on the full runtime is a GMI, a Generalized Mind Instance that keeps its own persona, mood and memory and can adjust its own traits over time. Agents write their own functions mid-task and the judge approves them; managers create specialists when the static roster does not cover the task. Cognitive memory with an Ebbinghaus forgetting curve and a 7-slot working memory. 85.6% on LongMemEval-S. Apache 2.0.",
+    "subtitle": "Open-source TypeScript runtime for AI agents that remember, adapt, and spawn new tools. Every session on the full runtime is a GMI, a Generalized Mind Instance that keeps its own persona, mood, and memory and adjusts its traits over time.",
     "cycleWords": [
       "Adaptive",
       "Emergent"
@@ -36,7 +36,7 @@
     "codeLabel": "npm install @framers/agentos",
     "copyToast": "Copied to clipboard!",
     "copyAria": "Copy command",
-    "getStarted": "Get Started",
+    "getStarted": "Read the Docs",
     "viewOnGithub": "View on GitHub",
     "copiedToClipboard": "Copied to clipboard!",
     "stats": {
@@ -160,7 +160,7 @@
   "cta": {
     "title": "Ready to Build Adaptive AI Agents?",
     "description": "Join developers building the next generation of intelligent systems with AgentOS.",
-    "getStarted": "Get Started",
+    "getStarted": "Read the Docs",
     "talkToUs": "Talk to Us",
     "badge": "Join the AI Revolution",
     "exploreLabel": "Or explore AgentOS today:",
@@ -484,7 +484,7 @@
       },
       "memory": {
         "name": "Memory",
-        "description": "Eight mechanisms on top of Ebbinghaus decay: reconsolidation, retrieval-induced forgetting, involuntary recall, feeling-of-knowing, temporal gist, schema encoding, source confidence decay and emotion regulation. HyDE + GraphRAG retrieval across 7 vector backends."
+        "description": "Eight mechanisms on top of Ebbinghaus decay with MemoryGraph associative links on by default. Dense vector recall runs by default; hybrid SQLite FTS5, HyDE, and GraphRAG community retrieval are opt-in across 7 vector backends (and enabled by default in Wilds.ai)."
       },
       "personality": {
         "name": "Personality (HEXACO)",
@@ -948,15 +948,15 @@
         },
         "graphrag": {
           "name": "GraphRAG",
-          "description": "Community-aware retrieval via knowledge graph with Louvain clustering. Based on Edge et al. (2024).",
-          "badge": "",
+          "description": "Community-aware retrieval via knowledge graph with Louvain clustering (Edge et al., 2024). Opt-in in @framers/agentos (MemoryGraph associative links run by default); enabled for world knowledge in Wilds.ai.",
+          "badge": "optional",
           "citation": "From Local to Global: A Graph RAG Approach to Query-Focused Summarization",
           "citationUrl": "https://arxiv.org/abs/2404.16130"
         },
         "hybrid": {
           "name": "Hybrid",
-          "description": "Keyword + semantic fusion using reciprocal rank. Best of both worlds.",
-          "badge": ""
+          "description": "Dense vector + SQLite FTS5/BM25 fusion using Reciprocal Rank Fusion (0.7 / 0.3). Opt-in via memory.recall.retrieval = 'hybrid' in @framers/agentos; enabled by default in Wilds.ai.",
+          "badge": "optional"
         }
       }
     }

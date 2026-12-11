@@ -15,7 +15,7 @@ import {
   Check,
   X,
 } from 'lucide-react'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { CodeSnippet } from '@/components/ui/CodeSnippet'
 
 /* ------------------------------------------------------------------ */
@@ -146,6 +146,8 @@ for await (const chunk of agentos.processRequest({
  */
 export function GMISection() {
   const t = useTranslations('gmiSection')
+  const locale = useLocale()
+  const prefix = locale === 'en' ? '' : `/${locale}`
   const [activeLayer, setActiveLayer] = useState<LayerId>('llmCore')
 
   const activeLayerDef = LAYERS.find((l) => l.id === activeLayer)!
@@ -533,13 +535,22 @@ export function GMISection() {
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="text-center"
+          className="flex flex-wrap items-center justify-center gap-3 text-center"
         >
           <a
-            href="https://docs.agentos.sh/architecture/gmi"
+            href={`${prefix}/gmi/`}
             className="btn-primary inline-flex items-center gap-2"
           >
             <Brain className="w-5 h-5" />
+            Explore GMI Architecture &amp; Evals
+            <ArrowRight className="w-4 h-4" />
+          </a>
+          <a
+            href="https://docs.agentos.sh/architecture/gmi"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.16] bg-white/80 dark:bg-white/[0.04] px-5 py-2.5 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
+          >
             {t('ctaExploreDocs')}
             <ArrowRight className="w-4 h-4" />
           </a>

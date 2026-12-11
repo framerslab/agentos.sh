@@ -1,5 +1,8 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
+import type { Route } from 'next';
 import dynamic from 'next/dynamic';
+import { ArrowRight, Brain } from 'lucide-react';
 import { canonical } from '@/lib/seo/canonical';
 import { hreflangAlternates } from '@/lib/seo/hreflang';
 import { AgencySection } from '@/components/sections/agency-section';
@@ -97,6 +100,27 @@ export default function FeaturesPage({ params: { locale } }: Props) {
           enterprise infrastructure, and the extension catalog. Each section explains one capability
           surface in detail.
         </p>
+
+        {/* GMI Architecture & Defaults Spotlight */}
+        <div className="mt-7 flex flex-col items-start justify-between gap-4 rounded-2xl border border-violet-500/30 dark:border-cyan-400/25 bg-violet-500/[0.06] dark:bg-cyan-400/[0.05] p-5 sm:flex-row sm:items-center sm:p-6">
+          <div className="max-w-2xl">
+            <div className="flex items-center gap-2 text-[16.5px] font-bold text-[var(--color-text-primary)]">
+              <Brain className="h-5 w-5 text-[var(--color-text-link)] shrink-0" aria-hidden="true" />
+              <span>Generalized Mind Instances (GMIs): SDK vs Wilds.ai Defaults &amp; Evals</span>
+            </div>
+            <p className="mt-1.5 text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
+              MemoryGraph associative links run by default in @framers/agentos; hybrid SQLite FTS5
+              and GraphRAG are opt-in in the SDK and enabled by default in Wilds.ai production.
+            </p>
+          </div>
+          <Link
+            href={`/${locale}/gmi` as Route}
+            className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-lg bg-[linear-gradient(135deg,#0e7490_0%,#6d28d9_52%,#a21caf_100%)] px-4 py-2 text-[15px] font-semibold text-white border border-white/15 hover:brightness-110 transition-all"
+          >
+            <span>Explore GMIs</span>
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
       </section>
 
       {/* Above-the-fold interactive section rendered via SSR for instant LCP */}
