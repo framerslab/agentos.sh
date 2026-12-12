@@ -448,7 +448,7 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
 
   return (
     <>
-    <article className="agentos-prose prose prose-lg dark:prose-invert max-w-[72ch]
+    <article className="agentos-prose prose prose-lg dark:prose-invert max-w-none
       prose-headings:text-[var(--color-text-primary)] prose-headings:font-bold prose-headings:[text-wrap:balance]
       prose-h1:text-3xl prose-h1:mb-6 prose-h1:mt-10
       prose-h2:text-[1.625rem] sm:prose-h2:text-[1.875rem] prose-h2:mb-5 prose-h2:mt-14 prose-h2:pb-3 prose-h2:border-b prose-h2:border-[var(--color-border-subtle)] prose-h2:tracking-tight prose-h2:leading-tight

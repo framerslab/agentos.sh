@@ -82,7 +82,7 @@ export function PaginatedPosts({ posts, locale, pageSize = DEFAULT_PAGE_SIZE }: 
 
   return (
     <>
-      <div id="blog-list-top" className="mx-auto max-w-4xl space-y-5 scroll-mt-24">
+      <div id="blog-list-top" className="grid grid-cols-1 gap-6 md:grid-cols-2 scroll-mt-24">
         {visiblePosts.map((post) => {
           const href = `/${locale}/blog/${post.slug}`;
           const colorClass =
@@ -92,7 +92,7 @@ export function PaginatedPosts({ posts, locale, pageSize = DEFAULT_PAGE_SIZE }: 
             <article key={post.slug} className="group">
               <Link
                 href={href as Route}
-                className="block rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--color-accent-primary)] hover:shadow-lg sm:p-7"
+                className="flex h-full flex-col rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--color-accent-primary)] hover:shadow-lg sm:p-7"
               >
                 <div className="mb-3 flex flex-wrap items-center gap-3 text-sm">
                   {post.category && (
@@ -122,7 +122,7 @@ export function PaginatedPosts({ posts, locale, pageSize = DEFAULT_PAGE_SIZE }: 
                     {post.excerpt}
                   </p>
                 )}
-                <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--color-text-link)] transition-all group-hover:gap-2.5">
+                <span className="mt-auto inline-flex items-center gap-1.5 pt-2 text-sm font-semibold text-[var(--color-text-link)] transition-all group-hover:gap-2.5">
                   Read article
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </span>
