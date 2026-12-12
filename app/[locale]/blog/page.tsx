@@ -76,7 +76,7 @@ export default async function BlogPage({ params: { locale } }: Props) {
         <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 via-transparent to-cyan-500/10" />
       </div>
 
-      <div className="relative z-10 mx-auto max-w-6xl px-4 pb-24 pt-24 sm:px-6 sm:pt-28 lg:px-8">
+      <div className="relative z-10 mx-auto max-w-7xl px-4 pb-24 pt-24 sm:px-6 sm:pt-28 lg:px-8">
         <header className="mb-14 text-center">
           <h1 className="mb-4 text-4xl font-extrabold tracking-tight text-[var(--color-text-primary)] sm:text-5xl">
             Blog

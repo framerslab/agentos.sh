@@ -38,6 +38,7 @@ function extractPlainText(node: ReactNode): string {
 
 interface MarkdownRendererProps {
   content: string;
+  fullWidth?: boolean;
 }
 
 const ZOOM_MIN = 0.5;
@@ -434,7 +435,7 @@ function ListItem({
   );
 }
 
-export function MarkdownRenderer({ content }: MarkdownRendererProps) {
+export function MarkdownRenderer({ content, fullWidth = false }: MarkdownRendererProps) {
   const [zoomed, setZoomed] = useState<{ src: string; alt: string } | null>(null);
   const nextSlug = createHeadingSlugger();
 
@@ -448,7 +449,7 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
 
   return (
     <>
-    <article className="agentos-prose prose prose-lg dark:prose-invert max-w-[72ch]
+    <article className={`agentos-prose prose prose-lg dark:prose-invert ${fullWidth ? 'max-w-none' : 'max-w-[72ch]'}
       prose-headings:text-[var(--color-text-primary)] prose-headings:font-bold prose-headings:[text-wrap:balance]
       prose-h1:text-3xl prose-h1:mb-6 prose-h1:mt-10
       prose-h2:text-[1.625rem] sm:prose-h2:text-[1.875rem] prose-h2:mb-5 prose-h2:mt-14 prose-h2:pb-3 prose-h2:border-b prose-h2:border-[var(--color-border-subtle)] prose-h2:tracking-tight prose-h2:leading-tight
@@ -471,7 +472,7 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
       prose-tr:even:bg-slate-900/[0.025] dark:prose-tr:even:bg-white/[0.025]
       prose-hr:border-[var(--color-border-subtle)] prose-hr:my-12
       prose-img:rounded-xl prose-img:shadow-lg
-    ">
+    `}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         rehypePlugins={[rehypeRaw]}
