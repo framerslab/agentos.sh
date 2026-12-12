@@ -180,7 +180,7 @@ export default function BlogPostPage({ params: { locale, slug } }: Props) {
       )}
 
       {/* Post content */}
-      <MarkdownRenderer content={post.content} />
+      <MarkdownRenderer content={post.content} fullWidth />
 
       {/* Related Articles for SEO & reader discovery */}
       {relatedPosts.length > 0 && (
