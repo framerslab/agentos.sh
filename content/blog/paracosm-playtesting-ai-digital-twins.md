@@ -292,6 +292,57 @@ The twins help us choose what to test. A browser play or real players' return da
 
 The browser side of our testing, including persona players, rule checks and phone and desktop runs, is in [our write-up of AI playtesting at wilds.ai](https://wilds.ai/blog/ai-playtesting). wilds.ai is a platform for AI characters and AI-created games, built on AgentOS by the same team. [Drug Wars: 1984 has its own page there](https://wilds.ai/@wildsai/drug-wars-1984).
 
+## December 12, 2026 follow-up: the same five personas on the live rebuild
+
+When we ran the first five personas through [Drug Wars: 1984](https://wilds.ai/app/world/drug-wars-1984) on November 17, they averaged 3.8 out of 10 on fun. Two said they would never come back, and one could not clear Day 1 on a 390px phone. Every one of them hit the same wall: opaque overnight debt math, flat fights, and nowhere to walk outside the trade table.
+
+We shipped four waves against those notes, live on production commit `f99b498a4782`:
+
+- **Attache-case pack and field crafting (`#7180`, `#7202`):** A 10-cell pack bar, MELEE, RANGED, and ARMOR loadout slots, filterable tabs, and field-crafted survival items (Glass Bottle + Beer Can into a Molotov Cocktail, Bandages + Painkillers into a Trauma Kit).
+- **Always-visible combat pack and item FX (`#7180`, `#7202`):** Mid-fight weapon and armor swaps plus distinct animated item beats without leaving the fight screen.
+- **1984 night horror and base raids (`#7204`, `#7202`):** After 10:00 PM, UHF static climbs across the boroughs, Blue-Label splicers stalk dark blocks and raid fortified bases, daytime chatter foreshadows the night shift, and three cut-paper horror plates (`payphone-static`, `subway-wraith`, `tenement-crt`) intersplice with the board.
+- **Borough compass exploration and curfew extraction (`#7226`):** Six daytime cut-paper street plates paired above an N/S/E/W compass and a two-column IN, OUT, UP, and DOWN pad, plus a Stalker Pressure meter and sprint-home curfew loop.
+
+We ran the same five personas back against live 2x captures at `1440x900` (Terminal and Paper Ledger looks) and `390x844` phone. All 15 WebP plates served HTTP 200, with zero runtime errors, zero horizontal overflow, and zero text under 14px.
+
+| Persona | Surface | Nov 17 Fun | Dec 12 Fun | Delta | Dec 12 Return Intent |
+|---|---|---|---|---|---|
+| **Dana Okafor (Guest)** | 1440px desktop | 5.0 / 10 | **7.5 / 10** | +2.5 | Would play again this week |
+| **Dana Okafor (Veteran)** | 1440px desktop | 2.0 / 10 | **6.5 / 10** | +4.5 | Would run another Normal or Hard session |
+| **Marcus Bell (Optimizer)** | 1440px desktop | 3.0 / 10 | **7.0 / 10** | +4.0 | Would return to optimize routes |
+| **Priya (Run-game)** | 390px phone | 4.0 / 10 | **7.0 / 10** | +3.0 | Would play on commute |
+| **Dana (Casual muted)** | 390px phone | 5.0 / 10 | **6.5 / 10** | +1.5 | Likely to return for short sessions |
+| **Mean across all 5** | **Desktop and phone** | **3.8 / 10** | **6.9 / 10** | **+3.1** | **5 of 5 would return** |
+
+> "Walking west to the Corner Bodega Backroom with that crisp street painting and Depth 1/3 push-or-bail loop hooked me immediately, and seeing Tony's +$6,000 midnight jump right in the header finally makes the stakes clear." (Dana Okafor, first-time guest, 7.5/10)
+
+> "Having the whole Bronx painting, N/W/E/S compass, IN/OUT/UP/DOWN buttons, and step-to-home bar fit on one 390px screen with zero horizontal scroll makes one-handed subway runs feel snappy." (Priya, subway run-game player, 7.0/10)
+
+> "Explicitly surfacing the 12% midnight countdown, 20% post-10 PM club goods spread, Tool Edges like Beeper and Lockpicks, and Depth and Noise meters turns guesswork into an actual optimization game." (Marcus Bell, optimizer, 7.0/10)
+
+### What is still rough (why it scored 6.9, not 8.5)
+
+We kept the personas cold and did not grade on a curve. Three concrete issues from the live 2x captures are queued for the next polish pass:
+
+1. **Toast collisions:** When three night bulletins fire at once on desktop, the bottom-right toast stack sits over the `DOWN HOME` and `Hub / HOME` strip in the right sidebar. On a 390px phone, a Rain weather toast sits over the green `Continue` button inside the Gang Shootout modal.
+2. **Nighttime street art tint:** At 12:30 AM under the `NIGHT SHIFT` badge, the right-sidebar `Corner Bodega Backroom` card still displays its sunlit daytime plate while the center column shows the dark payphone horror plate.
+3. **Bottom-edge clipping and early scavenging payouts:** Empty-state Pack and cased-block cards clip their lowest button slightly at 900px viewport height, and pulling $79 from an early bodega run still barely dents Big Tony's $6,720 Night-2 vig.
+
+Re-running the same five personas after shipping moved the mean from 3.8 to 6.9, flipped return intent to 5 of 5, and handed us the exact bugs left between 6.9 and 8+.
+
+<img src="/img/blog/paracosm/drug-wars-1984-streets-compass-2026-12-12.png" alt="Drug Wars: 1984 live on December 12, 2026 at 1440x900 showing the Corner Bodega Backroom street painting above the N/S/E/W compass and IN/OUT/UP/DOWN pad." style="width:100%;border-radius:8px;margin:1.5rem 0;" />
+
+*Corner Bodega Backroom on live build `f99b498a4782`: cut-paper street art sits directly above the compass and two-column auxiliary controls, with Tony's nightly interest jump visible in the top bar.*
+
+<img src="/img/blog/paracosm/drug-wars-1984-night-horror-2026-12-12.png" alt="Drug Wars: 1984 Night Shift after 10:00 PM showing the Dead-Channel payphone horror plate, Stalker Pressure meter, and stacked bulletin toasts overlapping the lower-right compass footer." style="width:100%;border-radius:8px;margin:1.5rem 0;" />
+
+*Night Shift after 10:00 PM: the Dead-Channel payphone horror plate and Stalker Pressure HUD landed well, and the cold panel immediately flagged the stacked bottom-right bulletin toasts covering the compass footer.*
+
+<img src="/img/blog/paracosm/drug-wars-1984-phone-compass-2026-12-12.png" alt="Drug Wars: 1984 on a 390x844 phone showing the collapsed Bronx map pill, Grand Concourse street painting, N/S/E/W compass, and IN/OUT/UP/DOWN buttons fitting on one screen." style="width:100%;max-width:420px;border-radius:8px;margin:1.5rem auto;display:block;" />
+
+*390x844 phone view: collapsed map pill, street scene painting, compass rose, auxiliary buttons, and distance-to-home bar all fit on one screen with zero horizontal overflow.*
+
+
 ## Limits
 
 - Every twin is a simulated person, with one person standing for each kind of player. Nothing here is a claim about what real players do.
