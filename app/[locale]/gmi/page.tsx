@@ -220,6 +220,76 @@ const MEMORY_CAPABILITIES = [
   },
 ] as const;
 
+const SIZING_TIERS = [
+  {
+    tierKey: 'sizingTier1Name',
+    budgetKey: 'sizingTier1Budget',
+    configKey: 'sizingTier1Config',
+    stackKey: 'sizingTier1Stack',
+    bestForKey: 'sizingTier1BestFor',
+    highlight: false,
+  },
+  {
+    tierKey: 'sizingTier2Name',
+    budgetKey: 'sizingTier2Budget',
+    configKey: 'sizingTier2Config',
+    stackKey: 'sizingTier2Stack',
+    bestForKey: 'sizingTier2BestFor',
+    highlight: true,
+  },
+  {
+    tierKey: 'sizingTier3Name',
+    budgetKey: 'sizingTier3Budget',
+    configKey: 'sizingTier3Config',
+    stackKey: 'sizingTier3Stack',
+    bestForKey: 'sizingTier3BestFor',
+    highlight: false,
+  },
+] as const;
+
+const COMPETITOR_LME_ROWS = [
+  {
+    system: 'AgentOS Hybrid',
+    accuracy: '93.3%',
+    solvedKey: 'competitorRow1Solved',
+    solvedLiteral: null,
+    latency: '~22s',
+    costPerCase: '$0.0125',
+    takeawayKey: 'competitorRow1Takeaway',
+    highlight: true,
+  },
+  {
+    system: 'Mastra',
+    accuracy: '95.0%',
+    solvedKey: null,
+    solvedLiteral: '19/20',
+    latency: '72.8s',
+    costPerCase: '$0.0210',
+    takeawayKey: 'competitorRow2Takeaway',
+    highlight: false,
+  },
+  {
+    system: 'ElizaOS',
+    accuracy: '90.0%',
+    solvedKey: null,
+    solvedLiteral: '18/20',
+    latency: '106.9s',
+    costPerCase: '$0.0127',
+    takeawayKey: 'competitorRow3Takeaway',
+    highlight: false,
+  },
+  {
+    system: 'Mem0',
+    accuracy: '65.0%',
+    solvedKey: null,
+    solvedLiteral: '13/20',
+    latency: '480.0s',
+    costPerCase: '$0.0626',
+    takeawayKey: 'competitorRow4Takeaway',
+    highlight: false,
+  },
+] as const;
+
 const GMI_CONFIG_CODE = `import { souledAgent } from '@framers/agentos/api/souledAgent';
 
 const mind = await souledAgent({
@@ -438,6 +508,9 @@ export default async function GmiPage({ params: { locale } }: Props) {
             </a>
             <a href="#guardrails" className="shrink-0 whitespace-nowrap hover:text-[var(--color-text-link)] transition-colors">
               {t('navGuardrails')}
+            </a>
+            <a href="#sizing" className="shrink-0 whitespace-nowrap hover:text-[var(--color-text-link)] transition-colors">
+              {t('navSizing')}
             </a>
             <a href="#setup" className="shrink-0 whitespace-nowrap hover:text-[var(--color-text-link)] transition-colors">
               {t('navSetup')}
@@ -765,10 +838,86 @@ export default async function GmiPage({ params: { locale } }: Props) {
         </div>
       </section>
 
+      {/* Section 3.6: Cost vs Value (Plain agent() + Dense Vector RAG vs Guarded GMI) & Production Sizing Ladder */}
+      <section
+        id="sizing"
+        className="mx-auto max-w-5xl scroll-mt-24 px-4 py-14 sm:px-6 sm:py-16 lg:px-8"
+      >
+        <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
+          {t('sizingHeading')}
+        </h2>
+        <p className="mt-4 max-w-3xl text-[17.5px] leading-[1.68] text-[var(--color-text-secondary)]">
+          {t('sizingLead')}
+        </p>
+
+        <figure className="mx-auto mt-8 max-w-[792px] overflow-hidden rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] shadow-2xl">
+          <div className="bg-[#0B0F19] p-3 sm:p-4">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/blog/visuals/gmi-vs-agent-cost-value.svg"
+              width={760}
+              height={500}
+              loading="lazy"
+              alt={t('visualCostValueAlt')}
+              className="h-auto w-full rounded-xl"
+            />
+          </div>
+          <figcaption className="border-t border-[var(--color-border-subtle)] px-5 py-3.5 text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">
+            <strong className="text-[var(--color-text-primary)]">
+              {t('visualCostValueCaptionTitle')}
+            </strong>{' '}
+            {t('visualCostValueCaptionBody')}
+          </figcaption>
+        </figure>
+
+        {/* 3-Tier GMI Production Sizing Ladder */}
+        <div className="mt-12">
+          <h3 className="text-2xl font-bold tracking-tight text-[var(--color-text-primary)] sm:text-3xl">
+            {t('sizingLadderHeading')}
+          </h3>
+          <p className="mt-2.5 max-w-3xl text-[16px] leading-relaxed text-[var(--color-text-secondary)]">
+            {t('sizingLadderLead')}
+          </p>
+
+          <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-3">
+            {SIZING_TIERS.map((item) => (
+              <div
+                key={item.tierKey}
+                className={`flex flex-col justify-between rounded-2xl border p-5 sm:p-6 ${
+                  item.highlight
+                    ? 'border-emerald-500/45 bg-[linear-gradient(160deg,rgba(16,185,129,0.09)_0%,rgba(14,116,144,0.06)_100%)] shadow-lg'
+                    : 'border-[var(--color-border-subtle)] bg-[var(--color-background-card)]'
+                }`}
+              >
+                <div>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <h4 className="text-[19px] font-bold text-[var(--color-text-primary)]">
+                      {t(item.tierKey)}
+                    </h4>
+                    <span className="brand-gradient-text text-[17px] font-extrabold tracking-tight">
+                      {t(item.budgetKey)}
+                    </span>
+                  </div>
+                  <div className="mt-3 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] px-3 py-2 font-mono text-[13.5px] font-semibold text-[var(--color-text-primary)]">
+                    {t(item.configKey)}
+                  </div>
+                  <p className="mt-3 text-[14.5px] font-semibold text-[var(--color-text-link)]">
+                    {t(item.stackKey)}
+                  </p>
+                  <p className="mt-2.5 text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">
+                    {t(item.bestForKey)}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Section 4: TypeScript SDK Quickstart */}
       <section
         id="setup"
-        className="mx-auto max-w-5xl scroll-mt-24 px-4 py-14 sm:px-6 sm:py-16 lg:px-8"
+        className="mx-auto max-w-5xl scroll-mt-24 border-t border-[var(--color-border-subtle)] px-4 py-14 sm:px-6 sm:py-16 lg:px-8"
       >
         <div>
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
@@ -917,6 +1066,78 @@ export default async function GmiPage({ params: { locale } }: Props) {
               <span>Read Paracosm case study</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </a>
+          </div>
+        </div>
+
+        {/* Verified Unseen LongMemEval-S Competitor Head-to-Head */}
+        <div className="mt-10">
+          <h3 className="text-2xl font-bold tracking-tight text-[var(--color-text-primary)]">
+            {t('competitorHeading')}
+          </h3>
+          <p className="mt-2.5 max-w-3xl text-[15.5px] leading-relaxed text-[var(--color-text-secondary)]">
+            {t('competitorLead')}
+          </p>
+
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label={t('competitorTableAria')}
+            className="mt-5 overflow-x-auto rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
+          >
+            <table className="w-full min-w-[720px] border-collapse text-left text-[15px]">
+              <thead>
+                <tr className="border-b border-[var(--color-border-subtle)] bg-[var(--color-background-tertiary)]">
+                  <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">
+                    {t('competitorColFramework')}
+                  </th>
+                  <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">
+                    {t('competitorColAccuracy')}
+                  </th>
+                  <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">
+                    {t('competitorColLatency')}
+                  </th>
+                  <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">
+                    {t('competitorColCost')}
+                  </th>
+                  <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">
+                    {t('competitorColSummary')}
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--color-border-subtle)]">
+                {COMPETITOR_LME_ROWS.map((row) => (
+                  <tr
+                    key={row.system}
+                    className={
+                      row.highlight
+                        ? 'align-top bg-emerald-500/[0.07] dark:bg-emerald-400/[0.08]'
+                        : 'align-top'
+                    }
+                  >
+                    <td className="px-4 py-3.5 font-bold text-[var(--color-text-primary)] whitespace-nowrap">
+                      {row.system}
+                    </td>
+                    <td className="px-4 py-3.5 whitespace-nowrap">
+                      <span className="font-bold text-[var(--color-text-primary)]">
+                        {row.accuracy}
+                      </span>{' '}
+                      <span className="text-[13.5px] text-[var(--color-text-secondary)]">
+                        ({row.solvedKey ? t(row.solvedKey) : row.solvedLiteral})
+                      </span>
+                    </td>
+                    <td className="px-4 py-3.5 font-mono text-[14.5px] text-[var(--color-text-primary)] whitespace-nowrap">
+                      {row.latency}
+                    </td>
+                    <td className="px-4 py-3.5 font-mono text-[14.5px] text-[var(--color-text-primary)] whitespace-nowrap">
+                      {row.costPerCase}
+                    </td>
+                    <td className="px-4 py-3.5 text-[14.5px] text-[var(--color-text-secondary)]">
+                      {t(row.takeawayKey)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
 
