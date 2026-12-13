@@ -611,12 +611,12 @@ describe('computeMetricDelta & formatting', () => {
     const pct = computeMetricDelta(90.0, 77.5, '%', 'higher');
     expect(pct.sentiment).toBe('negative');
     expect(pct.arrow).toBe('▼');
-    expect(pct.badgeText).toBe('-12.5 pp');
+    expect(pct.badgeText).toBe('-12.5 points');
     expect(pct.ariaLabel).toContain('-12.5 percentage points');
     expect(pct.ariaLabel).not.toContain(' pp');
 
     const pctUp = computeMetricDelta(80, 100, '%', 'higher');
-    expect(pctUp.badgeText).toBe('+20 pp');
+    expect(pctUp.badgeText).toBe('+20 points');
     expect(pctUp.percentChange).toBeCloseTo(25, 2);
     expect(pctUp.ariaLabel).toContain('+20 percentage points');
   });

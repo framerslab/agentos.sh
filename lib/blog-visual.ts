@@ -442,9 +442,9 @@ export function computeMetricDelta(
       badgeText = `${sign}${absStr}`;
       spokenBadge = badgeText;
     } else if (trimmedUnit === '%') {
-      badgeText = `${sign}${absStr} pp`;
-      const ppLabel = absStr === '1' ? 'percentage point' : 'percentage points';
-      spokenBadge = `${sign}${absStr} ${ppLabel}`;
+      const pointWord = absStr === '1' ? 'point' : 'points';
+      badgeText = `${sign}${absStr} ${pointWord}`;
+      spokenBadge = `${sign}${absStr} percentage ${pointWord}`;
     } else if (trimmedUnit === '$') {
       badgeText = `${sign}$${absStr}`;
       spokenBadge = badgeText;
