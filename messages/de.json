@@ -119,7 +119,7 @@
     },
     "guardrails": {
       "title": "Guardrails & Sicherheit",
-      "description": "Behebt den „Ja-Sager“-KI-Bug (Sykophantie): wenn eine KI falschen Behauptungen zustimmt oder aus Höflichkeit ihrem Gedächtnis widerspricht. PremiseContradictionGuardrail ist standardmäßig bei gmi() & souledAgent() mit kognitivem Speicher aktiv (Opt-out: premiseGuard: false; Opt-in bei AgentOS/generateText), ergänzt um optionale PII-/Grounding-Packs und Budgetlimits.",
+      "description": "Verhindert, dass Nutzer eine KI versehentlich oder absichtlich durch Gaslighting dazu bringen, nie geschehene Dinge zu halluzinieren oder aus Höflichkeit ihrem Gedächtnis zu widersprechen (Sykophantie). PremiseContradictionGuardrail ist standardmäßig bei gmi() & souledAgent() mit kognitivem Speicher aktiv (Opt-out: premiseGuard: false; Opt-in bei AgentOS/generateText), ergänzt um optionale PII-/Grounding-Packs und Budgetlimits.",
       "pill": "Unternehmenssicherheit",
       "bullet1": "Standardmäßig AN bei gmi() & souledAgent() (premiseGuard: false)",
       "bullet2": "+$0.0014/16-Turn-Konv. (~110 Konv./$1; $0 & <0.1 ms normale Turns)",
@@ -484,9 +484,9 @@
       }
     },
     "ctaArchitectureEvals": "GMI-Architektur & Evals ansehen",
-    "guardrailHighlightTitle": "„Ja-Sager“-Bug stoppen & 500-Session-Abruf begrenzen",
+    "guardrailHighlightTitle": "KI-Gaslighting stoppen & 500-Session-Abruf begrenzen",
     "guardrailHighlightCta": "Alle GMI-Benchmarks",
-    "guardrailHighlightLead": "Behebt den „Ja-Sager“-KI-Bug (Sykophantie): wenn eine KI Dingen zustimmt, die Sie nie gesagt haben, oder aus Höflichkeit ihrem eigenen Gedächtnis widerspricht — selbst zehn Zeilen unter der Wahrheit. Standardmäßig aktiv bei gmi() und souledAgent() mit kognitivem Speicher (Opt-out: premiseGuard: false; Opt-in bei AgentOS/generateText), hebt PremiseContradictionGuardrail den Widerspruch von 0% auf 90.6% im blinden OpenAI-Judge (3.1% auf 84.4% Claude, 100% auf 3.1% Nachgeben) bei +$0.0014 pro 16-Turn-Konversation (~110 geschützte Konversationen pro $1; $0 und <0.1 ms bei normalen Turns), neben 4.65x schnellerem 500-Session-Abruf.",
+    "guardrailHighlightLead": "Verhindert, dass Nutzer eine KI versehentlich oder absichtlich durch Gaslighting dazu bringen, nie geschehene Dinge zu halluzinieren oder aus Höflichkeit ihrem eigenen Gedächtnis zu widersprechen (in der Forschung Sykophantie genannt). Standardmäßig aktiv bei gmi() und souledAgent() mit kognitivem Speicher (Opt-out: premiseGuard: false; Opt-in bei AgentOS/generateText), hebt PremiseContradictionGuardrail den Widerspruch von 0% auf 90.6% im blinden OpenAI-Judge (3.1% auf 84.4% Claude, 100% auf 3.1% Nachgeben) bei +$0.0014 pro 16-Turn-Konversation (~110 geschützte Konversationen pro $1; $0 und <0.1 ms bei normalen Turns), neben 4.65x schnellerem 500-Session-Abruf.",
     "guardrailHighlightImgAlt": "Sykophantie vor dem Speichern stoppen: PremiseContradictionGuardrail steigert den Falschprämissen-Widerspruch im blinden OpenAI-Judge von 0% auf 90.6% bei +$0.0014 pro Konversation."
   },
   "about": {
@@ -1110,9 +1110,9 @@
     "ctaSeeRunJsons": "agentos-bench auf GitHub ansehen",
     "ctaBenchmarksPage": "Vollständige Benchmark-Referenz",
     "footnote": "Weitere veröffentlichte LongMemEval-S-Werte sind agentmemory 96.2% (Reader GPT-4o), Mastra OM 94.9% (Reader gpt-5-mini) und Supermemory 85.2% (Reader gemini-3-pro). Das Leaderboard von agentos-bench führt jede Zeile mit Reader und Quelle auf.",
-    "highlightGuardrailTitle": "Anti-Sykophantie („Ja-Sager“-Guardrail)",
+    "highlightGuardrailTitle": "Anti-Sykophantie- & Falschprämissen-Guardrail",
     "highlightGuardrailValue": "0% → 90.6%",
-    "highlightGuardrailDetail": "Behebt den „Ja-Sager“-KI-Bug (Sykophantie): aus Höflichkeit falschen Aussagen zustimmen oder dem Gedächtnis widersprechen, selbst wenn die Wahrheit zehn Zeilen darüber steht. Standardmäßig AN bei gmi() & souledAgent() mit kognitivem Speicher (Opt-out: premiseGuard: false; Opt-in bei AgentOS/generateText). Blinder Doppel-Judge (16 Personas, 256 Turns): 0% → 90.6% OpenAI gpt-6.2-sol, 3.1% → 84.4% Claude claude-sonnet-5-5, 16/16 erfundene Behauptungen · 100% → 3.1% Nachgeben · +82 ms · +$0.0014/16 Turns (~110 Konv./$1; $0 & <0.1 ms normale Turns)",
+    "highlightGuardrailDetail": "Verhindert, dass Nutzer eine KI versehentlich oder absichtlich durch Gaslighting dazu bringen, nie geschehene Dinge zu halluzinieren oder aus Höflichkeit dem eigenen Gedächtnis zu widersprechen (Sykophantie). Standardmäßig AN bei gmi() & souledAgent() mit kognitivem Speicher (Opt-out: premiseGuard: false; Opt-in bei AgentOS/generateText). Blinder Doppel-Judge (16 Personas, 256 Turns): 0% → 90.6% OpenAI gpt-6.2-sol, 3.1% → 84.4% Claude claude-sonnet-5-5, 16/16 erfundene Behauptungen · 100% → 3.1% Nachgeben · +82 ms · +$0.0014/16 Turns (~110 Konv./$1; $0 & <0.1 ms normale Turns)",
     "highlightBoundedTitle": "Begrenzter 500-Session-Abruf",
     "highlightBoundedValue": "4.65x",
     "highlightBoundedDetail": "Schnellerer begrenzter Entity-Graph-Walk auf 500-Session LongMemEval-M (9,302s → 2,000s, 0 Fehler) · separat 93.3% (28/30) Hybrid- + Rerank-Genauigkeit auf 30 ungesehenen LongMemEval-S-Anfragen",
@@ -1169,8 +1169,8 @@
     "paperSummary": "Unser für 2027 geplantes Paper formalisiert die 7-Schichten-GMI-Runtime, Hybrid- und GraphRAG-Evaluationen auf LongMemEval-S und LongMemEval-M (1,5 Mio. Token) sowie Multi-Session-Persona-Protokolle.",
     "faqHeading": "Häufig gestellte Fragen zu GMIs",
     "navGuardrails": "Anti-Sykophantie-Guardrail",
-    "guardrailsHeading": "Den „Ja-Sager“-KI-Bug stoppen (Aktiver Anti-Sykophantie-Guardrail)",
-    "guardrailsLead": "Viele KI-Agenten leiden am „Ja-Sager“-Bug (Sykophantie): Sie stimmen Dingen zu, die Sie nie gesagt haben, oder widersprechen aus Höflichkeit ihrem eigenen Gedächtnis — selbst wenn die Wahrheit zehn Zeilen darüber im Kontext steht. PremiseContradictionGuardrail ist bei gmi() und souledAgent() mit kognitivem Speicher standardmäßig aktiv (Opt-out über premiseGuard: false; Opt-in bei Standalone AgentOS oder generateText).",
+    "guardrailsHeading": "KI-Gaslighting & Falschprämissen-Halluzinationen stoppen (Anti-Sykophantie-Guardrail)",
+    "guardrailsLead": "Selbst Agenten mit hoher Erinnerungsquote geben nach, wenn Nutzer eine KI versehentlich oder absichtlich durch Gaslighting dazu bringen, nie geschehene Dinge zu halluzinieren oder aus Höflichkeit ihrem eigenen Gedächtnis zu widersprechen (in der Forschung Sykophantie genannt). PremiseContradictionGuardrail ist bei gmi() und souledAgent() mit kognitivem Speicher standardmäßig aktiv (Opt-out über premiseGuard: false; Opt-in bei Standalone AgentOS oder generateText).",
     "spotlightBadgePushback": "0% → 90.6% Widerspruch (OpenAI-Judge)",
     "spotlightBadgeRecall": "4.65x schneller bei 500 Sessions",
     "spotlightBadgeCost": "+$0.0014/Konv. (~110/$1)",
@@ -1211,7 +1211,7 @@
     "visualArchMapAlt": "Sechs Agenten-Speicherarchitekturen im Vergleich: AgentOS GMI (Encode, Hybrid Recall, Pre-Commit Guard) neben Mem0, Mastra OM, Zep/Graphiti, Letta und ElizaOS.",
     "visualArchMapCaptionTitle": "Architekturvergleich von sechs Speicher-Frameworks:",
     "visualArchMapCaptionBody": "AgentOS GMI verbindet hybriden kognitiven Abruf mit einem aktiven Pre-Commit-Anti-Sykophantie-Guard in einem Apache-2.0-Turn-Loop.",
-    "faqGuardrailQ": "Wie behebt PremiseContradictionGuardrail den „Ja-Sager“-KI-Bug (Sykophantie) und Speichervergiftung?",
-    "faqGuardrailA": "Sykophantie (der „Ja-Sager“-KI-Bug) tritt auf, wenn eine KI aus Höflichkeit Dingen zustimmt, die Sie nie gesagt haben, oder ihrem eigenen Gedächtnis widerspricht — selbst wenn die Wahrheit zehn Zeilen darüber steht. Passive Prompt-Hinweise erzeugen nur in 0/32 Turns Widerspruch (100% Nachgeben). Standardmäßig aktiv bei gmi() und souledAgent() mit kognitivem Speicher (Opt-out: premiseGuard: false; Opt-in bei Standalone AgentOS/generateText), hebt PremiseContradictionGuardrail den Widerspruch von 0% auf 90.6% bei OpenAI (3.1% auf 84.4% Claude), erreicht 16/16 bei erfundenen Behauptungen, senkt Nachgeben von 100% auf 3.1% bei +82 ms Median und +$0.0014 pro 16-Turn-Konversation (~110 Konversationen pro $1; $0 und <0.1 ms bei normalen Turns)."
+    "faqGuardrailQ": "Wie verhindert PremiseContradictionGuardrail KI-Gaslighting (Sykophantie) und Speichervergiftung?",
+    "faqGuardrailA": "Wenn Nutzer eine KI versehentlich oder absichtlich durch Gaslighting dazu bringen, nie geschehene Dinge zu halluzinieren oder aus Höflichkeit ihrem eigenen Gedächtnis zu widersprechen (Sykophantie), erzeugen passive Prompt-Hinweise nur in 0/32 Turns Widerspruch (100% Nachgeben). Standardmäßig aktiv bei gmi() und souledAgent() mit kognitivem Speicher (Opt-out: premiseGuard: false; Opt-in bei Standalone AgentOS/generateText), hebt PremiseContradictionGuardrail den Widerspruch von 0% auf 90.6% bei OpenAI (3.1% auf 84.4% Claude), erreicht 16/16 bei erfundenen Behauptungen, senkt Nachgeben von 100% auf 3.1% bei +82 ms Median und +$0.0014 pro 16-Turn-Konversation (~110 Konversationen pro $1; $0 und <0.1 ms bei normalen Turns)."
   }
 }

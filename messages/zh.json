@@ -119,7 +119,7 @@
     },
     "guardrails": {
       "title": "护栏与安全",
-      "description": "修复“唯唯诺诺 AI”缺陷（迎合）：即使事实就在上方十行，AI 也为了礼貌附和错误前提或违背记忆。PremiseContradictionGuardrail 在 gmi() 与认知记忆 souledAgent() 默认开启（关闭：premiseGuard: false；独立 AgentOS/generateText 按需开启），并支持独立配置的 PII/溯源包与预算上限。",
+      "description": "防止用户无意或刻意对 AI 进行煤气灯诱导，使其为了礼貌而幻觉从未发生的事或违背自身记忆（迎合）。PremiseContradictionGuardrail 在 gmi() 与认知记忆 souledAgent() 默认开启（关闭：premiseGuard: false；独立 AgentOS/generateText 按需开启），并支持独立配置的 PII/溯源包与预算上限。",
       "pill": "企业级安全",
       "bullet1": "gmi() 与 souledAgent() 默认开启（关闭：premiseGuard: false）",
       "bullet2": "+$0.0014/16轮会话（每$1约110次；正常轮次 $0 & <0.1 ms）",
@@ -331,9 +331,9 @@
       }
     },
     "ctaArchitectureEvals": "查看 GMI 架构与评测",
-    "guardrailHighlightTitle": "终结“唯唯诺诺 AI”缺陷与 500 会话有界召回",
+    "guardrailHighlightTitle": "阻止 AI 煤气灯诱导与 500 会话有界召回",
     "guardrailHighlightCta": "完整 GMI 基准",
-    "guardrailHighlightLead": "修复“唯唯诺诺 AI”缺陷（迎合）：即使事实就在上下文上方十行，AI 为了显得礼貌也会附和您从未说过的话或违背自身记忆。PremiseContradictionGuardrail 在 gmi() 与认知记忆 souledAgent() 默认开启（premiseGuard: false 可关闭；独立 AgentOS/generateText 按需开启），将 OpenAI 盲测反驳率从 0% 提升至 90.6%（Claude 3.1%→84.4%，顺从率 100%→3.1%），每 16 轮会话仅 +$0.0014（每 $1 约 110 次受保护有状态会话；正常轮次 $0 且 <0.1 ms），同时将 500 会话有界图召回提速 4.65x。",
+    "guardrailHighlightLead": "防止用户无意或刻意对 AI 进行煤气灯诱导，使其为了保持礼貌而幻觉从未发生过的事情或违背自身记忆（研究者称之为迎合/sycophancy）。PremiseContradictionGuardrail 在 gmi() 与认知记忆 souledAgent() 默认开启（premiseGuard: false 可关闭；独立 AgentOS/generateText 按需开启），将 OpenAI 盲测反驳率从 0% 提升至 90.6%（Claude 3.1%→84.4%，顺从率 100%→3.1%），每 16 轮会话仅 +$0.0014（每 $1 约 110 次受保护有状态会话；正常轮次 $0 且 <0.1 ms），同时将 500 会话有界图召回提速 4.65x。",
     "guardrailHighlightImgAlt": "在记忆写入前阻止迎合：PremiseContradictionGuardrail 将 OpenAI 盲测错误前提反驳率从 0% 提升至 90.6%（+$0.0014/会话）。"
   },
   "about": {
@@ -1110,9 +1110,9 @@
     "ctaSeeRunJsons": "在 GitHub 上查看 agentos-bench",
     "ctaBenchmarksPage": "完整基准参考",
     "footnote": "其他已公布的 LongMemEval-S 分数包括 agentmemory 96.2%（GPT-4o 读取模型）、Mastra OM 94.9%（gpt-5-mini 读取模型）和 Supermemory 85.2%（gemini-3-pro 读取模型）。agentos-bench 排行榜列出了每一行及其读取模型和来源。",
-    "highlightGuardrailTitle": "反迎合（“唯唯诺诺 AI”护栏）",
+    "highlightGuardrailTitle": "反迎合与错误前提护栏",
     "highlightGuardrailValue": "0% → 90.6%",
-    "highlightGuardrailDetail": "修复“唯唯诺诺 AI”缺陷（迎合）：为了礼貌而附和您从未说过的话或违背记忆，即便事实就在上方十行。在 gmi() 与认知记忆 souledAgent() 默认开启（关闭：premiseGuard: false；独立 AgentOS/generateText 按需开启）。盲测双评审（16人设、256轮）：OpenAI gpt-6.2-sol 0% → 90.6%，Claude claude-sonnet-5-5 3.1% → 84.4%，虚构断言 16/16 · 顺从率 100% → 3.1% · +82 ms · +$0.0014/16轮会话（每 $1 约 110 次受保护有状态会话；正常轮次 $0 & <0.1 ms）",
+    "highlightGuardrailDetail": "防止用户无意或刻意对 AI 进行煤气灯诱导，使其为了礼貌而幻觉从未发生的事或违背自身记忆（迎合）。在 gmi() 与认知记忆 souledAgent() 默认开启（关闭：premiseGuard: false；独立 AgentOS/generateText 按需开启）。盲测双评审（16人设、256轮）：OpenAI gpt-6.2-sol 0% → 90.6%，Claude claude-sonnet-5-5 3.1% → 84.4%，虚构断言 16/16 · 顺从率 100% → 3.1% · +82 ms · +$0.0014/16轮会话（每 $1 约 110 次受保护有状态会话；正常轮次 $0 & <0.1 ms）",
     "highlightBoundedTitle": "500会话有界图召回",
     "highlightBoundedValue": "4.65x",
     "highlightBoundedDetail": "500会话 LongMemEval-M 有界实体图遍历提速（9,302s → 2,000s，0错误）· 另在 30 条未见 LongMemEval-S 查询上，混合+重排准确率达 93.3%（28/30）",
@@ -1169,8 +1169,8 @@
     "paperSummary": "计划于 2027 年发布的正式技术论文将系统阐述七层 GMI 运行时、LongMemEval-S 与 150 万 Token LongMemEval-M 的混合及 GraphRAG 评测，以及多会话人格连续性协议。",
     "faqHeading": "关于 GMI 的常见问题",
     "navGuardrails": "反迎合护栏",
-    "guardrailsHeading": "终结“唯唯诺诺 AI”缺陷（主动反迎合护栏）",
-    "guardrailsLead": "大多数 AI 都存在“唯唯诺诺”缺陷（迎合/sycophancy）：即使事实就在上下文上方十行，AI 为了显得礼貌也会附和您从未说过的话或自相矛盾。PremiseContradictionGuardrail 在 gmi() 与启用认知记忆的 souledAgent() 上默认开启（可通过 premiseGuard: false 关闭；独立 AgentOS 或 generateText 按需开启），在回复与记忆提交前核验争议前提。",
+    "guardrailsHeading": "阻止 AI 煤气灯诱导与错误前提幻觉（反迎合护栏）",
+    "guardrailsLead": "即使记忆召回率极高，当用户无意或刻意对 AI 进行煤气灯诱导（gaslighting）时，AI 也常为了保持礼貌而幻觉从未发生过的事情或违背自身记忆（研究者称之为迎合/sycophancy）。PremiseContradictionGuardrail 在 gmi() 与启用认知记忆的 souledAgent() 上默认开启（可通过 premiseGuard: false 关闭；独立 AgentOS 或 generateText 按需开启），在回复与记忆提交前核验争议前提。",
     "spotlightBadgePushback": "0% → 90.6% 反驳率（OpenAI评审）",
     "spotlightBadgeRecall": "500会话召回提速 4.65x",
     "spotlightBadgeCost": "+$0.0014/会话（约110次/$1）",
@@ -1211,7 +1211,7 @@
     "visualArchMapAlt": "六种智能体记忆架构对比：AgentOS GMI（编码、混合召回、提交前护栏）与 Mem0、Mastra OM、Zep/Graphiti、Letta 及 ElizaOS。",
     "visualArchMapCaptionTitle": "六种记忆框架架构对比：",
     "visualArchMapCaptionBody": "AgentOS GMI 在单一 Apache-2.0 轮次循环中结合混合认知召回与提交前主动反迎合护栏。",
-    "faqGuardrailQ": "PremiseContradictionGuardrail 如何解决“唯唯诺诺 AI”缺陷（迎合）与记忆投毒？",
-    "faqGuardrailA": "迎合（“唯唯诺诺 AI”缺陷）指 AI 为了礼貌而附和您从未说过的话或违背自身记忆，即便事实就在上方十行。被动提示提醒仅在 0/32 轮反驳（100% 顺从）。PremiseContradictionGuardrail 在 gmi() 与认知记忆 souledAgent() 默认开启（premiseGuard: false 可关闭；独立 AgentOS/generateText 按需开启），正常轮次 $0 且 <0.1 ms，在双盲评审中将 OpenAI 反驳率从 0% 提升至 90.6%（Claude 3.1%→84.4%），虚构断言 16/16，顺从率由 100% 降至 3.1%，中位延迟 +82 ms，每 16 轮会话仅 +$0.0014（每 $1 约 110 次受保护会话）。"
+    "faqGuardrailQ": "PremiseContradictionGuardrail 如何阻止 AI 煤气灯诱导（迎合）与记忆投毒？",
+    "faqGuardrailA": "当用户无意或刻意对 AI 进行煤气灯诱导，使其为了保持礼貌而幻觉从未发生的事或违背自身记忆（研究者称之为迎合/sycophancy）时，被动提示提醒仅在 0/32 轮反驳（100% 顺从）。PremiseContradictionGuardrail 在 gmi() 与认知记忆 souledAgent() 默认开启（premiseGuard: false 可关闭；独立 AgentOS/generateText 按需开启），正常轮次 $0 且 <0.1 ms，在双盲评审中将 OpenAI 反驳率从 0% 提升至 90.6%（Claude 3.1%→84.4%），虚构断言 16/16，顺从率由 100% 降至 3.1%，中位延迟 +82 ms，每 16 轮会话仅 +$0.0014（每 $1 约 110 次受保护会话）。"
   }
 }

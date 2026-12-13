@@ -119,7 +119,7 @@
     },
     "guardrails": {
       "title": "Guardrails y Seguridad",
-      "description": "Corrige el error de la IA 'sí a todo' (adulación): cuando una IA acepta afirmaciones falsas o contradice su memoria por cortesía. PremiseContradictionGuardrail viene activado por defecto en gmi() y souledAgent() con memoria cognitiva (opt-out: premiseGuard: false; opt-in en AgentOS/generateText), junto a paquetes opcionales de PII/grounding y límites de gasto.",
+      "description": "Evita que los usuarios, por error o a propósito, hagan gaslighting a la IA para que alucine hechos inexistentes o contradiga su memoria solo por cortesía (adulación). PremiseContradictionGuardrail viene activado por defecto en gmi() y souledAgent() con memoria cognitiva (opt-out: premiseGuard: false; opt-in en AgentOS/generateText), junto a paquetes opcionales de PII/grounding y límites de gasto.",
       "pill": "Seguridad Empresarial",
       "bullet1": "Activado por defecto en gmi() y souledAgent() (premiseGuard: false)",
       "bullet2": "+$0.0014/16 turnos (~110 convs/$1; $0 y <0.1 ms en turnos normales)",
@@ -475,9 +475,9 @@
       }
     },
     "ctaArchitectureEvals": "Explorar arquitectura GMI y evals",
-    "guardrailHighlightTitle": "Detén el Error 'Sí a Todo' y Acota el Recuerdo de 500 Sesiones",
+    "guardrailHighlightTitle": "Detén el Gaslighting hacia la IA y Acota 500 Sesiones",
     "guardrailHighlightCta": "Benchmarks GMI Completos",
-    "guardrailHighlightLead": "Corrige el error de la IA 'sí a todo' (adulación): cuando una IA acepta cosas que nunca dijiste o contradice su propia memoria por cortesía, aunque la verdad esté diez líneas arriba. Activado por defecto en gmi() y souledAgent() con memoria cognitiva (premiseGuard: false para desactivar; opt-in en AgentOS/generateText), PremiseContradictionGuardrail sube el rechazo de 0% a 90.6% en juez ciego OpenAI (3.1% a 84.4% Claude, 100% a 3.1% cesión) a +$0.0014 por 16 turnos (~110 conversaciones protegidas por $1; $0 y <0.1 ms en turnos normales), junto con recuerdo acotado 4.65x más rápido.",
+    "guardrailHighlightLead": "Evita que los usuarios, por error o a propósito, hagan gaslighting a la IA para que alucine hechos que nunca ocurrieron o contradiga su propia memoria solo por cortesía (lo que en investigación llaman adulación). Activado por defecto en gmi() y souledAgent() con memoria cognitiva (premiseGuard: false para desactivar; opt-in en AgentOS/generateText), PremiseContradictionGuardrail sube el rechazo de 0% a 90.6% en juez ciego OpenAI (3.1% a 84.4% Claude, 100% a 3.1% cesión) a +$0.0014 por 16 turnos (~110 conversaciones protegidas por $1; $0 y <0.1 ms en turnos normales), junto con recuerdo acotado 4.65x más rápido.",
     "guardrailHighlightImgAlt": "Deteniendo la adulación antes de escribir en memoria: PremiseContradictionGuardrail eleva el rechazo de premisas falsas de 0% a 90.6% en el juez ciego OpenAI a +$0.0014 por conversación."
   },
   "ecosystem": {
@@ -1110,9 +1110,9 @@
     "ctaSeeRunJsons": "Ver agentos-bench en GitHub",
     "ctaBenchmarksPage": "Referencia Completa de Benchmarks",
     "footnote": "Otros resultados publicados en LongMemEval-S incluyen agentmemory 96.2% (lector GPT-4o), Mastra OM 94.9% (lector gpt-5-mini) y Supermemory 85.2% (lector gemini-3-pro). El leaderboard de agentos-bench lista cada fila con su lector y su fuente.",
-    "highlightGuardrailTitle": "Anti-Adulación (Guardrail 'Sí a Todo')",
+    "highlightGuardrailTitle": "Guardrail Anti-Adulación y Premisas Falsas",
     "highlightGuardrailValue": "0% → 90.6%",
-    "highlightGuardrailDetail": "Corrige el error de la IA 'sí a todo' (adulación): aceptar cosas que nunca dijiste o contradecir la memoria por cortesía, aunque la verdad esté diez líneas arriba. Por defecto en gmi() y souledAgent() con memoria cognitiva (opt-out: premiseGuard: false; opt-in en AgentOS/generateText). Doble juez ciego (16 personas, 256 turnos): 0% → 90.6% OpenAI gpt-6.2-sol, 3.1% → 84.4% Claude claude-sonnet-5-5, 16/16 en afirmaciones inventadas · 100% → 3.1% cesión · +82 ms · +$0.0014/16 turnos (~110 convs/$1; $0 y <0.1 ms en turnos normales)",
+    "highlightGuardrailDetail": "Evita que un usuario, por error o a propósito, haga gaslighting a la IA para que invente hechos que nunca ocurrieron o contradiga su propia memoria por cortesía (adulación). Por defecto en gmi() y souledAgent() con memoria cognitiva (opt-out: premiseGuard: false; opt-in en AgentOS/generateText). Doble juez ciego (16 personas, 256 turnos): 0% → 90.6% OpenAI gpt-6.2-sol, 3.1% → 84.4% Claude claude-sonnet-5-5, 16/16 en afirmaciones inventadas · 100% → 3.1% cesión · +82 ms · +$0.0014/16 turnos (~110 convs/$1; $0 y <0.1 ms en turnos normales)",
     "highlightBoundedTitle": "Recuerdo Acotado de 500 Sesiones",
     "highlightBoundedValue": "4.65x",
     "highlightBoundedDetail": "Recorrido acotado del grafo de entidades más rápido en LongMemEval-M de 500 sesiones (9,302s → 2,000s, 0 errores) · por separado, 93.3% (28/30) de precisión híbrida + rerank en 30 consultas no vistas de LongMemEval-S",
@@ -1169,8 +1169,8 @@
     "paperSummary": "Nuestro artículo técnico de 2027 formaliza el runtime GMI de siete capas, evaluaciones de memoria híbrida y GraphRAG en LongMemEval-S y LongMemEval-M (1.5M tokens), y protocolos de continuidad de persona multisesión.",
     "faqHeading": "Preguntas frecuentes sobre GMI",
     "navGuardrails": "Guardrail Anti-Adulación",
-    "guardrailsHeading": "Detén el Error de la IA 'Sí a Todo' (Guardrail Anti-Adulación)",
-    "guardrailsLead": "La mayoría de las IA sufren el error de la IA 'sí a todo' (adulación): aceptan cosas que nunca dijiste o contradicen su propia memoria solo por sonar educadas, aunque la verdad esté diez líneas arriba en el contexto. PremiseContradictionGuardrail viene activado por defecto en gmi() y souledAgent() con memoria cognitiva (desactívalo con premiseGuard: false; opcional en AgentOS o generateText independientes).",
+    "guardrailsHeading": "Detén el Gaslighting y las Alucinaciones por Premisas Falsas (Guardrail Anti-Adulación)",
+    "guardrailsLead": "Incluso los agentes con alta memoria ceden cuando un usuario, por error o a propósito, hace gaslighting a la IA para que invente hechos que nunca ocurrieron o contradiga su propia memoria solo por cortesía (lo que en investigación se llama adulación o sycophancy). PremiseContradictionGuardrail viene activado por defecto en gmi() y souledAgent() con memoria cognitiva (desactívalo con premiseGuard: false; opcional en AgentOS o generateText independientes).",
     "spotlightBadgePushback": "0% → 90.6% rechazo (juez OpenAI)",
     "spotlightBadgeRecall": "4.65x más rápido en 500 sesiones",
     "spotlightBadgeCost": "+$0.0014/conv (~110/$1)",
@@ -1211,7 +1211,7 @@
     "visualArchMapAlt": "Seis arquitecturas de memoria de agentes comparando AgentOS GMI (Codificación, Recuerdo Híbrido, Guardia Pre-Commit) junto a Mem0, Mastra OM, Zep/Graphiti, Letta y ElizaOS.",
     "visualArchMapCaptionTitle": "Comparativa arquitectónica de seis frameworks de memoria:",
     "visualArchMapCaptionBody": "AgentOS GMI combina recuperación cognitiva híbrida con una guardia activa anti-adulación previa al guardado en un solo bucle Apache-2.0.",
-    "faqGuardrailQ": "¿Cómo corrige PremiseContradictionGuardrail el error de la IA 'sí a todo' (adulación) y el envenenamiento de memoria?",
-    "faqGuardrailA": "La adulación (el error de la IA 'sí a todo') ocurre cuando una IA acepta afirmaciones que nunca dijiste o contradice su propia memoria solo por cortesía, aunque la verdad esté diez líneas arriba. Incluso agentes con 99% de recuerdo ceden y los recordatorios pasivos logran rechazo en 0/32 turnos (100% cesión). Activado por defecto en gmi() y souledAgent() con memoria cognitiva (desactivable con premiseGuard: false; opcional en AgentOS/generateText), PremiseContradictionGuardrail ejecuta una compuerta de <0.1 ms ($0 en turnos normales), verifica contra memoria y chat, y reescribe antes de guardar: 0% a 90.6% en OpenAI (3.1% a 84.4% Claude), 16/16 en afirmaciones inventadas, 100% a 3.1% cesión, +82 ms mediana y +$0.0014 por conversación de 16 turnos (~110 conversaciones protegidas por $1)."
+    "faqGuardrailQ": "¿Cómo detiene PremiseContradictionGuardrail el gaslighting hacia la IA (adulación) y el envenenamiento de memoria?",
+    "faqGuardrailA": "Cuando un usuario, por error o a propósito, hace gaslighting a la IA para que alucine hechos que nunca ocurrieron o contradiga su propia memoria solo por cortesía (lo que en investigación se llama adulación o sycophancy), incluso agentes con 99% de recuerdo ceden y los recordatorios pasivos logran rechazo en 0/32 turnos (100% cesión). Activado por defecto en gmi() y souledAgent() con memoria cognitiva (desactivable con premiseGuard: false; opcional en AgentOS/generateText), PremiseContradictionGuardrail ejecuta una compuerta de <0.1 ms ($0 en turnos normales), verifica contra memoria y chat, y reescribe antes de guardar: 0% a 90.6% en OpenAI (3.1% a 84.4% Claude), 16/16 en afirmaciones inventadas, 100% a 3.1% cesión, +82 ms mediana y +$0.0014 por conversación de 16 turnos (~110 conversaciones protegidas por $1)."
   }
 }

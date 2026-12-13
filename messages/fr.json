@@ -119,7 +119,7 @@
     },
     "guardrails": {
       "title": "Guardrails et Sécurité",
-      "description": "Corrige le bug IA « béni-oui-oui » (flagornerie) : quand une IA valide de fausses affirmations ou contredit sa mémoire par politesse. Activé par défaut sur gmi() et souledAgent() à mémoire cognitive (opt-out : premiseGuard: false ; opt-in sur AgentOS/generateText), avec packs PII/grounding et plafonds de budget séparés.",
+      "description": "Empêche un utilisateur, accidentellement ou volontairement, de pousser l'IA par gaslighting à halluciner des faits inexistants ou à contredire sa mémoire par politesse (flagornerie). Activé par défaut sur gmi() et souledAgent() à mémoire cognitive (opt-out : premiseGuard: false ; opt-in sur AgentOS/generateText), avec packs PII/grounding et plafonds de budget séparés.",
       "pill": "Sécurité Entreprise",
       "bullet1": "Actif par défaut sur gmi() & souledAgent() (premiseGuard: false)",
       "bullet2": "+$0.0014/16 tours (~110 convs/$1 ; $0 & <0.1 ms tours normaux)",
@@ -484,9 +484,9 @@
       }
     },
     "ctaArchitectureEvals": "Explorer l'architecture GMI et les évals",
-    "guardrailHighlightTitle": "Stopper le Bug « Béni-Oui-Oui » & Rappel Borné sur 500 Sessions",
+    "guardrailHighlightTitle": "Bloquer le Gaslighting IA & Rappel Borné sur 500 Sessions",
     "guardrailHighlightCta": "Benchmarks GMI Complets",
-    "guardrailHighlightLead": "Corrige le bug IA « béni-oui-oui » (flagornerie) : quand une IA approuve ce que vous n'avez jamais dit ou contredit sa propre mémoire par politesse, même quand la vérité se trouve dix lignes plus haut. Activé par défaut sur gmi() et souledAgent() à mémoire cognitive (premiseGuard: false pour désactiver ; opt-in sur AgentOS/generateText), PremiseContradictionGuardrail porte le refus de 0% à 90.6% sur le juge aveugle OpenAI (3.1% à 84.4% Claude, 100% à 3.1% capitulation) à +$0.0014 par 16 tours (~110 conversations protégées par $1 ; $0 et <0.1 ms sur tours normaux), avec un rappel borné 4.65x plus rapide.",
+    "guardrailHighlightLead": "Empêche un utilisateur, accidentellement ou volontairement, de pousser une IA par gaslighting à halluciner des faits qui n'ont jamais eu lieu ou à contredire sa propre mémoire par politesse (ce que les chercheurs appellent la flagornerie). Activé par défaut sur gmi() et souledAgent() à mémoire cognitive (premiseGuard: false pour désactiver ; opt-in sur AgentOS/generateText), PremiseContradictionGuardrail porte le refus de 0% à 90.6% sur le juge aveugle OpenAI (3.1% à 84.4% Claude, 100% à 3.1% capitulation) à +$0.0014 par 16 tours (~110 conversations protégées par $1 ; $0 et <0.1 ms sur tours normaux), avec un rappel borné 4.65x plus rapide.",
     "guardrailHighlightImgAlt": "Stopper la flagornerie avant écriture mémoire : PremiseContradictionGuardrail porte le refus des fausses prémisses de 0% à 90.6% sur le juge aveugle OpenAI à +$0.0014 par conversation."
   },
   "ecosystem": {
@@ -1110,9 +1110,9 @@
     "ctaSeeRunJsons": "Voir agentos-bench sur GitHub",
     "ctaBenchmarksPage": "Référence Complète des Benchmarks",
     "footnote": "D’autres résultats publiés sur LongMemEval-S incluent agentmemory 96.2% (lecteur GPT-4o), Mastra OM 94.9% (lecteur gpt-5-mini) et Supermemory 85.2% (lecteur gemini-3-pro). Le classement d’agentos-bench liste chaque ligne avec son lecteur et sa source.",
-    "highlightGuardrailTitle": "Anti-Flagornerie (Garde-fou « Béni-Oui-Oui »)",
+    "highlightGuardrailTitle": "Garde-fou Anti-Flagornerie et Fausses Prémisses",
     "highlightGuardrailValue": "0% → 90.6%",
-    "highlightGuardrailDetail": "Corrige le bug IA « béni-oui-oui » (flagornerie) : approuver ce que vous n'avez jamais dit ou contredire sa mémoire par politesse, même dix lignes sous la vérité. Actif par défaut sur gmi() & souledAgent() à mémoire cognitive (opt-out : premiseGuard: false ; opt-in sur AgentOS/generateText). Double juge aveugle (16 personas, 256 tours) : 0% → 90.6% OpenAI gpt-6.2-sol, 3.1% → 84.4% Claude claude-sonnet-5-5, 16/16 affirmations inventées · 100% → 3.1% capitulation · +82 ms · +$0.0014/16 tours (~110 convs/$1 ; $0 & <0.1 ms tours normaux)",
+    "highlightGuardrailDetail": "Empêche un utilisateur, par erreur ou volontairement, de pousser une IA par gaslighting à halluciner des faits inexistants ou à contredire sa propre mémoire par politesse (flagornerie). Actif par défaut sur gmi() & souledAgent() à mémoire cognitive (opt-out : premiseGuard: false ; opt-in sur AgentOS/generateText). Double juge aveugle (16 personas, 256 tours) : 0% → 90.6% OpenAI gpt-6.2-sol, 3.1% → 84.4% Claude claude-sonnet-5-5, 16/16 affirmations inventées · 100% → 3.1% capitulation · +82 ms · +$0.0014/16 tours (~110 convs/$1 ; $0 & <0.1 ms tours normaux)",
     "highlightBoundedTitle": "Rappel Borné sur 500 Sessions",
     "highlightBoundedValue": "4.65x",
     "highlightBoundedDetail": "Parcours borné du graphe d'entités plus rapide sur LongMemEval-M 500 sessions (9,302s → 2,000s, 0 erreur) · séparément, 93.3% (28/30) de précision hybride + rerank sur 30 requêtes inédites de LongMemEval-S",
@@ -1169,8 +1169,8 @@
     "paperSummary": "Notre article 2027 formalise le runtime GMI à sept couches, les évaluations hybrides et GraphRAG sur LongMemEval-S et LongMemEval-M (1,5 M tokens), ainsi que les protocoles de continuité de persona multi-sessions.",
     "faqHeading": "Questions fréquentes sur les GMI",
     "navGuardrails": "Garde-fou Anti-Flagornerie",
-    "guardrailsHeading": "Corriger le Bug IA « Béni-Oui-Oui » (Garde-fou Anti-Flagornerie)",
-    "guardrailsLead": "La plupart des IA souffrent du bug « béni-oui-oui » (flagornerie) : elles approuvent des propos que vous n'avez jamais tenus ou contredisent leur propre mémoire par politesse, même quand la vérité figure dix lignes plus haut. PremiseContradictionGuardrail est activé par défaut sur gmi() et souledAgent() à mémoire cognitive (désactivation via premiseGuard: false ; en option sur AgentOS ou generateText autonomes).",
+    "guardrailsHeading": "Bloquer le Gaslighting et les Hallucinations de Fausses Prémisses (Garde-fou Anti-Flagornerie)",
+    "guardrailsLead": "Même les agents à fort rappel cèdent lorsqu'un utilisateur, accidentellement ou volontairement, pousse l'IA par gaslighting à halluciner des faits qui n'ont jamais existé ou à contredire sa propre mémoire par politesse (ce que les chercheurs appellent la flagornerie). PremiseContradictionGuardrail est activé par défaut sur gmi() et souledAgent() à mémoire cognitive (désactivation via premiseGuard: false ; en option sur AgentOS ou generateText autonomes).",
     "spotlightBadgePushback": "0% → 90.6% refus (juge OpenAI)",
     "spotlightBadgeRecall": "4.65x plus rapide sur 500 sessions",
     "spotlightBadgeCost": "+$0.0014/conv (~110/$1)",
@@ -1211,7 +1211,7 @@
     "visualArchMapAlt": "Six architectures de mémoire d'agents comparant AgentOS GMI (Encodage, Rappel Hybride, Garde Pré-Commit) avec Mem0, Mastra OM, Zep/Graphiti, Letta et ElizaOS.",
     "visualArchMapCaptionTitle": "Comparaison architecturale de six frameworks mémoire :",
     "visualArchMapCaptionBody": "AgentOS GMI associe rappel cognitif hybride et garde active anti-flagornerie avant écriture dans une même boucle Apache-2.0.",
-    "faqGuardrailQ": "Comment PremiseContradictionGuardrail corrige-t-il le bug IA « béni-oui-oui » (flagornerie) ?",
-    "faqGuardrailA": "La flagornerie (le bug « béni-oui-oui ») survient lorsqu'une IA approuve ce que vous n'avez jamais dit ou contredit sa propre mémoire par politesse, même si la vérité est dix lignes plus haut. Les consignes passives n'obtiennent un refus que sur 0/32 tours (100% capitulation). Activé par défaut sur gmi() et souledAgent() à mémoire cognitive (premiseGuard: false pour désactiver ; opt-in sur AgentOS/generateText), PremiseContradictionGuardrail passe le refus de 0% à 90.6% sur OpenAI (3.1% à 84.4% Claude), 16/16 sur affirmations inventées, réduit la capitulation de 100% à 3.1%, pour +82 ms médiane et +$0.0014 par conversation de 16 tours (~110 conversations protégées par $1 ; $0 et <0.1 ms sur les tours normaux)."
+    "faqGuardrailQ": "Comment PremiseContradictionGuardrail empêche-t-il le gaslighting de l'IA (flagornerie) et l'empoisonnement mémoire ?",
+    "faqGuardrailA": "Lorsqu'un utilisateur, par erreur ou volontairement, pousse une IA par gaslighting à halluciner des événements qui n'ont jamais eu lieu ou à contredire sa propre mémoire par politesse (flagornerie), les consignes passives n'obtiennent un refus que sur 0/32 tours (100% capitulation). Activé par défaut sur gmi() et souledAgent() à mémoire cognitive (premiseGuard: false pour désactiver ; opt-in sur AgentOS/generateText), PremiseContradictionGuardrail passe le refus de 0% à 90.6% sur OpenAI (3.1% à 84.4% Claude), 16/16 sur affirmations inventées, réduit la capitulation de 100% à 3.1%, pour +82 ms médiane et +$0.0014 par conversation de 16 tours (~110 conversations protégées par $1 ; $0 et <0.1 ms sur les tours normaux)."
   }
 }

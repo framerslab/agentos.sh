@@ -119,7 +119,7 @@
     },
     "guardrails": {
       "title": "Guardrails e Segurança",
-      "description": "Corrige o bug da IA 'diz-sim-a-tudo' (bajulação): concordar com afirmações falsas ou contradizer a memória por cortesia. PremiseContradictionGuardrail vem ativo por padrão em gmi() e souledAgent() com memória cognitiva (opt-out: premiseGuard: false; opt-in em AgentOS/generateText), com pacotes opcionais de PII/grounding e tetos de gasto.",
+      "description": "Impede que usuários, por acidente ou de propósito, façam gaslighting na IA para que ela alucine coisas que nunca aconteceram ou contradiga a própria memória só para ser educada (bajulação). PremiseContradictionGuardrail vem ativo por padrão em gmi() e souledAgent() com memória cognitiva (opt-out: premiseGuard: false; opt-in em AgentOS/generateText), com pacotes opcionais de PII/grounding e tetos de gasto.",
       "pill": "Segurança Empresarial",
       "bullet1": "Ativo por padrão em gmi() & souledAgent() (premiseGuard: false)",
       "bullet2": "+$0.0014/16 turnos (~110 convs/$1; $0 e <0.1 ms turnos normais)",
@@ -331,9 +331,9 @@
       }
     },
     "ctaArchitectureEvals": "Explorar arquitetura GMI e avaliações",
-    "guardrailHighlightTitle": "Elimine o Bug 'Diz-Sim-a-Tudo' e Acote 500 Sessões",
+    "guardrailHighlightTitle": "Bloqueie Gaslighting na IA e Acote 500 Sessões",
     "guardrailHighlightCta": "Benchmarks GMI Completos",
-    "guardrailHighlightLead": "Corrige o bug da IA 'diz-sim-a-tudo' (bajulação): quando uma IA concorda com coisas que você nunca disse ou contradiz a própria memória por educação, mesmo com a verdade dez linhas acima. Ativo por padrão em gmi() e souledAgent() com memória cognitiva (opt-out: premiseGuard: false; opt-in em AgentOS/generateText), PremiseContradictionGuardrail eleva a contestação de 0% para 90.6% no juiz cego OpenAI (3.1% para 84.4% Claude, 100% para 3.1% cedência) a +$0.0014 por 16 turnos (~110 conversas protegidas por $1; $0 e <0.1 ms em turnos normais), junto com memória limitada 4.65x mais rápida.",
+    "guardrailHighlightLead": "Impede que usuários, por acidente ou de propósito, façam gaslighting na IA para que ela alucine coisas que nunca aconteceram ou contradiga a própria memória só para manter a educação (o que pesquisadores chamam de bajulação). Ativo por padrão em gmi() e souledAgent() com memória cognitiva (opt-out: premiseGuard: false; opt-in em AgentOS/generateText), PremiseContradictionGuardrail eleva a contestação de 0% para 90.6% no juiz cego OpenAI (3.1% para 84.4% Claude, 100% para 3.1% cedência) a +$0.0014 por 16 turnos (~110 conversas protegidas por $1; $0 e <0.1 ms em turnos normais), junto com memória limitada 4.65x mais rápida.",
     "guardrailHighlightImgAlt": "Interrompendo bajulação antes da gravação na memória: PremiseContradictionGuardrail eleva a contestação de premissas falsas de 0% para 90.6% no juiz cego OpenAI a +$0.0014 por conversa."
   },
   "ecosystem": {
@@ -1110,9 +1110,9 @@
     "ctaSeeRunJsons": "Ver o agentos-bench no GitHub",
     "ctaBenchmarksPage": "Referência Completa de Benchmarks",
     "footnote": "Outros resultados publicados no LongMemEval-S incluem agentmemory 96.2% (leitor GPT-4o), Mastra OM 94.9% (leitor gpt-5-mini) e Supermemory 85.2% (leitor gemini-3-pro). O leaderboard do agentos-bench lista cada linha com seu leitor e sua fonte.",
-    "highlightGuardrailTitle": "Anti-Bajulação (Guardrail 'Diz-Sim-a-Tudo')",
+    "highlightGuardrailTitle": "Guardrail Anti-Bajulação e Premissas Falsas",
     "highlightGuardrailValue": "0% → 90.6%",
-    "highlightGuardrailDetail": "Corrige o bug da IA 'diz-sim-a-tudo' (bajulação): concordar com coisas que você nunca disse ou contradizer a memória por cortesia, mesmo dez linhas abaixo da verdade. Padrão ON em gmi() e souledAgent() com memória cognitiva (opt-out: premiseGuard: false; opt-in em AgentOS/generateText). Duplo juiz cego (16 personas, 256 turnos): 0% → 90.6% OpenAI gpt-6.2-sol, 3.1% → 84.4% Claude claude-sonnet-5-5, 16/16 afirmações inventadas · 100% → 3.1% cedência · +82 ms · +$0.0014/16 turnos (~110 convs/$1; $0 e <0.1 ms turnos normais)",
+    "highlightGuardrailDetail": "Impede que usuários, por acidente ou de propósito, façam gaslighting na IA para que ela alucine fatos que nunca aconteceram ou contradiga a própria memória só para manter a educação (bajulação). Padrão ON em gmi() e souledAgent() com memória cognitiva (opt-out: premiseGuard: false; opt-in em AgentOS/generateText). Duplo juiz cego (16 personas, 256 turnos): 0% → 90.6% OpenAI gpt-6.2-sol, 3.1% → 84.4% Claude claude-sonnet-5-5, 16/16 afirmações inventadas · 100% → 3.1% cedência · +82 ms · +$0.0014/16 turnos (~110 convs/$1; $0 e <0.1 ms turnos normais)",
     "highlightBoundedTitle": "Memória Limitada de 500 Sessões",
     "highlightBoundedValue": "4.65x",
     "highlightBoundedDetail": "Travessia limitada do grafo de entidades mais rápida em LongMemEval-M de 500 sessões (9,302s → 2,000s, 0 erros) · separadamente, 93.3% (28/30) de precisão híbrida + rerank em 30 consultas inéditas do LongMemEval-S",
@@ -1169,8 +1169,8 @@
     "paperSummary": "Nosso artigo técnico de 2027 formaliza o runtime GMI de sete camadas, avaliações híbridas e GraphRAG no LongMemEval-S e LongMemEval-M (1,5M tokens), e protocolos de continuidade de persona.",
     "faqHeading": "Perguntas frequentes sobre GMIs",
     "navGuardrails": "Guardrail Anti-Bajulação",
-    "guardrailsHeading": "Elimine o Bug da IA 'Diz-Sim-a-Tudo' (Guardrail Anti-Bajulação)",
-    "guardrailsLead": "A maioria das IAs sofre do bug 'diz-sim-a-tudo' (bajulação): concorda com coisas que você nunca disse ou contradiz a própria memória só para parecer educada, mesmo quando a verdade está dez linhas acima no contexto. PremiseContradictionGuardrail vem ativado por padrão em gmi() e souledAgent() com memória cognitiva (desative com premiseGuard: false; opt-in em AgentOS ou generateText avulsos).",
+    "guardrailsHeading": "Bloqueie Gaslighting e Alucinações de Premissas Falsas (Guardrail Anti-Bajulação)",
+    "guardrailsLead": "Até agentes com alta memória cedem quando usuários, por acidente ou de propósito, fazem gaslighting na IA para que ela alucine fatos que nunca aconteceram ou contradiga a própria memória só para manter a educação (o que pesquisadores chamam de bajulação ou sycophancy). PremiseContradictionGuardrail vem ativado por padrão em gmi() e souledAgent() com memória cognitiva (desative com premiseGuard: false; opt-in em AgentOS ou generateText avulsos).",
     "spotlightBadgePushback": "0% → 90.6% contestação (juiz OpenAI)",
     "spotlightBadgeRecall": "4.65x mais rápido em 500 sessões",
     "spotlightBadgeCost": "+$0.0014/conv (~110/$1)",
@@ -1211,7 +1211,7 @@
     "visualArchMapAlt": "Seis arquiteturas de memória de agentes comparando AgentOS GMI (Codificação, Memória Híbrida, Guarda Pré-Commit) com Mem0, Mastra OM, Zep/Graphiti, Letta e ElizaOS.",
     "visualArchMapCaptionTitle": "Comparação arquitetural de seis frameworks de memória:",
     "visualArchMapCaptionBody": "AgentOS GMI combina recuperação cognitiva híbrida com uma guarda ativa anti-bajulação pré-commit em um único loop Apache-2.0.",
-    "faqGuardrailQ": "Como o PremiseContradictionGuardrail corrige o bug da IA 'diz-sim-a-tudo' (bajulação) e o envenenamento de memória?",
-    "faqGuardrailA": "Bajulação (o bug da IA 'diz-sim-a-tudo') ocorre quando uma IA concorda com coisas que você nunca disse ou contradiz a própria memória por cortesia, mesmo com a verdade dez linhas acima. Lembretes passivos geram contestação em apenas 0/32 turnos (100% cedência). Ativo por padrão em gmi() e souledAgent() com memória cognitiva (opt-out: premiseGuard: false; opt-in em AgentOS/generateText), o PremiseContradictionGuardrail eleva a contestação de 0% para 90.6% no OpenAI (3.1% para 84.4% Claude), 16/16 em afirmações inventadas, reduz cedência de 100% para 3.1%, +82 ms mediana e +$0.0014 por conversa de 16 turnos (~110 conversas protegidas por $1; $0 e <0.1 ms em turnos normais)."
+    "faqGuardrailQ": "Como o PremiseContradictionGuardrail impede o gaslighting contra a IA (bajulação) e o envenenamento de memória?",
+    "faqGuardrailA": "Quando usuários, por acidente ou de propósito, fazem gaslighting na IA para que ela alucine fatos que nunca aconteceram ou contradiga a própria memória só para manter a educação (bajulação/sycophancy), lembretes passivos geram contestação em apenas 0/32 turnos (100% cedência). Ativo por padrão em gmi() e souledAgent() com memória cognitiva (opt-out: premiseGuard: false; opt-in em AgentOS/generateText), o PremiseContradictionGuardrail eleva a contestação de 0% para 90.6% no OpenAI (3.1% para 84.4% Claude), 16/16 em afirmações inventadas, reduz cedência de 100% para 3.1%, +82 ms mediana e +$0.0014 por conversa de 16 turnos (~110 conversas protegidas por $1; $0 e <0.1 ms em turnos normais)."
   }
 }

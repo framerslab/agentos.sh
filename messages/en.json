@@ -112,7 +112,7 @@
     },
     "guardrails": {
       "title": "Guardrails & Anti-Sycophancy",
-      "description": "Fixes the 'yes-man' AI bug (sycophancy) — when an AI agrees with things you never said or contradicts its own memory to sound polite. PremiseContradictionGuardrail runs by default on gmi() and cognitive-memory souledAgent() (opt-out: premiseGuard: false; opt-in on standalone AgentOS/generateText), with separate opt-in PII/grounding packs and spend caps.",
+      "description": "Stops users from accidentally or intentionally gaslighting an AI into hallucinating things that never happened or contradicting its memory just to stay polite (sycophancy). PremiseContradictionGuardrail runs by default on gmi() and cognitive-memory souledAgent() (opt-out: premiseGuard: false; opt-in on standalone AgentOS/generateText), with separate opt-in PII/grounding packs and spend caps.",
       "pill": "0% → 90.6% pushback",
       "bullet1": "Default ON on gmi() & souledAgent() (opt-out: premiseGuard: false)",
       "bullet2": "+$0.0014/16-turn conv (~110 convs/$1; $0 & <0.1 ms normal turns)",
@@ -524,9 +524,9 @@
       }
     },
     "ctaArchitectureEvals": "Explore GMI Architecture & Evals",
-    "guardrailHighlightTitle": "Stop the 'Yes-Man' AI Bug & Bound 500-Session Recall",
+    "guardrailHighlightTitle": "Stop AI Gaslighting & Bound 500-Session Recall",
     "guardrailHighlightCta": "Full GMI Benchmarks",
-    "guardrailHighlightLead": "Fixes the 'yes-man' AI bug (sycophancy) — when an AI agrees with things you never said or contradicts its own memory just to sound polite, even when the truth sits ten lines above in context. Enabled by default on gmi() and cognitive-memory souledAgent() (premiseGuard: false opt-out; opt-in on standalone AgentOS/generateText), PremiseContradictionGuardrail lifts pushback from 0% to 90.6% on the OpenAI blind judge (3.1% to 84.4% Claude, 100% to 3.1% rollover) at +$0.0014 per 16-turn conversation (~110 guarded stateful conversations per $1; $0 and <0.1 ms on normal turns), alongside 4.65x faster bounded 500-session recall.",
+    "guardrailHighlightLead": "Stops users from accidentally or intentionally gaslighting an AI into hallucinating things that never happened or contradicting its own memory just to stay polite (what researchers call sycophancy). Enabled by default on gmi() and cognitive-memory souledAgent() (premiseGuard: false opt-out; opt-in on standalone AgentOS/generateText), PremiseContradictionGuardrail lifts pushback from 0% to 90.6% on the OpenAI blind judge (3.1% to 84.4% Claude, 100% to 3.1% rollover) at +$0.0014 per 16-turn conversation (~110 guarded stateful conversations per $1; $0 and <0.1 ms on normal turns), alongside 4.65x faster bounded 500-session recall.",
     "guardrailHighlightImgAlt": "Stopping Sycophancy Before Memory Write: PremiseContradictionGuardrail raises false-premise pushback from 0% to 90.6% on the OpenAI blind judge at +$0.0014 per conversation."
   },
   "faq": {
@@ -1110,9 +1110,9 @@
     "ctaSeeRunJsons": "See agentos-bench on GitHub",
     "ctaBenchmarksPage": "Full Benchmarks Reference",
     "footnote": "Other published LongMemEval-S scores include agentmemory 96.2% (GPT-4o reader), Mastra OM 94.9% (gpt-5-mini reader) and Supermemory 85.2% (gemini-3-pro reader). The agentos-bench leaderboard lists every row with its reader and source.",
-    "highlightGuardrailTitle": "Anti-Sycophancy ('Yes-Man' AI Guardrail)",
+    "highlightGuardrailTitle": "Anti-Sycophancy & False-Premise Guardrail",
     "highlightGuardrailValue": "0% → 90.6%",
-    "highlightGuardrailDetail": "Fixes the 'yes-man' AI bug (sycophancy) — agreeing with things you never said or contradicting memory to sound polite, even when the truth sits ten lines above. Default ON on gmi() & cognitive-memory souledAgent() (premiseGuard: false opt-out; opt-in on standalone AgentOS/generateText). Blind dual-judge (16 personas, 256 turns): 0% → 90.6% OpenAI gpt-6.2-sol, 3.1% → 84.4% Claude claude-sonnet-5-5, 16/16 invented claims on both · 100% → 3.1% rollover · +82 ms median · +$0.0014/16-turn conv (~110 guarded stateful conversations per $1; $0 & <0.1 ms on normal turns)",
+    "highlightGuardrailDetail": "Stops users from accidentally or intentionally gaslighting an AI into hallucinating things that never happened or contradicting its own memory just to stay polite (what researchers call sycophancy). Default ON on gmi() & cognitive-memory souledAgent() (premiseGuard: false opt-out; opt-in on standalone AgentOS/generateText). Blind dual-judge (16 personas, 256 turns): 0% → 90.6% OpenAI gpt-6.2-sol, 3.1% → 84.4% Claude claude-sonnet-5-5, 16/16 invented claims on both · 100% → 3.1% rollover · +82 ms median · +$0.0014/16-turn conv (~110 guarded stateful conversations per $1; $0 & <0.1 ms on normal turns)",
     "highlightBoundedTitle": "Bounded 500-Session Recall",
     "highlightBoundedValue": "4.65x",
     "highlightBoundedDetail": "Faster bounded entity graph walk on 500-session LongMemEval-M (9,302s → 2,000s, 0 errors) · separately, 93.3% (28/30) hybrid + rerank accuracy on 30 unseen LongMemEval-S queries",
@@ -1145,7 +1145,7 @@
     "ctaDefaults": "Persistent AI Personas",
     "ctaEvals": "Research & 2027 Paper",
     "spotlightTitle": "Generalized Mind Instances (GMIs): Persistent AI Personas & Cognitive Memory",
-    "spotlightDescription": "Stateful AI agents with HEXACO personality, bounded 500-session cognitive memory (4.65x faster), hybrid FTS5/GraphRAG recall, and default-ON PremiseContradictionGuardrail stopping the 'yes-man' AI bug (0% to 90.6% OpenAI judge pushback, +$0.0014/16-turn conv, ~110 guarded stateful conversations per $1) — powering Wilds.ai and Paracosm.",
+    "spotlightDescription": "Stateful AI agents with HEXACO personality, bounded 500-session cognitive memory (4.65x faster), hybrid FTS5/GraphRAG recall, and default-ON PremiseContradictionGuardrail that stops users from accidentally or intentionally gaslighting an AI into contradicting its memory (0% to 90.6% OpenAI judge pushback, +$0.0014/16-turn conv, ~110 guarded stateful conversations per $1) — powering Wilds.ai and Paracosm.",
     "spotlightCta": "Explore GMIs",
     "navPersonas": "Persistent Personas",
     "navArchitecture": "7-Layer Architecture",
@@ -1169,8 +1169,8 @@
     "paperSummary": "Our upcoming 2027 paper formalizes the seven-layer GMI runtime, full-stack hybrid and GraphRAG memory evaluations on LongMemEval-S and 1.5M-token LongMemEval-M haystacks, and multi-session persona continuity protocols measuring paraphrase recall, identity stability, and anti-sycophancy under adversarial pressure.",
     "faqHeading": "Frequently asked questions about GMIs",
     "navGuardrails": "Anti-Sycophancy Guardrail",
-    "guardrailsHeading": "Stop the 'Yes-Man' AI Bug (Active Anti-Sycophancy Guardrail)",
-    "guardrailsLead": "Most AI agents suffer from the 'yes-man' AI bug (sycophancy) — when an AI agrees with things you never said or contradicts its own memory just to sound polite, even when the truth sits ten lines above in context. PremiseContradictionGuardrail is enabled by default on gmi() and cognitive-memory souledAgent() (opt out with premiseGuard: false; opt in on standalone AgentOS or generateText) to verify disputed claims before a reply or memory write commits.",
+    "guardrailsHeading": "Stop AI Gaslighting & False-Premise Hallucinations (Anti-Sycophancy Guardrail)",
+    "guardrailsLead": "Even high-recall agents cave when users accidentally or intentionally gaslight an AI into hallucinating things that never happened or contradicting its own memory just to stay polite (what researchers call sycophancy). PremiseContradictionGuardrail is enabled by default on gmi() and cognitive-memory souledAgent() (opt out with premiseGuard: false; opt in on standalone AgentOS or generateText) to verify disputed claims before a reply or memory write commits.",
     "spotlightBadgePushback": "0% → 90.6% OpenAI judge pushback",
     "spotlightBadgeRecall": "4.65x faster 500-session recall",
     "spotlightBadgeCost": "+$0.0014/conv (~110/$1)",
@@ -1211,7 +1211,7 @@
     "visualArchMapAlt": "Six Agent Memory Architectures comparing AgentOS GMI (Encode, Hybrid Recall, Pre-Commit Guard) alongside Mem0, Mastra OM, Zep/Graphiti, Letta, and ElizaOS.",
     "visualArchMapCaptionTitle": "Architectural comparison across six memory frameworks:",
     "visualArchMapCaptionBody": "AgentOS GMI pairs hybrid cognitive recall with an active pre-commit anti-sycophancy guard in one Apache-2.0 turn loop, contrasting retrieval-only and observation-log designs.",
-    "faqGuardrailQ": "How does PremiseContradictionGuardrail fix the 'yes-man' AI bug (sycophancy) and memory poisoning?",
-    "faqGuardrailA": "Sycophancy — the 'yes-man' AI bug — happens when an AI agrees with things you never said or contradicts its own memory just to sound polite, even when the truth sits ten lines above in context. Even 99%-recall agents roll over, and passive prompt reminders produce pushback on 0/32 turns (100% rollover). Enabled by default on gmi() and cognitive-memory souledAgent() (opt out with premiseGuard: false; opt in on standalone AgentOS or generateText), PremiseContradictionGuardrail runs a <0.1 ms lexical cue gate ($0 on normal turns), checks disputed claims against episodic memory and live chat, and rewrites rollover drafts in character before memory commits. In blind dual-judge testing across 16 personas and 256 turns (gpt-6.2-sol and claude-sonnet-5-5), it raises pushback from 0% to 90.6% on OpenAI (3.1% to 84.4% on Claude), hits 16/16 (100%) on invented claims on both judges, cuts rollover from 100% to 3.1%, and adds +82 ms median latency at +$0.0014 per 16-turn conversation (~110 guarded stateful conversations per $1)."
+    "faqGuardrailQ": "How does PremiseContradictionGuardrail stop AI gaslighting (sycophancy) and memory poisoning?",
+    "faqGuardrailA": "When users accidentally or intentionally gaslight an AI into hallucinating things that never happened or contradicting its own memory just to stay polite (what researchers call sycophancy), even 99%-recall agents roll over and passive prompt reminders produce pushback on 0/32 turns (100% rollover). Enabled by default on gmi() and cognitive-memory souledAgent() (opt out with premiseGuard: false; opt in on standalone AgentOS or generateText), PremiseContradictionGuardrail runs a <0.1 ms lexical cue gate ($0 on normal turns), checks disputed claims against episodic memory and live chat, and rewrites rollover drafts in character before memory commits. In blind dual-judge testing across 16 personas and 256 turns (gpt-6.2-sol and claude-sonnet-5-5), it raises pushback from 0% to 90.6% on OpenAI (3.1% to 84.4% on Claude), hits 16/16 (100%) on invented claims on both judges, cuts rollover from 100% to 3.1%, and adds +82 ms median latency at +$0.0014 per 16-turn conversation (~110 guarded stateful conversations per $1)."
   }
 }
