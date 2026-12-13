@@ -197,17 +197,39 @@ const DUAL_JUDGE_ROWS = [
 const COMPETITOR_LME_ROWS = [
   {
     system: 'AgentOS Hybrid',
-    accuracy: '93.3%',
-    cases: '28/30',
-    latency: '~22s',
-    costPerCase: '$0.0125',
+    accuracy: '100.0%',
+    cases: '20/20',
+    wilsonCi: '[83.9%, 100.0%]',
+    latency: '48.9s',
+    costPerCase: '$0.0115*',
     summaryKey: 'compRow1Summary',
     highlight: true,
   },
   {
-    system: 'Mastra',
+    system: 'AgentOS GMI + Entity Graph',
     accuracy: '95.0%',
     cases: '19/20',
+    wilsonCi: '[76.4%, 99.1%]',
+    latency: '156.7s',
+    costPerCase: '$0.0127',
+    summaryKey: 'compRow5Summary',
+    highlight: false,
+  },
+  {
+    system: 'AgentOS Dense GMI',
+    accuracy: '90.0%',
+    cases: '18/20',
+    wilsonCi: '[69.9%, 97.2%]',
+    latency: '118.0s',
+    costPerCase: '$0.0126',
+    summaryKey: 'compRow6Summary',
+    highlight: false,
+  },
+  {
+    system: 'Mastra (Observational Memory)',
+    accuracy: '95.0%',
+    cases: '19/20',
+    wilsonCi: '[76.4%, 99.1%]',
     latency: '72.8s',
     costPerCase: '$0.0210',
     summaryKey: 'compRow2Summary',
@@ -217,6 +239,7 @@ const COMPETITOR_LME_ROWS = [
     system: 'ElizaOS',
     accuracy: '90.0%',
     cases: '18/20',
+    wilsonCi: '[69.9%, 97.2%]',
     latency: '106.9s',
     costPerCase: '$0.0127',
     summaryKey: 'compRow3Summary',
@@ -226,9 +249,20 @@ const COMPETITOR_LME_ROWS = [
     system: 'Mem0',
     accuracy: '65.0%',
     cases: '13/20',
+    wilsonCi: '[43.3%, 81.9%]',
     latency: '480.0s',
     costPerCase: '$0.0626',
     summaryKey: 'compRow4Summary',
+    highlight: false,
+  },
+  {
+    system: 'Full-Context Ceiling (~115k tok)',
+    accuracy: '95.0%',
+    cases: '19/20',
+    wilsonCi: '[76.4%, 99.1%]',
+    latency: '2.5s',
+    costPerCase: '$0.2105',
+    summaryKey: 'compRow7Summary',
     highlight: false,
   },
 ] as const;
@@ -840,16 +874,35 @@ export default async function EvalsPage({ params: { locale } }: Props) {
           {t('competitorsLead')}
         </p>
 
-        <div className="mt-7">
+        <figure className="mx-auto mt-8 max-w-[792px] overflow-hidden rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] shadow-2xl">
+          <div className="bg-[#0B0F19] p-3 sm:p-4">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/blog/visuals/longmemeval-pareto-scatter.svg"
+              width={760}
+              height={530}
+              loading="lazy"
+              alt={t('visualParetoAlt')}
+              className="h-auto w-full rounded-xl"
+            />
+          </div>
+          <figcaption className="border-t border-[var(--color-border-subtle)] px-5 py-4 text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
+            <strong className="text-[var(--color-text-primary)]">{t('visualParetoCaptionTitle')}</strong>{' '}
+            {t('visualParetoCaptionBody')}
+          </figcaption>
+        </figure>
+
+        <div className="mt-8">
           <HorizontalScrollStrip
             ariaLabel="Unseen LongMemEval-S framework comparison table"
             scrollClassName="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)]"
           >
-            <table className="w-full min-w-[720px] border-collapse text-left text-[15px]">
+            <table className="w-full min-w-[820px] border-collapse text-left text-[15px]">
               <thead>
                 <tr className="border-b border-[var(--color-border-subtle)] bg-[var(--color-background-tertiary)]">
                   <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('compColFramework')}</th>
                   <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('compColAccuracy')}</th>
+                  <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('compColCi')}</th>
                   <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('compColLatency')}</th>
                   <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('compColCost')}</th>
                   <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('compColSummary')}</th>
@@ -872,6 +925,9 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                       <span className="font-bold text-[var(--color-text-primary)]">{row.accuracy}</span>{' '}
                       <span className="text-[14px] text-[var(--color-text-secondary)]">({row.cases})</span>
                     </td>
+                    <td className="px-4 py-3.5 font-mono text-[14px] text-[var(--color-text-secondary)] whitespace-nowrap">
+                      {row.wilsonCi}
+                    </td>
                     <td className="px-4 py-3.5 font-mono text-[14.5px] text-[var(--color-text-primary)] whitespace-nowrap">
                       {row.latency}
                     </td>
@@ -886,6 +942,9 @@ export default async function EvalsPage({ params: { locale } }: Props) {
               </tbody>
             </table>
           </HorizontalScrollStrip>
+          <p className="mt-3 text-[14px] leading-relaxed text-[var(--color-text-secondary)]">
+            {t('compCostFootnote')}
+          </p>
         </div>
 
         <figure className="mx-auto mt-9 max-w-[792px] overflow-hidden rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] shadow-xl">
