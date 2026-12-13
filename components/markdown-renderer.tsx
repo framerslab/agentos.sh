@@ -24,6 +24,13 @@ import { useTheme } from 'next-themes';
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard';
 import { splitTokensByLine, TOKEN_CLASSES, tokenizeCode } from '@/lib/code-highlight';
 import { createHeadingSlugger, slugifyHeading } from '@/lib/format-date';
+import { extractDocumentHeadingIds } from '@/lib/toc';
+import {
+  createVisualAnchorAllocator,
+  isVisualFenceClassName,
+  parseBlogVisual,
+} from '@/lib/blog-visual';
+import { DynamicBlogVisual } from '@/components/blog/DynamicBlogVisual';
 
 const ListKindContext = createContext<'ul' | 'ol'>('ul');
 
@@ -438,6 +445,8 @@ function ListItem({
 export function MarkdownRenderer({ content, fullWidth = false }: MarkdownRendererProps) {
   const [zoomed, setZoomed] = useState<{ src: string; alt: string } | null>(null);
   const nextSlug = createHeadingSlugger();
+  const reservedHeadingIds = useMemo(() => extractDocumentHeadingIds(content), [content]);
+  const allocateVisualAnchor = createVisualAnchorAllocator(reservedHeadingIds);
 
   const openZoom = useCallback((src: string, alt: string) => {
     setZoomed({ src, alt });
@@ -495,6 +504,18 @@ export function MarkdownRenderer({ content, fullWidth = false }: MarkdownRendere
                   {children}
                 </code>
               );
+            }
+
+            if (isVisualFenceClassName(className)) {
+              const raw = String(children).replace(/\n$/, '');
+              const parsed = parseBlogVisual(raw);
+              const anchorId = parsed.ok
+                ? allocateVisualAnchor(
+                    parsed.spec.id,
+                    parsed.spec.type === 'journey' ? parsed.spec.steps.length : 0,
+                  )
+                : undefined;
+              return <DynamicBlogVisual raw={raw} anchorId={anchorId} />;
             }
 
             return (

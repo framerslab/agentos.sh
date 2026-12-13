@@ -9,6 +9,18 @@
  * and client browsers.
  */
 
+import { extractVisualReadableText } from './blog-visual';
+
+const VISUAL_FENCE_RE =
+  /(^|\r?\n)[ \t]*```[ \t]*(?:visual|chart)[ \t]*\r?\n([\s\S]*?)```[ \t]*(?=\r?\n|$)/gi;
+
+function replaceVisualFencesWithReadableText(markdown: string): string {
+  return markdown.replace(VISUAL_FENCE_RE, (_match, lead: string, body: string) => {
+    const readable = extractVisualReadableText(body);
+    return `${lead}${readable ? ` ${readable} ` : ' '}`;
+  });
+}
+
 export type DateFormatStyle = 'short' | 'long';
 
 /**
@@ -39,7 +51,7 @@ export function formatUtcDate(
  */
 export function countMarkdownWords(markdown: string): number {
   if (!markdown || !markdown.trim()) return 0;
-  const plain = markdown
+  const plain = replaceVisualFencesWithReadableText(markdown)
     .replace(/```[^\n]*\n?([\s\S]*?)```/g, ' $1 ')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
@@ -54,12 +66,13 @@ export function countMarkdownWords(markdown: string): number {
 }
 
 /**
- * Estimates reading time in whole minutes for markdown content, stripping fenced
+ * Estimates reading time in whole minutes for markdown content, replacing
+ * declarative visual fences with their reader-facing copy and stripping fenced
  * code blocks' punctuation noise while weighting code tokens at half prose speed.
  */
 export function estimateReadingTimeMinutes(markdown: string, wordsPerMinute = 220): number {
   if (!markdown || !markdown.trim()) return 1;
-  const weighted = markdown
+  const weighted = replaceVisualFencesWithReadableText(markdown)
     .replace(/```[\s\S]*?```/g, (block) => {
       const words = block.replace(/```[^\n]*\n?/g, '').trim().split(/\s+/).filter(Boolean);
       return ' word'.repeat(Math.ceil(words.length * 0.5));
