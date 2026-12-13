@@ -1,9 +1,9 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { motion } from 'framer-motion'
-import { useTranslations } from 'next-intl'
-import { ArrowRight, ExternalLink, Trophy, Github } from 'lucide-react'
+import { useLocale, useTranslations } from 'next-intl'
+import { ArrowRight, ExternalLink, Trophy, Github, ShieldCheck } from 'lucide-react'
 
 /**
  * Benchmark data is hardcoded (numbers + citations) since accuracy
@@ -155,7 +155,29 @@ const LONGMEMEVAL_M_ROWS: MRow[] = [
 
 export function BenchmarksSection() {
   const t = useTranslations('benchmarks')
+  const locale = useLocale()
+  const prefix = locale === 'en' ? '' : `/${locale}`
   const [activeTab, setActiveTab] = useState<'s' | 'm'>('s')
+  const [activeVisual, setActiveVisual] = useState<'guardrail' | 'recall'>('guardrail')
+  const guardrailTabRef = useRef<HTMLButtonElement>(null)
+  const recallTabRef = useRef<HTMLButtonElement>(null)
+
+  const handleVisualTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault()
+      const next = activeVisual === 'guardrail' ? 'recall' : 'guardrail'
+      setActiveVisual(next)
+      ;(next === 'guardrail' ? guardrailTabRef : recallTabRef).current?.focus()
+    } else if (e.key === 'Home') {
+      e.preventDefault()
+      setActiveVisual('guardrail')
+      guardrailTabRef.current?.focus()
+    } else if (e.key === 'End') {
+      e.preventDefault()
+      setActiveVisual('recall')
+      recallTabRef.current?.focus()
+    }
+  }
 
   return (
     <section
@@ -199,30 +221,154 @@ export function BenchmarksSection() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-100px' }}
           transition={{ duration: 0.5, delay: 0.1 }}
-          className="mb-12 grid grid-cols-1 gap-6 md:grid-cols-2"
+          className="mb-10 grid grid-cols-1 gap-6 md:grid-cols-2"
         >
-          <div className="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] p-8 backdrop-blur">
-            <div className="mb-2 text-sm font-medium uppercase tracking-wider text-[var(--color-text-muted)]">
+          <div className="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] p-7 sm:p-8 backdrop-blur">
+            <div className="mb-2 text-sm font-semibold text-[var(--color-text-secondary)]">
               {t('highlightSAccuracy')}
             </div>
-            <div
-              className="mb-2 brand-gradient-text text-6xl font-bold tracking-tight"
-            >
+            <div className="mb-2 brand-gradient-text text-5xl sm:text-6xl font-bold tracking-tight">
               {t('highlightSValue')}
             </div>
-            <div className="text-sm text-[var(--color-text-secondary)]">{t('highlightSCi')}</div>
+            <div className="text-sm leading-relaxed text-[var(--color-text-secondary)]">{t('highlightSCi')}</div>
           </div>
-          <div className="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] p-8 backdrop-blur">
-            <div className="mb-2 text-sm font-medium uppercase tracking-wider text-[var(--color-text-muted)]">
+          <div className="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] p-7 sm:p-8 backdrop-blur">
+            <div className="mb-2 text-sm font-semibold text-[var(--color-text-secondary)]">
               {t('highlightMAccuracy')}
             </div>
-            <div
-              className="mb-2 brand-gradient-text text-6xl font-bold tracking-tight"
-            >
+            <div className="mb-2 brand-gradient-text text-5xl sm:text-6xl font-bold tracking-tight">
               {t('highlightMValue')}
             </div>
-            <div className="text-sm text-[var(--color-text-secondary)]">{t('highlightMCi')}</div>
+            <div className="text-sm leading-relaxed text-[var(--color-text-secondary)]">{t('highlightMCi')}</div>
           </div>
+          <div className="rounded-2xl border border-emerald-500/30 dark:border-emerald-400/25 bg-[var(--color-background-secondary)] p-7 sm:p-8 backdrop-blur">
+            <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-[var(--color-text-primary)]">
+              <ShieldCheck className="h-4 w-4 text-emerald-500 shrink-0" aria-hidden="true" />
+              <span>{t('highlightGuardrailTitle')}</span>
+            </div>
+            <div className="mb-2 brand-gradient-text text-5xl sm:text-6xl font-bold tracking-tight">
+              {t('highlightGuardrailValue')}
+            </div>
+            <div className="text-sm leading-relaxed text-[var(--color-text-secondary)]">
+              {t('highlightGuardrailDetail')}
+            </div>
+          </div>
+          <div className="rounded-2xl border border-cyan-500/30 dark:border-cyan-400/25 bg-[var(--color-background-secondary)] p-7 sm:p-8 backdrop-blur">
+            <div className="mb-2 text-sm font-semibold text-[var(--color-text-primary)]">
+              {t('highlightBoundedTitle')}
+            </div>
+            <div className="mb-2 brand-gradient-text text-5xl sm:text-6xl font-bold tracking-tight">
+              {t('highlightBoundedValue')}
+            </div>
+            <div className="text-sm leading-relaxed text-[var(--color-text-secondary)]">
+              {t('highlightBoundedDetail')}
+            </div>
+          </div>
+        </motion.div>
+
+        {/* Interactive Visual Architecture Showcase: Anti-Sycophancy Pipeline & Bounded Recall */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-100px' }}
+          transition={{ duration: 0.5, delay: 0.12 }}
+          className="mb-12 rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] p-5 sm:p-6"
+        >
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div
+              className="flex flex-nowrap items-center gap-2 overflow-x-auto"
+              role="tablist"
+              aria-label={t('visualTablistLabel')}
+            >
+              <button
+                ref={guardrailTabRef}
+                id="benchmarks-visual-tab-guardrail"
+                type="button"
+                role="tab"
+                tabIndex={activeVisual === 'guardrail' ? 0 : -1}
+                aria-selected={activeVisual === 'guardrail'}
+                aria-controls="benchmarks-visual-panel"
+                onClick={() => setActiveVisual('guardrail')}
+                onKeyDown={handleVisualTabKeyDown}
+                className={`shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition-all ${
+                  activeVisual === 'guardrail'
+                    ? 'border border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)] text-[var(--color-text-primary)]'
+                    : 'border border-[var(--color-border-subtle)] bg-transparent text-[var(--color-text-secondary)] hover:bg-[var(--color-background-card)]'
+                }`}
+              >
+                {t('visualTabGuardrail')}
+              </button>
+              <button
+                ref={recallTabRef}
+                id="benchmarks-visual-tab-recall"
+                type="button"
+                role="tab"
+                tabIndex={activeVisual === 'recall' ? 0 : -1}
+                aria-selected={activeVisual === 'recall'}
+                aria-controls="benchmarks-visual-panel"
+                onClick={() => setActiveVisual('recall')}
+                onKeyDown={handleVisualTabKeyDown}
+                className={`shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition-all ${
+                  activeVisual === 'recall'
+                    ? 'border border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)] text-[var(--color-text-primary)]'
+                    : 'border border-[var(--color-border-subtle)] bg-transparent text-[var(--color-text-secondary)] hover:bg-[var(--color-background-card)]'
+                }`}
+              >
+                {t('visualTabRecall')}
+              </button>
+            </div>
+            <a
+              href={`${prefix}/gmi/#guardrails`}
+              className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-[var(--color-text-link)] hover:underline"
+            >
+              <span>{t('visualInspectGmi')}</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+          </div>
+
+          <figure
+            id="benchmarks-visual-panel"
+            role="tabpanel"
+            aria-labelledby={
+              activeVisual === 'guardrail'
+                ? 'benchmarks-visual-tab-guardrail'
+                : 'benchmarks-visual-tab-recall'
+            }
+            className="mx-auto max-w-[792px] overflow-hidden rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)]"
+          >
+            <div className="bg-[#0B0F19] p-3 sm:p-4">
+              {activeVisual === 'guardrail' ? (
+                <>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/blog/visuals/sycophancy-guardrail-pipeline.svg"
+                    width={760}
+                    height={460}
+                    loading="lazy"
+                    alt={t('visualGuardrailAlt')}
+                    className="h-auto w-full rounded-lg"
+                  />
+                </>
+              ) : (
+                <>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/blog/visuals/memory-recall-journey.svg"
+                    width={760}
+                    height={360}
+                    loading="lazy"
+                    alt={t('visualRecallAlt')}
+                    className="h-auto w-full rounded-lg"
+                  />
+                </>
+              )}
+            </div>
+            <figcaption className="border-t border-[var(--color-border-subtle)] px-4 py-3 text-sm leading-relaxed text-[var(--color-text-secondary)]">
+              {activeVisual === 'guardrail'
+                ? t('visualGuardrailCaption')
+                : t('visualRecallCaption')}
+            </figcaption>
+          </figure>
         </motion.div>
 
         {/* Tab switcher */}

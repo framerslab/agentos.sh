@@ -44,9 +44,9 @@ type Props = {
 };
 
 export async function generateMetadata({ params: { locale } }: Props): Promise<Metadata> {
-  const title = 'AgentOS Features: Multi-Agent Orchestration, Cognitive Memory, Runtime Tool Generation';
+  const title = 'AgentOS Features: Multi-Agent Orchestration, Cognitive Memory & Anti-Sycophancy Guardrails';
   const description =
-    'AgentOS features for the open-source TypeScript AI agent framework: 6 multi-agent collaboration strategies, cognitive memory with Ebbinghaus decay, runtime tool generation, specialist spawning, voice pipelines, and 14 LLM providers.';
+    'AgentOS features for the Apache-2.0 TypeScript AI agent framework: 6 multi-agent collaboration strategies, bounded 500-session cognitive memory, PremiseContradictionGuardrail (0% to 90.6% false-premise pushback), runtime tool generation, specialist spawning, and 14 LLM providers.';
   const path = '/features';
   const url = canonical(locale, path);
 
@@ -98,21 +98,32 @@ export default async function FeaturesPage({ params: { locale } }: Props) {
           Features
         </h1>
         <p className="mt-4 max-w-3xl text-lg leading-relaxed text-[var(--color-text-secondary)]">
-          Multi-agent orchestration, cognitive memory, runtime tool generation, specialist spawning,
-          enterprise infrastructure, and the extension catalog. Each section explains one capability
-          surface in detail.
+          Multi-agent orchestration, bounded cognitive memory, active anti-sycophancy guardrails,
+          runtime tool generation, specialist spawning, enterprise infrastructure, and the extension
+          catalog. Each section explains one capability surface in detail.
         </p>
 
-        {/* GMI Architecture & Defaults Spotlight */}
+        {/* GMI Architecture & Guardrails Spotlight */}
         <div className="mt-7 flex flex-col items-start justify-between gap-4 rounded-2xl border border-violet-500/30 dark:border-cyan-400/25 bg-violet-500/[0.06] dark:bg-cyan-400/[0.05] p-5 sm:flex-row sm:items-center sm:p-6">
           <div className="max-w-2xl">
-            <div className="flex items-center gap-2 text-[16.5px] font-bold text-[var(--color-text-primary)]">
+            <div className="flex items-center gap-2 text-[17px] font-bold text-[var(--color-text-primary)]">
               <Brain className="h-5 w-5 text-[var(--color-text-link)] shrink-0" aria-hidden="true" />
               <span>{tGmi('spotlightTitle')}</span>
             </div>
             <p className="mt-1.5 text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
               {tGmi('spotlightDescription')}
             </p>
+            <div className="mt-3 flex flex-wrap items-center gap-2 text-[14px] font-semibold text-[var(--color-text-primary)]">
+              <span className="rounded-full border border-emerald-500/35 bg-emerald-500/10 px-3 py-0.5">
+                {tGmi('spotlightBadgePushback')}
+              </span>
+              <span className="rounded-full border border-cyan-500/35 bg-cyan-500/10 px-3 py-0.5">
+                {tGmi('spotlightBadgeRecall')}
+              </span>
+              <span className="rounded-full border border-violet-500/35 bg-violet-500/10 px-3 py-0.5">
+                {tGmi('spotlightBadgeCost')}
+              </span>
+            </div>
           </div>
           <a
             href={gmiHref}

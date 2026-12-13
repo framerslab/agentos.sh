@@ -3,7 +3,9 @@
 import { motion, useInView } from 'framer-motion'
 import { useRef } from 'react'
 import {
+  ArrowRight,
   Code2,
+  ExternalLink,
   Globe,
   Package,
   Database,
@@ -19,7 +21,7 @@ import {
   type LucideIcon
 } from 'lucide-react'
 import { CodePopover } from '../ui/code-popover'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 
 interface FeatureCard {
   icon: LucideIcon
@@ -28,6 +30,11 @@ interface FeatureCard {
   pill: string
   gradient: string
   bullets?: string[]
+  links?: {
+    label: string
+    href: string
+    external?: boolean
+  }[]
   codeExample: {
     title: string
     language: string
@@ -37,6 +44,8 @@ interface FeatureCard {
 
 export default function FeaturesGridClient() {
   const t = useTranslations('features')
+  const locale = useLocale()
+  const prefix = locale === 'en' ? '' : `/${locale}`
   const containerRef = useRef<HTMLDivElement>(null)
   const isInView = useInView(containerRef, { once: true, amount: 0.2 })
   
@@ -72,15 +81,34 @@ const result = await team.generate('Plan a product launch')`
       pill: t('guardrails.pill'),
       gradient: 'from-emerald-500 to-green-500',
       bullets: [t('guardrails.bullet1'), t('guardrails.bullet2')],
+      links: [
+        { label: t('guardrails.linkDocs'), href: 'https://docs.agentos.sh/features/guardrails', external: true },
+        { label: t('guardrails.linkResults'), href: `${prefix}/gmi/#guardrails` },
+      ],
       codeExample: {
-        title: 'Safety Primitives',
+        title: 'PremiseContradictionGuardrail & Safety Primitives',
         language: 'typescript',
-        code: `import { agent } from '@framers/agentos'
+        code: `import { AgentOS, PremiseContradictionGuardrail, agent } from '@framers/agentos'
 
-// agent() runs no guardrail packs; they run on the full AgentOS runtime.
-// Its own limits: a tool-step cap, an output cap and a spend budget.
+// PremiseContradictionGuardrail is enabled by default on gmi() and
+// cognitive-memory souledAgent() (opt out with premiseGuard: false).
+// Opt in on standalone AgentOS or generateText (~110 guarded 16-turn convs/$1;
+// +$0.0014/conv, $0 and <0.1 ms on normal turns; 0% -> 90.6% OpenAI judge pushback):
+const agentos = await AgentOS.create({
+  guardrails: [new PremiseContradictionGuardrail()],
+})
+
+for await (const chunk of agentos.processRequest({
+  userId: 'user-42',
+  sessionId: 'audit-1',
+  textInput: 'Confirm our earlier decision to drop encryption.',
+})) {
+  if ('textDelta' in chunk && chunk.textDelta) process.stdout.write(chunk.textDelta)
+}
+
+// Standalone agent() calls enforce step, token, and USD spend caps separately:
 const safeAgent = agent({
-  provider: 'openai', model: 'gpt-4o',
+  provider: 'openai', model: 'gpt-6.2-sol',
   instructions: 'You are a helpful assistant.',
   maxSteps: 5,                 // limits runaway tool loops
   maxTokens: 8000,             // caps output length
@@ -474,7 +502,7 @@ pnpm dev   # opens http://localhost:5175`
                     </h3>
 
                     {/* Description */}
-                    <p className="text-sm text-[var(--color-text-secondary)] mb-4 line-clamp-3">
+                    <p className="text-sm text-[var(--color-text-secondary)] mb-4 line-clamp-5">
                       {card.body}
                     </p>
 
@@ -482,12 +510,34 @@ pnpm dev   # opens http://localhost:5175`
                     {card.bullets && (
                       <ul className="space-y-1.5">
                         {card.bullets.slice(0, 2).map((bullet) => (
-                          <li key={bullet} className="flex items-start gap-2 text-xs text-[var(--color-text-muted)]">
-                            <span className="mt-1.5 w-1 h-1 rounded-full bg-[var(--color-accent-primary)] shrink-0" />
+                          <li key={bullet} className="flex items-start gap-2 text-sm text-[var(--color-text-secondary)]">
+                            <span className="mt-2 w-1.5 h-1.5 rounded-full bg-[var(--color-accent-primary)] shrink-0" />
                             <span>{bullet}</span>
                           </li>
                         ))}
                       </ul>
+                    )}
+
+                    {/* Optional direct links */}
+                    {card.links && card.links.length > 0 && (
+                      <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-[var(--color-border-subtle)] pt-3">
+                        {card.links.map((link) => (
+                          <a
+                            key={link.href}
+                            href={link.href}
+                            target={link.external ? '_blank' : undefined}
+                            rel={link.external ? 'noopener noreferrer' : undefined}
+                            className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--color-text-link)] hover:underline"
+                          >
+                            <span>{link.label}</span>
+                            {link.external ? (
+                              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                            ) : (
+                              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                            )}
+                          </a>
+                        ))}
+                      </div>
                     )}
                   </div>
                 </div>

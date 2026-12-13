@@ -42,6 +42,10 @@ export async function generateMetadata({ params: { locale } }: Props): Promise<M
       'persistent AI personas',
       'HEXACO AI personality',
       'cognitive agent memory',
+      'anti-sycophancy AI guardrail',
+      'PremiseContradictionGuardrail',
+      'false-premise rejection',
+      'bounded entity graph recall',
       'GraphRAG AI agents',
       'hybrid FTS5 vector memory',
       'TypeScript AI agent runtime',
@@ -83,23 +87,61 @@ export async function generateMetadata({ params: { locale } }: Props): Promise<M
 const PROOF_METRICS = [
   {
     value: '7 Layers',
-    label: 'Unified Cognitive Turn Loop',
-    detail: 'Persona, mood, memory, orchestration, tool forging, guardrails, and 37 channel adapters.',
+    labelKey: 'proofLayersLabel',
+    detailKey: 'proofLayersDetail',
   },
   {
-    value: 'Wilds.ai',
-    label: 'Live Companion Production',
-    detail: 'Powers persistent AI characters with hybrid FTS5 recall and layered GraphRAG world lore.',
+    value: '90.6%',
+    labelKey: 'proofPushbackLabel',
+    detailKey: 'proofPushbackDetail',
   },
   {
-    value: 'Paracosm',
-    label: 'HEXACO Digital Twin Engine',
-    detail: 'Runs populations of stateful GMIs to playtest games and simulate real user cohorts.',
+    value: '4.65x Faster',
+    labelKey: 'proofBoundedLabel',
+    detailKey: 'proofBoundedDetail',
   },
   {
     value: 'Apache 2.0',
-    label: 'Self-Hosted Enterprise Core',
-    detail: '14 LLM providers, 10,000+ automated tests, SQLite/Postgres storage, and full data ownership.',
+    labelKey: 'proofCoreLabel',
+    detailKey: 'proofCoreDetail',
+  },
+] as const;
+
+const GUARDRAIL_METRICS = [
+  {
+    value: '0% → 90.6%',
+    labelKey: 'guardrailMetric1Label',
+    detailKey: 'guardrailMetric1Detail',
+  },
+  {
+    value: '100% → 3.1%',
+    labelKey: 'guardrailMetric2Label',
+    detailKey: 'guardrailMetric2Detail',
+  },
+  {
+    value: '+82 ms · +$0.0014',
+    labelKey: 'guardrailMetric3Label',
+    detailKey: 'guardrailMetric3Detail',
+  },
+  {
+    value: '4.65x Faster',
+    labelKey: 'guardrailMetric4Label',
+    detailKey: 'guardrailMetric4Detail',
+  },
+] as const;
+
+const GUARDRAIL_STAGES = [
+  {
+    titleKey: 'guardrailStage1Title',
+    bodyKey: 'guardrailStage1Body',
+  },
+  {
+    titleKey: 'guardrailStage2Title',
+    bodyKey: 'guardrailStage2Body',
+  },
+  {
+    titleKey: 'guardrailStage3Title',
+    bodyKey: 'guardrailStage3Body',
   },
 ] as const;
 
@@ -186,6 +228,8 @@ const mind = await souledAgent({
   model: 'gpt-6.2-sol',
   soul: './agent-workspace', // SOUL.md identity, HEXACO traits, and boundaries
   runtime: 'gmi',            // spawns a persistent Generalized Mind Instance per session
+  // PremiseContradictionGuardrail is enabled by default on gmi() and cognitive-memory
+  // souledAgent() (set premiseGuard: false to opt out; opt-in on standalone AgentOS/generateText).
   memory: {
     embedding: {
       provider: 'openai',
@@ -248,7 +292,7 @@ const FAQ_ITEMS = [
   },
   {
     q: 'When will the formal GMI technical research paper be published?',
-    a: 'Framers Lab is preparing a formal technical paper on Generalized Mind Instances covering cognitive architecture, hybrid and GraphRAG memory retrieval, and multi-session persona persistence evaluations, scheduled for release in 2027 alongside reproducible Apache-2.0 benchmarks in agentos-bench.',
+    a: 'Framers Lab is preparing a formal technical paper on Generalized Mind Instances covering cognitive architecture, hybrid and GraphRAG memory retrieval, bounded 500-session recall, and anti-sycophancy evaluations, scheduled for release in 2027 alongside reproducible Apache-2.0 benchmarks in agentos-bench.',
   },
 ] as const;
 
@@ -256,6 +300,11 @@ export default async function GmiPage({ params: { locale } }: Props) {
   const t = await getTranslations({ locale: locale as Locale, namespace: 'gmiPage' });
   const prefix = locale === 'en' ? '' : `/${locale}`;
   const pageUrl = canonical(locale, '/gmi');
+  const faqItems = [
+    ...FAQ_ITEMS.slice(0, 4),
+    { q: t('faqGuardrailQ'), a: t('faqGuardrailA') },
+    FAQ_ITEMS[4],
+  ];
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -267,7 +316,7 @@ export default async function GmiPage({ params: { locale } }: Props) {
         url: pageUrl,
         image: 'https://agentos.sh/img/diagrams/gmi-architecture-blueprint.webp',
         datePublished: '2026-12-10',
-        dateModified: '2026-12-10',
+        dateModified: '2026-12-13',
         author: {
           '@type': 'Person',
           name: 'Johnny Dunn',
@@ -305,7 +354,7 @@ export default async function GmiPage({ params: { locale } }: Props) {
       },
       {
         '@type': 'FAQPage',
-        mainEntity: FAQ_ITEMS.map((item) => ({
+        mainEntity: faqItems.map((item) => ({
           '@type': 'Question',
           name: item.q,
           acceptedAnswer: {
@@ -387,6 +436,9 @@ export default async function GmiPage({ params: { locale } }: Props) {
             <a href="#memory" className="shrink-0 whitespace-nowrap hover:text-[var(--color-text-link)] transition-colors">
               {t('navMemory')}
             </a>
+            <a href="#guardrails" className="shrink-0 whitespace-nowrap hover:text-[var(--color-text-link)] transition-colors">
+              {t('navGuardrails')}
+            </a>
             <a href="#setup" className="shrink-0 whitespace-nowrap hover:text-[var(--color-text-link)] transition-colors">
               {t('navSetup')}
             </a>
@@ -402,17 +454,17 @@ export default async function GmiPage({ params: { locale } }: Props) {
           <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {PROOF_METRICS.map((item) => (
               <div
-                key={item.label}
+                key={item.labelKey}
                 className="rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-4 sm:p-5"
               >
                 <div className="brand-gradient-text text-2xl font-extrabold tracking-tight">
                   {item.value}
                 </div>
-                <div className="mt-1 text-[14.5px] font-bold text-[var(--color-text-primary)]">
-                  {item.label}
+                <div className="mt-1 text-[15px] font-bold text-[var(--color-text-primary)]">
+                  {t(item.labelKey)}
                 </div>
-                <p className="mt-1.5 text-[13.5px] leading-snug text-[var(--color-text-secondary)]">
-                  {item.detail}
+                <p className="mt-1.5 text-[14px] leading-snug text-[var(--color-text-secondary)]">
+                  {t(item.detailKey)}
                 </p>
               </div>
             ))}
@@ -574,14 +626,151 @@ export default async function GmiPage({ params: { locale } }: Props) {
             </tbody>
           </table>
         </div>
+
+        {/* Measured Recall Visuals: Bounded 500-Session Walk & Paraphrase Recall Gap */}
+        <div className="mt-10 space-y-6">
+          <figure className="mx-auto max-w-[792px] overflow-hidden rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] shadow-xl">
+            <div className="bg-[#0B0F19] p-3 sm:p-4">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/blog/visuals/memory-recall-journey.svg"
+                width={760}
+                height={360}
+                loading="lazy"
+                alt={t('visualRecallAlt')}
+                className="h-auto w-full rounded-xl"
+              />
+            </div>
+            <figcaption className="border-t border-[var(--color-border-subtle)] px-5 py-3.5 text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">
+              <strong className="text-[var(--color-text-primary)]">{t('visualRecallCaptionTitle')}</strong>{' '}
+              {t('visualRecallCaptionBody')}
+            </figcaption>
+          </figure>
+
+          <figure className="mx-auto max-w-[792px] overflow-hidden rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] shadow-xl">
+            <div className="bg-[#0B0F19] p-3 sm:p-4">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/blog/visuals/persona-paraphrase-gap.svg"
+                width={760}
+                height={340}
+                loading="lazy"
+                alt={t('visualParaphraseAlt')}
+                className="h-auto w-full rounded-xl"
+              />
+            </div>
+            <figcaption className="border-t border-[var(--color-border-subtle)] px-5 py-3.5 text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">
+              <strong className="text-[var(--color-text-primary)]">{t('visualParaphraseCaptionTitle')}</strong>{' '}
+              {t('visualParaphraseCaptionBody')}
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      {/* Section 3.5: Active Anti-Sycophancy & False-Premise Guardrail */}
+      <section
+        id="guardrails"
+        className="scroll-mt-24 border-y border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] py-14 sm:py-16"
+      >
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
+            {t('guardrailsHeading')}
+          </h2>
+          <p className="mt-4 max-w-3xl text-[18px] leading-[1.68] text-[var(--color-text-secondary)]">
+            {t('guardrailsLead')}
+          </p>
+          <p className="mt-3 max-w-3xl text-[18px] leading-[1.68] text-[var(--color-text-secondary)]">
+            {t('guardrailGapBody')}
+          </p>
+
+          {/* Animated Pipeline Diagram */}
+          <figure className="mx-auto mt-8 max-w-[792px] overflow-hidden rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] shadow-2xl">
+            <div className="bg-[#0B0F19] p-3 sm:p-4">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/blog/visuals/sycophancy-guardrail-pipeline.svg"
+                width={760}
+                height={460}
+                loading="lazy"
+                alt={t('visualPipelineAlt')}
+                className="h-auto w-full rounded-xl"
+              />
+            </div>
+            <figcaption className="border-t border-[var(--color-border-subtle)] px-5 py-3.5 text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">
+              <strong className="text-[var(--color-text-primary)]">{t('visualPipelineCaptionTitle')}</strong>{' '}
+              {t('visualPipelineCaptionBody')}
+            </figcaption>
+          </figure>
+
+          {/* Blind Dual-Judge Metrics Grid */}
+          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {GUARDRAIL_METRICS.map((metric) => (
+              <div
+                key={metric.labelKey}
+                className="rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-5"
+              >
+                <div className="brand-gradient-text text-2xl font-extrabold tracking-tight">
+                  {metric.value}
+                </div>
+                <div className="mt-1.5 text-[15px] font-bold text-[var(--color-text-primary)]">
+                  {t(metric.labelKey)}
+                </div>
+                <p className="mt-2 text-[14px] leading-relaxed text-[var(--color-text-secondary)]">
+                  {t(metric.detailKey)}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          {/* 3-Stage Runtime Mechanism */}
+          <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-3">
+            {GUARDRAIL_STAGES.map((stage) => (
+              <div
+                key={stage.titleKey}
+                className="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-5"
+              >
+                <h3 className="text-[17px] font-bold text-[var(--color-text-primary)]">
+                  {t(stage.titleKey)}
+                </h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
+                  {t(stage.bodyKey)}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          {/* Action Links */}
+          <div className="mt-7 flex flex-nowrap items-center gap-3 overflow-x-auto pb-1">
+            <a
+              href="https://docs.agentos.sh/features/guardrails"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg bg-[linear-gradient(135deg,#0e7490_0%,#6d28d9_52%,#a21caf_100%)] px-5 py-2.5 text-[15px] font-semibold text-white border border-white/15 hover:brightness-110 transition-all"
+            >
+              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+              <span>{t('guardrailCtaDocs')}</span>
+              <ExternalLink className="h-4 w-4" aria-hidden="true" />
+            </a>
+            <a
+              href="https://github.com/framerslab/agentos-bench"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.16] bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
+            >
+              <Github className="h-4 w-4" aria-hidden="true" />
+              <span>{t('guardrailCtaHarness')}</span>
+              <ExternalLink className="h-4 w-4" aria-hidden="true" />
+            </a>
+          </div>
+        </div>
       </section>
 
       {/* Section 4: TypeScript SDK Quickstart */}
       <section
         id="setup"
-        className="scroll-mt-24 border-y border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] py-14 sm:py-16"
+        className="mx-auto max-w-5xl scroll-mt-24 px-4 py-14 sm:px-6 sm:py-16 lg:px-8"
       >
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        <div>
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
             {t('setupHeading')}
           </h2>
@@ -615,8 +804,9 @@ export default async function GmiPage({ params: { locale } }: Props) {
       {/* Section 5: Open Research & Forthcoming 2027 Whitepaper */}
       <section
         id="research"
-        className="mx-auto max-w-5xl scroll-mt-24 px-4 py-14 sm:px-6 sm:py-16 lg:px-8"
+        className="scroll-mt-24 border-y border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] py-14 sm:py-16"
       >
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
         <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
           {t('researchHeading')}
         </h2>
@@ -729,19 +919,39 @@ export default async function GmiPage({ params: { locale } }: Props) {
             </a>
           </div>
         </div>
+
+        {/* Six Agent Memory Architectures Comparison Diagram */}
+        <figure className="mx-auto mt-8 max-w-[792px] overflow-hidden rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] shadow-xl">
+          <div className="bg-[#0B0F19] p-3 sm:p-4">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/blog/visuals/competitor-architecture-map.svg"
+              width={760}
+              height={480}
+              loading="lazy"
+              alt={t('visualArchMapAlt')}
+              className="h-auto w-full rounded-xl"
+            />
+          </div>
+          <figcaption className="border-t border-[var(--color-border-subtle)] px-5 py-3.5 text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">
+            <strong className="text-[var(--color-text-primary)]">{t('visualArchMapCaptionTitle')}</strong>{' '}
+            {t('visualArchMapCaptionBody')}
+          </figcaption>
+        </figure>
+        </div>
       </section>
 
       {/* Section 6: FAQ */}
       <section
         id="faq"
-        className="scroll-mt-24 border-t border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] py-14 sm:py-16"
+        className="scroll-mt-24 bg-[var(--color-background-primary)] py-14 sm:py-16"
       >
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
             {t('faqHeading')}
           </h2>
           <div className="mt-6 space-y-4">
-            {FAQ_ITEMS.map((item) => (
+            {faqItems.map((item) => (
               <div
                 key={item.q}
                 className="rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-5 sm:p-6"

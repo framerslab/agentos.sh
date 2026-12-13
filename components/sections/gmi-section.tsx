@@ -5,6 +5,7 @@ import {
   ArrowRight,
   Brain,
   Check,
+  ShieldCheck,
   X,
 } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
@@ -180,18 +181,64 @@ export function GMISection() {
           {/* Column headers — placed after rows for visual clarity on small screens */}
           <div className="max-w-3xl mx-auto grid grid-cols-2 gap-3 mt-3">
             <p
-              className="text-xs font-semibold uppercase tracking-wide text-center"
-              style={{ color: 'var(--color-text-muted)' }}
+              className="text-sm font-semibold text-center"
+              style={{ color: 'var(--color-text-secondary)' }}
             >
               {t('comparisonTraditionalLabel')}
             </p>
             <p
-              className="text-xs font-semibold uppercase tracking-wide text-center"
+              className="text-sm font-semibold text-center"
               style={{ color: 'var(--color-accent-primary)' }}
             >
               {t('comparisonGmiLabel')}
             </p>
           </div>
+        </motion.div>
+
+        {/* ---- Verified Anti-Sycophancy & Bounded Recall Highlight ---- */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="mb-14 max-w-4xl mx-auto rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-6 sm:p-7"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div className="flex items-center gap-2.5">
+              <ShieldCheck className="h-5 w-5 text-emerald-500 shrink-0" aria-hidden="true" />
+              <h3
+                className="text-xl sm:text-2xl font-bold"
+                style={{ color: 'var(--color-text-primary)' }}
+              >
+                {t('guardrailHighlightTitle')}
+              </h3>
+            </div>
+            <a
+              href={`${prefix}/gmi/#guardrails`}
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--color-text-link)] hover:underline"
+            >
+              <span>{t('guardrailHighlightCta')}</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+          </div>
+
+          <p
+            className="text-[16px] sm:text-[18px] leading-relaxed mb-5"
+            style={{ color: 'var(--color-text-secondary)' }}
+          >
+            {t('guardrailHighlightLead')}
+          </p>
+
+          <figure className="mx-auto max-w-[792px] overflow-hidden rounded-xl border border-[var(--color-border-subtle)] bg-[#0B0F19] p-3 sm:p-4">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/blog/visuals/sycophancy-guardrail-pipeline.svg"
+              width={760}
+              height={460}
+              loading="lazy"
+              alt={t('guardrailHighlightImgAlt')}
+              className="h-auto w-full rounded-lg"
+            />
+          </figure>
         </motion.div>
 
         {/* ---- Code example ---- */}
