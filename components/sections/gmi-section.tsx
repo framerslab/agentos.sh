@@ -209,14 +209,14 @@ export function GMISection() {
                 className="text-xl sm:text-2xl font-bold"
                 style={{ color: 'var(--color-text-primary)' }}
               >
-                Active Anti-Sycophancy &amp; Bounded 500-Session Recall
+                {t('guardrailHighlightTitle')}
               </h3>
             </div>
             <a
               href={`${prefix}/gmi/#guardrails`}
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--color-text-link)] hover:underline"
             >
-              <span>Full GMI Benchmarks</span>
+              <span>{t('guardrailHighlightCta')}</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </a>
           </div>
@@ -225,13 +225,7 @@ export function GMISection() {
             className="text-[16px] sm:text-[18px] leading-relaxed mb-5"
             style={{ color: 'var(--color-text-secondary)' }}
           >
-            <code className="rounded bg-slate-200/70 dark:bg-white/10 px-1.5 py-0.5 font-mono text-[15px]">
-              PremiseContradictionGuardrail
-            </code>{' '}
-            stops polite rollover before false premises poison long-term memory — lifting pushback from{' '}
-            <strong style={{ color: 'var(--color-text-primary)' }}>0% to 90.6%</strong> (100% to 3.1% rollover,{' '}
-            <strong style={{ color: 'var(--color-text-primary)' }}>+$0.0014</strong>/conv) alongside{' '}
-            <strong style={{ color: 'var(--color-text-primary)' }}>4.65x faster</strong> bounded 500-session entity graph recall.
+            {t('guardrailHighlightLead')}
           </p>
 
           <figure className="mx-auto max-w-[792px] overflow-hidden rounded-xl border border-[var(--color-border-subtle)] bg-[#0B0F19] p-3 sm:p-4">
@@ -241,7 +235,7 @@ export function GMISection() {
               width={760}
               height={460}
               loading="lazy"
-              alt="Stopping Sycophancy Before Memory Write: PremiseContradictionGuardrail raises false-premise pushback from 0% to 90.6% at +$0.0014 per conversation."
+              alt={t('guardrailHighlightImgAlt')}
               className="h-auto w-full rounded-lg"
             />
           </figure>

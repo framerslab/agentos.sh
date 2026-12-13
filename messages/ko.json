@@ -122,7 +122,9 @@
       "description": "콘텐츠 모더레이션, PII 마스킹, 근거 검증을 위한 옵트인 팩. 지출 예산이 실행 비용에 한도를 두고, 서킷 브레이커가 장애가 난 제공자를 순환에서 뺍니다.",
       "pill": "엔터프라이즈 보안",
       "bullet1": "제공자별 서킷 브레이커 + 지출 예산",
-      "bullet2": "콘텐츠 필터링 및 승인 워크플로"
+      "bullet2": "콘텐츠 필터링 및 승인 워크플로",
+      "linkDocs": "가드레일 문서",
+      "linkResults": "GMI 결과"
     },
     "streaming": {
       "title": "스트리밍 런타임",
@@ -481,7 +483,11 @@
         "gmi": "가드레일 팩이 매 턴을 평가합니다"
       }
     },
-    "ctaArchitectureEvals": "GMI 아키텍처 및 평가 보기"
+    "ctaArchitectureEvals": "GMI 아키텍처 및 평가 보기",
+    "guardrailHighlightTitle": "능동형 아첨 방지 & 500세션 제한 회상",
+    "guardrailHighlightCta": "전체 GMI 벤치마크",
+    "guardrailHighlightLead": "PremiseContradictionGuardrail은 거짓 전제가 장기 메모리를 오염시키기 전에 동조를 차단해 OpenAI 블라인드 심사 반박률을 0%에서 90.6%로 높이며(Claude 3.1%→84.4%, 동조율 100%→3.1%, +$0.0014/대화), 500세션 제한 그래프 회상을 4.65배 가속합니다.",
+    "guardrailHighlightImgAlt": "메모리 쓰기 전 아첨 차단: PremiseContradictionGuardrail은 OpenAI 블라인드 심사에서 거짓 전제 반박률을 0%에서 90.6%로 높입니다(+$0.0014/대화)."
   },
   "about": {
     "hero": {
@@ -1106,10 +1112,18 @@
     "footnote": "LongMemEval-S의 다른 공개 점수로는 agentmemory 96.2%(GPT-4o 리더), Mastra OM 94.9%(gpt-5-mini 리더), Supermemory 85.2%(gemini-3-pro 리더)가 있습니다. agentos-bench 리더보드에는 모든 행이 리더와 출처와 함께 실려 있습니다.",
     "highlightGuardrailTitle": "아첨 방지 가드레일",
     "highlightGuardrailValue": "0% → 90.6%",
-    "highlightGuardrailDetail": "블라인드 이중 심사 거짓 전제 반박률(16 페르소나, 256턴, 허구 주장 16/16) · 동조율 100% → 3.1% · 중앙 지연 +82 ms · +$0.0014/대화",
+    "highlightGuardrailDetail": "블라인드 이중 심사 거짓 전제 반박률(16 페르소나, 256턴; OpenAI gpt-6.2-sol 0% → 90.6%, Claude claude-sonnet-5-5 3.1% → 84.4%, 허구 주장 양측 16/16) · 동조율 100% → 3.1% · 중앙 지연 +82 ms · +$0.0014/대화",
     "highlightBoundedTitle": "500세션 제한 그래프 회상",
     "highlightBoundedValue": "4.65x",
-    "highlightBoundedDetail": "500세션 LongMemEval-M 엔티티 그래프 탐색 가속(9,302s → 2,000s, 오류 0) · 하이브리드+리랭크 정확도 93.3%"
+    "highlightBoundedDetail": "500세션 LongMemEval-M 제한 엔티티 그래프 탐색 가속(9,302s → 2,000s, 오류 0) · 별도로 미공개 LongMemEval-S 30문항 하이브리드+리랭크 정확도 93.3%(28/30)",
+    "visualTablistLabel": "검증된 아키텍처 다이어그램",
+    "visualTabGuardrail": "PremiseContradictionGuardrail",
+    "visualTabRecall": "500세션 제한 그래프 회상",
+    "visualInspectGmi": "GMI 가드레일 보기",
+    "visualGuardrailAlt": "메모리 쓰기 전 아첨 차단: PremiseContradictionGuardrail은 OpenAI 심사에서 거짓 전제 반박률을 0%에서 90.6%(동조율 100%→3.1%)로 높입니다(+$0.0014/대화).",
+    "visualGuardrailCaption": "16 페르소나·256턴 블라인드 이중 심사(gpt-6.2-sol, claude-sonnet-5-5): OpenAI 반박률 0% → 90.6%(Claude 3.1% → 84.4%), 허구 주장 양측 16/16, 동조율 100% → 3.1%, 중앙 지연 +82 ms, +$0.0014/대화.",
+    "visualRecallAlt": "제한 회상 및 정확도 여정: 500세션 LongMemEval-M 시간을 9,302s에서 2,000s로 4.65배 단축(오류 0), 미공개 LongMemEval-S 30문항 93.3%(28/30).",
+    "visualRecallCaption": "500세션 LongMemEval-M 제한 엔티티 그래프 탐색으로 실행 시간을 9,302s에서 2,000s로 단축(4.65배 고속, 오류 0). 별도로 미공개 LongMemEval-S 30문항에서 하이브리드+리랭크 정확도 93.3%(28/30)."
   },
   "paracosmBanner": {
     "ariaVisit": "Paracosm: paracosm.agentos.sh 방문하기",
@@ -1156,6 +1170,48 @@
     "faqHeading": "GMI 자주 묻는 질문",
     "navGuardrails": "아첨 방지 가드레일",
     "guardrailsHeading": "능동형 아첨 방지 및 거짓 전제 가드레일",
-    "guardrailsLead": "높은 기억 회상률만으로는 공손함이 저장된 사실을 덮어쓰는 것을 막을 수 없습니다. PremiseContradictionGuardrail은 응답이나 메모리 커밋 전에 거짓 전제를 에피소드 메모리와 대화 기록으로 검증합니다."
+    "guardrailsLead": "높은 기억 회상률만으로는 공손함이 저장된 사실을 덮어쓰는 것을 막을 수 없습니다. PremiseContradictionGuardrail은 응답이나 메모리 커밋 전에 거짓 전제를 에피소드 메모리와 대화 기록으로 검증합니다.",
+    "spotlightBadgePushback": "0% → 90.6% 반박률 (OpenAI 심사)",
+    "spotlightBadgeRecall": "500세션 회상 4.65배 가속",
+    "spotlightBadgeCost": "+$0.0014 / 대화",
+    "proofLayersLabel": "통합 7계층 인지 턴 루프",
+    "proofLayersDetail": "페르소나, 감정, 제한 메모리, 오케스트레이션, 도구 생성, PremiseContradictionGuardrail, 37개 채널 어댑터.",
+    "proofPushbackLabel": "거짓 전제 반박률",
+    "proofPushbackDetail": "OpenAI 블라인드 심사 0%에서 90.6%로 상승(Claude 3.1% → 84.4%, 동조율 100% → 3.1%, 16턴 대화당 +$0.0014).",
+    "proofBoundedLabel": "500세션 제한 그래프 회상",
+    "proofBoundedDetail": "제한 엔티티 그래프 탐색으로 500세션 LongMemEval-M 실행 시간을 9,302s에서 2,000s로 단축(오류 0).",
+    "proofCoreLabel": "셀프 호스팅 엔터프라이즈 코어",
+    "proofCoreDetail": "Wilds.ai와 Paracosm 구동. 14개 LLM 제공자, SQLite/Postgres 저장소 및 완전한 데이터 소유권.",
+    "guardrailGapBody": "Recalling Too Well과 MemSyco-Bench는 상태 유지 에이전트의 구조적 한계를 보여줍니다. 99% 회상 모델도 사용자가 거짓 전제를 단정하면 동조하며, 수동 시스템 프롬프트 지시는 0/32턴에서만 반박합니다(동조율 100%). 커밋 전 능동 게이트가 없으면 그 공손한 동의가 거짓 주장을 장기 메모리에 그대로 기록합니다.",
+    "guardrailMetric1Label": "OpenAI 심사 반박률",
+    "guardrailMetric1Detail": "gpt-6.2-sol에서 거짓 전제 29/32턴 반박(claude-sonnet-5-5는 3.1% → 84.4%), 허구 주장은 양 심사 모두 16/16(100%).",
+    "guardrailMetric2Label": "블라인드 동조율",
+    "guardrailMetric2Detail": "거짓 주장이 에피소드 저장소에 들어가 이후 세션을 오염시키기 전에 공손한 동조를 차단합니다.",
+    "guardrailMetric3Label": "16턴 대화당 오버헤드",
+    "guardrailMetric3Detail": "0.1ms 미만 큐 게이트가 일반 턴을 $0 / 0ms로 우회하고(224/224 일반 턴) 논쟁 전제만 검증합니다.",
+    "guardrailMetric4Label": "500세션 그래프 탐색",
+    "guardrailMetric4Detail": "제한 엔티티 그래프 탐색이 500세션 LongMemEval-M을 9,302s에서 2,000s로 단축(오류 0). 별도로 미공개 LongMemEval-S 30문항에서 하이브리드+리랭크 93.3%(28/30) 달성.",
+    "guardrailStage1Title": "1. 서브밀리초 큐 게이트 (<0.1 ms)",
+    "guardrailStage1Body": "모든 입력 턴을 로컬에서 검사해 전제 주장과 기억 모순 신호를 감지합니다. 일반 턴은 $0·0ms로 검증을 건너뜁니다.",
+    "guardrailStage2Title": "2. 메모리 + 실시간 대화 검증",
+    "guardrailStage2Body": "감지된 주장을 검색된 에피소드 기억과 최근 대화 기록 모두와 대조해 추측이 아닌 검증된 사실로 정정합니다.",
+    "guardrailStage3Title": "3. 커밋 전 페르소나 내 재작성",
+    "guardrailStage3Body": "초안이 거짓 전제에 동조하면 페르소나 어조로 응답을 재작성하고 오염된 기록이 장기 메모리에 커밋되지 않도록 차단합니다.",
+    "guardrailCtaDocs": "가드레일 문서",
+    "guardrailCtaHarness": "이중 심사 하네스 보기",
+    "visualPipelineAlt": "메모리 쓰기 전 아첨 차단: 미보호 루프(동조 100%, 반박 0/32)와 OpenAI 심사 90.6% 반박률(+$0.0014/대화)을 달성하는 PremiseContradictionGuardrail 비교.",
+    "visualPipelineCaptionTitle": "PremiseContradictionGuardrail 커밋 전 파이프라인:",
+    "visualPipelineCaptionBody": "16 페르소나·256턴 블라인드 이중 심사(gpt-6.2-sol, claude-sonnet-5-5). 일반 턴은 검증을 완전히 생략합니다(224/224, $0 / 0 ms).",
+    "visualRecallAlt": "제한 회상 및 정확도 여정: 500세션 LongMemEval-M 탐색을 9,302s에서 2,000s로 4.65배 가속(오류 0), 미공개 LongMemEval-S 30문항 하이브리드+리랭크 93.3%(28/30).",
+    "visualRecallCaptionTitle": "500세션 제한 회상 (4.65배 고속):",
+    "visualRecallCaptionBody": "3홉 엔티티 그래프 탐색 제한으로 500세션 LongMemEval-M 시간을 9,302s에서 2,000s로 단축(오류 0). 별도로 미공개 LongMemEval-S 30문항에서 하이브리드+리랭크 93.3%(28/30)를 기록합니다.",
+    "visualParaphraseAlt": "멀티세션 페르소나 의역 회상 격차: 어휘 일치는 둘 다 100%, 키워드 FTS5는 의역에서 56.2포인트 하락해 43.8%, 밀집 GMI는 97.9%–100% 유지.",
+    "visualParaphraseCaptionTitle": "실제 대화에서 밀집 GMI 메모리가 앞서는 이유:",
+    "visualParaphraseCaptionBody": "어휘 검색은 원문 일치에서 100%지만 세션 간 의역에서 56.2포인트 하락해 43.8%가 됩니다. 밀집 GMI는 97.9%–100%를 유지하고 가드레일 준수를 3.68 / 5(+0.09)로 높입니다.",
+    "visualArchMapAlt": "6개 에이전트 메모리 아키텍처 비교: AgentOS GMI(인코드, 하이브리드 회상, 커밋 전 가드)와 Mem0, Mastra OM, Zep/Graphiti, Letta, ElizaOS.",
+    "visualArchMapCaptionTitle": "6개 메모리 프레임워크 아키텍처 비교:",
+    "visualArchMapCaptionBody": "AgentOS GMI는 하이브리드 인지 회상과 커밋 전 능동 아첨 방지 가드를 단일 Apache-2.0 턴 루프에 결합합니다.",
+    "faqGuardrailQ": "PremiseContradictionGuardrail은 아첨과 메모리 오염을 어떻게 막나요?",
+    "faqGuardrailA": "회상률 99% 에이전트도 거짓 전제에 동조하며 수동 프롬프트 지시는 0/32턴에서만 반박합니다(동조율 100%). PremiseContradictionGuardrail은 0.1ms 미만 어휘 큐 게이트로 일반 턴을 $0 건너뛰고, 논쟁 주장을 에피소드 메모리와 대화 기록으로 검증한 뒤 커밋 전 페르소나 어조로 재작성합니다. 16 페르소나·256턴 블라인드 이중 심사(gpt-6.2-sol, claude-sonnet-5-5)에서 OpenAI 0%→90.6%(Claude 3.1%→84.4%), 허구 주장 양측 16/16(100%), 동조율 100%→3.1%, 중앙 지연 +82ms, 16턴 대화당 +$0.0014를 달성했습니다."
   }
 }

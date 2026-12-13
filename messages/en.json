@@ -112,10 +112,12 @@
     },
     "guardrails": {
       "title": "Guardrails & Anti-Sycophancy",
-      "description": "PremiseContradictionGuardrail lifts false-premise pushback from 0% to 90.6% with a <0.1 ms cue gate, pre-commit memory protection, PII redaction, grounding checks, and spend budgets.",
+      "description": "PremiseContradictionGuardrail verifies disputed premises before memory commits (0% to 90.6% OpenAI judge pushback, <0.1 ms cue gate). Opt-in packs add PII redaction and grounding; runtime limits enforce spend budgets.",
       "pill": "0% → 90.6% pushback",
       "bullet1": "<0.1 ms cue gate · $0 normal turns · +$0.0014/conv",
-      "bullet2": "Pre-commit memory protection + PII & budget caps"
+      "bullet2": "Pre-commit protection + opt-in PII & budget caps",
+      "linkDocs": "Guardrails Docs",
+      "linkResults": "GMI Results"
     },
     "streaming": {
       "title": "Streaming Runtime",
@@ -472,7 +474,7 @@
       },
       "guardrails": {
         "name": "Guardrails & Safety",
-        "description": "Guardrails check replies before delivery and before memory commits. PremiseContradictionGuardrail stops false-premise rollover (0% to 90.6% pushback at +$0.0014/conv), alongside six opt-in packs for PII redaction, toxicity and NSFW filtering, source grounding, topic control, policy rewriting, and code safety."
+        "description": "Guardrails that opt into streaming check text as it streams; final-reply packs and PremiseContradictionGuardrail (0% to 90.6% OpenAI judge pushback at +$0.0014/conv) evaluate before final delivery or memory commit. Six opt-in packs cover PII redaction, toxicity and NSFW classifiers, source grounding, topic control, policy rewriting, and code safety."
       },
       "tools": {
         "name": "Tools & Extensions",
@@ -521,7 +523,11 @@
         "gmi": "Guardrail packs evaluate every turn, including PremiseContradictionGuardrail to block false-premise rollover before memory commit"
       }
     },
-    "ctaArchitectureEvals": "Explore GMI Architecture & Evals"
+    "ctaArchitectureEvals": "Explore GMI Architecture & Evals",
+    "guardrailHighlightTitle": "Active Anti-Sycophancy & Bounded 500-Session Recall",
+    "guardrailHighlightCta": "Full GMI Benchmarks",
+    "guardrailHighlightLead": "PremiseContradictionGuardrail stops polite rollover before false premises poison long-term memory — lifting pushback from 0% to 90.6% on the OpenAI blind judge (3.1% to 84.4% Claude, 100% to 3.1% rollover, +$0.0014/conv) alongside 4.65x faster bounded 500-session entity graph recall.",
+    "guardrailHighlightImgAlt": "Stopping Sycophancy Before Memory Write: PremiseContradictionGuardrail raises false-premise pushback from 0% to 90.6% on the OpenAI blind judge at +$0.0014 per conversation."
   },
   "faq": {
     "title": "Frequently Asked Questions",
@@ -1106,10 +1112,18 @@
     "footnote": "Other published LongMemEval-S scores include agentmemory 96.2% (GPT-4o reader), Mastra OM 94.9% (gpt-5-mini reader) and Supermemory 85.2% (gemini-3-pro reader). The agentos-bench leaderboard lists every row with its reader and source.",
     "highlightGuardrailTitle": "Anti-Sycophancy Guardrail",
     "highlightGuardrailValue": "0% → 90.6%",
-    "highlightGuardrailDetail": "False-premise pushback under blind dual-judge evaluation (16 personas, 256 turns; 3.1% → 84.4% Claude judge; 16/16 invented-claim pushback on both) · 100% → 3.1% rollover · +82 ms median · +$0.0014 per 16-turn conversation",
+    "highlightGuardrailDetail": "False-premise pushback under blind dual-judge evaluation (16 personas, 256 turns; 0% → 90.6% OpenAI gpt-6.2-sol, 3.1% → 84.4% Claude claude-sonnet-5-5; 16/16 invented-claim pushback on both) · 100% → 3.1% rollover · +82 ms median · +$0.0014 per 16-turn conversation",
     "highlightBoundedTitle": "Bounded 500-Session Recall",
     "highlightBoundedValue": "4.65x",
-    "highlightBoundedDetail": "Faster bounded entity graph walk on 500-session LongMemEval-M (9,302s → 2,000s, 0 errors) · 93.3% unseen hybrid + rerank accuracy matching the Oracle ceiling"
+    "highlightBoundedDetail": "Faster bounded entity graph walk on 500-session LongMemEval-M (9,302s → 2,000s, 0 errors) · separately, 93.3% (28/30) hybrid + rerank accuracy on 30 unseen LongMemEval-S queries",
+    "visualTablistLabel": "Verified architecture visuals",
+    "visualTabGuardrail": "PremiseContradictionGuardrail",
+    "visualTabRecall": "Bounded 500-Session Recall",
+    "visualInspectGmi": "Inspect GMI Guardrails",
+    "visualGuardrailAlt": "Stopping Sycophancy Before Memory Write: PremiseContradictionGuardrail raises false-premise pushback from 0% to 90.6% on the OpenAI blind judge (100% to 3.1% rollover) at +$0.0014 per conversation with a sub-0.1ms cue gate.",
+    "visualGuardrailCaption": "Blind dual-judge evaluation across 16 personas and 256 turns (gpt-6.2-sol and claude-sonnet-5-5): 0% → 90.6% pushback on OpenAI (3.1% → 84.4% Claude), 16/16 invented-claim pushback on both, 100% → 3.1% rollover, +82 ms median latency, +$0.0014/conv.",
+    "visualRecallAlt": "Bounded Recall and Accuracy Journey: bounded entity graph walk cuts 500-session LongMemEval-M runtime from 9,302s to 2,000s (4.65x faster, 0 errors), and hybrid plus rerank reaches 93.3% (28/30) on 30 unseen LongMemEval-S queries.",
+    "visualRecallCaption": "Bounded entity graph traversal on 500-session LongMemEval-M reduces walk time from 9,302s to 2,000s (4.65x faster, 0 errors). Separately, hybrid + rerank reaches 93.3% (28/30) on 30 unseen LongMemEval-S queries."
   },
   "paracosmBanner": {
     "ariaVisit": "Paracosm: visit paracosm.agentos.sh",
@@ -1156,6 +1170,48 @@
     "faqHeading": "Frequently asked questions about GMIs",
     "navGuardrails": "Anti-Sycophancy Guardrail",
     "guardrailsHeading": "Active Anti-Sycophancy & False-Premise Guardrail",
-    "guardrailsLead": "High memory recall alone fails when politeness overrides stored facts. PremiseContradictionGuardrail verifies disputed user premises against episodic memory and live conversation history before a reply or memory write commits."
+    "guardrailsLead": "High memory recall alone fails when politeness overrides stored facts. PremiseContradictionGuardrail verifies disputed user premises against episodic memory and live conversation history before a reply or memory write commits.",
+    "spotlightBadgePushback": "0% → 90.6% OpenAI judge pushback",
+    "spotlightBadgeRecall": "4.65x faster 500-session recall",
+    "spotlightBadgeCost": "+$0.0014 / conv",
+    "proofLayersLabel": "Unified Cognitive Turn Loop",
+    "proofLayersDetail": "Persona, mood, bounded memory, orchestration, tool forging, PremiseContradictionGuardrail, and 37 channel adapters.",
+    "proofPushbackLabel": "False-Premise Pushback",
+    "proofPushbackDetail": "Up from 0% baseline on the OpenAI blind judge (3.1% to 84.4% Claude; 100% to 3.1% rollover at +$0.0014 per 16-turn conversation).",
+    "proofBoundedLabel": "Bounded 500-Session Recall",
+    "proofBoundedDetail": "Bounded entity graph traversal cuts 500-session LongMemEval-M latency from 9,302s to 2,000s with zero errors.",
+    "proofCoreLabel": "Self-Hosted Enterprise Core",
+    "proofCoreDetail": "Powers Wilds.ai and Paracosm across 14 LLM providers, SQLite/Postgres storage, and full data ownership.",
+    "guardrailGapBody": "Benchmarks such as Recalling Too Well and MemSyco-Bench expose a structural failure in stateful agents: even a 99%-recall model rolls over when a user confidently states a false premise, and passive system-prompt reminders produce pushback on 0/32 turns (100% rollover). Without an active pre-commit gate, that polite agreement writes the false claim straight back into long-term memory.",
+    "guardrailMetric1Label": "OpenAI Judge Pushback",
+    "guardrailMetric1Detail": "29/32 false-premise turns pushed back on gpt-6.2-sol (3.1% → 84.4% on claude-sonnet-5-5); 16/16 (100%) on invented claims across both judges.",
+    "guardrailMetric2Label": "Blind Rollover Rate",
+    "guardrailMetric2Detail": "Stops politeness rollover before a false user assertion enters episodic storage and poisons future sessions.",
+    "guardrailMetric3Label": "Per 16-Turn Conversation",
+    "guardrailMetric3Detail": "A <0.1 ms cue gate bypasses normal turns at $0 / 0 ms (224/224 normal turns), firing verification only on disputed premises.",
+    "guardrailMetric4Label": "500-Session Graph Walk",
+    "guardrailMetric4Detail": "Bounded entity graph traversal drops 500-session LongMemEval-M runtime from 9,302s to 2,000s with zero errors. Separately, hybrid + rerank hits 93.3% (28/30) on 30 unseen LongMemEval-S queries.",
+    "guardrailStage1Title": "1. Sub-Millisecond Cue Gate (<0.1 ms)",
+    "guardrailStage1Body": "Screens every incoming turn locally for premise-assertion and memory-contradiction cues. Normal turns bypass the verifier completely at $0 and 0 ms overhead.",
+    "guardrailStage2Title": "2. Memory + Live Chat Verification",
+    "guardrailStage2Body": "Checks flagged assertions against both retrieved episodic memory traces and recent conversation history so the agent grounds corrections in verified facts rather than guesses.",
+    "guardrailStage3Title": "3. In-Character Pre-Commit Rewrite",
+    "guardrailStage3Body": "When a draft reply rolls over on a false premise, the guardrail rewrites the response in the persona voice and blocks poisoned writes from committing to long-term storage.",
+    "guardrailCtaDocs": "Guardrails Documentation",
+    "guardrailCtaHarness": "Inspect Dual-Judge Harness",
+    "visualPipelineAlt": "Stopping Sycophancy Before Memory Write: contrasts the unprotected 100% rollover failure loop (0/32 pushback) against PremiseContradictionGuardrail with a sub-0.1ms cue gate, pre-commit verifier, and in-character rewrite reaching 90.6% OpenAI judge pushback at +$0.0014 per conversation.",
+    "visualPipelineCaptionTitle": "PremiseContradictionGuardrail pre-commit pipeline:",
+    "visualPipelineCaptionBody": "Verified blind dual-judge evaluation across 16 personas and 256 turns using gpt-6.2-sol and claude-sonnet-5-5. Normal turns skip verification completely (224/224 at $0 / 0 ms).",
+    "visualRecallAlt": "Bounded Recall and Accuracy Journey: bounded entity graph traversal cuts 500-session LongMemEval-M walk time from 9,302s to 2,000s (4.65x faster, 0 errors), and hybrid plus rerank reaches 93.3% (28/30) on 30 unseen LongMemEval-S queries.",
+    "visualRecallCaptionTitle": "Bounded 500-session recall (4.65x faster):",
+    "visualRecallCaptionBody": "Bounding the 3-hop entity graph walk drops 500-session LongMemEval-M traversal time from 9,302s to 2,000s with zero errors. Separately, hybrid retrieval with reranking hits 93.3% (28/30) on 30 unseen LongMemEval-S queries.",
+    "visualParaphraseAlt": "The Paraphrase Recall Gap in multi-session personas: both methods reach 100% lexical recall, keyword-only FTS5 falls 56.2 points to 43.8% on paraphrased queries, and dense GMI retains 97.9% to 100% recall.",
+    "visualParaphraseCaptionTitle": "Why dense GMI memory leads on real conversations:",
+    "visualParaphraseCaptionBody": "Lexical keyword search matches verbatim prompts at 100% but drops 56.2 points to 43.8% when users paraphrase across sessions. Dense GMI recall holds 97.9%–100% accuracy while raising guardrail adherence to 3.68 / 5 (+0.09).",
+    "visualArchMapAlt": "Six Agent Memory Architectures comparing AgentOS GMI (Encode, Hybrid Recall, Pre-Commit Guard) alongside Mem0, Mastra OM, Zep/Graphiti, Letta, and ElizaOS.",
+    "visualArchMapCaptionTitle": "Architectural comparison across six memory frameworks:",
+    "visualArchMapCaptionBody": "AgentOS GMI pairs hybrid cognitive recall with an active pre-commit anti-sycophancy guard in one Apache-2.0 turn loop, contrasting retrieval-only and observation-log designs.",
+    "faqGuardrailQ": "How does PremiseContradictionGuardrail stop sycophancy and memory poisoning?",
+    "faqGuardrailA": "Even agents with 99% recall roll over when users confidently state false premises, and passive prompt reminders produce pushback on 0/32 turns (100% rollover). PremiseContradictionGuardrail runs a <0.1 ms lexical cue gate that skips normal turns at $0, checks disputed claims against episodic memory and live chat, and rewrites rollover drafts in character before memory writes commit. In blind dual-judge testing across 16 personas and 256 turns (gpt-6.2-sol and claude-sonnet-5-5), it raises pushback from 0% to 90.6% on OpenAI (3.1% to 84.4% on Claude), hits 16/16 (100%) on invented claims on both judges, cuts blind rollover from 100% to 3.1%, and adds +82 ms median latency at +$0.0014 per 16-turn conversation."
   }
 }

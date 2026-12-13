@@ -87,61 +87,61 @@ export async function generateMetadata({ params: { locale } }: Props): Promise<M
 const PROOF_METRICS = [
   {
     value: '7 Layers',
-    label: 'Unified Cognitive Turn Loop',
-    detail: 'Persona, mood, bounded memory, orchestration, tool forging, PremiseContradictionGuardrail, and 37 channel adapters.',
+    labelKey: 'proofLayersLabel',
+    detailKey: 'proofLayersDetail',
   },
   {
     value: '90.6%',
-    label: 'False-Premise Pushback',
-    detail: 'Up from 0% baseline under blind dual-judge eval (100% to 3.1% rollover at +$0.0014 per 16-turn conversation).',
+    labelKey: 'proofPushbackLabel',
+    detailKey: 'proofPushbackDetail',
   },
   {
     value: '4.65x Faster',
-    label: 'Bounded 500-Session Recall',
-    detail: 'Bounded entity graph traversal cuts LongMemEval-M latency from 9,302s to 2,000s with zero errors.',
+    labelKey: 'proofBoundedLabel',
+    detailKey: 'proofBoundedDetail',
   },
   {
     value: 'Apache 2.0',
-    label: 'Self-Hosted Enterprise Core',
-    detail: 'Powers Wilds.ai and Paracosm across 14 LLM providers, SQLite/Postgres storage, and full data ownership.',
+    labelKey: 'proofCoreLabel',
+    detailKey: 'proofCoreDetail',
   },
 ] as const;
 
 const GUARDRAIL_METRICS = [
   {
     value: '0% → 90.6%',
-    label: 'OpenAI Judge Pushback',
-    detail: '29/32 false-premise turns pushed back on gpt-6.2-sol (3.1% → 84.4% on claude-sonnet-5-5); 16/16 (100%) on invented claims across both judges.',
+    labelKey: 'guardrailMetric1Label',
+    detailKey: 'guardrailMetric1Detail',
   },
   {
     value: '100% → 3.1%',
-    label: 'Blind Rollover Rate',
-    detail: 'Stops politeness rollover before a false user assertion enters episodic storage and poisons future sessions.',
+    labelKey: 'guardrailMetric2Label',
+    detailKey: 'guardrailMetric2Detail',
   },
   {
     value: '+82 ms · +$0.0014',
-    label: 'Per 16-Turn Conversation',
-    detail: 'A <0.1 ms cue gate bypasses normal turns at $0 / 0 ms (224/224 normal turns), firing verification only on disputed premises.',
+    labelKey: 'guardrailMetric3Label',
+    detailKey: 'guardrailMetric3Detail',
   },
   {
     value: '4.65x Faster',
-    label: '500-Session Graph Walk',
-    detail: 'Bounded entity graph traversal drops LongMemEval-M runtime from 9,302s to 2,000s with zero errors and 93.3% unseen hybrid + rerank accuracy.',
+    labelKey: 'guardrailMetric4Label',
+    detailKey: 'guardrailMetric4Detail',
   },
 ] as const;
 
 const GUARDRAIL_STAGES = [
   {
-    title: '1. Sub-Millisecond Cue Gate (<0.1 ms)',
-    body: 'Screens every incoming turn locally for premise-assertion and memory-contradiction cues. Normal turns bypass the verifier completely at $0 and 0 ms overhead.',
+    titleKey: 'guardrailStage1Title',
+    bodyKey: 'guardrailStage1Body',
   },
   {
-    title: '2. Memory + Live Chat Verification',
-    body: 'Checks flagged assertions against both retrieved episodic memory traces and recent conversation history so the agent grounds corrections in verified facts rather than guesses.',
+    titleKey: 'guardrailStage2Title',
+    bodyKey: 'guardrailStage2Body',
   },
   {
-    title: '3. In-Character Pre-Commit Rewrite',
-    body: 'When a draft reply rolls over on a false premise, the guardrail rewrites the response in the persona voice and blocks poisoned writes from committing to long-term storage.',
+    titleKey: 'guardrailStage3Title',
+    bodyKey: 'guardrailStage3Body',
   },
 ] as const;
 
@@ -289,10 +289,6 @@ const FAQ_ITEMS = [
     a: 'AgentOS GMIs run in production on Wilds.ai to power persistent interactive companions with hybrid retrieval and two-layer GraphRAG world lore, and in Paracosm to run cohorts of HEXACO digital twins that playtest games and simulate user behavior.',
   },
   {
-    q: 'How does PremiseContradictionGuardrail stop sycophancy and memory poisoning?',
-    a: 'Even agents with 99% recall roll over when users confidently state false premises, and passive prompt reminders fail 0/32 turns. PremiseContradictionGuardrail runs a <0.1 ms lexical cue gate that skips normal turns at $0, checks disputed claims against episodic memory and live chat, and rewrites rollover drafts in character before memory writes commit. In blind dual-judge testing across 16 personas and 256 turns (gpt-6.2-sol and claude-sonnet-5-5), it raises pushback from 0% to 90.6% on OpenAI (3.1% to 84.4% on Claude), hits 16/16 (100%) on invented claims on both judges, cuts blind rollover from 100% to 3.1%, and adds +82 ms median latency at +$0.0014 per 16-turn conversation.',
-  },
-  {
     q: 'When will the formal GMI technical research paper be published?',
     a: 'Framers Lab is preparing a formal technical paper on Generalized Mind Instances covering cognitive architecture, hybrid and GraphRAG memory retrieval, bounded 500-session recall, and anti-sycophancy evaluations, scheduled for release in 2027 alongside reproducible Apache-2.0 benchmarks in agentos-bench.',
   },
@@ -302,6 +298,11 @@ export default async function GmiPage({ params: { locale } }: Props) {
   const t = await getTranslations({ locale: locale as Locale, namespace: 'gmiPage' });
   const prefix = locale === 'en' ? '' : `/${locale}`;
   const pageUrl = canonical(locale, '/gmi');
+  const faqItems = [
+    ...FAQ_ITEMS.slice(0, 4),
+    { q: t('faqGuardrailQ'), a: t('faqGuardrailA') },
+    FAQ_ITEMS[4],
+  ];
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -351,7 +352,7 @@ export default async function GmiPage({ params: { locale } }: Props) {
       },
       {
         '@type': 'FAQPage',
-        mainEntity: FAQ_ITEMS.map((item) => ({
+        mainEntity: faqItems.map((item) => ({
           '@type': 'Question',
           name: item.q,
           acceptedAnswer: {
@@ -451,17 +452,17 @@ export default async function GmiPage({ params: { locale } }: Props) {
           <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {PROOF_METRICS.map((item) => (
               <div
-                key={item.label}
+                key={item.labelKey}
                 className="rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-4 sm:p-5"
               >
                 <div className="brand-gradient-text text-2xl font-extrabold tracking-tight">
                   {item.value}
                 </div>
                 <div className="mt-1 text-[15px] font-bold text-[var(--color-text-primary)]">
-                  {item.label}
+                  {t(item.labelKey)}
                 </div>
                 <p className="mt-1.5 text-[14px] leading-snug text-[var(--color-text-secondary)]">
-                  {item.detail}
+                  {t(item.detailKey)}
                 </p>
               </div>
             ))}
@@ -634,13 +635,13 @@ export default async function GmiPage({ params: { locale } }: Props) {
                 width={760}
                 height={360}
                 loading="lazy"
-                alt="Bounded Recall and Accuracy Journey: bounded entity graph traversal cuts 500-session LongMemEval-M walk time from 9,302s to 2,000s (4.65x faster, 0 errors), and hybrid plus rerank reaches 93.3% accuracy on unseen LongMemEval-S."
+                alt={t('visualRecallAlt')}
                 className="h-auto w-full rounded-xl"
               />
             </div>
             <figcaption className="border-t border-[var(--color-border-subtle)] px-5 py-3.5 text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">
-              <strong className="text-[var(--color-text-primary)]">Bounded 500-session recall (4.65x faster):</strong>{' '}
-              Bounding the 3-hop entity graph walk drops 500-session LongMemEval-M traversal time from 9,302s to 2,000s with zero errors, while hybrid retrieval with reranking hits 93.3% (28/30) on unseen LongMemEval-S queries.
+              <strong className="text-[var(--color-text-primary)]">{t('visualRecallCaptionTitle')}</strong>{' '}
+              {t('visualRecallCaptionBody')}
             </figcaption>
           </figure>
 
@@ -652,13 +653,13 @@ export default async function GmiPage({ params: { locale } }: Props) {
                 width={760}
                 height={340}
                 loading="lazy"
-                alt="The Paraphrase Recall Gap in multi-session personas: both methods reach 100% lexical recall, keyword-only FTS5 falls 56.2 points to 43.8% on paraphrased queries, and dense GMI retains 97.9% to 100% recall."
+                alt={t('visualParaphraseAlt')}
                 className="h-auto w-full rounded-xl"
               />
             </div>
             <figcaption className="border-t border-[var(--color-border-subtle)] px-5 py-3.5 text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">
-              <strong className="text-[var(--color-text-primary)]">Why dense GMI memory leads on real conversations:</strong>{' '}
-              Lexical keyword search matches verbatim prompts at 100% but drops 56.2 points to 43.8% when users paraphrase across sessions. Dense GMI recall holds 97.9%–100% accuracy while raising guardrail adherence to 3.68 / 5 (+0.09).
+              <strong className="text-[var(--color-text-primary)]">{t('visualParaphraseCaptionTitle')}</strong>{' '}
+              {t('visualParaphraseCaptionBody')}
             </figcaption>
           </figure>
         </div>
@@ -677,11 +678,7 @@ export default async function GmiPage({ params: { locale } }: Props) {
             {t('guardrailsLead')}
           </p>
           <p className="mt-3 max-w-3xl text-[18px] leading-[1.68] text-[var(--color-text-secondary)]">
-            Benchmarks such as <em className="text-[var(--color-text-primary)]">Recalling Too Well</em> and{' '}
-            <code className="rounded bg-slate-200/70 dark:bg-white/10 px-1.5 py-0.5 font-mono text-[15px]">
-              MemSyco-Bench
-            </code>{' '}
-            expose a structural failure in stateful agents: even a 99%-recall model rolls over when a user confidently states a false premise, and passive system-prompt reminders fail 0/32 turns. Without an active pre-commit gate, that polite agreement writes the false claim straight back into long-term memory.
+            {t('guardrailGapBody')}
           </p>
 
           {/* Animated Pipeline Diagram */}
@@ -693,15 +690,13 @@ export default async function GmiPage({ params: { locale } }: Props) {
                 width={760}
                 height={460}
                 loading="lazy"
-                alt="Stopping Sycophancy Before Memory Write: contrasts the unprotected 100% rollover failure loop (0/32 pushback) against PremiseContradictionGuardrail with a sub-0.1ms cue gate, pre-commit verifier, and in-character rewrite reaching 90.6% pushback at +$0.0014 per conversation."
+                alt={t('visualPipelineAlt')}
                 className="h-auto w-full rounded-xl"
               />
             </div>
             <figcaption className="border-t border-[var(--color-border-subtle)] px-5 py-3.5 text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">
-              <strong className="text-[var(--color-text-primary)]">PremiseContradictionGuardrail pre-commit pipeline:</strong>{' '}
-              Verified blind dual-judge evaluation across 16 personas and 256 turns using{' '}
-              <code className="font-mono text-[14px]">gpt-6.2-sol</code> and{' '}
-              <code className="font-mono text-[14px]">claude-sonnet-5-5</code>. Normal turns skip verification completely (224/224 at $0 / 0 ms).
+              <strong className="text-[var(--color-text-primary)]">{t('visualPipelineCaptionTitle')}</strong>{' '}
+              {t('visualPipelineCaptionBody')}
             </figcaption>
           </figure>
 
@@ -709,17 +704,17 @@ export default async function GmiPage({ params: { locale } }: Props) {
           <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {GUARDRAIL_METRICS.map((metric) => (
               <div
-                key={metric.label}
+                key={metric.labelKey}
                 className="rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-5"
               >
                 <div className="brand-gradient-text text-2xl font-extrabold tracking-tight">
                   {metric.value}
                 </div>
                 <div className="mt-1.5 text-[15px] font-bold text-[var(--color-text-primary)]">
-                  {metric.label}
+                  {t(metric.labelKey)}
                 </div>
                 <p className="mt-2 text-[14px] leading-relaxed text-[var(--color-text-secondary)]">
-                  {metric.detail}
+                  {t(metric.detailKey)}
                 </p>
               </div>
             ))}
@@ -729,14 +724,14 @@ export default async function GmiPage({ params: { locale } }: Props) {
           <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-3">
             {GUARDRAIL_STAGES.map((stage) => (
               <div
-                key={stage.title}
+                key={stage.titleKey}
                 className="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-5"
               >
                 <h3 className="text-[17px] font-bold text-[var(--color-text-primary)]">
-                  {stage.title}
+                  {t(stage.titleKey)}
                 </h3>
                 <p className="mt-2 text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
-                  {stage.body}
+                  {t(stage.bodyKey)}
                 </p>
               </div>
             ))}
@@ -751,7 +746,7 @@ export default async function GmiPage({ params: { locale } }: Props) {
               className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg bg-[linear-gradient(135deg,#0e7490_0%,#6d28d9_52%,#a21caf_100%)] px-5 py-2.5 text-[15px] font-semibold text-white border border-white/15 hover:brightness-110 transition-all"
             >
               <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-              <span>Guardrails Documentation</span>
+              <span>{t('guardrailCtaDocs')}</span>
               <ExternalLink className="h-4 w-4" aria-hidden="true" />
             </a>
             <a
@@ -761,7 +756,7 @@ export default async function GmiPage({ params: { locale } }: Props) {
               className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.16] bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
             >
               <Github className="h-4 w-4" aria-hidden="true" />
-              <span>Inspect Dual-Judge Harness</span>
+              <span>{t('guardrailCtaHarness')}</span>
               <ExternalLink className="h-4 w-4" aria-hidden="true" />
             </a>
           </div>
@@ -932,13 +927,13 @@ export default async function GmiPage({ params: { locale } }: Props) {
               width={760}
               height={480}
               loading="lazy"
-              alt="Six Agent Memory Architectures comparing AgentOS GMI (Encode, Hybrid Recall, Pre-Commit Guard) alongside Mem0, Mastra OM, Zep/Graphiti, Letta, and ElizaOS."
+              alt={t('visualArchMapAlt')}
               className="h-auto w-full rounded-xl"
             />
           </div>
           <figcaption className="border-t border-[var(--color-border-subtle)] px-5 py-3.5 text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">
-            <strong className="text-[var(--color-text-primary)]">Architectural comparison across six memory frameworks:</strong>{' '}
-            AgentOS GMI pairs hybrid cognitive recall with an active pre-commit anti-sycophancy guard in one Apache-2.0 turn loop, contrasting retrieval-only and observation-log designs.
+            <strong className="text-[var(--color-text-primary)]">{t('visualArchMapCaptionTitle')}</strong>{' '}
+            {t('visualArchMapCaptionBody')}
           </figcaption>
         </figure>
         </div>
@@ -954,7 +949,7 @@ export default async function GmiPage({ params: { locale } }: Props) {
             {t('faqHeading')}
           </h2>
           <div className="mt-6 space-y-4">
-            {FAQ_ITEMS.map((item) => (
+            {faqItems.map((item) => (
               <div
                 key={item.q}
                 className="rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-5 sm:p-6"

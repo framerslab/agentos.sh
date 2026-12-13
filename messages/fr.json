@@ -122,7 +122,9 @@
       "description": "Des packs optionnels pour la modération de contenu, le masquage des PII et la vérification des sources. Les budgets de dépense plafonnent le coût d’une exécution, et les disjoncteurs retirent de la rotation un fournisseur défaillant.",
       "pill": "Sécurité Entreprise",
       "bullet1": "Disjoncteurs par fournisseur + budgets de dépense",
-      "bullet2": "Filtrage de contenu et flux d’approbation"
+      "bullet2": "Filtrage de contenu et flux d’approbation",
+      "linkDocs": "Docs Garde-fous",
+      "linkResults": "Résultats GMI"
     },
     "streaming": {
       "title": "Runtime de Streaming",
@@ -481,7 +483,11 @@
         "gmi": "Les packs de guardrails évaluent chaque tour"
       }
     },
-    "ctaArchitectureEvals": "Explorer l'architecture GMI et les évals"
+    "ctaArchitectureEvals": "Explorer l'architecture GMI et les évals",
+    "guardrailHighlightTitle": "Anti-Flagornerie Active & Rappel Borné sur 500 Sessions",
+    "guardrailHighlightCta": "Benchmarks GMI Complets",
+    "guardrailHighlightLead": "PremiseContradictionGuardrail bloque la capitulation polie avant que de fausses prémisses n'empoisonnent la mémoire longue — portant le refus de 0% à 90.6% sur le juge aveugle OpenAI (3.1% à 84.4% Claude, 100% à 3.1% capitulation, +$0.0014/conv) avec un rappel borné 4.65x plus rapide sur 500 sessions.",
+    "guardrailHighlightImgAlt": "Stopper la flagornerie avant écriture mémoire : PremiseContradictionGuardrail porte le refus des fausses prémisses de 0% à 90.6% sur le juge aveugle OpenAI à +$0.0014 par conversation."
   },
   "ecosystem": {
     "title": "L’Écosystème AgentOS",
@@ -1106,10 +1112,18 @@
     "footnote": "D’autres résultats publiés sur LongMemEval-S incluent agentmemory 96.2% (lecteur GPT-4o), Mastra OM 94.9% (lecteur gpt-5-mini) et Supermemory 85.2% (lecteur gemini-3-pro). Le classement d’agentos-bench liste chaque ligne avec son lecteur et sa source.",
     "highlightGuardrailTitle": "Garde-fou Anti-Flagornerie",
     "highlightGuardrailValue": "0% → 90.6%",
-    "highlightGuardrailDetail": "Refus des fausses prémisses en évaluation aveugle à double juge (16 personas, 256 tours ; 16/16 sur les affirmations inventées) · 100% → 3.1% capitulation · +82 ms médiane · +$0.0014/conv",
+    "highlightGuardrailDetail": "Refus des fausses prémisses en évaluation aveugle à double juge (16 personas, 256 tours ; 0% → 90.6% OpenAI gpt-6.2-sol, 3.1% → 84.4% Claude claude-sonnet-5-5 ; 16/16 sur affirmations inventées chez les deux) · 100% → 3.1% capitulation · +82 ms médiane · +$0.0014/conv",
     "highlightBoundedTitle": "Rappel Borné sur 500 Sessions",
     "highlightBoundedValue": "4.65x",
-    "highlightBoundedDetail": "Parcours borné du graphe d'entités plus rapide sur LongMemEval-M 500 sessions (9,302s → 2,000s, 0 erreur) · 93.3% de précision hybride + rerank"
+    "highlightBoundedDetail": "Parcours borné du graphe d'entités plus rapide sur LongMemEval-M 500 sessions (9,302s → 2,000s, 0 erreur) · séparément, 93.3% (28/30) de précision hybride + rerank sur 30 requêtes inédites de LongMemEval-S",
+    "visualTablistLabel": "Schémas d'architecture vérifiés",
+    "visualTabGuardrail": "PremiseContradictionGuardrail",
+    "visualTabRecall": "Rappel Borné sur 500 Sessions",
+    "visualInspectGmi": "Voir les Garde-fous GMI",
+    "visualGuardrailAlt": "Stopper la flagornerie avant écriture mémoire : PremiseContradictionGuardrail porte le refus des fausses prémisses de 0% à 90.6% sur le juge OpenAI (100% à 3.1% capitulation) à +$0.0014 par conversation.",
+    "visualGuardrailCaption": "Évaluation aveugle à double juge sur 16 personas et 256 tours (gpt-6.2-sol et claude-sonnet-5-5) : 0% → 90.6% refus sur OpenAI (3.1% → 84.4% Claude), 16/16 sur affirmations inventées chez les deux, 100% → 3.1% capitulation, +82 ms médiane, +$0.0014/conv.",
+    "visualRecallAlt": "Parcours de rappel borné et précision : réduit LongMemEval-M 500 sessions de 9,302s à 2,000s (4.65x plus rapide, 0 erreur) et atteint 93.3% (28/30) sur 30 requêtes inédites LongMemEval-S.",
+    "visualRecallCaption": "Le parcours borné du graphe d'entités sur LongMemEval-M 500 sessions réduit le temps de 9,302s à 2,000s (4.65x plus rapide, 0 erreur). Séparément, hybride + rerank atteint 93.3% (28/30) sur 30 requêtes inédites de LongMemEval-S."
   },
   "paracosmBanner": {
     "ariaVisit": "Paracosm : visiter paracosm.agentos.sh",
@@ -1156,6 +1170,48 @@
     "faqHeading": "Questions fréquentes sur les GMI",
     "navGuardrails": "Garde-fou Anti-Flagornerie",
     "guardrailsHeading": "Garde-fou Actif Anti-Flagornerie et Fausses Prémisses",
-    "guardrailsLead": "Un rappel élevé ne suffit pas quand la politesse écrase les faits stockés. PremiseContradictionGuardrail vérifie les prémisses contestées face à la mémoire épisodique et au chat avant toute validation."
+    "guardrailsLead": "Un rappel élevé ne suffit pas quand la politesse écrase les faits stockés. PremiseContradictionGuardrail vérifie les prémisses contestées face à la mémoire épisodique et au chat avant toute validation.",
+    "spotlightBadgePushback": "0% → 90.6% refus (juge OpenAI)",
+    "spotlightBadgeRecall": "4.65x plus rapide sur 500 sessions",
+    "spotlightBadgeCost": "+$0.0014 / conv",
+    "proofLayersLabel": "Boucle Cognitive 7 Couches",
+    "proofLayersDetail": "Persona, humeur, mémoire bornée, orchestration, forge d'outils, PremiseContradictionGuardrail et 37 canaux.",
+    "proofPushbackLabel": "Refus des Fausses Prémisses",
+    "proofPushbackDetail": "De 0% à 90.6% sur le juge aveugle OpenAI (3.1% à 84.4% Claude ; 100% à 3.1% de capitulation à +$0.0014 par conversation de 16 tours).",
+    "proofBoundedLabel": "Rappel Borné sur 500 Sessions",
+    "proofBoundedDetail": "Le parcours borné du graphe d'entités réduit la latence sur LongMemEval-M 500 sessions de 9,302s à 2,000s sans erreur.",
+    "proofCoreLabel": "Cœur Entreprise Auto-Hébergé",
+    "proofCoreDetail": "Propulse Wilds.ai et Paracosm sur 14 fournisseurs LLM, SQLite/Postgres et pleine souveraineté des données.",
+    "guardrailGapBody": "Des benchmarks comme Recalling Too Well et MemSyco-Bench révèlent une faille structurelle des agents persistants : même un modèle à 99% de rappel cède lorsqu'un utilisateur affirme avec assurance une fausse prémisse, et les rappels passifs dans le prompt obtiennent un refus sur 0/32 tours (100% de capitulation). Sans filtre actif avant écriture, cet accord poli inscrit la fausse affirmation en mémoire longue.",
+    "guardrailMetric1Label": "Refus Juge OpenAI",
+    "guardrailMetric1Detail": "29/32 tours de fausses prémisses refusés sur gpt-6.2-sol (3.1% → 84.4% sur claude-sonnet-5-5) ; 16/16 (100%) sur les affirmations inventées chez les deux juges.",
+    "guardrailMetric2Label": "Taux de Capitulation Aveugle",
+    "guardrailMetric2Detail": "Stoppe la capitulation par politesse avant qu'une fausse affirmation n'entre dans le stockage épisodique.",
+    "guardrailMetric3Label": "Par Conversation de 16 Tours",
+    "guardrailMetric3Detail": "Un filtre lexical <0.1 ms ignore les tours normaux à $0 / 0 ms (224/224 tours normaux) et vérifie uniquement les prémisses contestées.",
+    "guardrailMetric4Label": "Graphe sur 500 Sessions",
+    "guardrailMetric4Detail": "Le parcours borné réduit LongMemEval-M 500 sessions de 9,302s à 2,000s sans erreur. Séparément, hybride + rerank atteint 93.3% (28/30) sur 30 requêtes inédites de LongMemEval-S.",
+    "guardrailStage1Title": "1. Filtre de Signaux (<0.1 ms)",
+    "guardrailStage1Body": "Analyse chaque tour localement pour détecter les indices de contradiction ou d'affirmation de prémisse. Les tours normaux contournent le vérificateur à $0 et 0 ms.",
+    "guardrailStage2Title": "2. Vérification Mémoire + Chat",
+    "guardrailStage2Body": "Compare les affirmations signalées aux traces épisodiques récupérées et à l'historique récent afin d'appuyer chaque correction sur des faits vérifiés.",
+    "guardrailStage3Title": "3. Réécriture en Personnage Pré-Commit",
+    "guardrailStage3Body": "Lorsqu'un brouillon cède à une fausse prémisse, le garde-fou réécrit la réponse dans la voix du persona et bloque toute écriture empoisonnée.",
+    "guardrailCtaDocs": "Documentation des Garde-fous",
+    "guardrailCtaHarness": "Inspecter le Harnais Double Juge",
+    "visualPipelineAlt": "Stopper la flagornerie avant écriture mémoire : compare la boucle non protégée (100% capitulation, 0/32 refus) avec PremiseContradictionGuardrail atteignant 90.6% de refus sur le juge OpenAI à +$0.0014 par conversation.",
+    "visualPipelineCaptionTitle": "Pipeline pré-commit PremiseContradictionGuardrail :",
+    "visualPipelineCaptionBody": "Évaluation aveugle à double juge sur 16 personas et 256 tours avec gpt-6.2-sol et claude-sonnet-5-5. Les tours normaux ignorent la vérification (224/224 à $0 / 0 ms).",
+    "visualRecallAlt": "Parcours de rappel borné et précision : réduit LongMemEval-M 500 sessions de 9,302s à 2,000s (4.65x plus rapide, 0 erreur) et atteint 93.3% (28/30) sur 30 requêtes inédites LongMemEval-S.",
+    "visualRecallCaptionTitle": "Rappel borné sur 500 sessions (4.65x plus rapide) :",
+    "visualRecallCaptionBody": "Borner le parcours du graphe d'entités à 3 sauts réduit LongMemEval-M 500 sessions de 9,302s à 2,000s sans erreur. Séparément, la recherche hybride + rerank atteint 93.3% (28/30) sur 30 requêtes inédites de LongMemEval-S.",
+    "visualParaphraseAlt": "Écart de rappel par paraphrase sur personas multi-sessions : 100% en lexical pour les deux méthodes, FTS5 chute de 56.2 points à 43.8% sur paraphrases tandis que GMI dense conserve 97.9% à 100%.",
+    "visualParaphraseCaptionTitle": "Pourquoi la mémoire GMI dense domine en conversation réelle :",
+    "visualParaphraseCaptionBody": "La recherche lexicale atteint 100% en mots exacts mais chute de 56.2 points à 43.8% quand l'utilisateur paraphrase. GMI dense maintient 97.9%–100% et porte l'adhérence à 3.68 / 5 (+0.09).",
+    "visualArchMapAlt": "Six architectures de mémoire d'agents comparant AgentOS GMI (Encodage, Rappel Hybride, Garde Pré-Commit) avec Mem0, Mastra OM, Zep/Graphiti, Letta et ElizaOS.",
+    "visualArchMapCaptionTitle": "Comparaison architecturale de six frameworks mémoire :",
+    "visualArchMapCaptionBody": "AgentOS GMI associe rappel cognitif hybride et garde active anti-flagornerie avant écriture dans une même boucle Apache-2.0.",
+    "faqGuardrailQ": "Comment PremiseContradictionGuardrail empêche-t-il la flagornerie et l'empoisonnement mémoire ?",
+    "faqGuardrailA": "Même un agent à 99% de rappel cède face à une fausse prémisse et les consignes passives dans le prompt produisent un refus sur 0/32 tours (100% de capitulation). PremiseContradictionGuardrail applique un filtre lexical <0.1 ms qui ignore les tours normaux à $0, vérifie les affirmations contestées contre la mémoire épisodique et le chat, puis réécrit les brouillons avant écriture. En test aveugle à double juge (16 personas, 256 tours, gpt-6.2-sol et claude-sonnet-5-5), il fait passer le refus de 0% à 90.6% sur OpenAI (3.1% à 84.4% Claude), atteint 16/16 (100%) sur les affirmations inventées chez les deux juges, réduit la capitulation de 100% à 3.1% et n'ajoute que +82 ms de latence médiane pour +$0.0014 par conversation de 16 tours."
   }
 }

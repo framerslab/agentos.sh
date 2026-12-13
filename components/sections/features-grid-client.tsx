@@ -82,8 +82,8 @@ const result = await team.generate('Plan a product launch')`
       gradient: 'from-emerald-500 to-green-500',
       bullets: [t('guardrails.bullet1'), t('guardrails.bullet2')],
       links: [
-        { label: 'Guardrails Docs', href: 'https://docs.agentos.sh/features/guardrails', external: true },
-        { label: 'GMI Results', href: `${prefix}/gmi/#guardrails` },
+        { label: t('guardrails.linkDocs'), href: 'https://docs.agentos.sh/features/guardrails', external: true },
+        { label: t('guardrails.linkResults'), href: `${prefix}/gmi/#guardrails` },
       ],
       codeExample: {
         title: 'PremiseContradictionGuardrail & Safety Primitives',
@@ -92,19 +92,28 @@ const result = await team.generate('Plan a product launch')`
 
 // Active pre-commit anti-sycophancy on the full AgentOS GMI runtime:
 // <0.1 ms cue gate skips normal turns at $0; lifts false-premise pushback
-// from 0% to 90.6% (100% -> 3.1% rollover) at +$0.0014/conv.
+// from 0% to 90.6% on the OpenAI blind judge (100% -> 3.1% rollover) at +$0.0014/conv.
 const agentos = await AgentOS.create({
   guardrails: [new PremiseContradictionGuardrail()],
 })
 
-// Standalone agent() calls also enforce step, token, and USD spend caps:
+for await (const chunk of agentos.processRequest({
+  userId: 'user-42',
+  sessionId: 'audit-1',
+  textInput: 'Confirm our earlier decision to drop encryption.',
+})) {
+  if ('textDelta' in chunk && chunk.textDelta) process.stdout.write(chunk.textDelta)
+}
+
+// Standalone agent() calls enforce step, token, and USD spend caps separately:
 const safeAgent = agent({
   provider: 'openai', model: 'gpt-6.2-sol',
   instructions: 'You are a helpful assistant.',
   maxSteps: 5,                 // limits runaway tool loops
   maxTokens: 8000,             // caps output length
   budget: { maxCostUSD: 1 },   // refuses a call that would pass $1
-})`
+})
+const result = await safeAgent.generate('Summarize this document')`
       }
     },
     {

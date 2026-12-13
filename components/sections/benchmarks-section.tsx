@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { useLocale, useTranslations } from 'next-intl'
 import { ArrowRight, ExternalLink, Trophy, Github, ShieldCheck } from 'lucide-react'
@@ -159,6 +159,25 @@ export function BenchmarksSection() {
   const prefix = locale === 'en' ? '' : `/${locale}`
   const [activeTab, setActiveTab] = useState<'s' | 'm'>('s')
   const [activeVisual, setActiveVisual] = useState<'guardrail' | 'recall'>('guardrail')
+  const guardrailTabRef = useRef<HTMLButtonElement>(null)
+  const recallTabRef = useRef<HTMLButtonElement>(null)
+
+  const handleVisualTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault()
+      const next = activeVisual === 'guardrail' ? 'recall' : 'guardrail'
+      setActiveVisual(next)
+      ;(next === 'guardrail' ? guardrailTabRef : recallTabRef).current?.focus()
+    } else if (e.key === 'Home') {
+      e.preventDefault()
+      setActiveVisual('guardrail')
+      guardrailTabRef.current?.focus()
+    } else if (e.key === 'End') {
+      e.preventDefault()
+      setActiveVisual('recall')
+      recallTabRef.current?.focus()
+    }
+  }
 
   return (
     <section
@@ -259,45 +278,64 @@ export function BenchmarksSection() {
             <div
               className="flex flex-nowrap items-center gap-2 overflow-x-auto"
               role="tablist"
-              aria-label="Verified architecture visuals"
+              aria-label={t('visualTablistLabel')}
             >
               <button
+                ref={guardrailTabRef}
+                id="benchmarks-visual-tab-guardrail"
                 type="button"
                 role="tab"
+                tabIndex={activeVisual === 'guardrail' ? 0 : -1}
                 aria-selected={activeVisual === 'guardrail'}
+                aria-controls="benchmarks-visual-panel"
                 onClick={() => setActiveVisual('guardrail')}
+                onKeyDown={handleVisualTabKeyDown}
                 className={`shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition-all ${
                   activeVisual === 'guardrail'
                     ? 'border border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)] text-[var(--color-text-primary)]'
                     : 'border border-[var(--color-border-subtle)] bg-transparent text-[var(--color-text-secondary)] hover:bg-[var(--color-background-card)]'
                 }`}
               >
-                PremiseContradictionGuardrail
+                {t('visualTabGuardrail')}
               </button>
               <button
+                ref={recallTabRef}
+                id="benchmarks-visual-tab-recall"
                 type="button"
                 role="tab"
+                tabIndex={activeVisual === 'recall' ? 0 : -1}
                 aria-selected={activeVisual === 'recall'}
+                aria-controls="benchmarks-visual-panel"
                 onClick={() => setActiveVisual('recall')}
+                onKeyDown={handleVisualTabKeyDown}
                 className={`shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition-all ${
                   activeVisual === 'recall'
                     ? 'border border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)] text-[var(--color-text-primary)]'
                     : 'border border-[var(--color-border-subtle)] bg-transparent text-[var(--color-text-secondary)] hover:bg-[var(--color-background-card)]'
                 }`}
               >
-                Bounded 500-Session Recall
+                {t('visualTabRecall')}
               </button>
             </div>
             <a
               href={`${prefix}/gmi/#guardrails`}
               className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-[var(--color-text-link)] hover:underline"
             >
-              <span>Inspect GMI Guardrails</span>
+              <span>{t('visualInspectGmi')}</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </a>
           </div>
 
-          <figure className="mx-auto max-w-[792px] overflow-hidden rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)]">
+          <figure
+            id="benchmarks-visual-panel"
+            role="tabpanel"
+            aria-labelledby={
+              activeVisual === 'guardrail'
+                ? 'benchmarks-visual-tab-guardrail'
+                : 'benchmarks-visual-tab-recall'
+            }
+            className="mx-auto max-w-[792px] overflow-hidden rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)]"
+          >
             <div className="bg-[#0B0F19] p-3 sm:p-4">
               {activeVisual === 'guardrail' ? (
                 <>
@@ -307,7 +345,7 @@ export function BenchmarksSection() {
                     width={760}
                     height={460}
                     loading="lazy"
-                    alt="Stopping Sycophancy Before Memory Write: PremiseContradictionGuardrail raises false-premise pushback from 0% to 90.6% (100% to 3.1% rollover) at +$0.0014 per conversation with a sub-0.1ms cue gate."
+                    alt={t('visualGuardrailAlt')}
                     className="h-auto w-full rounded-lg"
                   />
                 </>
@@ -319,7 +357,7 @@ export function BenchmarksSection() {
                     width={760}
                     height={360}
                     loading="lazy"
-                    alt="Bounded Recall and Accuracy Journey: bounded entity graph walk cuts 500-session LongMemEval-M runtime from 9,302s to 2,000s (4.65x faster, 0 errors), and hybrid plus rerank reaches 93.3% accuracy."
+                    alt={t('visualRecallAlt')}
                     className="h-auto w-full rounded-lg"
                   />
                 </>
@@ -327,8 +365,8 @@ export function BenchmarksSection() {
             </div>
             <figcaption className="border-t border-[var(--color-border-subtle)] px-4 py-3 text-sm leading-relaxed text-[var(--color-text-secondary)]">
               {activeVisual === 'guardrail'
-                ? 'Blind dual-judge evaluation across 16 personas and 256 turns (gpt-6.2-sol and claude-sonnet-5-5): 0% → 90.6% pushback on OpenAI (3.1% → 84.4% Claude), 16/16 invented-claim pushback on both, 100% → 3.1% rollover, +82 ms median latency, +$0.0014/conv.'
-                : 'Bounded entity graph traversal on 500-session LongMemEval-M reduces walk time from 9,302s to 2,000s (4.65x faster, 0 errors), while unseen LongMemEval-S hybrid + rerank hits 93.3% (28/30).'}
+                ? t('visualGuardrailCaption')
+                : t('visualRecallCaption')}
             </figcaption>
           </figure>
         </motion.div>

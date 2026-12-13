@@ -115,13 +115,13 @@ export default async function FeaturesPage({ params: { locale } }: Props) {
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-2 text-[14px] font-semibold text-[var(--color-text-primary)]">
               <span className="rounded-full border border-emerald-500/35 bg-emerald-500/10 px-3 py-0.5">
-                0% → 90.6% pushback
+                {tGmi('spotlightBadgePushback')}
               </span>
               <span className="rounded-full border border-cyan-500/35 bg-cyan-500/10 px-3 py-0.5">
-                4.65x faster 500-session recall
+                {tGmi('spotlightBadgeRecall')}
               </span>
               <span className="rounded-full border border-violet-500/35 bg-violet-500/10 px-3 py-0.5">
-                +$0.0014 / conv
+                {tGmi('spotlightBadgeCost')}
               </span>
             </div>
           </div>
