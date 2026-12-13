@@ -222,30 +222,27 @@ const MEMORY_CAPABILITIES = [
 
 const SIZING_TIERS = [
   {
-    tier: 'Indie',
-    budget: '~$10/mo',
-    config: "cognition: 'light', maxSteps: 1",
-    stack: 'SQL timeline + default anti-gaslighting',
-    bestFor:
-      'Solo apps, lightweight companions, and single-step assistants that need persistent history and false-premise pushback on a minimal token budget.',
+    tierKey: 'sizingTier1Name',
+    budgetKey: 'sizingTier1Budget',
+    configKey: 'sizingTier1Config',
+    stackKey: 'sizingTier1Stack',
+    bestForKey: 'sizingTier1BestFor',
     highlight: false,
   },
   {
-    tier: 'Studio / Flagship',
-    budget: '$100–$200/mo',
-    config: 'Full Dense + Hybrid cognitive memory',
-    stack: 'Tiered model routing + default anti-gaslighting + hard SpendBudget cap',
-    bestFor:
-      'Production consumer products and long-running personas requiring high paraphrase recall, hybrid lexical precision, and predictable unit economics (~110 guarded conversations per $1).',
+    tierKey: 'sizingTier2Name',
+    budgetKey: 'sizingTier2Budget',
+    configKey: 'sizingTier2Config',
+    stackKey: 'sizingTier2Stack',
+    bestForKey: 'sizingTier2BestFor',
     highlight: true,
   },
   {
-    tier: 'Deep Autonomous',
-    budget: '$500+/mo',
-    config: 'maxSteps: 6+ on frontier models',
-    stack: 'Multi-step tool workflows + strict per-turn & daily budgets',
-    bestFor:
-      'Research specialists, enterprise analysts, and autonomous workflows combining multi-hop GraphRAG, sandboxed tool forging, and hard spend ceilings.',
+    tierKey: 'sizingTier3Name',
+    budgetKey: 'sizingTier3Budget',
+    configKey: 'sizingTier3Config',
+    stackKey: 'sizingTier3Stack',
+    bestForKey: 'sizingTier3BestFor',
     highlight: false,
   },
 ] as const;
@@ -254,38 +251,41 @@ const COMPETITOR_LME_ROWS = [
   {
     system: 'AgentOS Hybrid',
     accuracy: '93.3%',
-    solved: '28/30 (ties Oracle ceiling)',
+    solvedKey: 'competitorRow1Solved',
+    solvedLiteral: null,
     latency: '~22s',
     costPerCase: '$0.0125',
-    takeaway:
-      'Matches frontier accuracy at 3.3× faster latency and 40% lower cost than Mastra, and +28.3 points higher accuracy at 5× lower cost than Mem0.',
+    takeawayKey: 'competitorRow1Takeaway',
     highlight: true,
   },
   {
     system: 'Mastra',
     accuracy: '95.0%',
-    solved: '19/20',
+    solvedKey: null,
+    solvedLiteral: '19/20',
     latency: '72.8s',
     costPerCase: '$0.0210',
-    takeaway: 'Strong accuracy at 3.3× slower latency and 68% higher cost per case.',
+    takeawayKey: 'competitorRow2Takeaway',
     highlight: false,
   },
   {
     system: 'ElizaOS',
     accuracy: '90.0%',
-    solved: '18/20',
+    solvedKey: null,
+    solvedLiteral: '18/20',
     latency: '106.9s',
     costPerCase: '$0.0127',
-    takeaway: 'Comparable cost per case at 4.9× slower end-to-end latency.',
+    takeawayKey: 'competitorRow3Takeaway',
     highlight: false,
   },
   {
     system: 'Mem0',
     accuracy: '65.0%',
-    solved: '13/20',
+    solvedKey: null,
+    solvedLiteral: '13/20',
     latency: '480.0s',
     costPerCase: '$0.0626',
-    takeaway: '28.3 points lower accuracy at 5× the cost and 21.8× the latency.',
+    takeawayKey: 'competitorRow4Takeaway',
     highlight: false,
   },
 ] as const;
@@ -510,7 +510,7 @@ export default async function GmiPage({ params: { locale } }: Props) {
               {t('navGuardrails')}
             </a>
             <a href="#sizing" className="shrink-0 whitespace-nowrap hover:text-[var(--color-text-link)] transition-colors">
-              Cost &amp; Sizing
+              {t('navSizing')}
             </a>
             <a href="#setup" className="shrink-0 whitespace-nowrap hover:text-[var(--color-text-link)] transition-colors">
               {t('navSetup')}
@@ -844,36 +844,10 @@ export default async function GmiPage({ params: { locale } }: Props) {
         className="mx-auto max-w-5xl scroll-mt-24 px-4 py-14 sm:px-6 sm:py-16 lg:px-8"
       >
         <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
-          Cost vs. Value: Plain{' '}
-          <code className="rounded bg-slate-200/70 dark:bg-white/10 px-2 py-0.5 font-mono text-[0.82em]">
-            agent()
-          </code>{' '}
-          + Dense Vector RAG vs. Guarded GMI
+          {t('sizingHeading')}
         </h2>
         <p className="mt-4 max-w-3xl text-[17.5px] leading-[1.68] text-[var(--color-text-secondary)]">
-          To avoid a strawman baseline, we compared AgentOS Guarded GMI against a plain{' '}
-          <code className="rounded bg-slate-200/70 dark:bg-white/10 px-1.5 py-0.5 font-mono text-[14.5px]">
-            agent()
-          </code>{' '}
-          wired to full Dense Vector RAG on 16-turn multi-session conversations (
-          <code className="rounded bg-slate-200/70 dark:bg-white/10 px-1.5 py-0.5 font-mono text-[14.5px]">
-            gpt-4o-mini
-          </code>
-          ). Plain{' '}
-          <code className="rounded bg-slate-200/70 dark:bg-white/10 px-1.5 py-0.5 font-mono text-[14.5px]">
-            agent()
-          </code>{' '}
-          + Dense Vector RAG hits <strong className="text-[var(--color-text-primary)]">95.8% recall</strong>{' '}
-          at <strong className="text-[var(--color-text-primary)]">$0.0074/conv</strong>, yet rolls over on{' '}
-          <strong className="text-[var(--color-text-primary)]">32/32 (100%)</strong> of false prior-claim
-          traps when users gaslight an AI into hallucinating things that never happened (what researchers
-          call sycophancy). AgentOS Guarded GMI holds{' '}
-          <strong className="text-[var(--color-text-primary)]">96.9% recall</strong> and flips pushback to{' '}
-          <strong className="text-[var(--color-text-primary)]">90.6%–100%</strong> (
-          <strong className="text-[var(--color-text-primary)]">0%–3.1% rollover</strong>) for{' '}
-          <strong className="text-[var(--color-text-primary)]">+$0.0017/conv</strong> (
-          <strong className="text-[var(--color-text-primary)]">$0.0091/conv</strong>, ~110 guarded
-          conversations per $1).
+          {t('sizingLead')}
         </p>
 
         <figure className="mx-auto mt-8 max-w-[792px] overflow-hidden rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] shadow-2xl">
@@ -884,34 +858,31 @@ export default async function GmiPage({ params: { locale } }: Props) {
               width={760}
               height={500}
               loading="lazy"
-              alt="GMI vs Regular Agent cost, recall, and anti-gaslighting comparison: Plain agent() with no memory hits 0% recall and 0% pushback at $0.0031/conv; Keyword FTS5 hits 62.5% recall and 0% pushback at $0.0064/conv; Dense Vector RAG hits 95.8% recall and 0% pushback with 32/32 rollover at $0.0074/conv; AgentOS Guarded GMI reaches 96.9% recall and 90.6% to 100% pushback (0% to 3.1% rollover) at $0.0091/conv (+$0.0017/conv, ~110 conversations per $1)."
+              alt={t('visualCostValueAlt')}
               className="h-auto w-full rounded-xl"
             />
           </div>
           <figcaption className="border-t border-[var(--color-border-subtle)] px-5 py-3.5 text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">
             <strong className="text-[var(--color-text-primary)]">
-              Measured 16-turn multi-session cost vs. value (gpt-4o-mini):
+              {t('visualCostValueCaptionTitle')}
             </strong>{' '}
-            Dense Vector RAG solves recall (95.8%) but concedes every false-premise trap (32/32 rollover).
-            AgentOS Guarded GMI adds pre-commit anti-gaslighting pushback (90.6%–100%) for +$0.0017 per
-            conversation (~110 guarded conversations per $1).
+            {t('visualCostValueCaptionBody')}
           </figcaption>
         </figure>
 
         {/* 3-Tier GMI Production Sizing Ladder */}
         <div className="mt-12">
           <h3 className="text-2xl font-bold tracking-tight text-[var(--color-text-primary)] sm:text-3xl">
-            3-Tier GMI Production Sizing Ladder
+            {t('sizingLadderHeading')}
           </h3>
           <p className="mt-2.5 max-w-3xl text-[16px] leading-relaxed text-[var(--color-text-secondary)]">
-            Size cognition depth, retrieval lanes, and per-session spend caps to match your workload
-            rather than paying frontier autonomous rates for single-turn chat.
+            {t('sizingLadderLead')}
           </p>
 
           <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-3">
             {SIZING_TIERS.map((item) => (
               <div
-                key={item.tier}
+                key={item.tierKey}
                 className={`flex flex-col justify-between rounded-2xl border p-5 sm:p-6 ${
                   item.highlight
                     ? 'border-emerald-500/45 bg-[linear-gradient(160deg,rgba(16,185,129,0.09)_0%,rgba(14,116,144,0.06)_100%)] shadow-lg'
@@ -921,20 +892,20 @@ export default async function GmiPage({ params: { locale } }: Props) {
                 <div>
                   <div className="flex items-baseline justify-between gap-2">
                     <h4 className="text-[19px] font-bold text-[var(--color-text-primary)]">
-                      {item.tier}
+                      {t(item.tierKey)}
                     </h4>
                     <span className="brand-gradient-text text-[17px] font-extrabold tracking-tight">
-                      {item.budget}
+                      {t(item.budgetKey)}
                     </span>
                   </div>
                   <div className="mt-3 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] px-3 py-2 font-mono text-[13.5px] font-semibold text-[var(--color-text-primary)]">
-                    {item.config}
+                    {t(item.configKey)}
                   </div>
                   <p className="mt-3 text-[14.5px] font-semibold text-[var(--color-text-link)]">
-                    {item.stack}
+                    {t(item.stackKey)}
                   </p>
                   <p className="mt-2.5 text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">
-                    {item.bestFor}
+                    {t(item.bestForKey)}
                   </p>
                 </div>
               </div>
@@ -1101,51 +1072,35 @@ export default async function GmiPage({ params: { locale } }: Props) {
         {/* Verified Unseen LongMemEval-S Competitor Head-to-Head */}
         <div className="mt-10">
           <h3 className="text-2xl font-bold tracking-tight text-[var(--color-text-primary)]">
-            Unseen LongMemEval-S Competitor Head-to-Head
+            {t('competitorHeading')}
           </h3>
           <p className="mt-2.5 max-w-3xl text-[15.5px] leading-relaxed text-[var(--color-text-secondary)]">
-            Evaluated on unseen 50-session LongMemEval-S cases using{' '}
-            <code className="rounded bg-slate-200/70 dark:bg-white/10 px-1.5 py-0.5 font-mono text-[14px]">
-              gpt-4o-mini
-            </code>{' '}
-            with a blind{' '}
-            <code className="rounded bg-slate-200/70 dark:bg-white/10 px-1.5 py-0.5 font-mono text-[14px]">
-              gpt-6.2-sol
-            </code>{' '}
-            judge. AgentOS Hybrid matches frontier accuracy (93.3%, tying the Oracle ceiling) at{' '}
-            <strong className="text-[var(--color-text-primary)]">
-              3.3× faster latency and 40% lower cost than Mastra
-            </strong>
-            , and{' '}
-            <strong className="text-[var(--color-text-primary)]">
-              +28.3 points higher accuracy at 5× lower cost than Mem0
-            </strong>
-            .
+            {t('competitorLead')}
           </p>
 
           <div
             tabIndex={0}
             role="region"
-            aria-label="Unseen LongMemEval-S competitor head-to-head table"
+            aria-label={t('competitorTableAria')}
             className="mt-5 overflow-x-auto rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
           >
             <table className="w-full min-w-[720px] border-collapse text-left text-[15px]">
               <thead>
                 <tr className="border-b border-[var(--color-border-subtle)] bg-[var(--color-background-tertiary)]">
                   <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">
-                    Framework
+                    {t('competitorColFramework')}
                   </th>
                   <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">
-                    Accuracy
+                    {t('competitorColAccuracy')}
                   </th>
                   <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">
-                    Median / Case Time
+                    {t('competitorColLatency')}
                   </th>
                   <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">
-                    Cost / Case
+                    {t('competitorColCost')}
                   </th>
                   <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">
-                    Comparison Summary
+                    {t('competitorColSummary')}
                   </th>
                 </tr>
               </thead>
@@ -1167,7 +1122,7 @@ export default async function GmiPage({ params: { locale } }: Props) {
                         {row.accuracy}
                       </span>{' '}
                       <span className="text-[13.5px] text-[var(--color-text-secondary)]">
-                        ({row.solved})
+                        ({row.solvedKey ? t(row.solvedKey) : row.solvedLiteral})
                       </span>
                     </td>
                     <td className="px-4 py-3.5 font-mono text-[14.5px] text-[var(--color-text-primary)] whitespace-nowrap">
@@ -1177,7 +1132,7 @@ export default async function GmiPage({ params: { locale } }: Props) {
                       {row.costPerCase}
                     </td>
                     <td className="px-4 py-3.5 text-[14.5px] text-[var(--color-text-secondary)]">
-                      {row.takeaway}
+                      {t(row.takeawayKey)}
                     </td>
                   </tr>
                 ))}
