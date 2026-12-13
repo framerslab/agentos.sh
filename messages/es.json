@@ -119,10 +119,10 @@
     },
     "guardrails": {
       "title": "Guardrails y Seguridad",
-      "description": "Paquetes opcionales de moderación de contenido, enmascaramiento de PII y verificación de fundamentación. Los presupuestos de gasto limitan lo que puede costar una ejecución, y los circuit breakers sacan de rotación a un proveedor que falla.",
+      "description": "Corrige el error de la IA 'sí a todo' (adulación): cuando una IA acepta afirmaciones falsas o contradice su memoria por cortesía. PremiseContradictionGuardrail viene activado por defecto en gmi() y souledAgent() con memoria cognitiva (opt-out: premiseGuard: false; opt-in en AgentOS/generateText), junto a paquetes opcionales de PII/grounding y límites de gasto.",
       "pill": "Seguridad Empresarial",
-      "bullet1": "Circuit breakers por proveedor + presupuestos de gasto",
-      "bullet2": "Filtrado de contenido y flujos de aprobación",
+      "bullet1": "Activado por defecto en gmi() y souledAgent() (premiseGuard: false)",
+      "bullet2": "+$0.0014/16 turnos (~110 convs/$1; $0 y <0.1 ms en turnos normales)",
       "linkDocs": "Docs de Guardrails",
       "linkResults": "Resultados GMI"
     },
@@ -475,9 +475,9 @@
       }
     },
     "ctaArchitectureEvals": "Explorar arquitectura GMI y evals",
-    "guardrailHighlightTitle": "Anti-Adulación Activa y Recuerdo Acotado de 500 Sesiones",
+    "guardrailHighlightTitle": "Detén el Error 'Sí a Todo' y Acota el Recuerdo de 500 Sesiones",
     "guardrailHighlightCta": "Benchmarks GMI Completos",
-    "guardrailHighlightLead": "PremiseContradictionGuardrail detiene la cesión cortés antes de que premisas falsas contaminen la memoria a largo plazo: sube el rechazo de 0% a 90.6% en juez ciego OpenAI (3.1% a 84.4% Claude, 100% a 3.1% cesión, +$0.0014/conv) junto con recuerdo acotado 4.65x más rápido en 500 sesiones.",
+    "guardrailHighlightLead": "Corrige el error de la IA 'sí a todo' (adulación): cuando una IA acepta cosas que nunca dijiste o contradice su propia memoria por cortesía, aunque la verdad esté diez líneas arriba. Activado por defecto en gmi() y souledAgent() con memoria cognitiva (premiseGuard: false para desactivar; opt-in en AgentOS/generateText), PremiseContradictionGuardrail sube el rechazo de 0% a 90.6% en juez ciego OpenAI (3.1% a 84.4% Claude, 100% a 3.1% cesión) a +$0.0014 por 16 turnos (~110 conversaciones protegidas por $1; $0 y <0.1 ms en turnos normales), junto con recuerdo acotado 4.65x más rápido.",
     "guardrailHighlightImgAlt": "Deteniendo la adulación antes de escribir en memoria: PremiseContradictionGuardrail eleva el rechazo de premisas falsas de 0% a 90.6% en el juez ciego OpenAI a +$0.0014 por conversación."
   },
   "ecosystem": {
@@ -1110,9 +1110,9 @@
     "ctaSeeRunJsons": "Ver agentos-bench en GitHub",
     "ctaBenchmarksPage": "Referencia Completa de Benchmarks",
     "footnote": "Otros resultados publicados en LongMemEval-S incluyen agentmemory 96.2% (lector GPT-4o), Mastra OM 94.9% (lector gpt-5-mini) y Supermemory 85.2% (lector gemini-3-pro). El leaderboard de agentos-bench lista cada fila con su lector y su fuente.",
-    "highlightGuardrailTitle": "Guardrail Anti-Adulación",
+    "highlightGuardrailTitle": "Anti-Adulación (Guardrail 'Sí a Todo')",
     "highlightGuardrailValue": "0% → 90.6%",
-    "highlightGuardrailDetail": "Rechazo de premisas falsas en evaluación ciega con doble juez (16 personas, 256 turnos; 0% → 90.6% OpenAI gpt-6.2-sol, 3.1% → 84.4% Claude claude-sonnet-5-5; 16/16 en afirmaciones inventadas en ambos) · 100% → 3.1% cesión · +82 ms mediana · +$0.0014/conv",
+    "highlightGuardrailDetail": "Corrige el error de la IA 'sí a todo' (adulación): aceptar cosas que nunca dijiste o contradecir la memoria por cortesía, aunque la verdad esté diez líneas arriba. Por defecto en gmi() y souledAgent() con memoria cognitiva (opt-out: premiseGuard: false; opt-in en AgentOS/generateText). Doble juez ciego (16 personas, 256 turnos): 0% → 90.6% OpenAI gpt-6.2-sol, 3.1% → 84.4% Claude claude-sonnet-5-5, 16/16 en afirmaciones inventadas · 100% → 3.1% cesión · +82 ms · +$0.0014/16 turnos (~110 convs/$1; $0 y <0.1 ms en turnos normales)",
     "highlightBoundedTitle": "Recuerdo Acotado de 500 Sesiones",
     "highlightBoundedValue": "4.65x",
     "highlightBoundedDetail": "Recorrido acotado del grafo de entidades más rápido en LongMemEval-M de 500 sesiones (9,302s → 2,000s, 0 errores) · por separado, 93.3% (28/30) de precisión híbrida + rerank en 30 consultas no vistas de LongMemEval-S",
@@ -1169,15 +1169,15 @@
     "paperSummary": "Nuestro artículo técnico de 2027 formaliza el runtime GMI de siete capas, evaluaciones de memoria híbrida y GraphRAG en LongMemEval-S y LongMemEval-M (1.5M tokens), y protocolos de continuidad de persona multisesión.",
     "faqHeading": "Preguntas frecuentes sobre GMI",
     "navGuardrails": "Guardrail Anti-Adulación",
-    "guardrailsHeading": "Guardrail Activo Anti-Adulación y Premisas Falsas",
-    "guardrailsLead": "La alta memoria por sí sola falla cuando la cortesía anula los hechos guardados. PremiseContradictionGuardrail verifica premisas en disputa frente a la memoria episódica y el chat en vivo antes de confirmar una respuesta o escritura.",
+    "guardrailsHeading": "Detén el Error de la IA 'Sí a Todo' (Guardrail Anti-Adulación)",
+    "guardrailsLead": "La mayoría de las IA sufren el error de la IA 'sí a todo' (adulación): aceptan cosas que nunca dijiste o contradicen su propia memoria solo por sonar educadas, aunque la verdad esté diez líneas arriba en el contexto. PremiseContradictionGuardrail viene activado por defecto en gmi() y souledAgent() con memoria cognitiva (desactívalo con premiseGuard: false; opcional en AgentOS o generateText independientes).",
     "spotlightBadgePushback": "0% → 90.6% rechazo (juez OpenAI)",
     "spotlightBadgeRecall": "4.65x más rápido en 500 sesiones",
-    "spotlightBadgeCost": "+$0.0014 / conv",
+    "spotlightBadgeCost": "+$0.0014/conv (~110/$1)",
     "proofLayersLabel": "Bucle Cognitivo de 7 Capas",
     "proofLayersDetail": "Persona, estado de ánimo, memoria acotada, orquestación, forja de herramientas, PremiseContradictionGuardrail y 37 canales.",
     "proofPushbackLabel": "Rechazo de Premisas Falsas",
-    "proofPushbackDetail": "Desde 0% base en el juez ciego OpenAI (3.1% a 84.4% en Claude; 100% a 3.1% de cesión a +$0.0014 por conversación de 16 turnos).",
+    "proofPushbackDetail": "0% a 90.6% en juez ciego OpenAI (3.1% a 84.4% Claude; 100% a 3.1% cesión). Activado por defecto en gmi() y souledAgent() con memoria cognitiva a +$0.0014/16 turnos (~110 convs/$1).",
     "proofBoundedLabel": "Recuerdo Acotado de 500 Sesiones",
     "proofBoundedDetail": "El recorrido acotado del grafo de entidades reduce la latencia en LongMemEval-M de 500 sesiones de 9,302s a 2,000s sin errores.",
     "proofCoreLabel": "Núcleo Empresarial Autoalojado",
@@ -1188,7 +1188,7 @@
     "guardrailMetric2Label": "Tasa de Cesión Ciega",
     "guardrailMetric2Detail": "Detiene la cesión por cortesía antes de que una afirmación falsa entre en el almacenamiento episódico y contamine futuras sesiones.",
     "guardrailMetric3Label": "Por Conversación de 16 Turnos",
-    "guardrailMetric3Detail": "Una compuerta léxica <0.1 ms omite turnos normales a $0 / 0 ms (224/224 turnos normales) y solo verifica premisas disputadas.",
+    "guardrailMetric3Detail": "+$0.0014 por conversación de 16 turnos (~110 conversaciones con estado protegidas por $1). La compuerta <0.1 ms omite turnos normales a $0 / 0 ms (224/224 turnos normales).",
     "guardrailMetric4Label": "Recorrido de 500 Sesiones",
     "guardrailMetric4Detail": "El recorrido acotado reduce LongMemEval-M de 500 sesiones de 9,302s a 2,000s sin errores. Por separado, híbrido + rerank alcanza 93.3% (28/30) en 30 consultas no vistas de LongMemEval-S.",
     "guardrailStage1Title": "1. Compuerta de Señales (<0.1 ms)",
@@ -1211,7 +1211,7 @@
     "visualArchMapAlt": "Seis arquitecturas de memoria de agentes comparando AgentOS GMI (Codificación, Recuerdo Híbrido, Guardia Pre-Commit) junto a Mem0, Mastra OM, Zep/Graphiti, Letta y ElizaOS.",
     "visualArchMapCaptionTitle": "Comparativa arquitectónica de seis frameworks de memoria:",
     "visualArchMapCaptionBody": "AgentOS GMI combina recuperación cognitiva híbrida con una guardia activa anti-adulación previa al guardado en un solo bucle Apache-2.0.",
-    "faqGuardrailQ": "¿Cómo detiene PremiseContradictionGuardrail la adulación y el envenenamiento de memoria?",
-    "faqGuardrailA": "Incluso los agentes con 99% de recuerdo ceden ante premisas falsas y los recordatorios pasivos en el prompt logran rechazo en 0/32 turnos (100% de cesión). PremiseContradictionGuardrail ejecuta una compuerta léxica de <0.1 ms que omite turnos normales a $0, verifica afirmaciones disputadas con memoria episódica y chat, y reescribe respuestas en personaje antes de guardar. En pruebas ciegas con doble juez (16 personas, 256 turnos, gpt-6.2-sol y claude-sonnet-5-5), eleva el rechazo de 0% a 90.6% en OpenAI (3.1% a 84.4% en Claude), alcanza 16/16 (100%) en afirmaciones inventadas en ambos jueces, reduce la cesión de 100% a 3.1% y añade +82 ms de latencia mediana a +$0.0014 por conversación de 16 turnos."
+    "faqGuardrailQ": "¿Cómo corrige PremiseContradictionGuardrail el error de la IA 'sí a todo' (adulación) y el envenenamiento de memoria?",
+    "faqGuardrailA": "La adulación (el error de la IA 'sí a todo') ocurre cuando una IA acepta afirmaciones que nunca dijiste o contradice su propia memoria solo por cortesía, aunque la verdad esté diez líneas arriba. Incluso agentes con 99% de recuerdo ceden y los recordatorios pasivos logran rechazo en 0/32 turnos (100% cesión). Activado por defecto en gmi() y souledAgent() con memoria cognitiva (desactivable con premiseGuard: false; opcional en AgentOS/generateText), PremiseContradictionGuardrail ejecuta una compuerta de <0.1 ms ($0 en turnos normales), verifica contra memoria y chat, y reescribe antes de guardar: 0% a 90.6% en OpenAI (3.1% a 84.4% Claude), 16/16 en afirmaciones inventadas, 100% a 3.1% cesión, +82 ms mediana y +$0.0014 por conversación de 16 turnos (~110 conversaciones protegidas por $1)."
   }
 }

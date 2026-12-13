@@ -90,9 +90,10 @@ const result = await team.generate('Plan a product launch')`
         language: 'typescript',
         code: `import { AgentOS, PremiseContradictionGuardrail, agent } from '@framers/agentos'
 
-// Active pre-commit anti-sycophancy on the full AgentOS GMI runtime:
-// <0.1 ms cue gate skips normal turns at $0; lifts false-premise pushback
-// from 0% to 90.6% on the OpenAI blind judge (100% -> 3.1% rollover) at +$0.0014/conv.
+// PremiseContradictionGuardrail is enabled by default on gmi() and
+// cognitive-memory souledAgent() (opt out with premiseGuard: false).
+// Opt in on standalone AgentOS or generateText (~110 guarded 16-turn convs/$1;
+// +$0.0014/conv, $0 and <0.1 ms on normal turns; 0% -> 90.6% OpenAI judge pushback):
 const agentos = await AgentOS.create({
   guardrails: [new PremiseContradictionGuardrail()],
 })
@@ -501,7 +502,7 @@ pnpm dev   # opens http://localhost:5175`
                     </h3>
 
                     {/* Description */}
-                    <p className="text-sm text-[var(--color-text-secondary)] mb-4 line-clamp-3">
+                    <p className="text-sm text-[var(--color-text-secondary)] mb-4 line-clamp-5">
                       {card.body}
                     </p>
 

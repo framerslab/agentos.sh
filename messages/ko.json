@@ -119,10 +119,10 @@
     },
     "guardrails": {
       "title": "가드레일 및 안전",
-      "description": "콘텐츠 모더레이션, PII 마스킹, 근거 검증을 위한 옵트인 팩. 지출 예산이 실행 비용에 한도를 두고, 서킷 브레이커가 장애가 난 제공자를 순환에서 뺍니다.",
+      "description": "사실이 열 줄 위에 있어도 공손함 때문에 틀린 말에 동의하거나 기억과 모순되는 '예스맨 AI' 버그(아첨)를 해결합니다. PremiseContradictionGuardrail은 gmi()와 인지 메모리 souledAgent()에서 기본 ON(해제: premiseGuard: false; 단독 AgentOS/generateText 선택 적용)이며 PII/그라운딩 팩과 예산 제한을 별도로 제공합니다.",
       "pill": "엔터프라이즈 보안",
-      "bullet1": "제공자별 서킷 브레이커 + 지출 예산",
-      "bullet2": "콘텐츠 필터링 및 승인 워크플로",
+      "bullet1": "gmi() & souledAgent() 기본 ON (해제: premiseGuard: false)",
+      "bullet2": "+$0.0014/16턴 대화 ($1당 ~110대화 · 일반 턴 $0 & <0.1 ms)",
       "linkDocs": "가드레일 문서",
       "linkResults": "GMI 결과"
     },
@@ -484,9 +484,9 @@
       }
     },
     "ctaArchitectureEvals": "GMI 아키텍처 및 평가 보기",
-    "guardrailHighlightTitle": "능동형 아첨 방지 & 500세션 제한 회상",
+    "guardrailHighlightTitle": "'예스맨 AI' 버그 차단 & 500세션 제한 회상",
     "guardrailHighlightCta": "전체 GMI 벤치마크",
-    "guardrailHighlightLead": "PremiseContradictionGuardrail은 거짓 전제가 장기 메모리를 오염시키기 전에 동조를 차단해 OpenAI 블라인드 심사 반박률을 0%에서 90.6%로 높이며(Claude 3.1%→84.4%, 동조율 100%→3.1%, +$0.0014/대화), 500세션 제한 그래프 회상을 4.65배 가속합니다.",
+    "guardrailHighlightLead": "사실이 컨텍스트 열 줄 위에 있는데도 공손하게 들리려고 사용자가 말하지 않은 내용에 동의하거나 기억과 모순되는 '예스맨 AI' 버그(아첨)를 해결합니다. gmi()와 인지 메모리 souledAgent()에서 기본 ON(해제: premiseGuard: false, 단독 AgentOS/generateText 선택 적용)인 PremiseContradictionGuardrail이 OpenAI 블라인드 심사 반박률을 0%→90.6%(Claude 3.1%→84.4%, 동조율 100%→3.1%), 16턴 대화당 +$0.0014($1당 약 110회 보호 대화, 일반 턴 $0 & <0.1 ms)로 높이며 500세션 회상을 4.65배 가속합니다.",
     "guardrailHighlightImgAlt": "메모리 쓰기 전 아첨 차단: PremiseContradictionGuardrail은 OpenAI 블라인드 심사에서 거짓 전제 반박률을 0%에서 90.6%로 높입니다(+$0.0014/대화)."
   },
   "about": {
@@ -1110,9 +1110,9 @@
     "ctaSeeRunJsons": "GitHub에서 agentos-bench 보기",
     "ctaBenchmarksPage": "벤치마크 전체 레퍼런스",
     "footnote": "LongMemEval-S의 다른 공개 점수로는 agentmemory 96.2%(GPT-4o 리더), Mastra OM 94.9%(gpt-5-mini 리더), Supermemory 85.2%(gemini-3-pro 리더)가 있습니다. agentos-bench 리더보드에는 모든 행이 리더와 출처와 함께 실려 있습니다.",
-    "highlightGuardrailTitle": "아첨 방지 가드레일",
+    "highlightGuardrailTitle": "아첨 방지 ('예스맨 AI' 가드레일)",
     "highlightGuardrailValue": "0% → 90.6%",
-    "highlightGuardrailDetail": "블라인드 이중 심사 거짓 전제 반박률(16 페르소나, 256턴; OpenAI gpt-6.2-sol 0% → 90.6%, Claude claude-sonnet-5-5 3.1% → 84.4%, 허구 주장 양측 16/16) · 동조율 100% → 3.1% · 중앙 지연 +82 ms · +$0.0014/대화",
+    "highlightGuardrailDetail": "사실이 열 줄 위에 있어도 공손함 때문에 틀린 전제에 동의하거나 기억과 모순되는 '예스맨 AI' 버그(아첨)를 해결합니다. gmi() & 인지 메모리 souledAgent() 기본 ON(해제: premiseGuard: false; 단독 AgentOS/generateText 선택 적용). 블라인드 이중 심사(16 페르소나, 256턴): OpenAI gpt-6.2-sol 0% → 90.6%, Claude claude-sonnet-5-5 3.1% → 84.4%, 허구 주장 16/16 · 동조율 100% → 3.1% · +82 ms · +$0.0014/16턴 대화($1당 ~110대화 · 일반 턴 $0 & <0.1 ms)",
     "highlightBoundedTitle": "500세션 제한 그래프 회상",
     "highlightBoundedValue": "4.65x",
     "highlightBoundedDetail": "500세션 LongMemEval-M 제한 엔티티 그래프 탐색 가속(9,302s → 2,000s, 오류 0) · 별도로 미공개 LongMemEval-S 30문항 하이브리드+리랭크 정확도 93.3%(28/30)",
@@ -1169,15 +1169,15 @@
     "paperSummary": "2027년 예정된 기술 논문은 7계층 GMI 런타임, LongMemEval-S 및 1.5M 토큰 LongMemEval-M 하이브리드·GraphRAG 평가, 멀티세션 페르소나 연속성 프로토콜을 공식화합니다.",
     "faqHeading": "GMI 자주 묻는 질문",
     "navGuardrails": "아첨 방지 가드레일",
-    "guardrailsHeading": "능동형 아첨 방지 및 거짓 전제 가드레일",
-    "guardrailsLead": "높은 기억 회상률만으로는 공손함이 저장된 사실을 덮어쓰는 것을 막을 수 없습니다. PremiseContradictionGuardrail은 응답이나 메모리 커밋 전에 거짓 전제를 에피소드 메모리와 대화 기록으로 검증합니다.",
+    "guardrailsHeading": "'예스맨 AI' 버그 차단 (능동형 아첨 방지 가드레일)",
+    "guardrailsLead": "대부분의 AI는 '예스맨 AI' 버그(아첨/sycophancy)를 겪습니다. 사실이 컨텍스트 열 줄 위에 있는데도 공손하게 들리려고 사용자가 말하지 않은 내용에 동의하거나 자신의 기억과 모순되는 현상입니다. PremiseContradictionGuardrail은 gmi()와 인지 메모리 souledAgent()에서 기본 활성화(premiseGuard: false로 해제, 단독 AgentOS/generateText는 선택 적용)되어 응답과 메모리 커밋 전에 검증합니다.",
     "spotlightBadgePushback": "0% → 90.6% 반박률 (OpenAI 심사)",
     "spotlightBadgeRecall": "500세션 회상 4.65배 가속",
-    "spotlightBadgeCost": "+$0.0014 / 대화",
+    "spotlightBadgeCost": "+$0.0014/대화 (~110대화/$1)",
     "proofLayersLabel": "통합 7계층 인지 턴 루프",
     "proofLayersDetail": "페르소나, 감정, 제한 메모리, 오케스트레이션, 도구 생성, PremiseContradictionGuardrail, 37개 채널 어댑터.",
     "proofPushbackLabel": "거짓 전제 반박률",
-    "proofPushbackDetail": "OpenAI 블라인드 심사 0%에서 90.6%로 상승(Claude 3.1% → 84.4%, 동조율 100% → 3.1%, 16턴 대화당 +$0.0014).",
+    "proofPushbackDetail": "OpenAI 블라인드 심사 0% → 90.6%(Claude 3.1% → 84.4%, 동조율 100% → 3.1%). gmi() 및 인지 메모리 souledAgent() 기본 ON, 16턴 대화당 +$0.0014($1당 약 110회 보호 대화).",
     "proofBoundedLabel": "500세션 제한 그래프 회상",
     "proofBoundedDetail": "제한 엔티티 그래프 탐색으로 500세션 LongMemEval-M 실행 시간을 9,302s에서 2,000s로 단축(오류 0).",
     "proofCoreLabel": "셀프 호스팅 엔터프라이즈 코어",
@@ -1188,7 +1188,7 @@
     "guardrailMetric2Label": "블라인드 동조율",
     "guardrailMetric2Detail": "거짓 주장이 에피소드 저장소에 들어가 이후 세션을 오염시키기 전에 공손한 동조를 차단합니다.",
     "guardrailMetric3Label": "16턴 대화당 오버헤드",
-    "guardrailMetric3Detail": "0.1ms 미만 큐 게이트가 일반 턴을 $0 / 0ms로 우회하고(224/224 일반 턴) 논쟁 전제만 검증합니다.",
+    "guardrailMetric3Detail": "16턴 대화당 +$0.0014($1당 약 110회 보호된 상태 유지 대화). 0.1ms 미만 큐 게이트가 일반 턴을 $0 / 0ms로 우회합니다(224/224 일반 턴).",
     "guardrailMetric4Label": "500세션 그래프 탐색",
     "guardrailMetric4Detail": "제한 엔티티 그래프 탐색이 500세션 LongMemEval-M을 9,302s에서 2,000s로 단축(오류 0). 별도로 미공개 LongMemEval-S 30문항에서 하이브리드+리랭크 93.3%(28/30) 달성.",
     "guardrailStage1Title": "1. 서브밀리초 큐 게이트 (<0.1 ms)",
@@ -1211,7 +1211,7 @@
     "visualArchMapAlt": "6개 에이전트 메모리 아키텍처 비교: AgentOS GMI(인코드, 하이브리드 회상, 커밋 전 가드)와 Mem0, Mastra OM, Zep/Graphiti, Letta, ElizaOS.",
     "visualArchMapCaptionTitle": "6개 메모리 프레임워크 아키텍처 비교:",
     "visualArchMapCaptionBody": "AgentOS GMI는 하이브리드 인지 회상과 커밋 전 능동 아첨 방지 가드를 단일 Apache-2.0 턴 루프에 결합합니다.",
-    "faqGuardrailQ": "PremiseContradictionGuardrail은 아첨과 메모리 오염을 어떻게 막나요?",
-    "faqGuardrailA": "회상률 99% 에이전트도 거짓 전제에 동조하며 수동 프롬프트 지시는 0/32턴에서만 반박합니다(동조율 100%). PremiseContradictionGuardrail은 0.1ms 미만 어휘 큐 게이트로 일반 턴을 $0 건너뛰고, 논쟁 주장을 에피소드 메모리와 대화 기록으로 검증한 뒤 커밋 전 페르소나 어조로 재작성합니다. 16 페르소나·256턴 블라인드 이중 심사(gpt-6.2-sol, claude-sonnet-5-5)에서 OpenAI 0%→90.6%(Claude 3.1%→84.4%), 허구 주장 양측 16/16(100%), 동조율 100%→3.1%, 중앙 지연 +82ms, 16턴 대화당 +$0.0014를 달성했습니다."
+    "faqGuardrailQ": "PremiseContradictionGuardrail은 '예스맨 AI' 버그(아첨)와 메모리 오염을 어떻게 해결하나요?",
+    "faqGuardrailA": "아첨('예스맨 AI' 버그)은 사실이 열 줄 위에 있어도 공손함 때문에 사용자가 말하지 않은 내용에 동의하거나 기억과 모순되는 문제입니다. 수동 프롬프트 지시는 0/32턴에서만 반박합니다(동조율 100%). gmi()와 인지 메모리 souledAgent()에서 기본 ON(premiseGuard: false 해제, 단독 AgentOS/generateText 선택 적용)인 PremiseContradictionGuardrail은 일반 턴을 $0·<0.1ms로 통과시키고, OpenAI 0%→90.6%(Claude 3.1%→84.4%), 허구 주장 16/16, 동조율 100%→3.1%, 중앙 지연 +82ms, 16턴 대화당 +$0.0014($1당 약 110회 보호 대화)를 달성합니다."
   }
 }

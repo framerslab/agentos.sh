@@ -119,10 +119,10 @@
     },
     "guardrails": {
       "title": "ガードレールと安全性",
-      "description": "コンテンツモデレーション、PII マスキング、根拠チェックのためのオプトインパック。支出予算が実行のコストに上限をかけ、サーキットブレーカーが障害中のプロバイダーをローテーションから外します。",
+      "description": "真実が10行上にあっても丁寧さから誤りに同意してしまう「イエスマンAI」バグ（迎合）を修正。PremiseContradictionGuardrailはgmi()と認知記憶付きsouledAgent()で標準ON（premiseGuard: falseで無効化、単体AgentOS/generateTextは任意有効化）。PII・グラウンディング・予算上限も別設定で提供。",
       "pill": "エンタープライズ安全性",
-      "bullet1": "プロバイダーごとのサーキットブレーカー + 支出予算",
-      "bullet2": "コンテンツフィルタリングと承認ワークフロー",
+      "bullet1": "gmi() & souledAgent()で標準ON（premiseGuard: falseで解除）",
+      "bullet2": "+$0.0014/16ターン会話（約110会話/$1・通常ターン$0 & <0.1 ms）",
       "linkDocs": "ガードレール文書",
       "linkResults": "GMI検証結果"
     },
@@ -331,9 +331,9 @@
       }
     },
     "ctaArchitectureEvals": "GMI アーキテクチャと評価を見る",
-    "guardrailHighlightTitle": "能動的迎合防止・500セッション上限付き想起",
+    "guardrailHighlightTitle": "「イエスマンAI」バグ防止 & 500セッション上限付き想起",
     "guardrailHighlightCta": "GMIベンチマーク全文",
-    "guardrailHighlightLead": "PremiseContradictionGuardrailは誤前提が長期記憶を汚染する前に迎合を阻止し、OpenAIブラインド評価で反論率を0%から90.6%へ引き上げます（Claude 3.1%→84.4%、迎合率100%→3.1%、+$0.0014/会話）。500セッションの上限付き探索も4.65倍高速化。",
+    "guardrailHighlightLead": "真実がコンテキストの10行上にあっても、丁寧に振る舞おうとして言っていないことに同意したり記憶と矛盾したりする「イエスマンAI」バグ（迎合）を修正します。gmi()と認知記憶付きsouledAgent()で標準ON（premiseGuard: falseで解除、単体AgentOS/generateTextは任意有効化）のPremiseContradictionGuardrailが、OpenAIブラインド評価で反論率を0%→90.6%（Claude 3.1%→84.4%、迎合率100%→3.1%）、16ターン会話あたり+$0.0014（$1あたり約110件の保護付きステートフル会話、通常ターン$0・<0.1 ms）で実現。500セッション想起も4.65倍高速化。",
     "guardrailHighlightImgAlt": "記憶書き込み前の迎合阻止：PremiseContradictionGuardrailはOpenAIブラインド評価で誤前提反論率を0%から90.6%へ引き上げ（+$0.0014/会話）。"
   },
   "ecosystem": {
@@ -1110,9 +1110,9 @@
     "ctaSeeRunJsons": "GitHub で agentos-bench を見る",
     "ctaBenchmarksPage": "ベンチマーク完全リファレンス",
     "footnote": "LongMemEval-S のほかの公表スコアには、agentmemory 96.2%（GPT-4o リーダー）、Mastra OM 94.9%（gpt-5-mini リーダー）、Supermemory 85.2%（gemini-3-pro リーダー）があります。agentos-bench のリーダーボードには、すべての行がリーダーと出典付きで載っています。",
-    "highlightGuardrailTitle": "迎合防止ガードレール",
+    "highlightGuardrailTitle": "迎合防止（「イエスマンAI」ガードレール）",
     "highlightGuardrailValue": "0% → 90.6%",
-    "highlightGuardrailDetail": "ブラインド二重評価での誤前提反論率（16ペルソナ、256ターン；OpenAI gpt-6.2-sol 0% → 90.6%、Claude claude-sonnet-5-5 3.1% → 84.4%、創作主張は両者16/16）· 迎合率 100% → 3.1% · 中央遅延 +82 ms · +$0.0014/会話",
+    "highlightGuardrailDetail": "真実が10行上にあっても丁寧さから誤りに同意する「イエスマンAI」バグ（迎合）を修正。gmi() & 認知記憶付きsouledAgent()で標準ON（premiseGuard: falseで解除、単体AgentOS/generateTextは任意有効化）。ブラインド二重評価（16ペルソナ、256ターン）：OpenAI gpt-6.2-sol 0% → 90.6%、Claude claude-sonnet-5-5 3.1% → 84.4%、創作主張16/16 · 迎合率 100% → 3.1% · +82 ms · +$0.0014/16ターン会話（約110会話/$1・通常ターン$0 & <0.1 ms）",
     "highlightBoundedTitle": "500セッション上限付き想起",
     "highlightBoundedValue": "4.65x",
     "highlightBoundedDetail": "500セッション LongMemEval-M での上限付きエンティティグラフ探索を高速化（9,302s → 2,000s、エラー0）· 別途、未見 LongMemEval-S 30問でのハイブリッド+リランク精度 93.3%（28/30）",
@@ -1169,15 +1169,15 @@
     "paperSummary": "2027年公開予定の論文では、7層GMIランタイム、LongMemEval-Sおよび1.5MトークンのLongMemEval-Mでのハイブリッド/GraphRAG評価、マルチセッションペルソナ継続性プロトコルを体系化します。",
     "faqHeading": "GMIに関するよくある質問",
     "navGuardrails": "迎合防止ガードレール",
-    "guardrailsHeading": "能動的な迎合防止・誤前提ガードレール",
-    "guardrailsLead": "高い記憶想起率だけでは、丁寧さが保存済み事実を上書きするのを防げません。PremiseContradictionGuardrail は応答や記憶の確定前に、矛盾する前提をエピソード記憶と会話履歴と照合します。",
+    "guardrailsHeading": "「イエスマンAI」バグを止める（能動的迎合防止ガードレール）",
+    "guardrailsLead": "多くのAIは「イエスマンAI」バグ（迎合／sycophancy）を起こします。真実がコンテキストの10行上にあっても、丁寧に振る舞おうとして言ってもいないことに同意したり自分の記憶と矛盾したりする問題です。PremiseContradictionGuardrailはgmi()および認知記憶付きsouledAgent()で標準ON（premiseGuard: falseで無効化可能、単体AgentOS/generateTextでは任意有効化）として、応答・記憶確定前に検証します。",
     "spotlightBadgePushback": "0% → 90.6% 反論率（OpenAI評価）",
     "spotlightBadgeRecall": "500セッション想起 4.65倍高速",
-    "spotlightBadgeCost": "+$0.0014 / 会話",
+    "spotlightBadgeCost": "+$0.0014/会話（約110会話/$1）",
     "proofLayersLabel": "統合7層認知ターンループ",
     "proofLayersDetail": "ペルソナ、感情、上限付き記憶、オーケストレーション、ツール生成、PremiseContradictionGuardrail、37チャネル。",
     "proofPushbackLabel": "誤前提への反論率",
-    "proofPushbackDetail": "OpenAIブラインド評価で0%から90.6%へ向上（Claudeは3.1%から84.4%、迎合率は100%から3.1%、16ターン会話あたり+$0.0014）。",
+    "proofPushbackDetail": "OpenAIブラインド評価で0%→90.6%（Claude 3.1%→84.4%、迎合率100%→3.1%）。gmi()および認知記憶付きsouledAgent()で既定ON、16ターン会話あたり+$0.0014（約110会話/$1）。",
     "proofBoundedLabel": "500セッション上限付き想起",
     "proofBoundedDetail": "上限付きエンティティグラフ探索により、500セッションLongMemEval-Mの遅延を9,302sから2,000sへ短縮（エラー0）。",
     "proofCoreLabel": "セルフホスト対応コア",
@@ -1188,7 +1188,7 @@
     "guardrailMetric2Label": "ブラインド迎合率",
     "guardrailMetric2Detail": "誤った主張がエピソード記憶へ書き込まれて将来のセッションを汚染する前に、丁寧な迎合を阻止します。",
     "guardrailMetric3Label": "16ターン会話あたり",
-    "guardrailMetric3Detail": "0.1ms未満のキューゲートが通常ターンを$0 / 0msで通過させ（224/224通常ターン）、矛盾前提のみ検証します。",
+    "guardrailMetric3Detail": "16ターン会話あたり+$0.0014（$1あたり約110件のガード付きステートフル会話）。0.1ms未満のキューゲートが通常ターンを$0 / 0msで通過させます（224/224通常ターン）。",
     "guardrailMetric4Label": "500セッション探索",
     "guardrailMetric4Detail": "上限付き探索で500セッションLongMemEval-Mを9,302sから2,000sへ短縮（エラー0）。別途、未見LongMemEval-S 30問でハイブリッド+リランク93.3%（28/30）を達成。",
     "guardrailStage1Title": "1. サブミリ秒キューゲート（<0.1 ms）",
@@ -1211,7 +1211,7 @@
     "visualArchMapAlt": "6つのエージェント記憶アーキテクチャ比較：AgentOS GMI（エンコード、ハイブリッド想起、コミット前ガード）とMem0、Mastra OM、Zep/Graphiti、Letta、ElizaOS。",
     "visualArchMapCaptionTitle": "6つの記憶フレームワークのアーキテクチャ比較：",
     "visualArchMapCaptionBody": "AgentOS GMIはハイブリッド認知想起とコミット前の能動的な迎合防止ガードを単一のApache-2.0ターンループに統合します。",
-    "faqGuardrailQ": "PremiseContradictionGuardrailはどのように迎合と記憶汚染を防ぎますか？",
-    "faqGuardrailA": "99%の想起率を持つエージェントでも誤前提に迎合し、受動的なプロンプト指示の反論率は0/32ターン（迎合率100%）です。PremiseContradictionGuardrailは0.1ms未満の語彙キューゲートで通常ターンを$0スキップし、矛盾主張をエピソード記憶と会話履歴で検証、書き込み前にペルソナ口調で書き換えます。16ペルソナ・256ターンのブラインド二重評価（gpt-6.2-sol、claude-sonnet-5-5）ではOpenAI評価で0%→90.6%（Claude 3.1%→84.4%）、創作主張16/16（100%）、迎合率100%→3.1%、中央遅延+82ms、16ターン会話あたり+$0.0014を達成しています。"
+    "faqGuardrailQ": "PremiseContradictionGuardrailは「イエスマンAI」バグ（迎合）と記憶汚染をどう防ぎますか？",
+    "faqGuardrailA": "迎合（「イエスマンAI」バグ）とは、真実が10行上にあっても丁寧さから言っていないことに同意したり記憶と矛盾したりする現象です。受動的プロンプト指示の反論率は0/32ターン（迎合率100%）です。gmi()と認知記憶付きsouledAgent()で標準ON（premiseGuard: falseで無効化、単体AgentOS/generateTextは任意有効化）のPremiseContradictionGuardrailは、通常ターンを$0・0.1ms未満で通過させ、OpenAI評価で0%→90.6%（Claude 3.1%→84.4%）、創作主張16/16、迎合率100%→3.1%、中央遅延+82ms、16ターン会話あたり+$0.0014（$1あたり約110会話）を実現します。"
   }
 }

@@ -228,6 +228,8 @@ const mind = await souledAgent({
   model: 'gpt-6.2-sol',
   soul: './agent-workspace', // SOUL.md identity, HEXACO traits, and boundaries
   runtime: 'gmi',            // spawns a persistent Generalized Mind Instance per session
+  // PremiseContradictionGuardrail is enabled by default on gmi() and cognitive-memory
+  // souledAgent() (set premiseGuard: false to opt out; opt-in on standalone AgentOS/generateText).
   memory: {
     embedding: {
       provider: 'openai',
