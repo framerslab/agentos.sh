@@ -24,6 +24,7 @@ import { useTheme } from 'next-themes';
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard';
 import { splitTokensByLine, TOKEN_CLASSES, tokenizeCode } from '@/lib/code-highlight';
 import { createHeadingSlugger, slugifyHeading } from '@/lib/format-date';
+import { DynamicBlogVisual } from '@/components/blog/DynamicBlogVisual';
 
 const ListKindContext = createContext<'ul' | 'ol'>('ul');
 
@@ -495,6 +496,11 @@ export function MarkdownRenderer({ content, fullWidth = false }: MarkdownRendere
                   {children}
                 </code>
               );
+            }
+
+            const lang = match?.[1]?.toLowerCase();
+            if (lang === 'visual' || lang === 'chart') {
+              return <DynamicBlogVisual raw={String(children).replace(/\n$/, '')} />;
             }
 
             return (
