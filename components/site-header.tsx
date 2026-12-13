@@ -25,6 +25,7 @@ export function SiteHeader() {
   const NAV_LINKS = useMemo(() => [
     { href: `${localePrefix}/features`, label: t('features') },
     { href: `${localePrefix}/gmi`, label: t('gmis') },
+    { href: `${localePrefix}/evals`, label: t('evals') },
     { href: `${localePrefix}/about`, label: t('about') },
     { href: 'https://paracosm.agentos.sh', label: 'Paracosm' },
     { href: 'https://docs.agentos.sh/', label: 'Docs' },
@@ -175,7 +176,7 @@ export function SiteHeader() {
         </Link>
 
         {/* Desktop Navigation */}
-        <nav className="hidden items-center gap-4 lg:gap-6 text-[13.5px] font-medium xl:flex" aria-label="Main navigation">
+        <nav className="hidden flex-nowrap items-center gap-3 xl:gap-4 text-[13.5px] font-medium xl:flex" aria-label="Main navigation">
           {NAV_LINKS.map((link) => {
             const localizedHref = localizeHref(link.href);
             const isExternal = localizedHref.startsWith('http');

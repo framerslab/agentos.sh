@@ -484,11 +484,12 @@ export default async function GmiPage({ params: { locale } }: Props) {
               <span>{t('ctaDefaults')}</span>
             </a>
             <a
-              href="#research"
+              href={`${prefix}/evals/`}
               className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.16] bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
             >
               <BookOpen className="h-4 w-4 text-[var(--color-text-link)]" aria-hidden="true" />
               <span>{t('ctaEvals')}</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </a>
           </nav>
 
@@ -825,6 +826,14 @@ export default async function GmiPage({ params: { locale } }: Props) {
               <ExternalLink className="h-4 w-4" aria-hidden="true" />
             </a>
             <a
+              href={`${prefix}/evals/`}
+              className="inline-flex min-h-[42px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/20 bg-white/80 dark:bg-white/[0.06] px-4 py-2 text-[14.5px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
+            >
+              <FlaskConical className="h-4 w-4 text-[var(--color-text-link)]" aria-hidden="true" />
+              <span>{t('ctaEvals')}</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+            <a
               href="https://github.com/framerslab/agentos-bench"
               target="_blank"
               rel="noopener noreferrer"
@@ -981,6 +990,14 @@ export default async function GmiPage({ params: { locale } }: Props) {
             {t('paperSummary')}
           </p>
           <div className="mt-5 flex flex-nowrap items-center gap-3 overflow-x-auto pb-1">
+            <a
+              href={`${prefix}/evals/`}
+              className="inline-flex min-h-[42px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/20 bg-white/80 dark:bg-white/[0.06] px-4 py-2 text-[14.5px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
+            >
+              <FlaskConical className="h-4 w-4 text-[var(--color-text-link)]" aria-hidden="true" />
+              <span>{t('ctaEvals')}</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
             <a
               href="https://github.com/framerslab/agentos-bench"
               target="_blank"

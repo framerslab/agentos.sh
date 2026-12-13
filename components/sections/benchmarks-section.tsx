@@ -548,11 +548,20 @@ export function BenchmarksSection() {
           className="flex flex-wrap gap-3"
         >
           <a
-            href="https://github.com/framerslab/agentos-bench/blob/master/results/LEADERBOARD.md"
+            href={locale === 'en' ? '/evals/' : `/${locale}/evals/`}
             className="inline-flex items-center gap-2 rounded-full bg-[var(--color-text-primary)] px-6 py-3 text-sm font-medium text-[var(--color-background-primary)] transition-all hover:opacity-90"
           >
-            {t('ctaBenchmarksPage')}
+            {t('ctaEvalsHub')}
             <ArrowRight className="h-4 w-4" aria-hidden />
+          </a>
+          <a
+            href="https://github.com/framerslab/agentos-bench/blob/master/results/LEADERBOARD.md"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-full border border-[var(--color-border-subtle)] px-6 py-3 text-sm font-medium text-[var(--color-text-primary)] transition-all hover:border-[var(--color-border-primary)] hover:bg-[var(--color-background-secondary)]"
+          >
+            {t('ctaBenchmarksPage')}
+            <ExternalLink className="h-4 w-4" aria-hidden />
           </a>
           <a
             href="https://agentos.sh/blog/memory-benchmark-transparency-audit/"

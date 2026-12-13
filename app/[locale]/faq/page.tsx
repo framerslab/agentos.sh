@@ -490,6 +490,14 @@ console.log(reply.text)`}
           <ul className="grid gap-3 sm:grid-cols-2">
             <li>
               <a
+                href={locale === 'en' ? '/evals/' : `/${locale}/evals/`}
+                className="flex items-center gap-2 text-[var(--color-text-link)] hover:underline font-semibold"
+              >
+                Evaluations &amp; Benchmarks
+              </a>
+            </li>
+            <li>
+              <a
                 href="https://docs.agentos.sh/"
                 target="_blank"
                 rel="noopener noreferrer"
