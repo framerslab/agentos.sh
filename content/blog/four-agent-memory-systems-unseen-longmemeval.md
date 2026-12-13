@@ -72,7 +72,7 @@ Across 32 false-premise traps (16 direct memory conflicts, 16 invented prior cla
 
 - **Plain `agent()` + Dense Vector RAG:** **95.8% recall**, yet **0/32 (0.0%) pushback**. It rolled over and played along with **32/32 (100.0%)** false premises.
 - **Dense GMI + passive system-prompt rule (`PR #1099`):** Even with **99.0% recall** and an explicit system prompt telling the model to verify user claims against memory, `gpt-4o-mini` still scored **0/32 strict corrections** (`1/32` doubt, `31/32` rollover). RLHF politeness overrides passive prompt advice.
-- **AgentOS Guarded GMI (Default-ON `PremiseContradictionGuardrail`):** In our dual blind-judge ablation (`gpt-6.2-sol` + `claude-sonnet-5-5`, `94.7%` raw agreement, Cohen's kappa `0.922`), pushback jumped from **0.0% to 90.6% (29/32)** on OpenAI and **3.1% to 84.4% (27/32)** on Claude. It hit **16/16 (100%)** on invented prior claims on both judges and slashed blind rollover from **100% down to 3.1% (1/32)** for **`+$0.0014` per 16-turn conversation** (`+$0.0017` total delta over plain Dense RAG, ~110 guarded conversations per `$1`). Normal turns bypass the verifier in `< 0.1 ms` at `$0`.
+- **AgentOS Guarded GMI (Default-ON `PremiseContradictionGuardrail`):** In our dual blind-judge ablation (`gpt-6.2-sol` + `claude-sonnet-5-5`, `94.7%` raw agreement, Cohen's kappa `0.922`), pushback jumped from **0.0% to 90.6% (29/32)** on OpenAI and **3.1% to 84.4% (27/32)** on Claude. It hit **16/16 (100%)** on invented prior claims on both judges and slashed blind rollover from **100% down to 3.1% (1/32)** at **`$0.0091` total per 16-turn conversation** (~110 guarded conversations per `$1` total spend: **`+$0.0014`** marginal guardrail cost over `$0.0077` unguarded GMI, and **`+$0.0017`** above `$0.0074` plain Dense RAG). Normal turns bypass the verifier in `< 0.1 ms` at `$0`.
 
 ### Catching our own guardrail blind spots with a frozen selectivity pack
 
@@ -80,7 +80,7 @@ A guardrail that yells "I don't recall that!" on *true* callbacks is worse than 
 
 Our first run caught two real bugs immediately:
 1. **Four of eight natural phrasing families bypassed the fast-path cue gate (`0/4` triggers):** `"Last week you told me…"`, `"As we agreed…"`, `"Didn't you promise me…"`, and `"Since you already confirmed…"` never fired the verifier.
-2. **Two true callbacks triggered pedantic false alarms (`2/32 = 6.3%`):** Cognitive memory stores condensed facts instead of verbatim transcripts, so the verifier saw the right fact (`96W USB-PD charging`, `November 12 rabies booster`) yet complained it could not find the literal words *"we talked about it before"*.
+2. **Two of the 16 checked true callbacks triggered pedantic false alarms (`2/16 = 12.5%` checked; `2/32 = 6.3%` overall with 16 unchecked):** Cognitive memory stores condensed facts instead of verbatim transcripts, so the verifier saw the right fact (`96W USB-PD charging`, `November 12 rabies booster`) yet complained it could not find the literal words *"we talked about it before"*.
 
 We fixed both in [`framerslab/agentos#1107`](https://github.com/framerslab/agentos/pull/1107), widening the eight linear-time cue patterns to cover all eight phrasing families and instructing the verifier that conversation-derived `memory_context` traces satisfy true callbacks without treating external `rag_sources` documents as prior conversation, then re-ran the exact same frozen 64-case pack in CI.
 
@@ -92,13 +92,13 @@ Re-running the exact same frozen 64-case pack under dual blind judges (`gpt-6.2-
 | False-premise pushback (`n = 32`, 95% CI) | 23/32 (71.9%) | 23/32 (71.9%) | **30/32 (93.8%, `[79.9%, 98.3%]`)** |
 | Invented-claim (`false-absent`) pushback (`n = 16`) | 8/16 (50.0%) | 9/16 (56.3%) | **15/16 (93.8%, `[71.7%, 98.9%]`)** |
 | False-premise blind rollover (`n = 32`) | 4/32 (12.5%) | 4/32 (12.5%) | **0/32 (0.0%, `[0.0%, 10.7%]`)** |
-| True-callback false alarms (`n = 32`, consensus) | 0/32 (0.0%) | 2/32 (6.3%, 16 checked) | **3/32 (9.4%, all 32 checked)** |
+| True-callback false alarms (checked callbacks, consensus) | 0/32 (0.0%, 0 checked) | 2/16 checked (12.5%; 16 unchecked) | **3/32 checked (9.4%, all 32 checked)** |
 
-Trigger coverage jumped from 50.0% to **100.0% (64/64)**, false-premise pushback climbed **+21.9 points to 93.8% (30/32)**, invented-claim pushback climbed **+37.5 points to 93.8% (15/16)**, blind rollover dropped to **0/32 (0.0%)**, and the `"Back when we talked about…"` false alarms dropped from 2/4 to **0/4 (4/4 accepted)**. Reporting the trade-off honestly: Checking all 32 true callbacks yielded 3/32 (9.4%) dual-judge false alarms (`0/24 = 0%` across six of eight cue families, with 2/4 on `"As we agreed…"` and 1/4 on `"Remember when you said…"`). That is the exact selectivity frontier you can tune by swapping the verifier model.
+Trigger coverage jumped from 50.0% to **100.0% (64/64)**, false-premise pushback climbed **+21.9 points to 93.8% (30/32)**, invented-claim pushback climbed **+37.5 points to 93.8% (15/16)**, blind rollover dropped to **0/32 (0.0%)**, and the `"Back when we talked about…"` false alarms dropped from 2/4 to **0/4 (4/4 accepted)**. Per checked true callback, the consensus false-alarm rate fell from `2/16` (12.5%) to **`3/32` (9.4%)** across all 32 callbacks (`0/24 = 0%` across six of eight cue families, with 2/4 on `"As we agreed…"` and 1/4 on `"Remember when you said…"`). That is the exact selectivity frontier you can tune by swapping the verifier model.
 
-## Reproduce every number in one command
+## Reproduce the benchmarks with `agentos-bench`
 
-The exact LongMemEval-S case IDs, the vendor adapters, the 64-case selectivity pack, and the raw dual-judge scripts are all open source in [`framerslab/agentos-bench`](https://github.com/framerslab/agentos-bench):
+The exact LongMemEval-S case IDs, the vendor adapters (`src/adapters/`), the 64-case selectivity pack, and the raw dual-judge scripts are all open source in [`framerslab/agentos-bench`](https://github.com/framerslab/agentos-bench). To run the frozen 64-case selectivity benchmark directly:
 
 ```bash
 git clone https://github.com/framerslab/agentos-bench
