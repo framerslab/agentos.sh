@@ -981,10 +981,38 @@
   transform-origin: center;
   animation: hero-node-breathe 4.2s ease-in-out infinite;
 }
+/* Declarative blog visual motion primitives (pausable + reduced-motion safe) */
+@keyframes blog-visual-dash-flow {
+  from { stroke-dashoffset: 32; }
+  to { stroke-dashoffset: 0; }
+}
+.blog-visual-dash-flow {
+  stroke-dasharray: 6 6;
+  animation: blog-visual-dash-flow 1.4s linear infinite;
+}
+.blog-visual-paused {
+  animation-play-state: paused !important;
+}
+.blog-visual-tabs-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.blog-visual-tabs-scroll::-webkit-scrollbar {
+  display: none;
+}
 @media (prefers-reduced-motion: reduce) {
   .animate-hero-signal,
   .animate-hero-node {
     animation: none !important;
+  }
+  .blog-visual-dash-flow:not(.blog-visual-force-play) {
+    animation: none !important;
+  }
+  .blog-visual-dash-flow.blog-visual-force-play:not(.blog-visual-paused) {
+    animation-name: blog-visual-dash-flow !important;
+    animation-duration: 1.4s !important;
+    animation-timing-function: linear !important;
+    animation-iteration-count: infinite !important;
   }
 }
 

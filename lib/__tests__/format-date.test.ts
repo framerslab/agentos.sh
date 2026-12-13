@@ -45,6 +45,28 @@ describe('estimateReadingTimeMinutes', () => {
     expect(countMarkdownWords('long-term memory — five hyphen-joined words')).toBe(5);
     expect(countMarkdownWords('Use 1 < 2.\n\nKeep <em>reading</em>.')).toBe(5);
   });
+
+  it('counts visual fence reader-facing text identically for compact vs pretty JSON and ignores non-visual fences', () => {
+    const spec = {
+      v: 1,
+      type: 'journey',
+      id: 'read-time-visual',
+      title: 'Cutting query latency',
+      alt: 'Timeline showing latency drop',
+      steps: [
+        { label: 'Found slow lookup', kind: 'bug', detail: 'Sequential reads stalled the loop.' },
+        { label: 'Batched reads', kind: 'fix', detail: 'Single round trip cut p95.' },
+      ],
+    };
+    const compactMd = `Intro paragraph.\n\n\`\`\`visual\n${JSON.stringify(spec)}\n\`\`\`\n`;
+    const prettyMd = `Intro paragraph.\n\n\`\`\`chart\n${JSON.stringify(spec, null, 2)}\n\`\`\`\n`;
+    expect(countMarkdownWords(compactMd)).toBe(countMarkdownWords(prettyMd));
+    expect(estimateReadingTimeMinutes(compactMd)).toBe(estimateReadingTimeMinutes(prettyMd));
+
+    // A hyphenated language like visual-basic is not treated as a declarative visual fence.
+    const vbMd = '```visual-basic\nDim totalCount As Integer = 42\n```\n';
+    expect(countMarkdownWords(vbMd)).toBeGreaterThan(0);
+  });
 });
 
 describe('slugifyHeading and createHeadingSlugger', () => {
