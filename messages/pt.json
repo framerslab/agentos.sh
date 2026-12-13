@@ -1103,7 +1103,13 @@
     "ctaReadAudit": "Ler a Auditoria de Transparência",
     "ctaSeeRunJsons": "Ver o agentos-bench no GitHub",
     "ctaBenchmarksPage": "Referência Completa de Benchmarks",
-    "footnote": "Outros resultados publicados no LongMemEval-S incluem agentmemory 96.2% (leitor GPT-4o), Mastra OM 94.9% (leitor gpt-5-mini) e Supermemory 85.2% (leitor gemini-3-pro). O leaderboard do agentos-bench lista cada linha com seu leitor e sua fonte."
+    "footnote": "Outros resultados publicados no LongMemEval-S incluem agentmemory 96.2% (leitor GPT-4o), Mastra OM 94.9% (leitor gpt-5-mini) e Supermemory 85.2% (leitor gemini-3-pro). O leaderboard do agentos-bench lista cada linha com seu leitor e sua fonte.",
+    "highlightGuardrailTitle": "Guardrail Anti-Bajulação",
+    "highlightGuardrailValue": "0% → 90.6%",
+    "highlightGuardrailDetail": "Contestações de premissas falsas em avaliação cega com duplo juiz (16 personas, 256 turnos; 16/16 em afirmações inventadas) · 100% → 3.1% cedência · +82 ms mediana · +$0.0014/conv",
+    "highlightBoundedTitle": "Memória Limitada de 500 Sessões",
+    "highlightBoundedValue": "4.65x",
+    "highlightBoundedDetail": "Travessia limitada do grafo de entidades mais rápida em LongMemEval-M de 500 sessões (9,302s → 2,000s, 0 erros) · 93.3% de precisão híbrida + rerank"
   },
   "paracosmBanner": {
     "ariaVisit": "Paracosm: visite paracosm.agentos.sh",
@@ -1147,6 +1153,9 @@
     "paperTag": "Framers Lab Research",
     "paperTitle": "Generalized Mind Instances: Identidade persistente, dinâmica afetiva e memória cognitiva em agentes de IA multissessão",
     "paperSummary": "Nosso artigo técnico de 2027 formaliza o runtime GMI de sete camadas, avaliações híbridas e GraphRAG no LongMemEval-S e LongMemEval-M (1,5M tokens), e protocolos de continuidade de persona.",
-    "faqHeading": "Perguntas frequentes sobre GMIs"
+    "faqHeading": "Perguntas frequentes sobre GMIs",
+    "navGuardrails": "Guardrail Anti-Bajulação",
+    "guardrailsHeading": "Guardrail Ativo Anti-Bajulação e Premissas Falsas",
+    "guardrailsLead": "Alta recuperação de memória sozinha falha quando a cortesia sobrepõe fatos gravados. PremiseContradictionGuardrail verifica premissas contestadas contra a memória episódica e o chat antes de confirmar a resposta."
   }
 }

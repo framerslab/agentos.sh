@@ -1103,7 +1103,13 @@
     "ctaReadAudit": "Leer la Auditoría de Transparencia",
     "ctaSeeRunJsons": "Ver agentos-bench en GitHub",
     "ctaBenchmarksPage": "Referencia Completa de Benchmarks",
-    "footnote": "Otros resultados publicados en LongMemEval-S incluyen agentmemory 96.2% (lector GPT-4o), Mastra OM 94.9% (lector gpt-5-mini) y Supermemory 85.2% (lector gemini-3-pro). El leaderboard de agentos-bench lista cada fila con su lector y su fuente."
+    "footnote": "Otros resultados publicados en LongMemEval-S incluyen agentmemory 96.2% (lector GPT-4o), Mastra OM 94.9% (lector gpt-5-mini) y Supermemory 85.2% (lector gemini-3-pro). El leaderboard de agentos-bench lista cada fila con su lector y su fuente.",
+    "highlightGuardrailTitle": "Guardrail Anti-Adulación",
+    "highlightGuardrailValue": "0% → 90.6%",
+    "highlightGuardrailDetail": "Rechazo de premisas falsas en evaluación ciega con doble juez (16 personas, 256 turnos; 16/16 en afirmaciones inventadas) · 100% → 3.1% cesión · +82 ms mediana · +$0.0014/conv",
+    "highlightBoundedTitle": "Recuerdo Acotado de 500 Sesiones",
+    "highlightBoundedValue": "4.65x",
+    "highlightBoundedDetail": "Recorrido acotado del grafo de entidades más rápido en LongMemEval-M de 500 sesiones (9,302s → 2,000s, 0 errores) · 93.3% de precisión híbrida + rerank"
   },
   "paracosmBanner": {
     "ariaVisit": "Paracosm: visita paracosm.agentos.sh",
@@ -1147,6 +1153,9 @@
     "paperTag": "Framers Lab Research",
     "paperTitle": "Generalized Mind Instances: Identidad persistente, dinámica afectiva y memoria cognitiva en agentes de IA multisesión",
     "paperSummary": "Nuestro artículo técnico de 2027 formaliza el runtime GMI de siete capas, evaluaciones de memoria híbrida y GraphRAG en LongMemEval-S y LongMemEval-M (1.5M tokens), y protocolos de continuidad de persona multisesión.",
-    "faqHeading": "Preguntas frecuentes sobre GMI"
+    "faqHeading": "Preguntas frecuentes sobre GMI",
+    "navGuardrails": "Guardrail Anti-Adulación",
+    "guardrailsHeading": "Guardrail Activo Anti-Adulación y Premisas Falsas",
+    "guardrailsLead": "La alta memoria por sí sola falla cuando la cortesía anula los hechos guardados. PremiseContradictionGuardrail verifica premisas en disputa frente a la memoria episódica y el chat en vivo antes de confirmar una respuesta o escritura."
   }
 }

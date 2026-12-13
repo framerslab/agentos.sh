@@ -111,11 +111,11 @@
       "bullet3": "Export full agencies as Markdown/JSON bundles"
     },
     "guardrails": {
-      "title": "Guardrails & Safety",
-      "description": "Opt-in packs for content moderation, PII redaction and grounding checks. Spend budgets cap what a run can cost, and circuit breakers take a failing provider out of rotation.",
-      "pill": "Enterprise Safety",
-      "bullet1": "Provider circuit breakers + spend budgets",
-      "bullet2": "Content filtering & approval workflows"
+      "title": "Guardrails & Anti-Sycophancy",
+      "description": "PremiseContradictionGuardrail lifts false-premise pushback from 0% to 90.6% with a <0.1 ms cue gate, pre-commit memory protection, PII redaction, grounding checks, and spend budgets.",
+      "pill": "0% → 90.6% pushback",
+      "bullet1": "<0.1 ms cue gate · $0 normal turns · +$0.0014/conv",
+      "bullet2": "Pre-commit memory protection + PII & budget caps"
     },
     "streaming": {
       "title": "Streaming Runtime",
@@ -472,7 +472,7 @@
       },
       "guardrails": {
         "name": "Guardrails & Safety",
-        "description": "Guardrails that opt into streaming check text as it streams; the rest check the final reply. Six opt-in packs cover PII redaction, toxicity and NSFW classifiers, grounding against sources, topic control, content-policy rewriting and code safety."
+        "description": "Guardrails check replies before delivery and before memory commits. PremiseContradictionGuardrail stops false-premise rollover (0% to 90.6% pushback at +$0.0014/conv), alongside six opt-in packs for PII redaction, toxicity and NSFW filtering, source grounding, topic control, policy rewriting, and code safety."
       },
       "tools": {
         "name": "Tools & Extensions",
@@ -518,7 +518,7 @@
       },
       "safety": {
         "traditional": "Guardrail config accepted, not enforced",
-        "gmi": "Guardrail packs evaluate every turn"
+        "gmi": "Guardrail packs evaluate every turn, including PremiseContradictionGuardrail to block false-premise rollover before memory commit"
       }
     },
     "ctaArchitectureEvals": "Explore GMI Architecture & Evals"
@@ -1103,7 +1103,13 @@
     "ctaReadAudit": "Read the Transparency Audit",
     "ctaSeeRunJsons": "See agentos-bench on GitHub",
     "ctaBenchmarksPage": "Full Benchmarks Reference",
-    "footnote": "Other published LongMemEval-S scores include agentmemory 96.2% (GPT-4o reader), Mastra OM 94.9% (gpt-5-mini reader) and Supermemory 85.2% (gemini-3-pro reader). The agentos-bench leaderboard lists every row with its reader and source."
+    "footnote": "Other published LongMemEval-S scores include agentmemory 96.2% (GPT-4o reader), Mastra OM 94.9% (gpt-5-mini reader) and Supermemory 85.2% (gemini-3-pro reader). The agentos-bench leaderboard lists every row with its reader and source.",
+    "highlightGuardrailTitle": "Anti-Sycophancy Guardrail",
+    "highlightGuardrailValue": "0% → 90.6%",
+    "highlightGuardrailDetail": "False-premise pushback under blind dual-judge evaluation (16 personas, 256 turns; 3.1% → 84.4% Claude judge; 16/16 invented-claim pushback on both) · 100% → 3.1% rollover · +82 ms median · +$0.0014 per 16-turn conversation",
+    "highlightBoundedTitle": "Bounded 500-Session Recall",
+    "highlightBoundedValue": "4.65x",
+    "highlightBoundedDetail": "Faster bounded entity graph walk on 500-session LongMemEval-M (9,302s → 2,000s, 0 errors) · 93.3% unseen hybrid + rerank accuracy matching the Oracle ceiling"
   },
   "paracosmBanner": {
     "ariaVisit": "Paracosm: visit paracosm.agentos.sh",
@@ -1118,14 +1124,14 @@
   },
   "gmiPage": {
     "metaTitle": "Generalized Mind Instances (GMIs) — Persistent AI Personas & Cognitive Architecture | AgentOS",
-    "metaDescription": "Generalized Mind Instances (GMIs) give AI agents persistent HEXACO personas, live mood dynamics, cognitive memory, hybrid FTS5 search, and GraphRAG in an Apache-2.0 TypeScript runtime.",
+    "metaDescription": "Generalized Mind Instances (GMIs) combine persistent HEXACO personas, live mood dynamics, bounded 500-session cognitive memory, hybrid FTS5/GraphRAG recall, and PremiseContradictionGuardrail anti-sycophancy protection in an Apache-2.0 TypeScript runtime.",
     "heroTitle": "Generalized Mind Instances (GMIs)",
     "heroLead": "Persistent cognitive architecture for AI personas, autonomous companions, and enterprise agents. Every GMI binds a HEXACO personality profile, live affective state, episodic and semantic memory, adaptive tool forging, and guardrails inside one Apache-2.0 TypeScript runtime.",
     "ctaDocs": "Read GMI Architecture Docs",
     "ctaDefaults": "Persistent AI Personas",
     "ctaEvals": "Research & 2027 Paper",
     "spotlightTitle": "Generalized Mind Instances (GMIs): Persistent AI Personas & Cognitive Memory",
-    "spotlightDescription": "Stateful AI agents with HEXACO personality, live PAD mood dynamics, Ebbinghaus cognitive memory, hybrid SQLite FTS5 search, and GraphRAG overlays — powering Wilds.ai and Paracosm.",
+    "spotlightDescription": "Stateful AI agents with HEXACO personality, bounded 500-session cognitive memory (4.65x faster), hybrid FTS5 and GraphRAG recall, and PremiseContradictionGuardrail (0% to 90.6% false-premise pushback) — powering Wilds.ai and Paracosm.",
     "spotlightCta": "Explore GMIs",
     "navPersonas": "Persistent Personas",
     "navArchitecture": "7-Layer Architecture",
@@ -1147,6 +1153,9 @@
     "paperTag": "Framers Lab Research",
     "paperTitle": "Generalized Mind Instances: Persistent Identity, Affective Dynamics, and Cognitive Memory in Multi-Session AI Agents",
     "paperSummary": "Our upcoming 2027 paper formalizes the seven-layer GMI runtime, full-stack hybrid and GraphRAG memory evaluations on LongMemEval-S and 1.5M-token LongMemEval-M haystacks, and multi-session persona continuity protocols measuring paraphrase recall, identity stability, and anti-sycophancy under adversarial pressure.",
-    "faqHeading": "Frequently asked questions about GMIs"
+    "faqHeading": "Frequently asked questions about GMIs",
+    "navGuardrails": "Anti-Sycophancy Guardrail",
+    "guardrailsHeading": "Active Anti-Sycophancy & False-Premise Guardrail",
+    "guardrailsLead": "High memory recall alone fails when politeness overrides stored facts. PremiseContradictionGuardrail verifies disputed user premises against episodic memory and live conversation history before a reply or memory write commits."
   }
 }

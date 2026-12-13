@@ -1103,7 +1103,13 @@
     "ctaReadAudit": "阅读透明度审计",
     "ctaSeeRunJsons": "在 GitHub 上查看 agentos-bench",
     "ctaBenchmarksPage": "完整基准参考",
-    "footnote": "其他已公布的 LongMemEval-S 分数包括 agentmemory 96.2%（GPT-4o 读取模型）、Mastra OM 94.9%（gpt-5-mini 读取模型）和 Supermemory 85.2%（gemini-3-pro 读取模型）。agentos-bench 排行榜列出了每一行及其读取模型和来源。"
+    "footnote": "其他已公布的 LongMemEval-S 分数包括 agentmemory 96.2%（GPT-4o 读取模型）、Mastra OM 94.9%（gpt-5-mini 读取模型）和 Supermemory 85.2%（gemini-3-pro 读取模型）。agentos-bench 排行榜列出了每一行及其读取模型和来源。",
+    "highlightGuardrailTitle": "反迎合护栏",
+    "highlightGuardrailValue": "0% → 90.6%",
+    "highlightGuardrailDetail": "盲测双评审错误前提反驳率（16个人设、256轮，虚构断言 16/16）· 顺从率 100% → 3.1% · 中位延迟 +82 ms · +$0.0014/会话",
+    "highlightBoundedTitle": "500会话有界图召回",
+    "highlightBoundedValue": "4.65x",
+    "highlightBoundedDetail": "500会话 LongMemEval-M 实体图遍历提速（9,302s → 2,000s，0错误）· 混合+重排未见准确率 93.3%"
   },
   "paracosmBanner": {
     "ariaVisit": "Paracosm:访问 paracosm.agentos.sh",
@@ -1147,6 +1153,9 @@
     "paperTag": "Framers Lab Research",
     "paperTitle": "广义心智实例（GMI）：多会话 AI 智能体的持久化身份、情绪动态与认知记忆",
     "paperSummary": "计划于 2027 年发布的正式技术论文将系统阐述七层 GMI 运行时、LongMemEval-S 与 150 万 Token LongMemEval-M 的混合及 GraphRAG 评测，以及多会话人格连续性协议。",
-    "faqHeading": "关于 GMI 的常见问题"
+    "faqHeading": "关于 GMI 的常见问题",
+    "navGuardrails": "反迎合护栏",
+    "guardrailsHeading": "主动反迎合与错误前提护栏",
+    "guardrailsLead": "仅靠高记忆召回无法阻止礼貌顺从覆盖已存储事实。PremiseContradictionGuardrail 在回复或记忆写入提交前，将争议前提与情景记忆及实时对话核对。"
   }
 }

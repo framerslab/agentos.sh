@@ -1103,7 +1103,13 @@
     "ctaReadAudit": "Lire l’Audit de Transparence",
     "ctaSeeRunJsons": "Voir agentos-bench sur GitHub",
     "ctaBenchmarksPage": "Référence Complète des Benchmarks",
-    "footnote": "D’autres résultats publiés sur LongMemEval-S incluent agentmemory 96.2% (lecteur GPT-4o), Mastra OM 94.9% (lecteur gpt-5-mini) et Supermemory 85.2% (lecteur gemini-3-pro). Le classement d’agentos-bench liste chaque ligne avec son lecteur et sa source."
+    "footnote": "D’autres résultats publiés sur LongMemEval-S incluent agentmemory 96.2% (lecteur GPT-4o), Mastra OM 94.9% (lecteur gpt-5-mini) et Supermemory 85.2% (lecteur gemini-3-pro). Le classement d’agentos-bench liste chaque ligne avec son lecteur et sa source.",
+    "highlightGuardrailTitle": "Garde-fou Anti-Flagornerie",
+    "highlightGuardrailValue": "0% → 90.6%",
+    "highlightGuardrailDetail": "Refus des fausses prémisses en évaluation aveugle à double juge (16 personas, 256 tours ; 16/16 sur les affirmations inventées) · 100% → 3.1% capitulation · +82 ms médiane · +$0.0014/conv",
+    "highlightBoundedTitle": "Rappel Borné sur 500 Sessions",
+    "highlightBoundedValue": "4.65x",
+    "highlightBoundedDetail": "Parcours borné du graphe d'entités plus rapide sur LongMemEval-M 500 sessions (9,302s → 2,000s, 0 erreur) · 93.3% de précision hybride + rerank"
   },
   "paracosmBanner": {
     "ariaVisit": "Paracosm : visiter paracosm.agentos.sh",
@@ -1147,6 +1153,9 @@
     "paperTag": "Framers Lab Research",
     "paperTitle": "Generalized Mind Instances : identité persistante, dynamique affective et mémoire cognitive pour agents IA multi-sessions",
     "paperSummary": "Notre article 2027 formalise le runtime GMI à sept couches, les évaluations hybrides et GraphRAG sur LongMemEval-S et LongMemEval-M (1,5 M tokens), ainsi que les protocoles de continuité de persona multi-sessions.",
-    "faqHeading": "Questions fréquentes sur les GMI"
+    "faqHeading": "Questions fréquentes sur les GMI",
+    "navGuardrails": "Garde-fou Anti-Flagornerie",
+    "guardrailsHeading": "Garde-fou Actif Anti-Flagornerie et Fausses Prémisses",
+    "guardrailsLead": "Un rappel élevé ne suffit pas quand la politesse écrase les faits stockés. PremiseContradictionGuardrail vérifie les prémisses contestées face à la mémoire épisodique et au chat avant toute validation."
   }
 }

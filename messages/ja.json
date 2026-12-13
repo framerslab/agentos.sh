@@ -1103,7 +1103,13 @@
     "ctaReadAudit": "トランスペアレンシー監査を読む",
     "ctaSeeRunJsons": "GitHub で agentos-bench を見る",
     "ctaBenchmarksPage": "ベンチマーク完全リファレンス",
-    "footnote": "LongMemEval-S のほかの公表スコアには、agentmemory 96.2%（GPT-4o リーダー）、Mastra OM 94.9%（gpt-5-mini リーダー）、Supermemory 85.2%（gemini-3-pro リーダー）があります。agentos-bench のリーダーボードには、すべての行がリーダーと出典付きで載っています。"
+    "footnote": "LongMemEval-S のほかの公表スコアには、agentmemory 96.2%（GPT-4o リーダー）、Mastra OM 94.9%（gpt-5-mini リーダー）、Supermemory 85.2%（gemini-3-pro リーダー）があります。agentos-bench のリーダーボードには、すべての行がリーダーと出典付きで載っています。",
+    "highlightGuardrailTitle": "迎合防止ガードレール",
+    "highlightGuardrailValue": "0% → 90.6%",
+    "highlightGuardrailDetail": "ブラインド二重評価での誤前提反論率（16ペルソナ、256ターン、創作主張 16/16）· 迎合率 100% → 3.1% · 中央遅延 +82 ms · +$0.0014/会話",
+    "highlightBoundedTitle": "500セッション上限付き想起",
+    "highlightBoundedValue": "4.65x",
+    "highlightBoundedDetail": "500セッション LongMemEval-M でのエンティティグラフ探索を高速化（9,302s → 2,000s、エラー0）· 未見ハイブリッド+リランク精度 93.3%"
   },
   "paracosmBanner": {
     "ariaVisit": "Paracosm: paracosm.agentos.sh を開く",
@@ -1147,6 +1153,9 @@
     "paperTag": "Framers Lab Research",
     "paperTitle": "Generalized Mind Instances: マルチセッションAIエージェントにおける永続的アイデンティティ・感情ダイナミクス・認知メモリ",
     "paperSummary": "2027年公開予定の論文では、7層GMIランタイム、LongMemEval-Sおよび1.5MトークンのLongMemEval-Mでのハイブリッド/GraphRAG評価、マルチセッションペルソナ継続性プロトコルを体系化します。",
-    "faqHeading": "GMIに関するよくある質問"
+    "faqHeading": "GMIに関するよくある質問",
+    "navGuardrails": "迎合防止ガードレール",
+    "guardrailsHeading": "能動的な迎合防止・誤前提ガードレール",
+    "guardrailsLead": "高い記憶想起率だけでは、丁寧さが保存済み事実を上書きするのを防げません。PremiseContradictionGuardrail は応答や記憶の確定前に、矛盾する前提をエピソード記憶と会話履歴と照合します。"
   }
 }
