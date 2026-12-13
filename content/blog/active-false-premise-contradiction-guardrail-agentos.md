@@ -42,9 +42,7 @@ Running a verifier on every turn would add a second model call to every message.
 | Assumed light chat (unmeasured) | `~2%` (2 checks per 100 turns) | `$0.000014` | **`$0.0014` (`0.14¢`)** | **~71,400 turns / `$1`** |
 | Assumed heavy banter (unmeasured) | `~5%` (5 checks per 100 turns) | `$0.000035` | **`$0.0035` (`0.35¢`)** | **~28,600 turns / `$1`** |
 | Adversarial benchmark (measured on `#1102`) | `12.5%` (1 in 8 turns) | `$0.000088` | **`$0.0088` (`< 1¢`)** | **~11,400 turns / `$1`** |
-| Entire guarded GMI chat (all-in, `#1102`) | `12.5%` (`$0.0091` per 16 turns) | `$0.000569` | **`$0.0569` (`< 6¢`)** | ~1,758 turns / `$1` (chat + memory + guard) |
-
-*Note: Incremental spend is derived from the measured `+$0.0014` subject-plus-verifier delta across 16 turns (`$0.0077` baseline vs `$0.0091` guarded on `gpt-4o-mini` pricing, `#1102`), assuming `$0` on non-cue turns. Against plain `agent()` + dense vector RAG (`$0.0074` per 16 turns, `0/32` pushback), running the full guarded GMI (`$0.0091` per 16 turns) adds `+$0.0017` per 16 turns, or about `$0.011` per 100 adversarial turns all-in.*
+*Note: Incremental spend above is derived from the measured `+$0.0014` subject-plus-verifier delta across 16 turns (`$0.0077` baseline vs `$0.0091` guarded on `gpt-4o-mini` pricing, `#1102`), assuming `$0` on non-cue turns. Total end-to-end spend for the entire guarded GMI chat (chat generation, memory, and guardrail combined) is `$0.0091` per 16 turns (`$0.000569` per turn, or **`$0.0569` total per 100 turns**, ~1,758 turns per `$1`). Compared against plain `agent()` + dense vector RAG (`$0.0074` per 16 turns, `0/32` pushback), the full guarded GMI adds **`+$0.0017` incremental spend per 16 turns** (about `$0.011` incremental spend per 100 adversarial turns).*
 
 ## Four bugs and one ordering check from cold review
 
