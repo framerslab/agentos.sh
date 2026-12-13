@@ -1353,10 +1353,10 @@
     "compColLatency": "평균 지연",
     "compColCost": "비용 / 건",
     "compColSummary": "관측 프로파일",
-    "compRow1Summary": "최상위 정확도 구간(20/20). Mastra 대비 1.5배 빠르고 1.8배 저렴하며, Mem0 대비 9.8배 빠르고 5.4배 저렴합니다.",
-    "compRow2Summary": "Observational Memory로 동일한 최상위 정확도 구간(19/20)이지만 AgentOS Hybrid 대비 1.5배 느리고 1.8배 비쌉니다.",
+    "compRow1Summary": "최상위 정확도 구간(20/20). 검색 시스템 중 가장 빠르며(48.9초), 임베딩 포함 추정 기준 Mastra 대비 약 1.6배, Mem0 대비 약 4.6배 저렴합니다.",
+    "compRow2Summary": "Observational Memory로 동일한 최상위 정확도 구간(19/20)이지만 AgentOS Hybrid 대비 1.5배 느리고 임베딩 포함 추정 기준 약 1.6배 비쌉니다.",
     "compRow3Summary": "케이스당 $0.0127로 18/20을 기록했으나 AgentOS Hybrid 대비 지연 시간이 2.2배입니다.",
-    "compRow4Summary": "13/20(AgentOS Hybrid 대비 -35포인트), 케이스당 8.0분(9.8배 느림), 비용 5.4배.",
+    "compRow4Summary": "13/20(AgentOS Hybrid 대비 -35포인트), 케이스당 8.0분(9.8배 느림), 임베딩 포함 추정 기준 비용 약 4.6배.",
     "visualArchMapAlt": "AgentOS, Mastra, ElizaOS, Mem0, Zep/Graphiti, Letta 아키텍처 비교 맵",
     "visualArchMapCaptionTitle": "쓰기 시점 충돌 해결 vs 응답 시점 프리커밋 보호.",
     "visualArchMapCaptionBody": "6개 에이전트 메모리 아키텍처의 검색, 그래프 색인, 반아첨 검증 위치 비교.",
@@ -1381,10 +1381,10 @@
     "compColCi": "95% Wilson 신뢰구간",
     "compRow5Summary": "상태 유지 인지 GMI + 1계층 엔티티 그래프. 케이스당 $0.0127로 풀 컨텍스트 상한(19/20)과 동급입니다.",
     "compRow6Summary": "기본 덴스 GMI. OpenAI 및 Claude 심사 모두 18/20(일치율 100%, kappa 1.0), $0.0126/케이스.",
-    "compRow7Summary": "약 115k 토큰 전체를 프롬프트에 넣은 상한 기준선(19/20, 검색 방식 대비 17~18배 비쌈).",
+    "compRow7Summary": "약 115k 토큰 전체를 프롬프트에 넣은 상한 기준선(19/20, AgentOS 검색 방식 대비 약 16~17배 비쌈).",
     "compCostFootnote": "*AgentOS Hybrid의 기록 비용($0.0115/케이스)은 인코딩 임베딩을 제외합니다(약 250개 트레이스당 ~$0.002 추가, 총 ~$0.0135). 나머지 행은 임베딩 포함. 별도 30케이스(gpt-4o-mini)에서는 28/30(93.3%, ~22초, $0.0125/케이스)을 기록했습니다.",
     "visualParetoAlt": "동일한 20개 미공개 LongMemEval-S 케이스에서 AgentOS Hybrid, AgentOS GMI, Mastra, ElizaOS, Mem0 및 풀 컨텍스트의 정확도·비용·지연 시간을 비교하는 애니메이션 파레토 산점도.",
     "visualParetoCaptionTitle": "미공개 LongMemEval-S 파레토 프런티어(동일 20케이스).",
-    "visualParetoCaptionBody": "AgentOS Hybrid는 20/20(100%), 48.9초, $0.0115/케이스로 가장 빠르고 저렴한 좌상단에 위치하며 Mastra보다 1.5배, Mem0보다 9.8배 빠릅니다."
+    "visualParetoCaptionBody": "AgentOS Hybrid는 검색 시스템 중 가장 빠른 48.9초/케이스, 20/20(100%), 임베딩 포함 약 $0.0135/케이스(기록치 $0.0115는 임베딩 제외)로 Mastra보다 1.5배, Mem0보다 9.8배 빠릅니다."
   }
 }

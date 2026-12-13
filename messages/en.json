@@ -1353,10 +1353,10 @@
     "compColLatency": "Avg Latency",
     "compColCost": "Cost / Case",
     "compColSummary": "Observed Profile",
-    "compRow1Summary": "Top accuracy band (20/20), 1.5x faster & 1.8x cheaper than Mastra, 9.8x faster & 5.4x cheaper than Mem0.",
-    "compRow2Summary": "Same top accuracy band (19/20) via Observational Memory; 1.5x slower and 1.8x higher cost per case than AgentOS Hybrid.",
+    "compRow1Summary": "Top accuracy band (20/20); fastest retrieval system (48.9s), ~1.6x cheaper all-in than Mastra and ~4.6x cheaper all-in than Mem0.",
+    "compRow2Summary": "Same top accuracy band (19/20) via Observational Memory; 1.5x slower and ~1.6x costlier all-in than AgentOS Hybrid.",
     "compRow3Summary": "Solid 18/20 recall at $0.0127/case, trading off 2.2x slower ingest latency than AgentOS Hybrid.",
-    "compRow4Summary": "13/20 (-35 points behind AgentOS Hybrid) at 8.0 min/case (9.8x slower) and 5.4x higher cost per case.",
+    "compRow4Summary": "13/20 (-35 points behind AgentOS Hybrid) at 8.0 min/case (9.8x slower) and ~4.6x costlier all-in per case.",
     "visualArchMapAlt": "Animated architectural comparison map of six AI agent memory systems: AgentOS, Mastra, ElizaOS, Mem0, Zep/Graphiti, and Letta",
     "visualArchMapCaptionTitle": "Write-time conflict resolution vs. reply-time pre-commit protection.",
     "visualArchMapCaptionBody": "Comparison across AgentOS, Mem0, Mastra, ElizaOS, Zep/Graphiti, and Letta showing where retrieval, graph indexing, and anti-sycophancy verification run.",
@@ -1381,10 +1381,10 @@
     "compColCi": "95% Wilson CI",
     "compRow5Summary": "Stateful cognitive GMI + Layer 1 entity spreading activation; matches full-context accuracy (19/20) at $0.0127/case.",
     "compRow6Summary": "Default stateful dense GMI; 18/20 on both OpenAI and Claude judges (100% agreement, kappa 1.0) at $0.0126/case.",
-    "compRow7Summary": "Upper-bound reference stuffing all ~115k history tokens into the prompt (19/20, 17x–18x costlier than retrieval).",
+    "compRow7Summary": "Upper-bound reference stuffing all ~115k history tokens into the prompt (19/20, ~16x–17x costlier than AgentOS retrieval).",
     "compCostFootnote": "*AgentOS Hybrid logged primary reader + judge spend ($0.0115/case) and recorded 0 for encode embeddings (~$0.002/case for ~250 traces -> ~$0.0135 all-in); all other rows include embeddings. On a separate 30-case unseen gpt-4o-mini run, AgentOS Hybrid scored 28/30 (93.3%, 0 points lost vs. oracle context) at ~22s and $0.0125/case.",
     "visualParetoAlt": "Animated Pareto scatter chart comparing AgentOS Hybrid, AgentOS GMI + Entity Graph, AgentOS Dense GMI, Mastra, ElizaOS, Mem0, and the 115k-token Full-Context Ceiling on 20 identical unseen LongMemEval-S cases by accuracy, USD per case, and latency per case.",
     "visualParetoCaptionTitle": "The unseen LongMemEval-S Pareto frontier (identical 20 cases).",
-    "visualParetoCaptionBody": "AgentOS Hybrid sits in the top-left fast/cheap corner at 20/20 (100%), 48.9s/case, and $0.0115/case logged — matching or exceeding the 115k-token full-context ceiling at a fraction of the cost and outpacing Mastra (1.5x) and Mem0 (9.8x)."
+    "visualParetoCaptionBody": "AgentOS Hybrid leads retrieval systems on speed (48.9s/case) at 20/20 (100%) and ~$0.0135/case all-in ($0.0115 logged excl. embeddings) — 1.5x faster & ~1.6x cheaper than Mastra, and 9.8x faster & ~4.6x cheaper than Mem0."
   }
 }

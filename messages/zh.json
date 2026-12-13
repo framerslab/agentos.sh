@@ -1353,10 +1353,10 @@
     "compColLatency": "平均延迟",
     "compColCost": "成本 / 例",
     "compColSummary": "实测画像",
-    "compRow1Summary": "处于最高准确率梯队（20/20），速度比 Mastra 快 1.5 倍且便宜 1.8 倍，比 Mem0 快 9.8 倍且便宜 5.4 倍。",
-    "compRow2Summary": "凭借 Observational Memory 处于同等高准确率梯队（19/20），但比 AgentOS Hybrid 慢 1.5 倍且贵 1.8 倍。",
+    "compRow1Summary": "处于最高准确率梯队（20/20），在检索系统中速度最快（48.9 秒）；按含嵌入全口径估算（约 $0.0135/例），比 Mastra 便宜约 1.6 倍、比 Mem0 便宜约 4.6 倍。",
+    "compRow2Summary": "凭借 Observational Memory 处于同等高准确率梯队（19/20），但比 AgentOS Hybrid 慢 1.5 倍，按含嵌入全口径估算贵约 1.6 倍。",
     "compRow3Summary": "以 $0.0127/例达到 18/20，但端到端延迟比 AgentOS Hybrid 慢 2.2 倍。",
-    "compRow4Summary": "13/20（落后 AgentOS Hybrid 35 个百分点），单样本耗时 8.0 分钟（慢 9.8 倍），成本高 5.4 倍。",
+    "compRow4Summary": "13/20（落后 AgentOS Hybrid 35 个百分点），单样本耗时 8.0 分钟（慢 9.8 倍），按含嵌入全口径估算贵约 4.6 倍。",
     "visualArchMapAlt": "AgentOS、Mastra、ElizaOS、Mem0、Zep/Graphiti 与 Letta 六大记忆架构动态对比图",
     "visualArchMapCaptionTitle": "写入时冲突消解 vs 回复前提交前保护。",
     "visualArchMapCaptionBody": "对比六套智能体记忆系统的检索、图索引与反迎合核验位置。",
@@ -1381,10 +1381,10 @@
     "compColCi": "95% Wilson 置信区间",
     "compRow5Summary": "有状态认知 GMI + 第一层实体扩散图谱；以 $0.0127/例追平全上下文上限（19/20）。",
     "compRow6Summary": "默认稠密 GMI；OpenAI 与 Claude 双盲评均达 18/20（一致率 100%，kappa 1.0），$0.0126/例。",
-    "compRow7Summary": "将全部约 115k 历史 token 直接塞入提示词的上限参考（19/20，成本为检索方案的 17–18 倍）。",
+    "compRow7Summary": "将全部约 115k 历史 token 直接塞入提示词的上限参考（19/20，成本约为 AgentOS 检索方案的 16–17 倍）。",
     "compCostFootnote": "*AgentOS Hybrid 记录的主费用（$0.0115/例）未计入编码嵌入（约 250 条 trace 约增 $0.002，总计约 $0.0135）；其余各行均含嵌入费用。在另一组 30 例 gpt-4o-mini 未见样本中，AgentOS Hybrid 取得 28/30（93.3%），约 22 秒与 $0.0125/例。",
     "visualParetoAlt": "动画帕累托散点图，对比 AgentOS Hybrid、AgentOS GMI、Mastra、ElizaOS、Mem0 与 115k 全上下文上限在 20 个完全相同未见 LongMemEval-S 样本上的准确率、单样本成本与耗时。",
     "visualParetoCaptionTitle": "未见 LongMemEval-S 帕累托前沿（完全相同的 20 个样本）。",
-    "visualParetoCaptionBody": "AgentOS Hybrid 稳居左上角高速低成本区：20/20（100%）、48.9 秒/例、$0.0115/例——比 Mastra 快 1.5 倍，比 Mem0 快 9.8 倍。"
+    "visualParetoCaptionBody": "AgentOS Hybrid 在检索系统中以 48.9 秒/例领跑速度，并达 20/20（100%）、含嵌入全口径约 $0.0135/例（图中 $0.0115 为不含编码嵌入的记录主费用）——比 Mastra 快 1.5 倍且便宜约 1.6 倍，比 Mem0 快 9.8 倍且便宜约 4.6 倍。"
   }
 }

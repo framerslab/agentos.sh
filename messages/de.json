@@ -1353,10 +1353,10 @@
     "compColLatency": "Ø Latenz",
     "compColCost": "Kosten / Fall",
     "compColSummary": "Gemessenes Profil",
-    "compRow1Summary": "Spitzen-Genauigkeitsband (20/20), 1,5x schneller & 1,8x günstiger als Mastra, 9,8x schneller & 5,4x günstiger als Mem0.",
-    "compRow2Summary": "Gleiches Spitzenband (19/20) per Observational Memory; 1,5x langsamer und 1,8x teurer pro Fall als AgentOS Hybrid.",
+    "compRow1Summary": "Spitzen-Genauigkeitsband (20/20); schnellstes Retrieval-System (48,9s), ~1,6x günstiger (all-in) als Mastra und ~4,6x günstiger als Mem0.",
+    "compRow2Summary": "Gleiches Spitzenband (19/20) per Observational Memory; 1,5x langsamer und ~1,6x teurer (all-in) als AgentOS Hybrid.",
     "compRow3Summary": "Starke 18/20 bei $0.0127/Fall, jedoch 2,2x langsamere Ingest-Latenz als AgentOS Hybrid.",
-    "compRow4Summary": "13/20 (-35 Punkte hinter AgentOS Hybrid) bei 8,0 Min./Fall (9,8x langsamer) und 5,4x höheren Kosten pro Fall.",
+    "compRow4Summary": "13/20 (-35 Punkte hinter AgentOS Hybrid) bei 8,0 Min./Fall (9,8x langsamer) und ~4,6x höheren All-in-Kosten.",
     "visualArchMapAlt": "Animierte Architekturkarte von AgentOS, Mastra, ElizaOS, Mem0, Zep/Graphiti und Letta",
     "visualArchMapCaptionTitle": "Konfliktlösung beim Schreiben vs. Pre-Commit-Schutz vor der Antwort.",
     "visualArchMapCaptionBody": "Architekturvergleich von AgentOS, Mem0, Mastra, ElizaOS, Zep/Graphiti und Letta.",
@@ -1381,10 +1381,10 @@
     "compColCi": "95%-Wilson-KI",
     "compRow5Summary": "Zustandsbehaftetes kognitives GMI + Layer-1-Entity-Graph; erreicht Full-Context-Niveau (19/20) für $0.0127/Fall.",
     "compRow6Summary": "Standard-Dense-GMI; 18/20 bei OpenAI- und Claude-Judge (100% Übereinstimmung, Kappa 1,0) für $0.0126/Fall.",
-    "compRow7Summary": "Referenz-Obergrenze mit ~115k Kontext-Tokens im Prompt (19/20, 17x–18x teurer als Retrieval).",
+    "compRow7Summary": "Referenz-Obergrenze mit ~115k Kontext-Tokens im Prompt (19/20, ~16x–17x teurer als AgentOS Retrieval).",
     "compCostFootnote": "*AgentOS Hybrid protokollierte Reader- + Judge-Kosten ($0.0115/Fall) ohne Encode-Embeddings (~$0.002/Fall -> ~$0.0135 gesamt); alle anderen Zeilen enthalten Embeddings. In einem separaten 30-Fälle-Lauf mit gpt-4o-mini erreichte AgentOS Hybrid 28/30 (93,3%) in ~22s für $0.0125/Fall.",
     "visualParetoAlt": "Animiertes Pareto-Streudiagramm zum Vergleich von AgentOS Hybrid, AgentOS GMI + Entity Graph, AgentOS Dense GMI, Mastra, ElizaOS, Mem0 und Full-Context auf 20 identischen ungesehenen LongMemEval-S-Fällen.",
     "visualParetoCaptionTitle": "Die Pareto-Grenze auf ungesehenen LongMemEval-S-Fällen (n = 20 identische Fälle).",
-    "visualParetoCaptionBody": "AgentOS Hybrid liegt links oben bei 20/20 (100%), 48,9s/Fall und $0.0115/Fall — 1,5x schneller als Mastra und 9,8x schneller als Mem0."
+    "visualParetoCaptionBody": "AgentOS Hybrid führt unter den Retrieval-Systemen bei Tempo (48,9s/Fall), 20/20 (100%) und ~$0.0135/Fall all-in ($0.0115 protokolliert ohne Embeddings) — 1,5x schneller als Mastra und 9,8x schneller als Mem0."
   }
 }

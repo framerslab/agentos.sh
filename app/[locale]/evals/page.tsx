@@ -201,7 +201,7 @@ const COMPETITOR_LME_ROWS = [
     cases: '20/20',
     wilsonCi: '[83.9%, 100.0%]',
     latency: '48.9s',
-    costPerCase: '$0.0115*',
+    costPerCase: '$0.0115* (~$0.0135)',
     summaryKey: 'compRow1Summary',
     highlight: true,
   },

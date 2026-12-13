@@ -1353,10 +1353,10 @@
     "compColLatency": "平均レイテンシ",
     "compColCost": "コスト / 件",
     "compColSummary": "観測プロファイル",
-    "compRow1Summary": "最高精度帯（20/20）。Mastra比で1.5倍高速・1.8倍低コスト、Mem0比で9.8倍高速・5.4倍低コスト。",
-    "compRow2Summary": "Observational Memoryで同じ最高精度帯（19/20）だが、AgentOS Hybrid比で1.5倍低速・1.8倍高コスト。",
+    "compRow1Summary": "最高精度帯（20/20）。検索システム中最速（48.9秒）、埋め込み込み推計でMastra比約1.6倍低コスト・Mem0比約4.6倍低コスト。",
+    "compRow2Summary": "Observational Memoryで同じ最高精度帯（19/20）だが、AgentOS Hybrid比で1.5倍低速・埋め込み込み推計で約1.6倍高コスト。",
     "compRow3Summary": "$0.0127/ケースで18/20と堅調だが、AgentOS Hybrid比で取り込みレイテンシが2.2倍。",
-    "compRow4Summary": "13/20（AgentOS Hybrid比-35ポイント）、1ケース8.0分（9.8倍低速）、コスト5.4倍。",
+    "compRow4Summary": "13/20（AgentOS Hybrid比-35ポイント）、1ケース8.0分（9.8倍低速）、埋め込み込み推計でコスト約4.6倍。",
     "visualArchMapAlt": "AgentOS、Mastra、ElizaOS、Mem0、Zep/Graphiti、Letta の6アーキテクチャ比較マップ",
     "visualArchMapCaptionTitle": "書き込み時競合解決 vs 応答前プリコミット防御。",
     "visualArchMapCaptionBody": "6つのエージェント記憶アーキテクチャにおける検索・グラフ・反迎合チェックの位置を比較。",
@@ -1381,10 +1381,10 @@
     "compColCi": "95% Wilson信頼区間",
     "compRow5Summary": "ステートフル認知GMI + Layer 1エンティティグラフ。$0.0127/ケースでフルコンテキスト上限（19/20）に並ぶ。",
     "compRow6Summary": "標準デンスGMI。OpenAI・Claude両ジャッジで18/20（一致率100%、kappa 1.0）、$0.0126/ケース。",
-    "compRow7Summary": "約115kトークン全投入の上限参照（19/20、検索方式の17〜18倍のコスト）。",
+    "compRow7Summary": "約115kトークン全投入の上限参照（19/20、AgentOS検索方式の約16〜17倍のコスト）。",
     "compCostFootnote": "*AgentOS Hybridの記録コスト（$0.0115/ケース）はエンコード埋め込みを含みません（約250トレースで約$0.002追加、合計約$0.0135）。他行は埋め込み込み。別の未見30ケース（gpt-4o-mini）では28/30（93.3%、~22秒、$0.0125/ケース）。",
     "visualParetoAlt": "同一20件の未見LongMemEval-SケースにおけるAgentOS Hybrid、AgentOS GMI、Mastra、ElizaOS、Mem0、フルコンテキストの精度・コスト・レイテンシを比較するアニメーション付きパレート散布図。",
     "visualParetoCaptionTitle": "未見LongMemEval-Sのパレートフロンティア（同一20ケース）。",
-    "visualParetoCaptionBody": "AgentOS Hybridは20/20（100%）・48.9秒・$0.0115/ケースで最速・最安の左上コーナーに位置し、Mastraの1.5倍、Mem0の9.8倍高速です。"
+    "visualParetoCaptionBody": "AgentOS Hybridは検索システム中最速（48.9秒/ケース）・20/20（100%）・埋め込み込み約$0.0135/ケース（記録値$0.0115は埋め込み除外）で、Mastraの1.5倍、Mem0の9.8倍高速です。"
   }
 }
