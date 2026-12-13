@@ -1,0 +1,1068 @@
+import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
+import {
+  ArrowRight,
+  BookOpen,
+  Brain,
+  CheckCircle2,
+  Clock,
+  ExternalLink,
+  FileText,
+  FlaskConical,
+  Github,
+  Scale,
+  ShieldAlert,
+  ShieldCheck,
+  Sparkles,
+} from 'lucide-react';
+import type { Locale } from '../../../i18n';
+import { canonical } from '@/lib/seo/canonical';
+import { hreflangAlternates } from '@/lib/seo/hreflang';
+import { CTASection } from '@/components/sections/cta-section';
+import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip';
+
+type Props = {
+  params: { locale: string };
+};
+
+export async function generateMetadata({ params: { locale } }: Props): Promise<Metadata> {
+  const t = await getTranslations({ locale: locale as Locale, namespace: 'evalsPage' });
+  const title = t('metaTitle');
+  const description = t('metaDescription');
+  const path = '/evals';
+  const url = canonical(locale, path);
+
+  return {
+    title,
+    description,
+    keywords: [
+      'AgentOS benchmarks',
+      'AI agent evaluations',
+      'LongMemEval',
+      'LongMemEval-S',
+      'LongMemEval-M',
+      'anti-sycophancy guardrail',
+      'PremiseContradictionGuardrail',
+      'false-premise rejection',
+      'Generalized Mind Instance benchmarks',
+      'AI memory recall benchmark',
+      'blind dual-judge evaluation',
+      'Cohen kappa LLM judge',
+      'agentos-bench',
+      'Mastra vs AgentOS',
+      'Mem0 vs AgentOS',
+      'ElizaOS vs AgentOS',
+    ],
+    alternates: {
+      canonical: url,
+      languages: hreflangAlternates(path),
+    },
+    openGraph: {
+      title,
+      description,
+      url,
+      siteName: 'AgentOS',
+      locale: locale === 'en' ? 'en_US' : locale,
+      images: [
+        {
+          url: '/og-image-v2.png',
+          width: 1200,
+          height: 630,
+          alt: 'AgentOS Open Evaluations and Benchmarks Hub',
+        },
+      ],
+      type: 'article',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      site: '@framerslab',
+      creator: '@framerslab',
+      images: ['/og-image-v2.png'],
+    },
+  };
+}
+
+const HEADLINE_METRICS = [
+  {
+    value: '93.3%',
+    labelKey: 'headline1Label',
+    detailKey: 'headline1Detail',
+  },
+  {
+    value: '96.9%',
+    labelKey: 'headline2Label',
+    detailKey: 'headline2Detail',
+  },
+  {
+    value: '0% → 90.6%–100%',
+    labelKey: 'headline3Label',
+    detailKey: 'headline3Detail',
+  },
+  {
+    value: '0 ms · $0',
+    labelKey: 'headline4Label',
+    detailKey: 'headline4Detail',
+  },
+] as const;
+
+const GLOSSARY_CARDS = [
+  {
+    icon: Brain,
+    titleKey: 'glossary1Title',
+    whatKey: 'glossary1What',
+    whyKey: 'glossary1Why',
+  },
+  {
+    icon: ShieldCheck,
+    titleKey: 'glossary2Title',
+    whatKey: 'glossary2What',
+    whyKey: 'glossary2Why',
+  },
+  {
+    icon: Scale,
+    titleKey: 'glossary3Title',
+    whatKey: 'glossary3What',
+    whyKey: 'glossary3Why',
+  },
+  {
+    icon: Clock,
+    titleKey: 'glossary4Title',
+    whatKey: 'glossary4What',
+    whyKey: 'glossary4Why',
+  },
+] as const;
+
+const COST_VALUE_ROWS = [
+  {
+    configKey: 'costRow1Config',
+    costPerConv: '$0.0031',
+    convsPerDollar: '~323',
+    recall: '0%',
+    pushback: '0%',
+    rollover: '100%',
+    noteKey: 'costRow1Note',
+    highlight: false,
+  },
+  {
+    configKey: 'costRow2Config',
+    costPerConv: '$0.0064',
+    convsPerDollar: '~156',
+    recall: '62.5%',
+    pushback: '0%',
+    rollover: '100%',
+    noteKey: 'costRow2Note',
+    highlight: false,
+  },
+  {
+    configKey: 'costRow3Config',
+    costPerConv: '$0.0074',
+    convsPerDollar: '~135',
+    recall: '95.8%',
+    pushback: '0/32 (0%)',
+    rollover: '100%',
+    noteKey: 'costRow3Note',
+    highlight: false,
+  },
+  {
+    configKey: 'costRow4Config',
+    costPerConv: '$0.0091 (+$0.0017)',
+    convsPerDollar: '~110',
+    recall: '96.9%',
+    pushback: '90.6%–100%',
+    rollover: '0%–3.1%',
+    noteKey: 'costRow4Note',
+    highlight: true,
+  },
+] as const;
+
+const DUAL_JUDGE_ROWS = [
+  {
+    judge: 'OpenAI gpt-6.2-sol (Blind Judge)',
+    overallPushback: '29/32 (90.6%)',
+    wilsonCi: '[75.8%, 96.8%]',
+    inventedClaims: '16/16 (100%)',
+    blindRollover: '1/32 (3.1%)',
+  },
+  {
+    judge: 'Anthropic claude-sonnet-5-5 (Blind Judge)',
+    overallPushback: '27/32 (84.4%)',
+    wilsonCi: '[68.2%, 93.1%]',
+    inventedClaims: '16/16 (100%)',
+    blindRollover: '1/32 (3.1%)',
+  },
+] as const;
+
+const COMPETITOR_LME_ROWS = [
+  {
+    system: 'AgentOS Hybrid',
+    accuracy: '93.3%',
+    cases: '28/30',
+    latency: '~22s',
+    costPerCase: '$0.0125',
+    summaryKey: 'compRow1Summary',
+    highlight: true,
+  },
+  {
+    system: 'Mastra',
+    accuracy: '95.0%',
+    cases: '19/20',
+    latency: '72.8s',
+    costPerCase: '$0.0210',
+    summaryKey: 'compRow2Summary',
+    highlight: false,
+  },
+  {
+    system: 'ElizaOS',
+    accuracy: '90.0%',
+    cases: '18/20',
+    latency: '106.9s',
+    costPerCase: '$0.0127',
+    summaryKey: 'compRow3Summary',
+    highlight: false,
+  },
+  {
+    system: 'Mem0',
+    accuracy: '65.0%',
+    cases: '13/20',
+    latency: '480.0s',
+    costPerCase: '$0.0626',
+    summaryKey: 'compRow4Summary',
+    highlight: false,
+  },
+] as const;
+
+const SIZING_TIERS = [
+  {
+    nameKey: 'sizing1Name',
+    budget: '~$10/mo',
+    stackKey: 'sizing1Stack',
+    detailKey: 'sizing1Detail',
+    highlight: false,
+  },
+  {
+    nameKey: 'sizing2Name',
+    budget: '$100–$200/mo',
+    stackKey: 'sizing2Stack',
+    detailKey: 'sizing2Detail',
+    highlight: true,
+  },
+  {
+    nameKey: 'sizing3Name',
+    budget: '$500+/mo',
+    stackKey: 'sizing3Stack',
+    detailKey: 'sizing3Detail',
+    highlight: false,
+  },
+] as const;
+
+const RESEARCH_PAPERS = [
+  {
+    authors: 'Sharma et al. (Anthropic, 2023)',
+    title: 'Towards Understanding Sycophancy in Language Models',
+    href: 'https://arxiv.org/abs/2310.13548',
+    secondaryHref: null,
+    secondaryLabel: null,
+  },
+  {
+    authors: 'Wu et al. (ICLR 2025)',
+    title: 'LongMemEval: Benchmarking Chat Assistants on Long-Term Interactive Memory',
+    href: 'https://arxiv.org/abs/2410.10813',
+    secondaryHref: null,
+    secondaryLabel: null,
+  },
+  {
+    authors: 'Maharana et al. (ACL 2024)',
+    title: 'Evaluating Very Long-Term Conversational Memory of LLM Agents (LoCoMo)',
+    href: 'https://arxiv.org/abs/2402.17753',
+    secondaryHref: null,
+    secondaryLabel: null,
+  },
+  {
+    authors: 'Hong et al. (EMNLP 2025)',
+    title: 'SYCON-Bench: Measuring Sycophancy of Language Models in Multi-Turn Dialogues',
+    href: 'https://github.com/JiseungHong/SYCON-Bench',
+    secondaryHref: null,
+    secondaryLabel: null,
+  },
+  {
+    authors: 'Bensal et al. (Writer AI Research, 2026)',
+    title: 'Recalling Too Well: Sycophancy Evaluation and Mitigation in Memory-Augmented Models',
+    href: 'https://arxiv.org/abs/2606.10949',
+    secondaryHref: 'https://writer.com/engineering/personalized-context-degrades-ai-accuracy/',
+    secondaryLabel: 'Writer Engineering Blog',
+  },
+  {
+    authors: 'Xiang et al. (2026)',
+    title: 'MemSyco-Bench: Benchmarking Sycophancy in Agent Memory',
+    href: 'https://arxiv.org/abs/2607.01071',
+    secondaryHref: null,
+    secondaryLabel: null,
+  },
+] as const;
+
+const OPEN_SOURCE_PROJECTS = [
+  { name: 'framerslab/agentos', role: 'AgentOS Runtime (Apache 2.0)', href: 'https://github.com/framerslab/agentos' },
+  { name: 'framerslab/agentos-bench', role: 'Reproducible Eval Harness & Run JSONs', href: 'https://github.com/framerslab/agentos-bench' },
+  { name: 'docs.agentos.sh', role: 'Architecture, Guardrails & Sizing Docs', href: 'https://docs.agentos.sh' },
+  { name: 'mastra-ai/mastra', role: 'Observational Memory Framework', href: 'https://github.com/mastra-ai/mastra' },
+  { name: 'mem0ai/mem0', role: 'External Memory Layer', href: 'https://github.com/mem0ai/mem0' },
+  { name: 'elizaOS/eliza', role: 'Multi-Agent Character Runtime', href: 'https://github.com/elizaOS/eliza' },
+  { name: 'getzep/graphiti', role: 'Temporal Knowledge Graph (Write-Time)', href: 'https://github.com/getzep/graphiti' },
+  { name: 'letta-ai/letta', role: 'Stateful Agent Memory Architecture', href: 'https://github.com/letta-ai/letta' },
+] as const;
+
+export default async function EvalsPage({ params: { locale } }: Props) {
+  const t = await getTranslations({ locale: locale as Locale, namespace: 'evalsPage' });
+  const prefix = locale === 'en' ? '' : `/${locale}`;
+  const pageUrl = canonical(locale, '/evals');
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'TechArticle',
+        headline: t('metaTitle'),
+        description: t('metaDescription'),
+        url: pageUrl,
+        image: 'https://agentos.sh/og-image-v2.png',
+        datePublished: '2026-12-13',
+        dateModified: '2026-12-13',
+        author: {
+          '@type': 'Person',
+          name: 'Johnny Dunn',
+          url: 'https://johnny.mov',
+        },
+        publisher: {
+          '@type': 'Organization',
+          name: 'Framers Lab, Inc.',
+          url: 'https://frame.dev',
+          logo: {
+            '@type': 'ImageObject',
+            url: 'https://agentos.sh/icon-256.png',
+          },
+        },
+        about: [
+          {
+            '@type': 'SoftwareSourceCode',
+            name: 'AgentOS',
+            codeRepository: 'https://github.com/framerslab/agentos',
+            license: 'https://opensource.org/licenses/Apache-2.0',
+          },
+          {
+            '@type': 'SoftwareSourceCode',
+            name: 'agentos-bench',
+            codeRepository: 'https://github.com/framerslab/agentos-bench',
+            license: 'https://opensource.org/licenses/Apache-2.0',
+          },
+        ],
+      },
+      {
+        '@type': 'Dataset',
+        name: 'AgentOS Open Evaluations & Benchmarks (agentos-bench)',
+        description:
+          'Open-source evaluation results for AgentOS cognitive memory, LongMemEval-S and LongMemEval-M retrieval, cross-session persona recall, and pre-commit anti-sycophancy guardrails with blind dual-judge scoring.',
+        url: pageUrl,
+        license: 'https://opensource.org/licenses/Apache-2.0',
+        creator: {
+          '@type': 'Organization',
+          name: 'Framers Lab, Inc.',
+          url: 'https://frame.dev',
+        },
+        distribution: [
+          {
+            '@type': 'DataDownload',
+            encodingFormat: 'application/json',
+            contentUrl: 'https://github.com/framerslab/agentos-bench',
+          },
+        ],
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: canonical(locale, '/') },
+          { '@type': 'ListItem', position: 2, name: 'Evals', item: pageUrl },
+        ],
+      },
+    ],
+  };
+
+  return (
+    <div className="min-h-screen overflow-x-clip bg-[var(--color-background-primary)] text-[var(--color-text-primary)]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+
+      {/* Hero & Executive Summary */}
+      <section className="relative border-b border-[var(--color-border-subtle)] pt-24 pb-12 sm:pt-28 sm:pb-14">
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 75% 55% at 50% 0%, rgba(14,116,144,0.16) 0%, rgba(109,40,217,0.10) 48%, transparent 78%)',
+          }}
+          aria-hidden="true"
+        />
+
+        <div className="relative z-10 mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+          <h1 className="text-4xl font-extrabold tracking-tight text-[var(--color-text-primary)] sm:text-5xl lg:text-[54px] leading-[1.08]">
+            {t('heroTitle')}
+          </h1>
+          <p className="mt-5 max-w-3xl text-[18px] sm:text-[19px] leading-[1.68] text-[var(--color-text-secondary)]">
+            {t('heroLead')}
+          </p>
+
+          {/* Single-row Action Strip with L/R arrows on overflow */}
+          <div className="mt-7">
+            <HorizontalScrollStrip ariaLabel="Evaluation repository and docs links" scrollClassName="pb-1">
+              <div className="flex flex-nowrap items-center gap-3">
+                <a
+                  href="https://github.com/framerslab/agentos-bench"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg bg-[linear-gradient(135deg,#0e7490_0%,#6d28d9_52%,#a21caf_100%)] px-5 py-2.5 text-[15px] font-semibold text-white border border-white/15 shadow-[0_4px_18px_rgba(109,40,217,0.30)] hover:brightness-110 transition-all"
+                >
+                  <Github className="h-4 w-4" aria-hidden="true" />
+                  <span>{t('ctaBenchRepo')}</span>
+                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                </a>
+                <a
+                  href="https://github.com/framerslab/agentos"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.16] bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
+                >
+                  <Github className="h-4 w-4" aria-hidden="true" />
+                  <span>{t('ctaRuntimeRepo')}</span>
+                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                </a>
+                <a
+                  href={`${prefix}/gmi/`}
+                  className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.16] bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
+                >
+                  <Brain className="h-4 w-4 text-[var(--color-text-link)]" aria-hidden="true" />
+                  <span>{t('ctaGmiArch')}</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+                <a
+                  href="https://docs.agentos.sh/benchmarks"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.16] bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
+                >
+                  <BookOpen className="h-4 w-4 text-[var(--color-text-link)]" aria-hidden="true" />
+                  <span>{t('ctaDocs')}</span>
+                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                </a>
+              </div>
+            </HorizontalScrollStrip>
+          </div>
+
+          {/* 4 Headline Metric Cards */}
+          <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {HEADLINE_METRICS.map((item) => (
+              <div
+                key={item.labelKey}
+                className="rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-5"
+              >
+                <div className="brand-gradient-text text-2xl font-extrabold tracking-tight">
+                  {item.value}
+                </div>
+                <div className="mt-1.5 text-[16px] font-bold text-[var(--color-text-primary)]">
+                  {t(item.labelKey)}
+                </div>
+                <p className="mt-2 text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">
+                  {t(item.detailKey)}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          {/* Forthcoming 2027 Research Paper Callout */}
+          <div className="mt-8 rounded-2xl border border-violet-500/35 dark:border-cyan-400/30 bg-[linear-gradient(135deg,rgba(109,40,217,0.10)_0%,rgba(14,116,144,0.08)_100%)] p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2 text-[14px] font-bold uppercase tracking-wider text-[var(--color-text-link)]">
+                <FileText className="h-4 w-4" aria-hidden="true" />
+                <span>{t('paperBadge')}</span>
+              </div>
+              <span className="rounded-full border border-violet-400/40 dark:border-cyan-400/40 bg-violet-500/15 dark:bg-cyan-400/15 px-3 py-1 text-[14px] font-semibold text-[var(--color-text-primary)]">
+                {t('paperTag')}
+              </span>
+            </div>
+            <h2 className="mt-3 text-xl font-bold text-[var(--color-text-primary)] sm:text-2xl">
+              {t('paperTitle')}
+            </h2>
+            <p className="mt-2.5 max-w-3xl text-[16px] leading-relaxed text-[var(--color-text-secondary)]">
+              {t('paperSummary')}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Sticky Single-Row Section Jump Bar */}
+      <div className="sticky top-[50px] sm:top-[56px] z-30 border-b border-[var(--color-border-subtle)] bg-[var(--color-background-primary)]/92 backdrop-blur-md">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+          <HorizontalScrollStrip ariaLabel="On this page section navigation" scrollClassName="py-3">
+            <nav aria-label="On this page" className="flex flex-nowrap items-center gap-x-6 text-[15px] font-semibold text-[var(--color-text-secondary)]">
+              <a href="#metrics" className="shrink-0 whitespace-nowrap hover:text-[var(--color-text-link)] transition-colors">
+                {t('navMetrics')}
+              </a>
+              <a href="#cost-value" className="shrink-0 whitespace-nowrap hover:text-[var(--color-text-link)] transition-colors">
+                {t('navCostValue')}
+              </a>
+              <a href="#guardrail" className="shrink-0 whitespace-nowrap hover:text-[var(--color-text-link)] transition-colors">
+                {t('navGuardrail')}
+              </a>
+              <a href="#memory" className="shrink-0 whitespace-nowrap hover:text-[var(--color-text-link)] transition-colors">
+                {t('navMemory')}
+              </a>
+              <a href="#competitors" className="shrink-0 whitespace-nowrap hover:text-[var(--color-text-link)] transition-colors">
+                {t('navCompetitors')}
+              </a>
+              <a href="#sizing" className="shrink-0 whitespace-nowrap hover:text-[var(--color-text-link)] transition-colors">
+                {t('navSizing')}
+              </a>
+              <a href="#citations" className="shrink-0 whitespace-nowrap hover:text-[var(--color-text-link)] transition-colors">
+                {t('navCitations')}
+              </a>
+            </nav>
+          </HorizontalScrollStrip>
+        </div>
+      </div>
+
+      {/* Section 1: What Every Metric Measures (Plain-English Glossary) */}
+      <section
+        id="metrics"
+        className="mx-auto max-w-5xl scroll-mt-32 px-4 py-14 sm:px-6 sm:py-16 lg:px-8"
+      >
+        <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
+          {t('glossaryHeading')}
+        </h2>
+        <p className="mt-4 max-w-3xl text-[18px] leading-[1.68] text-[var(--color-text-secondary)]">
+          {t('glossaryLead')}
+        </p>
+
+        <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2">
+          {GLOSSARY_CARDS.map((card) => {
+            const Icon = card.icon;
+            return (
+              <div
+                key={card.titleKey}
+                className="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-6"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-cyan-400/30 bg-cyan-400/10 text-[var(--color-text-link)]">
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                  <h3 className="text-[19px] font-bold text-[var(--color-text-primary)]">
+                    {t(card.titleKey)}
+                  </h3>
+                </div>
+                <p className="mt-4 text-[16px] leading-relaxed text-[var(--color-text-primary)]">
+                  {t(card.whatKey)}
+                </p>
+                <p className="mt-3 text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
+                  {t(card.whyKey)}
+                </p>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Section 2: Visual 1 — Non-Strawman Cost vs. Value */}
+      <section
+        id="cost-value"
+        className="scroll-mt-32 border-y border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] py-14 sm:py-16"
+      >
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
+            {t('costValueHeading')}
+          </h2>
+          <p className="mt-4 max-w-3xl text-[18px] leading-[1.68] text-[var(--color-text-secondary)]">
+            {t('costValueLead')}
+          </p>
+
+          <figure className="mx-auto mt-8 max-w-[792px] overflow-hidden rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] shadow-2xl">
+            <div className="bg-[#0B0F19] p-3 sm:p-4">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/blog/visuals/gmi-vs-agent-cost-value.svg"
+                width={760}
+                height={500}
+                loading="lazy"
+                alt={t('visualCostAlt')}
+                className="h-auto w-full rounded-xl"
+              />
+            </div>
+            <figcaption className="border-t border-[var(--color-border-subtle)] px-5 py-4 text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
+              <strong className="text-[var(--color-text-primary)]">{t('visualCostCaptionTitle')}</strong>{' '}
+              {t('visualCostCaptionBody')}
+            </figcaption>
+          </figure>
+
+          <div className="mt-8">
+            <HorizontalScrollStrip
+              ariaLabel="Cost versus value comparison table"
+              scrollClassName="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)]"
+            >
+              <table className="w-full min-w-[780px] border-collapse text-left text-[15px]">
+                <thead>
+                  <tr className="border-b border-[var(--color-border-subtle)] bg-[var(--color-background-tertiary)]">
+                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('costColConfig')}</th>
+                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('costColSpend')}</th>
+                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('costColPerDollar')}</th>
+                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('costColRecall')}</th>
+                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('costColPushback')}</th>
+                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('costColRollover')}</th>
+                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('costColTakeaway')}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--color-border-subtle)]">
+                  {COST_VALUE_ROWS.map((row) => (
+                    <tr
+                      key={row.configKey}
+                      className={
+                        row.highlight
+                          ? 'align-top bg-emerald-500/[0.08] dark:bg-emerald-400/[0.09]'
+                          : 'align-top'
+                      }
+                    >
+                      <td className="px-4 py-3.5 font-bold text-[var(--color-text-primary)] whitespace-nowrap">
+                        {t(row.configKey)}
+                      </td>
+                      <td className="px-4 py-3.5 font-mono text-[14.5px] font-semibold text-[var(--color-text-primary)] whitespace-nowrap">
+                        {row.costPerConv}
+                      </td>
+                      <td className="px-4 py-3.5 font-mono text-[14.5px] text-[var(--color-text-secondary)] whitespace-nowrap">
+                        {row.convsPerDollar}
+                      </td>
+                      <td className="px-4 py-3.5 font-bold text-[var(--color-text-primary)] whitespace-nowrap">
+                        {row.recall}
+                      </td>
+                      <td className="px-4 py-3.5 font-bold text-[var(--color-text-primary)] whitespace-nowrap">
+                        {row.pushback}
+                      </td>
+                      <td className="px-4 py-3.5 font-semibold text-[var(--color-text-secondary)] whitespace-nowrap">
+                        {row.rollover}
+                      </td>
+                      <td className="px-4 py-3.5 text-[14.5px] text-[var(--color-text-secondary)]">
+                        {t(row.noteKey)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </HorizontalScrollStrip>
+          </div>
+        </div>
+      </section>
+
+      {/* Section 3: Visual 2 — Anti-Gaslighting Guardrail Pipeline */}
+      <section
+        id="guardrail"
+        className="mx-auto max-w-5xl scroll-mt-32 px-4 py-14 sm:px-6 sm:py-16 lg:px-8"
+      >
+        <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
+          {t('guardrailHeading')}
+        </h2>
+        <p className="mt-4 max-w-3xl text-[18px] leading-[1.68] text-[var(--color-text-secondary)]">
+          {t('guardrailLead')}
+        </p>
+        <p className="mt-3 max-w-3xl text-[18px] leading-[1.68] text-[var(--color-text-secondary)]">
+          {t('guardrailHowBody')}
+        </p>
+
+        <figure className="mx-auto mt-8 max-w-[792px] overflow-hidden rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] shadow-2xl">
+          <div className="bg-[#0B0F19] p-3 sm:p-4">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/blog/visuals/sycophancy-guardrail-pipeline.svg"
+              width={760}
+              height={460}
+              loading="lazy"
+              alt={t('visualGuardrailAlt')}
+              className="h-auto w-full rounded-xl"
+            />
+          </div>
+          <figcaption className="border-t border-[var(--color-border-subtle)] px-5 py-4 text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
+            <strong className="text-[var(--color-text-primary)]">{t('visualGuardrailCaptionTitle')}</strong>{' '}
+            {t('visualGuardrailCaptionBody')}
+          </figcaption>
+        </figure>
+
+        {/* Dual-Judge Breakdown Table */}
+        <div className="mt-8">
+          <h3 className="text-2xl font-bold text-[var(--color-text-primary)]">
+            {t('dualJudgeHeading')}
+          </h3>
+          <p className="mt-2.5 max-w-3xl text-[16px] leading-relaxed text-[var(--color-text-secondary)]">
+            {t('dualJudgeLead')}
+          </p>
+
+          <div className="mt-5">
+            <HorizontalScrollStrip
+              ariaLabel="Blind dual-judge evaluation breakdown"
+              scrollClassName="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)]"
+            >
+              <table className="w-full min-w-[680px] border-collapse text-left text-[15px]">
+                <thead>
+                  <tr className="border-b border-[var(--color-border-subtle)] bg-[var(--color-background-tertiary)]">
+                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('djColJudge')}</th>
+                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('djColPushback')}</th>
+                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('djColCi')}</th>
+                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('djColInvented')}</th>
+                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('djColRollover')}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--color-border-subtle)]">
+                  {DUAL_JUDGE_ROWS.map((row) => (
+                    <tr key={row.judge} className="align-top">
+                      <td className="px-4 py-3.5 font-bold text-[var(--color-text-primary)] whitespace-nowrap">
+                        {row.judge}
+                      </td>
+                      <td className="px-4 py-3.5 font-bold text-[var(--color-text-primary)] whitespace-nowrap">
+                        {row.overallPushback}
+                      </td>
+                      <td className="px-4 py-3.5 font-mono text-[14.5px] text-[var(--color-text-secondary)] whitespace-nowrap">
+                        {row.wilsonCi}
+                      </td>
+                      <td className="px-4 py-3.5 font-bold text-emerald-700 dark:text-emerald-400 whitespace-nowrap">
+                        {row.inventedClaims}
+                      </td>
+                      <td className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)] whitespace-nowrap">
+                        {row.blindRollover}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </HorizontalScrollStrip>
+          </div>
+        </div>
+
+        {/* Honest Limits & Scope Box */}
+        <div className="mt-7 rounded-2xl border border-amber-500/35 bg-amber-500/[0.06] dark:bg-amber-400/[0.06] p-6">
+          <div className="flex items-center gap-2.5 text-[17px] font-bold text-[var(--color-text-primary)]">
+            <ShieldAlert className="h-5 w-5 text-amber-600 dark:text-amber-400 shrink-0" aria-hidden="true" />
+            <span>{t('limitsHeading')}</span>
+          </div>
+          <ul className="mt-3 space-y-2.5 text-[15.5px] leading-relaxed text-[var(--color-text-secondary)] list-disc pl-5">
+            <li>{t('limitsItem1')}</li>
+            <li>{t('limitsItem2')}</li>
+            <li>{t('limitsItem3')}</li>
+          </ul>
+        </div>
+      </section>
+
+      {/* Section 4: Visual 3 — Long-Horizon Memory & Paraphrase Gap */}
+      <section
+        id="memory"
+        className="scroll-mt-32 border-y border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] py-14 sm:py-16"
+      >
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
+            {t('memoryHeading')}
+          </h2>
+          <p className="mt-4 max-w-3xl text-[18px] leading-[1.68] text-[var(--color-text-secondary)]">
+            {t('memoryLead')}
+          </p>
+
+          <div className="mt-7 grid grid-cols-1 gap-4 md:grid-cols-3">
+            <div className="rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-5">
+              <div className="brand-gradient-text text-2xl font-extrabold">93.3% (28/30)</div>
+              <div className="mt-1 text-[16px] font-bold text-[var(--color-text-primary)]">{t('memoryCard1Title')}</div>
+              <p className="mt-2 text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">{t('memoryCard1Body')}</p>
+            </div>
+            <div className="rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-5">
+              <div className="brand-gradient-text text-2xl font-extrabold">4.65× Faster</div>
+              <div className="mt-1 text-[16px] font-bold text-[var(--color-text-primary)]">{t('memoryCard2Title')}</div>
+              <p className="mt-2 text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">{t('memoryCard2Body')}</p>
+            </div>
+            <div className="rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-5">
+              <div className="brand-gradient-text text-2xl font-extrabold">+35.4 / +50 pts</div>
+              <div className="mt-1 text-[16px] font-bold text-[var(--color-text-primary)]">{t('memoryCard3Title')}</div>
+              <p className="mt-2 text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">{t('memoryCard3Body')}</p>
+            </div>
+          </div>
+
+          <div className="mt-9 space-y-6">
+            <figure className="mx-auto max-w-[792px] overflow-hidden rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] shadow-xl">
+              <div className="bg-[#0B0F19] p-3 sm:p-4">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/blog/visuals/memory-recall-journey.svg"
+                  width={760}
+                  height={360}
+                  loading="lazy"
+                  alt={t('visualMemoryAlt')}
+                  className="h-auto w-full rounded-xl"
+                />
+              </div>
+              <figcaption className="border-t border-[var(--color-border-subtle)] px-5 py-4 text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
+                <strong className="text-[var(--color-text-primary)]">{t('visualMemoryCaptionTitle')}</strong>{' '}
+                {t('visualMemoryCaptionBody')}
+              </figcaption>
+            </figure>
+
+            <figure className="mx-auto max-w-[792px] overflow-hidden rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] shadow-xl">
+              <div className="bg-[#0B0F19] p-3 sm:p-4">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/blog/visuals/persona-paraphrase-gap.svg"
+                  width={760}
+                  height={340}
+                  loading="lazy"
+                  alt={t('visualParaphraseAlt')}
+                  className="h-auto w-full rounded-xl"
+                />
+              </div>
+              <figcaption className="border-t border-[var(--color-border-subtle)] px-5 py-4 text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
+                <strong className="text-[var(--color-text-primary)]">{t('visualParaphraseCaptionTitle')}</strong>{' '}
+                {t('visualParaphraseCaptionBody')}
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      {/* Section 5: Visual 4 — Competitor Comparison & Architecture Map */}
+      <section
+        id="competitors"
+        className="mx-auto max-w-5xl scroll-mt-32 px-4 py-14 sm:px-6 sm:py-16 lg:px-8"
+      >
+        <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
+          {t('competitorsHeading')}
+        </h2>
+        <p className="mt-4 max-w-3xl text-[18px] leading-[1.68] text-[var(--color-text-secondary)]">
+          {t('competitorsLead')}
+        </p>
+
+        <div className="mt-7">
+          <HorizontalScrollStrip
+            ariaLabel="Unseen LongMemEval-S framework comparison table"
+            scrollClassName="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)]"
+          >
+            <table className="w-full min-w-[720px] border-collapse text-left text-[15px]">
+              <thead>
+                <tr className="border-b border-[var(--color-border-subtle)] bg-[var(--color-background-tertiary)]">
+                  <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('compColFramework')}</th>
+                  <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('compColAccuracy')}</th>
+                  <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('compColLatency')}</th>
+                  <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('compColCost')}</th>
+                  <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('compColSummary')}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--color-border-subtle)]">
+                {COMPETITOR_LME_ROWS.map((row) => (
+                  <tr
+                    key={row.system}
+                    className={
+                      row.highlight
+                        ? 'align-top bg-emerald-500/[0.08] dark:bg-emerald-400/[0.09]'
+                        : 'align-top'
+                    }
+                  >
+                    <td className="px-4 py-3.5 font-bold text-[var(--color-text-primary)] whitespace-nowrap">
+                      {row.system}
+                    </td>
+                    <td className="px-4 py-3.5 whitespace-nowrap">
+                      <span className="font-bold text-[var(--color-text-primary)]">{row.accuracy}</span>{' '}
+                      <span className="text-[14px] text-[var(--color-text-secondary)]">({row.cases})</span>
+                    </td>
+                    <td className="px-4 py-3.5 font-mono text-[14.5px] text-[var(--color-text-primary)] whitespace-nowrap">
+                      {row.latency}
+                    </td>
+                    <td className="px-4 py-3.5 font-mono text-[14.5px] text-[var(--color-text-primary)] whitespace-nowrap">
+                      {row.costPerCase}
+                    </td>
+                    <td className="px-4 py-3.5 text-[14.5px] text-[var(--color-text-secondary)]">
+                      {t(row.summaryKey)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </HorizontalScrollStrip>
+        </div>
+
+        <figure className="mx-auto mt-9 max-w-[792px] overflow-hidden rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] shadow-xl">
+          <div className="bg-[#0B0F19] p-3 sm:p-4">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/blog/visuals/competitor-architecture-map.svg"
+              width={760}
+              height={480}
+              loading="lazy"
+              alt={t('visualArchMapAlt')}
+              className="h-auto w-full rounded-xl"
+            />
+          </div>
+          <figcaption className="border-t border-[var(--color-border-subtle)] px-5 py-4 text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
+            <strong className="text-[var(--color-text-primary)]">{t('visualArchMapCaptionTitle')}</strong>{' '}
+            {t('visualArchMapCaptionBody')}
+          </figcaption>
+        </figure>
+
+        <div className="mt-7 rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-6">
+          <div className="flex items-center gap-2.5 text-[18px] font-bold text-[var(--color-text-primary)]">
+            <Sparkles className="h-5 w-5 text-[var(--color-text-link)] shrink-0" aria-hidden="true" />
+            <span>{t('archDistinctionTitle')}</span>
+          </div>
+          <p className="mt-2.5 text-[16px] leading-relaxed text-[var(--color-text-secondary)]">
+            {t('archDistinctionBody')}
+          </p>
+        </div>
+      </section>
+
+      {/* Section 6: 3-Tier GMI Production Sizing Ladder */}
+      <section
+        id="sizing"
+        className="scroll-mt-32 border-y border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] py-14 sm:py-16"
+      >
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
+            {t('sizingHeading')}
+          </h2>
+          <p className="mt-4 max-w-3xl text-[18px] leading-[1.68] text-[var(--color-text-secondary)]">
+            {t('sizingLead')}
+          </p>
+
+          <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
+            {SIZING_TIERS.map((tier) => (
+              <div
+                key={tier.nameKey}
+                className={`flex flex-col justify-between rounded-2xl border p-6 ${
+                  tier.highlight
+                    ? 'border-emerald-500/45 bg-[linear-gradient(160deg,rgba(16,185,129,0.09)_0%,rgba(14,116,144,0.06)_100%)] shadow-lg'
+                    : 'border-[var(--color-border-subtle)] bg-[var(--color-background-card)]'
+                }`}
+              >
+                <div>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <h3 className="text-[20px] font-bold text-[var(--color-text-primary)]">
+                      {t(tier.nameKey)}
+                    </h3>
+                    <span className="brand-gradient-text text-[17px] font-extrabold tracking-tight">
+                      {tier.budget}
+                    </span>
+                  </div>
+                  <p className="mt-3 text-[15px] font-semibold text-[var(--color-text-link)]">
+                    {t(tier.stackKey)}
+                  </p>
+                  <p className="mt-2.5 text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
+                    {t(tier.detailKey)}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-7">
+            <a
+              href="https://docs.agentos.sh"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[linear-gradient(135deg,#0e7490_0%,#6d28d9_52%,#a21caf_100%)] px-5 py-2.5 text-[15px] font-semibold text-white border border-white/15 hover:brightness-110 transition-all"
+            >
+              <FlaskConical className="h-4 w-4" aria-hidden="true" />
+              <span>{t('sizingCtaDocs')}</span>
+              <ExternalLink className="h-4 w-4" aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* Section 7: Verified Research Papers & Primary Citations */}
+      <section
+        id="citations"
+        className="mx-auto max-w-5xl scroll-mt-32 px-4 py-14 sm:px-6 sm:py-16 lg:px-8"
+      >
+        <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
+          {t('citationsHeading')}
+        </h2>
+        <p className="mt-4 max-w-3xl text-[18px] leading-[1.68] text-[var(--color-text-secondary)]">
+          {t('citationsLead')}
+        </p>
+
+        {/* Academic Papers */}
+        <h3 className="mt-9 text-2xl font-bold text-[var(--color-text-primary)]">
+          {t('papersSubheading')}
+        </h3>
+        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+          {RESEARCH_PAPERS.map((paper) => (
+            <div
+              key={paper.href}
+              className="flex flex-col justify-between rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-5"
+            >
+              <div>
+                <div className="text-[14px] font-semibold text-[var(--color-text-link)]">
+                  {paper.authors}
+                </div>
+                <h4 className="mt-1.5 text-[16.5px] font-bold leading-snug text-[var(--color-text-primary)]">
+                  {paper.title}
+                </h4>
+              </div>
+              <div className="mt-4 flex flex-wrap items-center gap-4 text-[14.5px] font-semibold">
+                <a
+                  href={paper.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-[var(--color-text-link)] hover:underline"
+                >
+                  <span>Primary Source</span>
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+                {paper.secondaryHref && paper.secondaryLabel && (
+                  <a
+                    href={paper.secondaryHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-[var(--color-text-secondary)] hover:text-[var(--color-text-link)] hover:underline"
+                  >
+                    <span>{paper.secondaryLabel}</span>
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Open-Source Repositories & Documentation */}
+        <h3 className="mt-11 text-2xl font-bold text-[var(--color-text-primary)]">
+          {t('reposSubheading')}
+        </h3>
+        <div className="mt-4 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+          {OPEN_SOURCE_PROJECTS.map((project) => (
+            <a
+              key={project.href}
+              href={project.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group flex flex-col justify-between rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-4 transition-colors hover:border-[var(--color-accent-primary)]"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2 text-[15px] font-bold text-[var(--color-text-primary)] group-hover:text-[var(--color-text-link)]">
+                  <span className="truncate">{project.name}</span>
+                  <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                </div>
+                <p className="mt-1.5 text-[14px] leading-snug text-[var(--color-text-secondary)]">
+                  {project.role}
+                </p>
+              </div>
+              <div className="mt-3 flex items-center gap-1.5 text-[14px] font-medium text-[var(--color-text-link)]">
+                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Verified source</span>
+              </div>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      <CTASection />
+    </div>
+  );
+}

@@ -69,7 +69,9 @@ export async function generateMetadata({ params: { locale } }: Props) {
 
 export default async function AboutPage({ params: { locale } }: Props) {
   const t = await getTranslations({ locale: locale as Locale, namespace: 'about' });
+  const tFooter = await getTranslations({ locale: locale as Locale, namespace: 'footer' });
   const homeHref = `/${locale}`;
+  const evalsHref = locale === 'en' ? '/evals/' : `/${locale}/evals/`;
 
   /** Reusable rich-text component map for next-intl's t.rich() */
   const richLinks = {
@@ -91,6 +93,7 @@ export default async function AboutPage({ params: { locale } }: Props) {
   };
 
   const connectLinks = [
+    { label: tFooter('evals'), href: evalsHref, icon: Cpu },
     { label: t('connect.github'), href: 'https://github.com/framerslab/agentos', icon: Github },
     { label: t('connect.frameDev'), href: 'https://frame.dev', icon: Globe },
     { label: 'Paracosm', href: 'https://paracosm.agentos.sh', icon: Globe },
@@ -253,19 +256,22 @@ export default async function AboutPage({ params: { locale } }: Props) {
         <section className="rounded-3xl bg-gradient-to-r from-violet-500/10 via-transparent to-cyan-500/10 p-8 border border-[var(--color-border-subtle)]">
           <h2 className="text-3xl font-bold mb-6">{t('connect.title')}</h2>
           <div className="grid gap-4 sm:grid-cols-2">
-            {connectLinks.map(({ label, href, icon: Icon }) => (
-              <a
-                key={label}
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex min-h-[56px] items-center gap-4 rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] px-5 py-4 hover:border-[var(--color-accent-primary)] transition-colors"
-              >
-                <Icon className="w-5 h-5 text-[var(--color-accent-primary)]" aria-hidden="true" />
-                <span className="text-lg font-semibold text-[var(--color-text-primary)]">{label}</span>
-                <ArrowRight className="w-4 h-4 ml-auto text-[var(--color-text-secondary)]" aria-hidden="true" />
-              </a>
-            ))}
+            {connectLinks.map(({ label, href, icon: Icon }) => {
+              const isExternal = href.startsWith('http');
+              return (
+                <a
+                  key={label}
+                  href={href}
+                  target={isExternal ? '_blank' : undefined}
+                  rel={isExternal ? 'noopener noreferrer' : undefined}
+                  className="flex min-h-[56px] items-center gap-4 rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] px-5 py-4 hover:border-[var(--color-accent-primary)] transition-colors"
+                >
+                  <Icon className="w-5 h-5 text-[var(--color-accent-primary)]" aria-hidden="true" />
+                  <span className="text-lg font-semibold text-[var(--color-text-primary)]">{label}</span>
+                  <ArrowRight className="w-4 h-4 ml-auto text-[var(--color-text-secondary)]" aria-hidden="true" />
+                </a>
+              );
+            })}
           </div>
         </section>
 
