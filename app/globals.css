@@ -1008,6 +1008,12 @@
   .blog-visual-dash-flow:not(.blog-visual-force-play) {
     animation: none !important;
   }
+  .blog-visual-dash-flow.blog-visual-force-play:not(.blog-visual-paused) {
+    animation-name: blog-visual-dash-flow !important;
+    animation-duration: 1.4s !important;
+    animation-timing-function: linear !important;
+    animation-iteration-count: infinite !important;
+  }
 }
 
 /* ------------------------------------------------------------------ */

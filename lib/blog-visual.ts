@@ -174,12 +174,13 @@ const NODE_ID_RE = /^[a-z0-9_-]{1,40}$/;
 /**
  * Reject HTML tags (`<tag>`, `</tag>`, `<!--`, `<?`), raw URLs (`http://`,
  * `https://`, `ftp://`, `//domain.tld`), dangerous schemes (`javascript:`,
- * `data:`, `vbscript:`, `mailto:`), and inline HTML attributes (`style=`,
- * `onclick=`). Plain math comparisons like `p99 < 50 ms` remain valid.
+ * `vbscript:`, or non-prose `data:`/`mailto:` tokens), and inline HTML
+ * attributes (`style=`, `onclick=`). Plain math comparisons like `p99 < 50 ms`
+ * and ordinary prose like `Training data: 1,000 examples` remain valid.
  */
 const HTML_TAG_RE = /<\/?[a-zA-Z][a-zA-Z0-9:-]*(?:[\s/>]|$)|<!--|<\?/;
 const RAW_URL_RE =
-  /\b(?:https?|ftp):\/\/|\b(?:javascript|vbscript|data|mailto):|(?:^|[\s(])\/\/[a-z0-9.-]+\.[a-z]{2,}/i;
+  /\b(?:https?|ftp):\/\/|\b(?:javascript|vbscript):|\b(?:data|mailto):\S|(?:^|[\s(])\/\/[a-z0-9.-]+\.[a-z]{2,}/i;
 const INLINE_ATTR_RE = /\b(?:on[a-z]{2,}|style)\s*=\s*["']/i;
 
 const VALID_TONES = new Set<VisualTone>(['cyan', 'violet', 'emerald', 'amber', 'rose', 'neutral']);
@@ -209,6 +210,17 @@ function findDisallowedKey(obj: Record<string, unknown>, allowed: readonly strin
   return null;
 }
 
+/**
+ * Validate that a visual text field is a string within `maxLength` characters
+ * and free of HTML tags, raw URLs or dangerous URI schemes (`http://`,
+ * `https://`, `ftp://`, protocol-relative `//host.tld`, `javascript:`,
+ * `vbscript:`, `data:...`, `mailto:...`), and inline HTML attributes
+ * (`style=`, `on*=`).
+ *
+ * When `allowEmpty` is `false` (the default), whitespace-only strings are
+ * rejected. Ordinary prose containing math operators (`p99 < 50 ms`) or a
+ * trailing label colon (`Training data: 1,000 examples`) is accepted.
+ */
 export function isSafeText(value: unknown, maxLength: number, allowEmpty = false): value is string {
   if (typeof value !== 'string') return false;
   const trimmed = value.trim();
@@ -302,22 +314,54 @@ export function parseInlineRichText(input: string): InlineToken[] {
 }
 
 /**
- * Format a numeric value cleanly without floating-point drift.
+ * Format a numeric value cleanly in `en-US` locale grouping without
+ * floating-point drift, `-0`, overflow on large finite values, or rounding
+ * small nonzero values down to `0`.
+ *
+ * - Non-finite values, `0`, and `-0` return `'0'`.
+ * - Nonzero magnitudes below half the rounding quantum (`0.5 * 10^-maxDecimals`)
+ *   preserve significant digits (`>= 1e-4`) or use compact scientific notation
+ *   (`< 1e-4`) so small benchmark measurements and deltas stay nonzero.
+ * - All other finite values (including very large numbers such as `1e307`) are
+ *   formatted directly with `maximumFractionDigits: maxDecimals` rather than
+ *   multiplying by a scale factor first.
  */
 export function formatCompactNumber(value: number, maxDecimals = 2): string {
   if (!Number.isFinite(value)) return '0';
   if (Object.is(value, -0) || value === 0) return '0';
-  const factor = 10 ** maxDecimals;
-  const rounded = Math.round(value * factor) / factor;
-  if (Number.isInteger(rounded)) {
-    return rounded.toLocaleString('en-US');
+  const safeMaxDecimals = Math.max(0, Math.min(20, Math.trunc(maxDecimals)));
+  const abs = Math.abs(value);
+  const roundingThreshold = 0.5 * 10 ** -safeMaxDecimals;
+
+  if (abs < roundingThreshold) {
+    if (abs >= 1e-4) {
+      return value.toLocaleString('en-US', {
+        maximumSignificantDigits: Math.max(2, safeMaxDecimals),
+      });
+    }
+    return value
+      .toExponential(Math.max(1, safeMaxDecimals))
+      .replace(/(\.\d*?[1-9])0+e/, '$1e')
+      .replace(/\.0+e/, 'e');
   }
-  const fixed = rounded.toFixed(maxDecimals).replace(/\.?0+$/, '');
-  const [intPart, decPart] = fixed.split('.');
-  const formattedInt = Number(intPart).toLocaleString('en-US');
-  return decPart ? `${formattedInt}.${decPart}` : formattedInt;
+
+  const formatted = value.toLocaleString('en-US', {
+    maximumFractionDigits: safeMaxDecimals,
+  });
+  return formatted === '-0' ? '0' : formatted;
 }
 
+/**
+ * Format a numeric measurement paired with its unit string using
+ * {@link formatCompactNumber} (up to 2 fractional digits).
+ *
+ * Special-cased units:
+ * - Empty/whitespace unit returns the formatted number alone.
+ * - `%` attaches directly as a suffix (`94.5%`).
+ * - `$` attaches as a prefix, placing `-` before `$` for negative values (`-$12.5`).
+ * - Units starting with `/` attach directly without a space (`8.5/10`).
+ * - All other units are separated by a single space (`1,250 ms`).
+ */
 export function formatValueWithUnit(value: number, unit: string): string {
   const num = formatCompactNumber(value, 2);
   const trimmedUnit = unit.trim();
@@ -376,6 +420,7 @@ export function computeMetricDelta(
   }
 
   let badgeText: string;
+  let spokenBadge: string;
   if (ratio !== null && ratio >= 1.5 && !isScoreUnit) {
     const decimals = ratio >= 10 ? 1 : 2;
     const ratioStr = formatCompactNumber(ratio, decimals);
@@ -388,25 +433,32 @@ export function computeMetricDelta(
       qualifier = after > before ? 'higher' : 'lower';
     }
     badgeText = `${ratioStr}× ${qualifier}`;
+    spokenBadge = badgeText;
   } else {
     const sign = diff > 0 ? '+' : '-';
     const absStr = formatCompactNumber(Math.abs(diff), 2);
     const trimmedUnit = unit.trim();
     if (!trimmedUnit) {
       badgeText = `${sign}${absStr}`;
+      spokenBadge = badgeText;
     } else if (trimmedUnit === '%') {
-      badgeText = `${sign}${absStr}%`;
+      badgeText = `${sign}${absStr} pp`;
+      const ppLabel = absStr === '1' ? 'percentage point' : 'percentage points';
+      spokenBadge = `${sign}${absStr} ${ppLabel}`;
     } else if (trimmedUnit === '$') {
       badgeText = `${sign}$${absStr}`;
+      spokenBadge = badgeText;
     } else if (trimmedUnit.startsWith('/')) {
       badgeText = `${sign}${absStr}${trimmedUnit}`;
+      spokenBadge = badgeText;
     } else {
       badgeText = `${sign}${absStr} ${trimmedUnit}`;
+      spokenBadge = badgeText;
     }
   }
 
   const outcomeWord = sentiment === 'positive' ? 'improvement' : 'regression';
-  const ariaLabel = `${badgeText} (${outcomeWord}, from ${formatValueWithUnit(before, unit)} to ${formatValueWithUnit(after, unit)})`;
+  const ariaLabel = `${spokenBadge} (${outcomeWord}, from ${formatValueWithUnit(before, unit)} to ${formatValueWithUnit(after, unit)})`;
 
   return {
     before,
@@ -500,8 +552,8 @@ export function layoutPipelineDag(
   }
 
   const columns: PipelineNode[][] = Array.from({ length: maxLayer + 1 }, () => []);
-  const nodeLayer: Record<string, number> = {};
-  const nodeRow: Record<string, number> = {};
+  const nodeLayer: Record<string, number> = Object.create(null);
+  const nodeRow: Record<string, number> = Object.create(null);
 
   for (const id of order) {
     const layer = layerMap.get(id) ?? 0;
@@ -539,7 +591,7 @@ function validateJourney(
     'source',
     'steps',
   ]);
-  if (badKey) return { ok: false, reason: `Disallowed property "${badKey}" in journey spec` };
+  if (badKey !== null) return { ok: false, reason: `Disallowed property "${badKey}" in journey spec` };
 
   if (!Array.isArray(obj.steps) || obj.steps.length < 1 || obj.steps.length > 10) {
     return { ok: false, reason: 'Journey requires between 1 and 10 steps' };
@@ -552,7 +604,7 @@ function validateJourney(
       return { ok: false, reason: `Journey step ${i} must be an object` };
     }
     const stepBadKey = findDisallowedKey(rawStep, ['label', 'kind', 'detail', 'metric']);
-    if (stepBadKey) {
+    if (stepBadKey !== null) {
       return { ok: false, reason: `Disallowed property "${stepBadKey}" in journey step ${i}` };
     }
     if (!isSafeText(rawStep.label, 120)) {
@@ -575,7 +627,7 @@ function validateJourney(
         return { ok: false, reason: `Metric in journey step ${i} must be an object` };
       }
       const mBadKey = findDisallowedKey(rawStep.metric, ['name', 'before', 'after', 'unit', 'better']);
-      if (mBadKey) {
+      if (mBadKey !== null) {
         return { ok: false, reason: `Disallowed property "${mBadKey}" in step ${i} metric` };
       }
       if (!isSafeText(rawStep.metric.name, 80)) {
@@ -627,7 +679,7 @@ function validateBars(
     'baseline',
     'tabs',
   ]);
-  if (badKey) return { ok: false, reason: `Disallowed property "${badKey}" in bars spec` };
+  if (badKey !== null) return { ok: false, reason: `Disallowed property "${badKey}" in bars spec` };
 
   if (!isSafeText(obj.unit, 24, true)) {
     return { ok: false, reason: 'Bars visual requires a valid unit string' };
@@ -642,7 +694,7 @@ function validateBars(
       return { ok: false, reason: 'Bars baseline must be an object' };
     }
     const bBadKey = findDisallowedKey(obj.baseline, ['label', 'value']);
-    if (bBadKey) return { ok: false, reason: `Disallowed property "${bBadKey}" in baseline` };
+    if (bBadKey !== null) return { ok: false, reason: `Disallowed property "${bBadKey}" in baseline` };
     if (!isSafeText(obj.baseline.label, 80)) {
       return { ok: false, reason: 'Bars baseline requires a valid label' };
     }
@@ -666,7 +718,7 @@ function validateBars(
       return { ok: false, reason: `Bars tab ${t} must be an object` };
     }
     const tabBadKey = findDisallowedKey(rawTab, ['label', 'categories', 'series']);
-    if (tabBadKey) return { ok: false, reason: `Disallowed property "${tabBadKey}" in tab ${t}` };
+    if (tabBadKey !== null) return { ok: false, reason: `Disallowed property "${tabBadKey}" in tab ${t}` };
     if (!isSafeText(rawTab.label, 60)) {
       return { ok: false, reason: `Invalid label in bars tab ${t}` };
     }
@@ -691,13 +743,14 @@ function validateBars(
     }
 
     const series: BarsSeries[] = [];
+    let hasRefInTab = false;
     for (let s = 0; s < rawTab.series.length; s += 1) {
       const rawSeries = rawTab.series[s];
       if (!isPlainObject(rawSeries)) {
         return { ok: false, reason: `Series ${s} in tab ${t} must be an object` };
       }
       const sBadKey = findDisallowedKey(rawSeries, ['name', 'values', 'ci', 'ref', 'tone']);
-      if (sBadKey) {
+      if (sBadKey !== null) {
         return { ok: false, reason: `Disallowed property "${sBadKey}" in series ${s} of tab ${t}` };
       }
       if (!isSafeText(rawSeries.name, 80)) {
@@ -749,6 +802,10 @@ function validateBars(
         if (rawSeries.ref !== true) {
           return { ok: false, reason: `Series ${s} in tab ${t} ref must be true when set` };
         }
+        if (hasRefInTab) {
+          return { ok: false, reason: `Bars tab ${t} may declare at most one ref: true series` };
+        }
+        hasRefInTab = true;
         ref = true;
       }
 
@@ -800,7 +857,7 @@ function validatePipeline(
     'nodes',
     'edges',
   ]);
-  if (badKey) return { ok: false, reason: `Disallowed property "${badKey}" in pipeline spec` };
+  if (badKey !== null) return { ok: false, reason: `Disallowed property "${badKey}" in pipeline spec` };
 
   if (!Array.isArray(obj.nodes) || obj.nodes.length < 1 || obj.nodes.length > 12) {
     return { ok: false, reason: 'Pipeline requires between 1 and 12 nodes' };
@@ -817,7 +874,7 @@ function validatePipeline(
       return { ok: false, reason: `Pipeline node ${i} must be an object` };
     }
     const nBadKey = findDisallowedKey(rawNode, ['id', 'label', 'detail', 'tone']);
-    if (nBadKey) {
+    if (nBadKey !== null) {
       return { ok: false, reason: `Disallowed property "${nBadKey}" in pipeline node ${i}` };
     }
     if (typeof rawNode.id !== 'string' || !NODE_ID_RE.test(rawNode.id)) {
@@ -863,7 +920,7 @@ function validatePipeline(
       return { ok: false, reason: `Pipeline edge ${i} must be an object` };
     }
     const eBadKey = findDisallowedKey(rawEdge, ['from', 'to', 'label', 'latency', 'path']);
-    if (eBadKey) {
+    if (eBadKey !== null) {
       return { ok: false, reason: `Disallowed property "${eBadKey}" in pipeline edge ${i}` };
     }
     if (typeof rawEdge.from !== 'string' || typeof rawEdge.to !== 'string') {
@@ -928,7 +985,7 @@ function validateDialogue(
     'source',
     'panes',
   ]);
-  if (badKey) return { ok: false, reason: `Disallowed property "${badKey}" in dialogue spec` };
+  if (badKey !== null) return { ok: false, reason: `Disallowed property "${badKey}" in dialogue spec` };
 
   if (!Array.isArray(obj.panes) || obj.panes.length !== 2) {
     return { ok: false, reason: 'Dialogue visual requires exactly 2 panes' };
@@ -941,7 +998,7 @@ function validateDialogue(
       return { ok: false, reason: `Dialogue pane ${p} must be an object` };
     }
     const pBadKey = findDisallowedKey(rawPane, ['label', 'turns', 'verdict']);
-    if (pBadKey) {
+    if (pBadKey !== null) {
       return { ok: false, reason: `Disallowed property "${pBadKey}" in dialogue pane ${p}` };
     }
     if (!isSafeText(rawPane.label, 80)) {
@@ -975,7 +1032,7 @@ function validateDialogue(
         return { ok: false, reason: `Verdict in dialogue pane ${p} must be an object` };
       }
       const vBadKey = findDisallowedKey(rawPane.verdict, ['label', 'tone', 'score', 'judge']);
-      if (vBadKey) {
+      if (vBadKey !== null) {
         return { ok: false, reason: `Disallowed property "${vBadKey}" in pane ${p} verdict` };
       }
       if (!isSafeText(rawPane.verdict.label, 80)) {
@@ -1026,6 +1083,19 @@ function validateDialogue(
   };
 }
 
+function formatDiagnosticScalar(value: unknown): string {
+  if (
+    typeof value === 'string' ||
+    typeof value === 'number' ||
+    typeof value === 'boolean' ||
+    value === null ||
+    value === undefined
+  ) {
+    return String(value);
+  }
+  return Array.isArray(value) ? '[array]' : '[non-primitive]';
+}
+
 /**
  * Parse and strictly validate a raw JSON visual block. Never throws.
  */
@@ -1042,7 +1112,11 @@ export function parseBlogVisual(raw: string): ParseBlogVisualResult {
     const fallback = extractFallbackMeta(parsed);
 
     if (parsed.v !== 1) {
-      return { ok: false, reason: `Unsupported visual schema version: ${String(parsed.v)}`, ...fallback };
+      return {
+        ok: false,
+        reason: `Unsupported visual schema version: ${formatDiagnosticScalar(parsed.v)}`,
+        ...fallback,
+      };
     }
 
     if (typeof parsed.id !== 'string' || !VISUAL_ID_RE.test(parsed.id)) {
@@ -1103,7 +1177,7 @@ export function parseBlogVisual(raw: string): ParseBlogVisualResult {
       default:
         return {
           ok: false,
-          reason: `Unsupported visual type: ${String(parsed.type)}`,
+          reason: `Unsupported visual type: ${formatDiagnosticScalar(parsed.type)}`,
           ...fallback,
         };
     }
@@ -1111,4 +1185,340 @@ export function parseBlogVisual(raw: string): ParseBlogVisualResult {
     const message = err instanceof Error ? err.message : 'Invalid JSON';
     return { ok: false, reason: `Malformed visual JSON: ${message}` };
   }
+}
+
+/**
+ * Returns `true` only when a Markdown code element's `className` contains an
+ * exact `language-visual` or `language-chart` token (case-insensitive).
+ * Hyphenated or dotted language identifiers like `language-visual-basic` or
+ * `language-chart.js` return `false` so they stay on the regular code-block path.
+ */
+export function isVisualFenceClassName(className?: string): boolean {
+  if (!className) return false;
+  return className
+    .trim()
+    .split(/\s+/)
+    .some((token) => /^language-(?:visual|chart)$/i.test(token));
+}
+
+/**
+ * Parse a location fragment `#<anchorId>-<stepIndex>` for a journey visual,
+ * accepting only exact all-digit suffixes within `[0, stepCount - 1]`.
+ * Prevents a fragment for `#run-1-0` from selecting step `1` on journey `run`.
+ */
+export function parseJourneyHashStep(
+  hash: string,
+  anchorId: string,
+  stepCount: number,
+): number | null {
+  if (!hash || !anchorId || stepCount <= 0) return null;
+  const prefix = `#${anchorId}-`;
+  if (!hash.startsWith(prefix)) return null;
+  const suffix = hash.slice(prefix.length);
+  if (!/^\d+$/.test(suffix)) return null;
+  const parsed = Number.parseInt(suffix, 10);
+  if (!Number.isInteger(parsed) || parsed < 0 || parsed >= stepCount) return null;
+  return parsed;
+}
+
+/**
+ * Compute the CSS `left` offset for a vertical baseline marker inside an
+ * `overflow-hidden` bar track, insetting the 2px stroke at the right endpoint
+ * so a 100% target line stays visible while interior baselines keep their exact
+ * data percentage.
+ */
+export function computeBarsBaselineLeftCss(baselineValue: number, axisMax: number): string {
+  if (!Number.isFinite(baselineValue) || !Number.isFinite(axisMax) || axisMax <= 0) {
+    return '0px';
+  }
+  const pct = Math.max(0, Math.min(100, (baselineValue / axisMax) * 100));
+  if (pct >= 100) return 'calc(100% - 2px)';
+  if (pct <= 0) return '0px';
+  return `clamp(0px, ${pct}%, calc(100% - 2px))`;
+}
+
+/**
+ * Create a per-document public anchor allocator for blog visuals that reserves
+ * existing heading IDs and avoids collisions across repeated visual IDs and
+ * journey step anchors (`<anchor>-0`, `<anchor>-1`, ...).
+ */
+export function createVisualAnchorAllocator(
+  reservedIds: Iterable<string> = [],
+): (requestedId: string, stepCount?: number) => string {
+  const taken = new Set<string>(reservedIds);
+
+  const isFree = (candidate: string, stepCount: number): boolean => {
+    if (taken.has(candidate)) return false;
+    for (let i = 0; i < stepCount; i += 1) {
+      if (taken.has(`${candidate}-${i}`)) return false;
+    }
+    return true;
+  };
+
+  const reserve = (candidate: string, stepCount: number): void => {
+    taken.add(candidate);
+    for (let i = 0; i < stepCount; i += 1) {
+      taken.add(`${candidate}-${i}`);
+    }
+  };
+
+  return (requestedId: string, stepCount = 0): string => {
+    const safeSteps = Math.max(0, Math.trunc(stepCount));
+    if (isFree(requestedId, safeSteps)) {
+      reserve(requestedId, safeSteps);
+      return requestedId;
+    }
+    let suffix = 2;
+    while (!isFree(`${requestedId}-${suffix}`, safeSteps)) {
+      suffix += 1;
+    }
+    const allocated = `${requestedId}-${suffix}`;
+    reserve(allocated, safeSteps);
+    return allocated;
+  };
+}
+
+/**
+ * Extract only the reader-facing text from a raw visual fence body so word-count
+ * and reading-time estimators measure the visible prose rather than JSON syntax
+ * or whitespace formatting.
+ */
+export function extractVisualReadableText(raw: string): string {
+  const parsed = parseBlogVisual(raw);
+  const parts: string[] = [];
+
+  if (!parsed.ok) {
+    if (parsed.fallbackTitle) parts.push(parsed.fallbackTitle);
+    if (parsed.fallbackAlt) parts.push(parsed.fallbackAlt);
+    if (parsed.fallbackCaption) parts.push(parsed.fallbackCaption);
+    return parts.join(' ');
+  }
+
+  const { spec } = parsed;
+  parts.push(spec.title);
+  if (spec.caption) parts.push(spec.caption);
+  if (spec.source) parts.push(spec.source);
+
+  switch (spec.type) {
+    case 'journey':
+      for (const step of spec.steps) {
+        parts.push(step.label);
+        if (step.detail) parts.push(step.detail);
+        if (step.metric) parts.push(step.metric.name);
+      }
+      break;
+    case 'bars':
+      if (spec.baseline) parts.push(spec.baseline.label);
+      for (const tab of spec.tabs) {
+        if (spec.tabs.length > 1) parts.push(tab.label);
+        parts.push(...tab.categories);
+        for (const series of tab.series) {
+          parts.push(series.name);
+        }
+      }
+      break;
+    case 'pipeline':
+      for (const node of spec.nodes) {
+        parts.push(node.label);
+        if (node.detail) parts.push(node.detail);
+      }
+      for (const edge of spec.edges) {
+        if (edge.label) parts.push(edge.label);
+        if (edge.latency) parts.push(edge.latency);
+      }
+      break;
+    case 'dialogue':
+      for (const pane of spec.panes) {
+        parts.push(pane.label);
+        for (const turn of pane.turns) {
+          parts.push(turn.text);
+        }
+        if (pane.verdict) {
+          parts.push(pane.verdict.label);
+          if (pane.verdict.judge) parts.push(pane.verdict.judge);
+        }
+      }
+      break;
+  }
+
+  return parts.join(' ');
+}
+
+export interface NodeRect {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+  width: number;
+  height: number;
+}
+
+export interface ComputedPipelineEdgeGeometry {
+  key: string;
+  edge: PipelineEdge;
+  d: string;
+  midX: number;
+  midY: number;
+  isSkipEdge: boolean;
+}
+
+/**
+ * Compute cubic Bezier paths and midpoint annotation coordinates for pipeline
+ * DAG edges, separating parallel edges between the same node pair and routing
+ * multi-layer skip edges along dedicated bypass lanes clear of intervening
+ * node cards in both horizontal and vertical orientations.
+ */
+export function computePipelineEdgeGeometries(
+  edges: readonly PipelineEdge[],
+  layout: PipelineDagLayout,
+  nodeRects: ReadonlyMap<string, NodeRect>,
+  isHorizontal: boolean,
+): ComputedPipelineEdgeGeometry[] {
+  const pairCounts = new Map<string, number>();
+  for (const edge of edges) {
+    const pairKey = `${edge.from}\0${edge.to}`;
+    pairCounts.set(pairKey, (pairCounts.get(pairKey) ?? 0) + 1);
+  }
+
+  const pairSeen = new Map<string, number>();
+  let skipSlot = 0;
+  const geometries: ComputedPipelineEdgeGeometry[] = [];
+
+  for (let i = 0; i < edges.length; i += 1) {
+    const edge = edges[i];
+    const fr = nodeRects.get(edge.from);
+    const tr = nodeRects.get(edge.to);
+    if (!fr || !tr) continue;
+
+    const fromLayer = layout.nodeLayer[edge.from] ?? 0;
+    const toLayer = layout.nodeLayer[edge.to] ?? 0;
+    const isSkipEdge = toLayer - fromLayer > 1;
+
+    const pairKey = `${edge.from}\0${edge.to}`;
+    const totalParallel = pairCounts.get(pairKey) ?? 1;
+    const parallelIdx = pairSeen.get(pairKey) ?? 0;
+    pairSeen.set(pairKey, parallelIdx + 1);
+    const parallelCentered = parallelIdx - (totalParallel - 1) / 2;
+
+    let x1: number;
+    let y1: number;
+    let cx1: number;
+    let cy1: number;
+    let cx2: number;
+    let cy2: number;
+    let x2: number;
+    let y2: number;
+
+    if (isSkipEdge) {
+      let minTop = Math.min(fr.top, tr.top);
+      let maxBottom = Math.max(fr.bottom, tr.bottom);
+      let minLeft = Math.min(fr.left, tr.left);
+      let maxRight = Math.max(fr.right, tr.right);
+
+      for (let layer = fromLayer + 1; layer < toLayer; layer += 1) {
+        const colNodes = layout.columns[layer] ?? [];
+        for (const intervening of colNodes) {
+          const ir = nodeRects.get(intervening.id);
+          if (!ir) continue;
+          if (ir.top < minTop) minTop = ir.top;
+          if (ir.bottom > maxBottom) maxBottom = ir.bottom;
+          if (ir.left < minLeft) minLeft = ir.left;
+          if (ir.right > maxRight) maxRight = ir.right;
+        }
+      }
+
+      const usePrimarySide = skipSlot % 2 === 0;
+      const laneDepth = Math.floor(skipSlot / 2);
+      skipSlot += 1;
+
+      if (isHorizontal) {
+        const xShift = parallelCentered * 10;
+        x1 = fr.left + fr.width * 0.72 + xShift;
+        x2 = tr.left + tr.width * 0.28 + xShift;
+        if (usePrimarySide) {
+          y1 = fr.top;
+          y2 = tr.top - 4;
+          const baseLane = Math.min(minTop - 32, (minTop - 22 - 0.125 * (y1 + y2)) / 0.75);
+          const laneY = baseLane - laneDepth * 28;
+          cx1 = x1;
+          cy1 = laneY;
+          cx2 = x2;
+          cy2 = laneY;
+        } else {
+          y1 = fr.bottom;
+          y2 = tr.bottom + 4;
+          const baseLane = Math.max(maxBottom + 32, (maxBottom + 22 - 0.125 * (y1 + y2)) / 0.75);
+          const laneY = baseLane + laneDepth * 28;
+          cx1 = x1;
+          cy1 = laneY;
+          cx2 = x2;
+          cy2 = laneY;
+        }
+      } else {
+        const yShift = parallelCentered * 10;
+        y1 = fr.top + fr.height * 0.72 + yShift;
+        y2 = tr.top + tr.height * 0.28 + yShift;
+        if (usePrimarySide) {
+          x1 = fr.right;
+          x2 = tr.right + 4;
+          const baseLane = Math.max(maxRight + 32, (maxRight + 22 - 0.125 * (x1 + x2)) / 0.75);
+          const laneX = baseLane + laneDepth * 28;
+          cx1 = laneX;
+          cy1 = y1;
+          cx2 = laneX;
+          cy2 = y2;
+        } else {
+          x1 = fr.left;
+          x2 = tr.left - 4;
+          const baseLane = Math.min(minLeft - 32, (minLeft - 22 - 0.125 * (x1 + x2)) / 0.75);
+          const laneX = baseLane - laneDepth * 28;
+          cx1 = laneX;
+          cy1 = y1;
+          cx2 = laneX;
+          cy2 = y2;
+        }
+      }
+    } else if (isHorizontal) {
+      const endpointShift =
+        parallelCentered * Math.min(12, Math.max(6, Math.min(fr.height, tr.height) * 0.22));
+      const bowShift = parallelCentered * 38;
+      x1 = fr.right;
+      y1 = fr.top + fr.height / 2 + endpointShift;
+      x2 = tr.left - 4;
+      y2 = tr.top + tr.height / 2 + endpointShift;
+      const dx = Math.max(24, Math.abs(x2 - x1) * 0.45);
+      cx1 = x1 + dx;
+      cy1 = y1 + bowShift;
+      cx2 = x2 - dx;
+      cy2 = y2 + bowShift;
+    } else {
+      const endpointShift =
+        parallelCentered * Math.min(20, Math.max(8, Math.min(fr.width, tr.width) * 0.18));
+      const bowShift = parallelCentered * 44;
+      x1 = fr.left + fr.width / 2 + endpointShift;
+      y1 = fr.bottom;
+      x2 = tr.left + tr.width / 2 + endpointShift;
+      y2 = tr.top - 4;
+      const dy = Math.max(20, Math.abs(y2 - y1) * 0.45);
+      cx1 = x1 + bowShift;
+      cy1 = y1 + dy;
+      cx2 = x2 + bowShift;
+      cy2 = y2 - dy;
+    }
+
+    const d = `M ${x1} ${y1} C ${cx1} ${cy1}, ${cx2} ${cy2}, ${x2} ${y2}`;
+    const midX = 0.125 * x1 + 0.375 * cx1 + 0.375 * cx2 + 0.125 * x2;
+    const midY = 0.125 * y1 + 0.375 * cy1 + 0.375 * cy2 + 0.125 * y2;
+
+    geometries.push({
+      key: `${edge.from}->${edge.to}-${i}`,
+      edge,
+      d,
+      midX,
+      midY,
+      isSkipEdge,
+    });
+  }
+
+  return geometries;
 }

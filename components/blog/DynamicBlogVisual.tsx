@@ -28,21 +28,25 @@ import {
   XCircle,
 } from 'lucide-react';
 import {
+  computeBarsBaselineLeftCss,
   computeMetricDelta,
+  computePipelineEdgeGeometries,
   formatValueWithUnit,
   layoutPipelineDag,
   parseBlogVisual,
   parseInlineRichText,
+  parseJourneyHashStep,
   type BarsVisualSpec,
   type BlogVisualSpec,
   type ComputedDelta,
+  type ComputedPipelineEdgeGeometry,
   type DialoguePane,
   type DialogueRole,
   type DialogueVerdictTone,
   type DialogueVisualSpec,
   type JourneyStepKind,
   type JourneyVisualSpec,
-  type PipelineEdge,
+  type NodeRect,
   type PipelineEdgePath,
   type PipelineVisualSpec,
   type VisualTone,
@@ -161,11 +165,11 @@ function DeltaBadge({ delta }: { delta: ComputedDelta }) {
 
   return (
     <span
-      aria-label={delta.ariaLabel}
       className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-sm font-semibold tabular-nums whitespace-nowrap ${toneClass}`}
     >
       <span aria-hidden="true">{delta.arrow}</span>
-      <span>{delta.badgeText}</span>
+      <span aria-hidden="true">{delta.badgeText}</span>
+      <span className="sr-only">{delta.ariaLabel}</span>
     </span>
   );
 }
@@ -235,10 +239,14 @@ function usePrefersReducedMotion(): boolean {
  */
 function HorizontalScrollRail({
   ariaLabel,
+  reducedMotion,
+  keyboardScrollable = false,
   children,
   className = '',
 }: {
   ariaLabel: string;
+  reducedMotion: boolean;
+  keyboardScrollable?: boolean;
   children: ReactNode;
   className?: string;
 }) {
@@ -285,7 +293,19 @@ function HorizontalScrollRail({
     const el = railRef.current;
     if (!el) return;
     const delta = Math.max(180, Math.round(el.clientWidth * 0.65)) * direction;
-    el.scrollBy({ left: delta, behavior: 'smooth' });
+    el.scrollBy({ left: delta, behavior: reducedMotion ? 'instant' : 'smooth' });
+  };
+
+  const handleViewportKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (!keyboardScrollable || !overflow.hasOverflow) return;
+    if (event.target !== event.currentTarget) return;
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      scrollByStep(-1);
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      scrollByStep(1);
+    }
   };
 
   return (
@@ -304,7 +324,11 @@ function HorizontalScrollRail({
 
       <div
         ref={railRef}
-        className="blog-visual-tabs-scroll flex min-w-0 flex-1 items-stretch overflow-x-auto"
+        role={keyboardScrollable && overflow.hasOverflow ? 'region' : undefined}
+        aria-label={keyboardScrollable && overflow.hasOverflow ? ariaLabel : undefined}
+        tabIndex={keyboardScrollable && overflow.hasOverflow ? 0 : undefined}
+        onKeyDown={handleViewportKeyDown}
+        className="blog-visual-tabs-scroll flex min-w-0 flex-1 items-stretch overflow-x-auto rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
       >
         {children}
       </div>
@@ -340,66 +364,70 @@ const STEP_KIND_META: Record<
 
 function JourneyVisual({
   spec,
+  anchorId,
   isPaused,
   forcePlay,
+  reducedMotion,
   revealStage,
 }: {
   spec: JourneyVisualSpec;
+  anchorId: string;
   isPaused: boolean;
   forcePlay: boolean;
+  reducedMotion: boolean;
   revealStage: 'visible' | 'armed';
 }) {
   const [selectedIndex, setSelectedIndex] = useState(0);
-  const desktopBtnRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const mobileBtnRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const detailPanelId = `${spec.id}-step-detail`;
+  const stepBtnRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const instanceId = useId();
+  const detailPanelId = `${instanceId}-step-detail`;
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const prefix = `#${spec.id}-`;
-    if (window.location.hash.startsWith(prefix)) {
-      const parsed = Number.parseInt(window.location.hash.slice(prefix.length), 10);
-      if (Number.isInteger(parsed) && parsed >= 0 && parsed < spec.steps.length) {
+    const syncFromHash = () => {
+      const parsed = parseJourneyHashStep(window.location.hash, anchorId, spec.steps.length);
+      if (parsed !== null) {
         setSelectedIndex(parsed);
       }
-    }
-  }, [spec.id, spec.steps.length]);
+    };
+    syncFromHash();
+    window.addEventListener('hashchange', syncFromHash);
+    return () => window.removeEventListener('hashchange', syncFromHash);
+  }, [anchorId, spec.steps.length]);
 
-  const selectStep = (index: number, focusTarget?: 'desktop' | 'mobile') => {
+  const selectStep = (index: number, focusStep = false) => {
     setSelectedIndex(index);
-    if (focusTarget === 'desktop') {
-      const btn = desktopBtnRefs.current[index];
+    if (focusStep) {
+      const btn = stepBtnRefs.current[index];
       btn?.focus();
-      btn?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
-    } else if (focusTarget === 'mobile') {
-      mobileBtnRefs.current[index]?.focus();
+      btn?.scrollIntoView({
+        behavior: reducedMotion ? 'instant' : 'smooth',
+        block: 'nearest',
+        inline: 'nearest',
+      });
     }
     if (typeof window !== 'undefined') {
       try {
-        window.history.replaceState(null, '', `#${spec.id}-${index}`);
+        window.history.replaceState(null, '', `#${anchorId}-${index}`);
       } catch {
         /* ignore history errors in sandboxed iframes */
       }
     }
   };
 
-  const handleStepKeyDown = (
-    event: KeyboardEvent<HTMLButtonElement>,
-    index: number,
-    target: 'desktop' | 'mobile',
-  ) => {
+  const handleStepKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
     if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
       event.preventDefault();
-      selectStep((index + 1) % spec.steps.length, target);
+      selectStep((index + 1) % spec.steps.length, true);
     } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
       event.preventDefault();
-      selectStep((index - 1 + spec.steps.length) % spec.steps.length, target);
+      selectStep((index - 1 + spec.steps.length) % spec.steps.length, true);
     } else if (event.key === 'Home') {
       event.preventDefault();
-      selectStep(0, target);
+      selectStep(0, true);
     } else if (event.key === 'End') {
       event.preventDefault();
-      selectStep(spec.steps.length - 1, target);
+      selectStep(spec.steps.length - 1, true);
     }
   };
 
@@ -417,79 +445,84 @@ function JourneyVisual({
 
   return (
     <div className="space-y-5">
-      {/* Desktop (>= 768px): Horizontal stepper with flowing SVG connectors */}
-      <div className="hidden md:block">
-        <HorizontalScrollRail ariaLabel="journey steps">
-          <ol className="flex w-full items-stretch gap-0 py-1">
-            {spec.steps.map((step, idx) => {
-              const meta = STEP_KIND_META[step.kind];
-              const tone = TONE_STYLES[meta.tone];
-              const Icon = meta.Icon;
-              const isSelected = idx === selectedIndex;
-              const delta = step.metric
-                ? computeMetricDelta(
-                    step.metric.before,
-                    step.metric.after,
-                    step.metric.unit,
-                    step.metric.better,
-                  )
-                : null;
+      {/* Single responsive stepper (vertical on < 768px, horizontal rail on >= 768px) */}
+      <HorizontalScrollRail ariaLabel="journey steps" reducedMotion={reducedMotion}>
+        <ol className="flex w-full flex-col gap-0 py-1 md:flex-row md:items-stretch">
+          {spec.steps.map((step, idx) => {
+            const meta = STEP_KIND_META[step.kind];
+            const tone = TONE_STYLES[meta.tone];
+            const Icon = meta.Icon;
+            const isSelected = idx === selectedIndex;
+            const delta = step.metric
+              ? computeMetricDelta(
+                  step.metric.before,
+                  step.metric.after,
+                  step.metric.unit,
+                  step.metric.better,
+                )
+              : null;
 
-              return (
-                <li
-                  key={idx}
-                  id={`${spec.id}-${idx}`}
-                  className="flex min-w-[190px] flex-1 items-center"
+            return (
+              <li
+                key={idx}
+                id={`${anchorId}-${idx}`}
+                className="flex scroll-mt-24 flex-col items-stretch md:min-w-[190px] md:flex-1 md:flex-row md:items-center"
+              >
+                <button
+                  ref={(el) => {
+                    stepBtnRefs.current[idx] = el;
+                  }}
+                  type="button"
+                  onClick={() => selectStep(idx)}
+                  onKeyDown={(e) => handleStepKeyDown(e, idx)}
+                  aria-pressed={isSelected}
+                  aria-expanded={isSelected}
+                  aria-controls={detailPanelId}
+                  style={{
+                    opacity: revealStage === 'armed' ? 0 : 1,
+                    transform: revealStage === 'armed' ? 'translateY(8px)' : 'translateY(0)',
+                    transition: `opacity 450ms ease ${idx * 65}ms, transform 450ms cubic-bezier(0.22, 1, 0.36, 1) ${idx * 65}ms`,
+                  }}
+                  className={`flex h-full w-full flex-col justify-between gap-2.5 rounded-xl border p-3.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)] ${
+                    isSelected
+                      ? `${tone.border} ${tone.bg} shadow-sm ring-1 ring-[var(--color-border-interactive)]`
+                      : 'border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] hover:border-[var(--color-border-primary)]'
+                  }`}
                 >
-                  <button
-                    ref={(el) => {
-                      desktopBtnRefs.current[idx] = el;
-                    }}
-                    type="button"
-                    onClick={() => selectStep(idx)}
-                    onKeyDown={(e) => handleStepKeyDown(e, idx, 'desktop')}
-                    aria-pressed={isSelected}
-                    aria-expanded={isSelected}
-                    aria-controls={detailPanelId}
-                    style={{
-                      opacity: revealStage === 'armed' ? 0 : 1,
-                      transform: revealStage === 'armed' ? 'translateY(8px)' : 'translateY(0)',
-                      transition: `opacity 450ms ease ${idx * 65}ms, transform 450ms cubic-bezier(0.22, 1, 0.36, 1) ${idx * 65}ms`,
-                    }}
-                    className={`flex h-full w-full flex-col justify-between gap-2.5 rounded-xl border p-3.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)] ${
-                      isSelected
-                        ? `${tone.border} ${tone.bg} shadow-sm ring-1 ring-[var(--color-border-interactive)]`
-                        : 'border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] hover:border-[var(--color-border-primary)]'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-sm font-semibold ${tone.border} ${tone.bg} ${tone.text}`}
-                      >
-                        <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                        <span>{meta.badge}</span>
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-sm font-semibold ${tone.border} ${tone.bg} ${tone.text}`}
+                    >
+                      <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>{meta.badge}</span>
+                    </span>
+                    <span className="text-sm font-medium tabular-nums text-[var(--color-text-muted)]">
+                      <span className="md:hidden">
+                        Step {idx + 1} of {spec.steps.length}
                       </span>
-                      <span className="text-sm font-medium tabular-nums text-[var(--color-text-muted)]">
+                      <span className="hidden md:inline">
                         {idx + 1}/{spec.steps.length}
                       </span>
+                    </span>
+                  </div>
+
+                  <p className="text-[15px] font-semibold leading-snug text-[var(--color-text-primary)]">
+                    {step.label}
+                  </p>
+
+                  {delta ? (
+                    <div className="pt-0.5">
+                      <DeltaBadge delta={delta} />
                     </div>
+                  ) : null}
+                </button>
 
-                    <p className="text-[15px] font-semibold leading-snug text-[var(--color-text-primary)]">
-                      {step.label}
-                    </p>
-
-                    {delta ? (
-                      <div className="pt-0.5">
-                        <DeltaBadge delta={delta} />
-                      </div>
-                    ) : null}
-                  </button>
-
-                  {idx < spec.steps.length - 1 ? (
+                {idx < spec.steps.length - 1 ? (
+                  <>
                     <svg
                       aria-hidden="true"
                       viewBox="0 0 36 20"
-                      className="h-5 w-9 shrink-0 overflow-visible"
+                      className="hidden h-5 w-9 shrink-0 overflow-visible md:block"
                     >
                       <line
                         x1="2"
@@ -509,100 +542,38 @@ function JourneyVisual({
                         className="text-[var(--color-accent-primary)]"
                       />
                     </svg>
-                  ) : null}
-                </li>
-              );
-            })}
-          </ol>
-        </HorizontalScrollRail>
-      </div>
-
-      {/* Mobile (< 768px): Vertical stepper with flowing SVG connectors */}
-      <ol className="flex flex-col md:hidden">
-        {spec.steps.map((step, idx) => {
-          const meta = STEP_KIND_META[step.kind];
-          const tone = TONE_STYLES[meta.tone];
-          const Icon = meta.Icon;
-          const isSelected = idx === selectedIndex;
-          const delta = step.metric
-            ? computeMetricDelta(
-                step.metric.before,
-                step.metric.after,
-                step.metric.unit,
-                step.metric.better,
-              )
-            : null;
-
-          return (
-            <li key={idx} className="flex flex-col items-stretch">
-              <button
-                ref={(el) => {
-                  mobileBtnRefs.current[idx] = el;
-                }}
-                type="button"
-                onClick={() => selectStep(idx)}
-                onKeyDown={(e) => handleStepKeyDown(e, idx, 'mobile')}
-                aria-pressed={isSelected}
-                aria-expanded={isSelected}
-                aria-controls={detailPanelId}
-                className={`flex w-full flex-col gap-2 rounded-xl border p-3.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)] ${
-                  isSelected
-                    ? `${tone.border} ${tone.bg} shadow-sm`
-                    : 'border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)]'
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span
-                    className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-sm font-semibold ${tone.border} ${tone.bg} ${tone.text}`}
-                  >
-                    <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span>{meta.badge}</span>
-                  </span>
-                  <span className="text-sm font-medium tabular-nums text-[var(--color-text-muted)]">
-                    Step {idx + 1} of {spec.steps.length}
-                  </span>
-                </div>
-                <p className="text-[15px] font-semibold leading-snug text-[var(--color-text-primary)]">
-                  {step.label}
-                </p>
-                {delta ? (
-                  <div>
-                    <DeltaBadge delta={delta} />
-                  </div>
+                    <div className="flex justify-center py-0.5 md:hidden">
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 20 28"
+                        className="h-7 w-5 overflow-visible"
+                      >
+                        <line
+                          x1="10"
+                          y1="2"
+                          x2="10"
+                          y2="20"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          className={`blog-visual-dash-flow text-[var(--color-accent-primary)] ${
+                            isPaused ? 'blog-visual-paused' : forcePlay ? 'blog-visual-force-play' : ''
+                          }`}
+                        />
+                        <polygon
+                          points="5,18 10,26 15,18"
+                          fill="currentColor"
+                          className="text-[var(--color-accent-primary)]"
+                        />
+                      </svg>
+                    </div>
+                  </>
                 ) : null}
-              </button>
-
-              {idx < spec.steps.length - 1 ? (
-                <div className="flex justify-center py-0.5">
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 20 28"
-                    className="h-7 w-5 overflow-visible"
-                  >
-                    <line
-                      x1="10"
-                      y1="2"
-                      x2="10"
-                      y2="20"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      className={`blog-visual-dash-flow text-[var(--color-accent-primary)] ${
-                        isPaused ? 'blog-visual-paused' : forcePlay ? 'blog-visual-force-play' : ''
-                      }`}
-                    />
-                    <polygon
-                      points="5,18 10,26 15,18"
-                      fill="currentColor"
-                      className="text-[var(--color-accent-primary)]"
-                    />
-                  </svg>
-                </div>
-              ) : null}
-            </li>
-          );
-        })}
-      </ol>
+              </li>
+            );
+          })}
+        </ol>
+      </HorizontalScrollRail>
 
       {/* Active step detail panel */}
       <div
@@ -623,7 +594,7 @@ function JourneyVisual({
             </h4>
           </div>
           <span className="font-mono text-sm tabular-nums text-[var(--color-text-muted)]">
-            #{spec.id}-{selectedIndex}
+            #{anchorId}-{selectedIndex}
           </span>
         </div>
 
@@ -661,14 +632,17 @@ function JourneyVisual({
 
 function BarsVisual({
   spec,
+  reducedMotion,
   revealStage,
 }: {
   spec: BarsVisualSpec;
+  reducedMotion: boolean;
   revealStage: 'visible' | 'armed';
 }) {
   const [activeTabIndex, setActiveTabIndex] = useState(0);
   const tabBtnRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const tabPanelId = `${spec.id}-bars-panel`;
+  const instanceId = useId();
+  const tabPanelId = `${instanceId}-bars-panel`;
   const activeTab = spec.tabs[activeTabIndex] ?? spec.tabs[0];
 
   const refSeriesIndex = useMemo(
@@ -697,7 +671,11 @@ function BarsVisual({
     setActiveTabIndex(nextIdx);
     const btn = tabBtnRefs.current[nextIdx];
     btn?.focus();
-    btn?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+    btn?.scrollIntoView({
+      behavior: reducedMotion ? 'instant' : 'smooth',
+      block: 'nearest',
+      inline: 'nearest',
+    });
   };
 
   const handleTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
@@ -716,14 +694,14 @@ function BarsVisual({
     }
   };
 
-  const baselinePct =
-    spec.baseline !== undefined ? Math.min(100, (spec.baseline.value / axisMax) * 100) : null;
+  const baselineLeftCss =
+    spec.baseline !== undefined ? computeBarsBaselineLeftCss(spec.baseline.value, axisMax) : null;
 
   return (
     <div className="space-y-5">
       {/* Multi-tab switcher with overflow L/R arrows + keyboard stepping */}
       {spec.tabs.length > 1 ? (
-        <HorizontalScrollRail ariaLabel="chart tabs">
+        <HorizontalScrollRail ariaLabel="chart tabs" reducedMotion={reducedMotion}>
           <div
             role="tablist"
             aria-label={`${spec.title} views`}
@@ -739,7 +717,7 @@ function BarsVisual({
                   }}
                   type="button"
                   role="tab"
-                  id={`${spec.id}-tab-${idx}`}
+                  id={`${instanceId}-tab-${idx}`}
                   aria-selected={isSelected}
                   aria-controls={tabPanelId}
                   tabIndex={isSelected ? 0 : -1}
@@ -802,8 +780,9 @@ function BarsVisual({
       <div
         id={tabPanelId}
         role={spec.tabs.length > 1 ? 'tabpanel' : undefined}
-        aria-labelledby={spec.tabs.length > 1 ? `${spec.id}-tab-${activeTabIndex}` : undefined}
-        className="space-y-4"
+        aria-labelledby={spec.tabs.length > 1 ? `${instanceId}-tab-${activeTabIndex}` : undefined}
+        tabIndex={spec.tabs.length > 1 ? 0 : undefined}
+        className="space-y-4 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
       >
         {activeTab.categories.map((category, catIdx) => {
           const refValue =
@@ -866,10 +845,10 @@ function BarsVisual({
 
                       <div className="relative h-7 w-full overflow-hidden rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-background-card)]">
                         {/* Dashed baseline reference marker */}
-                        {baselinePct !== null ? (
+                        {baselineLeftCss !== null ? (
                           <div
                             aria-hidden="true"
-                            style={{ left: `${baselinePct}%` }}
+                            style={{ left: baselineLeftCss }}
                             className="pointer-events-none absolute inset-y-0 z-10 w-0 border-l-2 border-dashed border-amber-600/85 dark:border-amber-400/85"
                           />
                         ) : null}
@@ -923,14 +902,6 @@ function BarsVisual({
 /*  Primitive 3: DAG Pipeline                                                 */
 /* -------------------------------------------------------------------------- */
 
-interface MeasuredEdgeGeometry {
-  key: string;
-  edge: PipelineEdge;
-  d: string;
-  midX: number;
-  midY: number;
-}
-
 const EDGE_PATH_META: Record<
   PipelineEdgePath,
   { stroke: string; badge: string; dashed: boolean; badgeClass: string }
@@ -961,14 +932,25 @@ const EDGE_PATH_META: Record<
 function PipelineVisual({
   spec,
   isPaused,
+  reducedMotion,
 }: {
   spec: PipelineVisualSpec;
   isPaused: boolean;
+  reducedMotion: boolean;
 }) {
   const dagResult = useMemo(
     () => layoutPipelineDag(spec.nodes, spec.edges),
     [spec.nodes, spec.edges],
   );
+  const hasSkipEdges = useMemo(() => {
+    if (!dagResult.ok) return false;
+    return spec.edges.some(
+      (edge) =>
+        (dagResult.layout.nodeLayer[edge.to] ?? 0) -
+          (dagResult.layout.nodeLayer[edge.from] ?? 0) >
+        1,
+    );
+  }, [dagResult, spec.edges]);
   const firstDetailed = useMemo(
     () => spec.nodes.find((n) => Boolean(n.detail))?.id ?? spec.nodes[0]?.id ?? '',
     [spec.nodes],
@@ -976,14 +958,14 @@ function PipelineVisual({
   const [selectedNodeId, setSelectedNodeId] = useState(firstDetailed);
   const stageRef = useRef<HTMLDivElement>(null);
   const columnsRef = useRef<HTMLDivElement>(null);
-  const nodeRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const nodeRefs = useRef<Map<string, HTMLButtonElement | null>>(new Map());
   const [svgSize, setSvgSize] = useState({ width: 0, height: 0 });
-  const [geometries, setGeometries] = useState<MeasuredEdgeGeometry[]>([]);
+  const [geometries, setGeometries] = useState<ComputedPipelineEdgeGeometry[]>([]);
   const markerPrefix = useId().replace(/[^a-zA-Z0-9_-]/g, '');
 
   const measureConnectors = useCallback(() => {
     const stage = stageRef.current;
-    if (!stage) return;
+    if (!stage || !dagResult.ok) return;
     const stageRect = stage.getBoundingClientRect();
     if (stageRect.width <= 0 || stageRect.height <= 0) return;
 
@@ -991,65 +973,32 @@ function PipelineVisual({
     const isHorizontal = columnsEl
       ? window.getComputedStyle(columnsEl).flexDirection === 'row'
       : stageRect.width >= 560;
-    const nextGeometries: MeasuredEdgeGeometry[] = [];
 
-    for (let i = 0; i < spec.edges.length; i += 1) {
-      const edge = spec.edges[i];
-      const fromEl = nodeRefs.current[edge.from];
-      const toEl = nodeRefs.current[edge.to];
-      if (!fromEl || !toEl) continue;
-
-      const fr = fromEl.getBoundingClientRect();
-      const tr = toEl.getBoundingClientRect();
-
-      let x1: number;
-      let y1: number;
-      let x2: number;
-      let y2: number;
-      let d: string;
-      let midX: number;
-      let midY: number;
-
-      if (isHorizontal) {
-        x1 = fr.right - stageRect.left;
-        y1 = fr.top + fr.height / 2 - stageRect.top;
-        x2 = tr.left - stageRect.left - 4;
-        y2 = tr.top + tr.height / 2 - stageRect.top;
-        const dx = Math.max(24, Math.abs(x2 - x1) * 0.45);
-        const cx1 = x1 + dx;
-        const cy1 = y1;
-        const cx2 = x2 - dx;
-        const cy2 = y2;
-        d = `M ${x1} ${y1} C ${cx1} ${cy1}, ${cx2} ${cy2}, ${x2} ${y2}`;
-        midX = 0.125 * x1 + 0.375 * cx1 + 0.375 * cx2 + 0.125 * x2;
-        midY = 0.125 * y1 + 0.375 * cy1 + 0.375 * cy2 + 0.125 * y2;
-      } else {
-        x1 = fr.left + fr.width / 2 - stageRect.left;
-        y1 = fr.bottom - stageRect.top;
-        x2 = tr.left + tr.width / 2 - stageRect.left;
-        y2 = tr.top - stageRect.top - 4;
-        const dy = Math.max(20, Math.abs(y2 - y1) * 0.45);
-        const cx1 = x1;
-        const cy1 = y1 + dy;
-        const cx2 = x2;
-        const cy2 = y2 - dy;
-        d = `M ${x1} ${y1} C ${cx1} ${cy1}, ${cx2} ${cy2}, ${x2} ${y2}`;
-        midX = 0.125 * x1 + 0.375 * cx1 + 0.375 * cx2 + 0.125 * x2;
-        midY = 0.125 * y1 + 0.375 * cy1 + 0.375 * cy2 + 0.125 * y2;
-      }
-
-      nextGeometries.push({
-        key: `${edge.from}->${edge.to}-${i}`,
-        edge,
-        d,
-        midX,
-        midY,
+    const nodeRects = new Map<string, NodeRect>();
+    for (const node of spec.nodes) {
+      const el = nodeRefs.current.get(node.id);
+      if (!el) continue;
+      const rect = el.getBoundingClientRect();
+      nodeRects.set(node.id, {
+        left: rect.left - stageRect.left,
+        right: rect.right - stageRect.left,
+        top: rect.top - stageRect.top,
+        bottom: rect.bottom - stageRect.top,
+        width: rect.width,
+        height: rect.height,
       });
     }
 
+    const nextGeometries = computePipelineEdgeGeometries(
+      spec.edges,
+      dagResult.layout,
+      nodeRects,
+      isHorizontal,
+    );
+
     setSvgSize({ width: stageRect.width, height: stageRect.height });
     setGeometries(nextGeometries);
-  }, [spec.edges]);
+  }, [dagResult, spec.edges, spec.nodes]);
 
   useEffect(() => {
     measureConnectors();
@@ -1096,139 +1045,151 @@ function PipelineVisual({
         </div>
       ) : null}
 
-      {/* Graph stage */}
-      <div
-        ref={stageRef}
-        className="relative rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] p-4 sm:p-6"
+      {/* Graph stage inside a keyboard-accessible horizontal scroll rail so deep DAGs never clip */}
+      <HorizontalScrollRail
+        ariaLabel="pipeline diagram"
+        reducedMotion={reducedMotion}
+        keyboardScrollable
       >
-        {/* SVG connector overlay */}
-        {svgSize.width > 0 && svgSize.height > 0 ? (
-          <svg
-            aria-hidden="true"
-            width={svgSize.width}
-            height={svgSize.height}
-            viewBox={`0 0 ${svgSize.width} ${svgSize.height}`}
-            className="pointer-events-none absolute inset-0 z-0 overflow-visible"
-          >
-            <defs>
-              {(['fast', 'slow', 'default'] as const).map((pathKind) => (
-                <marker
-                  key={pathKind}
-                  id={`${markerPrefix}-arrow-${pathKind}`}
-                  viewBox="0 0 10 10"
-                  refX="8"
-                  refY="5"
-                  markerWidth="7"
-                  markerHeight="7"
-                  orient="auto-start-reverse"
-                >
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill={EDGE_PATH_META[pathKind].stroke} />
-                </marker>
-              ))}
-            </defs>
-
-            {geometries.map((geom, idx) => {
-              const pathKind: PipelineEdgePath = geom.edge.path ?? 'default';
-              const meta = EDGE_PATH_META[pathKind];
-              const isHighlighted =
-                geom.edge.from === selectedNode.id || geom.edge.to === selectedNode.id;
-
-              return (
-                <g key={geom.key}>
-                  <path
-                    d={geom.d}
-                    fill="none"
-                    stroke={meta.stroke}
-                    strokeWidth={isHighlighted ? 2.75 : 2}
-                    strokeDasharray={meta.dashed ? '6 5' : undefined}
-                    strokeOpacity={isHighlighted ? 0.95 : 0.65}
-                    markerEnd={`url(#${markerPrefix}-arrow-${pathKind})`}
-                  />
-
-                  {!isPaused ? (
-                    <circle r="4" fill={meta.stroke}>
-                      <animateMotion
-                        dur={pathKind === 'fast' ? '1.8s' : pathKind === 'slow' ? '3.4s' : '2.5s'}
-                        repeatCount="indefinite"
-                        begin={`${(idx % 4) * 0.35}s`}
-                        path={geom.d}
-                      />
-                    </circle>
-                  ) : (
-                    <circle cx={geom.midX} cy={geom.midY} r="3.5" fill={meta.stroke} opacity="0.85" />
-                  )}
-                </g>
-              );
-            })}
-          </svg>
-        ) : null}
-
-        {/* Edge midpoint annotation pills (desktop overlay where space permits) */}
-        <div className="pointer-events-none absolute inset-0 z-20 hidden sm:block">
-          {geometries.map((geom) => {
-            if (!geom.edge.label && !geom.edge.latency) return null;
-            const pathKind: PipelineEdgePath = geom.edge.path ?? 'default';
-            const meta = EDGE_PATH_META[pathKind];
-            return (
-              <div
-                key={`lbl-${geom.key}`}
-                style={{ left: `${geom.midX}px`, top: `${geom.midY}px` }}
-                className={`absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-md border px-2 py-0.5 text-sm font-medium shadow-sm tabular-nums ${meta.badgeClass}`}
-              >
-                {geom.edge.label ? <span>{geom.edge.label}</span> : null}
-                {geom.edge.label && geom.edge.latency ? <span aria-hidden="true"> · </span> : null}
-                {geom.edge.latency ? <span>{geom.edge.latency}</span> : null}
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Columns: left-to-right on >= 640px, top-to-bottom on < 640px */}
         <div
-          ref={columnsRef}
-          className="relative z-10 flex flex-col gap-10 sm:flex-row sm:items-center sm:justify-between sm:gap-12"
+          ref={stageRef}
+          className={`relative w-full rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] sm:w-max sm:min-w-full ${
+            hasSkipEdges ? 'px-12 py-10 sm:px-6 sm:py-14' : 'p-4 sm:p-6'
+          }`}
         >
-          {columns.map((colNodes, colIdx) => (
-            <div
-              key={colIdx}
-              className="flex flex-1 flex-col items-stretch justify-center gap-4"
+          {/* SVG connector overlay */}
+          {svgSize.width > 0 && svgSize.height > 0 ? (
+            <svg
+              aria-hidden="true"
+              width={svgSize.width}
+              height={svgSize.height}
+              viewBox={`0 0 ${svgSize.width} ${svgSize.height}`}
+              className="pointer-events-none absolute inset-0 z-0 overflow-visible"
             >
-              {colNodes.map((node, rowIdx) => {
-                const tone = getToneStyle(node.tone, colIdx + rowIdx);
-                const isSelected = node.id === selectedNode.id;
-                return (
-                  <button
-                    key={node.id}
-                    ref={(el) => {
-                      nodeRefs.current[node.id] = el;
-                    }}
-                    type="button"
-                    onClick={() => setSelectedNodeId(node.id)}
-                    aria-pressed={isSelected}
-                    className={`flex min-h-[56px] w-full flex-col items-start justify-center gap-1 rounded-xl border px-4 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)] ${
-                      isSelected
-                        ? `${tone.border} ${tone.bg} shadow-md ring-1 ring-[var(--color-border-interactive)]`
-                        : 'border-[var(--color-border-primary)] bg-[var(--color-background-card)] hover:border-[var(--color-border-interactive)]'
-                    }`}
+              <defs>
+                {(['fast', 'slow', 'default'] as const).map((pathKind) => (
+                  <marker
+                    key={pathKind}
+                    id={`${markerPrefix}-arrow-${pathKind}`}
+                    viewBox="0 0 10 10"
+                    refX="8"
+                    refY="5"
+                    markerWidth="7"
+                    markerHeight="7"
+                    orient="auto-start-reverse"
                   >
-                    <div className="flex w-full items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-2 text-[15px] font-semibold text-[var(--color-text-primary)]">
-                        <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${tone.dot}`} aria-hidden="true" />
-                        <span>{node.label}</span>
-                      </span>
-                    </div>
-                    {node.detail ? (
-                      <span className="text-sm text-[var(--color-text-muted)]">
-                        {isSelected ? 'Details shown below' : 'Select for details'}
-                      </span>
-                    ) : null}
-                  </button>
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill={EDGE_PATH_META[pathKind].stroke} />
+                  </marker>
+                ))}
+              </defs>
+
+              {geometries.map((geom, idx) => {
+                const pathKind: PipelineEdgePath = geom.edge.path ?? 'default';
+                const meta = EDGE_PATH_META[pathKind];
+                const isHighlighted =
+                  geom.edge.from === selectedNode.id || geom.edge.to === selectedNode.id;
+
+                return (
+                  <g key={geom.key}>
+                    <path
+                      d={geom.d}
+                      fill="none"
+                      stroke={meta.stroke}
+                      strokeWidth={isHighlighted ? 2.75 : 2}
+                      strokeDasharray={meta.dashed ? '6 5' : undefined}
+                      strokeOpacity={isHighlighted ? 0.95 : 0.65}
+                      markerEnd={`url(#${markerPrefix}-arrow-${pathKind})`}
+                    />
+
+                    {!isPaused ? (
+                      <circle r="4" fill={meta.stroke}>
+                        <animateMotion
+                          dur={pathKind === 'fast' ? '1.8s' : pathKind === 'slow' ? '3.4s' : '2.5s'}
+                          repeatCount="indefinite"
+                          begin={`${(idx % 4) * 0.35}s`}
+                          path={geom.d}
+                        />
+                      </circle>
+                    ) : (
+                      <circle cx={geom.midX} cy={geom.midY} r="3.5" fill={meta.stroke} opacity="0.85" />
+                    )}
+                  </g>
                 );
               })}
-            </div>
-          ))}
+            </svg>
+          ) : null}
+
+          {/* Edge midpoint annotation pills (desktop overlay where space permits) */}
+          <div className="pointer-events-none absolute inset-0 z-20 hidden sm:block">
+            {geometries.map((geom) => {
+              if (!geom.edge.label && !geom.edge.latency) return null;
+              const pathKind: PipelineEdgePath = geom.edge.path ?? 'default';
+              const meta = EDGE_PATH_META[pathKind];
+              return (
+                <div
+                  key={`lbl-${geom.key}`}
+                  style={{ left: `${geom.midX}px`, top: `${geom.midY}px` }}
+                  className={`absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-md border px-2 py-0.5 text-sm font-medium shadow-sm tabular-nums ${meta.badgeClass}`}
+                >
+                  {geom.edge.label ? <span>{geom.edge.label}</span> : null}
+                  {geom.edge.label && geom.edge.latency ? <span aria-hidden="true"> · </span> : null}
+                  {geom.edge.latency ? <span>{geom.edge.latency}</span> : null}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Columns: left-to-right on >= 640px, top-to-bottom on < 640px */}
+          <div
+            ref={columnsRef}
+            className="relative z-10 flex flex-col gap-10 sm:flex-row sm:items-center sm:justify-between sm:gap-8 lg:gap-10"
+          >
+            {columns.map((colNodes, colIdx) => (
+              <div
+                key={colIdx}
+                className="flex flex-1 flex-col items-stretch justify-center gap-4 sm:min-w-[164px] sm:max-w-[260px]"
+              >
+                {colNodes.map((node, rowIdx) => {
+                  const tone = getToneStyle(node.tone, colIdx + rowIdx);
+                  const isSelected = node.id === selectedNode.id;
+                  return (
+                    <button
+                      key={node.id}
+                      ref={(el) => {
+                        if (el) {
+                          nodeRefs.current.set(node.id, el);
+                        } else {
+                          nodeRefs.current.delete(node.id);
+                        }
+                      }}
+                      type="button"
+                      onClick={() => setSelectedNodeId(node.id)}
+                      aria-pressed={isSelected}
+                      className={`flex min-h-[56px] w-full flex-col items-start justify-center gap-1 rounded-xl border px-4 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)] ${
+                        isSelected
+                          ? `${tone.border} ${tone.bg} shadow-md ring-1 ring-[var(--color-border-interactive)]`
+                          : 'border-[var(--color-border-primary)] bg-[var(--color-background-card)] hover:border-[var(--color-border-interactive)]'
+                      }`}
+                    >
+                      <div className="flex w-full items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-2 text-[15px] font-semibold text-[var(--color-text-primary)] break-words [overflow-wrap:anywhere]">
+                          <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${tone.dot}`} aria-hidden="true" />
+                          <span>{node.label}</span>
+                        </span>
+                      </div>
+                      {node.detail ? (
+                        <span className="text-sm text-[var(--color-text-muted)]">
+                          {isSelected ? 'Details shown below' : 'Select for details'}
+                        </span>
+                      ) : null}
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
+      </HorizontalScrollRail>
 
       {/* Selected node details + full edge summary (accessible on mobile & screen readers) */}
       <div
@@ -1399,7 +1360,7 @@ function DialoguePaneCard({ pane }: { pane: DialoguePane }) {
                     <span>{roleMeta.label}</span>
                   </span>
                 </div>
-                <p className="m-0 text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
+                <p className="m-0 whitespace-pre-line break-words text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
                   <InlineRichText text={turn.text} />
                 </p>
               </li>
@@ -1430,6 +1391,8 @@ function DialoguePaneCard({ pane }: { pane: DialoguePane }) {
 function DialogueVisual({ spec }: { spec: DialogueVisualSpec }) {
   const [mobilePaneIdx, setMobilePaneIdx] = useState<0 | 1>(0);
   const paneTabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const instanceId = useId();
+  const mobilePanelId = `${instanceId}-pane-panel`;
 
   const handleToggleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, idx: 0 | 1) => {
     if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
@@ -1437,6 +1400,14 @@ function DialogueVisual({ spec }: { spec: DialogueVisualSpec }) {
       const next: 0 | 1 = idx === 0 ? 1 : 0;
       setMobilePaneIdx(next);
       paneTabRefs.current[next]?.focus();
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      setMobilePaneIdx(0);
+      paneTabRefs.current[0]?.focus();
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      setMobilePaneIdx(1);
+      paneTabRefs.current[1]?.focus();
     }
   };
 
@@ -1460,7 +1431,9 @@ function DialogueVisual({ spec }: { spec: DialogueVisualSpec }) {
               }}
               type="button"
               role="tab"
+              id={`${instanceId}-pane-tab-${paneIndex}`}
               aria-selected={isSelected}
+              aria-controls={mobilePanelId}
               tabIndex={isSelected ? 0 : -1}
               onClick={() => setMobilePaneIdx(paneIndex)}
               onKeyDown={(e) => handleToggleKeyDown(e, paneIndex)}
@@ -1482,7 +1455,13 @@ function DialogueVisual({ spec }: { spec: DialogueVisualSpec }) {
       </div>
 
       {/* Mobile active pane */}
-      <div className="md:hidden">
+      <div
+        id={mobilePanelId}
+        role="tabpanel"
+        aria-labelledby={`${instanceId}-pane-tab-${mobilePaneIdx}`}
+        tabIndex={0}
+        className="rounded-xl md:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
+      >
         <DialoguePaneCard pane={spec.panes[mobilePaneIdx]} />
       </div>
 
@@ -1505,9 +1484,16 @@ function hasLoopingMotion(spec: BlogVisualSpec): boolean {
   return false;
 }
 
-export function DynamicBlogVisual({ raw }: { raw: string }) {
+export function DynamicBlogVisual({
+  raw,
+  anchorId,
+}: {
+  raw: string;
+  anchorId?: string;
+}) {
   const parsed = useMemo(() => parseBlogVisual(raw), [raw]);
   const figureRef = useRef<HTMLElement>(null);
+  const instanceId = useId();
   const prefersReducedMotion = usePrefersReducedMotion();
   const [manualPaused, setManualPaused] = useState<boolean | null>(null);
   const revealStage = useScrollReveal(figureRef, prefersReducedMotion);
@@ -1546,14 +1532,15 @@ export function DynamicBlogVisual({ raw }: { raw: string }) {
   }
 
   const { spec } = parsed;
-  const titleId = `${spec.id}-title`;
-  const captionId = spec.caption || spec.source ? `${spec.id}-caption` : undefined;
+  const resolvedAnchorId = anchorId ?? spec.id;
+  const titleId = `${instanceId}-title`;
+  const captionId = spec.caption || spec.source ? `${instanceId}-caption` : undefined;
   const showMotionToggle = hasLoopingMotion(spec);
 
   return (
     <figure
       ref={figureRef}
-      id={spec.id}
+      id={resolvedAnchorId}
       aria-labelledby={titleId}
       aria-describedby={captionId}
       className="not-prose my-9 overflow-hidden rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] shadow-sm"
@@ -1574,7 +1561,6 @@ export function DynamicBlogVisual({ raw }: { raw: string }) {
           <button
             type="button"
             onClick={() => setManualPaused(!isPaused)}
-            aria-pressed={isPaused}
             className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-card)] px-3 py-1 text-sm font-medium text-[var(--color-text-primary)] transition-colors hover:border-[var(--color-border-interactive)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
           >
             {isPaused ? (
@@ -1597,16 +1583,26 @@ export function DynamicBlogVisual({ raw }: { raw: string }) {
         {spec.type === 'journey' ? (
           <JourneyVisual
             spec={spec}
+            anchorId={resolvedAnchorId}
             isPaused={isPaused}
             forcePlay={manualPaused === false}
+            reducedMotion={prefersReducedMotion}
             revealStage={revealStage}
           />
         ) : null}
         {spec.type === 'bars' ? (
-          <BarsVisual spec={spec} revealStage={revealStage} />
+          <BarsVisual
+            spec={spec}
+            reducedMotion={prefersReducedMotion}
+            revealStage={revealStage}
+          />
         ) : null}
         {spec.type === 'pipeline' ? (
-          <PipelineVisual spec={spec} isPaused={isPaused} />
+          <PipelineVisual
+            spec={spec}
+            isPaused={isPaused}
+            reducedMotion={prefersReducedMotion}
+          />
         ) : null}
         {spec.type === 'dialogue' ? <DialogueVisual spec={spec} /> : null}
       </div>
