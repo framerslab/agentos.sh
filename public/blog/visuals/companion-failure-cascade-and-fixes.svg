@@ -1,0 +1,316 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="960" height="560" viewBox="0 0 960 560"
+     role="img" aria-labelledby="cascade-title" aria-describedby="cascade-description"
+     lang="en" xml:lang="en">
+  <title id="cascade-title">Why an 86-Turn Character Still Broke — 4 Host Bugs Behind the Loops</title>
+  <desc id="cascade-description">
+    AgentOS 0.24.7 passed all eight memory and anti-gaslighting checks.
+    Each column pairs a host failure with the fix merged in PR #7579.
+    Stage 1. The classifier kept a label scoring 0.05 even though none scored 0.96.
+    The confidence gate now filters out weak labels.
+    Stage 2. “A moment passes.” appeared 15 times in 92 turns. The host now
+    excludes pauses from history and memory and retries model echoes.
+    Stage 3. A 405B model repeated itself on 49 of 60 turns. The host now
+    checks for repetition, applies a penalty and switches models if needed.
+    Stage 4. Cuts broke emotes on 17 of 86 turns. Checking asterisks and
+    clause boundaries reduced broken emotes to zero.
+    CI passed 1,635 tests and the Type gate. Migration 633 removed contradictory blanket prompt rules.
+  </desc>
+  <defs>
+    <style>
+      text {
+        font-family: system-ui, Inter, -apple-system, 'Segoe UI', sans-serif;
+        font-variant-numeric: tabular-nums;
+        font-size: 12px;
+        fill: #F8FAFC;
+      }
+      .headline { font-size: 20px; font-weight: 700; letter-spacing: -.32px; }
+      .subtitle { font-size: 13px; fill: #94A3B8; }
+      .stage { font-weight: 650; letter-spacing: 1.15px; text-anchor: middle; fill: #CBD5E1; }
+      .band { font-weight: 700; letter-spacing: .95px; }
+      .heading { font-size: 14px; font-weight: 700; letter-spacing: -.22px; }
+      .metric { font-size: 12.5px; font-weight: 650; fill: #FBBF24; }
+      .detail { font-size: 12.5px; fill: #CBD5E1; }
+      .quote { font-weight: 600; text-anchor: middle; }
+      .outcome { font-weight: 500; fill: #34D399; }
+      .rose { fill: #FB7185; }
+      .amber { fill: #FBBF24; }
+      .emerald { fill: #34D399; }
+      .footnote { fill: #94A3B8; }
+      .ink { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+      .wire { stroke-dasharray: 4 6; animation: signal-dash 1.8s linear infinite; }
+      .signal { animation: signal-pass 5.4s linear infinite; }
+      .hop { animation: signal-hop 3.6s linear infinite; }
+      .down { animation: fix-drop 3.6s ease-in-out infinite; }
+      .phase-2 { animation-delay: -3.6s; }
+      .phase-3 { animation-delay: -1.8s; }
+      .step-2 { animation-delay: -2.7s; }
+      .step-3 { animation-delay: -1.8s; }
+      .step-4 { animation-delay: -.9s; }
+      @keyframes signal-dash { to { stroke-dashoffset: -20; } }
+      @keyframes signal-pass {
+        0%   { transform: translateX(-64px); opacity: 0; }
+        5%   { opacity: 1; }
+        29%  { opacity: 1; }
+        34%, 100% { transform: translateX(64px); opacity: 0; }
+      }
+      @keyframes signal-hop {
+        0% { stroke-dashoffset: 0; opacity: .72; }
+        50% { stroke-dashoffset: -6; opacity: 1; }
+        100% { stroke-dashoffset: -12; opacity: .72; }
+      }
+      @keyframes fix-drop {
+        0%, 55%, 100% { transform: translateY(0); }
+        28% { transform: translateY(3px); }
+      }
+      @media (prefers-reduced-motion: reduce), print {
+        .wire, .signal, .hop, .down { animation: none; }
+      }
+    </style>
+
+    <linearGradient id="failure-strip">
+      <stop stop-color="#FB7185" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#FB7185" stop-opacity=".055"/>
+    </linearGradient>
+    <linearGradient id="fix-strip">
+      <stop stop-color="#34D399" stop-opacity=".15"/>
+      <stop offset="1" stop-color="#34D399" stop-opacity=".055"/>
+    </linearGradient>
+    <linearGradient id="card-surface" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#131C2E"/>
+      <stop offset="1" stop-color="#111827"/>
+    </linearGradient>
+
+    <!-- Reusable geometry. Each card includes its one-pixel outline in the 214px width. -->
+    <rect id="failure-card" x=".5" y=".5" width="213" height="167" rx="11"
+          fill="url(#card-surface)" stroke="#1E293B"/>
+    <rect id="fix-card" x=".5" y=".5" width="213" height="147" rx="11"
+          fill="url(#card-surface)" stroke="#1E293B"/>
+    <rect id="outcome-pill" x="10" y="110" width="194" height="28" rx="14"
+          fill="#34D399" fill-opacity=".085" stroke="#34D399" stroke-opacity=".28"/>
+    <path id="tick" class="ink" d="M0 0l3.4 3.5L10 -4" stroke="#34D399" stroke-width="2"/>
+    <g id="packet" fill="#38BDF8">
+      <circle r="6" opacity=".14"/>
+      <circle r="2.65"/>
+    </g>
+    <path id="right-tip" class="ink" d="M-4 -4 0 0 -4 4" stroke="#38BDF8" stroke-width="1.6"/>
+    <g id="bridge" class="ink" stroke="#38BDF8" stroke-width="1.55">
+      <path d="M-7 0H6" stroke-dasharray="2.5 3.5"/>
+      <path d="M2 -4 6 0 2 4"/>
+    </g>
+    <g id="fix-arrow" class="ink" stroke="#34D399" stroke-width="2.15">
+      <path d="M0 -10v17M-6 1l6 6 6-6"/>
+    </g>
+  </defs>
+
+  <rect x=".75" y=".75" width="958.5" height="558.5" rx="16"
+        fill="#0B0F19" stroke="#1E293B" stroke-width="1.5"/>
+  <text class="headline" x="24" y="33">Why an 86-Turn Character Still Broke — 4 Host Bugs Behind the Loops</text>
+  <text class="subtitle" x="24" y="55">AgentOS 0.24.7 solved memory &amp; anti-gaslighting (8/8). Four host-orchestrator bugs caused the remaining stalls — fixed in PR #7579.</text>
+
+  <!-- Column centres are shared by the stage rail, cards and downward links. -->
+  <g id="stages">
+    <g aria-hidden="true" fill="#38BDF8" stroke="#38BDF8" stroke-linecap="round">
+      <path d="M28 79H85M875 79H932" opacity=".32"/>
+      <circle cx="27" cy="79" r="2.25"/>
+      <circle cx="933" cy="79" r="2.25"/>
+      <path class="wire" d="M177 79H317M410 79H549M642 79H782" opacity=".56" stroke-width="1.25"/>
+      <use xlink:href="#right-tip" x="317" y="79"/>
+      <use xlink:href="#right-tip" x="549" y="79"/>
+      <use xlink:href="#right-tip" x="782" y="79"/>
+      <g stroke="none">
+        <g transform="translate(247 79)"><use class="signal" xlink:href="#packet"/></g>
+        <g transform="translate(479 79)"><use class="signal phase-2" xlink:href="#packet"/></g>
+        <g transform="translate(712 79)"><use class="signal phase-3" xlink:href="#packet"/></g>
+      </g>
+    </g>
+    <text class="stage" x="131" y="83">STAGE 1</text>
+    <text class="stage" x="364" y="83">STAGE 2</text>
+    <text class="stage" x="596" y="83">STAGE 3</text>
+    <text class="stage" x="829" y="83">STAGE 4</text>
+  </g>
+
+  <g id="production-failures">
+    <rect x="24" y="98" width="912" height="24" rx="6" fill="url(#failure-strip)"/>
+    <g class="ink" stroke="#FB7185" stroke-width="1.55" aria-hidden="true">
+      <path d="M42.3 103.8a1.4 1.4 0 0 1 2.4 0l6.15 10.7a1.4 1.4 0 0 1-1.2 2.1h-12.3a1.4 1.4 0 0 1-1.2-2.1Z"/>
+      <path d="M43.5 107.2v3.9m0 2.7v.1" stroke-width="1.9"/>
+      <path d="M779 110h15l3-3 3 3h9l4-6 5 12 4-6h7l4-6 5 12 4-6h7l4-6 5 12 4-6h7l4-6 5 12 4-6h9l3-3 3 3h22" opacity=".8"/>
+      <circle cx="920" cy="110" r="2" fill="#FB7185"/>
+    </g>
+    <text class="band rose" x="61" y="114.5">PRODUCTION FAILURE CASCADE (BEFORE #7579)</text>
+    <g aria-hidden="true">
+      <use class="hop" xlink:href="#bridge" x="247.5" y="212"/>
+      <use class="hop step-2" xlink:href="#bridge" x="480" y="212"/>
+      <use class="hop step-3" xlink:href="#bridge" x="712.5" y="212"/>
+    </g>
+
+    <g id="multi-label-noise" transform="translate(24 128)">
+      <use xlink:href="#failure-card"/>
+      <text class="heading" x="12" y="23"><tspan class="rose">1.</tspan> Multi-Label Noise</text>
+      <g class="ink" stroke="#FBBF24" stroke-width="1.65" aria-hidden="true">
+        <path d="M13 48V45M18.5 48V41M24 48V36"/>
+        <path d="M12 39h9" stroke-dasharray="1.5 2.25" stroke-width="1.25"/>
+      </g>
+      <text class="metric" x="32" y="47">score 0.05 vs none 0.96</text>
+      <text class="detail" x="12" y="69">
+        <tspan x="12">Multi-label classifier put</tspan>
+        <tspan x="12" y="86">sub-threshold labels into</tspan>
+        <tspan x="12" y="103">bestClass unconditionally.</tspan>
+      </text>
+      <rect x="10" y="115" width="194" height="43" rx="14"
+            fill="#FBBF24" fill-opacity=".08" stroke="#FBBF24" stroke-opacity=".3"/>
+      <text class="quote amber" x="107" y="132">
+        <tspan x="107">"My shawl is slipping"</tspan>
+        <tspan x="107" y="148">-&gt; Limit!</tspan>
+      </text>
+    </g>
+
+    <g id="pause-poisoning" transform="translate(257 128)">
+      <use xlink:href="#failure-card"/>
+      <text class="heading" x="12" y="23"><tspan class="rose">2.</tspan> Pause Poisoning</text>
+      <g class="ink" stroke="#FBBF24" stroke-width="1.5" aria-hidden="true">
+        <circle cx="19" cy="42.5" r="6.35"/>
+        <path d="M17 40v5m4-5v5" stroke-width="1.9"/>
+      </g>
+      <text class="metric" x="32" y="47">15/92 -&gt; 5-token echo</text>
+      <text class="detail" x="12" y="69">
+        <tspan x="12">"A moment passes." saved</tspan>
+        <tspan x="12" y="86">to history &amp; memory; model</tspan>
+        <tspan x="12" y="103">echoed it (retried: false).</tspan>
+      </text>
+      <rect x="10" y="130" width="194" height="28" rx="14"
+            fill="#FB7185" fill-opacity=".09" stroke="#FB7185" stroke-opacity=".3"/>
+      <text class="quote rose" x="107" y="148">"A moment passes." x15</text>
+    </g>
+
+    <g id="zero-penalty-loop" transform="translate(489 128)">
+      <use xlink:href="#failure-card"/>
+      <text class="heading" x="12" y="23"><tspan class="rose">3.</tspan> Zero-Penalty Loop</text>
+      <g class="ink" stroke="#FBBF24" stroke-width="1.6" aria-hidden="true">
+        <path d="M12.5 42v-1a3 3 0 0 1 3-3H25m-2.7-2.7L25 38l-2.7 2.7"/>
+        <path d="M25.5 43v1a3 3 0 0 1-3 3H13m2.7 2.7L13 47l2.7-2.7"/>
+      </g>
+      <text class="metric" x="32" y="47">49/60 turns (81.7%)</text>
+      <text class="detail" x="12" y="69">
+        <tspan x="12">Open-weight 405B at pen=0</tspan>
+        <tspan x="12" y="86">looped verbatim; rerolled</tspan>
+        <tspan x="12" y="103">same stuck model</tspan>
+        <tspan x="12" y="120">-&gt; discarded.</tspan>
+      </text>
+      <rect x="10" y="130" width="194" height="28" rx="14"
+            fill="#FB7185" fill-opacity=".09" stroke="#FB7185" stroke-opacity=".3"/>
+      <text class="quote rose" x="107" y="148">overlap: 1.0 -&gt; shipped!</text>
+    </g>
+
+    <g id="emote-regex-slicing" transform="translate(722 128)">
+      <use xlink:href="#failure-card"/>
+      <text class="heading" x="12" y="23"><tspan class="rose">4.</tspan> Emote Regex Slicing</text>
+      <g class="ink" stroke="#FBBF24" stroke-width="1.5" aria-hidden="true">
+        <circle cx="14.7" cy="38.5" r="2.25"/>
+        <circle cx="14.7" cy="46.5" r="2.25"/>
+        <path d="M16.4 40 25.5 48M16.4 45 25.5 37"/>
+      </g>
+      <text class="metric" x="32" y="47">17/86 turns broken</text>
+      <text class="detail" x="12" y="69">
+        <tspan x="12">breaksEnclosure() checked</tspan>
+        <tspan x="12" y="86">quotes &amp; parens, forgot *.</tspan>
+        <tspan x="12" y="103">Sliced right inside emotes.</tspan>
+      </text>
+      <rect x="10" y="130" width="194" height="28" rx="14"
+            fill="#FBBF24" fill-opacity=".08" stroke="#FBBF24" stroke-opacity=".3"/>
+      <text class="quote amber" x="107" y="148">"And I smile faintly.*"</text>
+    </g>
+  </g>
+
+  <g id="repair-links">
+    <g aria-hidden="true">
+      <use class="down" xlink:href="#fix-arrow" x="131" y="316"/>
+      <use class="down step-2" xlink:href="#fix-arrow" x="364" y="316"/>
+      <use class="down step-3" xlink:href="#fix-arrow" x="596" y="316"/>
+      <use class="down step-4" xlink:href="#fix-arrow" x="829" y="316"/>
+      <path d="M384 316H412M548 316H576" stroke="#34D399" stroke-opacity=".42"/>
+    </g>
+    <text class="band emerald" x="480" y="320.5" text-anchor="middle">FIXED IN #7579</text>
+  </g>
+
+  <g id="hardened-runtime">
+    <rect x="24" y="336" width="912" height="24" rx="6" fill="url(#fix-strip)"/>
+    <g class="ink" stroke="#34D399" stroke-width="1.55" aria-hidden="true">
+      <path d="M43.5 340.5 50 343v4.8q0 4.5-6.5 8-6.5-3.5-6.5-8V343Z"/>
+      <path d="m40.5 347.5 2.1 2.1 4.1-4.2"/>
+      <path d="M779 348h22l3-3 4 6 3-3h33l3-3 4 6 3-3h33l3-3 4 6 3-3h22" opacity=".8"/>
+      <circle cx="920" cy="348" r="2" fill="#34D399"/>
+    </g>
+    <text class="band emerald" x="61" y="352.5">HARDENED RUNTIME PIPELINE (MERGED IN #7579)</text>
+    <g aria-hidden="true">
+      <use class="hop" xlink:href="#bridge" x="247.5" y="440"/>
+      <use class="hop step-2" xlink:href="#bridge" x="480" y="440"/>
+      <use class="hop step-3" xlink:href="#bridge" x="712.5" y="440"/>
+    </g>
+
+    <g id="confidence-gate" transform="translate(24 366)">
+      <use xlink:href="#fix-card"/>
+      <text class="heading" x="12" y="24">Confidence Gate</text>
+      <text class="detail" x="12" y="47">
+        <tspan x="12">Canonical max-score dedup,</tspan>
+        <tspan x="12" y="65">0.50 multi-label floor, 0.65</tspan>
+        <tspan x="12" y="83">hold/breach gate, none/kept</tspan>
+        <tspan x="12" y="101">dominance + bare-URL filter.</tspan>
+      </text>
+      <use xlink:href="#outcome-pill"/>
+      <use xlink:href="#tick" x="20" y="124" aria-hidden="true"/>
+      <text class="outcome" x="36" y="128" textLength="158" lengthAdjust="spacingAndGlyphs">Real limits only (Darcy T2)</text>
+    </g>
+
+    <g id="pause-isolation" transform="translate(257 366)">
+      <use xlink:href="#fix-card"/>
+      <text class="heading" x="12" y="24">Pause Isolation</text>
+      <text class="detail" x="12" y="47">
+        <tspan x="12">isDegeneratePauseReply()</tspan>
+        <tspan x="12" y="65">+ status exclusion strips</tspan>
+        <tspan x="12" y="83">pauses from history/memory</tspan>
+        <tspan x="12" y="101">and retries model echoes.</tspan>
+      </text>
+      <use xlink:href="#outcome-pill"/>
+      <use xlink:href="#tick" x="31" y="124" aria-hidden="true"/>
+      <text class="outcome" x="47" y="128" textLength="136" lengthAdjust="spacingAndGlyphs">Zero pause echo loops</text>
+    </g>
+
+    <g id="containment-and-escalation" transform="translate(489 366)">
+      <use xlink:href="#fix-card"/>
+      <text class="heading" x="12" y="24">Containment + Escalate</text>
+      <text class="detail" x="12" y="47">
+        <tspan x="12">12-turn union containment,</tspan>
+        <tspan x="12" y="65">0.25/0.15 baseline penalty,</tspan>
+        <tspan x="12" y="83">and 1-step fallback-leg</tspan>
+        <tspan x="12" y="101">escalation if stuck.</tspan>
+      </text>
+      <use xlink:href="#outcome-pill"/>
+      <use xlink:href="#tick" x="30" y="124" aria-hidden="true"/>
+      <text class="outcome" x="46" y="128" textLength="138" lengthAdjust="spacingAndGlyphs">Breaks 405B attractors</text>
+    </g>
+
+    <g id="asterisk-and-clause-guard" transform="translate(722 366)">
+      <use xlink:href="#fix-card"/>
+      <text class="heading" x="12" y="24">Asterisk &amp; Clause Guard</text>
+      <text class="detail" x="12" y="47">
+        <tspan x="12">Single-* parity check</tspan>
+        <tspan x="12" y="65">(ignores **bold**), blocks</tspan>
+        <tspan x="12" y="83">orphan-conjunction cuts,</tspan>
+        <tspan x="12" y="101">cleans post-cut spaces.</tspan>
+      </text>
+      <use xlink:href="#outcome-pill"/>
+      <use xlink:href="#tick" x="47" y="124" aria-hidden="true"/>
+      <text class="outcome" x="63" y="128" textLength="104" lengthAdjust="spacingAndGlyphs">0 broken emotes</text>
+    </g>
+  </g>
+
+  <g id="validation-note">
+    <g aria-hidden="true">
+      <circle cx="32" cy="536" r="7.25" fill="#34D399" fill-opacity=".1" stroke="#34D399" stroke-opacity=".6"/>
+      <path class="ink" d="m28.5 536 2.4 2.4 4.6-4.8" stroke="#34D399" stroke-width="1.6"/>
+    </g>
+    <text class="footnote" x="48" y="540">Validated in CI: 1,635 tests green + Type gate passed · Plus migration 633 removing contradictory blanket prompt rules.</text>
+  </g>
+</svg>
