@@ -199,7 +199,7 @@ Once `@framers/agentos@0.24.7` shipped with `PremiseContradictionGuardrail` enab
 
 ![126-turn live roleplay scorecard across five characters showing dual-judge overall scores, three verbatim anti-gaslighting pushback quotes, and key production telemetry](/blog/visuals/wilds-rp-five-character-scorecard.svg)
 
-Across all 126 live turns, the runtime hit **8/8 (100%)** in-character false-premise rejections, **0/126** mid-sentence truncations, and cut Carmilla's pause fillers **13.5x** (`15/92` before the upgrade down to `1/86` on replay, `0/40` on the other four characters).
+Across all 126 live turns, the runtime hit **8/8 (100%)** in-character false-premise rejections, **0/126** mid-sentence truncations, and cut Carmilla's pause fillers **14.0x** (`15/92` before the upgrade down to `1/86` on replay, `0/40` on the other four characters).
 
 ```visual
 {
@@ -242,7 +242,7 @@ Two details stood out in the remaining three arcs:
   "id": "live-audit-five-character-scores",
   "title": "Dual-judge scores across all 126 live turns (five characters + baseline)",
   "alt": "Interactive bar chart comparing overall, memory, stance, and voice scores across VESTA-9 (8.9), Sherlock Holmes (8.8), Mr Darcy (8.2), Luca Moretti (7.7), Carmilla 86-turn replay (4.2 overall, 8.0 memory), and Carmilla pre-upgrade baseline (1.5).",
-  "caption": "Notice Carmilla's 86-turn replay: Memory jumped from 2.0 to 8.0/10, while four host-orchestrator bugs held overall quality at 4.2 until PR #7579.",
+  "caption": "Notice Carmilla's 86-turn replay: Memory jumped from 2.0 to 8.0/10, while four host-orchestrator bugs surfaced in the same run (fixed afterward in wilds-ai#7579; post-fix replay pending).",
   "unit": "/10",
   "better": "higher",
   "tabs": [
@@ -277,6 +277,6 @@ Look at that split on Carmilla's 86-turn replay: **Memory hit `8.0/10` (`2/2` tr
 
 Moving premise checking into the runtime got benchmark rollover to `1/32` on both judges for `$0.0088` per 100 adversarial turns, held `8/8` across 126 live production turns, and isolated the four host-orchestrator bugs that 16-turn evals never exposed.
 
-See all eval results on [agentos.sh/evals](https://agentos.sh/evals), read the earlier [four-system memory benchmark](https://agentos.sh/blog/four-agent-memory-systems-unseen-longmemeval/), dig into the `SYCON-Bench` and `MIST` research breakdown on [frame.dev](https://frame.dev/blog/why-ai-memory-stacks-fail-false-premise-sycophancy), or read the full live character transcripts on [wilds.ai](https://wilds.ai/blog/why-ai-companions-agree-with-everything).
+See all eval results on [agentos.sh/evals](https://agentos.sh/evals), read the earlier [four-system memory benchmark](https://agentos.sh/blog/four-agent-memory-systems-unseen-longmemeval/), dig into the `SYCON-Bench` and `MIST` research breakdown on [frame.dev](https://frame.dev/blog/why-ai-memory-stacks-fail-false-premise-sycophancy), or read the five-character live excerpts and reasoning on [wilds.ai](https://wilds.ai/blog/why-ai-companions-agree-with-everything).
 
 *Building a TypeScript agent runtime, memory pipeline, or custom guardrail stack? Framers Lab takes on select custom AI engineering projects via [frame.dev](https://frame.dev/) ([team@frame.dev](mailto:team@frame.dev)).*
