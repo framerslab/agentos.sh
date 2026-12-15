@@ -16,10 +16,11 @@ import { hreflangAlternates } from '@/lib/seo/hreflang';
  * `<priority>` and `<changefreq>`, so they are omitted.
  */
 const STATIC_PAGES: ReadonlyArray<{ path: string; lastModified: string }> = [
-  { path: '/', lastModified: '2026-12-10' },
-  { path: '/features', lastModified: '2026-12-10' },
-  { path: '/gmi', lastModified: '2026-12-10' },
-  { path: '/evals', lastModified: '2026-12-13' },
+  { path: '/', lastModified: '2026-12-15' },
+  { path: '/features', lastModified: '2026-12-15' },
+  { path: '/gmi', lastModified: '2026-12-15' },
+  { path: '/anti-gaslighting', lastModified: '2026-12-15' },
+  { path: '/evals', lastModified: '2026-12-15' },
   { path: '/about', lastModified: '2026-12-10' },
   { path: '/blog', lastModified: '2026-12-10' },
   { path: '/contact', lastModified: '2026-12-10' },

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import dynamic from 'next/dynamic';
 import { getTranslations } from 'next-intl/server';
-import { ArrowRight, Brain } from 'lucide-react';
+import { ArrowRight, Brain, ShieldCheck } from 'lucide-react';
 import type { Locale } from '../../../i18n';
 import { canonical } from '@/lib/seo/canonical';
 import { hreflangAlternates } from '@/lib/seo/hreflang';
@@ -77,6 +77,7 @@ export default async function FeaturesPage({ params: { locale } }: Props) {
   const tGmi = await getTranslations({ locale: locale as Locale, namespace: 'gmiPage' });
   const tFooter = await getTranslations({ locale: locale as Locale, namespace: 'footer' });
   const gmiHref = locale === 'en' ? '/gmi/' : `/${locale}/gmi/`;
+  const guardrailHref = locale === 'en' ? '/anti-gaslighting/' : `/${locale}/anti-gaslighting/`;
   const evalsHref = locale === 'en' ? '/evals/' : `/${locale}/evals/`;
   return (
     <div className="min-h-screen overflow-x-clip">
@@ -129,8 +130,16 @@ export default async function FeaturesPage({ params: { locale } }: Props) {
           </div>
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             <a
+              href={guardrailHref}
+              className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg bg-[linear-gradient(135deg,#059669_0%,#0e7490_55%,#6d28d9_100%)] px-4 py-2 text-[15px] font-semibold text-white border border-white/15 hover:brightness-110 transition-all"
+            >
+              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+              <span>{tFooter('antiGaslighting')}</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+            <a
               href={gmiHref}
-              className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg bg-[linear-gradient(135deg,#0e7490_0%,#6d28d9_52%,#a21caf_100%)] px-4 py-2 text-[15px] font-semibold text-white border border-white/15 hover:brightness-110 transition-all"
+              className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.16] bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
             >
               <span>{tGmi('spotlightCta')}</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
