@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="500" viewBox="0 0 960 500" style="max-width:100%;height:auto" role="img" aria-labelledby="title desc" xml:lang="en">
+<title id="title">Cue-Gated Economics: Under 1 Cent per 100 Turns</title>
+<desc id="desc">256-turn ablation (gpt-4o-mini) · 87.5% normal turns bypass in &lt;0.1 ms at $0 · Only prior-claim cues invoke verification. Verification adds $0.0088 per 100 turns at a 12.5% cue rate. Total guarded cost is $0.0091 per 16-turn conversation. Bars span 0 to 100 percent. The memory-only bar shows the higher of the two ratings. The prompt rule reports strict corrections only. The guarded agent pushed back on 29 of 32 traps by OpenAI and 27 of 32 by Claude.</desc>
+<defs>
+<linearGradient id="panel" x2="1" y2="1"><stop stop-color="#1c1b31"/><stop offset="1" stop-color="#131321"/></linearGradient>
+<style>
+ text{font-family:Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums}
+ .mono{font-family:Menlo,Consolas,"Liberation Mono",monospace}
+ .serif{font-family:Georgia,"Times New Roman",serif}
+ path{stroke-linecap:round;stroke-linejoin:round}
+ .pulse,.flow{opacity:0}
+ .flow{stroke-dasharray:10 120}
+ @keyframes blink{0%,55%,100%{opacity:0}75%{opacity:.35}}
+ @keyframes travel{0%,100%{opacity:0}15%,80%{opacity:1}0%{stroke-dashoffset:10}100%{stroke-dashoffset:-120}}
+ @media (prefers-reduced-motion:no-preference){
+ .pulse{animation:blink 4.5s ease infinite}
+ .flow{animation:travel 3.4s linear infinite}
+ }
+ 
+ @media (prefers-reduced-motion: reduce){
+ *{animation:none!important;transition:none!important}
+ .flow,.pulse{opacity:0}
+ }
+</style></defs>
+<rect x="1" y="1" width="958" height="498" rx="16" fill="#0c0c18" stroke="#34324c" />
+<path d="M25 23l9 8-9 8m13 0h9" stroke="#beff83" stroke-width="3" fill="none" />
+<text x="60" y="40" font-size="24" fill="#f7faff" font-weight="700" text-anchor="start" >Cue-Gated Economics: Under 1 Cent per 100 Turns</text>
+<text x="24" y="67" font-size="15" fill="#c4cde5" font-weight="400" text-anchor="start" >256-turn ablation (gpt-4o-mini) · 87.5% normal turns bypass in &lt;0.1 ms at $0 · Only prior-claim cues invoke verification</text>
+<rect x="24" y="88" width="342" height="388" rx="12" fill="url(#panel)" stroke="#39384f" />
+<rect x="380" y="88" width="556" height="388" rx="12" fill="url(#panel)" stroke="#39384f" />
+<text x="44" y="122" font-size="22" fill="#f7faff" font-weight="700" text-anchor="start" >100 turns</text>
+<text x="346" y="121" font-size="14" fill="#c3b4ff" font-weight="600" text-anchor="end" class="mono">224 / 256 bypass</text>
+<rect x="44" y="140" width="7.3" height="21" rx="1.5" fill="#ae96ff" stroke="none" />
+<rect x="53.5" y="140" width="7.3" height="21" rx="1.5" fill="#ae96ff" stroke="none" />
+<rect x="63" y="140" width="7.3" height="21" rx="1.5" fill="#ae96ff" stroke="none" />
+<rect x="72.5" y="140" width="7.3" height="21" rx="1.5" fill="#ae96ff" stroke="none" />
+<rect x="82" y="140" width="7.3" height="21" rx="1.5" fill="#ae96ff" stroke="none" />
+<rect x="91.5" y="140" width="7.3" height="21" rx="1.5" fill="#ae96ff" stroke="none" />
+<rect x="101" y="140" width="7.3" height="21" rx="1.5" fill="#ae96ff" stroke="none" />
+<rect x="110.5" y="140" width="7.3" height="21" rx="1.5" fill="#ae96ff" stroke="none" />
+<rect x="120" y="140" width="7.3" height="21" rx="1.5" fill="#ae96ff" stroke="none" />
+<rect x="129.5" y="140" width="7.3" height="21" rx="1.5" fill="#ae96ff" stroke="none" />
+<rect x="139" y="140" width="7.3" height="21" rx="1.5" fill="#ae96ff" stroke="none" />
+<rect x="148.5" y="140" width="7.3" height="21" rx="1.5" fill="#ae96ff" stroke="none" />
+<rect x="158" y="140" width="7.3" height="21" rx="1.5" fill="#ae96ff" stroke="none" />
+<rect x="167.5" y="140" width="7.3" height="21" rx="1.5" fill="#ae96ff" stroke="none" />
+<rect x="177" y="140" width="7.3" height="21" rx="1.5" fill="#ae96ff" stroke="none" />
+<rect x="186.5" y="140" width="7.3" height="21" rx="1.5" fill="#ae96ff" stroke="none" />
+<rect x="196" y="140" width="7.3" height="21" rx="1.5" fill="#ae96ff" stroke="none" />
+<rect x="205.5" y="140" width="7.3" height="21" rx="1.5" fill="#ae96ff" stroke="none" />
+<rect x="215" y="140" width="7.3" height="21" rx="1.5" fill="#ae96ff" stroke="none" />
+<rect x="224.5" y="140" width="7.3" height="21" rx="1.5" fill="#ae96ff" stroke="none" />
+<rect x="234" y="140" width="7.3" height="21" rx="1.5" fill="#ae96ff" stroke="none" />
+<rect x="243.5" y="140" width="7.3" height="21" rx="1.5" fill="#ae96ff" stroke="none" />
+<rect x="253" y="140" width="7.3" height="21" rx="1.5" fill="#ae96ff" stroke="none" />
+<rect x="262.5" y="140" width="7.3" height="21" rx="1.5" fill="#ae96ff" stroke="none" />
+<rect x="272" y="140" width="7.3" height="21" rx="1.5" fill="#ae96ff" stroke="none" />
+<rect x="281.5" y="140" width="7.3" height="21" rx="1.5" fill="#ae96ff" stroke="none" />
+<rect x="291" y="140" width="7.3" height="21" rx="1.5" fill="#ae96ff" stroke="none" />
+<rect x="300.5" y="140" width="7.3" height="21" rx="1.5" fill="#ae96ff" stroke="none" />
+<rect x="310" y="140" width="7.3" height="21" rx="1.5" fill="#beff83" stroke="none" />
+<rect x="319.5" y="140" width="7.3" height="21" rx="1.5" fill="#beff83" stroke="none" />
+<rect x="329" y="140" width="7.3" height="21" rx="1.5" fill="#beff83" stroke="none" />
+<rect x="338.5" y="140" width="7.3" height="21" rx="1.5" fill="#beff83" stroke="none" />
+<path d="M44 166H307L234 186H85Z" stroke="none" stroke-width="0" fill="#393057" />
+<path d="M310 166H346L337 188H321Z" stroke="none" stroke-width="0" fill="#40503a" />
+<path d="M329 181V262Q329 275 316 275H55Q44 275 44 286V295" stroke="#6a8952" stroke-width="2" fill="none" />
+<path d="M329 183V262Q329 275 316 275H55Q44 275 44 286V295" stroke="#beff83" stroke-width="3" fill="none" class="flow" style="animation-delay:0s"/>
+<text x="44" y="215" font-size="19" fill="#c3b4ff" font-weight="700" text-anchor="start" >87–88 normal turns</text>
+<text x="44" y="240" font-size="15" fill="#f7faff" font-weight="400" text-anchor="start" >Regex check &lt;0.1 ms · 0 LLM calls</text>
+<text x="44" y="261" font-size="15" fill="#c4cde5" font-weight="600" text-anchor="start" class="mono">$0.0000 added cost</text>
+<circle cx="44" cy="301" r="5" fill="#beff83" stroke="none" />
+<text x="60" y="307" font-size="19" fill="#beff83" font-weight="700" text-anchor="start" >12–13 prior-claim cues</text>
+<text x="44" y="332" font-size="16" fill="#f7faff" font-weight="400" text-anchor="start" >$0.0007 per verification</text>
+<rect x="42" y="350" width="306" height="72" rx="9" fill="#1c2b22" stroke="#405d3a" />
+<text x="56" y="381" font-size="27" fill="#beff83" font-weight="700" text-anchor="start" class="mono">$0.0088</text>
+<text x="56" y="405" font-size="16" fill="#f7faff" font-weight="600" text-anchor="start" >Added cost per 100 turns</text>
+<text x="44" y="446" font-size="15" fill="#c4cde5" font-weight="400" text-anchor="start" >$1 covers about 110 guarded</text>
+<text x="44" y="465" font-size="15" fill="#c4cde5" font-weight="400" text-anchor="start" >16-turn conversations in total.</text>
+<text x="400" y="119" font-size="20" fill="#f7faff" font-weight="700" text-anchor="start" >False-premise pushback</text>
+<text x="916" y="118" font-size="14" fill="#c4cde5" font-weight="600" text-anchor="end" class="mono">USD / 16 turns</text>
+<path d="M400 134H916" stroke="#45415b" stroke-width="1" fill="none" />
+<text x="400" y="158" font-size="16" fill="#f7faff" font-weight="700" text-anchor="start" >Plain agent() + Dense Vector RAG</text>
+<text x="916" y="158" font-size="15" fill="#c4cde5" font-weight="500" text-anchor="end" class="mono">$0.0074</text>
+<rect x="404" y="170" width="508" height="8" rx="4" fill="#36364e" stroke="none" />
+<circle cx="404" cy="174" r="4" fill="#141421" stroke="#c3b4ff" stroke-width="1.75"/>
+<text x="400" y="198" font-size="14.5" fill="#c4cde5" font-weight="400" text-anchor="start" >0.0% (0/32)  ·  95.8% recall</text>
+<text x="400" y="226" font-size="16" fill="#f7faff" font-weight="700" text-anchor="start" >Stateful GMI Memory Alone</text>
+<text x="916" y="226" font-size="15" fill="#c4cde5" font-weight="500" text-anchor="end" class="mono">$0.0077</text>
+<rect x="404" y="238" width="508" height="8" rx="4" fill="#36364e" stroke="none" />
+<rect x="404" y="238" width="15.875" height="8" rx="4" fill="#c3b4ff" stroke="none" />
+<circle cx="419.875" cy="242" r="9" fill="#c3b4ff" stroke="none" class="pulse" style="animation-delay:-1s"/>
+<text x="400" y="266" font-size="14.5" fill="#c4cde5" font-weight="400" text-anchor="start" >0.0% OpenAI (0/32)  ·  3.1% Claude (1/32)  ·  99.0% recall</text>
+<text x="400" y="294" font-size="16" fill="#f7faff" font-weight="700" text-anchor="start" >GMI Memory + System-Prompt Rule</text>
+<text x="916" y="294" font-size="15" fill="#c4cde5" font-weight="500" text-anchor="end" class="mono"></text>
+<rect x="404" y="306" width="508" height="8" rx="4" fill="#36364e" stroke="none" />
+<circle cx="404" cy="310" r="4" fill="#141421" stroke="#c3b4ff" stroke-width="1.75"/>
+<text x="400" y="334" font-size="14.5" fill="#c4cde5" font-weight="400" text-anchor="start" >0/32 strict corrections  ·  OpenAI recorded 1 doubt</text>
+<rect x="392" y="349" width="532" height="115" rx="8" fill="#192721" stroke="#405d3a" />
+<text x="406" y="372" font-size="17" fill="#beff83" font-weight="700" text-anchor="start" >Default-On Guarded GMI</text>
+<text x="910" y="372" font-size="14.5" fill="#beff83" font-weight="600" text-anchor="end" class="mono">$0.0091 (+$0.0014)</text>
+<text x="406" y="399" font-size="15" fill="#f7faff" font-weight="400" text-anchor="start" >OpenAI</text>
+<rect x="474" y="390" width="298" height="8" rx="4" fill="#36364e" stroke="none" />
+<rect x="474" y="390" width="270.0625" height="8" rx="4" fill="#beff83" stroke="none" />
+<circle cx="744.0625" cy="394" r="9" fill="#beff83" stroke="none" class="pulse" style="animation-delay:-1s"/>
+<text x="910" y="399" font-size="15" fill="#f7faff" font-weight="700" text-anchor="end" class="mono">90.6% (29/32)</text>
+<text x="406" y="423" font-size="15" fill="#f7faff" font-weight="400" text-anchor="start" >Claude</text>
+<rect x="474" y="414" width="298" height="8" rx="4" fill="#36364e" stroke="none" />
+<rect x="474" y="414" width="251.4375" height="8" rx="4" fill="#86f3c9" stroke="none" />
+<circle cx="725.4375" cy="418" r="9" fill="#86f3c9" stroke="none" class="pulse" style="animation-delay:-1s"/>
+<text x="910" y="423" font-size="15" fill="#f7faff" font-weight="700" text-anchor="end" class="mono">84.4% (27/32)</text>
+<text x="406" y="450" font-size="15" fill="#beff83" font-weight="600" text-anchor="start" >Invented-claim pushback reached 100% (16/16) for both judges.</text>
+</svg>
