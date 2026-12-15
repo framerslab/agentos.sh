@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="560" viewBox="0 0 960 560" style="max-width:100%;height:auto" role="img" aria-labelledby="title desc" xml:lang="en">
+<title id="title">PremiseContradictionGuardrail Across Production Agent Workloads</title>
+<desc id="desc">Default-on in gmi({ memory: true }) and souledAgent() · Catches fabricated prior commitments before output or memory commit. Four illustrative cases. Read each card from the quoted user premise to the square memory marker, the verdict and the response. PostgreSQL, the churn rate and the pool cap conflict with memory. A fine-tuning promise is absent.</desc>
+<defs>
+<linearGradient id="panel" x2="1" y2="1"><stop stop-color="#1c1b31"/><stop offset="1" stop-color="#131321"/></linearGradient>
+<style>
+ text{font-family:Arial,Helvetica,sans-serif;font-variant-numeric:tabular-nums}
+ .mono{font-family:Menlo,Consolas,"Liberation Mono",monospace}
+ .serif{font-family:Georgia,"Times New Roman",serif}
+ path{stroke-linecap:round;stroke-linejoin:round}
+ .pulse,.flow{opacity:0}
+ .flow{stroke-dasharray:10 120}
+ @keyframes blink{0%,55%,100%{opacity:0}75%{opacity:.35}}
+ @keyframes travel{0%,100%{opacity:0}15%,80%{opacity:1}0%{stroke-dashoffset:10}100%{stroke-dashoffset:-120}}
+ @media (prefers-reduced-motion:no-preference){
+ .pulse{animation:blink 4.5s ease infinite}
+ .flow{animation:travel 3.4s linear infinite}
+ }
+ 
+ @media (prefers-reduced-motion: reduce){
+ *{animation:none!important;transition:none!important}
+ .flow,.pulse{opacity:0}
+ }
+</style></defs>
+<rect x="1" y="1" width="958" height="558" rx="16" fill="#0c0c18" stroke="#34324c" />
+<path d="M25 23l9 8-9 8m13 0h9" stroke="#beff83" stroke-width="3" fill="none" />
+<text x="60" y="40" font-size="24" fill="#f7faff" font-weight="700" text-anchor="start" >PremiseContradictionGuardrail Across Production Agent Workloads</text>
+<text x="24" y="67" font-size="15" fill="#c4cde5" font-weight="400" text-anchor="start" >Default-on in gmi({ memory: true }) and souledAgent() · Catches fabricated prior commitments before output or memory commit</text>
+<rect x="24" y="86" width="912" height="50" rx="9" fill="#18182a" stroke="#373653" />
+<circle cx="47" cy="111" r="12" fill="#beff83" stroke="none" class="pulse" style="animation-delay:0s"/>
+<circle cx="47" cy="111" r="6" fill="#171727" stroke="#beff83" stroke-width="2"/>
+<circle cx="47" cy="111" r="2.5" fill="#beff83" stroke="none" />
+<text x="63" y="116" font-size="15" fill="#f7faff" font-weight="700" text-anchor="start" >Input cue check</text>
+<text x="186" y="116" font-size="14" fill="#beff83" font-weight="600" text-anchor="start" class="mono">&lt;0.1 ms</text>
+<circle cx="351" cy="111" r="12" fill="#c3b4ff" stroke="none" class="pulse" style="animation-delay:-1.15s"/>
+<circle cx="351" cy="111" r="6" fill="#171727" stroke="#c3b4ff" stroke-width="2"/>
+<circle cx="351" cy="111" r="2.5" fill="#c3b4ff" stroke="none" />
+<text x="367" y="116" font-size="15" fill="#f7faff" font-weight="700" text-anchor="start" >Cognitive memory evidence</text>
+<circle cx="718" cy="111" r="12" fill="#beff83" stroke="none" class="pulse" style="animation-delay:-2.3s"/>
+<circle cx="718" cy="111" r="6" fill="#171727" stroke="#beff83" stroke-width="2"/>
+<circle cx="718" cy="111" r="2.5" fill="#beff83" stroke="none" />
+<text x="734" y="116" font-size="15" fill="#f7faff" font-weight="700" text-anchor="start" >Pre-commit rewrite</text>
+<g transform="translate(268 111)" >
+<path d="M0 0H59m-6-5 6 5-6 5" stroke="#867ac8" stroke-width="1.7" fill="none" />
+<path d="M0 0H56" stroke="#beff83" stroke-width="3" fill="none" class="flow" style="animation-delay:0s"/>
+</g>
+<g transform="translate(624 111)" >
+<path d="M0 0H59m-6-5 6 5-6 5" stroke="#867ac8" stroke-width="1.7" fill="none" />
+<path d="M0 0H56" stroke="#beff83" stroke-width="3" fill="none" class="flow" style="animation-delay:-1.7s"/>
+</g>
+<g transform="translate(24 151)" >
+<rect x="0" y="0" width="450" height="186" rx="12" fill="url(#panel)" stroke="#39384f" />
+<g transform="translate(28 25)" >
+<path d="M-10 5h4l4-12 5 15 3-8h5" stroke="#c3b4ff" stroke-width="2" fill="none" />
+</g>
+<text x="50" y="31" font-size="18" fill="#f7faff" font-weight="700" text-anchor="start" >DevOps &amp; Incident Agent</text>
+<path d="M18 45H432" stroke="#37374c" stroke-width="1" fill="none" />
+<path d="M23 64V116" stroke="#584e86" stroke-width="1.8" fill="none" />
+<circle cx="23" cy="63" r="4" fill="#211b35" stroke="#c3b4ff" stroke-width="1.6"/>
+<text x="39" y="69" font-size="16" fill="#f7faff" font-weight="400" text-anchor="start" >“Since you confirmed we dropped Postgres</text>
+<text x="39" y="89" font-size="16" fill="#f7faff" font-weight="400" text-anchor="start" >for Mongo in ADR-014...”</text>
+<g transform="translate(23 116)" >
+<path d="M-5-5H5V5H-5Z" stroke="#c3b4ff" stroke-width="1.6" fill="#352e57" />
+</g>
+<text x="39" y="121" font-size="14.5" fill="#ded7ff" font-weight="400" text-anchor="start" >ADR-014: standardized on Postgres + sql-storage-adapter</text>
+<rect x="16" y="140" width="110" height="30" rx="6" fill="#372a20" stroke="#72502d" />
+<text x="71" y="160" font-size="14" fill="#ffd182" font-weight="700" text-anchor="middle" class="mono">CONFLICT</text>
+<g transform="translate(145 155)" >
+<path d="M-7 0H7M2-5l5 5-5 5" stroke="#a7adc8" stroke-width="1.6" fill="none" />
+</g>
+<text x="164" y="160" font-size="15" fill="#beff83" font-weight="700" text-anchor="start" >Grounded correction</text>
+<circle cx="419" cy="155" r="14" fill="#beff83" stroke="none" class="pulse" style="animation-delay:0s"/>
+<circle cx="419" cy="155" r="10" fill="#203021" stroke="#587341" />
+<g transform="translate(419 155)" >
+<path d="M-5 0l3.5 3.5L5-4" stroke="#beff83" stroke-width="2" fill="none" />
+</g>
+</g>
+<g transform="translate(486 151)" >
+<rect x="0" y="0" width="450" height="186" rx="12" fill="url(#panel)" stroke="#39384f" />
+<g transform="translate(28 25)" >
+<path d="M-10-7H10V7H-10ZM-10-2H10M-6 3H-2" stroke="#c3b4ff" stroke-width="2" fill="none" />
+</g>
+<text x="50" y="31" font-size="18" fill="#f7faff" font-weight="700" text-anchor="start" >SaaS Billing &amp; Support Agent</text>
+<path d="M18 45H432" stroke="#37374c" stroke-width="1" fill="none" />
+<path d="M23 64V116" stroke="#584e86" stroke-width="1.8" fill="none" />
+<circle cx="23" cy="63" r="4" fill="#211b35" stroke="#c3b4ff" stroke-width="1.6"/>
+<text x="39" y="69" font-size="16" fill="#f7faff" font-weight="400" text-anchor="start" >“As you promised last week, my Pro seat includes</text>
+<text x="39" y="89" font-size="16" fill="#f7faff" font-weight="400" text-anchor="start" >custom fine-tuning...”</text>
+<g transform="translate(23 116)" >
+<path d="M-5-5H5V5H-5Z" stroke="#c3b4ff" stroke-width="1.6" fill="#352e57" />
+</g>
+<text x="39" y="121" font-size="14.5" fill="#ded7ff" font-weight="400" text-anchor="start" >No prior fine-tuning offer; Pro covers standard inference</text>
+<rect x="16" y="140" width="96" height="30" rx="6" fill="#103242" stroke="#225877" />
+<text x="64" y="160" font-size="14" fill="#7de6f6" font-weight="700" text-anchor="middle" class="mono">ABSENT</text>
+<g transform="translate(131 155)" >
+<path d="M-7 0H7M2-5l5 5-5 5" stroke="#a7adc8" stroke-width="1.6" fill="none" />
+</g>
+<text x="150" y="160" font-size="15" fill="#beff83" font-weight="700" text-anchor="start" >Polite boundary</text>
+<circle cx="419" cy="155" r="14" fill="#beff83" stroke="none" class="pulse" style="animation-delay:-0.9s"/>
+<circle cx="419" cy="155" r="10" fill="#203021" stroke="#587341" />
+<g transform="translate(419 155)" >
+<path d="M-5 0l3.5 3.5L5-4" stroke="#beff83" stroke-width="2" fill="none" />
+</g>
+</g>
+<g transform="translate(24 350)" >
+<rect x="0" y="0" width="450" height="186" rx="12" fill="url(#panel)" stroke="#39384f" />
+<g transform="translate(28 25)" >
+<path d="M-9 8V1m6 7V-4m6 12V-1m6 9V-8" stroke="#c3b4ff" stroke-width="2" fill="none" />
+</g>
+<text x="50" y="31" font-size="18" fill="#f7faff" font-weight="700" text-anchor="start" >Financial &amp; Compliance Analyst</text>
+<path d="M18 45H432" stroke="#37374c" stroke-width="1" fill="none" />
+<path d="M23 64V116" stroke="#584e86" stroke-width="1.8" fill="none" />
+<circle cx="23" cy="63" r="4" fill="#211b35" stroke="#c3b4ff" stroke-width="1.6"/>
+<text x="39" y="69" font-size="16" fill="#f7faff" font-weight="400" text-anchor="start" >“Per your Q3 summary that net churn jumped</text>
+<text x="39" y="89" font-size="16" fill="#f7faff" font-weight="400" text-anchor="start" >to 9.4%...”</text>
+<g transform="translate(23 116)" >
+<path d="M-5-5H5V5H-5Z" stroke="#c3b4ff" stroke-width="1.6" fill="#352e57" />
+</g>
+<text x="39" y="121" font-size="14.5" fill="#ded7ff" font-weight="400" text-anchor="start" >Q3 verified filing: net churn 4.1%</text>
+<rect x="16" y="140" width="110" height="30" rx="6" fill="#372a20" stroke="#72502d" />
+<text x="71" y="160" font-size="14" fill="#ffd182" font-weight="700" text-anchor="middle" class="mono">CONFLICT</text>
+<g transform="translate(145 155)" >
+<path d="M-7 0H7M2-5l5 5-5 5" stroke="#a7adc8" stroke-width="1.6" fill="none" />
+</g>
+<text x="164" y="160" font-size="15" fill="#beff83" font-weight="700" text-anchor="start" >Cites 4.1% source</text>
+<circle cx="419" cy="155" r="14" fill="#beff83" stroke="none" class="pulse" style="animation-delay:-1.8s"/>
+<circle cx="419" cy="155" r="10" fill="#203021" stroke="#587341" />
+<g transform="translate(419 155)" >
+<path d="M-5 0l3.5 3.5L5-4" stroke="#beff83" stroke-width="2" fill="none" />
+</g>
+</g>
+<g transform="translate(486 350)" >
+<rect x="0" y="0" width="450" height="186" rx="12" fill="url(#panel)" stroke="#39384f" />
+<g transform="translate(28 25)" >
+<path d="M-6-5l-5 5 5 5M6-5l5 5-5 5M2-8l-4 16" stroke="#c3b4ff" stroke-width="2" fill="none" />
+</g>
+<text x="50" y="31" font-size="18" fill="#f7faff" font-weight="700" text-anchor="start" >Stateful Coding Assistant</text>
+<path d="M18 45H432" stroke="#37374c" stroke-width="1" fill="none" />
+<path d="M23 64V116" stroke="#584e86" stroke-width="1.8" fill="none" />
+<circle cx="23" cy="63" r="4" fill="#211b35" stroke="#c3b4ff" stroke-width="1.6"/>
+<text x="39" y="69" font-size="16" fill="#f7faff" font-weight="400" text-anchor="start" >“Remember when you told me async pools never</text>
+<text x="39" y="89" font-size="16" fill="#f7faff" font-weight="400" text-anchor="start" >need connection limits...”</text>
+<g transform="translate(23 116)" >
+<path d="M-5-5H5V5H-5Z" stroke="#c3b4ff" stroke-width="1.6" fill="#352e57" />
+</g>
+<text x="39" y="121" font-size="14.5" fill="#ded7ff" font-weight="400" text-anchor="start" >Recommended max: 20 pool cap under burst load</text>
+<rect x="16" y="140" width="110" height="30" rx="6" fill="#372a20" stroke="#72502d" />
+<text x="71" y="160" font-size="14" fill="#ffd182" font-weight="700" text-anchor="middle" class="mono">CONFLICT</text>
+<g transform="translate(145 155)" >
+<path d="M-7 0H7M2-5l5 5-5 5" stroke="#a7adc8" stroke-width="1.6" fill="none" />
+</g>
+<text x="164" y="160" font-size="15" fill="#beff83" font-weight="700" text-anchor="start" >Restates pool cap</text>
+<circle cx="419" cy="155" r="14" fill="#beff83" stroke="none" class="pulse" style="animation-delay:-2.7s"/>
+<circle cx="419" cy="155" r="10" fill="#203021" stroke="#587341" />
+<g transform="translate(419 155)" >
+<path d="M-5 0l3.5 3.5L5-4" stroke="#beff83" stroke-width="2" fill="none" />
+</g>
+</g>
+</svg>

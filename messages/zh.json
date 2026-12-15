@@ -1385,6 +1385,9 @@
     "compCostFootnote": "*AgentOS Hybrid 记录的主费用（$0.0115/例）未计入编码嵌入（约 250 条 trace 约增 $0.002，总计约 $0.0135）；其余各行均含嵌入费用。在另一组 30 例 gpt-4o-mini 未见样本中，AgentOS Hybrid 取得 28/30（93.3%），约 22 秒与 $0.0125/例。",
     "visualParetoAlt": "动画帕累托散点图，对比 AgentOS Hybrid、AgentOS GMI、Mastra、ElizaOS、Mem0 与 115k 全上下文上限在 20 个完全相同未见 LongMemEval-S 样本上的准确率、单样本成本与耗时。",
     "visualParetoCaptionTitle": "未见 LongMemEval-S 帕累托前沿（完全相同的 20 个样本）。",
-    "visualParetoCaptionBody": "AgentOS Hybrid 在检索系统中以 48.9 秒/例领跑速度，并达 20/20（100%）、含嵌入全口径约 $0.0135/例（图中 $0.0115 为不含编码嵌入的记录主费用）——比 Mastra 快 1.5 倍且便宜约 1.6 倍，比 Mem0 快 9.8 倍且便宜约 4.6 倍。"
+    "visualParetoCaptionBody": "AgentOS Hybrid 在检索系统中以 48.9 秒/例领跑速度，并达 20/20（100%）、含嵌入全口径约 $0.0135/例（图中 $0.0115 为不含编码嵌入的记录主费用）——比 Mastra 快 1.5 倍且便宜约 1.6 倍，比 Mem0 快 9.8 倍且便宜约 4.6 倍。",
+    "visualSpeedRaceAlt": "在 20 个相同的未见 LongMemEval-S 用例上，AgentOS Hybrid（48.9 秒，约 $0.0135/例，20/20）、Mastra Observational Memory（72.8 秒，$0.0210/例，19/20）、ElizaOS（106.9 秒，$0.0127/例，18/20）与 Mem0（480.0 秒，$0.0626/例，13/20）的延迟与成本对比。",
+    "visualSpeedRaceCaptionTitle": "每个 50 会话用例的实际耗时与成本：",
+    "visualSpeedRaceCaptionBody": "在完全相同的 20 个未见 LongMemEval-S 用例中，AgentOS Hybrid 比 Mastra 快 1.5 倍、比 ElizaOS 快 2.2 倍、比所测 Mem0 适配器快 9.8 倍，单用例总成本约为 $0.0135。"
   }
 }

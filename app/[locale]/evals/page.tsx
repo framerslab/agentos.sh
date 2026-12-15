@@ -951,6 +951,24 @@ export default async function EvalsPage({ params: { locale } }: Props) {
           <div className="bg-[#0B0F19] p-3 sm:p-4">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
+              src="/blog/visuals/longmemeval-speed-race.svg"
+              width={960}
+              height={480}
+              loading="lazy"
+              alt={t('visualSpeedRaceAlt')}
+              className="h-auto w-full rounded-xl"
+            />
+          </div>
+          <figcaption className="border-t border-[var(--color-border-subtle)] px-5 py-4 text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
+            <strong className="text-[var(--color-text-primary)]">{t('visualSpeedRaceCaptionTitle')}</strong>{' '}
+            {t('visualSpeedRaceCaptionBody')}
+          </figcaption>
+        </figure>
+
+        <figure className="mx-auto mt-9 max-w-[792px] overflow-hidden rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] shadow-xl">
+          <div className="bg-[#0B0F19] p-3 sm:p-4">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
               src="/blog/visuals/competitor-architecture-map.svg"
               width={760}
               height={480}

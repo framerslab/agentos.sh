@@ -1,0 +1,144 @@
+<svg style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" width="960" height="480" viewBox="0 0 960 480"
+     role="img" aria-labelledby="race-title" aria-describedby="race-desc" xml:lang="en">
+  <title id="race-title">LongMemEval-S Latency &amp; Cost Across Four Memory Systems</title>
+  <desc id="race-desc">Mean latency and cost per 50-session case across 20 matched unseen LongMemEval-S conversations (seed 20261211), using identical reader, text-embedding-3-small embedder, and upstream LongMemEval blind judge prompt. AgentOS Hybrid averaged 48.9 seconds and ~$0.0135 all-in ($0.0115 logged) with 20/20 (100.0%) accuracy. Mastra Observational Memory averaged 72.8 seconds and $0.0210 with 19/20 (95.0%). ElizaOS averaged 106.9 seconds and $0.0127 with 18/20 (90.0%). Mem0 averaged 480.0 seconds and $0.0626 with 13/20 (65.0%).</desc>
+  <defs>
+    <style>
+      text {
+        font-family: Arial, Helvetica, sans-serif;
+        font-variant-numeric: tabular-nums;
+        font-feature-settings: "tnum";
+      }
+      .axis { font-size: 14px; font-weight: 500; fill: #CBD5E1; text-anchor: middle; }
+      .axis tspan { fill: #b2bfd2; }
+      .name { font-size: 14px; font-weight: 700; }
+      .metric { font-size: 14px; fill: #CBD5E1; white-space: pre; }
+      .value { font-weight: 700; fill: #F8FAFC; }
+      .kpi { font-size: 18px; font-weight: 700; }
+      .caption { font-size: 14px; fill: #CBD5E1; }
+      .sheen, .pulse { opacity: 0; }
+      @keyframes sweep {
+        0%, 52% { transform: translateX(0); opacity: 0; }
+        57% { opacity: .85; }
+        80% { opacity: .85; }
+        85%, 100% { transform: translateX(88px); opacity: 0; }
+      }
+      @keyframes pulse {
+        0%, 52%, 100% { opacity: 0; }
+        77% { opacity: .38; }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .sheen { animation: sweep 4.8s ease-in-out infinite; }
+        .pulse { animation: pulse 4.8s ease-in-out infinite; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .sheen, .pulse { animation: none; opacity: 0; }
+      }
+    </style>
+    <linearGradient id="glint" x2="1" y2="0">
+      <stop stop-color="#ECFDF5" stop-opacity="0"/>
+      <stop offset=".52" stop-color="#ECFDF5" stop-opacity=".88"/>
+      <stop offset="1" stop-color="#ECFDF5" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="hybrid-clip">
+      <rect x="228" y="148" width="63" height="34" rx="6"/>
+    </clipPath>
+    <linearGradient id="rose-ink" x2="0" y2="1">
+      <stop stop-color="#902641"/>
+      <stop offset="1" stop-color="#721D38"/>
+    </linearGradient>
+  </defs>
+
+  <rect x=".75" y=".75" width="958.5" height="478.5" rx="16" fill="#0B0F19" stroke="#1E293B" stroke-width="1.5"/>
+
+  <g fill="#F8FAFC">
+    <text x="24" y="41" font-size="20" font-weight="700" letter-spacing="-.25">LongMemEval-S Latency &amp; Cost Across Four Memory Systems</text>
+    <text x="24" y="66" font-size="14" fill="#b2bfd2">20 matched unseen 50-session cases (seed 20261211) · identical reader, embedder &amp; blind judge</text>
+    <rect x="738" y="17" width="198" height="34" rx="17" fill="#0B302B" stroke="#1A705A"/>
+    <path d="M765 24.5 754.5 35.3H761L759 43.5 770 31.8H763.5Z" fill="#34D399" stroke="#34D399" stroke-linejoin="round"/>
+    <text x="845" y="38.5" text-anchor="middle" font-size="14" font-weight="700" fill="#34D399">1.5x–9.8x FASTER</text>
+  </g>
+
+  <rect x="24" y="94" width="912" height="282" rx="12" fill="#111827" stroke="#1E293B"/>
+  <g fill="none" stroke="#b2bfd2" stroke-width="1.6" stroke-linecap="round">
+    <circle cx="52" cy="118" r="6.75"/>
+    <path d="M50 108.5h4M52 109v2m5.5 2 1.6-1.6M52 118l2.4-3.2"/>
+  </g>
+  <text x="68" y="122" font-size="14" font-weight="600" fill="#CBD5E1">Time per case</text>
+
+  <!-- x = 228 + seconds × 618 / 480 -->
+  <g class="axis">
+    <text x="228" y="122">0s</text>
+    <text x="305.25" y="122">60s <tspan>(1m)</tspan></text>
+    <text x="382.5" y="122">120s <tspan>(2m)</tspan></text>
+    <text x="537" y="122">240s <tspan>(4m)</tspan></text>
+    <text x="691.5" y="122">360s <tspan>(6m)</tspan></text>
+    <text x="846" y="122">480s <tspan>(8m)</tspan></text>
+  </g>
+  <g fill="none">
+    <path d="M44 136.5H916" stroke="#334155"/>
+    <path d="M44 193.5H916M44 250.5H916M44 307.5H916" stroke="#1E293B"/>
+    <path d="M228 136.5V358" stroke="#475569"/>
+    <path d="M228 131v6M305.25 131v6M382.5 131v6M537 131v6M691.5 131v6M846 131v6" stroke="#64748B" stroke-width="1.5"/>
+    <path d="M305.25 137V354M382.5 137V354M537 137V354M691.5 137V354M846 137V354"
+          stroke="#334155" stroke-dasharray="15 26 31 26 31 26 31 31"/>
+  </g>
+
+  <g>
+    <text class="name" x="44" y="170" fill="#34D399">AgentOS Hybrid</text>
+    <rect x="228" y="148" width="63" height="34" rx="6" fill="#34D399"/>
+    <g clip-path="url(#hybrid-clip)">
+      <path d="M229 151H290" stroke="#A7F3D0" stroke-width="2" opacity=".55"/>
+      <path class="sheen" d="M211 145h16l-9 40h-16Z" fill="url(#glint)"/>
+    </g>
+    <path d="M291 145V184" stroke="#6EE7B7" stroke-width="2" stroke-linecap="round"/>
+    <circle class="pulse" cx="291" cy="145" r="7" fill="#34D399"/>
+    <circle cx="291" cy="145" r="3" fill="#A7F3D0"/>
+    <text class="metric" x="304" y="170"><tspan fill="#34D399" font-weight="700">48.9s / case</tspan> · <tspan class="value">100.0%</tspan> (20/20) · <tspan class="value">~$0.0135/case</tspan> ($0.0115 logged*)</text>
+  </g>
+  <g>
+    <text class="name" x="44" y="227" fill="#38BDF8">Mastra (Obs. Memory)</text>
+    <rect x="228" y="205" width="94" height="34" rx="6" fill="#38BDF8"/>
+    <text class="metric" x="334" y="227"><tspan fill="#38BDF8" font-weight="700">72.8s / case</tspan> (1.5x slower) · <tspan class="value">95.0%</tspan> (19/20) · <tspan class="value">$0.0210/case</tspan> (~1.6x cost)</text>
+  </g>
+  <g>
+    <text class="name" x="44" y="284" fill="#FBBF24">ElizaOS</text>
+    <rect x="228" y="262" width="138" height="34" rx="6" fill="#FBBF24"/>
+    <text class="metric" x="378" y="284"><tspan fill="#FBBF24" font-weight="700">106.9s / case</tspan> (2.2x slower) · <tspan class="value">90.0%</tspan> (18/20) · <tspan class="value">$0.0127/case</tspan></text>
+  </g>
+  <g>
+    <text class="name" x="44" y="341" fill="#FB7185">Mem0</text>
+    <rect x="228" y="318" width="618" height="36" rx="6" fill="#FB7185"/>
+    <rect x="232" y="322" width="610" height="28" rx="4" fill="url(#rose-ink)"/>
+    <text x="537" y="340.5" text-anchor="middle" font-size="14" font-weight="700" fill="#FFFFFF">480.0s / case (8.0 min · 9.8× slower) · 65.0% (13/20) · $0.0626/case (~4.6× cost)</text>
+  </g>
+
+  <g fill="#111827" stroke="#1E293B">
+    <rect x="24" y="384" width="296" height="72" rx="10"/>
+    <rect x="332" y="384" width="296" height="72" rx="10"/>
+    <rect x="640" y="384" width="296" height="72" rx="10"/>
+  </g>
+  <g fill="none" transform="translate(0 -7)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="#34D399">
+      <path d="M287 418a10 10 0 1 1 18 0ZM296 413.5l5-5.5M289.5 413H288m8-6v-1.5m-4.5 3-1.2-1.2"/>
+      <circle cx="296" cy="413.5" r="1.5" fill="#34D399" stroke="none"/>
+    </g>
+    <g stroke="#38BDF8">
+      <ellipse cx="604" cy="407" rx="8.5" ry="3.2"/>
+      <path d="M595.5 407v9.5c0 4.4 17 4.4 17 0V407m-17 4.75c0 4.4 17 4.4 17 0"/>
+    </g>
+    <g stroke="#A78BFA">
+      <circle cx="906" cy="412" r="8.5"/>
+      <circle cx="906" cy="412" r="4.5"/>
+      <path d="M906 412l9-9m-3 3v-3m0 3h3"/>
+    </g>
+  </g>
+  <text class="kpi" x="38" y="409" fill="#34D399">48.9s vs 480.0s</text>
+  <text class="caption" x="38" y="435">9.8x faster than Mem0 (+35.0 points)</text>
+  <text class="kpi" x="346" y="409" fill="#38BDF8">~$0.0135 / case</text>
+  <text class="caption" x="346" y="435">Mastra cost ~1.6× as much, Mem0 ~4.6×</text>
+  <text class="kpi" x="654" y="409" fill="#c4b5fd">19/20 – 20/20</text>
+  <text class="caption" x="654" y="429">Overlapping 95% Wilson CIs <tspan x="654" y="446">(AgentOS Hybrid, GMI &amp; Mastra)</tspan></text>
+
+  <text x="24" y="473" font-size="13.5" fill="#bdcce0">*AgentOS Hybrid logged $0.0115/case reader + judge (~$0.0135 with embeddings). Separate 30-case run: 28/30 (93.3%) at ~22s/case.</text>
+</svg>

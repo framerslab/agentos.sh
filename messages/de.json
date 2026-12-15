@@ -1385,6 +1385,9 @@
     "compCostFootnote": "*AgentOS Hybrid protokollierte Reader- + Judge-Kosten ($0.0115/Fall) ohne Encode-Embeddings (~$0.002/Fall -> ~$0.0135 gesamt); alle anderen Zeilen enthalten Embeddings. In einem separaten 30-Fälle-Lauf mit gpt-4o-mini erreichte AgentOS Hybrid 28/30 (93,3%) in ~22s für $0.0125/Fall.",
     "visualParetoAlt": "Animiertes Pareto-Streudiagramm zum Vergleich von AgentOS Hybrid, AgentOS GMI + Entity Graph, AgentOS Dense GMI, Mastra, ElizaOS, Mem0 und Full-Context auf 20 identischen ungesehenen LongMemEval-S-Fällen.",
     "visualParetoCaptionTitle": "Die Pareto-Grenze auf ungesehenen LongMemEval-S-Fällen (n = 20 identische Fälle).",
-    "visualParetoCaptionBody": "AgentOS Hybrid führt unter den Retrieval-Systemen bei Tempo (48,9s/Fall), 20/20 (100%) und ~$0.0135/Fall all-in ($0.0115 protokolliert ohne Embeddings) — 1,5x schneller als Mastra und 9,8x schneller als Mem0."
+    "visualParetoCaptionBody": "AgentOS Hybrid führt unter den Retrieval-Systemen bei Tempo (48,9s/Fall), 20/20 (100%) und ~$0.0135/Fall all-in ($0.0115 protokolliert ohne Embeddings) — 1,5x schneller als Mastra und 9,8x schneller als Mem0.",
+    "visualSpeedRaceAlt": "Latenz- und Kostenvergleich zwischen AgentOS Hybrid (48,9 s, ca. $0.0135/Fall, 20/20), Mastra Observational Memory (72,8 s, $0.0210/Fall, 19/20), ElizaOS (106,9 s, $0.0127/Fall, 18/20) und Mem0 (480,0 s, $0.0626/Fall, 13/20) über 20 identische ungesehene LongMemEval-S-Fälle.",
+    "visualSpeedRaceCaptionTitle": "Laufzeit und Kosten pro 50-Sitzungen-Fall:",
+    "visualSpeedRaceCaptionBody": "Im identischen 20-Fälle-Vergleich auf ungesehenen LongMemEval-S-Daten war AgentOS Hybrid 1,5x schneller als Mastra, 2,2x schneller als ElizaOS und 9,8x schneller als die getestete Mem0-Konfiguration bei ca. $0.0135 Gesamtkosten pro Fall."
   }
 }

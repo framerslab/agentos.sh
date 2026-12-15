@@ -1385,6 +1385,9 @@
     "compCostFootnote": "*AgentOS Hybridの記録コスト（$0.0115/ケース）はエンコード埋め込みを含みません（約250トレースで約$0.002追加、合計約$0.0135）。他行は埋め込み込み。別の未見30ケース（gpt-4o-mini）では28/30（93.3%、~22秒、$0.0125/ケース）。",
     "visualParetoAlt": "同一20件の未見LongMemEval-SケースにおけるAgentOS Hybrid、AgentOS GMI、Mastra、ElizaOS、Mem0、フルコンテキストの精度・コスト・レイテンシを比較するアニメーション付きパレート散布図。",
     "visualParetoCaptionTitle": "未見LongMemEval-Sのパレートフロンティア（同一20ケース）。",
-    "visualParetoCaptionBody": "AgentOS Hybridは検索システム中最速（48.9秒/ケース）・20/20（100%）・埋め込み込み約$0.0135/ケース（記録値$0.0115は埋め込み除外）で、Mastraの1.5倍、Mem0の9.8倍高速です。"
+    "visualParetoCaptionBody": "AgentOS Hybridは検索システム中最速（48.9秒/ケース）・20/20（100%）・埋め込み込み約$0.0135/ケース（記録値$0.0115は埋め込み除外）で、Mastraの1.5倍、Mem0の9.8倍高速です。",
+    "visualSpeedRaceAlt": "未見のLongMemEval-S 20ケースにおけるAgentOS Hybrid（48.9秒、約$0.0135/件、20/20）、Mastra Observational Memory（72.8秒、$0.0210/件、19/20）、ElizaOS（106.9秒、$0.0127/件、18/20）、Mem0（480.0秒、$0.0626/件、13/20）のレイテンシとコスト比較。",
+    "visualSpeedRaceCaptionTitle": "50セッション1ケースあたりの実行時間とコスト：",
+    "visualSpeedRaceCaptionBody": "同一の未見LongMemEval-S 20ケースにおいて、AgentOS HybridはMastraの1.5倍、ElizaOSの2.2倍、検証したMem0構成の9.8倍高速に完了し、1ケースあたり約$0.0135に抑えました。"
   }
 }

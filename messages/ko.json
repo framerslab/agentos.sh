@@ -1385,6 +1385,9 @@
     "compCostFootnote": "*AgentOS Hybrid의 기록 비용($0.0115/케이스)은 인코딩 임베딩을 제외합니다(약 250개 트레이스당 ~$0.002 추가, 총 ~$0.0135). 나머지 행은 임베딩 포함. 별도 30케이스(gpt-4o-mini)에서는 28/30(93.3%, ~22초, $0.0125/케이스)을 기록했습니다.",
     "visualParetoAlt": "동일한 20개 미공개 LongMemEval-S 케이스에서 AgentOS Hybrid, AgentOS GMI, Mastra, ElizaOS, Mem0 및 풀 컨텍스트의 정확도·비용·지연 시간을 비교하는 애니메이션 파레토 산점도.",
     "visualParetoCaptionTitle": "미공개 LongMemEval-S 파레토 프런티어(동일 20케이스).",
-    "visualParetoCaptionBody": "AgentOS Hybrid는 검색 시스템 중 가장 빠른 48.9초/케이스, 20/20(100%), 임베딩 포함 약 $0.0135/케이스(기록치 $0.0115는 임베딩 제외)로 Mastra보다 1.5배, Mem0보다 9.8배 빠릅니다."
+    "visualParetoCaptionBody": "AgentOS Hybrid는 검색 시스템 중 가장 빠른 48.9초/케이스, 20/20(100%), 임베딩 포함 약 $0.0135/케이스(기록치 $0.0115는 임베딩 제외)로 Mastra보다 1.5배, Mem0보다 9.8배 빠릅니다.",
+    "visualSpeedRaceAlt": "미공개 LongMemEval-S 20개 케이스에서 AgentOS Hybrid(48.9초, ~$0.0135/건, 20/20), Mastra Observational Memory(72.8초, $0.0210/건, 19/20), ElizaOS(106.9초, $0.0127/건, 18/20), Mem0(480.0초, $0.0626/건, 13/20)의 지연 시간 및 비용 비교.",
+    "visualSpeedRaceCaptionTitle": "50세션 케이스당 실제 소요 시간 및 비용:",
+    "visualSpeedRaceCaptionBody": "동일한 미공개 LongMemEval-S 20개 케이스 기준 AgentOS Hybrid는 Mastra보다 1.5배, ElizaOS보다 2.2배, 테스트된 Mem0 어댑터보다 9.8배 빠르게 완료되었으며 케이스당 기록 비용 $0.0115(임베딩 포함 추정 총비용 약 $0.0135)를 유지했습니다."
   }
 }
