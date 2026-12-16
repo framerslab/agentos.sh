@@ -268,6 +268,49 @@ const COMPETITOR_LME_ROWS = [
   },
 ] as const;
 
+const FULL_LME500_ROWS = [
+  {
+    system: 'AgentOS Cognitive Memory Hybrid + reader router (gpt-4o + gpt-5-mini)',
+    accuracy: '85.6%',
+    cases: '428/500',
+    wilsonCi: '[82.4%, 88.6%]',
+    cost: '$0.0090',
+    latencyKey: 'lme500Row1Latency',
+    noteKey: 'lme500Row1Note',
+    highlight: true,
+  },
+  {
+    system: 'AgentOS Cognitive Memory Hybrid, gpt-6.2-sol on every question',
+    accuracy: '84.4%',
+    cases: '422/500',
+    wilsonCi: '[81.0%, 87.3%]',
+    cost: '$0.0127 ($0.0107)',
+    latencyKey: 'lme500Row2Latency',
+    noteKey: 'lme500Row2Note',
+    highlight: true,
+  },
+  {
+    system: 'AgentOS Canonical Hybrid, gpt-4o on every question',
+    accuracy: '84.2%',
+    cases: '421/500',
+    wilsonCi: '—',
+    cost: '—',
+    latencyKey: 'lme500Row3Latency',
+    noteKey: 'lme500Row3Note',
+    highlight: false,
+  },
+  {
+    system: 'AgentOS Agentic GMI (tool-gated read_memory_page + hybrid + rerank, gpt-6.2-sol)',
+    accuracy: '74.2%',
+    cases: '371/500',
+    wilsonCi: '[70.2%, 77.8%]',
+    cost: '$0.0100 ($0.0075)',
+    latencyKey: 'lme500Row4Latency',
+    noteKey: 'lme500Row4Note',
+    highlight: false,
+  },
+] as const;
+
 const SIZING_TIERS = [
   {
     nameKey: 'sizing1Name',
@@ -363,7 +406,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
         url: pageUrl,
         image: 'https://agentos.sh/og-image-v2.png',
         datePublished: '2026-12-13',
-        dateModified: '2026-12-15',
+        dateModified: '2026-12-16',
         author: {
           '@type': 'Person',
           name: 'Johnny Dunn',
@@ -782,6 +825,71 @@ export default async function EvalsPage({ params: { locale } }: Props) {
               <div className="brand-gradient-text text-2xl font-extrabold">+35.4 / +50 pts</div>
               <div className="mt-1 text-[16px] font-bold text-[var(--color-text-primary)]">{t('memoryCard3Title')}</div>
               <p className="mt-2 text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">{t('memoryCard3Body')}</p>
+            </div>
+          </div>
+
+          {/* Full N = 500 LongMemEval-S Evaluation Breakdown */}
+          <div className="mt-10">
+            <h3 className="text-2xl font-bold text-[var(--color-text-primary)]">
+              {t('lme500Heading')}
+            </h3>
+            <p className="mt-2.5 max-w-3xl text-[16px] leading-relaxed text-[var(--color-text-secondary)]">
+              {t('lme500Lead')}
+            </p>
+
+            <div className="mt-5">
+              <HorizontalScrollStrip
+                ariaLabel={t('lme500TableAria')}
+                scrollClassName="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)]"
+              >
+                <table className="w-full min-w-[860px] border-collapse text-left text-[15px]">
+                  <thead>
+                    <tr className="border-b border-[var(--color-border-subtle)] bg-[var(--color-background-tertiary)]">
+                      <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('lme500ColSystem')}</th>
+                      <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('lme500ColAccuracy')}</th>
+                      <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('compColCi')}</th>
+                      <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('lme500ColCost')}</th>
+                      <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('lme500ColLatency')}</th>
+                      <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('lme500ColProfile')}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--color-border-subtle)]">
+                    {FULL_LME500_ROWS.map((row) => (
+                      <tr
+                        key={row.system}
+                        className={
+                          row.highlight
+                            ? 'align-top bg-emerald-500/[0.08] dark:bg-emerald-400/[0.09]'
+                            : 'align-top'
+                        }
+                      >
+                        <td className="px-4 py-3.5 font-bold text-[var(--color-text-primary)]">
+                          {row.system}
+                        </td>
+                        <td className="px-4 py-3.5 whitespace-nowrap">
+                          <span className="font-bold text-[var(--color-text-primary)]">{row.accuracy}</span>{' '}
+                          <span className="text-[14px] text-[var(--color-text-secondary)]">({row.cases})</span>
+                        </td>
+                        <td className="px-4 py-3.5 font-mono text-[14px] text-[var(--color-text-secondary)] whitespace-nowrap">
+                          {row.wilsonCi}
+                        </td>
+                        <td className="px-4 py-3.5 font-mono text-[14.5px] text-[var(--color-text-primary)] whitespace-nowrap">
+                          {row.cost}
+                        </td>
+                        <td className="px-4 py-3.5 font-mono text-[14px] text-[var(--color-text-primary)] whitespace-nowrap">
+                          {t(row.latencyKey)}
+                        </td>
+                        <td className="px-4 py-3.5 text-[14.5px] text-[var(--color-text-secondary)]">
+                          {t(row.noteKey)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </HorizontalScrollStrip>
+              <p className="mt-3 text-[14px] leading-relaxed text-[var(--color-text-secondary)]">
+                {t('lme500LatencyFootnote')}
+              </p>
             </div>
           </div>
 
