@@ -11,8 +11,9 @@ import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip'
  * percentages are language-neutral. Translations cover the prose
  * framing only. Each row names its reader where the source gives one. The
  * 85.6% AgentOS headline routes four question categories to gpt-5-mini, so
- * the all-gpt-4o AgentOS run sits beside it; the footnote names higher
- * published scores and points to the agentos-bench leaderboard.
+ * single-reader AgentOS runs with gpt-6.2-sol (84.4%) and gpt-4o (84.2%)
+ * sit beside it along with tool-gated Agentic GMI (74.2%); the footnote
+ * names higher published scores and points to the agentos-bench leaderboard.
  */
 
 interface BenchmarkRow {
@@ -46,6 +47,18 @@ const LONGMEMEVAL_S_ROWS: BenchmarkRow[] = [
     source: {
       label: 'LongMemEval post',
       href: '/en/blog/agentos-memory-sota-longmemeval/',
+    },
+    isAgentos: true,
+  },
+  {
+    system: 'AgentOS Cognitive Memory Hybrid, gpt-6.2-sol on every question',
+    accuracy: '84.4%',
+    ci: '[81.0%, 87.3%]',
+    costPerCorrect: '$0.0127',
+    p50Latency: '61.4s (with ingest)',
+    source: {
+      label: 'Evals hub',
+      href: '/evals/#memory',
     },
     isAgentos: true,
   },
@@ -93,6 +106,18 @@ const LONGMEMEVAL_S_ROWS: BenchmarkRow[] = [
       label: 'vendor reproduction',
       href: 'https://github.com/framerslab/agentos-bench/blob/master/vendors/emergence-simple-fast/',
     },
+  },
+  {
+    system: 'AgentOS Agentic GMI (tool-gated read_memory_page + hybrid + rerank, gpt-6.2-sol)',
+    accuracy: '74.2%',
+    ci: '[70.2%, 77.8%]',
+    costPerCorrect: '$0.0100',
+    p50Latency: '261.9s (live replay)',
+    source: {
+      label: 'Memory docs',
+      href: 'https://docs.agentos.sh/benchmarks/memory',
+    },
+    isAgentos: true,
   },
   {
     system: 'Zep self-reported',
@@ -460,48 +485,59 @@ export function BenchmarksSection() {
                   </tr>
                 </thead>
                 <tbody>
-                  {LONGMEMEVAL_S_ROWS.map((row) => (
-                    <tr
-                      key={row.system}
-                      className={`border-b border-[var(--color-border-subtle)] last:border-b-0 ${
-                        row.isAgentos
-                          ? 'bg-gradient-to-r from-[hsl(180,95%,45%)]/[0.12] to-transparent'
-                          : ''
-                      }`}
-                    >
-                      <td
-                        className={`px-6 py-4 ${
-                          row.isAgentos ? 'font-semibold text-[var(--color-text-primary)]' : 'text-[var(--color-text-secondary)]'
+                  {LONGMEMEVAL_S_ROWS.map((row) => {
+                    const isExternalSource = /^https?:\/\//.test(row.source.href)
+                    const resolvedSourceHref =
+                      !isExternalSource && !row.source.href.startsWith('/en/')
+                        ? `${prefix}${row.source.href}`
+                        : row.source.href
+                    return (
+                      <tr
+                        key={row.system}
+                        className={`border-b border-[var(--color-border-subtle)] last:border-b-0 ${
+                          row.isAgentos
+                            ? 'bg-gradient-to-r from-[hsl(180,95%,45%)]/[0.12] to-transparent'
+                            : ''
                         }`}
                       >
-                        {row.system}
-                      </td>
-                      <td
-                        className={`px-6 py-4 text-right tabular-nums ${
-                          row.isAgentos ? 'font-bold text-[var(--color-text-primary)]' : 'text-[var(--color-text-secondary)]'
-                        }`}
-                      >
-                        {row.accuracy}
-                      </td>
-                      <td className="px-6 py-4 text-right tabular-nums text-[var(--color-text-muted)]">
-                        {row.costPerCorrect}
-                      </td>
-                      <td className="px-6 py-4 text-right tabular-nums text-[var(--color-text-muted)]">
-                        {row.p50Latency}
-                      </td>
-                      <td className="px-6 py-4">
-                        <a
-                          href={row.source.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-[var(--color-text-secondary)] underline-offset-4 hover:text-[var(--color-text-primary)] hover:underline"
+                        <td
+                          className={`px-6 py-4 ${
+                            row.isAgentos ? 'font-semibold text-[var(--color-text-primary)]' : 'text-[var(--color-text-secondary)]'
+                          }`}
                         >
-                          {row.source.label}
-                          <ExternalLink className="h-3 w-3" aria-hidden />
-                        </a>
-                      </td>
-                    </tr>
-                  ))}
+                          {row.system}
+                        </td>
+                        <td
+                          className={`px-6 py-4 text-right tabular-nums ${
+                            row.isAgentos ? 'font-bold text-[var(--color-text-primary)]' : 'text-[var(--color-text-secondary)]'
+                          }`}
+                        >
+                          {row.accuracy}
+                        </td>
+                        <td className="px-6 py-4 text-right tabular-nums text-[var(--color-text-muted)]">
+                          {row.costPerCorrect}
+                        </td>
+                        <td className="px-6 py-4 text-right tabular-nums text-[var(--color-text-muted)]">
+                          {row.p50Latency}
+                        </td>
+                        <td className="px-6 py-4">
+                          <a
+                            href={resolvedSourceHref}
+                            target={isExternalSource ? '_blank' : undefined}
+                            rel={isExternalSource ? 'noopener noreferrer' : undefined}
+                            className="inline-flex items-center gap-1 text-[var(--color-text-secondary)] underline-offset-4 hover:text-[var(--color-text-primary)] hover:underline"
+                          >
+                            {row.source.label}
+                            {isExternalSource ? (
+                              <ExternalLink className="h-3 w-3" aria-hidden />
+                            ) : (
+                              <ArrowRight className="h-3 w-3" aria-hidden />
+                            )}
+                          </a>
+                        </td>
+                      </tr>
+                    )
+                  })}
                 </tbody>
               </table>
             ) : (
