@@ -273,7 +273,7 @@ const FULL_LME500_ROWS = [
     system: 'AgentOS Cognitive Memory Hybrid + reader router (gpt-4o + gpt-5-mini)',
     accuracy: '85.6%',
     cases: '428/500',
-    wilsonCi: '[82.4%, 88.6%]',
+    wilsonCi: '[82.3%, 88.4%]',
     cost: '$0.0090',
     latencyKey: 'lme500Row1Latency',
     noteKey: 'lme500Row1Note',

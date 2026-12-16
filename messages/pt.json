@@ -1412,7 +1412,7 @@
     "lme500ColCost": "$/acerto ($/caso)",
     "lme500ColLatency": "Latência p50",
     "lme500ColProfile": "Perfil da Avaliação",
-    "lme500Row1Latency": "3,558 ms (consulta)",
+    "lme500Row1Latency": "3558 ms (consulta)",
     "lme500Row2Latency": "61.4s (com ingestão de 50 sessões)",
     "lme500Row3Latency": "—",
     "lme500Row4Latency": "261.9s (replay ao vivo)",
@@ -1420,7 +1420,7 @@
     "lme500Row2Note": "Leitor único em todas as perguntas sem roteamento e com 0 erros ($5.34 no total); supera Mastra OM gpt-4o (84.23%) e gpt-4o único (84.2%).",
     "lme500Row3Note": "Linha de base com leitor único gpt-4o respondendo às 500 perguntas sem roteamento, empatada com Mastra OM gpt-4o (84.23%).",
     "lme500Row4Note": "Replay observe turno a turno + ferramenta opcional read_memory_page + híbrido + rerank local; +12.6 pontos sobre gpt-4o (61.6%, [57.3%, 65.8%]), enquanto a injeção híbrida pré-turno lidera por +10.2 pontos.",
-    "lme500LatencyFootnote": "Escopo de latência: linhas apenas de consulta medem a geração de resposta sobre memória pré-indexada (3,558 ms p50), enquanto o p50 completo inclui a ingestão de 50 sessões mais o juiz (61.4s no Cognitive Memory Hybrid; 261.9s no replay turno a turno do Agentic GMI)."
+    "lme500LatencyFootnote": "Escopo de latência: linhas apenas de consulta medem a geração de resposta sobre memória pré-indexada (3558 ms p50), enquanto o p50 completo inclui a ingestão de 50 sessões mais o juiz (61.4s no Cognitive Memory Hybrid; 261.9s no replay turno a turno do Agentic GMI)."
   },
   "antiGaslightingPage": {
     "metaTitle": "Guardrail Anti-Gaslighting e Falsas Premissas (PremiseContradictionGuardrail) | AgentOS",
