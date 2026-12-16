@@ -4,6 +4,7 @@ import { useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { useLocale, useTranslations } from 'next-intl'
 import { ArrowRight, ExternalLink, Trophy, Github, ShieldCheck } from 'lucide-react'
+import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip'
 
 /**
  * Benchmark data is hardcoded (numbers + citations) since accuracy
@@ -165,15 +166,18 @@ export function BenchmarksSection() {
   const handleVisualTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>) => {
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
       e.preventDefault()
+      e.stopPropagation()
       const next = activeVisual === 'guardrail' ? 'recall' : 'guardrail'
       setActiveVisual(next)
       ;(next === 'guardrail' ? guardrailTabRef : recallTabRef).current?.focus()
     } else if (e.key === 'Home') {
       e.preventDefault()
+      e.stopPropagation()
       setActiveVisual('guardrail')
       guardrailTabRef.current?.focus()
     } else if (e.key === 'End') {
       e.preventDefault()
+      e.stopPropagation()
       setActiveVisual('recall')
       recallTabRef.current?.focus()
     }
@@ -215,7 +219,7 @@ export function BenchmarksSection() {
           <p className="text-base sm:text-lg leading-relaxed text-[var(--color-text-secondary)]">{t('subtitle')}</p>
         </motion.div>
 
-        {/* Headline numbers */}
+        {/* Headline numbers — led by Anti-Gaslighting, Personas/Bounded Recall, and LongMemEval */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -223,6 +227,51 @@ export function BenchmarksSection() {
           transition={{ duration: 0.5, delay: 0.1 }}
           className="mb-10 grid grid-cols-1 gap-6 md:grid-cols-2"
         >
+          <div className="flex flex-col justify-between rounded-2xl border border-emerald-500/30 dark:border-emerald-400/25 bg-[var(--color-background-secondary)] p-7 sm:p-8 backdrop-blur">
+            <div>
+              <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-[var(--color-text-primary)]">
+                <ShieldCheck className="h-4 w-4 text-emerald-500 shrink-0" aria-hidden="true" />
+                <span>{t('highlightGuardrailTitle')}</span>
+              </div>
+              <div className="mb-2 brand-gradient-text text-5xl sm:text-6xl font-bold tracking-tight">
+                {t('highlightGuardrailValue')}
+              </div>
+              <div className="text-sm leading-relaxed text-[var(--color-text-secondary)]">
+                {t('highlightGuardrailDetail')}
+              </div>
+            </div>
+            <div className="mt-4">
+              <a
+                href={`${prefix}/anti-gaslighting/`}
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--color-text-link)] hover:underline"
+              >
+                <span>{t('visualInspectGmi')}</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+          <div className="flex flex-col justify-between rounded-2xl border border-cyan-500/30 dark:border-cyan-400/25 bg-[var(--color-background-secondary)] p-7 sm:p-8 backdrop-blur">
+            <div>
+              <div className="mb-2 text-sm font-semibold text-[var(--color-text-primary)]">
+                {t('highlightBoundedTitle')}
+              </div>
+              <div className="mb-2 brand-gradient-text text-5xl sm:text-6xl font-bold tracking-tight">
+                {t('highlightBoundedValue')}
+              </div>
+              <div className="text-sm leading-relaxed text-[var(--color-text-secondary)]">
+                {t('highlightBoundedDetail')}
+              </div>
+            </div>
+            <div className="mt-4">
+              <a
+                href={`${prefix}/gmi/`}
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--color-text-link)] hover:underline"
+              >
+                <span>{t('ctaPersonasSizing')}</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+            </div>
+          </div>
           <div className="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] p-7 sm:p-8 backdrop-blur">
             <div className="mb-2 text-sm font-semibold text-[var(--color-text-secondary)]">
               {t('highlightSAccuracy')}
@@ -241,29 +290,6 @@ export function BenchmarksSection() {
             </div>
             <div className="text-sm leading-relaxed text-[var(--color-text-secondary)]">{t('highlightMCi')}</div>
           </div>
-          <div className="rounded-2xl border border-emerald-500/30 dark:border-emerald-400/25 bg-[var(--color-background-secondary)] p-7 sm:p-8 backdrop-blur">
-            <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-[var(--color-text-primary)]">
-              <ShieldCheck className="h-4 w-4 text-emerald-500 shrink-0" aria-hidden="true" />
-              <span>{t('highlightGuardrailTitle')}</span>
-            </div>
-            <div className="mb-2 brand-gradient-text text-5xl sm:text-6xl font-bold tracking-tight">
-              {t('highlightGuardrailValue')}
-            </div>
-            <div className="text-sm leading-relaxed text-[var(--color-text-secondary)]">
-              {t('highlightGuardrailDetail')}
-            </div>
-          </div>
-          <div className="rounded-2xl border border-cyan-500/30 dark:border-cyan-400/25 bg-[var(--color-background-secondary)] p-7 sm:p-8 backdrop-blur">
-            <div className="mb-2 text-sm font-semibold text-[var(--color-text-primary)]">
-              {t('highlightBoundedTitle')}
-            </div>
-            <div className="mb-2 brand-gradient-text text-5xl sm:text-6xl font-bold tracking-tight">
-              {t('highlightBoundedValue')}
-            </div>
-            <div className="text-sm leading-relaxed text-[var(--color-text-secondary)]">
-              {t('highlightBoundedDetail')}
-            </div>
-          </div>
         </motion.div>
 
         {/* Interactive Visual Architecture Showcase: Anti-Sycophancy Pipeline & Bounded Recall */}
@@ -275,50 +301,54 @@ export function BenchmarksSection() {
           className="mb-12 rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] p-5 sm:p-6"
         >
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <div
-              className="flex flex-nowrap items-center gap-2 overflow-x-auto"
-              role="tablist"
-              aria-label={t('visualTablistLabel')}
-            >
-              <button
-                ref={guardrailTabRef}
-                id="benchmarks-visual-tab-guardrail"
-                type="button"
-                role="tab"
-                tabIndex={activeVisual === 'guardrail' ? 0 : -1}
-                aria-selected={activeVisual === 'guardrail'}
-                aria-controls="benchmarks-visual-panel"
-                onClick={() => setActiveVisual('guardrail')}
-                onKeyDown={handleVisualTabKeyDown}
-                className={`shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition-all ${
-                  activeVisual === 'guardrail'
-                    ? 'border border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)] text-[var(--color-text-primary)]'
-                    : 'border border-[var(--color-border-subtle)] bg-transparent text-[var(--color-text-secondary)] hover:bg-[var(--color-background-card)]'
-                }`}
-              >
-                {t('visualTabGuardrail')}
-              </button>
-              <button
-                ref={recallTabRef}
-                id="benchmarks-visual-tab-recall"
-                type="button"
-                role="tab"
-                tabIndex={activeVisual === 'recall' ? 0 : -1}
-                aria-selected={activeVisual === 'recall'}
-                aria-controls="benchmarks-visual-panel"
-                onClick={() => setActiveVisual('recall')}
-                onKeyDown={handleVisualTabKeyDown}
-                className={`shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition-all ${
-                  activeVisual === 'recall'
-                    ? 'border border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)] text-[var(--color-text-primary)]'
-                    : 'border border-[var(--color-border-subtle)] bg-transparent text-[var(--color-text-secondary)] hover:bg-[var(--color-background-card)]'
-                }`}
-              >
-                {t('visualTabRecall')}
-              </button>
+            <div className="min-w-0 flex-1">
+              <HorizontalScrollStrip ariaLabel={t('visualTablistLabel')}>
+                <div
+                  className="flex flex-nowrap items-center gap-2"
+                  role="tablist"
+                  aria-label={t('visualTablistLabel')}
+                >
+                  <button
+                    ref={guardrailTabRef}
+                    id="benchmarks-visual-tab-guardrail"
+                    type="button"
+                    role="tab"
+                    tabIndex={activeVisual === 'guardrail' ? 0 : -1}
+                    aria-selected={activeVisual === 'guardrail'}
+                    aria-controls="benchmarks-visual-panel"
+                    onClick={() => setActiveVisual('guardrail')}
+                    onKeyDown={handleVisualTabKeyDown}
+                    className={`shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition-all ${
+                      activeVisual === 'guardrail'
+                        ? 'border border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)] text-[var(--color-text-primary)]'
+                        : 'border border-[var(--color-border-subtle)] bg-transparent text-[var(--color-text-secondary)] hover:bg-[var(--color-background-card)]'
+                    }`}
+                  >
+                    {t('visualTabGuardrail')}
+                  </button>
+                  <button
+                    ref={recallTabRef}
+                    id="benchmarks-visual-tab-recall"
+                    type="button"
+                    role="tab"
+                    tabIndex={activeVisual === 'recall' ? 0 : -1}
+                    aria-selected={activeVisual === 'recall'}
+                    aria-controls="benchmarks-visual-panel"
+                    onClick={() => setActiveVisual('recall')}
+                    onKeyDown={handleVisualTabKeyDown}
+                    className={`shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition-all ${
+                      activeVisual === 'recall'
+                        ? 'border border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)] text-[var(--color-text-primary)]'
+                        : 'border border-[var(--color-border-subtle)] bg-transparent text-[var(--color-text-secondary)] hover:bg-[var(--color-background-card)]'
+                    }`}
+                  >
+                    {t('visualTabRecall')}
+                  </button>
+                </div>
+              </HorizontalScrollStrip>
             </div>
             <a
-              href={`${prefix}/gmi/#guardrails`}
+              href={`${prefix}/anti-gaslighting/`}
               className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-[var(--color-text-link)] hover:underline"
             >
               <span>{t('visualInspectGmi')}</span>
@@ -552,6 +582,14 @@ export function BenchmarksSection() {
             className="inline-flex items-center gap-2 rounded-full bg-[var(--color-text-primary)] px-6 py-3 text-sm font-medium text-[var(--color-background-primary)] transition-all hover:opacity-90"
           >
             {t('ctaEvalsHub')}
+            <ArrowRight className="h-4 w-4" aria-hidden />
+          </a>
+          <a
+            href={locale === 'en' ? '/anti-gaslighting/' : `/${locale}/anti-gaslighting/`}
+            className="inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-6 py-3 text-sm font-medium text-[var(--color-text-primary)] transition-all hover:border-emerald-400"
+          >
+            <ShieldCheck className="h-4 w-4 text-emerald-500" aria-hidden />
+            {t('visualInspectGmi')}
             <ArrowRight className="h-4 w-4" aria-hidden />
           </a>
           <a

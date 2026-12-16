@@ -60,6 +60,7 @@ for await (const chunk of agentos.processRequest({
  */
 export function GMISection() {
   const t = useTranslations('gmiSection')
+  const tFooter = useTranslations('footer')
   const locale = useLocale()
   const prefix = locale === 'en' ? '' : `/${locale}`
 
@@ -212,13 +213,22 @@ export function GMISection() {
                 {t('guardrailHighlightTitle')}
               </h3>
             </div>
-            <a
-              href={`${prefix}/gmi/#guardrails`}
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--color-text-link)] hover:underline"
-            >
-              <span>{t('guardrailHighlightCta')}</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </a>
+            <div className="flex flex-wrap items-center gap-4">
+              <a
+                href={`${prefix}/anti-gaslighting/`}
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--color-text-link)] hover:underline"
+              >
+                <span>{tFooter('antiGaslighting')}</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+              <a
+                href={`${prefix}/evals/#guardrail`}
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--color-text-link)] hover:underline"
+              >
+                <span>{t('guardrailHighlightCta')}</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+            </div>
           </div>
 
           <p
