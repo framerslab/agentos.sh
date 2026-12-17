@@ -377,8 +377,9 @@ const DECEMBER_2026_RECEIPTS = [
   },
   {
     file: 'longmemeval-s-unseen-vendor-head2head.json',
-    suite: 'Unseen LongMemEval-S Live 4-Vendor Head-to-Head',
-    summary: 'AgentOS 93.3% (28/30, 22.0s, $0.0125/case) vs Mastra OM (72.8s), ElizaOS (106.9s), Mem0 (480.0s)',
+    suite: 'Unseen LongMemEval-S Live 4-Vendor Head-to-Head & 30-Case Oracle Slice',
+    summary:
+      'Matched 20-case gpt-6.2-sol head-to-head: AgentOS Hybrid 100.0% (20/20, 48.9s, $0.0115 excl. / ~$0.0135 incl. embeddings) vs Mastra OM (19/20, 72.8s), ElizaOS (18/20, 106.9s), Mem0 (13/20, 480.0s); separate 30-case Oracle tie: 93.3% (28/30, 22.0s, $0.0125/case)',
     href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-unseen-vendor-head2head.json',
   },
   {

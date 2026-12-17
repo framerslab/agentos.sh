@@ -1136,7 +1136,7 @@
     "bannerCtaGuardrail": "Guardrail →",
     "bannerCtaEvals": "Open Evals →",
     "bannerDismissAria": "Fechar aviso",
-    "flagshipAlt": "Resumo comparativo em três painéis da precisão no LongMemEval-S N=500 (85.6% roteado, 84.4% com gpt-6.2-sol único, 84.2% com gpt-4o único), velocidade e custo ao vivo entre 4 sistemas (22.0s e $0.0125 por caso contra Mastra, ElizaOS e Mem0) e rejeição de falsas premissas (90.6%–100% contra 0% no Dense Vector RAG).",
+    "flagshipAlt": "Resumo comparativo em três painéis da precisão no LongMemEval-S N=500 (85.6% roteado, 84.4% com gpt-6.2-sol único, 84.2% com gpt-4o único), velocidade e custo em 20 casos pareados entre 4 sistemas (100.0% 20/20, 48.9s, ~$0.0135 por caso incl. embeddings / $0.0115 excl. embeddings, 1.5x–9.8x mais rápido e até 4.6x mais econômico contra Mastra, ElizaOS e Mem0; além de empate Oracle 93.3% 28/30 na fatia separada de 30 casos em 22.0s e $0.0125 por caso) e rejeição de falsas premissas com duplo juiz cego (84.4%–90.6% geral, 100% em alegações inventadas, 93.8% em 8 famílias, 90.6% de especificidade padrão contra 0% no Dense Vector RAG).",
     "flagshipCaption": "Resultados lado a lado nos 500 casos do LongMemEval-S, na fronteira de Pareto ao vivo entre 4 fornecedores e na rejeição de falsas premissas em 16 personas. Clique no gráfico para abrir as tabelas completas e recibos JSON em /evals.",
     "citationsStripHeading": "Citações primárias e recibos JSON verificados"
   },
@@ -1425,7 +1425,7 @@
     "lme500Row4Note": "Replay observe turno a turno + ferramenta opcional read_memory_page + híbrido + rerank local; +12.6 pontos sobre gpt-4o (61.6%, [57.3%, 65.8%]), enquanto a injeção híbrida pré-turno lidera por +10.2 pontos.",
     "lme500LatencyFootnote": "Escopo de latência: linhas apenas de consulta medem a geração de resposta sobre memória pré-indexada (3558 ms p50), enquanto o p50 completo inclui a ingestão de 50 sessões mais o juiz (61.4s no Cognitive Memory Hybrid; 261.9s no replay turno a turno do Agentic GMI).",
     "flagshipHeading": "Visão executiva das três suítes",
-    "flagshipAlt": "Resumo comparativo em três painéis da precisão no LongMemEval-S N=500, velocidade e custo ao vivo entre 4 sistemas (22.0s e $0.0125 por caso) e rejeição de falsas premissas (90.6%–100% a ~$0.0088 por 100 turnos).",
+    "flagshipAlt": "Resumo comparativo em três painéis da precisão no LongMemEval-S N=500, velocidade e custo em 20 casos pareados entre 4 sistemas (100.0% 20/20, 48.9s, ~$0.0135 por caso incl. embeddings / $0.0115 excl. embeddings; fatia separada de 30 casos com empate Oracle: 93.3% 28/30, 22.0s, $0.0125 por caso) e rejeição de falsas premissas com duplo juiz cego (84.4%–90.6% geral, 100% inventadas, 93.8% em 8 famílias, 90.6% de especificidade a ~$0.0088 por 100 turnos).",
     "flagshipCaptionTitle": "Memória (N = 500), Pareto ao vivo de 4 sistemas e Anti-Gaslighting:",
     "flagshipCaptionBody": "As três suítes compartilham ambientes reproduzíveis, intervalos de confiança de Wilson de 95%, divulgação explícita do modelo leitor e recibos JSON diretos em framerslab/agentos-bench.",
     "selectivityHeading": "Seletividade em 64 casos retidos (8 famílias de formulação)",

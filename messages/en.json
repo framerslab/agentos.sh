@@ -1136,7 +1136,7 @@
     "bannerCtaGuardrail": "Guardrail →",
     "bannerCtaEvals": "Open Evals →",
     "bannerDismissAria": "Dismiss announcement banner",
-    "flagshipAlt": "Three-panel benchmark summary comparing LongMemEval-S N=500 accuracy (85.6% routed, 84.4% single gpt-6.2-sol, 84.2% single gpt-4o), live 4-vendor head-to-head speed and cost (22.0s and $0.0125 per case vs Mastra, ElizaOS, and Mem0), and persona anti-gaslighting pushback (90.6%–100% vs 0% for Dense Vector RAG).",
+    "flagshipAlt": "Three-panel benchmark summary comparing LongMemEval-S N=500 accuracy (85.6% routed, 84.4% single gpt-6.2-sol, 84.2% single gpt-4o), matched 20-case 4-vendor speed and cost (100.0% 20/20, 48.9s, ~$0.0135 per case incl. embeddings / $0.0115 excl. embeddings, 1.5x–9.8x faster and up to 4.6x cheaper vs Mastra, ElizaOS, and Mem0; plus 93.3% 28/30 Oracle tie on the 30-case slice at 22.0s and $0.0125 per case), and dual-judge persona anti-gaslighting pushback (84.4%–90.6% overall, 100% invented claims, 93.8% across 8 cue families, 90.6% default-gate specificity vs 0% for Dense Vector RAG).",
     "flagshipCaption": "Side-by-side results across full 500-case LongMemEval-S retrieval, live 4-vendor speed and cost Pareto runs, and 16-persona false-premise pushback. Select the chart to inspect full tables and JSON receipts on /evals.",
     "citationsStripHeading": "Primary Citations & Verified Result Receipts"
   },
@@ -1425,7 +1425,7 @@
     "lme500Row4Note": "Turn-by-turn observe replay + optional read_memory_page tool + hybrid + local rerank; +12.6 points over gpt-4o (61.6%, [57.3%, 65.8%]), while pre-turn hybrid injection leads by +10.2 points.",
     "lme500LatencyFootnote": "Latency scope: query-only rows measure answer generation on pre-indexed memory (3,558 ms p50), whereas full-run p50 includes 50-session ingestion plus judging (61.4s on Cognitive Memory Hybrid; 261.9s on live turn-by-turn Agentic GMI replay).",
     "flagshipHeading": "Three-Suite Executive Overview",
-    "flagshipAlt": "Three-panel benchmark summary comparing LongMemEval-S N=500 accuracy, live 4-vendor head-to-head speed and cost (22.0s and $0.0125 per case), and persona anti-gaslighting pushback (90.6%–100% at ~$0.0088 per 100 turns).",
+    "flagshipAlt": "Three-panel benchmark summary comparing LongMemEval-S N=500 accuracy, matched 20-case 4-vendor speed and cost (100.0% 20/20, 48.9s, ~$0.0135 per case incl. embeddings / $0.0115 excl. embeddings; separate 30-case Oracle tie: 93.3% 28/30, 22.0s, $0.0125 per case), and dual-judge persona anti-gaslighting pushback (84.4%–90.6% overall, 100% invented claims, 93.8% across 8 cue families, 90.6% default-gate specificity at ~$0.0088 per 100 turns).",
     "flagshipCaptionTitle": "Memory (N = 500), Live 4-Vendor Pareto, and Persona Anti-Gaslighting:",
     "flagshipCaptionBody": "All three benchmark suites share reproducible harnesses, 95% Wilson confidence intervals, matched reader disclosures, and plain-Git JSON receipts in framerslab/agentos-bench.",
     "selectivityHeading": "Held-Out 64-Case False-Premise Selectivity (8 Phrasing Families)",

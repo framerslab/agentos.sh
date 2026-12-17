@@ -1136,7 +1136,7 @@
     "bannerCtaGuardrail": "Guardrail →",
     "bannerCtaEvals": "Open Evals →",
     "bannerDismissAria": "Ankündigungsbanner schließen",
-    "flagshipAlt": "Dreiteilige Benchmark-Übersicht zu LongMemEval-S N=500 Genauigkeit (85.6% geroutet, 84.4% einzelner gpt-6.2-sol, 84.2% einzelner gpt-4o), Live-Vergleich von vier Systemen nach Latenz und Kosten (22.0s und $0.0125 pro Fall gegenüber Mastra, ElizaOS und Mem0) sowie Persona-Anti-Gaslighting-Pushback (90.6%–100% gegenüber 0% bei Dense Vector RAG).",
+    "flagshipAlt": "Dreiteilige Benchmark-Übersicht zu LongMemEval-S N=500 Genauigkeit (85.6% geroutet, 84.4% einzelner gpt-6.2-sol, 84.2% einzelner gpt-4o), dem 20-Fälle-Live-Vergleich von vier Systemen (100.0% 20/20, 48.9s, ~$0.0135 pro Fall inkl. Embeddings / $0.0115 ohne Embeddings, 1.5x–9.8x schneller und bis zu 4.6x günstiger gegenüber Mastra, ElizaOS und Mem0; separat 93.3% 28/30 Oracle-Gleichstand im 30-Fälle-Lauf bei 22.0s und $0.0125 pro Fall) sowie Dual-Judge-Persona-Anti-Gaslighting-Pushback (84.4%–90.6% gesamt, 100% bei erfundenen Behauptungen, 93.8% über 8 Cue-Familien, 90.6% Standard-Gate-Spezifität gegenüber 0% bei Dense Vector RAG).",
     "flagshipCaption": "Direkter Vergleich über alle 500 LongMemEval-S-Fälle, den Live-Pareto-Lauf mit vier Anbietern sowie den 16-Persona-Test gegen falsche Prämissen. Klicken Sie auf die Grafik für alle Tabellen und JSON-Belege unter /evals.",
     "citationsStripHeading": "Primärquellen & verifizierte Ergebnis-Belege"
   },
@@ -1425,7 +1425,7 @@
     "lme500Row4Note": "Turn-für-Turn-observe-Replay + optionales Tool read_memory_page + Hybrid + lokales Reranking; +12.6 Punkte vor gpt-4o (61.6%, [57.3%, 65.8%]), während Pre-Turn-Hybrid-Injektion um +10.2 Punkte vorn liegt.",
     "lme500LatencyFootnote": "Latenzumfang: Query-Zeilen messen die Antwortgenerierung auf vorindiziertem Speicher (3558 ms p50), während das Gesamtlauf-p50 den Ingest von 50 Sitzungen samt Judge einschließt (61.4s bei Cognitive Memory Hybrid; 261.9s beim Turn-für-Turn-Replay im Agentic GMI).",
     "flagshipHeading": "Gesamtübersicht der drei Benchmark-Suiten",
-    "flagshipAlt": "Dreiteilige Benchmark-Übersicht zu LongMemEval-S N=500 Genauigkeit, Live-Vergleich von vier Systemen (22.0s und $0.0125 pro Fall) sowie Persona-Anti-Gaslighting-Pushback (90.6%–100% bei ~$0.0088 pro 100 Turns).",
+    "flagshipAlt": "Dreiteilige Benchmark-Übersicht zu LongMemEval-S N=500 Genauigkeit, dem 20-Fälle-Live-Vergleich von vier Systemen (100.0% 20/20, 48.9s, ~$0.0135 pro Fall inkl. Embeddings / $0.0115 ohne Embeddings; separater 30-Fälle-Oracle-Gleichstand: 93.3% 28/30, 22.0s, $0.0125 pro Fall) sowie Dual-Judge-Persona-Anti-Gaslighting-Pushback (84.4%–90.6% gesamt, 100% erfunden, 93.8% über 8 Cue-Familien, 90.6% Standard-Gate-Spezifität bei ~$0.0088 pro 100 Turns).",
     "flagshipCaptionTitle": "Gedächtnis (N = 500), Live-4-Anbieter-Pareto und Persona-Anti-Gaslighting:",
     "flagshipCaptionBody": "Alle drei Benchmark-Suiten nutzen reproduzierbare Harnesses, 95%-Wilson-Konfidenzintervalle, offengelegte Reader-Modelle und direkt abrufbare JSON-Belege in framerslab/agentos-bench.",
     "selectivityHeading": "Held-Out-Selektivität über 64 Fälle (8 Formulierungsfamilien)",

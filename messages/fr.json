@@ -1136,7 +1136,7 @@
     "bannerCtaGuardrail": "Garde-fou →",
     "bannerCtaEvals": "Open Evals →",
     "bannerDismissAria": "Fermer la bannière",
-    "flagshipAlt": "Synthèse comparative en trois panneaux de la précision LongMemEval-S N=500 (85.6% routé, 84.4% avec gpt-6.2-sol seul, 84.2% avec gpt-4o seul), de la vitesse et du coût en direct entre 4 systèmes (22.0s et $0.0125 par cas face à Mastra, ElizaOS et Mem0) et du rejet de fausses prémisses (90.6%–100% contre 0% pour Dense Vector RAG).",
+    "flagshipAlt": "Synthèse comparative en trois panneaux de la précision LongMemEval-S N=500 (85.6% routé, 84.4% avec gpt-6.2-sol seul, 84.2% avec gpt-4o seul), du comparatif apparié sur 20 cas entre 4 systèmes (100.0% 20/20, 48.9s, ~$0.0135 par cas embeddings inclus / $0.0115 hors embeddings, 1.5x–9.8x plus rapide et jusqu'à 4.6x moins coûteux face à Mastra, ElizaOS et Mem0 ; ainsi que 93.3% 28/30 à égalité Oracle sur la tranche distincte de 30 cas en 22.0s et $0.0125 par cas) et du rejet de fausses prémisses à double juge aveugle (84.4%–90.6% global, 100% d'affirmations inventées, 93.8% sur 8 familles, 90.6% de spécificité contre 0% pour Dense Vector RAG).",
     "flagshipCaption": "Résultats côte à côte sur les 500 cas LongMemEval-S, le comparatif Pareto en direct entre 4 systèmes et la résistance aux fausses prémisses sur 16 personas. Cliquez sur le graphique pour consulter les tableaux et reçus JSON sur /evals.",
     "citationsStripHeading": "Citations primaires et reçus JSON vérifiés"
   },
@@ -1425,7 +1425,7 @@
     "lme500Row4Note": "Rejeu observe tour par tour + outil optionnel read_memory_page + hybride + rerank local ; +12.6 points devant gpt-4o (61.6%, [57.3%, 65.8%]), tandis que l’injection hybride avant tour mène de +10.2 points.",
     "lme500LatencyFootnote": "Périmètre de latence : les lignes requête seule mesurent la réponse sur mémoire pré-indexée (3558 ms p50), tandis que le p50 complet inclut l’ingestion des 50 sessions et le juge (61.4s sur Cognitive Memory Hybrid ; 261.9s sur le rejeu tour par tour d’Agentic GMI).",
     "flagshipHeading": "Vue d'ensemble des trois suites d'évaluation",
-    "flagshipAlt": "Synthèse comparative en trois panneaux de la précision LongMemEval-S N=500, du comparatif en direct entre 4 systèmes (22.0s et $0.0125 par cas) et du rejet de fausses prémisses (90.6%–100% pour ~$0.0088 par 100 tours).",
+    "flagshipAlt": "Synthèse comparative en trois panneaux de la précision LongMemEval-S N=500, du comparatif apparié sur 20 cas entre 4 systèmes (100.0% 20/20, 48.9s, ~$0.0135 par cas embeddings inclus / $0.0115 hors embeddings ; tranche distincte de 30 cas à égalité Oracle : 93.3% 28/30, 22.0s, $0.0125 par cas) et du rejet de fausses prémisses à double juge aveugle (84.4%–90.6% global, 100% inventées, 93.8% sur 8 familles, 90.6% de spécificité pour ~$0.0088 par 100 tours).",
     "flagshipCaptionTitle": "Mémoire (N = 500), Pareto en direct à 4 systèmes et Anti-Gaslighting :",
     "flagshipCaptionBody": "Les trois suites reposent sur des harnais reproductibles, des intervalles de confiance de Wilson à 95 %, l'indication explicite des lecteurs et des reçus JSON publics dans framerslab/agentos-bench.",
     "selectivityHeading": "Sélectivité sur 64 cas de contrôle (8 familles de formulations)",

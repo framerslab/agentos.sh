@@ -134,11 +134,11 @@ const LONGMEMEVAL_S_ROWS: BenchmarkRow[] = [
     system: 'Full-context gpt-4o (~115K tokens)',
     accuracy: '60.2%',
     ci: 'not published',
-    costPerCorrect: '~$0.21 / case',
+    costPerCorrect: 'not published',
     p50Latency: 'not published',
     source: {
-      label: 'ICLR 2025 (arXiv:2410.10813)',
-      href: 'https://arxiv.org/abs/2410.10813',
+      label: 'Zep Table 2 (arXiv:2501.13956)',
+      href: 'https://arxiv.org/abs/2501.13956',
     },
   },
 ]
@@ -165,8 +165,12 @@ const PRIMARY_BENCHMARK_CITATIONS: ReadonlyArray<{ label: string; href: string }
     href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/README.md',
   },
   {
-    label: 'Anti-Gaslighting & Selectivity Receipts',
+    label: 'Anti-Gaslighting Ablation JSON',
     href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-anti-gaslighting-ablation.json',
+  },
+  {
+    label: '64-Case Selectivity JSON',
+    href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/false-premise-selectivity-64.json',
   },
 ]
 

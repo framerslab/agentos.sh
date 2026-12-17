@@ -142,12 +142,16 @@ describe('evalsPage, benchmarks, and antiGaslightingPage messages and public cop
     expect(benchmarksTsx).toContain('/blog/visuals/agentos-flagship-comparison.svg');
     expect(benchmarksTsx).toContain('[80.7%, 87.1%]');
     expect(benchmarksTsx).not.toContain('blob/master/vendors/emergence-simple-fast/');
+    expect(benchmarksTsx).toContain('Zep Table 2 (arXiv:2501.13956)');
     expect(benchmarksTsx).toContain('https://arxiv.org/abs/2410.10813');
     expect(benchmarksTsx).toContain('https://arxiv.org/abs/2501.13956');
     expect(benchmarksTsx).toContain('https://arxiv.org/abs/2504.19413');
     expect(benchmarksTsx).toContain('https://mastra.ai/research/observational-memory');
     expect(benchmarksTsx).toContain(
       'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-n500-single-reader.json',
+    );
+    expect(benchmarksTsx).toContain(
+      'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/false-premise-selectivity-64.json',
     );
 
     expect(evalsPageTsx).toContain('/blog/visuals/agentos-flagship-comparison.svg');
