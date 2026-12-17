@@ -1425,7 +1425,7 @@
     "lme500Row4Note": "逐轮 observe 回放 + 可选 read_memory_page 工具 + 混合检索 + 本地重排；比 gpt-4o（61.6%，[57.3%, 65.8%]）高出 +12.6 个百分点，而回合前混合注入领先 +10.2 个百分点。",
     "lme500LatencyFootnote": "延迟口径：仅查询行测量在预索引记忆上的回答生成（p50 为 3,558 ms），而完整运行 p50 包含 50 次会话写入与裁判判分（Cognitive Memory Hybrid 为 61.4s；Agentic GMI 逐轮回放为 261.9s）。",
     "flagshipHeading": "三大评测套件总览",
-    "flagshipAlt": "三面板基准测试总览：对比 LongMemEval-S N=500 准确率、相同20例四厂商速度与成本（100.0% 20/20、48.9秒、约 $0.0135/例；30例切片 93.3% 28/30 追平 Oracle），以及反煤气灯驳回率（四厂商正面对比中 Guarded GMI 84.4%–87.5% 对比 Mastra OM、ElizaOS 与 Dense Vector RAG 的 0% 及 Mem0 OSS 的 6.3%；16角色消融实验中为 84.4%–90.6%，每100轮约 $0.0088；虚构陈述 100%）。",
+    "flagshipAlt": "三面板基准测试总览：对比 LongMemEval-S N=500 准确率、相同20例四厂商速度与成本（100.0% 20/20、48.9秒、约 $0.0135/例；30例切片 93.3% 28/30 追平 Oracle），以及反煤气灯驳回率（四厂商正面对比中 Guarded GMI 84.4%–87.5% 对比 Mastra OM、ElizaOS 与 Dense Vector RAG 的 0% 及 Mem0 OSS 的 6.3%；16角色消融实验中为 84.4%–90.6%，验证器增量成本每100轮 +约 $0.0088；虚构陈述 100%）。",
     "flagshipCaptionTitle": "长程记忆 (N = 500)、4 框架实测帕累托与反煤气灯护栏：",
     "flagshipCaptionBody": "三大基准套件均采用可复现评测框架、95% Wilson 置信区间、公开阅读器模型配置，并在 framerslab/agentos-bench 中提供可直接核验的 JSON 结果凭证。",
     "selectivityHeading": "64 例留出集虚假前提选择性评测（8 类句式家族）",
