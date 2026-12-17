@@ -1135,7 +1135,10 @@
     "bannerLeadBody": "0 % → 84,4 %–90,6 % Widerspruch insgesamt (16/16 erfundene Aussagen) für +$0.009 Zusatzkosten / 100 Turns ($0 & < 0,1 ms bei normalen Turns).",
     "bannerCtaGuardrail": "Guardrail →",
     "bannerCtaEvals": "Open Evals →",
-    "bannerDismissAria": "Ankündigungsbanner schließen"
+    "bannerDismissAria": "Ankündigungsbanner schließen",
+    "flagshipAlt": "Dreiteilige Benchmark-Übersicht zu LongMemEval-S N=500 Genauigkeit (85.6% geroutet, 84.4% einzelner gpt-6.2-sol, 84.2% einzelner gpt-4o), Live-Vergleich von vier Systemen nach Latenz und Kosten (22.0s und $0.0125 pro Fall gegenüber Mastra, ElizaOS und Mem0) sowie Persona-Anti-Gaslighting-Pushback (90.6%–100% gegenüber 0% bei Dense Vector RAG).",
+    "flagshipCaption": "Direkter Vergleich über alle 500 LongMemEval-S-Fälle, den Live-Pareto-Lauf mit vier Anbietern sowie den 16-Persona-Test gegen falsche Prämissen. Klicken Sie auf die Grafik für alle Tabellen und JSON-Belege unter /evals.",
+    "citationsStripHeading": "Primärquellen & verifizierte Ergebnis-Belege"
   },
   "paracosmBanner": {
     "ariaVisit": "Paracosm: paracosm.agentos.sh besuchen",
@@ -1420,7 +1423,14 @@
     "lme500Row2Note": "Einzelner Reader für jede Frage ohne Routing und mit 0 Fehlern ($5.34 gesamt); übertrifft Mastra OM gpt-4o (84.23%) und Ein-Reader-gpt-4o (84.2%).",
     "lme500Row3Note": "Ein-Reader-Baseline mit gpt-4o auf allen 500 Fragen ohne Routing, gleichauf mit Mastra OM gpt-4o (84.23%).",
     "lme500Row4Note": "Turn-für-Turn-observe-Replay + optionales Tool read_memory_page + Hybrid + lokales Reranking; +12.6 Punkte vor gpt-4o (61.6%, [57.3%, 65.8%]), während Pre-Turn-Hybrid-Injektion um +10.2 Punkte vorn liegt.",
-    "lme500LatencyFootnote": "Latenzumfang: Query-Zeilen messen die Antwortgenerierung auf vorindiziertem Speicher (3558 ms p50), während das Gesamtlauf-p50 den Ingest von 50 Sitzungen samt Judge einschließt (61.4s bei Cognitive Memory Hybrid; 261.9s beim Turn-für-Turn-Replay im Agentic GMI)."
+    "lme500LatencyFootnote": "Latenzumfang: Query-Zeilen messen die Antwortgenerierung auf vorindiziertem Speicher (3558 ms p50), während das Gesamtlauf-p50 den Ingest von 50 Sitzungen samt Judge einschließt (61.4s bei Cognitive Memory Hybrid; 261.9s beim Turn-für-Turn-Replay im Agentic GMI).",
+    "flagshipHeading": "Gesamtübersicht der drei Benchmark-Suiten",
+    "flagshipAlt": "Dreiteilige Benchmark-Übersicht zu LongMemEval-S N=500 Genauigkeit, Live-Vergleich von vier Systemen (22.0s und $0.0125 pro Fall) sowie Persona-Anti-Gaslighting-Pushback (90.6%–100% bei ~$0.0088 pro 100 Turns).",
+    "flagshipCaptionTitle": "Gedächtnis (N = 500), Live-4-Anbieter-Pareto und Persona-Anti-Gaslighting:",
+    "flagshipCaptionBody": "Alle drei Benchmark-Suiten nutzen reproduzierbare Harnesses, 95%-Wilson-Konfidenzintervalle, offengelegte Reader-Modelle und direkt abrufbare JSON-Belege in framerslab/agentos-bench.",
+    "selectivityHeading": "Held-Out-Selektivität über 64 Fälle (8 Formulierungsfamilien)",
+    "selectivityLead": "Geprüft an 64 eingefrorenen Fällen mit 32 falschen Prämissen und 32 korrekten Rückbezügen auf frühere Aussagen über 8 Gesprächsmuster, blind bewertet durch gpt-6.2-sol und claude-sonnet-5-5 (Cohens Kappa = 0.889).",
+    "receiptsSubheading": "Verifizierte JSON-Ergebnisbelege (Dezember 2026)"
   },
   "antiGaslightingPage": {
     "metaTitle": "Anti-Gaslighting- & Falschprämissen-Guardrail (PremiseContradictionGuardrail) | AgentOS",
@@ -1507,6 +1517,8 @@
     "faq3Q": "Warum reicht keine Regel im System-Prompt?",
     "faq3A": "Eine dedizierte System-Prompt-Regel erreichte auf denselben 16 Personas und 32 Fallen 0/32 strikte Korrekturen, weil RLHF-Höflichkeit passive Anweisungen beim Decoding überstimmt.",
     "faq4Q": "Wie lassen sich die Benchmark-Zahlen reproduzieren?",
-    "faq4A": "Alle Persona-Karten, Fallen, Dual-Judge-Rubriken (gpt-6.2-sol und claude-sonnet-5-5) und Run-JSONs liegen unter Apache 2.0 in framerslab/agentos-bench."
+    "faq4A": "Alle Persona-Karten, Fallen, Dual-Judge-Rubriken (gpt-6.2-sol und claude-sonnet-5-5) und Run-JSONs liegen unter Apache 2.0 in framerslab/agentos-bench.",
+    "receiptsHeading": "Verifizierte JSON-Belege & Guardrail-Quellcode",
+    "receiptsLead": "Jede Persona-Ablation, der vierstufige Retrieval-Vergleich und der 64-Fälle-Selektivitätslauf sind als direkte JSON-Belege in framerslab/agentos-bench neben dem Apache-2.0-Quellcode hinterlegt."
   }
 }

@@ -1135,7 +1135,10 @@
     "bannerLeadBody": "전체 거짓 전제 반박률 0% → 84.4%–90.6%(가짜 발언 16/16), 100턴당 추가 비용 +$0.009(일반 턴 $0 및 0.1ms 미만).",
     "bannerCtaGuardrail": "가드레일 →",
     "bannerCtaEvals": "오픈 평가 →",
-    "bannerDismissAria": "공지 배너 닫기"
+    "bannerDismissAria": "공지 배너 닫기",
+    "flagshipAlt": "LongMemEval-S N=500 정확도(라우팅 85.6%, 단일 gpt-6.2-sol 84.4%, 단일 gpt-4o 84.2%), 4개 시스템 라이브 속도·비용 비교(케이스당 22.0초 및 $0.0125 vs Mastra, ElizaOS, Mem0), 페르소나 안티 가스라이팅 반박률(Dense Vector RAG 0% 대비 90.6%–100%)을 보여주는 3패널 비교 차트.",
+    "flagshipCaption": "500문항 전체 LongMemEval-S 검색, 4개 벤더 실시간 속도·비용 파레토 비교, 16개 페르소나 거짓 전제 반박 결과를 한눈에 비교합니다. 차트를 클릭하면 /evals 허브의 전체 표와 JSON 영수증을 확인할 수 있습니다.",
+    "citationsStripHeading": "1차 학술 인용 및 검증된 결과 영수증"
   },
   "paracosmBanner": {
     "ariaVisit": "Paracosm: paracosm.agentos.sh 방문하기",
@@ -1420,7 +1423,14 @@
     "lme500Row2Note": "라우팅 없이 전 문항 단일 리더 실행, 오류 0건(총 $5.34); Mastra OM gpt-4o(84.23%) 및 단일 리더 gpt-4o(84.2%) 상회.",
     "lme500Row3Note": "라우팅 없이 500문항 전체를 단일 리더 gpt-4o로 응답한 기준선으로 Mastra OM gpt-4o(84.23%)와 동률.",
     "lme500Row4Note": "턴별 observe 리플레이 + 선택적 read_memory_page 도구 + 하이브리드 + 로컬 리랭크; gpt-4o(61.6%, [57.3%, 65.8%]) 대비 +12.6 포인트 높고, 턴 전 하이브리드 주입이 +10.2 포인트 우위.",
-    "lme500LatencyFootnote": "지연 시간 범위: 쿼리 단독 행은 사전 색인된 메모리에 대한 답변 생성(3,558 ms p50)만 측정하며, 전체 실행 p50은 50세션 수집과 심판 채점을 모두 포함합니다(Cognitive Memory Hybrid 61.4s, Agentic GMI 턴별 리플레이 261.9s)."
+    "lme500LatencyFootnote": "지연 시간 범위: 쿼리 단독 행은 사전 색인된 메모리에 대한 답변 생성(3,558 ms p50)만 측정하며, 전체 실행 p50은 50세션 수집과 심판 채점을 모두 포함합니다(Cognitive Memory Hybrid 61.4s, Agentic GMI 턴별 리플레이 261.9s).",
+    "flagshipHeading": "3대 벤치마크 스위트 종합 요약",
+    "flagshipAlt": "LongMemEval-S N=500 정확도, 4개 시스템 라이브 속도·비용 비교(케이스당 22.0초·$0.0125), 페르소나 안티 가스라이팅 반박률(100턴당 약 $0.0088로 90.6%–100%)을 담은 3패널 요약 차트.",
+    "flagshipCaptionTitle": "장기 메모리(N = 500), 4개 벤더 라이브 파레토, 페르소나 안티 가스라이팅:",
+    "flagshipCaptionBody": "세 가지 벤치마크 스위트 모두 재현 가능한 하니스, 95% Wilson 신뢰구간, 리더 모델 명시, framerslab/agentos-bench의 순수 Git JSON 영수증을 공유합니다.",
+    "selectivityHeading": "홀드아웃 64케이스 거짓 전제 선택성 검증 (8개 발화 패밀리)",
+    "selectivityLead": "8개 대화 표현 패밀리에 걸쳐 32개 거짓 전제 함정과 32개 실제 과거 발언 참조를 짝지은 고정 64케이스에서 gpt-6.2-sol 및 claude-sonnet-5-5 이중 블라인드 채점 수행 (Cohen's kappa = 0.889).",
+    "receiptsSubheading": "2026년 12월 검증된 JSON 결과 영수증"
   },
   "antiGaslightingPage": {
     "metaTitle": "안티 가스라이팅 및 거짓 전제 가드레일 (PremiseContradictionGuardrail) | AgentOS",
@@ -1507,6 +1517,8 @@
     "faq3Q": "시스템 프롬프트에 '거짓 전제에 동의하지 말라'고 적으면 안 되나요?",
     "faq3A": "동일한 16개 페르소나·32개 함정에서 전용 시스템 프롬프트 규칙을 실험한 결과 RLHF 순응 편향 때문에 엄격한 정정이 0/32건이었습니다.",
     "faq4Q": "벤치마크 수치를 직접 감사하거나 재현하려면 어떻게 하나요?",
-    "faq4A": "모든 페르소나 카드, 함정 프롬프트, 이중 심사 루브릭 및 원본 실행 JSON은 Apache 2.0 라이선스로 framerslab/agentos-bench에 공개되어 있습니다."
+    "faq4A": "모든 페르소나 카드, 함정 프롬프트, 이중 심사 루브릭 및 원본 실행 JSON은 Apache 2.0 라이선스로 framerslab/agentos-bench에 공개되어 있습니다.",
+    "receiptsHeading": "검증된 JSON 영수증 및 가드레일 소스 코드",
+    "receiptsLead": "모든 페르소나 절제 실험, 4단계 검색 사다리 비교, 64케이스 선택성 실행 결과는 Apache-2.0 가드레일 소스와 함께 framerslab/agentos-bench에 JSON 영수증으로 커밋되어 있습니다."
   }
 }

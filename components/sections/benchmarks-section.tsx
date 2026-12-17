@@ -57,8 +57,8 @@ const LONGMEMEVAL_S_ROWS: BenchmarkRow[] = [
     costPerCorrect: '$0.0127',
     p50Latency: '61.4s (with ingest)',
     source: {
-      label: 'Evals hub',
-      href: '/evals/#memory',
+      label: 'JSON receipt',
+      href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-n500-single-reader.json',
     },
     isAgentos: true,
   },
@@ -74,9 +74,9 @@ const LONGMEMEVAL_S_ROWS: BenchmarkRow[] = [
     },
   },
   {
-    system: 'AgentOS canonical-hybrid, gpt-4o on every question',
+    system: 'AgentOS canonical-hybrid, gpt-4o on every question (421/500)',
     accuracy: '84.2%',
-    ci: 'not published',
+    ci: '[80.7%, 87.1%]',
     costPerCorrect: 'not published',
     p50Latency: 'not published',
     source: {
@@ -103,8 +103,8 @@ const LONGMEMEVAL_S_ROWS: BenchmarkRow[] = [
     costPerCorrect: '$0.0581',
     p50Latency: '3,703 ms',
     source: {
-      label: 'vendor reproduction',
-      href: 'https://github.com/framerslab/agentos-bench/blob/master/vendors/emergence-simple-fast/',
+      label: 'LEADERBOARD.md',
+      href: 'https://github.com/framerslab/agentos-bench/blob/master/results/LEADERBOARD.md',
     },
   },
   {
@@ -114,21 +114,59 @@ const LONGMEMEVAL_S_ROWS: BenchmarkRow[] = [
     costPerCorrect: '$0.0100',
     p50Latency: '261.9s (live replay)',
     source: {
-      label: 'Memory docs',
-      href: 'https://docs.agentos.sh/benchmarks/memory',
+      label: 'JSON receipt',
+      href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-n500-single-reader.json',
     },
     isAgentos: true,
   },
   {
-    system: 'Zep self-reported',
+    system: 'Zep / Graphiti (gpt-4o)',
     accuracy: '71.2%',
     ci: 'not published',
     costPerCorrect: 'not published',
     p50Latency: '632 ms p95 search',
     source: {
-      label: 'getzep.com',
-      href: 'https://blog.getzep.com/state-of-the-art-agent-memory/',
+      label: 'arXiv:2501.13956',
+      href: 'https://arxiv.org/abs/2501.13956',
     },
+  },
+  {
+    system: 'Full-context gpt-4o (~115K tokens)',
+    accuracy: '60.2%',
+    ci: 'not published',
+    costPerCorrect: '~$0.21 / case',
+    p50Latency: 'not published',
+    source: {
+      label: 'ICLR 2025 (arXiv:2410.10813)',
+      href: 'https://arxiv.org/abs/2410.10813',
+    },
+  },
+]
+
+const PRIMARY_BENCHMARK_CITATIONS: ReadonlyArray<{ label: string; href: string }> = [
+  {
+    label: 'Wu et al., LongMemEval (ICLR 2025, arXiv:2410.10813)',
+    href: 'https://arxiv.org/abs/2410.10813',
+  },
+  {
+    label: 'Mastra OM Research',
+    href: 'https://mastra.ai/research/observational-memory',
+  },
+  {
+    label: 'Rasmussen et al., Zep (arXiv:2501.13956)',
+    href: 'https://arxiv.org/abs/2501.13956',
+  },
+  {
+    label: 'Chhikara et al., Mem0 (arXiv:2504.19413)',
+    href: 'https://arxiv.org/abs/2504.19413',
+  },
+  {
+    label: 'December 2026 JSON Receipts',
+    href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/README.md',
+  },
+  {
+    label: 'Anti-Gaslighting & Selectivity Receipts',
+    href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-anti-gaslighting-ablation.json',
   },
 ]
 
@@ -426,41 +464,78 @@ export function BenchmarksSection() {
           </figure>
         </motion.div>
 
+        {/* Flagship 3-Panel Leading Comparison Visual */}
+        <motion.figure
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-100px' }}
+          transition={{ duration: 0.5, delay: 0.14 }}
+          className="mb-10 overflow-hidden rounded-2xl border border-slate-200/80 dark:border-white/[0.1] bg-[var(--color-background-card)] shadow-2xl"
+        >
+          <a
+            href={`${prefix}/evals/`}
+            className="group block bg-[#0B0F19] p-3 sm:p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/blog/visuals/agentos-flagship-comparison.svg"
+              width={1120}
+              height={640}
+              loading="lazy"
+              alt={t('flagshipAlt')}
+              className="h-auto w-full rounded-xl transition-opacity group-hover:opacity-95"
+            />
+          </a>
+          <figcaption className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border-subtle)] px-5 py-3.5 text-sm leading-relaxed text-[var(--color-text-secondary)]">
+            <span>{t('flagshipCaption')}</span>
+            <a
+              href={`${prefix}/evals/`}
+              className="inline-flex shrink-0 items-center gap-1.5 font-semibold text-[var(--color-text-link)] hover:underline"
+            >
+              <span>{t('ctaEvalsHub')}</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+          </figcaption>
+        </motion.figure>
+
         {/* Tab switcher */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-100px' }}
           transition={{ duration: 0.5, delay: 0.15 }}
-          className="mb-6 flex flex-wrap gap-2"
-          role="tablist"
+          className="mb-6"
         >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 's'}
-            onClick={() => setActiveTab('s')}
-            className={`rounded-full px-5 py-2 text-sm font-medium transition-all ${
-              activeTab === 's'
-                ? 'border border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)] text-[var(--color-text-primary)]'
-                : 'border border-[var(--color-border-subtle)] bg-transparent text-[var(--color-text-muted)] hover:bg-[var(--color-background-secondary)] hover:text-[var(--color-text-secondary)]'
-            }`}
-          >
-            {t('tabS')}
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'm'}
-            onClick={() => setActiveTab('m')}
-            className={`rounded-full px-5 py-2 text-sm font-medium transition-all ${
-              activeTab === 'm'
-                ? 'border border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)] text-[var(--color-text-primary)]'
-                : 'border border-[var(--color-border-subtle)] bg-transparent text-[var(--color-text-muted)] hover:bg-[var(--color-background-secondary)] hover:text-[var(--color-text-secondary)]'
-            }`}
-          >
-            {t('tabM')}
-          </button>
+          <HorizontalScrollStrip ariaLabel="LongMemEval split tabs">
+            <div className="flex flex-nowrap gap-2" role="tablist">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 's'}
+                onClick={() => setActiveTab('s')}
+                className={`shrink-0 whitespace-nowrap rounded-full px-5 py-2 text-sm font-medium transition-all ${
+                  activeTab === 's'
+                    ? 'border border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)] text-[var(--color-text-primary)]'
+                    : 'border border-[var(--color-border-subtle)] bg-transparent text-[var(--color-text-muted)] hover:bg-[var(--color-background-secondary)] hover:text-[var(--color-text-secondary)]'
+                }`}
+              >
+                {t('tabS')}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'm'}
+                onClick={() => setActiveTab('m')}
+                className={`shrink-0 whitespace-nowrap rounded-full px-5 py-2 text-sm font-medium transition-all ${
+                  activeTab === 'm'
+                    ? 'border border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)] text-[var(--color-text-primary)]'
+                    : 'border border-[var(--color-border-subtle)] bg-transparent text-[var(--color-text-muted)] hover:bg-[var(--color-background-secondary)] hover:text-[var(--color-text-secondary)]'
+                }`}
+              >
+                {t('tabM')}
+              </button>
+            </div>
+          </HorizontalScrollStrip>
         </motion.div>
 
         {/* Comparison table */}
@@ -472,13 +547,17 @@ export function BenchmarksSection() {
           className="mb-6"
         >
           <p className="mb-4 text-sm text-[var(--color-text-muted)]">{t('matrixIntro')}</p>
-          <div className="table-scroll-wrap rounded-2xl border border-slate-200/80 dark:border-white/[0.09] bg-white/75 dark:bg-white/[0.025] backdrop-blur-md">
+          <HorizontalScrollStrip
+            ariaLabel="LongMemEval benchmark comparison table"
+            scrollClassName="rounded-2xl border border-slate-200/80 dark:border-white/[0.09] bg-white/75 dark:bg-white/[0.025] backdrop-blur-md"
+          >
             {activeTab === 's' ? (
-              <table className="w-full text-sm">
+              <table className="w-full min-w-[820px] text-sm">
                 <thead>
                   <tr className="border-b border-[var(--color-border-subtle)] text-left text-xs uppercase tracking-wider text-[var(--color-text-muted)]">
                     <th className="px-6 py-4 font-medium">System</th>
                     <th className="px-6 py-4 text-right font-medium">Accuracy</th>
+                    <th className="px-6 py-4 text-right font-medium">95% CI</th>
                     <th className="px-6 py-4 text-right font-medium">$/correct</th>
                     <th className="px-6 py-4 text-right font-medium">p50 latency</th>
                     <th className="px-6 py-4 font-medium">Source</th>
@@ -514,13 +593,16 @@ export function BenchmarksSection() {
                         >
                           {row.accuracy}
                         </td>
-                        <td className="px-6 py-4 text-right tabular-nums text-[var(--color-text-muted)]">
+                        <td className="px-6 py-4 text-right font-mono text-xs tabular-nums text-[var(--color-text-muted)] whitespace-nowrap">
+                          {row.ci}
+                        </td>
+                        <td className="px-6 py-4 text-right tabular-nums text-[var(--color-text-muted)] whitespace-nowrap">
                           {row.costPerCorrect}
                         </td>
-                        <td className="px-6 py-4 text-right tabular-nums text-[var(--color-text-muted)]">
+                        <td className="px-6 py-4 text-right tabular-nums text-[var(--color-text-muted)] whitespace-nowrap">
                           {row.p50Latency}
                         </td>
-                        <td className="px-6 py-4">
+                        <td className="px-6 py-4 whitespace-nowrap">
                           <a
                             href={resolvedSourceHref}
                             target={isExternalSource ? '_blank' : undefined}
@@ -541,7 +623,7 @@ export function BenchmarksSection() {
                 </tbody>
               </table>
             ) : (
-              <table className="w-full text-sm">
+              <table className="w-full min-w-[680px] text-sm">
                 <thead>
                   <tr className="border-b border-[var(--color-border-subtle)] text-left text-xs uppercase tracking-wider text-[var(--color-text-muted)]">
                     <th className="px-6 py-4 font-medium">System</th>
@@ -551,47 +633,83 @@ export function BenchmarksSection() {
                   </tr>
                 </thead>
                 <tbody>
-                  {LONGMEMEVAL_M_ROWS.map((row) => (
-                    <tr
-                      key={row.system}
-                      className={`border-b border-[var(--color-border-subtle)] last:border-b-0 ${
-                        row.isAgentos
-                          ? 'bg-gradient-to-r from-[hsl(180,95%,45%)]/[0.12] to-transparent'
-                          : ''
-                      }`}
-                    >
-                      <td
-                        className={`px-6 py-4 ${
-                          row.isAgentos ? 'font-semibold text-[var(--color-text-primary)]' : 'text-[var(--color-text-secondary)]'
+                  {LONGMEMEVAL_M_ROWS.map((row) => {
+                    const isExternalSource = /^https?:\/\//.test(row.source.href)
+                    return (
+                      <tr
+                        key={row.system}
+                        className={`border-b border-[var(--color-border-subtle)] last:border-b-0 ${
+                          row.isAgentos
+                            ? 'bg-gradient-to-r from-[hsl(180,95%,45%)]/[0.12] to-transparent'
+                            : ''
                         }`}
                       >
-                        {row.system}
-                      </td>
-                      <td
-                        className={`px-6 py-4 text-right tabular-nums ${
-                          row.isAgentos ? 'font-bold text-[var(--color-text-primary)]' : 'text-[var(--color-text-secondary)]'
-                        }`}
-                      >
-                        {row.accuracy}
-                      </td>
-                      <td className="px-6 py-4 text-[var(--color-text-muted)]">{row.license}</td>
-                      <td className="px-6 py-4">
-                        <a
-                          href={row.source.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-[var(--color-text-secondary)] underline-offset-4 hover:text-[var(--color-text-primary)] hover:underline"
+                        <td
+                          className={`px-6 py-4 ${
+                            row.isAgentos ? 'font-semibold text-[var(--color-text-primary)]' : 'text-[var(--color-text-secondary)]'
+                          }`}
                         >
-                          {row.source.label}
-                          <ExternalLink className="h-3 w-3" aria-hidden />
-                        </a>
-                      </td>
-                    </tr>
-                  ))}
+                          {row.system}
+                        </td>
+                        <td
+                          className={`px-6 py-4 text-right tabular-nums ${
+                            row.isAgentos ? 'font-bold text-[var(--color-text-primary)]' : 'text-[var(--color-text-secondary)]'
+                          }`}
+                        >
+                          {row.accuracy}
+                        </td>
+                        <td className="px-6 py-4 text-[var(--color-text-muted)]">{row.license}</td>
+                        <td className="px-6 py-4 whitespace-nowrap">
+                          <a
+                            href={row.source.href}
+                            target={isExternalSource ? '_blank' : undefined}
+                            rel={isExternalSource ? 'noopener noreferrer' : undefined}
+                            className="inline-flex items-center gap-1 text-[var(--color-text-secondary)] underline-offset-4 hover:text-[var(--color-text-primary)] hover:underline"
+                          >
+                            {row.source.label}
+                            {isExternalSource ? (
+                              <ExternalLink className="h-3 w-3" aria-hidden />
+                            ) : (
+                              <ArrowRight className="h-3 w-3" aria-hidden />
+                            )}
+                          </a>
+                        </td>
+                      </tr>
+                    )
+                  })}
                 </tbody>
               </table>
             )}
+          </HorizontalScrollStrip>
+        </motion.div>
+
+        {/* Primary Citations & Result Receipts Strip */}
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-80px' }}
+          transition={{ duration: 0.45, delay: 0.22 }}
+          className="mb-8 rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] p-4 sm:p-5"
+        >
+          <div className="mb-3 text-xs font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+            {t('citationsStripHeading')}
           </div>
+          <HorizontalScrollStrip ariaLabel={t('citationsStripHeading')} scrollClassName="pb-1">
+            <div className="flex flex-nowrap items-center gap-2.5">
+              {PRIMARY_BENCHMARK_CITATIONS.map((citation) => (
+                <a
+                  key={citation.href}
+                  href={citation.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] px-3.5 py-1.5 text-xs font-semibold text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-accent-primary)] hover:text-[var(--color-text-primary)]"
+                >
+                  <span>{citation.label}</span>
+                  <ExternalLink className="h-3 w-3 text-[var(--color-text-link)]" aria-hidden="true" />
+                </a>
+              ))}
+            </div>
+          </HorizontalScrollStrip>
         </motion.div>
 
         {/* Footnote */}

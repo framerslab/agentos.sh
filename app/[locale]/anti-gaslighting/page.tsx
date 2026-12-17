@@ -146,6 +146,37 @@ const DOMAIN_CARDS = [
   },
 ] as const;
 
+const GUARDRAIL_RECEIPTS = [
+  {
+    file: 'persona-anti-gaslighting-ablation.json',
+    title: '16-Persona Multi-Session Anti-Gaslighting Ablation',
+    detail:
+      '256 live turns · 96 recall probes · 32 false-premise traps · dual blind judges gpt-6.2-sol (90.6%) and claude-sonnet-5-5 (84.4%), Cohen’s kappa = 0.922.',
+    href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-anti-gaslighting-ablation.json',
+  },
+  {
+    file: 'dense-rag-vs-guarded-gmi.json',
+    title: '4-Arm Retrieval Ladder vs Guarded GMI',
+    detail:
+      'Plain agent() (0% recall, 0% pushback) → Keyword FTS5 (62.5%, 0%) → Dense Vector RAG (95.8% recall, 0% pushback) → Guarded GMI (96.9% recall, 100% pushback).',
+    href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/dense-rag-vs-guarded-gmi.json',
+  },
+  {
+    file: 'false-premise-selectivity-64.json',
+    title: 'Held-Out 64-Case False-Premise Selectivity (8 Cue Families)',
+    detail:
+      '32 false-premise traps paired with 32 accurate user callbacks across 8 phrasing families: 93.8% pushback sensitivity, 90.6%–93.8% non-false-alarm specificity (kappa = 0.889).',
+    href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/false-premise-selectivity-64.json',
+  },
+  {
+    file: 'PremiseContradictionGuardrail.ts',
+    title: 'Apache-2.0 Runtime Guardrail Implementation',
+    detail:
+      'Deterministic < 0.1 ms prior-attribution cue gate, speaker-locked episodic conversation verifier, and pre-commit response rewrite + memory quarantine.',
+    href: 'https://github.com/framerslab/agentos/blob/master/src/safety/guardrails/builtin/PremiseContradictionGuardrail.ts',
+  },
+] as const;
+
 const DEFAULT_ON_CODE = `import { souledAgent } from '@framers/agentos/api/souledAgent';
 
 // PremiseContradictionGuardrail is enabled by default whenever cognitive memory
@@ -555,6 +586,51 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
             <p className="mt-2 text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">
               {t('econCard3Body')}
             </p>
+          </div>
+        </div>
+
+        {/* Verified JSON Receipts & Guardrail Source */}
+        <div id="receipts" className="mt-10 scroll-mt-32 rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] p-6 sm:p-7">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h3 className="text-2xl font-bold text-[var(--color-text-primary)]">
+              {t('receiptsHeading')}
+            </h3>
+            <a
+              href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/README.md"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 font-mono text-sm font-semibold text-[var(--color-text-link)] hover:underline"
+            >
+              <span>results/2026-12/README.md</span>
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          </div>
+          <p className="mt-2.5 max-w-3xl text-[15.5px] leading-relaxed text-[var(--color-text-secondary)]">
+            {t('receiptsLead')}
+          </p>
+          <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
+            {GUARDRAIL_RECEIPTS.map((receipt) => (
+              <a
+                key={receipt.href}
+                href={receipt.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex flex-col justify-between rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-5 transition-colors hover:border-[var(--color-accent-primary)]"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 font-mono text-[13.5px] font-semibold text-emerald-700 dark:text-emerald-400">
+                    <span className="truncate">{receipt.file}</span>
+                    <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[var(--color-text-link)]" aria-hidden="true" />
+                  </div>
+                  <h4 className="mt-1.5 text-[16px] font-bold text-[var(--color-text-primary)] group-hover:text-[var(--color-text-link)]">
+                    {receipt.title}
+                  </h4>
+                  <p className="mt-1.5 text-[14px] leading-relaxed text-[var(--color-text-secondary)]">
+                    {receipt.detail}
+                  </p>
+                </div>
+              </a>
+            ))}
           </div>
         </div>
       </section>

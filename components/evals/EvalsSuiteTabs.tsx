@@ -1,8 +1,35 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { Brain, Database, Layers, ShieldCheck } from 'lucide-react';
+import { Brain, Database, ExternalLink, FileCheck2, Layers, ShieldCheck } from 'lucide-react';
 import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip';
+
+const LIVE_JSON_RECEIPTS: ReadonlyArray<{ label: string; href: string }> = [
+  {
+    label: '2026-12/README.md',
+    href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/README.md',
+  },
+  {
+    label: 'longmemeval-s-n500-single-reader.json',
+    href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-n500-single-reader.json',
+  },
+  {
+    label: 'longmemeval-s-unseen-vendor-head2head.json',
+    href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-unseen-vendor-head2head.json',
+  },
+  {
+    label: 'persona-anti-gaslighting-ablation.json',
+    href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-anti-gaslighting-ablation.json',
+  },
+  {
+    label: 'dense-rag-vs-guarded-gmi.json',
+    href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/dense-rag-vs-guarded-gmi.json',
+  },
+  {
+    label: 'false-premise-selectivity-64.json',
+    href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/false-premise-selectivity-64.json',
+  },
+];
 
 /**
  * Identifier for the active benchmark suite tab on `/evals`.
@@ -25,11 +52,13 @@ export type EvalSuiteId = 'guardrail' | 'memory' | 'personas' | 'all';
 const HASH_TO_SUITE = new Map<string, EvalSuiteId>([
   ['guardrail', 'guardrail'],
   ['cost-value', 'guardrail'],
+  ['selectivity', 'guardrail'],
   ['memory', 'memory'],
   ['competitors', 'memory'],
   ['sizing', 'personas'],
   ['metrics', 'personas'],
   ['citations', 'personas'],
+  ['receipts', 'personas'],
 ]);
 
 /** Canonical URL fragment written when a visitor switches suite tabs directly. */
@@ -190,6 +219,29 @@ export function EvalsSuiteTabs({
                   </button>
                 );
               })}
+            </div>
+          </HorizontalScrollStrip>
+        </div>
+      </div>
+
+      {/* Persistent Live JSON Receipts Rail */}
+      <div className="border-b border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)]/70">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+          <HorizontalScrollStrip ariaLabel="December 2026 verified JSON result receipts" scrollClassName="py-2.5">
+            <div className="flex flex-nowrap items-center gap-2">
+              {LIVE_JSON_RECEIPTS.map((receipt) => (
+                <a
+                  key={receipt.href}
+                  href={receipt.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] px-3 py-1 font-mono text-[12.5px] font-medium text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-accent-primary)] hover:text-[var(--color-text-primary)]"
+                >
+                  <FileCheck2 className="h-3.5 w-3.5 text-emerald-500 shrink-0" aria-hidden="true" />
+                  <span>{receipt.label}</span>
+                  <ExternalLink className="h-3 w-3 text-[var(--color-text-link)] shrink-0" aria-hidden="true" />
+                </a>
+              ))}
             </div>
           </HorizontalScrollStrip>
         </div>

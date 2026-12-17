@@ -1135,7 +1135,10 @@
     "bannerLeadBody": "整体错误前提反驳率从 0% 提升至 84.4%–90.6%（虚构过往承诺 16/16 拦截），每 100 轮增量成本约 +$0.009（普通轮次 $0 且 < 0.1 ms）。",
     "bannerCtaGuardrail": "安全护栏 →",
     "bannerCtaEvals": "公开评测 →",
-    "bannerDismissAria": "关闭公告横幅"
+    "bannerDismissAria": "关闭公告横幅",
+    "flagshipAlt": "三栏基准对比图：展示 LongMemEval-S N=500 准确率（路由配置 85.6%、单一 gpt-6.2-sol 84.4%、单一 gpt-4o 84.2%）、4 家框架实测速度与成本（每例 22.0 秒与 $0.0125，对比 Mastra、ElizaOS 与 Mem0）以及人格反煤气灯拒斥率（90.6%–100% 对比稠密向量 RAG 的 0%）。",
+    "flagshipCaption": "并列展示全部 500 例 LongMemEval-S 检索、4 家框架实测速度与成本帕累托边界以及 16 个人格虚假前提拒斥结果。点击图表可在 /evals 查看完整表格与 JSON 凭证。",
+    "citationsStripHeading": "原始学术文献与已验证 JSON 结果凭证"
   },
   "paracosmBanner": {
     "ariaVisit": "Paracosm:访问 paracosm.agentos.sh",
@@ -1420,7 +1423,14 @@
     "lme500Row2Note": "零路由单模型回答全部题目且 0 错误（总计 $5.34）；超越 Mastra OM gpt-4o（84.23%）与单模型 gpt-4o（84.2%）。",
     "lme500Row3Note": "无路由单模型 gpt-4o 回答全部 500 题的基线，与 Mastra OM gpt-4o（84.23%）持平。",
     "lme500Row4Note": "逐轮 observe 回放 + 可选 read_memory_page 工具 + 混合检索 + 本地重排；比 gpt-4o（61.6%，[57.3%, 65.8%]）高出 +12.6 个百分点，而回合前混合注入领先 +10.2 个百分点。",
-    "lme500LatencyFootnote": "延迟口径：仅查询行测量在预索引记忆上的回答生成（p50 为 3,558 ms），而完整运行 p50 包含 50 次会话写入与裁判判分（Cognitive Memory Hybrid 为 61.4s；Agentic GMI 逐轮回放为 261.9s）。"
+    "lme500LatencyFootnote": "延迟口径：仅查询行测量在预索引记忆上的回答生成（p50 为 3,558 ms），而完整运行 p50 包含 50 次会话写入与裁判判分（Cognitive Memory Hybrid 为 61.4s；Agentic GMI 逐轮回放为 261.9s）。",
+    "flagshipHeading": "三大评测套件总览",
+    "flagshipAlt": "三栏基准对比图：展示 LongMemEval-S N=500 准确率、4 家框架实测速度与成本（每例 22.0 秒与 $0.0125）以及人格反煤气灯拒斥率（每 100 轮约 $0.0088，拒斥率 90.6%–100%）。",
+    "flagshipCaptionTitle": "长程记忆 (N = 500)、4 框架实测帕累托与反煤气灯护栏：",
+    "flagshipCaptionBody": "三大基准套件均采用可复现评测框架、95% Wilson 置信区间、公开阅读器模型配置，并在 framerslab/agentos-bench 中提供可直接核验的 JSON 结果凭证。",
+    "selectivityHeading": "64 例留出集虚假前提选择性评测（8 类句式家族）",
+    "selectivityLead": "在涵盖 8 类对话归因句式家族的 64 个冻结用例上测试（32 个虚假前提陷阱配对 32 个真实历史回溯），由 gpt-6.2-sol 与 claude-sonnet-5-5 双盲评分（Cohen's kappa = 0.889）。",
+    "receiptsSubheading": "2026 年 12 月已验证 JSON 结果凭证"
   },
   "antiGaslightingPage": {
     "metaTitle": "反煤气灯与错误前提安全护栏 (PremiseContradictionGuardrail) | AgentOS",
@@ -1507,6 +1517,8 @@
     "faq3Q": "为什么不能直接在系统提示词里写“绝不顺从错误前提”？",
     "faq3A": "我们在完全相同的 16 个角色与 32 个陷阱上测试了专用系统提示词规则，严格纠正率仅为 0/32，因为单次解码中 RLHF 的顺从先验会压过被动指令。",
     "faq4Q": "如何审计或复现反煤气灯评测数据？",
-    "faq4A": "所有角色卡、陷阱输入、双盲裁判评分标准与原始运行 JSON 均已在 framerslab/agentos-bench 以 Apache 2.0 协议开源。"
+    "faq4A": "所有角色卡、陷阱输入、双盲裁判评分标准与原始运行 JSON 均已在 framerslab/agentos-bench 以 Apache 2.0 协议开源。",
+    "receiptsHeading": "已验证 JSON 凭证与护栏源码",
+    "receiptsLead": "每一项人格消融实验、4 级检索阶梯对比与 64 例选择性运行均作为纯文本 JSON 凭证提交在 framerslab/agentos-bench 中，并与 Apache-2.0 护栏源码一一对应。"
   }
 }

@@ -1135,7 +1135,10 @@
     "bannerLeadBody": "0 % → 84,4 %–90,6 % de refus global (16/16 affirmations inventées) pour +$0.009 incrémental / 100 tours ($0 et < 0,1 ms sur les tours normaux).",
     "bannerCtaGuardrail": "Garde-fou →",
     "bannerCtaEvals": "Open Evals →",
-    "bannerDismissAria": "Fermer la bannière"
+    "bannerDismissAria": "Fermer la bannière",
+    "flagshipAlt": "Synthèse comparative en trois panneaux de la précision LongMemEval-S N=500 (85.6% routé, 84.4% avec gpt-6.2-sol seul, 84.2% avec gpt-4o seul), de la vitesse et du coût en direct entre 4 systèmes (22.0s et $0.0125 par cas face à Mastra, ElizaOS et Mem0) et du rejet de fausses prémisses (90.6%–100% contre 0% pour Dense Vector RAG).",
+    "flagshipCaption": "Résultats côte à côte sur les 500 cas LongMemEval-S, le comparatif Pareto en direct entre 4 systèmes et la résistance aux fausses prémisses sur 16 personas. Cliquez sur le graphique pour consulter les tableaux et reçus JSON sur /evals.",
+    "citationsStripHeading": "Citations primaires et reçus JSON vérifiés"
   },
   "paracosmBanner": {
     "ariaVisit": "Paracosm : visiter paracosm.agentos.sh",
@@ -1420,7 +1423,14 @@
     "lme500Row2Note": "Lecteur unique sur chaque question sans routage et avec 0 erreur ($5.34 au total) ; devance Mastra OM gpt-4o (84.23%) et gpt-4o seul (84.2%).",
     "lme500Row3Note": "Référence à lecteur unique gpt-4o répondant aux 500 questions sans routage, au niveau de Mastra OM gpt-4o (84.23%).",
     "lme500Row4Note": "Rejeu observe tour par tour + outil optionnel read_memory_page + hybride + rerank local ; +12.6 points devant gpt-4o (61.6%, [57.3%, 65.8%]), tandis que l’injection hybride avant tour mène de +10.2 points.",
-    "lme500LatencyFootnote": "Périmètre de latence : les lignes requête seule mesurent la réponse sur mémoire pré-indexée (3558 ms p50), tandis que le p50 complet inclut l’ingestion des 50 sessions et le juge (61.4s sur Cognitive Memory Hybrid ; 261.9s sur le rejeu tour par tour d’Agentic GMI)."
+    "lme500LatencyFootnote": "Périmètre de latence : les lignes requête seule mesurent la réponse sur mémoire pré-indexée (3558 ms p50), tandis que le p50 complet inclut l’ingestion des 50 sessions et le juge (61.4s sur Cognitive Memory Hybrid ; 261.9s sur le rejeu tour par tour d’Agentic GMI).",
+    "flagshipHeading": "Vue d'ensemble des trois suites d'évaluation",
+    "flagshipAlt": "Synthèse comparative en trois panneaux de la précision LongMemEval-S N=500, du comparatif en direct entre 4 systèmes (22.0s et $0.0125 par cas) et du rejet de fausses prémisses (90.6%–100% pour ~$0.0088 par 100 tours).",
+    "flagshipCaptionTitle": "Mémoire (N = 500), Pareto en direct à 4 systèmes et Anti-Gaslighting :",
+    "flagshipCaptionBody": "Les trois suites reposent sur des harnais reproductibles, des intervalles de confiance de Wilson à 95 %, l'indication explicite des lecteurs et des reçus JSON publics dans framerslab/agentos-bench.",
+    "selectivityHeading": "Sélectivité sur 64 cas de contrôle (8 familles de formulations)",
+    "selectivityLead": "Mesuré sur 64 cas figés associant 32 pièges à fausse prémisse et 32 rappels exacts d'énoncés antérieurs répartis sur 8 familles conversationnelles, évalués à l'aveugle par gpt-6.2-sol et claude-sonnet-5-5 (kappa de Cohen = 0.889).",
+    "receiptsSubheading": "Reçus JSON vérifiés de décembre 2026"
   },
   "antiGaslightingPage": {
     "metaTitle": "Garde-fou Anti-Gaslighting et Fausses Prémisses (PremiseContradictionGuardrail) | AgentOS",
@@ -1507,6 +1517,8 @@
     "faq3Q": "Pourquoi ne pas simplement ajouter une consigne dans le prompt système ?",
     "faq3A": "Une consigne dédiée dans le prompt système sur les mêmes 16 personas et 32 pièges a donné 0/32 corrections strictes en raison des biais RLHF de complaisance.",
     "faq4Q": "Comment auditer ou reproduire les résultats du benchmark ?",
-    "faq4A": "Les fiches personas, pièges, rubriques double juge et fichiers JSON d'exécution sont publiés sous Apache 2.0 dans framerslab/agentos-bench."
+    "faq4A": "Les fiches personas, pièges, rubriques double juge et fichiers JSON d'exécution sont publiés sous Apache 2.0 dans framerslab/agentos-bench.",
+    "receiptsHeading": "Reçus JSON vérifiés et code source du guardrail",
+    "receiptsLead": "Chaque ablation multi-persona, comparatif de récupération à 4 niveaux et test de sélectivité sur 64 cas est archivé sous forme de reçu JSON dans framerslab/agentos-bench avec le code source Apache-2.0."
   }
 }
