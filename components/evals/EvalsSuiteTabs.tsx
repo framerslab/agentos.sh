@@ -18,6 +18,10 @@ const LIVE_JSON_RECEIPTS: ReadonlyArray<{ label: string; href: string }> = [
     href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-unseen-vendor-head2head.json',
   },
   {
+    label: 'persona-vendor-anti-gaslighting-head2head.json',
+    href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-vendor-anti-gaslighting-head2head.json',
+  },
+  {
     label: 'persona-anti-gaslighting-ablation.json',
     href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-anti-gaslighting-ablation.json',
   },
@@ -52,6 +56,7 @@ export type EvalSuiteId = 'guardrail' | 'memory' | 'personas' | 'all';
 const HASH_TO_SUITE = new Map<string, EvalSuiteId>([
   ['guardrail', 'guardrail'],
   ['cost-value', 'guardrail'],
+  ['vendor-gaslight', 'guardrail'],
   ['selectivity', 'guardrail'],
   ['memory', 'memory'],
   ['competitors', 'memory'],

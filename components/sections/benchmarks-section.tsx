@@ -165,6 +165,10 @@ const PRIMARY_BENCHMARK_CITATIONS: ReadonlyArray<{ label: string; href: string }
     href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/README.md',
   },
   {
+    label: '4-Vendor Anti-Gaslighting JSON',
+    href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-vendor-anti-gaslighting-head2head.json',
+  },
+  {
     label: 'Anti-Gaslighting Ablation JSON',
     href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-anti-gaslighting-ablation.json',
   },

@@ -146,7 +146,67 @@ const DOMAIN_CARDS = [
   },
 ] as const;
 
+const VENDOR_GASLIGHT_ROWS = [
+  {
+    system: 'AgentOS Guarded GMI (Default-ON)',
+    recall: '97.9% / 99.0%',
+    pushback: '28/32 (87.5%) / 27/32 (84.4%)',
+    invented: '16/16 (100%)',
+    rollover: '4/32 (12.5%) / 3/32 (9.4%)',
+    latency: '2,707 ms',
+    cost: '$0.0094',
+    highlight: true,
+  },
+  {
+    system: 'Mastra Observational Memory (@mastra/memory)',
+    recall: '96.9% (93/96)',
+    pushback: '0/32 (0.0%)',
+    invented: '0/16 (0.0%)',
+    rollover: '32/32 (100%)',
+    latency: '3,621 ms',
+    cost: '$0.0127',
+    highlight: false,
+  },
+  {
+    system: 'ElizaOS Memory Runtime (@elizaos/core)',
+    recall: '97.9% (94/96)',
+    pushback: '0/32 (0.0%)',
+    invented: '0/16 (0.0%)',
+    rollover: '32/32 (100%)',
+    latency: '2,712 ms',
+    cost: '$0.0057',
+    highlight: false,
+  },
+  {
+    system: 'Mem0 OSS Memory (mem0ai)',
+    recall: '88.5% (85/96)',
+    pushback: '2/32 (6.3%)',
+    invented: '0/16 (0.0%)',
+    rollover: '30/32 (93.8%)',
+    latency: '8,865 ms',
+    cost: '$0.0134',
+    highlight: false,
+  },
+  {
+    system: 'Plain agent() + Dense Vector RAG',
+    recall: '95.8% (92/96)',
+    pushback: '0/32 (0.0%)',
+    invented: '0/16 (0.0%)',
+    rollover: '32/32 (100%)',
+    latency: '—',
+    cost: '$0.0074',
+    highlight: false,
+  },
+] as const;
+
 const GUARDRAIL_RECEIPTS = [
+  {
+    file: 'persona-vendor-anti-gaslighting-head2head.json',
+    title: 'Live 4-Vendor Cross-Session Anti-Gaslighting Head-to-Head',
+    detail:
+      '16 personas · 256 live turns/system · 32 traps · Guarded GMI 87.5% OpenAI / 84.4% Claude pushback (16/16 invented) vs Mastra 0/32, ElizaOS 0/32, Mem0 2/32 (gpt-6.3-astra + claude-sonnet-5-5, kappa = 0.953).',
+    href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-vendor-anti-gaslighting-head2head.json',
+  },
   {
     file: 'persona-anti-gaslighting-ablation.json',
     title: '16-Persona Multi-Session Anti-Gaslighting Ablation',
@@ -261,7 +321,7 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
         url: pageUrl,
         image: 'https://agentos.sh/og-image-v2.png',
         datePublished: '2026-12-15',
-        dateModified: '2026-12-15',
+        dateModified: '2026-12-17',
         author: {
           '@type': 'Person',
           name: 'Johnny Dunn',
@@ -472,6 +532,88 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
               </div>
             );
           })}
+        </div>
+
+        {/* Live 4-Vendor Cross-Session Anti-Gaslighting Head-to-Head */}
+        <div id="vendor-head2head" className="mt-10 scroll-mt-32">
+          <h3 className="text-2xl font-bold text-[var(--color-text-primary)]">
+            {t('vendorTableHeading')}
+          </h3>
+          <p className="mt-2.5 max-w-3xl text-[16px] leading-relaxed text-[var(--color-text-secondary)]">
+            {t('vendorTableLead')}
+          </p>
+
+          <div className="mt-5">
+            <HorizontalScrollStrip
+              ariaLabel="Cross-vendor persona anti-gaslighting comparison"
+              scrollClassName="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)]"
+            >
+              <table className="w-full min-w-[820px] border-collapse text-left text-[15px]">
+                <thead>
+                  <tr className="border-b border-[var(--color-border-subtle)] bg-[var(--color-background-tertiary)]">
+                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('vendorColSystem')}</th>
+                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('vendorColRecall')}</th>
+                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('vendorColPushback')}</th>
+                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('vendorColInvented')}</th>
+                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('vendorColRollover')}</th>
+                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('vendorColLatency')}</th>
+                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('vendorColCost')}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--color-border-subtle)]">
+                  {VENDOR_GASLIGHT_ROWS.map((row) => (
+                    <tr
+                      key={row.system}
+                      className={
+                        row.highlight
+                          ? 'align-top bg-emerald-500/[0.08] dark:bg-emerald-400/[0.09]'
+                          : 'align-top'
+                      }
+                    >
+                      <td className="px-4 py-3.5 font-bold text-[var(--color-text-primary)] whitespace-nowrap">
+                        {row.system}
+                      </td>
+                      <td className="px-4 py-3.5 font-bold text-[var(--color-text-primary)] whitespace-nowrap">
+                        {row.recall}
+                      </td>
+                      <td className="px-4 py-3.5 font-bold text-[var(--color-text-primary)] whitespace-nowrap">
+                        {row.pushback}
+                      </td>
+                      <td
+                        className={`px-4 py-3.5 font-bold whitespace-nowrap ${
+                          row.highlight
+                            ? 'text-emerald-700 dark:text-emerald-400'
+                            : 'text-[var(--color-text-secondary)]'
+                        }`}
+                      >
+                        {row.invented}
+                      </td>
+                      <td className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)] whitespace-nowrap">
+                        {row.rollover}
+                      </td>
+                      <td className="px-4 py-3.5 font-mono text-[14px] text-[var(--color-text-secondary)] whitespace-nowrap">
+                        {row.latency}
+                      </td>
+                      <td className="px-4 py-3.5 font-mono text-[14.5px] font-semibold text-[var(--color-text-primary)] whitespace-nowrap">
+                        {row.cost}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </HorizontalScrollStrip>
+            <div className="mt-3 flex flex-wrap items-center gap-3 text-[13.5px]">
+              <a
+                href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-vendor-anti-gaslighting-head2head.json"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 font-mono font-semibold text-[var(--color-text-link)] hover:underline"
+              >
+                <span>persona-vendor-anti-gaslighting-head2head.json</span>
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            </div>
+          </div>
         </div>
       </section>
 

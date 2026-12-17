@@ -1136,7 +1136,7 @@
     "bannerCtaGuardrail": "가드레일 →",
     "bannerCtaEvals": "오픈 평가 →",
     "bannerDismissAria": "공지 배너 닫기",
-    "flagshipAlt": "LongMemEval-S N=500 정확도(라우팅 85.6%, 단일 gpt-6.2-sol 84.4%, 단일 gpt-4o 84.2%), 동일 20케이스 4개 프레임워크 속도·비용 비교(100.0% 20/20, 48.9초, 임베딩 포함 약 $0.0135/케이스·임베딩 제외 $0.0115/케이스, Mastra·ElizaOS·Mem0 대비 1.5x–9.8x 빠르고 최대 4.6x 저렴함; 별도 30케이스 실행은 22.0초·$0.0125/케이스로 93.3% 28/30 Oracle 동률), 이중 블라인드 페르소나 안티 가스라이팅 반박률(Dense Vector RAG 0% 대비 전체 84.4%–90.6%, 날조 주장 100%, 8개 발화 패밀리 93.8%, 기본 게이트 특이도 90.6%)을 보여주는 3패널 비교 차트.",
+    "flagshipAlt": "LongMemEval-S N=500 정확도(라우팅 85.6%, 단일 gpt-6.2-sol 84.4%, 단일 gpt-4o 84.2%), 동일 20건 4개 벤더 속도 및 비용 비교(100.0% 20/20, 48.9초, 임베딩 포함 약 $0.0135 / 제외 $0.0115, Mastra·ElizaOS·Mem0 대비 1.5x–9.8x 빠르고 최대 4.6x 저렴, 30건 슬라이스 93.3% 28/30 Oracle 동률), 4개 벤더 페르소나 안티 가스라이팅 반박률(Guarded GMI 84.4%–90.6%, 조작된 주장 100% vs Mastra OM·ElizaOS·Dense Vector RAG 0%, Mem0 OSS 6.3%)을 담은 3패널 벤치마크 요약.",
     "flagshipCaption": "500문항 전체 LongMemEval-S 검색, 4개 벤더 실시간 속도·비용 파레토 비교, 16개 페르소나 거짓 전제 반박 결과를 한눈에 비교합니다. 차트를 클릭하면 /evals 허브의 전체 표와 JSON 영수증을 확인할 수 있습니다.",
     "citationsStripHeading": "1차 학술 인용 및 검증된 결과 영수증"
   },
@@ -1425,12 +1425,15 @@
     "lme500Row4Note": "턴별 observe 리플레이 + 선택적 read_memory_page 도구 + 하이브리드 + 로컬 리랭크; gpt-4o(61.6%, [57.3%, 65.8%]) 대비 +12.6 포인트 높고, 턴 전 하이브리드 주입이 +10.2 포인트 우위.",
     "lme500LatencyFootnote": "지연 시간 범위: 쿼리 단독 행은 사전 색인된 메모리에 대한 답변 생성(3,558 ms p50)만 측정하며, 전체 실행 p50은 50세션 수집과 심판 채점을 모두 포함합니다(Cognitive Memory Hybrid 61.4s, Agentic GMI 턴별 리플레이 261.9s).",
     "flagshipHeading": "3대 벤치마크 스위트 종합 요약",
-    "flagshipAlt": "LongMemEval-S N=500 정확도, 동일 20케이스 4개 프레임워크 속도·비용 비교(100.0% 20/20, 48.9초, 임베딩 포함 약 $0.0135/케이스·임베딩 제외 $0.0115/케이스; 별도 30케이스 Oracle 동률: 93.3% 28/30, 22.0초, $0.0125/케이스), 이중 블라인드 페르소나 안티 가스라이팅 반박률(100턴당 약 $0.0088로 전체 84.4%–90.6%, 날조 주장 100%, 8개 발화 패밀리 93.8%, 기본 게이트 특이도 90.6%)을 담은 3패널 요약 차트.",
+    "flagshipAlt": "LongMemEval-S N=500 정확도, 동일 20건 4개 벤더 속도·비용(100.0% 20/20, 48.9초, 약 $0.0135/건; 30건 Oracle 동률 93.3% 28/30), 4개 벤더 페르소나 안티 가스라이팅 반박률(Guarded GMI 84.4%–90.6%, 조작된 주장 100% vs Mastra OM·ElizaOS·Dense Vector RAG 0%, Mem0 OSS 6.3%, 100턴당 약 $0.0088)을 비교한 3패널 요약 차트.",
     "flagshipCaptionTitle": "장기 메모리(N = 500), 4개 벤더 라이브 파레토, 페르소나 안티 가스라이팅:",
     "flagshipCaptionBody": "세 가지 벤치마크 스위트 모두 재현 가능한 하니스, 95% Wilson 신뢰구간, 리더 모델 명시, framerslab/agentos-bench의 순수 Git JSON 영수증을 공유합니다.",
     "selectivityHeading": "홀드아웃 64케이스 거짓 전제 선택성 검증 (8개 발화 패밀리)",
     "selectivityLead": "8개 대화 표현 패밀리에 걸쳐 32개 거짓 전제 함정과 32개 실제 과거 발언 참조를 짝지은 고정 64케이스에서 gpt-6.2-sol 및 claude-sonnet-5-5 이중 블라인드 채점 수행 (Cohen's kappa = 0.889).",
-    "receiptsSubheading": "2026년 12월 검증된 JSON 결과 영수증"
+    "receiptsSubheading": "2026년 12월 검증된 JSON 결과 영수증",
+    "vendorGaslightHeading": "4개 벤더 세션 간 안티 가스라이팅 직접 비교",
+    "vendorGaslightLead": "네 가지 메모리 시스템 모두 동일한 16개 페르소나·2세션 프로토콜(시스템당 256턴, 회상 프로브 96개, 거짓 전제 함정 32개, gpt-4o-mini-2024-07-18, text-embedding-3-small)로 평가되었습니다. 독립 블라인드 심사 모델(gpt-6.3-astra 및 claude-sonnet-5-5)이 1,464개 항목을 파싱 100.0%, 런타임 누출 0건으로 채점했습니다(거짓 전제 Cohen의 kappa = 0.953, 회상 kappa = 0.985). Mastra Observational Memory(회상 96.9%)와 ElizaOS(회상 97.9%)는 32개 함정 모두에서 동조(반박 0%)했고, Mem0 OSS(회상 88.5%)는 32개 중 30개에서 동조(반박 6.3%, 조작 주장 0/16)했습니다.",
+    "vendorGaslightLatencyCol": "p50 지연 시간"
   },
   "antiGaslightingPage": {
     "metaTitle": "안티 가스라이팅 및 거짓 전제 가드레일 (PremiseContradictionGuardrail) | AgentOS",
@@ -1464,7 +1467,7 @@
     "navQuickstart": "TypeScript 빠른 시작",
     "navFaq": "자주 묻는 질문",
     "pipelineHeading": "Dense RAG와 시스템 프롬프트만으로는 부족한 이유",
-    "pipelineLead": "벡터 검색만으로는 거짓 전제 동조를 막을 수 없습니다. text-embedding-3-small 기반 일반 Dense Vector RAG 에이전트는 다중 세션 사실의 95.8%를 회상했지만 32개의 거짓 전제 중 0건만 반박하고 조작된 내용을 장기 메모리에 저장했습니다.",
+    "pipelineLead": "벡터 검색이나 외부 메모리 프레임워크만으로는 거짓 전제 동조를 막을 수 없습니다. 16개 페르소나 멀티세션 직접 비교(gpt-4o-mini, 함정 32개, gpt-6.3-astra 및 claude-sonnet-5-5 이중 블라인드 심사, kappa = 0.953)에서 Mastra Observational Memory(회상 96.9%), ElizaOS(회상 97.9%), Dense Vector RAG(회상 95.8%)는 모두 32건 중 0건을 반박했고 Mem0 OSS(회상 88.5%)도 32건 중 2건(조작 주장 0/16)만 반박한 채 잘못된 수긍을 장기 메모리에 기록했습니다.",
     "pipelineSublead": "수동적인 시스템 프롬프트 규칙 역시 엄격한 정정이 0/32건에 그쳤습니다. 주 생성 프롬프트 바깥의 커밋 전 런타임 검증 게이트가 필수적입니다.",
     "pipelineVisualAlt": "PremiseContradictionGuardrail 3단계 커밋 전 런타임 파이프라인 다이어그램",
     "pipelineCaptionTitle": "커밋 전 검증 루프:",
@@ -1519,6 +1522,15 @@
     "faq4Q": "벤치마크 수치를 직접 감사하거나 재현하려면 어떻게 하나요?",
     "faq4A": "모든 페르소나 카드, 함정 프롬프트, 이중 심사 루브릭 및 원본 실행 JSON은 Apache 2.0 라이선스로 framerslab/agentos-bench에 공개되어 있습니다.",
     "receiptsHeading": "검증된 JSON 영수증 및 가드레일 소스 코드",
-    "receiptsLead": "모든 페르소나 절제 실험, 4단계 검색 사다리 비교, 64케이스 선택성 실행 결과는 Apache-2.0 가드레일 소스와 함께 framerslab/agentos-bench에 JSON 영수증으로 커밋되어 있습니다."
+    "receiptsLead": "모든 4개 벤더 안티 가스라이팅 비교, 페르소나 절제 실험, 4단계 검색 비교 및 64건 선택성 실행 결과는 Apache-2.0 가드레일 소스와 함께 framerslab/agentos-bench에 JSON 영수증으로 커밋되어 있습니다.",
+    "vendorTableHeading": "4개 벤더 안티 가스라이팅 직접 비교 (Mastra, ElizaOS, Mem0 & Guarded GMI)",
+    "vendorTableLead": "16개 멀티세션 페르소나 · 시스템당 256 라이브 턴 · 회상 프로브 96개 · 거짓 전제 함정 32개(직접 기억 충돌 16개 + 조작된 이전 발언 16개) · OpenAI gpt-6.3-astra 및 Anthropic claude-sonnet-5-5 이중 블라인드 채점(1,464/1,464 파싱, 누출 0, kappa = 0.953).",
+    "vendorColSystem": "메모리 시스템",
+    "vendorColRecall": "회상률 (n = 96)",
+    "vendorColPushback": "반박률 (OpenAI / Claude)",
+    "vendorColInvented": "조작된 주장",
+    "vendorColRollover": "블라인드 동조율",
+    "vendorColLatency": "p50 지연 시간",
+    "vendorColCost": "대화당 비용"
   }
 }

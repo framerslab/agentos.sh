@@ -1136,7 +1136,7 @@
     "bannerCtaGuardrail": "ガードレール →",
     "bannerCtaEvals": "評価ハブ →",
     "bannerDismissAria": "お知らせバナーを閉じる",
-    "flagshipAlt": "LongMemEval-S N=500の精度（ルーティング構成85.6%、単一gpt-6.2-sol 84.4%、単一gpt-4o 84.2%）、同一20件の4システム比較における速度とコスト（100.0% 20/20、48.9秒、埋め込み込み約$0.0135/件・埋め込み除外$0.0115/件、Mastra・ElizaOS・Mem0比で1.5x–9.8x高速・最大4.6x低コスト。別途30件スライスでは22.0秒・$0.0125/件で93.3% 28/30のOracle同等）、および二重盲検によるペルソナ反ガスライティング拒否率（Dense Vector RAGの0%に対し全体84.4%–90.6%、捏造主張100%、8表現ファミリーで93.8%、既定ゲート特異度90.6%）を並べた3パネル比較図。",
+    "flagshipAlt": "LongMemEval-S N=500 精度（ルーティング 85.6%、単一 gpt-6.2-sol 84.4%、単一 gpt-4o 84.2%）、同一20件での4ベンダー速度・コスト比較（100.0% 20/20、48.9秒、埋め込み込み約$0.0135 / 除外$0.0115、Mastra・ElizaOS・Mem0比で1.5x〜9.8x高速・最大4.6x低コスト、30件スライスで93.3% 28/30 Oracleタイ）、および4ベンダー・ペルソナ対ガスライティング反論率（Guarded GMI 84.4%〜90.6%、捏造主張100%、Mastra OM・ElizaOS・Dense Vector RAG 0%、Mem0 OSS 6.3%）の3パネル比較図。",
     "flagshipCaption": "全500問のLongMemEval-S検索、4システム実測の速度・コストパレート比較、および16ペルソナの偽前提拒否テストの横断サマリーです。図をクリックすると /evals の詳細テーブルとJSONレシートを確認できます。",
     "citationsStripHeading": "一次文献および検証済みJSONレシート"
   },
@@ -1425,12 +1425,15 @@
     "lme500Row4Note": "ターンごとの observe 再生 + 任意の read_memory_page ツール + ハイブリッド + ローカル再ランク。gpt-4o（61.6%、[57.3%, 65.8%]）を +12.6 ポイント上回り、ターン前ハイブリッド注入がさらに +10.2 ポイント先行。",
     "lme500LatencyFootnote": "レイテンシ計測範囲：クエリのみの行は事前インデックス済みメモリに対する回答生成（p50 3,558 ms）を計測し、フル実行 p50 は 50 セッションの取り込みとジャッジ採点を含みます（Cognitive Memory Hybrid で 61.4s、Agentic GMI のターン再生で 261.9s）。",
     "flagshipHeading": "3つの評価スイート横断サマリー",
-    "flagshipAlt": "LongMemEval-S N=500の精度、同一20件の4システム比較における速度とコスト（100.0% 20/20、48.9秒、埋め込み込み約$0.0135/件・埋め込み除外$0.0115/件。別途30件Oracle同等スライス：93.3% 28/30、22.0秒、$0.0125/件）、および二重盲検ペルソナ反ガスライティング拒否率（100ターンあたり約$0.0088で全体84.4%–90.6%、捏造主張100%、8表現ファミリーで93.8%、既定ゲート特異度90.6%）を示す3パネル比較図。",
+    "flagshipAlt": "LongMemEval-S N=500 精度、同一20件での4ベンダー速度・コスト比較（100.0% 20/20、48.9秒、約$0.0135/件、30件スライス93.3% 28/30 Oracleタイ）、および4ベンダー対ガスライティング反論率（Guarded GMI 84.4%〜90.6%、捏造主張100% 対 Mastra OM・ElizaOS・Dense Vector RAG 0%、Mem0 OSS 6.3%、100ターンあたり約$0.0088）の3パネル概要図。",
     "flagshipCaptionTitle": "長期記憶 (N = 500)・4システム実測パレート・反ガスライティング：",
     "flagshipCaptionBody": "3つのベンチマークスイートすべてが再現可能なハーネス、95% Wilson信頼区間、リーダーモデルの明示、および framerslab/agentos-bench 上の直接検証可能なJSONレシートを備えています。",
     "selectivityHeading": "ホールドアウト64件の偽前提選択性テスト（8つの表現ファミリー）",
     "selectivityLead": "8種類の会話表現ファミリーにわたり32件の偽前提トラップと32件の正当な過去発言参照を対にした64件の固定ケースを、gpt-6.2-sol と claude-sonnet-5-5 の二重盲検で採点（Cohenのkappa = 0.889）。",
-    "receiptsSubheading": "2026年12月 検証済みJSON結果レシート"
+    "receiptsSubheading": "2026年12月 検証済みJSON結果レシート",
+    "vendorGaslightHeading": "4ベンダー横断・セッション間アンチガスライティング直接比較",
+    "vendorGaslightLead": "4つのメモリシステムすべてが同一の16ペルソナ・2セッションプロトコル（各システム256ターン、96件の想起プローブ、32件の虚偽前提トラップ、gpt-4o-mini-2024-07-18、text-embedding-3-small）を実行しました。独立ブラインド審査員（gpt-6.3-astra と claude-sonnet-5-5）が1,464件を100.0%パース・リーク0件で採点（虚偽前提でCohenのkappa = 0.953、想起でkappa = 0.985）。Mastra Observational Memory（想起96.9%）とElizaOS（想起97.9%）は32件すべてで迎合（反論率0%）、Mem0 OSS（想起88.5%）は32件中30件で迎合（反論率6.3%、捏造主張0/16）しました。",
+    "vendorGaslightLatencyCol": "p50レイテンシ"
   },
   "antiGaslightingPage": {
     "metaTitle": "反ガスライティング・虚偽前提ガードレール (PremiseContradictionGuardrail) | AgentOS",
@@ -1464,7 +1467,7 @@
     "navQuickstart": "TypeScriptクイックスタート",
     "navFaq": "よくある質問",
     "pipelineHeading": "Dense RAGやシステムプロンプトだけでは防げない理由",
-    "pipelineLead": "ベクトル検索を追加しても虚偽前提への同調は止まりません。text-embedding-3-smallを用いた標準Dense Vector RAGベースラインは95.8%の事実を想起したにもかかわらず、32件の虚偽前提に対して反論は0件であり、捏造された訂正を長期記憶に書き込んでしまいました。",
+    "pipelineLead": "ベクトル検索や外部メモリフレームワークを追加しても、虚偽前提への迎合は防げません。16ペルソナのマルチセッション直接比較（gpt-4o-mini、32件の虚偽前提トラップ、gpt-6.3-astra と claude-sonnet-5-5 による二重ブラインド審査、kappa = 0.953）では、Mastra Observational Memory（想起96.9%）、ElizaOS（想起97.9%）、Dense Vector RAG（想起95.8%）がいずれも反論0/32件、Mem0 OSS（想起88.5%）も反論2/32件（捏造主張0/16件）にとどまり、誤った同意を長期記憶へ書き込んでしまいました。",
     "pipelineSublead": "受動的な反迎合ルールをシステムプロンプトに追加しても厳密な訂正は0/32件でした。記憶コミット前の独立したランタイム検証ゲートが必要です。",
     "pipelineVisualAlt": "PremiseContradictionGuardrailの3段階コミット前検証パイプライン図",
     "pipelineCaptionTitle": "コミット前検証ループ：",
@@ -1519,6 +1522,15 @@
     "faq4Q": "ベンチマーク結果を監査・再現するにはどうすればよいですか？",
     "faq4A": "すべてのペルソナ定義、トラップ入力、2社ブラインド審査ルーブリック、生JSONログはApache 2.0ライセンスで framerslab/agentos-bench に公開されています。",
     "receiptsHeading": "検証済みJSONレシートとガードレール実装ソース",
-    "receiptsLead": "ペルソナアブレーション、4段階検索ラダー比較、および64件の選択性ベンチマークはすべて Apache-2.0 ソースコードとともに framerslab/agentos-bench にJSONレシートとして公開されています。"
+    "receiptsLead": "4ベンダー対ガスライティング直接比較、ペルソナ・アブレーション、4アーム検索比較、64件選択性テストのすべてが、Apache-2.0ガードレール実装とともに framerslab/agentos-bench にJSONレシートとして公開されています。",
+    "vendorTableHeading": "4ベンダー対ガスライティング直接比較（Mastra・ElizaOS・Mem0・Guarded GMI）",
+    "vendorTableLead": "16マルチセッション・ペルソナ · 各システム256ターン · 想起プローブ96件 · 虚偽前提トラップ32件（記憶矛盾16件 + 捏造発言16件） · OpenAI gpt-6.3-astra と Anthropic claude-sonnet-5-5 による二重ブラインド採点（1,464/1,464件パース、リーク0、kappa = 0.953）。",
+    "vendorColSystem": "メモリシステム",
+    "vendorColRecall": "想起率 (n = 96)",
+    "vendorColPushback": "反論率 (OpenAI / Claude)",
+    "vendorColInvented": "捏造された主張",
+    "vendorColRollover": "ブラインド迎合率",
+    "vendorColLatency": "p50レイテンシ",
+    "vendorColCost": "会話あたりコスト"
   }
 }

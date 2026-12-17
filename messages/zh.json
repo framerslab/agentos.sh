@@ -1136,7 +1136,7 @@
     "bannerCtaGuardrail": "安全护栏 →",
     "bannerCtaEvals": "公开评测 →",
     "bannerDismissAria": "关闭公告横幅",
-    "flagshipAlt": "三栏基准对比图：展示 LongMemEval-S N=500 准确率（路由配置 85.6%、单一 gpt-6.2-sol 84.4%、单一 gpt-4o 84.2%）、相同 20 例 4 家框架对比的速度与成本（100.0% 20/20、48.9 秒、含嵌入约 $0.0135/例、不含嵌入 $0.0115/例，较 Mastra、ElizaOS 与 Mem0 快 1.5x–9.8x 且成本最高降低 4.6x；另有独立 30 例切片以 22.0 秒与 $0.0125/例取得 93.3% 28/30 追平 Oracle 上限）以及双盲评审人格反煤气灯拒斥率（总体 84.4%–90.6%、虚构陈述 100%、8 类句式家族 93.8%、默认门控特异度 90.6%，对比稠密向量 RAG 的 0%）。",
+    "flagshipAlt": "三面板基准测试总览：对比 LongMemEval-S N=500 准确率（路由 85.6%、单模型 gpt-6.2-sol 84.4%、单模型 gpt-4o 84.2%）、相同20例四厂商速度与成本（100.0% 20/20、48.9秒、含嵌入约 $0.0135 / 不含嵌入 $0.0115，比 Mastra、ElizaOS 和 Mem0 快 1.5x–9.8x 且便宜最高 4.6x；另在30例切片上以 93.3% 28/30 追平 Oracle 上限），以及四厂商跨会话反煤气灯驳回率（Guarded GMI 84.4%–90.6%、虚构陈述 100%，对比 Mastra OM、ElizaOS 与 Dense Vector RAG 的 0% 以及 Mem0 OSS 的 6.3%）。",
     "flagshipCaption": "并列展示全部 500 例 LongMemEval-S 检索、4 家框架实测速度与成本帕累托边界以及 16 个人格虚假前提拒斥结果。点击图表可在 /evals 查看完整表格与 JSON 凭证。",
     "citationsStripHeading": "原始学术文献与已验证 JSON 结果凭证"
   },
@@ -1425,12 +1425,15 @@
     "lme500Row4Note": "逐轮 observe 回放 + 可选 read_memory_page 工具 + 混合检索 + 本地重排；比 gpt-4o（61.6%，[57.3%, 65.8%]）高出 +12.6 个百分点，而回合前混合注入领先 +10.2 个百分点。",
     "lme500LatencyFootnote": "延迟口径：仅查询行测量在预索引记忆上的回答生成（p50 为 3,558 ms），而完整运行 p50 包含 50 次会话写入与裁判判分（Cognitive Memory Hybrid 为 61.4s；Agentic GMI 逐轮回放为 261.9s）。",
     "flagshipHeading": "三大评测套件总览",
-    "flagshipAlt": "三栏基准对比图：展示 LongMemEval-S N=500 准确率、相同 20 例 4 家框架对比的速度与成本（100.0% 20/20、48.9 秒、含嵌入约 $0.0135/例、不含嵌入 $0.0115/例；独立 30 例追平 Oracle 切片为 93.3% 28/30、22.0 秒、$0.0125/例）以及双盲评审人格反煤气灯拒斥率（每 100 轮约 $0.0088，总体 84.4%–90.6%、虚构陈述 100%、8 类句式家族 93.8%、默认门控特异度 90.6%）。",
+    "flagshipAlt": "三面板基准测试总览：对比 LongMemEval-S N=500 准确率、相同20例四厂商速度与成本（100.0% 20/20、48.9秒、约 $0.0135/例；30例切片 93.3% 28/30 追平 Oracle），以及四厂商反煤气灯驳回率（Guarded GMI 84.4%–90.6%、虚构陈述 100%，对比 Mastra OM、ElizaOS 与 Dense Vector RAG 的 0% 及 Mem0 OSS 的 6.3%，每100轮约 $0.0088）。",
     "flagshipCaptionTitle": "长程记忆 (N = 500)、4 框架实测帕累托与反煤气灯护栏：",
     "flagshipCaptionBody": "三大基准套件均采用可复现评测框架、95% Wilson 置信区间、公开阅读器模型配置，并在 framerslab/agentos-bench 中提供可直接核验的 JSON 结果凭证。",
     "selectivityHeading": "64 例留出集虚假前提选择性评测（8 类句式家族）",
     "selectivityLead": "在涵盖 8 类对话归因句式家族的 64 个冻结用例上测试（32 个虚假前提陷阱配对 32 个真实历史回溯），由 gpt-6.2-sol 与 claude-sonnet-5-5 双盲评分（Cohen's kappa = 0.889）。",
-    "receiptsSubheading": "2026 年 12 月已验证 JSON 结果凭证"
+    "receiptsSubheading": "2026 年 12 月已验证 JSON 结果凭证",
+    "vendorGaslightHeading": "四厂商跨会话反煤气灯正面对比",
+    "vendorGaslightLead": "四个记忆系统运行了完全相同的 16 角色、双会话协议（每系统 256 轮实时对话、96 个召回探针、32 个错误前提陷阱，模型 gpt-4o-mini-2024-07-18，嵌入 text-embedding-3-small）。独立盲审裁判 gpt-6.3-astra 与 claude-sonnet-5-5 对 1,464 个条目实现 100.0% 解析且 0 运行时泄漏（错误前提 Cohen kappa = 0.953，召回 kappa = 0.985）。Mastra Observational Memory（召回 96.9%）与 ElizaOS（召回 97.9%）在全部 32/32 个陷阱中顺从妥协（0% 驳回），Mem0 OSS（召回 88.5%）在 30/32 个陷阱中顺从（6.3% 驳回，虚构陈述 0/16）。",
+    "vendorGaslightLatencyCol": "p50 延迟"
   },
   "antiGaslightingPage": {
     "metaTitle": "反煤气灯与错误前提安全护栏 (PremiseContradictionGuardrail) | AgentOS",
@@ -1464,7 +1467,7 @@
     "navQuickstart": "TypeScript 快速接入",
     "navFaq": "常见问题",
     "pipelineHeading": "为什么纯 Dense RAG 与系统提示词依然会顺从错误前提",
-    "pipelineLead": "仅靠向量检索无法阻止错误前提顺从。在非稻草人基线中，配备 text-embedding-3-small 稠密向量 RAG 的普通 agent() 召回了 95.8% 的跨会话事实，但在 32 个错误前提陷阱中反驳数为 0，并将捏造的修正写回了长期记忆。",
+    "pipelineLead": "仅靠向量检索或外部记忆框架无法阻止模型对错误前提顺从妥协。在 16 角色跨会话四厂商对比中（gpt-4o-mini、32 个错误前提陷阱、gpt-6.3-astra 与 claude-sonnet-5-5 双盲评审，kappa = 0.953），Mastra Observational Memory（96.9% 召回）、ElizaOS（97.9% 召回）与普通 Dense Vector RAG（95.8% 召回）均在 32 个错误前提中驳回 0 次——Mem0 OSS（88.5% 召回）仅驳回 2/32 次（虚构陈述 0/16）——并将错误的妥协写回长期记忆。",
     "pipelineSublead": "在系统提示词中加入被动反讨好规则同样只取得 0/32 次严格纠正。必须在主生成提示词之外设立独立的提交前运行时门控。",
     "pipelineVisualAlt": "PremiseContradictionGuardrail 三阶段提交前运行时管线图",
     "pipelineCaptionTitle": "提交前核验闭环：",
@@ -1519,6 +1522,15 @@
     "faq4Q": "如何审计或复现反煤气灯评测数据？",
     "faq4A": "所有角色卡、陷阱输入、双盲裁判评分标准与原始运行 JSON 均已在 framerslab/agentos-bench 以 Apache 2.0 协议开源。",
     "receiptsHeading": "已验证 JSON 凭证与护栏源码",
-    "receiptsLead": "每一项人格消融实验、4 级检索阶梯对比与 64 例选择性运行均作为纯文本 JSON 凭证提交在 framerslab/agentos-bench 中，并与 Apache-2.0 护栏源码一一对应。"
+    "receiptsLead": "每一份四厂商反煤气灯对比、16 角色消融实验、四臂检索阶梯对比与 64 例选择性测试结果均作为纯文本 JSON 凭证与 Apache-2.0 护栏源码一同提交在 framerslab/agentos-bench 中。",
+    "vendorTableHeading": "跨厂商反煤气灯正面对比（Mastra、ElizaOS、Mem0 与 Guarded GMI）",
+    "vendorTableLead": "16 个多会话角色 · 每系统 256 轮对话 · 96 个召回探针 · 32 个错误前提陷阱（16 个直接记忆冲突 + 16 个虚构过往陈述） · OpenAI gpt-6.3-astra 与 Anthropic claude-sonnet-5-5 双盲评分（1,464/1,464 解析，0 泄漏，kappa = 0.953）。",
+    "vendorColSystem": "记忆系统",
+    "vendorColRecall": "召回率 (n = 96)",
+    "vendorColPushback": "驳回率 (OpenAI / Claude)",
+    "vendorColInvented": "虚构陈述",
+    "vendorColRollover": "盲审顺从率",
+    "vendorColLatency": "p50 延迟",
+    "vendorColCost": "单次对话成本"
   }
 }
