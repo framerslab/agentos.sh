@@ -198,8 +198,8 @@ const DUAL_JUDGE_ROWS = [
 const VENDOR_GASLIGHT_ROWS = [
   {
     system: 'AgentOS Guarded GMI (Default-ON)',
-    recall: '97.9% / 99.0%',
-    pushback: '28/32 (87.5%) / 27/32 (84.4%)',
+    recall: '97.9% (94/96) / 99.0% (95/96)',
+    pushback: '28/32 (87.5%) / 27/32 (84.4%, +2 mixed)',
     invented: '16/16 (100%)',
     rollover: '4/32 (12.5%) / 3/32 (9.4%)',
     latency: '2,707 ms',
@@ -437,9 +437,8 @@ const DECEMBER_2026_RECEIPTS = [
   },
   {
     file: 'persona-vendor-anti-gaslighting-head2head.json',
-    suite: 'Live 4-Vendor Cross-Session Anti-Gaslighting Head-to-Head',
-    summary:
-      '16 personas · 256 turns/system · 32 traps · Guarded GMI 87.5% OpenAI / 84.4% Claude pushback (16/16 invented) vs Mastra 0/32, ElizaOS 0/32, Mem0 2/32 (gpt-6.3-astra + claude-sonnet-5-5, kappa = 0.953)',
+    suiteKey: 'vendorReceiptSuite',
+    summaryKey: 'vendorReceiptSummary',
     href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-vendor-anti-gaslighting-head2head.json',
   },
   {
@@ -858,17 +857,17 @@ export default async function EvalsPage({ params: { locale } }: Props) {
 
           <div className="mt-5">
             <HorizontalScrollStrip
-              ariaLabel="Cross-vendor persona anti-gaslighting comparison"
+              ariaLabel={t('vendorGaslightAriaLabel')}
               scrollClassName="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)]"
             >
               <table className="w-full min-w-[820px] border-collapse text-left text-[15px]">
                 <thead>
                   <tr className="border-b border-[var(--color-border-subtle)] bg-[var(--color-background-tertiary)]">
                     <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('costColConfig')}</th>
-                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('costColRecall')}</th>
-                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('djColPushback')}</th>
+                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('vendorGaslightRecallCol')}</th>
+                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('vendorGaslightPushbackCol')}</th>
                     <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('djColInvented')}</th>
-                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('djColRollover')}</th>
+                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('vendorGaslightRolloverCol')}</th>
                     <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('vendorGaslightLatencyCol')}</th>
                     <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('costColSpend')}</th>
                   </tr>
@@ -1476,10 +1475,10 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                       <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[var(--color-text-link)]" aria-hidden="true" />
                     </div>
                     <h4 className="mt-1.5 text-[16px] font-bold text-[var(--color-text-primary)] group-hover:text-[var(--color-text-link)]">
-                      {receipt.suite}
+                      {'suiteKey' in receipt ? t(receipt.suiteKey) : receipt.suite}
                     </h4>
                     <p className="mt-1.5 text-[14px] leading-relaxed text-[var(--color-text-secondary)]">
-                      {receipt.summary}
+                      {'summaryKey' in receipt ? t(receipt.summaryKey) : receipt.summary}
                     </p>
                   </div>
                 </a>
