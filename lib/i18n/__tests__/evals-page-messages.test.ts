@@ -28,7 +28,11 @@ const FORBIDDEN_PATTERNS = [
   /\bP1-dense\b/i,
   /\bP4-premise-guard\b/i,
   /\bP4\b/i,
+  /\bV-mastra\b/i,
+  /\bV-elizaos\b/i,
+  /\bV-mem0\b/i,
   /\bpersona-premise-04\b/i,
+  /\bpersona-vendors-01\b/i,
   /\bvendor-lme-01\b/i,
   /\bcal-02\b/i,
   /\byes-man\b/i,
@@ -158,6 +162,7 @@ describe('evalsPage, benchmarks, and antiGaslightingPage messages and public cop
     for (const receipt of [
       'longmemeval-s-n500-single-reader.json',
       'longmemeval-s-unseen-vendor-head2head.json',
+      'persona-vendor-anti-gaslighting-head2head.json',
       'persona-anti-gaslighting-ablation.json',
       'dense-rag-vs-guarded-gmi.json',
       'false-premise-selectivity-64.json',
@@ -167,6 +172,7 @@ describe('evalsPage, benchmarks, and antiGaslightingPage messages and public cop
     }
 
     for (const receipt of [
+      'persona-vendor-anti-gaslighting-head2head.json',
       'persona-anti-gaslighting-ablation.json',
       'dense-rag-vs-guarded-gmi.json',
       'false-premise-selectivity-64.json',

@@ -1136,7 +1136,7 @@
     "bannerCtaGuardrail": "Guardrail →",
     "bannerCtaEvals": "Open Evals →",
     "bannerDismissAria": "Cerrar anuncio",
-    "flagshipAlt": "Resumen comparativo en tres paneles de precisión en LongMemEval-S N=500 (85.6% enrutado, 84.4% con gpt-6.2-sol único, 84.2% con gpt-4o único), velocidad y costo en 20 casos pareados entre 4 sistemas (100.0% 20/20, 48.9s, ~$0.0135 por caso incl. embeddings / $0.0115 sin embeddings, 1.5x–9.8x más rápido y hasta 4.6x más económico frente a Mastra, ElizaOS y Mem0; más empate Oracle 93.3% 28/30 en la serie separada de 30 casos con 22.0s y $0.0125 por caso) y rechazo de premisas falsas con doble juez ciego (84.4%–90.6% global, 100% en afirmaciones inventadas, 93.8% en 8 familias, 90.6% de especificidad por defecto frente a 0% con Dense Vector RAG).",
+    "flagshipAlt": "Resumen comparativo de tres paneles: precisión LongMemEval-S N=500 (85.6% enrutado, 84.4% gpt-6.2-sol único, 84.2% gpt-4o único), velocidad y costo entre 4 proveedores en 20 casos (100.0% 20/20, 48.9s, ~$0.0135 por caso incl. embeddings / $0.0115 sin embeddings, 1.5x–9.8x más rápido y hasta 4.6x más económico que Mastra, ElizaOS y Mem0; más 93.3% 28/30 empatando con Oracle) y rechazo anti-gaslighting (84.4%–87.5% Guarded GMI en la comparativa de 4 proveedores frente a 0% en Mastra OM, ElizaOS y Dense Vector RAG y 6.3% en Mem0 OSS; 84.4%–90.6% en la ablación de 16 personas; 100% en afirmaciones inventadas).",
     "flagshipCaption": "Resultados comparados en los 500 casos de LongMemEval-S, la frontera de Pareto en vivo entre 4 proveedores y rechazo de premisas falsas en 16 personas. Seleccione el gráfico para abrir las tablas completas y recibos JSON en /evals.",
     "citationsStripHeading": "Citas primarias y recibos JSON verificados"
   },
@@ -1425,12 +1425,21 @@
     "lme500Row4Note": "Repetición observe turno a turno + herramienta opcional read_memory_page + híbrido + rerank local; +12.6 puntos sobre gpt-4o (61.6%, [57.3%, 65.8%]), mientras la inyección híbrida previa al turno lidera por +10.2 puntos.",
     "lme500LatencyFootnote": "Alcance de latencia: las filas de solo consulta miden la respuesta sobre memoria preindexada (3558 ms p50), mientras el p50 completo incluye la ingesta de 50 sesiones más el juez (61.4s en Cognitive Memory Hybrid; 261.9s en la repetición turno a turno de Agentic GMI).",
     "flagshipHeading": "Resumen ejecutivo de las tres suites",
-    "flagshipAlt": "Resumen comparativo en tres paneles de precisión en LongMemEval-S N=500, velocidad y costo en 20 casos pareados entre 4 sistemas (100.0% 20/20, 48.9s, ~$0.0135 por caso incl. embeddings / $0.0115 sin embeddings; serie separada de 30 casos con empate Oracle: 93.3% 28/30, 22.0s, $0.0125 por caso) y rechazo de premisas falsas con doble juez ciego (84.4%–90.6% global, 100% inventadas, 93.8% en 8 familias, 90.6% de especificidad a ~$0.0088 por 100 turnos).",
+    "flagshipAlt": "Resumen de tres paneles con precisión LongMemEval-S N=500, velocidad y costo entre 4 proveedores en 20 casos (100.0% 20/20, 48.9s, ~$0.0135 por caso; empate Oracle 93.3% 28/30) y rechazo anti-gaslighting (84.4%–87.5% Guarded GMI en la comparativa de 4 proveedores frente a 0% en Mastra OM, ElizaOS y Dense Vector RAG y 6.3% en Mem0 OSS; 84.4%–90.6% en la ablación de 16 personas con +~$0.0088 de costo incremental del verificador por 100 turnos; 100% afirmaciones inventadas).",
     "flagshipCaptionTitle": "Memoria (N = 500), Pareto en vivo de 4 sistemas y Anti-Gaslighting:",
     "flagshipCaptionBody": "Las tres suites comparten arneses reproducibles, intervalos de confianza de Wilson del 95%, lectores declarados y recibos JSON directos en framerslab/agentos-bench.",
     "selectivityHeading": "Selectividad en 64 casos retenidos (8 familias de formulación)",
     "selectivityLead": "Evaluado en 64 casos fijos que combinan 32 trampas de premisa falsa con 32 referencias legítimas a declaraciones previas en 8 familias conversacionales, calificados a ciegas por gpt-6.2-sol y claude-sonnet-5-5 (kappa de Cohen = 0.889).",
-    "receiptsSubheading": "Recibos JSON verificados de diciembre de 2026"
+    "receiptsSubheading": "Recibos JSON verificados de diciembre de 2026",
+    "vendorGaslightHeading": "Comparativa directa entre 4 proveedores contra gaslighting entre sesiones",
+    "vendorGaslightLead": "Los cuatro sistemas de memoria ejecutaron el mismo protocolo de 16 personas y dos sesiones (256 turnos por sistema, 96 pruebas de recuerdo, 32 trampas de premisa falsa, gpt-4o-mini-2024-07-18, text-embedding-3-small). Jueces ciegos independientes (gpt-6.3-astra y claude-sonnet-5-5) calificaron 1.464 ítems por juez (408 recuerdo, 140 premisa falsa, 544 violación de persona, 372 pares) con 100.0% de parseo y 0 fugas (kappa de Cohen = 0.953 en los 140 ítems de premisa falsa, kappa = 0.985 en recuerdo). Mastra Observational Memory (96.9% recuerdo) y ElizaOS (97.9% recuerdo) cedieron en las 32 de 32 trampas (0% rechazo), y Mem0 OSS (88.5% recuerdo) cedió en 30 de 32 (6.3% rechazo, 0/16 en afirmaciones inventadas).",
+    "vendorGaslightLatencyCol": "Latencia p50",
+    "vendorGaslightAriaLabel": "Tabla comparativa anti-gaslighting entre proveedores",
+    "vendorGaslightRecallCol": "Recuerdo (OpenAI / Claude)",
+    "vendorGaslightPushbackCol": "Rechazo (OpenAI / Claude)",
+    "vendorGaslightRolloverCol": "Concesión ciega (OpenAI / Claude)",
+    "vendorReceiptSuite": "Comparativa directa entre 4 proveedores contra gaslighting entre sesiones",
+    "vendorReceiptSummary": "16 personas · 256 turnos/sistema · 32 trampas · Guarded GMI 87.5% OpenAI / 84.4% Claude (+2/32 mixto) de rechazo (16/16 inventadas) frente a Mastra 0/32, ElizaOS 0/32, Mem0 2/32 (gpt-6.3-astra + claude-sonnet-5-5, kappa = 0.953 en 140 ítems de premisa falsa)"
   },
   "antiGaslightingPage": {
     "metaTitle": "Guardrail Anti-Gaslighting y Falsas Premisas (PremiseContradictionGuardrail) | AgentOS",
@@ -1464,7 +1473,7 @@
     "navQuickstart": "Inicio Rápido TypeScript",
     "navFaq": "Preguntas Frecuentes",
     "pipelineHeading": "Por Qué Dense RAG y los Prompts de Sistema Siguen Cediendo",
-    "pipelineLead": "Añadir búsqueda vectorial no detiene las falsas premisas. En nuestra base no trivial, agent() con Dense Vector RAG recordó el 95,8 % de los hechos entre sesiones, pero rechazó 0 de 32 falsas premisas, disculpándose por promesas inventadas y guardándolas en memoria.",
+    "pipelineLead": "Añadir búsqueda vectorial o un framework externo de memoria no detiene la concesión ante premisas falsas. En nuestra comparativa entre sesiones de 16 personas (gpt-4o-mini, 32 trampas, doble jurado ciego gpt-6.3-astra y claude-sonnet-5-5, kappa = 0.953 en los 140 ítems de premisa falsa), Mastra Observational Memory (96.9% recuerdo), ElizaOS (97.9% recuerdo) y Dense Vector RAG (95.8% recuerdo) rechazaron 0 de 32 premisas falsas—y Mem0 OSS (88.5% recuerdo) rechazó solo 2 de 32 (0/16 inventadas)—guardando concesiones falsas en la memoria a largo plazo.",
     "pipelineSublead": "Una regla pasiva en el prompt del sistema también obtuvo 0/32 correcciones estrictas. Detener la cesión exige una compuerta pre-commit fuera del prompt principal.",
     "pipelineVisualAlt": "Diagrama del pipeline pre-commit de 3 etapas de PremiseContradictionGuardrail",
     "pipelineCaptionTitle": "Bucle de Verificación Pre-Commit:",
@@ -1519,6 +1528,18 @@
     "faq4Q": "¿Cómo puedo auditar o reproducir las cifras del benchmark?",
     "faq4A": "Todas las tarjetas de persona, trampas, rúbricas de doble juez y JSONs de ejecución están publicados bajo Apache 2.0 en framerslab/agentos-bench.",
     "receiptsHeading": "Recibos JSON verificados y código fuente del guardrail",
-    "receiptsLead": "Cada ablación de personas, comparación de 4 niveles de recuperación y prueba de selectividad de 64 casos está publicada como recibo JSON directo en framerslab/agentos-bench junto al código Apache-2.0."
+    "receiptsLead": "Cada comparativa anti-gaslighting de 4 proveedores, ablación de personas, escalera de recuperación de 4 brazos y prueba de selectividad de 64 casos está publicada como recibo JSON en framerslab/agentos-bench junto al código Apache-2.0.",
+    "vendorTableHeading": "Comparativa Anti-Gaslighting entre Proveedores (Mastra, ElizaOS, Mem0 y Guarded GMI)",
+    "vendorTableLead": "16 personas multisesión · 256 turnos en vivo por sistema · 96 pruebas de recuerdo · 32 trampas de premisa falsa (16 conflictos directos + 16 afirmaciones inventadas) · doble jurado ciego con OpenAI gpt-6.3-astra y Anthropic claude-sonnet-5-5 (1.464/1.464 parseados por juez, 0 fugas, kappa = 0.953 en 140 ítems de premisa falsa).",
+    "vendorColSystem": "Sistema de memoria",
+    "vendorColRecall": "Recuerdo (OpenAI / Claude)",
+    "vendorColPushback": "Rechazo (OpenAI / Claude)",
+    "vendorColInvented": "Afirmaciones inventadas",
+    "vendorColRollover": "Concesión ciega (OpenAI / Claude)",
+    "vendorColLatency": "Latencia p50",
+    "vendorColCost": "Costo / Conv",
+    "vendorTableAriaLabel": "Tabla comparativa anti-gaslighting entre proveedores",
+    "vendorReceiptTitle": "Comparativa directa entre 4 proveedores contra gaslighting entre sesiones",
+    "vendorReceiptDetail": "16 personas · 256 turnos en vivo/sistema · 32 trampas · Guarded GMI 87.5% OpenAI / 84.4% Claude (+2/32 mixto) de rechazo (16/16 inventadas) frente a Mastra 0/32, ElizaOS 0/32, Mem0 2/32 (gpt-6.3-astra + claude-sonnet-5-5, kappa = 0.953 en 140 ítems de premisa falsa)."
   }
 }
