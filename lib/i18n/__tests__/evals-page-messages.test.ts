@@ -95,4 +95,89 @@ describe('evalsPage, benchmarks, and antiGaslightingPage messages and public cop
       }
     }
   });
+
+  test('flagship 3-panel SVG, Pareto scatter SVG, result receipts, and primary citations are wired cleanly', () => {
+    const rootDir = path.resolve(__dirname, '../../..');
+    const flagshipSvg = readFileSync(
+      path.join(rootDir, 'public/blog/visuals/agentos-flagship-comparison.svg'),
+      'utf8',
+    );
+    const paretoSvg = readFileSync(
+      path.join(rootDir, 'public/blog/visuals/longmemeval-pareto-scatter.svg'),
+      'utf8',
+    );
+    const benchmarksTsx = readFileSync(
+      path.join(rootDir, 'components/sections/benchmarks-section.tsx'),
+      'utf8',
+    );
+    const evalsPageTsx = readFileSync(
+      path.join(rootDir, 'app/[locale]/evals/page.tsx'),
+      'utf8',
+    );
+    const evalsTabsTsx = readFileSync(
+      path.join(rootDir, 'components/evals/EvalsSuiteTabs.tsx'),
+      'utf8',
+    );
+    const antiGaslightingTsx = readFileSync(
+      path.join(rootDir, 'app/[locale]/anti-gaslighting/page.tsx'),
+      'utf8',
+    );
+
+    expect(flagshipSvg).toContain('viewBox="0 0 1120 640"');
+    expect(paretoSvg).toContain('viewBox="0 0 760 530"');
+
+    for (const [label, content] of [
+      ['agentos-flagship-comparison.svg', flagshipSvg],
+      ['longmemeval-pareto-scatter.svg', paretoSvg],
+      ['benchmarks-section.tsx', benchmarksTsx],
+      ['evals/page.tsx', evalsPageTsx],
+      ['EvalsSuiteTabs.tsx', evalsTabsTsx],
+      ['anti-gaslighting/page.tsx', antiGaslightingTsx],
+    ] as const) {
+      for (const pattern of FORBIDDEN_PATTERNS) {
+        expect(content, `${label} matched ${pattern}`).not.toMatch(pattern);
+      }
+    }
+
+    expect(benchmarksTsx).toContain('/blog/visuals/agentos-flagship-comparison.svg');
+    expect(benchmarksTsx).toContain('[80.7%, 87.1%]');
+    expect(benchmarksTsx).not.toContain('blob/master/vendors/emergence-simple-fast/');
+    expect(benchmarksTsx).toContain('Zep Table 2 (arXiv:2501.13956)');
+    expect(benchmarksTsx).toContain('https://arxiv.org/abs/2410.10813');
+    expect(benchmarksTsx).toContain('https://arxiv.org/abs/2501.13956');
+    expect(benchmarksTsx).toContain('https://arxiv.org/abs/2504.19413');
+    expect(benchmarksTsx).toContain('https://mastra.ai/research/observational-memory');
+    expect(benchmarksTsx).toContain(
+      'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-n500-single-reader.json',
+    );
+    expect(benchmarksTsx).toContain(
+      'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/false-premise-selectivity-64.json',
+    );
+
+    expect(evalsPageTsx).toContain('/blog/visuals/agentos-flagship-comparison.svg');
+    for (const receipt of [
+      'longmemeval-s-n500-single-reader.json',
+      'longmemeval-s-unseen-vendor-head2head.json',
+      'persona-anti-gaslighting-ablation.json',
+      'dense-rag-vs-guarded-gmi.json',
+      'false-premise-selectivity-64.json',
+    ]) {
+      expect(evalsPageTsx).toContain(`results/2026-12/${receipt}`);
+      expect(evalsTabsTsx).toContain(`results/2026-12/${receipt}`);
+    }
+
+    for (const receipt of [
+      'persona-anti-gaslighting-ablation.json',
+      'dense-rag-vs-guarded-gmi.json',
+      'false-premise-selectivity-64.json',
+    ]) {
+      expect(antiGaslightingTsx).toContain(`results/2026-12/${receipt}`);
+    }
+    expect(antiGaslightingTsx).toContain(
+      'https://github.com/framerslab/agentos/blob/master/src/safety/guardrails/builtin/PremiseContradictionGuardrail.ts',
+    );
+    expect(evalsPageTsx).toContain(
+      'https://github.com/framerslab/agentos/blob/master/src/safety/guardrails/builtin/PremiseContradictionGuardrail.ts',
+    );
+  });
 });

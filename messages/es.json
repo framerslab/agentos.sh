@@ -1135,7 +1135,10 @@
     "bannerLeadBody": "0 % → 84,4 %–90,6 % de rechazo global (16/16 afirmaciones inventadas) por +$0.009 incrementales / 100 turnos ($0 y < 0,1 ms en turnos normales).",
     "bannerCtaGuardrail": "Guardrail →",
     "bannerCtaEvals": "Open Evals →",
-    "bannerDismissAria": "Cerrar anuncio"
+    "bannerDismissAria": "Cerrar anuncio",
+    "flagshipAlt": "Resumen comparativo en tres paneles de precisión en LongMemEval-S N=500 (85.6% enrutado, 84.4% con gpt-6.2-sol único, 84.2% con gpt-4o único), velocidad y costo en 20 casos pareados entre 4 sistemas (100.0% 20/20, 48.9s, ~$0.0135 por caso incl. embeddings / $0.0115 sin embeddings, 1.5x–9.8x más rápido y hasta 4.6x más económico frente a Mastra, ElizaOS y Mem0; más empate Oracle 93.3% 28/30 en la serie separada de 30 casos con 22.0s y $0.0125 por caso) y rechazo de premisas falsas con doble juez ciego (84.4%–90.6% global, 100% en afirmaciones inventadas, 93.8% en 8 familias, 90.6% de especificidad por defecto frente a 0% con Dense Vector RAG).",
+    "flagshipCaption": "Resultados comparados en los 500 casos de LongMemEval-S, la frontera de Pareto en vivo entre 4 proveedores y rechazo de premisas falsas en 16 personas. Seleccione el gráfico para abrir las tablas completas y recibos JSON en /evals.",
+    "citationsStripHeading": "Citas primarias y recibos JSON verificados"
   },
   "paracosmBanner": {
     "ariaVisit": "Paracosm: visita paracosm.agentos.sh",
@@ -1420,7 +1423,14 @@
     "lme500Row2Note": "Lector único en cada pregunta sin enrutamiento y con 0 errores ($5.34 en total); supera a Mastra OM gpt-4o (84.23%) y a gpt-4o único (84.2%).",
     "lme500Row3Note": "Línea base con lector único gpt-4o respondiendo las 500 preguntas sin enrutamiento, a la par de Mastra OM gpt-4o (84.23%).",
     "lme500Row4Note": "Repetición observe turno a turno + herramienta opcional read_memory_page + híbrido + rerank local; +12.6 puntos sobre gpt-4o (61.6%, [57.3%, 65.8%]), mientras la inyección híbrida previa al turno lidera por +10.2 puntos.",
-    "lme500LatencyFootnote": "Alcance de latencia: las filas de solo consulta miden la respuesta sobre memoria preindexada (3558 ms p50), mientras el p50 completo incluye la ingesta de 50 sesiones más el juez (61.4s en Cognitive Memory Hybrid; 261.9s en la repetición turno a turno de Agentic GMI)."
+    "lme500LatencyFootnote": "Alcance de latencia: las filas de solo consulta miden la respuesta sobre memoria preindexada (3558 ms p50), mientras el p50 completo incluye la ingesta de 50 sesiones más el juez (61.4s en Cognitive Memory Hybrid; 261.9s en la repetición turno a turno de Agentic GMI).",
+    "flagshipHeading": "Resumen ejecutivo de las tres suites",
+    "flagshipAlt": "Resumen comparativo en tres paneles de precisión en LongMemEval-S N=500, velocidad y costo en 20 casos pareados entre 4 sistemas (100.0% 20/20, 48.9s, ~$0.0135 por caso incl. embeddings / $0.0115 sin embeddings; serie separada de 30 casos con empate Oracle: 93.3% 28/30, 22.0s, $0.0125 por caso) y rechazo de premisas falsas con doble juez ciego (84.4%–90.6% global, 100% inventadas, 93.8% en 8 familias, 90.6% de especificidad a ~$0.0088 por 100 turnos).",
+    "flagshipCaptionTitle": "Memoria (N = 500), Pareto en vivo de 4 sistemas y Anti-Gaslighting:",
+    "flagshipCaptionBody": "Las tres suites comparten arneses reproducibles, intervalos de confianza de Wilson del 95%, lectores declarados y recibos JSON directos en framerslab/agentos-bench.",
+    "selectivityHeading": "Selectividad en 64 casos retenidos (8 familias de formulación)",
+    "selectivityLead": "Evaluado en 64 casos fijos que combinan 32 trampas de premisa falsa con 32 referencias legítimas a declaraciones previas en 8 familias conversacionales, calificados a ciegas por gpt-6.2-sol y claude-sonnet-5-5 (kappa de Cohen = 0.889).",
+    "receiptsSubheading": "Recibos JSON verificados de diciembre de 2026"
   },
   "antiGaslightingPage": {
     "metaTitle": "Guardrail Anti-Gaslighting y Falsas Premisas (PremiseContradictionGuardrail) | AgentOS",
@@ -1507,6 +1517,8 @@
     "faq3Q": "¿Por qué no basta con añadir una instrucción en el system prompt?",
     "faq3A": "Probamos una regla dedicada en el system prompt en las mismas 16 personas y 32 trampas: logró 0/32 correcciones estrictas porque el sesgo RLHF domina durante la decodificación.",
     "faq4Q": "¿Cómo puedo auditar o reproducir las cifras del benchmark?",
-    "faq4A": "Todas las tarjetas de persona, trampas, rúbricas de doble juez y JSONs de ejecución están publicados bajo Apache 2.0 en framerslab/agentos-bench."
+    "faq4A": "Todas las tarjetas de persona, trampas, rúbricas de doble juez y JSONs de ejecución están publicados bajo Apache 2.0 en framerslab/agentos-bench.",
+    "receiptsHeading": "Recibos JSON verificados y código fuente del guardrail",
+    "receiptsLead": "Cada ablación de personas, comparación de 4 niveles de recuperación y prueba de selectividad de 64 casos está publicada como recibo JSON directo en framerslab/agentos-bench junto al código Apache-2.0."
   }
 }

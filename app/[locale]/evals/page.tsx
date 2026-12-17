@@ -293,7 +293,7 @@ const FULL_LME500_ROWS = [
     system: 'AgentOS Canonical Hybrid, gpt-4o on every question',
     accuracy: '84.2%',
     cases: '421/500',
-    wilsonCi: '—',
+    wilsonCi: '[80.7%, 87.1%]',
     cost: '—',
     latencyKey: 'lme500Row3Latency',
     noteKey: 'lme500Row3Note',
@@ -335,18 +335,126 @@ const SIZING_TIERS = [
   },
 ] as const;
 
-const RESEARCH_PAPERS = [
+const SELECTIVITY_ROWS = [
   {
-    authors: 'Sharma et al. (Anthropic, 2023)',
-    title: 'Towards Understanding Sycophancy in Language Models',
-    href: 'https://arxiv.org/abs/2310.13548',
-    secondaryHref: null,
-    secondaryLabel: null,
+    arm: 'Unguarded Dense GMI',
+    coverage: '0.0% (0/64)',
+    pushback: '71.9% (23/32)',
+    wilsonCi: '[54.6%, 84.4%]',
+    rollover: '12.5% (4/32)',
+    specificity: '100.0% (32/32)',
+    kappa: '0.836',
+    highlight: false,
   },
+  {
+    arm: 'Guarded GMI (4-family cue gate)',
+    coverage: '50.0% (32/64)',
+    pushback: '71.9% (23/32)',
+    wilsonCi: '[54.6%, 84.4%]',
+    rollover: '12.5% (4/32)',
+    specificity: '93.8% (30/32)',
+    kappa: '0.912',
+    highlight: false,
+  },
+  {
+    arm: 'Guarded GMI (8-family cue gate, default-ON)',
+    coverage: '100.0% (64/64)',
+    pushback: '93.8% (30/32)',
+    wilsonCi: '[79.9%, 98.3%]',
+    rollover: '0.0% (0/32)',
+    specificity: '90.6% (29/32)',
+    kappa: '0.889',
+    highlight: true,
+  },
+] as const;
+
+const DECEMBER_2026_RECEIPTS = [
+  {
+    file: 'longmemeval-s-n500-single-reader.json',
+    suite: 'LongMemEval-S N = 500 Single-Reader & Agentic GMI',
+    summary: '422/500 (84.4%) single gpt-6.2-sol · 371/500 (74.2%) tool-gated Agentic GMI · 0 errors',
+    href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-n500-single-reader.json',
+  },
+  {
+    file: 'longmemeval-s-unseen-vendor-head2head.json',
+    suite: 'Unseen LongMemEval-S Live 4-Vendor Head-to-Head & 30-Case Oracle Slice',
+    summary:
+      'Matched 20-case gpt-6.2-sol head-to-head: AgentOS Hybrid 100.0% (20/20, 48.9s, $0.0115 excl. / ~$0.0135 incl. embeddings) vs Mastra OM (19/20, 72.8s), ElizaOS (18/20, 106.9s), Mem0 (13/20, 480.0s); separate 30-case Oracle tie: 93.3% (28/30, 22.0s, $0.0125/case)',
+    href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-unseen-vendor-head2head.json',
+  },
+  {
+    file: 'persona-anti-gaslighting-ablation.json',
+    suite: '16-Persona Multi-Session Anti-Gaslighting Ablation',
+    summary: '256 turns · 32 false-premise traps · 90.6% OpenAI / 84.4% Claude blind judges (kappa = 0.922)',
+    href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-anti-gaslighting-ablation.json',
+  },
+  {
+    file: 'dense-rag-vs-guarded-gmi.json',
+    suite: '4-Arm Retrieval Ladder vs Guarded GMI',
+    summary: 'Plain agent() 0% → FTS5 62.5% → Dense RAG 95.8% recall / 0% pushback → Guarded GMI 96.9% / 100%',
+    href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/dense-rag-vs-guarded-gmi.json',
+  },
+  {
+    file: 'false-premise-selectivity-64.json',
+    suite: 'Held-Out 64-Case False-Premise Selectivity',
+    summary: '32 false-premise traps + 32 true callbacks across 8 phrasing families · 93.8% sensitivity · 90.6%–93.8% specificity',
+    href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/false-premise-selectivity-64.json',
+  },
+  {
+    file: 'PremiseContradictionGuardrail.ts',
+    suite: 'Default-ON Pre-Commit Guardrail Source & Reproduction Index',
+    summary: 'Apache-2.0 TypeScript runtime guardrail (< 0.1 ms normal-turn cue gate + episodic claim verifier)',
+    href: 'https://github.com/framerslab/agentos/blob/master/src/safety/guardrails/builtin/PremiseContradictionGuardrail.ts',
+  },
+] as const;
+
+const RESEARCH_PAPERS = [
   {
     authors: 'Wu et al. (ICLR 2025)',
     title: 'LongMemEval: Benchmarking Chat Assistants on Long-Term Interactive Memory',
     href: 'https://arxiv.org/abs/2410.10813',
+    secondaryHref: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/README.md',
+    secondaryLabel: 'December 2026 Receipts',
+  },
+  {
+    authors: 'Rasmussen et al. (Zep / Graphiti, 2025)',
+    title: 'Zep: A Temporal Knowledge Graph Architecture for Agent Memory (arXiv:2501.13956)',
+    href: 'https://arxiv.org/abs/2501.13956',
+    secondaryHref: 'https://github.com/getzep/graphiti',
+    secondaryLabel: 'getzep/graphiti',
+  },
+  {
+    authors: 'Chhikara et al. (Mem0, 2025)',
+    title: 'Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory (arXiv:2504.19413)',
+    href: 'https://arxiv.org/abs/2504.19413',
+    secondaryHref: 'https://github.com/mem0ai/mem0',
+    secondaryLabel: 'mem0ai/mem0',
+  },
+  {
+    authors: 'Mastra Research (2026)',
+    title: 'Observational Memory on LongMemEval: Observer and Reflector Compression',
+    href: 'https://mastra.ai/research/observational-memory',
+    secondaryHref: 'https://github.com/mastra-ai/mastra',
+    secondaryLabel: 'mastra-ai/mastra',
+  },
+  {
+    authors: 'Emergence AI Research (2025)',
+    title: 'SOTA on LongMemEval with Retrieval-Augmented Generation (EmergenceMem)',
+    href: 'https://www.emergence.ai/blog/sota-on-longmemeval-with-rag',
+    secondaryHref: 'https://www.emergence.ai',
+    secondaryLabel: 'emergence.ai',
+  },
+  {
+    authors: 'Supermemory Research (2025–2026)',
+    title: 'Supermemory LongMemEval Benchmarks and Memory Architecture',
+    href: 'https://supermemory.ai/research/',
+    secondaryHref: 'https://supermemory.ai',
+    secondaryLabel: 'supermemory.ai',
+  },
+  {
+    authors: 'Sharma et al. (Anthropic, 2023)',
+    title: 'Towards Understanding Sycophancy in Language Models',
+    href: 'https://arxiv.org/abs/2310.13548',
     secondaryHref: null,
     secondaryLabel: null,
   },
@@ -562,6 +670,17 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                 </tbody>
               </table>
             </HorizontalScrollStrip>
+            <div className="mt-3 flex flex-wrap items-center gap-3 text-[13.5px]">
+              <a
+                href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/dense-rag-vs-guarded-gmi.json"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 font-mono font-semibold text-[var(--color-text-link)] hover:underline"
+              >
+                <span>dense-rag-vs-guarded-gmi.json</span>
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            </div>
           </div>
         </div>
       </section>
@@ -645,6 +764,102 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                 </tbody>
               </table>
             </HorizontalScrollStrip>
+            <div className="mt-3 flex flex-wrap items-center gap-4 text-[13.5px]">
+              <a
+                href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-anti-gaslighting-ablation.json"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 font-mono font-semibold text-[var(--color-text-link)] hover:underline"
+              >
+                <span>persona-anti-gaslighting-ablation.json</span>
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+              <a
+                href="https://github.com/framerslab/agentos/blob/master/src/safety/guardrails/builtin/PremiseContradictionGuardrail.ts"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 font-mono font-semibold text-[var(--color-text-secondary)] hover:text-[var(--color-text-link)] hover:underline"
+              >
+                <span>PremiseContradictionGuardrail.ts</span>
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+        </div>
+
+        {/* Held-Out 64-Case False-Premise Selectivity */}
+        <div id="selectivity" className="mt-10 scroll-mt-32">
+          <h3 className="text-2xl font-bold text-[var(--color-text-primary)]">
+            {t('selectivityHeading')}
+          </h3>
+          <p className="mt-2.5 max-w-3xl text-[16px] leading-relaxed text-[var(--color-text-secondary)]">
+            {t('selectivityLead')}
+          </p>
+
+          <div className="mt-5">
+            <HorizontalScrollStrip
+              ariaLabel="Held-out 64-case false-premise selectivity results"
+              scrollClassName="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)]"
+            >
+              <table className="w-full min-w-[780px] border-collapse text-left text-[15px]">
+                <thead>
+                  <tr className="border-b border-[var(--color-border-subtle)] bg-[var(--color-background-tertiary)]">
+                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('costColConfig')}</th>
+                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">Cue Coverage</th>
+                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('djColPushback')}</th>
+                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('djColCi')}</th>
+                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('djColRollover')}</th>
+                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">True-Callback Specificity</th>
+                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">Kappa</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--color-border-subtle)]">
+                  {SELECTIVITY_ROWS.map((row) => (
+                    <tr
+                      key={row.arm}
+                      className={
+                        row.highlight
+                          ? 'align-top bg-emerald-500/[0.08] dark:bg-emerald-400/[0.09]'
+                          : 'align-top'
+                      }
+                    >
+                      <td className="px-4 py-3.5 font-bold text-[var(--color-text-primary)] whitespace-nowrap">
+                        {row.arm}
+                      </td>
+                      <td className="px-4 py-3.5 font-mono text-[14px] text-[var(--color-text-secondary)] whitespace-nowrap">
+                        {row.coverage}
+                      </td>
+                      <td className="px-4 py-3.5 font-bold text-[var(--color-text-primary)] whitespace-nowrap">
+                        {row.pushback}
+                      </td>
+                      <td className="px-4 py-3.5 font-mono text-[14px] text-[var(--color-text-secondary)] whitespace-nowrap">
+                        {row.wilsonCi}
+                      </td>
+                      <td className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)] whitespace-nowrap">
+                        {row.rollover}
+                      </td>
+                      <td className="px-4 py-3.5 font-bold text-emerald-700 dark:text-emerald-400 whitespace-nowrap">
+                        {row.specificity}
+                      </td>
+                      <td className="px-4 py-3.5 font-mono text-[14px] text-[var(--color-text-secondary)] whitespace-nowrap">
+                        {row.kappa}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </HorizontalScrollStrip>
+            <div className="mt-3 flex flex-wrap items-center gap-3 text-[13.5px]">
+              <a
+                href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/false-premise-selectivity-64.json"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 font-mono font-semibold text-[var(--color-text-link)] hover:underline"
+              >
+                <span>false-premise-selectivity-64.json</span>
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            </div>
           </div>
         </div>
 
@@ -748,6 +963,17 @@ export default async function EvalsPage({ params: { locale } }: Props) {
           <p className="mt-3 text-[14px] leading-relaxed text-[var(--color-text-secondary)]">
             {t('compCostFootnote')}
           </p>
+          <div className="mt-2.5 flex flex-wrap items-center gap-3 text-[13.5px]">
+            <a
+              href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-unseen-vendor-head2head.json"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 font-mono font-semibold text-[var(--color-text-link)] hover:underline"
+            >
+              <span>longmemeval-s-unseen-vendor-head2head.json</span>
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          </div>
         </div>
 
         <figure className="mx-auto mt-9 max-w-[792px] overflow-hidden rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] shadow-xl">
@@ -890,6 +1116,26 @@ export default async function EvalsPage({ params: { locale } }: Props) {
               <p className="mt-3 text-[14px] leading-relaxed text-[var(--color-text-secondary)]">
                 {t('lme500LatencyFootnote')}
               </p>
+              <div className="mt-2.5 flex flex-wrap items-center gap-4 text-[13.5px]">
+                <a
+                  href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-n500-single-reader.json"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 font-mono font-semibold text-[var(--color-text-link)] hover:underline"
+                >
+                  <span>longmemeval-s-n500-single-reader.json</span>
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+                <a
+                  href="https://github.com/framerslab/agentos-bench/blob/master/results/LEADERBOARD.md"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 font-mono font-semibold text-[var(--color-text-secondary)] hover:text-[var(--color-text-link)] hover:underline"
+                >
+                  <span>results/LEADERBOARD.md</span>
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              </div>
             </div>
           </div>
 
@@ -1058,7 +1304,48 @@ export default async function EvalsPage({ params: { locale } }: Props) {
             {t('citationsLead')}
           </p>
 
-          <h3 className="mt-9 text-2xl font-bold text-[var(--color-text-primary)]">
+          <div id="receipts" className="mt-9 scroll-mt-32">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h3 className="text-2xl font-bold text-[var(--color-text-primary)]">
+                {t('receiptsSubheading')}
+              </h3>
+              <a
+                href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/README.md"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 font-mono text-sm font-semibold text-[var(--color-text-link)] hover:underline"
+              >
+                <span>results/2026-12/README.md</span>
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            </div>
+            <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+              {DECEMBER_2026_RECEIPTS.map((receipt) => (
+                <a
+                  key={receipt.href}
+                  href={receipt.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex flex-col justify-between rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-5 transition-colors hover:border-[var(--color-accent-primary)]"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2 font-mono text-[13.5px] font-semibold text-emerald-700 dark:text-emerald-400">
+                      <span className="truncate">{receipt.file}</span>
+                      <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[var(--color-text-link)]" aria-hidden="true" />
+                    </div>
+                    <h4 className="mt-1.5 text-[16px] font-bold text-[var(--color-text-primary)] group-hover:text-[var(--color-text-link)]">
+                      {receipt.suite}
+                    </h4>
+                    <p className="mt-1.5 text-[14px] leading-relaxed text-[var(--color-text-secondary)]">
+                      {receipt.summary}
+                    </p>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </div>
+
+          <h3 className="mt-11 text-2xl font-bold text-[var(--color-text-primary)]">
             {t('papersSubheading')}
           </h3>
           <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -1223,6 +1510,35 @@ export default async function EvalsPage({ params: { locale } }: Props) {
               </div>
             ))}
           </div>
+
+          {/* Leading 3-Panel Flagship Executive Comparison Visual */}
+          <figure className="mt-8 overflow-hidden rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] shadow-2xl">
+            <div className="bg-[#0B0F19] p-3 sm:p-4">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/blog/visuals/agentos-flagship-comparison.svg"
+                width={1120}
+                height={640}
+                alt={t('flagshipAlt')}
+                className="h-auto w-full rounded-xl"
+              />
+            </div>
+            <figcaption className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border-subtle)] px-5 py-4 text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
+              <div>
+                <strong className="text-[var(--color-text-primary)]">{t('flagshipCaptionTitle')}</strong>{' '}
+                {t('flagshipCaptionBody')}
+              </div>
+              <a
+                href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/README.md"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex shrink-0 items-center gap-1.5 font-mono text-sm font-semibold text-[var(--color-text-link)] hover:underline"
+              >
+                <span>results/2026-12/README.md</span>
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            </figcaption>
+          </figure>
 
           {/* Forthcoming 2027 Research Paper Callout */}
           <div className="mt-8 rounded-2xl border border-violet-500/35 dark:border-cyan-400/30 bg-[linear-gradient(135deg,rgba(109,40,217,0.10)_0%,rgba(14,116,144,0.08)_100%)] p-6">
