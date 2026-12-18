@@ -138,8 +138,16 @@ The CLI flags used for these runs are in [`framerslab/agentos-bench`](https://gi
 git clone https://github.com/framerslab/agentos-bench
 cd agentos-bench && pnpm install && pnpm add @framers/agentos@0.24.7 && pnpm build
 
-# Held-out LongMemEval-S with dense recall + Layer 1 entity graph + Layer 2 GraphRAG
-# (Add --recall hybrid to test the hybrid + GraphRAG configuration)
+# 1. Generate and cache answers while producing the OpenAI Judge column (gpt-6.2-sol)
+#    (Add --recall hybrid to test the hybrid + GraphRAG configuration)
+pnpm bench run longmemeval-s \
+  --driver souled --souled-mode gmi-memory \
+  --reader gpt-6.2-sol \
+  --embedder-model text-embedding-3-small \
+  --turn-dates all --graph-activation --graphrag \
+  --judge-model gpt-6.2-sol
+
+# 2. Re-grade the same cached answers with Claude to produce the Claude Judge column
 pnpm bench run longmemeval-s \
   --driver souled --souled-mode gmi-memory \
   --reader gpt-6.2-sol \
