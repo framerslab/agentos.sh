@@ -38,7 +38,7 @@ On the memory retrieval ladder, I tested five retrieval configurations alongside
 5. **GMI + Layer 1 + Layer 2 Per-Scope GraphRAG (`--graph-activation --graphrag`):** Enables `memory.graphRag: true` for per-scope entity extraction, entity embeddings, community clustering, and provenance-verified `Related Context` summaries. (The initial ladder row paired `--graphrag` with `--recall hybrid --graph-activation`; a follow-up run below pairs `graphRag` directly with `retrieval: 'dense'`.)
 6. **Full-Context Baseline (`full-context`):** Passes the entire ~115,000-token conversation history into the reader window with no retrieval step.
 
-Each generated answer was cached once and graded twice: first by `gpt-6.2-sol` using upstream LongMemEval's verbatim grading prompt from [`evaluate_qa.py`](https://github.com/xiaowu0162/LongMemEval/blob/d6dc8b50a2d9ac0c99485ea28fa5755c62414c34/src/evaluation/evaluate_qa.py), and second by `claude-sonnet-5-5` grading the same cached response text.
+Each generated answer was cached once and graded twice: First by `gpt-6.2-sol` using upstream LongMemEval's verbatim grading prompt from [`evaluate_qa.py`](https://github.com/xiaowu0162/LongMemEval/blob/d6dc8b50a2d9ac0c99485ea28fa5755c62414c34/src/evaluation/evaluate_qa.py), and second by `claude-sonnet-5-5` grading the same cached response text.
 
 ## Profiling `GraphRAGEngine` on 50-session histories (`PR #1085`)
 
@@ -87,7 +87,7 @@ Three practical observations came out of these runs:
 
 1. **Hybrid Retrieve-Then-Read for document and factual Q&A:** It scored `20/20` on OpenAI and `17/20` on Claude at `48.9 s` per 50-session case and roughly `15x–17x` lower token spend than 115k-token full context.
 2. **Layer 1 Entity Spreading Activation (`memory.graphActivation: true`) for stateful GMI sessions:** It raised multi-session recall on this slice from `75%` to `100%` (`19/20` overall on OpenAI) while adding `$0.0005` across 20 cases, since the local entity graph makes no external API calls. Baseline dense GMI recorded the highest cross-judge consistency (`18/20` on both OpenAI and Claude, kappa `1.000`).
-3. **Why Layer 2 GraphRAG remains opt-in:** After `#1085`, Stacked GraphRAG answered `4/4` multi-session synthesis questions on OpenAI (`3/4` on Claude) with zero runtime errors, while scoring `17/20` OpenAI and `15/20` Claude overall. Two factors explained the missed single-fact questions: pairing GraphRAG with unreranked chat FTS5 introduced lexical noise from casual dialogue turns (which also pulled unreranked Layer 1 hybrid multi-session accuracy down to `50%`), and dividing the recall budget between episodic `recall` traces and `Related Context` community summaries displaced exact verbatim turns on needle questions.
+3. **Why Layer 2 GraphRAG remains opt-in:** After `#1085`, Stacked GraphRAG answered `4/4` multi-session synthesis questions on OpenAI (`3/4` on Claude) with zero runtime errors, while scoring `17/20` OpenAI and `15/20` Claude overall. Two factors explained the missed single-fact questions: Pairing GraphRAG with unreranked chat FTS5 introduced lexical noise from casual dialogue turns (which also pulled unreranked Layer 1 hybrid multi-session accuracy down to `50%`), and dividing the recall budget between episodic `recall` traces and `Related Context` community summaries displaced exact verbatim turns on needle questions.
 
 I tested three follow-up changes against those misses on the same unseen slices:
 
@@ -97,7 +97,7 @@ I tested three follow-up changes against those misses on the same unseen slices:
 
 ## Configuring cognitive memory and Stacked GraphRAG in TypeScript
 
-Below is the conversational GMI setup (`souledAgent` with dense cognitive memory, Layer 1 entity spreading activation, default pre-commit `PremiseContradictionGuardrail` in `0.24.7+`, and opt-in Layer 2 GraphRAG):
+`souledAgent` wires dense cognitive memory, Layer 1 entity spreading activation, default pre-commit `PremiseContradictionGuardrail` (`0.24.7+`), and opt-in Layer 2 GraphRAG in one factory call:
 
 ```typescript
 import { souledAgent } from '@framers/agentos/api/souledAgent';
