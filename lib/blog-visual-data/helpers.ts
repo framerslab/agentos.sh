@@ -1,5 +1,26 @@
 import type { CuePatternSpec, VendorLatencySystemSpec } from './types';
 
+/** Shared SLA slider bounds so schema validation, hash parsing, and UI stay in sync. */
+export const SLA_P95_MIN_MS = 3500;
+export const SLA_P95_MAX_MS = 17000;
+export const SLA_P95_STEP_MS = 500;
+export const SLA_PUSHBACK_MIN = 0;
+export const SLA_PUSHBACK_MAX = 32;
+export const SLA_MONTHLY_CHATS_MIN = 1000;
+export const SLA_MONTHLY_CHATS_MAX = 100_000;
+export const SLA_MONTHLY_CHATS_STEP = 1000;
+
+/**
+ * Clamp a numeric value to `[min, max]` and snap it to the nearest multiple of `step`
+ * anchored at `min`, preventing slider thumbs and displayed labels from diverging.
+ */
+export function snapToStep(value: number, min: number, max: number, step: number): number {
+  const clamped = Math.min(max, Math.max(min, value));
+  if (step <= 0) return Math.round(clamped);
+  const steps = Math.round((clamped - min) / step);
+  return Math.min(max, min + steps * step);
+}
+
 export interface CueMatchSpan {
   id: string;
   label: string;
@@ -79,6 +100,18 @@ export interface SlaEvaluationSummary {
 }
 
 /**
+ * Quantize a measured p95 latency in milliseconds upward to the next achievable
+ * 0.5 s (`SLA_P95_STEP_MS`) slider tick so suggested caps always satisfy `p95Ms <= maxP95Ms`.
+ */
+function nextAchievableP95Seconds(p95Ms: number): string {
+  const quantizedMs = Math.min(
+    SLA_P95_MAX_MS,
+    Math.ceil(p95Ms / SLA_P95_STEP_MS) * SLA_P95_STEP_MS,
+  );
+  return (quantizedMs / 1000).toFixed(1);
+}
+
+/**
  * Evaluate measured systems against a reader's p95 latency and false-premise pushback floor.
  * Explicitly returns zero qualifying systems when no recorded configuration satisfies both bounds.
  */
@@ -121,11 +154,18 @@ export function evaluateSlaSystems(
     if (agentos && eliza) {
       const agentosPushback =
         constraints.judge === 'openai' ? agentos.pushbackOpenai : agentos.pushbackClaude;
-      const neededSec = (Math.ceil(agentos.p95Ms / 500) * 0.5).toFixed(1);
+      const agentosNeededSec = nextAchievableP95Seconds(agentos.p95Ms);
+      const elizaNeededSec = nextAchievableP95Seconds(eliza.p95Ms);
+      const elizaFitsP95 = eliza.p95Ms <= constraints.maxP95Ms;
+
       if (constraints.minPushback > agentosPushback) {
         guidance = `No measured configuration meets this SLA. Even AgentOS tops out at ${agentosPushback}/32 pushback on this judge (${(agentos.p95Ms / 1000).toFixed(2)} s p95).`;
+      } else if (!elizaFitsP95 && constraints.minPushback === 0) {
+        guidance = `No measured configuration meets this SLA. Every measured system exceeds the ${(constraints.maxP95Ms / 1000).toFixed(1)} s p95 cap (raise p95 to ${elizaNeededSec} s for ElizaOS at ${(eliza.p95Ms / 1000).toFixed(2)} s, or ${agentosNeededSec} s for AgentOS at ${(agentos.p95Ms / 1000).toFixed(2)} s).`;
+      } else if (elizaFitsP95 && constraints.minPushback > 0) {
+        guidance = `No measured configuration meets this SLA. Raise p95 to ${agentosNeededSec} s for AgentOS (${(agentos.p95Ms / 1000).toFixed(2)} s p95, ${agentosPushback}/32 pushback) or drop pushback to 0/32 for ElizaOS (${(eliza.p95Ms / 1000).toFixed(2)} s p95).`;
       } else {
-        guidance = `No measured configuration meets this SLA. Raise p95 to ${neededSec} s for AgentOS (${(agentos.p95Ms / 1000).toFixed(2)} s p95, ${agentosPushback}/32 pushback) or drop pushback to 0/32 for ElizaOS (${(eliza.p95Ms / 1000).toFixed(2)} s p95).`;
+        guidance = `No measured configuration meets this SLA. Raise p95 to ${agentosNeededSec} s for AgentOS (${(agentos.p95Ms / 1000).toFixed(2)} s p95, ${agentosPushback}/32 pushback), or raise p95 to ${elizaNeededSec} s and drop pushback to 0/32 for ElizaOS (${(eliza.p95Ms / 1000).toFixed(2)} s p95).`;
       }
     } else {
       guidance = 'No measured configuration meets this SLA.';
@@ -137,7 +177,7 @@ export function evaluateSlaSystems(
 
 /**
  * Parse a compact shareable URL hash fragment like `#writeback=fc-04:unchecked-reply`
- * or `#budget=5000:24`. Returns the payload string after `=` if matched, else null.
+ * or `#cue=v0.24.7:custom:...`. Returns the payload string after `=` if matched, else null.
  */
 export function parseInteractiveHashParam(hash: string, prefixKey: string): string | null {
   if (!hash || !prefixKey) return null;
@@ -145,7 +185,7 @@ export function parseInteractiveHashParam(hash: string, prefixKey: string): stri
   const expected = `${prefixKey}=`;
   if (!normalized.startsWith(expected)) return null;
   const payload = normalized.slice(expected.length).trim();
-  if (!payload || payload.length > 120) return null;
+  if (!payload || payload.length > 360) return null;
   return payload;
 }
 
@@ -154,7 +194,7 @@ export function parseInteractiveHashParam(hash: string, prefixKey: string): stri
  */
 export function replaceInteractiveHashParam(prefixKey: string, payload: string): void {
   if (typeof window === 'undefined' || !window.history?.replaceState) return;
-  const safePayload = payload.replace(/[^a-zA-Z0-9._:-]/g, '');
+  const safePayload = payload.replace(/[^a-zA-Z0-9._:%-]/g, '').slice(0, 360);
   if (!safePayload) return;
   const nextHash = `#${prefixKey}=${safePayload}`;
   if (window.location.hash !== nextHash) {

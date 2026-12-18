@@ -1,9 +1,7 @@
-import guardrailTelemetryJson from './guardrail-telemetry.json';
-import writebackSession3Json from './writeback-session3.json';
-import type { GuardrailTelemetryDataset, WritebackSession3Dataset } from './types';
-
-export const GUARDRAIL_TELEMETRY_DATASET =
-  guardrailTelemetryJson as unknown as GuardrailTelemetryDataset;
-
-export const WRITEBACK_SESSION3_DATASET =
-  writebackSession3Json as unknown as WritebackSession3Dataset;
+/**
+ * Re-exports the pinned blog visual datasets from split modules.
+ * Components should import `./writeback` or `./telemetry` directly inside
+ * lazy-loaded chunks to avoid bundling unused receipts on unrelated pages.
+ */
+export { GUARDRAIL_TELEMETRY_DATASET } from './telemetry';
+export { WRITEBACK_SESSION3_DATASET } from './writeback';

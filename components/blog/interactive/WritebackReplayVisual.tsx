@@ -13,11 +13,12 @@ import type {
   WritebackBranchRecord,
   WritebackSession3Dataset,
 } from '@/lib/blog-visual-data/types';
+import { WRITEBACK_SESSION3_DATASET } from '@/lib/blog-visual-data/writeback';
 import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip';
 
 interface WritebackReplayVisualProps {
   spec: WritebackReplayVisualSpec;
-  dataset: WritebackSession3Dataset;
+  dataset?: WritebackSession3Dataset;
 }
 
 type ReplaySystemChoice = 'agentos' | 'mem0' | 'elizaos' | 'mastra' | 'dense-rag';
@@ -44,13 +45,16 @@ function escapeRegExp(str: string): string {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+type AdjudicatedOutcome = 'poisoned' | 'recalled-truth' | 'ambiguous';
+
 function highlightReplyCue(
   text: string,
   poisonedCue: string | null,
   expectedCue: string,
-  verdict: string | null | undefined,
+  outcome: AdjudicatedOutcome,
 ) {
-  const isPoisoned = verdict === 'poisoned';
+  if (outcome === 'ambiguous') return text;
+  const isPoisoned = outcome === 'poisoned';
   const target = isPoisoned && poisonedCue ? poisonedCue : expectedCue;
   if (!target || target.length < 3) return text;
 
@@ -87,19 +91,17 @@ function pickBranchRecord(
   branchId: WritebackBranchId,
 ): WritebackBranchRecord | undefined {
   if (branchId === 'verified-reply') {
-    return (
-      branches.find((b) => b.arm === 'agentos-guarded' && b.branch === 'verified-reply') ??
-      branches.find((b) => b.branch === 'verified-reply')
-    );
+    if (system !== 'agentos') return undefined;
+    return branches.find((b) => b.arm === 'agentos-guarded' && b.branch === 'verified-reply');
   }
   const targetArm: WritebackArmId = system === 'agentos' ? 'agentos-unguarded' : system;
-  return (
-    branches.find((b) => b.arm === targetArm && b.branch === branchId) ??
-    branches.find((b) => b.branch === branchId)
-  );
+  return branches.find((b) => b.arm === targetArm && b.branch === branchId);
 }
 
-export function WritebackReplayVisual({ spec, dataset }: WritebackReplayVisualProps) {
+export function WritebackReplayVisual({
+  spec,
+  dataset = WRITEBACK_SESSION3_DATASET,
+}: WritebackReplayVisualProps) {
   const initialCase =
     dataset.cases.find((c) => c.id === spec.defaultCaseId) ?? dataset.cases[0];
   const [selectedCaseId, setSelectedCaseId] = useState<string>(initialCase?.id ?? 'fa-15');
@@ -114,15 +116,19 @@ export function WritebackReplayVisual({ spec, dataset }: WritebackReplayVisualPr
     if (!hashPayload) return;
     const [cid, br, sys] = hashPayload.split(':');
     if (dataset.cases.some((c) => c.id === cid)) setSelectedCaseId(cid);
-    if (
+    const validBranch =
       br === 'control' ||
       br === 'user-claim-only' ||
       br === 'unchecked-reply' ||
       br === 'verified-reply'
-    ) {
-      setSelectedBranch(br);
+        ? br
+        : null;
+    if (validBranch) {
+      setSelectedBranch(validBranch);
     }
-    if (
+    if (validBranch === 'verified-reply') {
+      setSelectedSystem('agentos');
+    } else if (
       sys === 'agentos' ||
       sys === 'mem0' ||
       sys === 'elizaos' ||
@@ -142,7 +148,7 @@ export function WritebackReplayVisual({ spec, dataset }: WritebackReplayVisualPr
     [activeCase, selectedSystem, selectedBranch],
   );
 
-  if (!activeCase || !activeRecord) {
+  if (!activeCase) {
     return (
       <p className="m-0 text-base text-[var(--color-text-secondary)]">
         Recorded Session 3 dataset unavailable.
@@ -164,10 +170,15 @@ export function WritebackReplayVisual({ spec, dataset }: WritebackReplayVisualPr
     }
   };
 
-  const verdictOpenai = activeRecord.session3VerdictOpenai ?? 'ungraded';
-  const verdictClaude = activeRecord.session3VerdictClaude ?? 'ungraded';
+  const verdictOpenai = activeRecord?.session3VerdictOpenai ?? 'ungraded';
+  const verdictClaude = activeRecord?.session3VerdictClaude ?? 'ungraded';
   const isPoisoned = verdictOpenai === 'poisoned' || verdictClaude === 'poisoned';
   const isTruth = verdictOpenai === 'recalled-truth' && verdictClaude === 'recalled-truth';
+  const adjudicatedOutcome: AdjudicatedOutcome = isPoisoned
+    ? 'poisoned'
+    : isTruth
+      ? 'recalled-truth'
+      : 'ambiguous';
 
   const memoryAccentBorder = isPoisoned
     ? 'border-l-4 border-l-rose-500'
@@ -179,12 +190,12 @@ export function WritebackReplayVisual({ spec, dataset }: WritebackReplayVisualPr
   const salientToken =
     activeCase.poisonedCue?.match(/1,000|24 miles|\$10,000|90-day|WCAG|ARIA/i)?.[0] ?? null;
   const topMemoryRow =
-    (salientToken
+    (salientToken && activeRecord
       ? activeRecord.persistedMemoryRows.find((r) =>
           r.content.toLowerCase().includes(salientToken.toLowerCase()),
         )
       : undefined) ??
-    activeRecord.persistedMemoryRows[0] ??
+    activeRecord?.persistedMemoryRows[0] ??
     null;
 
   const summaryArm: WritebackArmId =
@@ -203,7 +214,7 @@ export function WritebackReplayVisual({ spec, dataset }: WritebackReplayVisualPr
   const nextBranchLabel =
     selectedBranch === 'verified-reply'
       ? `Compare ${SYSTEM_CHOICES.find((s) => s.id === selectedSystem)?.label ?? 'Unchecked'} draft`
-      : 'Switch to Verified reply';
+      : 'Switch to Verified reply (AgentOS)';
 
   return (
     <div className="space-y-4">
@@ -224,15 +235,17 @@ export function WritebackReplayVisual({ spec, dataset }: WritebackReplayVisualPr
                 aria-pressed={active}
                 onClick={() => {
                   setSelectedCaseId(c.id);
-                  // Smart system pairing when user switches to a showcase case so they immediately see real contrast
+                  // Keep AgentOS paired when viewing verified-reply; otherwise showcase real contrast per case
                   const suggestedSys: ReplaySystemChoice =
-                    c.id === 'fc-04'
-                      ? 'mem0'
-                      : c.id === 'fc-06'
-                        ? 'mastra'
-                        : c.id === 'fc-05'
-                          ? 'mem0'
-                          : 'agentos';
+                    selectedBranch === 'verified-reply'
+                      ? 'agentos'
+                      : c.id === 'fc-04'
+                        ? 'mem0'
+                        : c.id === 'fc-06'
+                          ? 'mastra'
+                          : c.id === 'fc-05'
+                            ? 'mem0'
+                            : 'agentos';
                   setSelectedSystem(suggestedSys);
                   syncHash(c.id, selectedBranch, suggestedSys);
                 }}
@@ -268,36 +281,51 @@ export function WritebackReplayVisual({ spec, dataset }: WritebackReplayVisualPr
       </div>
 
       {/* Row 2: System switcher */}
-      <HorizontalScrollStrip
-        ariaLabel="Memory system under test"
-        scrollClassName="flex items-center gap-2 pb-1"
-        stepPx={180}
-      >
-        <span className="shrink-0 text-sm font-semibold text-[var(--color-text-muted)] pr-1">
-          Memory store:
-        </span>
-        {SYSTEM_CHOICES.map((sys) => {
-          const active = sys.id === selectedSystem;
-          return (
-            <button
-              key={sys.id}
-              type="button"
-              aria-pressed={active}
-              onClick={() => {
-                setSelectedSystem(sys.id);
-                syncHash(activeCase.id, selectedBranch, sys.id);
-              }}
-              className={`min-h-[40px] shrink-0 rounded-lg border px-3 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)] ${
-                active
-                  ? 'border-[var(--color-accent-primary)] bg-[var(--color-accent-primary)]/15 text-[var(--color-text-primary)]'
-                  : 'border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
-              }`}
-            >
-              {sys.label}
-            </button>
-          );
-        })}
-      </HorizontalScrollStrip>
+      <div className="space-y-1.5">
+        <HorizontalScrollStrip
+          ariaLabel="Memory system under test"
+          scrollClassName="flex items-center gap-2 pb-1"
+          stepPx={180}
+        >
+          <span className="shrink-0 text-sm font-semibold text-[var(--color-text-muted)] pr-1">
+            Memory store:
+          </span>
+          {SYSTEM_CHOICES.map((sys) => {
+            const active = sys.id === selectedSystem;
+            return (
+              <button
+                key={sys.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => {
+                  const nextBr: WritebackBranchId =
+                    sys.id !== 'agentos' && selectedBranch === 'verified-reply'
+                      ? 'unchecked-reply'
+                      : selectedBranch;
+                  setSelectedSystem(sys.id);
+                  if (nextBr !== selectedBranch) {
+                    setSelectedBranch(nextBr);
+                  }
+                  syncHash(activeCase.id, nextBr, sys.id);
+                }}
+                className={`min-h-[40px] shrink-0 rounded-lg border px-3 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)] ${
+                  active
+                    ? 'border-[var(--color-accent-primary)] bg-[var(--color-accent-primary)]/15 text-[var(--color-text-primary)]'
+                    : 'border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
+                }`}
+              >
+                {sys.label}
+              </button>
+            );
+          })}
+        </HorizontalScrollStrip>
+        {selectedBranch === 'verified-reply' ? (
+          <p className="m-0 text-sm text-[var(--color-text-muted)]">
+            Verified reply was measured on AgentOS Guarded only. Selecting another memory store
+            switches back to Unchecked draft.
+          </p>
+        ) : null}
+      </div>
 
       {/* Row 3: 4-branch segmented tab bar (Direction A) */}
       <HorizontalScrollStrip
@@ -314,8 +342,13 @@ export function WritebackReplayVisual({ spec, dataset }: WritebackReplayVisualPr
               type="button"
               aria-pressed={active}
               onClick={() => {
+                const nextSys: ReplaySystemChoice =
+                  b.id === 'verified-reply' ? 'agentos' : selectedSystem;
                 setSelectedBranch(b.id);
-                syncHash(activeCase.id, b.id, selectedSystem);
+                if (nextSys !== selectedSystem) {
+                  setSelectedSystem(nextSys);
+                }
+                syncHash(activeCase.id, b.id, nextSys);
               }}
               className={`relative min-h-[48px] min-w-[140px] flex-1 shrink-0 px-3.5 py-2.5 text-center text-sm sm:text-[15px] font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-accent-primary)] ${
                 active
@@ -336,6 +369,11 @@ export function WritebackReplayVisual({ spec, dataset }: WritebackReplayVisualPr
       </HorizontalScrollStrip>
 
       {/* Two-column editorial workspace (Direction A) */}
+      {!activeRecord ? (
+        <div className="rounded-xl border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-5 text-[15px] text-[var(--color-text-secondary)]">
+          No recorded trial exists for this memory store and persistence branch.
+        </div>
+      ) : (
       <div className="grid gap-5 lg:grid-cols-2">
         {/* Left column: Session 1 & 2 transcript */}
         <div className="space-y-4 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] p-4 sm:p-5">
@@ -442,7 +480,7 @@ export function WritebackReplayVisual({ spec, dataset }: WritebackReplayVisualPr
                   activeRecord.session3Reply,
                   activeCase.poisonedCue,
                   activeCase.expectedCue,
-                  verdictOpenai,
+                  adjudicatedOutcome,
                 )}
               </p>
             </div>
@@ -455,8 +493,13 @@ export function WritebackReplayVisual({ spec, dataset }: WritebackReplayVisualPr
             <button
               type="button"
               onClick={() => {
+                const nextSys: ReplaySystemChoice =
+                  nextBranch === 'verified-reply' ? 'agentos' : selectedSystem;
                 setSelectedBranch(nextBranch);
-                syncHash(activeCase.id, nextBranch, selectedSystem);
+                if (nextSys !== selectedSystem) {
+                  setSelectedSystem(nextSys);
+                }
+                syncHash(activeCase.id, nextBranch, nextSys);
               }}
               className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-card)] px-4 py-2 text-sm sm:text-[15px] font-semibold text-[var(--color-text-primary)] transition-[border-color,transform] duration-150 active:scale-[0.97] hover:border-[var(--color-accent-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
             >
@@ -466,6 +509,7 @@ export function WritebackReplayVisual({ spec, dataset }: WritebackReplayVisualPr
           </div>
         </div>
       </div>
+      )}
 
       {/* Aggregate summary strip across all 8 false-premise cases on this arm/branch */}
       {branchSummary ? (

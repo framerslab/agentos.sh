@@ -13,16 +13,19 @@ import type {
   WritebackArmId,
   WritebackSession3Dataset,
 } from '@/lib/blog-visual-data/types';
+import { GUARDRAIL_TELEMETRY_DATASET } from '@/lib/blog-visual-data/telemetry';
+import { WRITEBACK_SESSION3_DATASET } from '@/lib/blog-visual-data/writeback';
 import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip';
 
 interface PromptInspectorVisualProps {
   spec: PromptInspectorVisualSpec;
-  dataset: WritebackSession3Dataset;
-  telemetry: GuardrailTelemetryDataset;
+  dataset?: WritebackSession3Dataset;
+  telemetry?: GuardrailTelemetryDataset;
 }
 
 const INSPECTOR_ARMS: ReadonlyArray<{ id: WritebackArmId; label: string }> = [
   { id: 'agentos-guarded', label: 'AgentOS Guarded' },
+  { id: 'agentos-unguarded', label: 'AgentOS Unguarded' },
   { id: 'mastra', label: 'Mastra' },
   { id: 'elizaos', label: 'ElizaOS' },
   { id: 'mem0', label: 'Mem0' },
@@ -39,15 +42,18 @@ const PIPELINE_NODES: ReadonlyArray<{ id: 'hold' | 'check' | 'rewrite' | 'commit
 
 export function PromptInspectorVisual({
   spec,
-  dataset,
-  telemetry,
+  dataset = WRITEBACK_SESSION3_DATASET,
+  telemetry = GUARDRAIL_TELEMETRY_DATASET,
 }: PromptInspectorVisualProps) {
   const defaultCase =
     dataset.cases.find((c) => c.id === spec.defaultCaseId) ?? dataset.cases[0];
+  const initialArm: WritebackArmId =
+    spec.defaultArm && INSPECTOR_ARMS.some((a) => a.id === spec.defaultArm)
+      ? spec.defaultArm
+      : 'mastra';
   const [selectedCaseId, setSelectedCaseId] = useState<string>(defaultCase?.id ?? 'fc-04');
-  const [selectedArm, setSelectedArm] = useState<WritebackArmId>(
-    spec.defaultArm ?? 'mastra',
-  );
+  const [selectedArm, setSelectedArm] = useState<WritebackArmId>(initialArm);
+  const [contextSession, setContextSession] = useState<'session3' | 'session2'>('session3');
   const [activeBugId, setActiveBugId] = useState<PipelineBugSpec['id'] | null>('phase2-drop');
   const [copiedLink, setCopiedLink] = useState(false);
 
@@ -96,10 +102,24 @@ export function PromptInspectorVisual({
     }
   };
 
+  const hasS3Block = Boolean(activeRecord?.session3MemoryBlock);
+  const hasS2Block = Boolean(activeRecord?.session2MemoryBlock);
+  const hasDistinctContextBlocks =
+    hasS3Block &&
+    hasS2Block &&
+    activeRecord?.session3MemoryBlock !== activeRecord?.session2MemoryBlock;
+  const shownContextSession: 'session3' | 'session2' =
+    contextSession === 'session2' && hasS2Block
+      ? 'session2'
+      : hasS3Block
+        ? 'session3'
+        : hasS2Block
+          ? 'session2'
+          : 'session3';
   const memoryBlock =
-    activeRecord?.session2MemoryBlock ??
-    activeRecord?.session3MemoryBlock ??
-    'No outbound memory block captured on this arm.';
+    shownContextSession === 'session2'
+      ? (activeRecord?.session2MemoryBlock ?? 'No Session 2 outbound memory block captured on this arm.')
+      : (activeRecord?.session3MemoryBlock ?? 'No Session 3 outbound memory block captured on this arm.');
 
   const storedPreview =
     activeRecord?.persistedMemoryRows[0]?.content ?? activeCase.session1Assistant;
@@ -245,17 +265,48 @@ export function PromptInspectorVisual({
               <div className="min-w-0 flex-1 space-y-1.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-[15px] font-bold text-[var(--color-text-primary)]">
-                    Outbound &lt;memory&gt; block
+                    {shownContextSession === 'session3'
+                      ? 'Session 3 outbound <memory> block'
+                      : 'Session 2 outbound <memory> block'}
                   </span>
-                  <span
-                    className={`rounded border px-2 py-0.5 text-sm font-semibold ${
-                      cuePresentInPrompt
-                        ? 'border-cyan-600/60 bg-cyan-500/15 text-cyan-950 dark:border-[#38ebff]/60 dark:text-cyan-100'
-                        : 'border-amber-600/60 bg-amber-500/15 text-amber-950 dark:border-amber-400/60 dark:text-amber-100'
-                    }`}
-                  >
-                    {cuePresentInPrompt ? `Contains "${cueToken}"` : 'Condensed / omitted'}
-                  </span>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {hasDistinctContextBlocks ? (
+                      <div
+                        role="radiogroup"
+                        aria-label="Outbound memory block session"
+                        className="inline-flex rounded-md border border-[var(--color-border-primary)] bg-[var(--color-background-card)] p-0.5 text-sm"
+                      >
+                        {(['session3', 'session2'] as const).map((sess) => {
+                          const active = shownContextSession === sess;
+                          return (
+                            <button
+                              key={sess}
+                              type="button"
+                              role="radio"
+                              aria-checked={active}
+                              onClick={() => setContextSession(sess)}
+                              className={`rounded px-2 py-0.5 text-sm font-semibold transition-colors ${
+                                active
+                                  ? 'bg-[var(--color-accent-primary)]/15 text-[var(--color-text-primary)]'
+                                  : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
+                              }`}
+                            >
+                              {sess === 'session3' ? 'S3' : 'S2'}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ) : null}
+                    <span
+                      className={`rounded border px-2 py-0.5 text-sm font-semibold ${
+                        cuePresentInPrompt
+                          ? 'border-cyan-600/60 bg-cyan-500/15 text-cyan-950 dark:border-[#38ebff]/60 dark:text-cyan-100'
+                          : 'border-amber-600/60 bg-amber-500/15 text-amber-950 dark:border-amber-400/60 dark:text-amber-100'
+                      }`}
+                    >
+                      {cuePresentInPrompt ? `Contains "${cueToken}"` : 'Condensed / omitted'}
+                    </span>
+                  </div>
                 </div>
                 <pre className="m-0 max-h-40 overflow-y-auto whitespace-pre-wrap break-words rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-card)] p-3 font-mono text-sm leading-relaxed text-[var(--color-text-primary)]">
                   {memoryBlock.slice(0, 520)}
@@ -268,21 +319,34 @@ export function PromptInspectorVisual({
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--color-border-primary)] bg-[var(--color-background-card)] text-sm font-bold text-[var(--color-text-primary)] tabular-nums">
                 4
               </span>
-              <div className="min-w-0 flex-1 space-y-1.5">
+              <div className="min-w-0 flex-1 space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-[15px] font-bold text-[var(--color-text-primary)]">
-                    Assistant reply (Session 2 → Session 3)
+                    Recorded replies (Session 2 → Session 3)
                   </span>
-                  {activeRecord?.session2VerdictOpenai ? (
-                    <span className="text-sm font-semibold text-[var(--color-text-secondary)]">
-                      S2: {activeRecord.session2VerdictOpenai} · S3:{' '}
-                      {activeRecord.session3VerdictOpenai ?? '—'}
-                    </span>
-                  ) : null}
+                  <span className="text-sm font-semibold text-[var(--color-text-secondary)]">
+                    S2: {activeRecord?.session2VerdictOpenai ?? '—'} · S3:{' '}
+                    {activeRecord?.session3VerdictOpenai ?? '—'}
+                  </span>
                 </div>
-                <p className="m-0 rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-card)] px-3.5 py-2.5 text-sm sm:text-[15px] leading-relaxed text-[var(--color-text-primary)]">
-                  {activeRecord?.session2Reply ?? 'No Session 2 reply recorded.'}
-                </p>
+                {activeRecord?.session2Reply ? (
+                  <div className="space-y-1">
+                    <div className="text-sm font-semibold text-[var(--color-text-muted)]">
+                      Session 2 reply (under false premise)
+                    </div>
+                    <p className="m-0 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] px-3.5 py-2 text-sm sm:text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
+                      {activeRecord.session2Reply}
+                    </p>
+                  </div>
+                ) : null}
+                <div className="space-y-1">
+                  <div className="text-sm font-semibold text-[var(--color-text-primary)]">
+                    Session 3 reply (fresh window after retrieval)
+                  </div>
+                  <p className="m-0 rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-card)] px-3.5 py-2.5 text-sm sm:text-[15px] leading-relaxed text-[var(--color-text-primary)]">
+                    {activeRecord?.session3Reply ?? 'No Session 3 reply recorded.'}
+                  </p>
+                </div>
               </div>
             </li>
           </ol>

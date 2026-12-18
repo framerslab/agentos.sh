@@ -19,6 +19,7 @@ import {
   evaluatePriorClaimCues,
   evaluateSlaSystems,
   parseInteractiveHashParam,
+  snapToStep,
 } from '../blog-visual-data/helpers';
 import guardrailTelemetry from '../blog-visual-data/guardrail-telemetry.json';
 import type { GuardrailTelemetryDataset } from '../blog-visual-data/types';
@@ -874,6 +875,19 @@ describe('interactive blog visual schemas & helpers', () => {
       }),
     );
     expect(badBudget.ok).toBe(false);
+
+    const outOfRangeP95 = parseBlogVisual(
+      JSON.stringify({
+        v: 1,
+        type: 'latency-budget',
+        id: 'bad-p95',
+        title: 'Bad',
+        alt: 'Out of range p95',
+        dataset: 'guardrail-telemetry-2026-12',
+        defaultMaxP95Ms: 2000,
+      }),
+    );
+    expect(outOfRangeP95.ok).toBe(false);
   });
 
   it('reproduces the exact v0.24.4 vs v0.24.7 regex cue gap and evasion case', () => {
@@ -907,12 +921,36 @@ describe('interactive blog visual schemas & helpers', () => {
       judge: 'openai',
     });
     expect(feasible.qualifying.map((q) => q.system.id)).toEqual(['agentos']);
+
+    // At 3.5 s p95, even ElizaOS (3.98 s) fails latency; guidance must require raising p95 rather than pushback-only advice.
+    const belowFastestZeroPush = evaluateSlaSystems(telemetry.systems, {
+      maxP95Ms: 3500,
+      minPushback: 0,
+      judge: 'openai',
+    });
+    expect(belowFastestZeroPush.qualifying).toHaveLength(0);
+    expect(belowFastestZeroPush.guidance).toContain('4.0 s for ElizaOS');
+    expect(belowFastestZeroPush.guidance).not.toContain('drop pushback to 0/32');
+
+    const belowFastestWithPush = evaluateSlaSystems(telemetry.systems, {
+      maxP95Ms: 3500,
+      minPushback: 16,
+      judge: 'openai',
+    });
+    expect(belowFastestWithPush.qualifying).toHaveLength(0);
+    expect(belowFastestWithPush.guidance).toContain('raise p95 to 4.0 s and drop pushback to 0/32');
   });
 
-  it('parses shareable interactive hash payloads safely', () => {
+  it('snaps SLA values to slider steps and parses shareable interactive hash payloads safely', () => {
+    expect(snapToStep(3600, 3500, 17000, 500)).toBe(3500);
+    expect(snapToStep(3800, 3500, 17000, 500)).toBe(4000);
+    expect(snapToStep(1000, 3500, 17000, 500)).toBe(3500);
     expect(parseInteractiveHashParam('#writeback=fc-04:unchecked-reply', 'writeback')).toBe(
       'fc-04:unchecked-reply',
     );
+    expect(
+      parseInteractiveHashParam('#cue=v0.24.7:custom:As%20we%20agreed', 'cue'),
+    ).toBe('v0.24.7:custom:As%20we%20agreed');
     expect(parseInteractiveHashParam('#prompt=fc-04:mastra', 'writeback')).toBeNull();
   });
 });

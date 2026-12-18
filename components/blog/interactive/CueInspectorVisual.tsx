@@ -9,14 +9,18 @@ import {
   replaceInteractiveHashParam,
 } from '@/lib/blog-visual-data/helpers';
 import type { GuardrailTelemetryDataset, RewriteStepSpec } from '@/lib/blog-visual-data/types';
+import { GUARDRAIL_TELEMETRY_DATASET } from '@/lib/blog-visual-data/telemetry';
 import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip';
 
 interface CueInspectorVisualProps {
   spec: CueInspectorVisualSpec;
-  telemetry: GuardrailTelemetryDataset;
+  telemetry?: GuardrailTelemetryDataset;
 }
 
-export function CueInspectorVisual({ spec, telemetry }: CueInspectorVisualProps) {
+export function CueInspectorVisual({
+  spec,
+  telemetry = GUARDRAIL_TELEMETRY_DATASET,
+}: CueInspectorVisualProps) {
   const defaultPreset =
     telemetry.cuePresets.find((p) => p.id === spec.defaultPresetId) ?? telemetry.cuePresets[0];
   const defaultStepId = spec.defaultStepId ?? 'pr-1101';
@@ -31,9 +35,25 @@ export function CueInspectorVisual({ spec, telemetry }: CueInspectorVisualProps)
   useEffect(() => {
     const hashPayload = parseInteractiveHashParam(window.location.hash, 'cue');
     if (!hashPayload) return;
-    const [ver, presetOrStep] = hashPayload.split(':');
+    const firstColon = hashPayload.indexOf(':');
+    if (firstColon < 0) return;
+    const ver = hashPayload.slice(0, firstColon);
+    const rest = hashPayload.slice(firstColon + 1);
     if (ver === 'v0.24.4' || ver === 'v0.24.7') setVersion(ver);
-    const preset = telemetry.cuePresets.find((p) => p.id === presetOrStep);
+    if (rest.startsWith('custom:')) {
+      const encoded = rest.slice('custom:'.length);
+      try {
+        const decoded = decodeURIComponent(encoded).slice(0, 220);
+        if (decoded.trim()) {
+          setSelectedPresetId('');
+          setInputText(decoded);
+        }
+      } catch {
+        // Ignore malformed percent-encoding in hash
+      }
+      return;
+    }
+    const preset = telemetry.cuePresets.find((p) => p.id === rest);
     if (preset) {
       setSelectedPresetId(preset.id);
       setInputText(preset.prompt);
@@ -60,13 +80,26 @@ export function CueInspectorVisual({ spec, telemetry }: CueInspectorVisualProps)
     replaceInteractiveHashParam('cue', `${version}:${preset.id}`);
   };
 
+  const buildCueHashPayload = (ver: 'v0.24.4' | 'v0.24.7'): string => {
+    if (selectedPresetId) {
+      return `${ver}:${selectedPresetId}`;
+    }
+    const trimmed = inputText.trim().slice(0, 180);
+    if (!trimmed) return `${ver}:custom`;
+    const rfc3986 = encodeURIComponent(trimmed).replace(
+      /[!'()*~]/g,
+      (ch) => `%${ch.charCodeAt(0).toString(16).toUpperCase()}`,
+    );
+    return `${ver}:custom:${rfc3986}`;
+  };
+
   const handleVersionChange = (next: 'v0.24.4' | 'v0.24.7') => {
     setVersion(next);
-    replaceInteractiveHashParam('cue', `${next}:${selectedPresetId || 'custom'}`);
+    replaceInteractiveHashParam('cue', buildCueHashPayload(next));
   };
 
   const handleCopyDeepLink = () => {
-    replaceInteractiveHashParam('cue', `${version}:${selectedPresetId || 'custom'}`);
+    replaceInteractiveHashParam('cue', buildCueHashPayload(version));
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
       void navigator.clipboard.writeText(window.location.href).then(() => {
         setCopiedLink(true);

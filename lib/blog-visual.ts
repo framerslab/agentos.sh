@@ -6,6 +6,15 @@
  * under Vitest's node environment as well as Next.js client components.
  */
 
+import {
+  SLA_MONTHLY_CHATS_MAX,
+  SLA_MONTHLY_CHATS_MIN,
+  SLA_P95_MAX_MS,
+  SLA_P95_MIN_MS,
+  SLA_PUSHBACK_MAX,
+  SLA_PUSHBACK_MIN,
+} from './blog-visual-data/helpers';
+
 export type BlogVisualType =
   | 'journey'
   | 'bars'
@@ -1356,8 +1365,15 @@ function validateLatencyBudget(
   }
   let defaultMaxP95Ms: number | undefined;
   if (obj.defaultMaxP95Ms !== undefined) {
-    if (!isFiniteNumber(obj.defaultMaxP95Ms) || obj.defaultMaxP95Ms < 2000 || obj.defaultMaxP95Ms > 20000) {
-      return { ok: false, reason: 'Invalid defaultMaxP95Ms (expected 2000..20000)' };
+    if (
+      !isFiniteNumber(obj.defaultMaxP95Ms) ||
+      obj.defaultMaxP95Ms < SLA_P95_MIN_MS ||
+      obj.defaultMaxP95Ms > SLA_P95_MAX_MS
+    ) {
+      return {
+        ok: false,
+        reason: `Invalid defaultMaxP95Ms (expected ${SLA_P95_MIN_MS}..${SLA_P95_MAX_MS})`,
+      };
     }
     defaultMaxP95Ms = Math.round(obj.defaultMaxP95Ms);
   }
@@ -1365,10 +1381,13 @@ function validateLatencyBudget(
   if (obj.defaultMinPushback !== undefined) {
     if (
       !isFiniteNumber(obj.defaultMinPushback) ||
-      obj.defaultMinPushback < 0 ||
-      obj.defaultMinPushback > 32
+      obj.defaultMinPushback < SLA_PUSHBACK_MIN ||
+      obj.defaultMinPushback > SLA_PUSHBACK_MAX
     ) {
-      return { ok: false, reason: 'Invalid defaultMinPushback (expected 0..32)' };
+      return {
+        ok: false,
+        reason: `Invalid defaultMinPushback (expected ${SLA_PUSHBACK_MIN}..${SLA_PUSHBACK_MAX})`,
+      };
     }
     defaultMinPushback = Math.round(obj.defaultMinPushback);
   }
@@ -1376,10 +1395,13 @@ function validateLatencyBudget(
   if (obj.defaultMonthlyChats !== undefined) {
     if (
       !isFiniteNumber(obj.defaultMonthlyChats) ||
-      obj.defaultMonthlyChats < 100 ||
-      obj.defaultMonthlyChats > 10_000_000
+      obj.defaultMonthlyChats < SLA_MONTHLY_CHATS_MIN ||
+      obj.defaultMonthlyChats > SLA_MONTHLY_CHATS_MAX
     ) {
-      return { ok: false, reason: 'Invalid defaultMonthlyChats (expected 100..10000000)' };
+      return {
+        ok: false,
+        reason: `Invalid defaultMonthlyChats (expected ${SLA_MONTHLY_CHATS_MIN}..${SLA_MONTHLY_CHATS_MAX})`,
+      };
     }
     defaultMonthlyChats = Math.round(obj.defaultMonthlyChats);
   }

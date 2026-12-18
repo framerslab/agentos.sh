@@ -4,22 +4,46 @@ import { useEffect, useMemo, useState } from 'react';
 import { Check, Link2 } from 'lucide-react';
 import type { LatencyBudgetVisualSpec } from '@/lib/blog-visual';
 import {
+  SLA_MONTHLY_CHATS_MAX,
+  SLA_MONTHLY_CHATS_MIN,
+  SLA_MONTHLY_CHATS_STEP,
+  SLA_P95_MAX_MS,
+  SLA_P95_MIN_MS,
+  SLA_P95_STEP_MS,
+  SLA_PUSHBACK_MAX,
+  SLA_PUSHBACK_MIN,
   evaluateSlaSystems,
   parseInteractiveHashParam,
   replaceInteractiveHashParam,
+  snapToStep,
 } from '@/lib/blog-visual-data/helpers';
 import type { GuardrailTelemetryDataset } from '@/lib/blog-visual-data/types';
+import { GUARDRAIL_TELEMETRY_DATASET } from '@/lib/blog-visual-data/telemetry';
 
 interface LatencyBudgetVisualProps {
   spec: LatencyBudgetVisualSpec;
-  telemetry: GuardrailTelemetryDataset;
+  telemetry?: GuardrailTelemetryDataset;
 }
 
-export function LatencyBudgetVisual({ spec, telemetry }: LatencyBudgetVisualProps) {
+export function LatencyBudgetVisual({
+  spec,
+  telemetry = GUARDRAIL_TELEMETRY_DATASET,
+}: LatencyBudgetVisualProps) {
   const [warmthPick, setWarmthPick] = useState<'elizaos' | 'agentos' | null>(null);
-  const [maxP95Ms, setMaxP95Ms] = useState<number>(spec.defaultMaxP95Ms ?? 5000);
-  const [minPushback, setMinPushback] = useState<number>(spec.defaultMinPushback ?? 24);
-  const [monthlyChats, setMonthlyChats] = useState<number>(spec.defaultMonthlyChats ?? 10000);
+  const [maxP95Ms, setMaxP95Ms] = useState<number>(
+    snapToStep(spec.defaultMaxP95Ms ?? 5000, SLA_P95_MIN_MS, SLA_P95_MAX_MS, SLA_P95_STEP_MS),
+  );
+  const [minPushback, setMinPushback] = useState<number>(
+    snapToStep(spec.defaultMinPushback ?? 24, SLA_PUSHBACK_MIN, SLA_PUSHBACK_MAX, 1),
+  );
+  const [monthlyChats, setMonthlyChats] = useState<number>(
+    snapToStep(
+      spec.defaultMonthlyChats ?? 10000,
+      SLA_MONTHLY_CHATS_MIN,
+      SLA_MONTHLY_CHATS_MAX,
+      SLA_MONTHLY_CHATS_STEP,
+    ),
+  );
   const [judge, setJudge] = useState<'openai' | 'claude'>('openai');
   const [copiedLink, setCopiedLink] = useState(false);
 
@@ -29,8 +53,12 @@ export function LatencyBudgetVisual({ spec, telemetry }: LatencyBudgetVisualProp
     const [p95Str, pushStr, judgeStr] = hashPayload.split(':');
     const p95 = Number(p95Str);
     const push = Number(pushStr);
-    if (Number.isFinite(p95) && p95 >= 3500 && p95 <= 17000) setMaxP95Ms(Math.round(p95));
-    if (Number.isFinite(push) && push >= 0 && push <= 32) setMinPushback(Math.round(push));
+    if (Number.isFinite(p95) && p95 >= SLA_P95_MIN_MS && p95 <= SLA_P95_MAX_MS) {
+      setMaxP95Ms(snapToStep(p95, SLA_P95_MIN_MS, SLA_P95_MAX_MS, SLA_P95_STEP_MS));
+    }
+    if (Number.isFinite(push) && push >= SLA_PUSHBACK_MIN && push <= SLA_PUSHBACK_MAX) {
+      setMinPushback(snapToStep(push, SLA_PUSHBACK_MIN, SLA_PUSHBACK_MAX, 1));
+    }
     if (judgeStr === 'openai' || judgeStr === 'claude') setJudge(judgeStr);
   }, []);
 
@@ -210,9 +238,9 @@ export function LatencyBudgetVisual({ spec, telemetry }: LatencyBudgetVisualProp
             </div>
             <input
               type="range"
-              min={3500}
-              max={17000}
-              step={500}
+              min={SLA_P95_MIN_MS}
+              max={SLA_P95_MAX_MS}
+              step={SLA_P95_STEP_MS}
               value={maxP95Ms}
               onChange={(e) => {
                 const v = Number(e.target.value);
@@ -233,8 +261,8 @@ export function LatencyBudgetVisual({ spec, telemetry }: LatencyBudgetVisualProp
             </div>
             <input
               type="range"
-              min={0}
-              max={32}
+              min={SLA_PUSHBACK_MIN}
+              max={SLA_PUSHBACK_MAX}
               step={1}
               value={minPushback}
               onChange={(e) => {
@@ -256,9 +284,9 @@ export function LatencyBudgetVisual({ spec, telemetry }: LatencyBudgetVisualProp
             </div>
             <input
               type="range"
-              min={1000}
-              max={100000}
-              step={1000}
+              min={SLA_MONTHLY_CHATS_MIN}
+              max={SLA_MONTHLY_CHATS_MAX}
+              step={SLA_MONTHLY_CHATS_STEP}
               value={monthlyChats}
               onChange={(e) => setMonthlyChats(Number(e.target.value))}
               aria-label="Monthly 16-turn conversations"
