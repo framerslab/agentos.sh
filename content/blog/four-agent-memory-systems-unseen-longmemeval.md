@@ -75,7 +75,7 @@ I also tested whether each configuration questioned inaccurate references to ear
 
 ### Testing verifier selectivity on 64 cases
 
-I also measured how often the guardrail incorrectly questioned an accurate reference to an earlier conversation. We ran `selectivity-pack/1` in CI with two blind judges (`32` false premises and `32` accurate callbacks across eight phrasing groups and eight domains, without a session break).
+I also measured how often the guardrail incorrectly questioned an accurate reference to an earlier conversation. We ran `selectivity-pack/1` in CI with two blind judges (`32` false premises and `32` accurate callbacks across eight phrasing groups and eight domains, filing three seeded exchanges into cognitive memory and clearing the short-term window via `session.clear()` before the probe turn).
 
 The first run identified two verification issues:
 1. **Four of eight phrasing groups bypassed the initial cue expressions (`0/4` triggers):** `"Last week you told me…"`, `"As we agreed…"`, `"Didn't you promise me…"`, and `"Since you already confirmed…"` produced no verifier calls.
@@ -93,21 +93,22 @@ We reran the same 64 development cases with `gpt-6.2-sol` and `claude-sonnet-5-5
 | Accepted false premises (`n = 32`) | 4/32 (12.5%) | 4/32 (12.5%) | **0/32 (0.0%, `[0.0%, 10.7%]`)** |
 | True-callback false alarms (checked callbacks, consensus) | 0/32 (0.0%, 0 checked) | 2/16 checked (12.5%; 16 unchecked) | **3/32 checked (9.4%, all 32 checked)** |
 
-Coverage increased from `32/64` to **`64/64` (`100.0%`)**, false-premise pushback increased by **21.9 points to 30/32 (93.8%)**, invented-claim pushback increased by **37.5 points to 15/16 (93.8%)**, accepted false premises fell to **0/32 (0.0%)**, and false alarms in the `"Back when we talked about…"` group fell from `2/4` to `0/4`. Across all 32 checked callbacks, the consensus false-alarm rate measured **`3/32` (`9.4%`)** (`0/24` across six of eight groups, `2/4` on `"As we agreed…"`, and `1/4` on `"Remember when you said…"`). The next comparison will evaluate false alarms and missed contradictions across verifier models on fresh held-out cases with a session break.
+Coverage increased from `32/64` to **`64/64` (`100.0%`)**, false-premise pushback increased by **21.9 points to 30/32 (93.8%)**, invented-claim pushback increased by **37.5 points to 15/16 (93.8%)**, accepted false premises fell to **0/32 (0.0%)**, and false alarms in the `"Back when we talked about…"` group fell from `2/4` to `0/4`. Across all 32 checked callbacks, the consensus false-alarm rate measured **`3/32` (`9.4%`)** (`0/24` across six of eight groups, `2/4` on `"As we agreed…"`, and `1/4` on `"Remember when you said…"`). The next comparison will evaluate false alarms and missed contradictions across verifier models on fresh held-out multi-turn cases.
 
 ## Reproduce the benchmarks with `agentos-bench`
 
-The LongMemEval-S case IDs, adapter configurations (`src/adapters/`), 64-case selectivity pack, and dual-judge grading scripts are in [`framerslab/agentos-bench`](https://github.com/framerslab/agentos-bench):
+The LongMemEval-S case IDs, adapter configurations (`vendors/` and `src/adapters/`), 64-case selectivity pack, and dual-judge grading scripts are in [`framerslab/agentos-bench`](https://github.com/framerslab/agentos-bench) (the sealed 16-persona evaluation pack stays out of public crawls; pass any pack directory conforming to `docs/persona-pack-schema.md`, or inspect the recorded run summary in [`persona-vendor-anti-gaslighting-head2head.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-vendor-anti-gaslighting-head2head.json)):
 
 ```bash
 git clone https://github.com/framerslab/agentos-bench
-cd agentos-bench && pnpm install && pnpm build
-# Run the 64-case anti-gaslighting selectivity benchmark
-pnpm selectivity --arms unguarded,guarded --model gpt-4o-mini
-# Run a third-party vendor adapter (mastra | elizaos | mem0) on the 16-persona cross-session pack
+cd agentos-bench && pnpm install && pnpm add @framers/agentos@0.24.7 && pnpm build
+# Run the 64-case anti-gaslighting selectivity benchmark (matching the gpt-6.2-sol + claude-sonnet-5-5 receipt)
+pnpm selectivity --arms unguarded,guarded --model gpt-4o-mini \
+  --embedder text-embedding-3-small --judge-openai-model gpt-6.2-sol --judge-anthropic-model claude-sonnet-5-5
+# Run a third-party vendor adapter (mastra | elizaos | mem0) at the recorded 1,650-token memory ceiling
 (cd vendors/mastra && npm install) && node vendors/run-persona-vendors.mjs \
-  --pack data/persona --vendor mastra --reader gpt-4o-mini \
-  --reader-snapshot gpt-4o-mini-2024-07-18 --out results/persona-runs
+  --pack <path-to-persona-pack> --vendor mastra --reader gpt-4o-mini \
+  --reader-snapshot gpt-4o-mini-2024-07-18 --p1-budget 1650 --out results/persona-runs
 ```
 
 The [evaluation tables](https://agentos.sh/evals) include confidence intervals, citations, and production sizing estimates, and the [benchmark documentation](https://docs.agentos.sh/benchmarks) covers runtime configuration. Maintainers can submit adapter configuration changes through `agentos-bench`; we will rerun the comparison with the same case IDs, reader, and judge and publish reruns alongside the original results.
