@@ -1,13 +1,10 @@
 ---
-title: "Benchmarking AgentOS Memory, Hybrid RAG, and Stacked GraphRAG"
-ogTitle: "Benchmarking AgentOS Memory, Hybrid RAG, and Stacked GraphRAG"
+title: "Why GraphRAG kept embedding the same names in a long chat"
+ogTitle: "How I fixed repeated work in AgentOS GraphRAG"
 date: "2026-12-17"
 featured: false
-heroStat: "9.0x"
-heroLabel: "faster Layer 2 GraphRAG after PR #1085 (0 uninitialized-store errors, $0.3073 across 20 50-session cases)"
-benchmarkBadge: "HELD-OUT · DUAL-JUDGED (OpenAI + Claude)"
 canonicalUrl: "https://agentos.sh/blog/how-we-benchmark-agentos-memory-and-graphrag/"
-excerpt: "Held-out LongMemEval-S results across six retrieval configurations in @framers/agentos, the PR #1085 profiling fix that cut GraphRAG latency from 1,790s to 199s, and the PR #1096 bounded BFS walk for 500-session histories."
+excerpt: "GraphRAG took half an hour to answer one question across 50 sessions. I traced the slowdown and checked when SQLite FTS5 helps or hurts chat recall."
 author: "Johnny Dunn"
 category: "Engineering"
 audience: "engineer"
@@ -15,89 +12,103 @@ image: "/img/blog/og/how-we-benchmark-agentos-memory-and-graphrag.png"
 keywords: "agentos-bench, how to benchmark ai agent memory, typescript graphrag benchmark, longmemeval typescript agent, hybrid rag vs graphrag, cognitive memory benchmark, agentos memory"
 ---
 
-> "All models are wrong, but some are useful."
->
-> George E. P. Box, *Journal of the American Statistical Association*, 1976
+My unit tests for `GraphRAGEngine` used five documents. When I took the same code and replayed 50 sessions of chat from [LongMemEval-S](https://arxiv.org/abs/2410.10813), it took nearly half an hour to answer one question.
 
-Developers using [General Mind Instances (GMIs)](/gmi/) in [`@framers/agentos`](https://github.com/framerslab/agentos) regularly ask whether to enable hybrid SQLite FTS5 and Layer 2 GraphRAG on every session by default. To answer that from measured data, I ran six retrieval configurations side by side on unseen 50-session [LongMemEval-S](https://arxiv.org/abs/2410.10813) conversations with two independent blind judges.
+By turn 400, a message as ordinary as “Elena's still using Postgres” could send both names back to OpenAI even though I'd already embedded them. I was also pulling the old messages and their embeddings out of SQL again and rebuilding communities on the Node event loop.
 
-Running the full retrieval stack end to end exposed a quartic community-hierarchy scan in `GraphRAGEngine` that small unit fixtures had not triggered, showed where unreranked chat FTS5 hurts casual multi-session recall while helping document Q&A, and measured how much Layer 1 entity spreading activation adds over plain dense vector search.
+I timed six ways of replaying the same history, roughly 500 turns, and answering a question at the end. Five averaged between 2.5s and 174s per case. Layer 2 GraphRAG averaged **1,790s**. Its 5.76 MB log had 2,582 errors saying the embedding manager or vector store hadn't been initialized.
 
-This write-up covers the retrieval ladder inside [`framerslab/agentos-bench`](https://github.com/framerslab/agentos-bench), the [`#1085`](https://github.com/framerslab/agentos/pull/1085) and [`#1096`](https://github.com/framerslab/agentos/pull/1096) profiling fixes, and how to pick a retrieval configuration in TypeScript. Companion posts cover our [four-system unseen LongMemEval-S comparison](/blog/four-agent-memory-systems-unseen-longmemeval/), [pre-commit false-premise verification](/blog/active-false-premise-contradiction-guardrail-agentos/), [memory benchmark transparency audit](/blog/memory-benchmark-transparency-audit/), [full N = 500 LongMemEval results](/blog/agentos-memory-sota-longmemeval/), and the broader [evaluation methodology on frame.dev](https://frame.dev/blog/how-we-evaluate-ai-agents-without-fooling-ourselves/).
+## Why the old store was still getting writes
 
-## Six retrieval configurations in `agentos-bench`
+I traced the errors to a 15-second timeout in `scopedGraphRag.ts`. If a graph sync took too long, `ScopedGraphRagManager` detached that scope and built a replacement. I'd closed the old store without cancelling its OpenAI requests. A batch could finish and write to it while the next turn was already using the new store.
 
-`agentos-bench` drives the production factories in `@framers/agentos` through a local replay proxy that records wire tokens (`o200k_base`), verifies pinned model snapshots, counts tool loops, and blocks silent fallbacks.
+I hit that timeout 482 times. To find out why, I looked at how much work a single new message added.
 
-On the memory retrieval ladder, I tested five retrieval configurations alongside a full-context baseline on the same 20 unseen 50-session LongMemEval-S cases (excluding the 100 tuning IDs and five pilot IDs up front, stratified across all six LongMemEval question categories):
+**On recall**, `readLiveScopeTraces()` loaded up to 1,000 full SQL rows, embedding blobs and all. If Elena sent one more message, the next recall read the same rows again plus the new one. I switched to `loadTracesForRecall()` and read just the changes since the last sync.
 
-1. **Hybrid Retrieve-Then-Read:** Standalone hybrid dense + SQLite FTS5 lexical search over session chunks with reciprocal rank fusion, without stateful GMI session overhead.
-2. **Baseline GMI Cognitive Memory (`dense`):** `souledAgent({ runtime: 'gmi', memory })` with default dense vector recall, Ebbinghaus decay scoring, and a 6,400-token recall budget.
-3. **GMI + Layer 1 Entity Spreading Activation (`--graph-activation`):** Enables `memory.graphActivation: true` (documented in the [Stacked GraphRAG guide](https://github.com/framerslab/agentos/blob/master/docs/memory/STACKED_GRAPHRAG.md)). A local entity graph links co-occurring concepts and walks 1-hop neighbors with zero extra LLM or embedding calls.
-4. **GMI + Layer 1 + Unreranked Hybrid FTS5 (`--recall hybrid --graph-activation`):** Adds SQLite FTS5 lexical search and recency fusion (`0.7 / 0.3` RRF, `3x` over-fetch before the top-20 cut) onto Layer 1 without a cross-encoder reranker.
-5. **GMI + Layer 1 + Layer 2 Per-Scope GraphRAG (`--graph-activation --graphrag`):** Enables `memory.graphRag: true` for per-scope entity extraction, entity embeddings, community clustering, and provenance-verified `Related Context` summaries. (The initial ladder row paired `--graphrag` with `--recall hybrid --graph-activation`; a follow-up run below pairs `graphRag` directly with `retrieval: 'dense'`.)
-6. **Full-Context Baseline (`full-context`):** Passes the entire ~115,000-token conversation history into the reader window with no retrieval step.
+**On ingest**, `GraphRAGEngine.ts` sent Postgres back to `/v1/embeddings` every time it came up, even if the name and description hadn't changed. I now keep the text I embedded in `entityEmbeddedTexts` and check the version before I schedule another batch.
 
-Each generated answer was cached once and graded twice: First by `gpt-6.2-sol` using upstream LongMemEval's verbatim grading prompt from [`evaluate_qa.py`](https://github.com/xiaowu0162/LongMemEval/blob/d6dc8b50a2d9ac0c99485ea28fa5755c62414c34/src/evaluation/evaluate_qa.py), and second by `claude-sonnet-5-5` grading the same cached response text.
+**When building communities**, `detectCommunities()` scanned relationships and searched arrays of entity IDs with `.includes()` on every ingest. Then `buildCommunityHierarchy()` did those searches inside a loop over pairs of communities. Doubling the number of communities alone quadrupled the pairs I had to check, and the arrays I was scanning kept getting longer too.
 
-## Profiling `GraphRAGEngine` on 50-session histories (`PR #1085`)
+That last loop was quartic in the worst case, `O(C² × R × E)` for communities, relationships and entities. I built an adjacency map so I could walk the entities and relationships once in `O(E + R)`. With five documents even the nested `.includes()` calls finish quickly.
 
-On the first 20-case unseen LongMemEval-S pass (`gpt-6.2-sol` reader, `text-embedding-3-small` embeddings), five configurations completed in `2.5` to `174.0` seconds per 50-session case (`48.9` to `174.0` seconds across the four non-GraphRAG retrieval setups). Layer 2 GraphRAG averaged **1,790.0 seconds per case** (~29.8 minutes) and wrote a **5.76 MB** log file containing:
+In [#1085](https://github.com/framerslab/agentos/pull/1085) I also passed an `AbortSignal` through the sync so teardown could stop outstanding work, and serialized writes with `persistChain`. I [reran the same 20 histories](https://github.com/framerslab/agentos/issues/1084#issuecomment-7644577837) on [`1dccb2a`](https://github.com/framerslab/agentos/commit/1dccb2a); mean time per history fell from 1,790 seconds to 199.
 
-- **2,582 uninitialized-component errors** (`1,513` `SYS_NOT_INITIALIZED` on `EmbeddingManager` and `1,069` `NOT_INITIALIZED` on `InMemoryVectorStore`)
-- **482 `queryTimeoutMs` (15-second) timeout rebuilds**
-- **524 OpenAI HTTP retries**
+| Layer 2 GraphRAG ([verification log](https://github.com/framerslab/agentos/issues/1084#issuecomment-7644577837)) | Before #1085 | After #1085 |
+| --- | ---: | ---: |
+| Mean time per 50-session case | 1,790.0s | **199.0s (9.0x faster)** |
+| Uninitialized component errors | 2,582 | **0** |
+| 15-second timeouts | 482 | 0 |
+| OpenAI HTTP retries | 524 | 1 |
+| Log size | 5.76 MB | 55.8 KB |
 
-Four interacting issues inside `GraphRAGEngine.ts` and `scopedGraphRag.ts` caused that slowdown over 500-turn histories without surfacing in 5-document unit tests:
+## Where I'd use SQLite FTS5
 
-1. **Quartic community hierarchy scan:** `GraphRAGEngine.buildCommunityHierarchy()` ran nested `.includes()` scans across communities, relationships, and entities ($O(C^2 \cdot R \cdot E)$), and `detectCommunities()` repeated an $O(C \cdot R \cdot E)$ scan on every ingest, blocking the Node event loop as turn counts grew.
-2. **Full SQL reloads on every recall turn:** `ScopedGraphRagManager.readLiveScopeTraces()` loaded up to 1,000 full SQL trace rows and embedding blobs on every recall instead of reading incremental deltas.
-3. **Repeated entity re-embedding:** Whenever an existing entity reappeared in a new turn, `GraphRAGEngine` re-embedded its text over `/v1/embeddings` even when its name and description were unchanged.
-4. **Detached timeouts without cancellation:** When a scope sync exceeded `queryTimeoutMs` (`15 s`), `ScopedGraphRagManager` detached the scope and created a replacement engine while in-flight embedding batches continued writing into the torn-down store.
+If you ask me how long a graph sync can take before it times out, I can look for a passage about slow syncs in the [GraphRAG docs](https://docs.agentos.sh/features/stacked-graphrag). If you paste `queryTimeoutMs` from your config, I can go straight to the paragraph with that exact option name. For document Q&A I combine SQLite FTS5's BM25 ranking with dense vector matches using reciprocal rank fusion.
 
-In [`framerslab/agentos#1085`](https://github.com/framerslab/agentos/pull/1085) (`1dccb2a`), I linearized community building to $O(E + R)$ with indexed adjacency maps, switched scope reads to delta-only `loadTracesForRecall()`, cached embedded entity text (`entityEmbeddedTexts`) with version gating, and wired cooperative `AbortSignal` teardown plus serialized persistence (`persistChain`).
+Now say you ask, “Did five or six people show up for Tuesday's budget review?” The turn I want might just say “Only five of us made it.” Somebody mentioned the meeting a few messages earlier.
 
-Rerunning the same 20 unseen LongMemEval-S cases against `1dccb2a` produced the following comparison:
+Over 50 sessions I can get dozens of literal matches for “five,” “Tuesday” and “budget.” There's the dentist on Tuesday, the travel budget and “I can do Tuesday at five.” That last message matches two words in the question. The turn with the actual head count matches one. In the chat configuration I was combining lexical matches, semantic matches and recency, then keeping 20 results without reranking them. Enough of those unrelated turns can push the answer out of the first 20.
 
-| Metric (Stacked GraphRAG, `n = 20` unseen LongMemEval-S) | Before `#1085` | After `#1085` (`1dccb2a`) | Change |
+Layer 1 in a [Generalized Mind Instance](/gmi/) connects entities that appear together. It can pull in a related turn even when the wording changes, without another API call. With dense search and `graphActivation: true` I got all four multi-session questions right on the OpenAI judge. Adding unreranked FTS5 dropped that to **2/4 (50%)**. With a sample that small I'd check your own chat logs before changing a default.
+
+I also tried dense retrieval with both graph layers enabled, and tested candidate-pool widening separately in [#1086](https://github.com/framerslab/agentos/pull/1086).
+
+## How the recall budget can exclude the answer
+
+Layer 2 clusters related entities and adds community summaries to the prompt under `Related Context`. Those summaries share a 6,400-token budget with the original turns. A summary might tell me Elena ran the budget review, what she approved and who's following up. If it leaves out “five” and takes the space I'd have used for “Only five of us made it,” the reader can't answer the attendance question.
+
+On three other misses I could see the exact answer at **rank #1, #2 or #3** in the raw lexical or graph results. The candidate logs showed where I lost it. I combined the rankings and cut the list at `topK = 20` before reranking. A turn can rank second on the strength of one exact match and finish outside the top 20 if the other searches don't return it at all.
+
+I changed the order in [#1086](https://github.com/framerslab/agentos/pull/1086). I kept 60 candidates, reranked them and then picked 20. That gave the reranker a chance to recover the original turn without adding a token to the recall budget. I tested the wider pool separately from the change to dense GraphRAG.
+
+| Change on the same 20 histories | OpenAI | Claude | Change per judge |
 | --- | ---: | ---: | ---: |
-| Mean latency per 50-session case (~500 turns) | 1,790.0 s | **199.0 s** (`p50 = 195.3 s`, `max = 243.1 s`) | **9.0x faster** |
-| Uninitialized-component errors (`1,513` + `1,069`) | 2,582 | **0** | **-2,582** |
-| `queryTimeoutMs` timeouts | 482 | **0** | **-482** |
-| OpenAI HTTP retries | 524 | **1** (single transient 500) | **-99.8%** |
-| Run log size | 5.76 MB | **55.8 KB** (471 lines) | **103x smaller** |
-| Total USD (20 cases + 40 dual-judge grades) | $0.2895 | **$0.3073** | **13.7x lower than full-context** |
+| Layer 2 GraphRAG, hybrid to dense | 17/20 → 18/20 | 15/20 → 16/20 | +5 points |
+| Hybrid GMI, 20 to 60 candidates before reranking | 17/20 → 19/20 | 16/20 → 18/20 | +10 points |
 
-## Held-out LongMemEval-S results across all six retrieval layers
+*The dense GraphRAG run averaged 198.4s per case with zero errors. The wider hybrid run cost $0.2591 across 20 cases.*
 
-Comparing the post-`#1085` Layer 2 GraphRAG run against the other five configurations on the same 20 unseen cases (`gpt-6.2-sol` reader, graded blind by `gpt-6.2-sol` and `claude-sonnet-5-5`; pooled raw agreement `90.8%` / Cohen's kappa `0.600` across the initial six rows, and `90.0%` / kappa `0.692` on the `#1085` rerun):
+There's a second limit if you're reranking locally. In [#1092](https://github.com/framerslab/agentos/pull/1092) I quantized `ms-marco-MiniLM-L-6-v2` to `q8` and limited the input to 256 tokens on CPU. That took me from 253 timeouts to zero. It also clipped long turns. If the assistant spends 300 tokens explaining the meeting and puts the head count in the last sentence, MiniLM scores the passage without ever seeing the count.
 
-| Retrieval Stack | OpenAI Judge (`gpt-6.2-sol`) | Claude Judge (`claude-sonnet-5-5`) | Mean Case Latency (50 sessions) | Total USD (20 cases) | `multi-session` (OpenAI) |
+That run got 17/20 from each judge. At 3.60s per query turn it still took 1,217.1s per case over roughly 300 turns. I leave local reranking off by default (`'none'`). For longer chunks I'd test a GPU or API reranker that can take at least 512 tokens and check where the answer falls in the chunk.
+
+## How I compared the six configurations
+
+I used [`agentos-bench`](https://github.com/framerslab/agentos-bench) to replay each history through the TypeScript factories in [`@framers/agentos`](https://github.com/framerslab/agentos). The replay proxy records the model each response names and counts the memory sent to the reader in `o200k_base` tokens. If you pin a dated reader snapshot, the harness stops when the provider returns a different model.
+
+I left out the 100 cases I'd tuned on and five pilots, then sampled across all six question types. These are the [same 20 histories I ran through Mastra, ElizaOS and Mem0](/blog/four-agent-memory-systems-unseen-longmemeval/). For this comparison I used `gpt-6.2-sol` to answer every question and `text-embedding-3-small` for embeddings.
+
+I cached each answer once. Both judges got the same text and [LongMemEval's grading prompt](https://github.com/xiaowu0162/LongMemEval/blob/d6dc8b50a2d9ac0c99485ea28fa5755c62414c34/src/evaluation/evaluate_qa.py) without the configuration name. The GraphRAG row includes the fixes in #1085. I ran the changes in #1086 separately.
+
+| Retrieval | OpenAI | Claude | Multi-session, OpenAI | Mean per case | Total for 20 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Hybrid Retrieve-Then-Read | **20/20 (100.0%)** | 17/20 (85.0%) | **48.9 s** | **$0.2423\*** | 100% |
-| GMI + Layer 1 Entity Graph (`graphActivation`) | **19/20 (95.0%)** | 16/20 (80.0%) | 156.7 s | $0.2646 | **100%** |
-| Baseline GMI Cognitive Memory (`dense`) | 18/20 (90.0%) | **18/20 (90.0%)** | 118.0 s | $0.2641 | 75% |
-| GMI + Fixed Stacked GraphRAG (`hybrid` + `graphRag`) | 17/20 (85.0%) | 15/20 (75.0%) | 199.0 s | $0.3073 | **100% (4/4 direct)** |
-| GMI + Layer 1 + Unreranked Hybrid (`retrieval: 'hybrid'`) | 17/20 (85.0%) | 16/20 (80.0%) | 174.0 s | $0.2482 | 50% |
-| Full-Context Baseline (~115k tokens) | 19/20 (95.0%) | 17/20 (85.0%) | 2.5 s | $4.2230 | 100% |
+| Full context, ~115k tokens | 19/20 | 17/20 | 4/4 | 2.5s | $4.2230 |
+| Hybrid retrieve-then-read on chunks | 20/20 | 17/20 | 4/4 | 48.9s | $0.2423 |
+| GMI, dense recall | 18/20 | 18/20 | 3/4 | 118.0s | $0.2641 |
+| GMI, dense + Layer 1 | 19/20 | 16/20 | 4/4 | 156.7s | $0.2646 |
+| GMI, unreranked hybrid + Layer 1 | 17/20 | 16/20 | 2/4 | 174.0s | $0.2482 |
+| GMI, hybrid + Layers 1 and 2 | 17/20 | 15/20 | 4/4 | 199.0s | $0.3073 |
 
-*\*Cost accounting note: Hybrid Retrieve-Then-Read logged reader and judge spend (`$0.2423` across 20 cases with dual judges; `$0.2300` single-judge) and omitted encode embeddings (`~$0.002/case`), whereas every GMI row includes full embedding spend. At `n = 20`, 1- to 2-case differences carry overlapping 95% Wilson confidence intervals.*
+*Costs include both judges. The standalone hybrid row logged $0.2423 for the reader and both judges ($0.2300 with one judge). Add about $0.002 per case for embeddings. The GMI rows already include them.*
 
-Three practical observations came out of these runs:
+*The judges were `gpt-6.2-sol` and `claude-sonnet-5-5`. They agreed on 90.8% of grades in the initial six runs (Cohen's κ = 0.600) and 90.0% on the #1085 rerun (κ = 0.692). The 95% Wilson intervals overlap for differences of one or two questions here.*
 
-1. **Hybrid Retrieve-Then-Read for document and factual Q&A:** It scored `20/20` on OpenAI and `17/20` on Claude at `48.9 s` per 50-session case and roughly `15x–17x` lower token spend than 115k-token full context.
-2. **Layer 1 Entity Spreading Activation (`memory.graphActivation: true`) for stateful GMI sessions:** It raised multi-session recall on this slice from `75%` to `100%` (`19/20` overall on OpenAI) while adding `$0.0005` across 20 cases, since the local entity graph makes no external API calls. Baseline dense GMI recorded the highest cross-judge consistency (`18/20` on both OpenAI and Claude, kappa `1.000`).
-3. **Why Layer 2 GraphRAG remains opt-in:** After `#1085`, Stacked GraphRAG answered `4/4` multi-session synthesis questions on OpenAI (`3/4` on Claude) with zero runtime errors, while scoring `17/20` OpenAI and `15/20` Claude overall. Two factors explained the missed single-fact questions: Pairing GraphRAG with unreranked chat FTS5 introduced lexical noise from casual dialogue turns (which also pulled unreranked Layer 1 hybrid multi-session accuracy down to `50%`), and dividing the recall budget between episodic `recall` traces and `Related Context` community summaries displaced exact verbatim turns on needle questions.
+For chat I'd start with dense recall. Both judges gave it 18/20 and agreed on which two it missed. Adding the local entity graph cost another $0.0005 across all 20 cases and took the average from 118.0s to 156.7s. For an assistant that follows people or projects across sessions I'd take that trade. With both layers on, OpenAI gave me 4/4 for multi-session questions and Claude gave me 3/4. I'd check the single-fact questions too before giving up prompt space for summaries.
 
-I tested three follow-up changes against those misses on the same unseen slices:
+## What took so long at 500 sessions?
 
-1. **Wider candidate pool before reranking ([`#1086`](https://github.com/framerslab/agentos/pull/1086)) and local CPU reranker trade-offs ([`#1092`](https://github.com/framerslab/agentos/pull/1092)):** Candidate logs showed the three missed facts were ranked #1 to #3 by lexical or graph retrieval before being cut at `topK = 20`. Widening the pre-rerank pool to `60` candidates raised hybrid GMI by **+10 points on both judges** (`19/20 = 95.0%` OpenAI, `18/20 = 90.0%` Claude, `$0.2591`). Quantizing local `ms-marco-MiniLM-L-6-v2` to `q8` at 256 tokens (`#1092`) removed all 253 CPU timeouts (`0` timeouts, `3.60 s` mean per query turn), while clipping longer conversational chunks (`17/20 = 85.0%` on both judges, `1,217.1 s`/case across ~300 turns). Local CPU MiniLM therefore stays opt-in (`'none'` by default); 512+ token API or GPU rerankers fit long-chat workloads better.
-2. **Pairing Layer 2 GraphRAG with dense recall instead of unreranked chat FTS5 (`#1086`):** Running `graphRag: true` on top of `retrieval: 'dense'` gained **+5 points on both judges** (`18/20 = 90.0%` OpenAI, `16/20 = 80.0%` Claude, `198.4 s`/case, `0` errors).
-3. **Bounding Layer 1 BFS walks on 500-session histories ([`#1087`](https://github.com/framerslab/agentos/pull/1087), [`#1089`](https://github.com/framerslab/agentos/pull/1089), [`#1096`](https://github.com/framerslab/agentos/pull/1096)):** On three unseen 500-session LongMemEval-M cases (~1.5M tokens), Layer 1 spreading activation initially took `9,069 s` to `9,302 s` per case (`7.5x` slower than dense baseline's `1,215.9 s`). Batching SQL writes (`#1087`) left latency at `9,302 s`/case, ruling out write overhead. Profiling traced the time to an uncapped 3-hop BFS walk running across ~2,500 to 5,000 recalls per case. Bounding the walk (`maxNodes: 64`, `maxNeighborsPerNode: 16`, `maxNodeDegree: 256`) and aggregating live neighbor edges in SQL (`#1096`) reduced 500-session case time **4.65x** to **`1,999.8 s`** (`0` errors, `$0.1299` total, `2/3` on both judges; full `N = 500` LongMemEval-M reaches `70.2%`).
+Say Elena works on six projects. When I look up her name, the graph can find those projects, everyone working on them and their other projects. Start the same search from Postgres, which might come up in almost every project, and a three-hop walk can end up visiting most of the graph.
 
-## Configuring cognitive memory and Stacked GraphRAG in TypeScript
+On three unseen LongMemEval-M histories, each about 1.5 million tokens across 500 sessions, dense recall averaged 1,215.9s per case. Turning on Layer 1 took that to about 9,069s. I thought I was spending most of that time writing to SQL, so I [batched the writes in #1087](https://github.com/framerslab/agentos/pull/1087). That run still took **9,302s per case**.
 
-`souledAgent` wires dense cognitive memory, Layer 1 entity spreading activation, default pre-commit `PremiseContradictionGuardrail` (`0.24.7+`), and opt-in Layer 2 GraphRAG in one factory call:
+I was wrong about the writes. The [read-path investigation](https://github.com/framerslab/agentos/issues/1095) showed that a three-hop breadth-first search (BFS) was running on roughly 2,500 to 5,000 recalls per case, and I'd limited the number of hops without limiting how many neighbors it could visit at each hop.
+
+After I [bounded the graph walk](https://github.com/framerslab/agentos/pull/1096) (`maxNodes: 64`, `maxNeighborsPerNode: 16`, `maxNodeDegree: 256`) and had SQL aggregate the live edges, the [500-session timing comparison](https://docs.agentos.sh/benchmarks/memory) went from 9,302 seconds down to about **2,000 seconds per case** (4.65x faster). Dense recall alone was still faster. The [70.2% accuracy result across all 500 LongMemEval-M questions](/blog/agentos-memory-sota-longmemeval/) comes from a separate reader-router run.
+
+## How I turn on GraphRAG in TypeScript
+
+For dense recall with both graph layers I use `souledAgent`. For Layer 1 alone, leave out the `graphRag` block. The [Stacked GraphRAG guide](https://docs.agentos.sh/features/stacked-graphrag) covers how the runtime isolates each scope and cancels a sync.
 
 ```typescript
 import { souledAgent } from '@framers/agentos/api/souledAgent';
@@ -117,9 +128,9 @@ const agent = await souledAgent({
       retrieval: 'dense',
       budget: { totalTokens: 6400 },
     },
-    // Layer 1: zero-API-cost local entity spreading activation
+    // Follow connections between entities stored in memory.
     graphActivation: true,
-    // Layer 2: opt-in per-scope GraphRAG for multi-entity corpora and worlds
+    // Add summaries of related entities to the recalled conversation.
     graphRag: {
       enabled: true,
       queryTimeoutMs: 15_000,
@@ -128,22 +139,22 @@ const agent = await souledAgent({
 });
 ```
 
-Scope isolation details and `AbortSignal` teardown semantics are documented in the [Stacked GraphRAG architecture guide](https://docs.agentos.sh/features/stacked-graphrag) and the [RelationshipEngine guide](https://docs.agentos.sh/features/relationship-engine).
+## How I rerun the 20-case GraphRAG experiment
 
-## Reproducing the retrieval ladder with `agentos-bench`
-
-The CLI flags used for these runs are in [`framerslab/agentos-bench`](https://github.com/framerslab/agentos-bench):
+After installing the harness, [set up LongMemEval-S](https://github.com/framerslab/agentos-bench/tree/master/results/2026-12#5-reproduction-cli-commands) and extract the 20 unseen case IDs from the [December receipt](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-unseen-vendor-head2head.json). I run the OpenAI judge first and reuse the answer cache for Claude:
 
 ```bash
 git clone https://github.com/framerslab/agentos-bench
 cd agentos-bench && pnpm install && pnpm add @framers/agentos@0.24.7 && pnpm build
+pnpm bench setup --benchmark longmemeval-s
+node -p "JSON.stringify(require('./results/2026-12/longmemeval-s-unseen-vendor-head2head.json').dataset.matched20CaseIds)" > ids.json
 
 # 1. Generate and cache answers while producing the OpenAI Judge column (gpt-6.2-sol)
-#    (Add --recall hybrid to test the hybrid + GraphRAG configuration)
 pnpm bench run longmemeval-s \
   --driver souled --souled-mode gmi-memory \
   --reader gpt-6.2-sol \
   --embedder-model text-embedding-3-small \
+  --case-ids ids.json --budget 6400 --recall dense \
   --turn-dates all --graph-activation --graphrag \
   --judge-model gpt-6.2-sol
 
@@ -152,19 +163,18 @@ pnpm bench run longmemeval-s \
   --driver souled --souled-mode gmi-memory \
   --reader gpt-6.2-sol \
   --embedder-model text-embedding-3-small \
+  --case-ids ids.json --budget 6400 --recall dense \
   --turn-dates all --graph-activation --graphrag \
   --judge-model claude-sonnet-5-5
 ```
 
-## Choosing a retrieval configuration by workload
+## What I’d test in my own app
 
-| Workload | Recommended AgentOS Stack | Measured Basis |
+For a document search feature, I’d start with an exact configuration name and a paraphrase. For a chat assistant, I’d start with a preference the customer changed last week.
+
+| Workload | Where I'd start | What I'd check |
 | --- | --- | --- |
-| Document & Knowledge-Base Q&A | Hybrid Retrieve-Then-Read (dense + FTS5 + RRF) | `20/20` OpenAI / `17/20` Claude on unseen LongMemEval-S (`84.4%–85.6%` on `N = 500`), `48.9 s`, `~15x–17x` cheaper than full context |
-| Stateful Multi-Session Assistants | GMI Cognitive Memory (`dense`) + `graphActivation: true` + Default `PremiseContradictionGuardrail` | `19/20` OpenAI (`100%` multi-session), zero extra graph API calls, `87.5%–90.6%` OpenAI false-premise pushback |
-| Multi-Entity Worlds & Deep Corpora | GMI (`dense`) + `graphActivation: true` + `graphRag: true` | `18/20` OpenAI / `16/20` Claude with dense recall, `4/4` direct multi-session evidence, `0` errors post-`#1085` |
-| Low-Budget Readers (`gpt-4o-mini` class) | Tool-free `gmi()` cognitive memory or Hybrid Retrieve-Then-Read | `28/30` (`93.3%`, tying Oracle) on unseen LongMemEval-S at `22.0 s` & `$0.0125`/case without `read_memory_page` tool loops |
-
----
-
-Full confidence intervals, six plain-git JSON benchmark receipts, and production sizing tiers are published at [agentos.sh/evals](https://agentos.sh/evals). Framers Lab builds TypeScript agent runtimes, cognitive memory pipelines, and evaluation harnesses; for engineering enquiries, contact [team@frame.dev](mailto:team@frame.dev).
+| Document and knowledge-base Q&A | Hybrid retrieve-then-read with dense search, FTS5 and reciprocal rank fusion | Search for an exact setting name and a paraphrase of the same question. The 20/20 OpenAI and 17/20 Claude scores are on chat histories. I'd run this on your docs too. |
+| Stateful multi-session assistant | Dense GMI with `graphActivation: true` and the default [premise verifier](/blog/active-false-premise-contradiction-guardrail-agentos/) | Layer 1 got 4/4 multi-session answers on OpenAI. Check an updated preference and a misquoted one. |
+| Many related people, projects or places | Dense GMI with `graphActivation: true` and `graphRag: true` | Dense GraphRAG got 18/20 from OpenAI and 16/20 from Claude. Check whether the prompt still contains exact dates and counts. |
+| Smaller readers such as `gpt-4o-mini` | Tool-free `gmi()` or Hybrid retrieve-then-read | Hybrid tied the [Oracle run](https://agentos.sh/evals) at 28/30 (93.3%), averaging 22.0s and $0.0125 per case without `read_memory_page` loops. |
