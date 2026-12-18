@@ -31,6 +31,7 @@ import {
   parseBlogVisual,
 } from '@/lib/blog-visual';
 import { DynamicBlogVisual } from '@/components/blog/DynamicBlogVisual';
+import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip';
 
 const ListKindContext = createContext<'ul' | 'ol'>('ul');
 
@@ -526,11 +527,15 @@ export function MarkdownRenderer({ content, fullWidth = false }: MarkdownRendere
           },
           table({ node: _node, children, ...props }) {
             return (
-              <div className="table-scroll-wrap my-8 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] shadow-sm">
+              <HorizontalScrollStrip
+                ariaLabel="Data table"
+                className="my-8 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] shadow-sm"
+                scrollClassName="table-scroll-wrap rounded-xl"
+              >
                 <table className="w-full min-w-[480px] border-collapse tabular-nums" {...props}>
                   {children}
                 </table>
-              </div>
+              </HorizontalScrollStrip>
             );
           },
           a({ node: _node, href, children, ...props }) {

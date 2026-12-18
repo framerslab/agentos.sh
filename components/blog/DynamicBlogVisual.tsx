@@ -27,6 +27,7 @@ import {
   Wrench,
   XCircle,
 } from 'lucide-react';
+import dynamic from 'next/dynamic';
 import {
   computeBarsBaselineLeftCss,
   computeMetricDelta,
@@ -51,6 +52,47 @@ import {
   type PipelineVisualSpec,
   type VisualTone,
 } from '@/lib/blog-visual';
+function InteractiveVisualFallback() {
+  return (
+    <div
+      role="status"
+      aria-label="Loading interactive workbench"
+      className="h-64 animate-pulse rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)]"
+    />
+  );
+}
+
+const LazyWritebackReplayVisual = dynamic(
+  () =>
+    import('@/components/blog/interactive/WritebackReplayVisual').then(
+      (mod) => mod.WritebackReplayVisual,
+    ),
+  { loading: () => <InteractiveVisualFallback /> },
+);
+
+const LazyPromptInspectorVisual = dynamic(
+  () =>
+    import('@/components/blog/interactive/PromptInspectorVisual').then(
+      (mod) => mod.PromptInspectorVisual,
+    ),
+  { loading: () => <InteractiveVisualFallback /> },
+);
+
+const LazyCueInspectorVisual = dynamic(
+  () =>
+    import('@/components/blog/interactive/CueInspectorVisual').then(
+      (mod) => mod.CueInspectorVisual,
+    ),
+  { loading: () => <InteractiveVisualFallback /> },
+);
+
+const LazyLatencyBudgetVisual = dynamic(
+  () =>
+    import('@/components/blog/interactive/LatencyBudgetVisual').then(
+      (mod) => mod.LatencyBudgetVisual,
+    ),
+  { loading: () => <InteractiveVisualFallback /> },
+);
 
 interface ToneStyle {
   bar: string;
@@ -1605,6 +1647,10 @@ export function DynamicBlogVisual({
           />
         ) : null}
         {spec.type === 'dialogue' ? <DialogueVisual spec={spec} /> : null}
+        {spec.type === 'writeback-replay' ? <LazyWritebackReplayVisual spec={spec} /> : null}
+        {spec.type === 'prompt-inspector' ? <LazyPromptInspectorVisual spec={spec} /> : null}
+        {spec.type === 'cue-inspector' ? <LazyCueInspectorVisual spec={spec} /> : null}
+        {spec.type === 'latency-budget' ? <LazyLatencyBudgetVisual spec={spec} /> : null}
       </div>
 
       {/* Caption & source footer */}

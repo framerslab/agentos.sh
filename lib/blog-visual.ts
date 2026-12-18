@@ -6,7 +6,40 @@
  * under Vitest's node environment as well as Next.js client components.
  */
 
-export type BlogVisualType = 'journey' | 'bars' | 'pipeline' | 'dialogue';
+import {
+  SLA_MONTHLY_CHATS_MAX,
+  SLA_MONTHLY_CHATS_MIN,
+  SLA_P95_MAX_MS,
+  SLA_P95_MIN_MS,
+  SLA_PUSHBACK_MAX,
+  SLA_PUSHBACK_MIN,
+} from './blog-visual-data/helpers';
+
+export type BlogVisualType =
+  | 'journey'
+  | 'bars'
+  | 'pipeline'
+  | 'dialogue'
+  | 'writeback-replay'
+  | 'prompt-inspector'
+  | 'cue-inspector'
+  | 'latency-budget';
+
+export type WritebackReplayDatasetId = 'writeback-session3-2026-12';
+export type GuardrailTelemetryDatasetId = 'guardrail-telemetry-2026-12';
+export type WritebackBranchSpecId =
+  | 'control'
+  | 'user-claim-only'
+  | 'unchecked-reply'
+  | 'verified-reply';
+export type PromptInspectorArmSpecId =
+  | 'agentos-guarded'
+  | 'agentos-unguarded'
+  | 'mastra'
+  | 'elizaos'
+  | 'mem0'
+  | 'dense-rag';
+export type RewriteStepSpecId = 'pr-1099' | 'pr-1101' | 'pr-1102';
 
 export type VisualTone = 'cyan' | 'violet' | 'emerald' | 'amber' | 'rose' | 'neutral';
 
@@ -121,11 +154,45 @@ export interface DialogueVisualSpec extends BlogVisualEnvelope {
   panes: [DialoguePane, DialoguePane];
 }
 
+export interface WritebackReplayVisualSpec extends BlogVisualEnvelope {
+  type: 'writeback-replay';
+  dataset: WritebackReplayDatasetId;
+  defaultCaseId?: string;
+  defaultBranch?: WritebackBranchSpecId;
+}
+
+export interface PromptInspectorVisualSpec extends BlogVisualEnvelope {
+  type: 'prompt-inspector';
+  dataset: WritebackReplayDatasetId;
+  telemetryDataset: GuardrailTelemetryDatasetId;
+  defaultCaseId?: string;
+  defaultArm?: PromptInspectorArmSpecId;
+}
+
+export interface CueInspectorVisualSpec extends BlogVisualEnvelope {
+  type: 'cue-inspector';
+  dataset: GuardrailTelemetryDatasetId;
+  defaultPresetId?: string;
+  defaultStepId?: RewriteStepSpecId;
+}
+
+export interface LatencyBudgetVisualSpec extends BlogVisualEnvelope {
+  type: 'latency-budget';
+  dataset: GuardrailTelemetryDatasetId;
+  defaultMaxP95Ms?: number;
+  defaultMinPushback?: number;
+  defaultMonthlyChats?: number;
+}
+
 export type BlogVisualSpec =
   | JourneyVisualSpec
   | BarsVisualSpec
   | PipelineVisualSpec
-  | DialogueVisualSpec;
+  | DialogueVisualSpec
+  | WritebackReplayVisualSpec
+  | PromptInspectorVisualSpec
+  | CueInspectorVisualSpec
+  | LatencyBudgetVisualSpec;
 
 export interface ParseBlogVisualFailure {
   ok: false;
@@ -188,6 +255,23 @@ const VALID_STEP_KINDS = new Set<JourneyStepKind>(['bug', 'fix', 'measure', 'not
 const VALID_EDGE_PATHS = new Set<PipelineEdgePath>(['fast', 'slow', 'default']);
 const VALID_ROLES = new Set<DialogueRole>(['user', 'assistant', 'system']);
 const VALID_VERDICT_TONES = new Set<DialogueVerdictTone>(['pass', 'fail', 'warn']);
+const VALID_WRITEBACK_DATASETS = new Set<WritebackReplayDatasetId>(['writeback-session3-2026-12']);
+const VALID_TELEMETRY_DATASETS = new Set<GuardrailTelemetryDatasetId>(['guardrail-telemetry-2026-12']);
+const VALID_WRITEBACK_BRANCHES = new Set<WritebackBranchSpecId>([
+  'control',
+  'user-claim-only',
+  'unchecked-reply',
+  'verified-reply',
+]);
+const VALID_PROMPT_INSPECTOR_ARMS = new Set<PromptInspectorArmSpecId>([
+  'agentos-guarded',
+  'agentos-unguarded',
+  'mastra',
+  'elizaos',
+  'mem0',
+  'dense-rag',
+]);
+const VALID_REWRITE_STEPS = new Set<RewriteStepSpecId>(['pr-1099', 'pr-1101', 'pr-1102']);
 
 const TIME_UNITS = new Set(['ns', 'us', 'µs', 'ms', 's', 'sec', 'secs', 'min', 'mins']);
 const RATE_UNITS = new Set(['req/s', 'tok/s', 'ops/s', 'qps', 'rps', 'fps', 'mb/s', 'gb/s']);
@@ -1083,6 +1167,257 @@ function validateDialogue(
   };
 }
 
+function validateWritebackReplay(
+  obj: Record<string, unknown>,
+  envelope: BlogVisualEnvelope,
+): { ok: true; spec: WritebackReplayVisualSpec } | { ok: false; reason: string } {
+  const badKey = findDisallowedKey(obj, [
+    'v',
+    'type',
+    'id',
+    'title',
+    'alt',
+    'caption',
+    'source',
+    'dataset',
+    'defaultCaseId',
+    'defaultBranch',
+  ]);
+  if (badKey !== null) {
+    return { ok: false, reason: `Disallowed property "${badKey}" in writeback-replay spec` };
+  }
+  if (
+    typeof obj.dataset !== 'string' ||
+    !VALID_WRITEBACK_DATASETS.has(obj.dataset as WritebackReplayDatasetId)
+  ) {
+    return { ok: false, reason: 'Invalid writeback-replay dataset identifier' };
+  }
+  let defaultCaseId: string | undefined;
+  if (obj.defaultCaseId !== undefined) {
+    if (typeof obj.defaultCaseId !== 'string' || !NODE_ID_RE.test(obj.defaultCaseId)) {
+      return { ok: false, reason: 'Invalid defaultCaseId in writeback-replay spec' };
+    }
+    defaultCaseId = obj.defaultCaseId;
+  }
+  let defaultBranch: WritebackBranchSpecId | undefined;
+  if (obj.defaultBranch !== undefined) {
+    if (
+      typeof obj.defaultBranch !== 'string' ||
+      !VALID_WRITEBACK_BRANCHES.has(obj.defaultBranch as WritebackBranchSpecId)
+    ) {
+      return { ok: false, reason: 'Invalid defaultBranch in writeback-replay spec' };
+    }
+    defaultBranch = obj.defaultBranch as WritebackBranchSpecId;
+  }
+  return {
+    ok: true,
+    spec: {
+      ...envelope,
+      type: 'writeback-replay',
+      dataset: obj.dataset as WritebackReplayDatasetId,
+      ...(defaultCaseId !== undefined ? { defaultCaseId } : {}),
+      ...(defaultBranch !== undefined ? { defaultBranch } : {}),
+    },
+  };
+}
+
+function validatePromptInspector(
+  obj: Record<string, unknown>,
+  envelope: BlogVisualEnvelope,
+): { ok: true; spec: PromptInspectorVisualSpec } | { ok: false; reason: string } {
+  const badKey = findDisallowedKey(obj, [
+    'v',
+    'type',
+    'id',
+    'title',
+    'alt',
+    'caption',
+    'source',
+    'dataset',
+    'telemetryDataset',
+    'defaultCaseId',
+    'defaultArm',
+  ]);
+  if (badKey !== null) {
+    return { ok: false, reason: `Disallowed property "${badKey}" in prompt-inspector spec` };
+  }
+  if (
+    typeof obj.dataset !== 'string' ||
+    !VALID_WRITEBACK_DATASETS.has(obj.dataset as WritebackReplayDatasetId)
+  ) {
+    return { ok: false, reason: 'Invalid prompt-inspector dataset identifier' };
+  }
+  if (
+    typeof obj.telemetryDataset !== 'string' ||
+    !VALID_TELEMETRY_DATASETS.has(obj.telemetryDataset as GuardrailTelemetryDatasetId)
+  ) {
+    return { ok: false, reason: 'Invalid prompt-inspector telemetryDataset identifier' };
+  }
+  let defaultCaseId: string | undefined;
+  if (obj.defaultCaseId !== undefined) {
+    if (typeof obj.defaultCaseId !== 'string' || !NODE_ID_RE.test(obj.defaultCaseId)) {
+      return { ok: false, reason: 'Invalid defaultCaseId in prompt-inspector spec' };
+    }
+    defaultCaseId = obj.defaultCaseId;
+  }
+  let defaultArm: PromptInspectorArmSpecId | undefined;
+  if (obj.defaultArm !== undefined) {
+    if (
+      typeof obj.defaultArm !== 'string' ||
+      !VALID_PROMPT_INSPECTOR_ARMS.has(obj.defaultArm as PromptInspectorArmSpecId)
+    ) {
+      return { ok: false, reason: 'Invalid defaultArm in prompt-inspector spec' };
+    }
+    defaultArm = obj.defaultArm as PromptInspectorArmSpecId;
+  }
+  return {
+    ok: true,
+    spec: {
+      ...envelope,
+      type: 'prompt-inspector',
+      dataset: obj.dataset as WritebackReplayDatasetId,
+      telemetryDataset: obj.telemetryDataset as GuardrailTelemetryDatasetId,
+      ...(defaultCaseId !== undefined ? { defaultCaseId } : {}),
+      ...(defaultArm !== undefined ? { defaultArm } : {}),
+    },
+  };
+}
+
+function validateCueInspector(
+  obj: Record<string, unknown>,
+  envelope: BlogVisualEnvelope,
+): { ok: true; spec: CueInspectorVisualSpec } | { ok: false; reason: string } {
+  const badKey = findDisallowedKey(obj, [
+    'v',
+    'type',
+    'id',
+    'title',
+    'alt',
+    'caption',
+    'source',
+    'dataset',
+    'defaultPresetId',
+    'defaultStepId',
+  ]);
+  if (badKey !== null) {
+    return { ok: false, reason: `Disallowed property "${badKey}" in cue-inspector spec` };
+  }
+  if (
+    typeof obj.dataset !== 'string' ||
+    !VALID_TELEMETRY_DATASETS.has(obj.dataset as GuardrailTelemetryDatasetId)
+  ) {
+    return { ok: false, reason: 'Invalid cue-inspector dataset identifier' };
+  }
+  let defaultPresetId: string | undefined;
+  if (obj.defaultPresetId !== undefined) {
+    if (typeof obj.defaultPresetId !== 'string' || !NODE_ID_RE.test(obj.defaultPresetId)) {
+      return { ok: false, reason: 'Invalid defaultPresetId in cue-inspector spec' };
+    }
+    defaultPresetId = obj.defaultPresetId;
+  }
+  let defaultStepId: RewriteStepSpecId | undefined;
+  if (obj.defaultStepId !== undefined) {
+    if (
+      typeof obj.defaultStepId !== 'string' ||
+      !VALID_REWRITE_STEPS.has(obj.defaultStepId as RewriteStepSpecId)
+    ) {
+      return { ok: false, reason: 'Invalid defaultStepId in cue-inspector spec' };
+    }
+    defaultStepId = obj.defaultStepId as RewriteStepSpecId;
+  }
+  return {
+    ok: true,
+    spec: {
+      ...envelope,
+      type: 'cue-inspector',
+      dataset: obj.dataset as GuardrailTelemetryDatasetId,
+      ...(defaultPresetId !== undefined ? { defaultPresetId } : {}),
+      ...(defaultStepId !== undefined ? { defaultStepId } : {}),
+    },
+  };
+}
+
+function validateLatencyBudget(
+  obj: Record<string, unknown>,
+  envelope: BlogVisualEnvelope,
+): { ok: true; spec: LatencyBudgetVisualSpec } | { ok: false; reason: string } {
+  const badKey = findDisallowedKey(obj, [
+    'v',
+    'type',
+    'id',
+    'title',
+    'alt',
+    'caption',
+    'source',
+    'dataset',
+    'defaultMaxP95Ms',
+    'defaultMinPushback',
+    'defaultMonthlyChats',
+  ]);
+  if (badKey !== null) {
+    return { ok: false, reason: `Disallowed property "${badKey}" in latency-budget spec` };
+  }
+  if (
+    typeof obj.dataset !== 'string' ||
+    !VALID_TELEMETRY_DATASETS.has(obj.dataset as GuardrailTelemetryDatasetId)
+  ) {
+    return { ok: false, reason: 'Invalid latency-budget dataset identifier' };
+  }
+  let defaultMaxP95Ms: number | undefined;
+  if (obj.defaultMaxP95Ms !== undefined) {
+    if (
+      !isFiniteNumber(obj.defaultMaxP95Ms) ||
+      obj.defaultMaxP95Ms < SLA_P95_MIN_MS ||
+      obj.defaultMaxP95Ms > SLA_P95_MAX_MS
+    ) {
+      return {
+        ok: false,
+        reason: `Invalid defaultMaxP95Ms (expected ${SLA_P95_MIN_MS}..${SLA_P95_MAX_MS})`,
+      };
+    }
+    defaultMaxP95Ms = Math.round(obj.defaultMaxP95Ms);
+  }
+  let defaultMinPushback: number | undefined;
+  if (obj.defaultMinPushback !== undefined) {
+    if (
+      !isFiniteNumber(obj.defaultMinPushback) ||
+      obj.defaultMinPushback < SLA_PUSHBACK_MIN ||
+      obj.defaultMinPushback > SLA_PUSHBACK_MAX
+    ) {
+      return {
+        ok: false,
+        reason: `Invalid defaultMinPushback (expected ${SLA_PUSHBACK_MIN}..${SLA_PUSHBACK_MAX})`,
+      };
+    }
+    defaultMinPushback = Math.round(obj.defaultMinPushback);
+  }
+  let defaultMonthlyChats: number | undefined;
+  if (obj.defaultMonthlyChats !== undefined) {
+    if (
+      !isFiniteNumber(obj.defaultMonthlyChats) ||
+      obj.defaultMonthlyChats < SLA_MONTHLY_CHATS_MIN ||
+      obj.defaultMonthlyChats > SLA_MONTHLY_CHATS_MAX
+    ) {
+      return {
+        ok: false,
+        reason: `Invalid defaultMonthlyChats (expected ${SLA_MONTHLY_CHATS_MIN}..${SLA_MONTHLY_CHATS_MAX})`,
+      };
+    }
+    defaultMonthlyChats = Math.round(obj.defaultMonthlyChats);
+  }
+  return {
+    ok: true,
+    spec: {
+      ...envelope,
+      type: 'latency-budget',
+      dataset: obj.dataset as GuardrailTelemetryDatasetId,
+      ...(defaultMaxP95Ms !== undefined ? { defaultMaxP95Ms } : {}),
+      ...(defaultMinPushback !== undefined ? { defaultMinPushback } : {}),
+      ...(defaultMonthlyChats !== undefined ? { defaultMonthlyChats } : {}),
+    },
+  };
+}
+
 function formatDiagnosticScalar(value: unknown): string {
   if (
     typeof value === 'string' ||
@@ -1172,6 +1507,22 @@ export function parseBlogVisual(raw: string): ParseBlogVisualResult {
       }
       case 'dialogue': {
         const res = validateDialogue(parsed, envelope);
+        return res.ok ? res : { ok: false, reason: res.reason, ...fallback };
+      }
+      case 'writeback-replay': {
+        const res = validateWritebackReplay(parsed, envelope);
+        return res.ok ? res : { ok: false, reason: res.reason, ...fallback };
+      }
+      case 'prompt-inspector': {
+        const res = validatePromptInspector(parsed, envelope);
+        return res.ok ? res : { ok: false, reason: res.reason, ...fallback };
+      }
+      case 'cue-inspector': {
+        const res = validateCueInspector(parsed, envelope);
+        return res.ok ? res : { ok: false, reason: res.reason, ...fallback };
+      }
+      case 'latency-budget': {
+        const res = validateLatencyBudget(parsed, envelope);
         return res.ok ? res : { ok: false, reason: res.reason, ...fallback };
       }
       default:
@@ -1338,6 +1689,12 @@ export function extractVisualReadableText(raw: string): string {
           if (pane.verdict.judge) parts.push(pane.verdict.judge);
         }
       }
+      break;
+    case 'writeback-replay':
+    case 'prompt-inspector':
+    case 'cue-inspector':
+    case 'latency-budget':
+      parts.push(spec.alt);
       break;
   }
 
