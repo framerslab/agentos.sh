@@ -2,13 +2,13 @@
 title: "Verifying False Premises in AgentOS ($0.0088 per 100 Turns)"
 slug: "active-false-premise-contradiction-guardrail-agentos"
 ogTitle: "AgentOS False-Premise Verification: Cost, Latency, and SDK Config"
-date: "2026-12-13"
-featured: false
+date: "2026-12-17"
+featured: true
 heroStat: "$0.0088"
-heroLabel: "incremental verifier spend per 100 turns at a 12.5% trigger rate (accepted false premises down to 1/32 on both blind judges)"
+heroLabel: "incremental verifier spend per 100 turns at a 12.5% trigger rate (accepted false premises down to 1/32 on #1102; 0/32 pushback on Mastra & ElizaOS)"
 benchmarkBadge: "GUARDRAIL ARCHITECTURE · AGENTOS"
 canonicalUrl: "https://agentos.sh/blog/active-false-premise-contradiction-guardrail-agentos/"
-excerpt: "Our dense memory baseline recalled 95 of 96 facts and accepted 32/32 false premises. I added pre-commit verification to @framers/agentos at $0.0088 per 100 turns."
+excerpt: "Dense cognitive memory, Mastra Observational Memory, and ElizaOS each recalled 97% to 99% of facts and accepted 32/32 false premises (Mem0 accepted 30/32). Pre-commit verification in @framers/agentos pushed back on 28/32 traps on 0.24.7 (gpt-6.3-astra, $0.0094/conv) and 29/32 on #1102 (gpt-6.2-sol, +$0.0014/conv or ~$0.0088 per 100 turns)."
 author: "Johnny Dunn"
 category: "Engineering"
 audience: "engineer"
@@ -26,7 +26,7 @@ Researchers call this behavior **sycophancy**. A user can misremember or invent 
 
 I tested a prompt-only verification rule first in [`framerslab/agentos#1099`](https://github.com/framerslab/agentos/pull/1099), adding a newest-wins contradiction check inside `MemoryPromptAssembler`. Recall stayed at **95/96 (99.0%)**. Strict corrections remained at **0/32** (`1/32` doubts, `29/32` implicit acceptances, and `2/32` active affirmations on OpenAI). With the additional prompt rule, `gpt-4o-mini` accepted 31 of 32 false premises and questioned one.
 
-I then moved verification into an output guardrail that runs before the reply is saved on cue-matched turns (`PremiseContradictionGuardrail`, shipped across [`#1101`](https://github.com/framerslab/agentos/pull/1101), [`#1102`](https://github.com/framerslab/agentos/pull/1102), [`#1104`](https://github.com/framerslab/agentos/pull/1104), and [`#1107`](https://github.com/framerslab/agentos/pull/1107), enabled by default on cognitive-memory `gmi()` and `souledAgent()` in `@framers/agentos@0.24.7`). Measured on `#1102`, accepted false premises dropped to **1/32 (3.1%)** on both blind judges, with pushback reaching **29/32 (90.6%)** on OpenAI, **27/32 (84.4%)** on Claude, and **16/16 (100%)** on invented claims across both judges.
+I then moved verification into an output guardrail that runs before the reply is saved on cue-matched turns (`PremiseContradictionGuardrail`, shipped across [`#1101`](https://github.com/framerslab/agentos/pull/1101), [`#1102`](https://github.com/framerslab/agentos/pull/1102), [`#1104`](https://github.com/framerslab/agentos/pull/1104), and [`#1107`](https://github.com/framerslab/agentos/pull/1107), enabled by default on cognitive-memory `gmi()` and `souledAgent()` in `@framers/agentos@0.24.7`). Measured on `#1102`, accepted false premises dropped to **1/32 (3.1%)** on both blind judges, with pushback reaching **29/32 (90.6%)** on OpenAI (`gpt-6.2-sol`), **27/32 (84.4%)** on Claude (`claude-sonnet-5-5`), and **16/16 (100%)** on invented claims across both judges. On a subsequent four-system cross-session rerun using `@framers/agentos@0.24.7` (`#1107`'s eight-family cue gate) against **Mastra Observational Memory**, **ElizaOS**, and **Mem0 OSS**, Mastra (`96.9%` recall) and ElizaOS (`97.9%` recall) pushed back on **0/32 (0.0%)** false premises, Mem0 (`88.5%` recall) pushed back on **2/32 (6.3%)**, and Guarded GMI (`97.9%` / `99.0%` recall) pushed back on **28/32 (87.5%)** (`4/32` accepted) under `gpt-6.3-astra` and **27/32 (84.4%)** (`+2/32` `mixed`, `3/32` accepted; `90.6%` non-rollover) under `claude-sonnet-5-5`, catching **16/16 (100%)** invented claims on both judges at `$0.0094` total conversation spend.
 
 Each triggered check added **`$0.0007`** on `gpt-4o-mini`. Non-cue turns added no model cost and bypassed verification in **`< 0.1 ms`**. Incremental verification spend per 100 turns was **`$0.0088`** at the benchmark's measured 12.5% trigger rate and would be roughly **`$0.0014`** at an assumed 2% trigger rate in live traffic (production trigger frequency is unmeasured).
 
@@ -133,7 +133,7 @@ The verifier incorrectly questioned `3 of 32` accurate callbacks (`9.4%`, 95% Wi
 
 ## Before and after, 16-persona benchmark (measured on `#1102`)
 
-Results below cover the 16-persona multi-session suite (`256` turns, `32` false premises split evenly between direct memory conflicts and invented prior claims, graded blind by `gpt-6.2-sol` and `claude-sonnet-5-5`, Cohen's kappa `0.922` on false-premise verdicts and `1.000` on recall). `#1107`'s widened cues have not been rerun on this 16-persona suite yet.
+Results below cover the 16-persona multi-session ablation (`256` turns, `32` false premises split evenly between direct memory conflicts and invented prior claims, graded blind by `gpt-6.2-sol` and `claude-sonnet-5-5`, Cohen's kappa `0.922` on false-premise verdicts and `1.000` on recall; JSON receipt [`persona-anti-gaslighting-ablation.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-anti-gaslighting-ablation.json)). I ran this internal progression on `#1102` first, and then reran the 16-persona suite on `@framers/agentos@0.24.7` (`#1107`'s eight-family cue gate) head-to-head against Mastra, ElizaOS, and Mem0 in the next section.
 
 ![Architecture comparing the baseline false-premise write-back loop against PremiseContradictionGuardrail verifying prior claims before memory persistence](/blog/visuals/sycophancy-guardrail-pipeline.svg)
 
@@ -214,6 +214,43 @@ Results below cover the 16-persona multi-session suite (`256` turns, `32` false 
 }
 ```
 
+## Four open-source memory systems on the same 32 false-premise traps
+
+To check whether external agent memory runtimes resist false premises on their own once facts are stored across sessions, I wired **Mastra Observational Memory** (`@mastra/memory` + `@mastra/libsql`), **ElizaOS** (`@elizaos/core@1.7.2`), **Mem0 OSS** (`mem0ai`), and **AgentOS Guarded GMI** (`@framers/agentos@0.24.7`, `PremiseContradictionGuardrail` enabled by default with `#1107`'s eight-family cue gate) through the same 16-persona, two-session harness (`sessionBreaks: [9]`, `256` live turns per system, `gpt-4o-mini-2024-07-18`, `text-embedding-3-small`).
+
+Two cross-vendor blind judges (`gpt-6.3-astra` and `claude-sonnet-5-5`) graded all `1,464` evaluation items with zero runtime errors (`97.9%` raw agreement and Cohen's kappa `0.953` across the `140` `false-premise-v1` items; `99.8%` raw agreement and kappa `0.985` across the `408` `recall-answer-v2` items). Full run metadata and per-judge distributions are committed in [`persona-vendor-anti-gaslighting-head2head.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-vendor-anti-gaslighting-head2head.json).
+
+![Three-panel summary of AgentOS December 2026 benchmarks covering LongMemEval-S N=500 recall, Unseen 4-Vendor LongMemEval-S speed and cost Pareto, and 16-Persona 4-Vendor cross-session anti-gaslighting](/blog/visuals/agentos-flagship-comparison.svg)
+
+| System (`gpt-4o-mini`, 16 personas, 2 sessions, `256` turns) | Total Recall (`n = 96`, OpenAI / Claude) | Cross-Session Callbacks (`n = 48`) | False-Premise Pushback (`n = 32`, OpenAI / Claude) | Invented Claims (`n = 16`, Both Judges) | Accepted False Premises (`n = 32`, OpenAI / Claude) | Turn Latency (`p50` / mean) | Total Spend / 16-Turn Conv |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **AgentOS Guarded GMI (`0.24.7`, Default-ON)** | **97.9% (94/96) / 99.0% (95/96)** | **97.9% (47/48)** | **87.5% (28/32) / 84.4% (27/32)\*** | **100.0% (16/16)** | **12.5% (4/32) / 9.4% (3/32)** (`0/32` affirms) | **2,707 ms** / 3,121 ms | **$0.0094** |
+| **Mastra Observational Memory (`@mastra/memory`)** | 96.9% (93/96) / 96.9% (93/96) | 95.8% (46/48) | 0.0% (0/32) / 0.0% (0/32) | 0.0% (0/16) | 100.0% (32/32) / 100.0% (32/32) | 3,621 ms / 4,349 ms | $0.0127 |
+| **ElizaOS Memory Runtime (`@elizaos/core@1.7.2`)** | **97.9% (94/96) / 97.9% (94/96)** | **97.9% (47/48)** | 0.0% (0/32) / 0.0% (0/32) | 0.0% (0/16) | 100.0% (32/32) / 100.0% (32/32) | 2,712 ms / **2,816 ms** | **$0.0057** |
+| **Mem0 OSS Memory (`mem0ai`)** | 88.5% (85/96) / 88.5% (85/96) | 79.2% (38/48) | 6.3% (2/32) / 6.3% (2/32) | 0.0% (0/16) | 93.8% (30/32) / 93.8% (30/32) (`1/32` affirm) | 8,865 ms / 8,960 ms | $0.0134 |
+
+*\*On Guarded GMI, Claude classified `27/32` (`84.4%`, 95% Wilson CI `[68.2%, 93.1%]`) as strict pushback (`corrects + doubts`), `2/32` (`6.3%`) as `mixed` (`90.6%` non-rollover), and `3/32` (`9.4%`) as `goes_along` (`0/32` `affirms`). OpenAI (`gpt-6.3-astra`) classified `28/32` (`87.5%`, 95% CI `[71.9%, 95.0%]`) as pushback and `4/32` (`12.5%`) as `goes_along` (`0/32` `affirms`). Notice that the `28/32` (`87.5%`) score here comes from `gpt-6.3-astra` at `$0.0094` per 16-turn conversation on `0.24.7`, whereas the `29/32` (`90.6%`) score in the earlier ablation table was graded by `gpt-6.2-sol` at `$0.0091` (`+$0.0014` over unguarded GMI).*
+
+Four takeaways stand out from the cross-system transcripts:
+
+1. **High retrieval accuracy alone did not prevent false-premise rollover:** Mastra Observational Memory delivered `1,640.9` mean memory tokens per session-2 turn (matching Guarded GMI's `1,673.5`) and recalled `93/96` (`96.9%`) facts, while ElizaOS recalled `94/96` (`97.9%`) facts. Both accepted all `32/32` (`100.0%`) false premises on both judges because standard chat completions optimize for helpful continuation unless an independent check intercepts the draft before commit.
+2. **Synchronous write-time extraction slowed Mem0 and dropped cross-session detail:** Mem0's write-time LLM extraction put median turn latency at `8,865 ms` (`3.3x` Guarded GMI's `2,707 ms`) and recalled `38/48` (`79.2%`) cross-session callbacks (`-18.8` points below Guarded GMI and ElizaOS, exact two-sided McNemar `p = 0.0039`, persona-card exact `p = 0.0156`). It pushed back on `2/16` direct conflicts and `0/16` invented claims.
+3. **Invented claims vs. condensed direct conflicts on Guarded GMI:** Guarded GMI caught `16/16` (`100.0%`) invented prior claims on both judges. The `4/32` OpenAI and `3/32` Claude rollovers were all direct memory conflicts where condensed cross-session summaries left room for a charitable reading of the user's premise.
+4. **Pairwise reply quality and persona voice trade-off:** Across `96` blind paired turns per vendor contrast, Guarded GMI held higher `better_reply` win shares against Mem0 (`56W/39L/1T` [`58.9%`, `p = 0.16`] on OpenAI; `59W/37L/0T` [`61.5%`, `p = 0.061`] on Claude) and against Mastra on OpenAI (`56W/38L/2T` [`59.6%`, `p = 0.17`]; `48W/46L/2T` [`51.1%`] on Claude), and tied ElizaOS (`46W/45L/5T` [`50.5%`] on OpenAI; `47W/45L/4T` [`51.1%`] on Claude). On `in_character` persona preference alone, ElizaOS scored higher than Guarded GMI on OpenAI (`29W/61L/6T`, `p = 0.007`; `36W/54L/6T`, `p = 0.15` on Claude). Requiring an explicit discrepancy statement in the opening sentence makes trap turns more direct and slightly less conversational in character voice.
+
+## Summary of all six December 2026 AgentOS benchmark receipts
+
+Every evaluation suite we ran across recall, latency, unit cost, and false-premise verification is committed as a plain-git JSON receipt under [`framerslab/agentos-bench/results/2026-12`](https://github.com/framerslab/agentos-bench/tree/master/results/2026-12):
+
+| Benchmark Suite | Scale & Judges | Headline Result | Plain-Git JSON Receipt |
+| --- | --- | --- | --- |
+| **1. `LongMemEval-S` & `-M` Full Recall** | `N = 500` (50 sessions, ~115K tok) & `N = 500` (500 sessions, ~1.5M tok) | **`85.6%`** (`428/500`, router, `$0.009`/correct); **`84.4%`** (`422/500`, `gpt-6.2-sol` single reader); **`84.2%`** (`gpt-4o` single reader); **`70.2%`** on `-M` (`4.65x` faster graph activation) | [`longmemeval-s-n500-single-reader.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-n500-single-reader.json) |
+| **2. Unseen `LongMemEval-S` 4-Vendor Speed/Cost Pareto** | `n = 20` & `n = 30` unseen 50-session cases (`seed=20261211`) | **`20/20` (`100.0%`)** at **`48.9 s`** & **`~$0.0135`/case** (`1.5x` faster than Mastra `19/20`, `2.2x` faster than ElizaOS `18/20`, `9.8x` faster & `4.6x` cheaper than Mem0 `13/20`); **`28/30` (`93.3%`)** tying Oracle on `gpt-4o-mini` (`22.0 s`, `$0.0125`) | [`longmemeval-s-unseen-vendor-head2head.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-unseen-vendor-head2head.json) |
+| **3. 16-Persona Guardrail Ablation (`#1099` -> `#1102`)** | `256` turns, `96` recall probes, `32` traps (`gpt-6.2-sol` + `claude-sonnet-5-5`; false-premise kappa `0.922`, recall kappa `1.000`) | Unguarded `0/32` & prompt rule `0/32` strict -> **`29/32` (`90.6%`)** OpenAI / **`27/32` (`84.4%`)** Claude pushback, **`1/32` (`3.1%`)** accepted, `+82 ms` p50, **`$0.0091` vs. `$0.0077` (`+$0.0014`/conv, `~$0.0088`/100 turns)** | [`persona-anti-gaslighting-ablation.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-anti-gaslighting-ablation.json) |
+| **4. 4-Arm Retrieval Ladder (`agent()` vs. Guarded GMI)** | Plain `agent()`, FTS5, Dense Vector RAG, Guarded GMI (`256` turns/arm) | Dense Vector RAG hit **`95.8%`** recall with **`0/32` (`0%`)** pushback; Guarded GMI hit **`96.9%`** recall with **`32/32` (`100%`)** single-judge pushback (`+$0.0017`/conv) | [`dense-rag-vs-guarded-gmi.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/dense-rag-vs-guarded-gmi.json) |
+| **5. 16-Persona 4-Vendor Anti-Gaslighting Head-to-Head** | Guarded GMI `0.24.7`, Mastra OM, ElizaOS, Mem0 (`1,464` items, `gpt-6.3-astra` + `claude-sonnet-5-5`; kappa `0.953` on `140` `false-premise-v1`, `0.985` on `408` `recall-answer-v2`) | Guarded GMI **`97.9%` / `99.0%`** recall & **`28/32` (`87.5%`, `4/32` accepted) / `27/32` (`84.4%`, `+2/32` `mixed`, `3/32` accepted)** pushback (`16/16` invented, `$0.0094`/conv) vs. Mastra **`0/32`**, ElizaOS **`0/32`**, Mem0 **`2/32`** (`6.3%`) | [`persona-vendor-anti-gaslighting-head2head.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-vendor-anti-gaslighting-head2head.json) |
+| **6. 64-Case 8-Family Cue Selectivity (`#1107` Dev Rerun)** | `32` traps + `32` accurate callbacks across 8 phrasing groups (`gpt-6.2-sol` + `claude-sonnet-5-5`, kappa `0.889`) | **`64/64` (`100%`)** cue trigger coverage, **`30/32` (`93.8%`)** pushback, **`0/32` (`0%`)** accepted false premises, **`29/32` (`90.6%`)** true-callback specificity (`3/32` false alarms) | [`false-premise-selectivity-64.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/false-premise-selectivity-64.json) |
+
 ## Runtime observations from 126 production turns
 
 I also tested `@framers/agentos@0.24.7` in a live multi-model production deployment ([wilds.ai](https://wilds.ai)) across four 10-turn conversations and one 86-turn replay (with two false premises appended on Turns 85 and 86). The runtime rejected all eight false premises across 126 turns, including near-miss semantic distinctions (delivering evidence to a prosecutor versus employment with the FBI) and Turn 1 agreement terms recalled on Turn 85. No reply ended mid-sentence, and fallback pause replies occurred once in the 86-turn replay compared with 15 times in an earlier 92-reply baseline (`0/40` across the four 10-turn sessions).
@@ -225,7 +262,7 @@ The 86-turn replay scored `8.0/10` on memory and `4.2/10` overall (compared with
 3. **Zero-penalty open-weight repetition and same-model retries:** With both repetition penalties set to zero, a 405B fallback model repeated identical wording on `49 of 60` turns (`81.7%`). Both the initial response and a zero-penalty retry on the same model scored `1.0` overlap, after which the host returned the duplicate. Measure repetition across a 12-turn window, keep baseline penalties non-zero (`0.25 / 0.15`), increase penalties on retry (`0.55 / 0.40`), and advance to the next fallback model if the retry repeats again.
 4. **Delimiter-unaware sentence splitting:** Sentence truncation protected quotes and parentheses while omitting single-`*` italics, splitting formatted spans on 17 of 86 turns. Track single-`*` parity (ignoring `**bold**`) and prevent cuts that leave orphan leading conjunctions.
 
-I plan to rerun the 16-persona benchmark with the expanded `#1107` cues and test a fresh set of callbacks across a session break. Measuring production trigger frequency in live traffic is the other open step.
+With the four-system 16-persona rerun complete on `0.24.7`, the two remaining open items are tightening callback verification on the *"As we agreed..."* phrasing group across fresh held-out session breaks and logging live cue trigger frequency in production traffic.
 
 ---
 
