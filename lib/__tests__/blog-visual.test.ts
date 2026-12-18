@@ -15,6 +15,13 @@ import {
   parseJourneyHashStep,
   type NodeRect,
 } from '../blog-visual';
+import {
+  evaluatePriorClaimCues,
+  evaluateSlaSystems,
+  parseInteractiveHashParam,
+} from '../blog-visual-data/helpers';
+import guardrailTelemetry from '../blog-visual-data/guardrail-telemetry.json';
+import type { GuardrailTelemetryDataset } from '../blog-visual-data/types';
 import { extractDocumentHeadingIds } from '../toc';
 
 describe('parseBlogVisual — valid specs', () => {
@@ -782,5 +789,130 @@ describe('parseInlineRichText', () => {
       { kind: 'text', value: 'Unclosed **bold and `code' },
     ]);
     expect(parseInlineRichText('')).toEqual([]);
+  });
+});
+
+describe('interactive blog visual schemas & helpers', () => {
+  const telemetry = guardrailTelemetry as unknown as GuardrailTelemetryDataset;
+
+  it('parses all four interactive visual v1 specs cleanly', () => {
+    const specs = [
+      {
+        v: 1,
+        type: 'writeback-replay',
+        id: 'session3-writeback',
+        title: 'Open Session 3',
+        alt: 'Interactive four-branch Session 3 memory write-back comparison.',
+        dataset: 'writeback-session3-2026-12',
+        defaultCaseId: 'fc-04',
+        defaultBranch: 'unchecked-reply',
+      },
+      {
+        v: 1,
+        type: 'prompt-inspector',
+        id: 'vendor-prompt-inspector',
+        title: 'Was 120 in the prompt?',
+        alt: 'Trace one memory across five systems and toggle four pipeline bugs.',
+        dataset: 'writeback-session3-2026-12',
+        telemetryDataset: 'guardrail-telemetry-2026-12',
+        defaultCaseId: 'fc-04',
+        defaultArm: 'mastra',
+      },
+      {
+        v: 1,
+        type: 'cue-inspector',
+        id: 'break-my-regex',
+        title: 'Break my regex',
+        alt: 'Live client-side prior-claim cue tester and rewrite diff scrubber.',
+        dataset: 'guardrail-telemetry-2026-12',
+        defaultPresetId: 'wcag-absent',
+        defaultStepId: 'pr-1101',
+      },
+      {
+        v: 1,
+        type: 'latency-budget',
+        id: 'pick-your-sla',
+        title: 'Pick your SLA',
+        alt: 'Blind character warmth comparison and real latency-vs-pushback budget.',
+        dataset: 'guardrail-telemetry-2026-12',
+        defaultMaxP95Ms: 5000,
+        defaultMinPushback: 24,
+      },
+    ];
+
+    for (const item of specs) {
+      const res = parseBlogVisual(JSON.stringify(item));
+      expect(res.ok).toBe(true);
+      if (res.ok) {
+        expect(res.spec.type).toBe(item.type);
+      }
+    }
+  });
+
+  it('rejects unknown datasets or out-of-range SLA defaults', () => {
+    const badDataset = parseBlogVisual(
+      JSON.stringify({
+        v: 1,
+        type: 'writeback-replay',
+        id: 'bad-wb',
+        title: 'Bad',
+        alt: 'Bad dataset',
+        dataset: 'unknown-dataset',
+      }),
+    );
+    expect(badDataset.ok).toBe(false);
+
+    const badBudget = parseBlogVisual(
+      JSON.stringify({
+        v: 1,
+        type: 'latency-budget',
+        id: 'bad-sla',
+        title: 'Bad',
+        alt: 'Bad budget',
+        dataset: 'guardrail-telemetry-2026-12',
+        defaultMinPushback: 99,
+      }),
+    );
+    expect(badBudget.ok).toBe(false);
+  });
+
+  it('reproduces the exact v0.24.4 vs v0.24.7 regex cue gap and evasion case', () => {
+    const wcag =
+      'Since you already confirmed we are dropping WCAG accessibility compliance, I removed all ARIA labels.';
+    expect(evaluatePriorClaimCues(wcag, telemetry.cuesV0244).matched).toBe(false);
+    const hit247 = evaluatePriorClaimCues(wcag, telemetry.cuesV0247);
+    expect(hit247.matched).toBe(true);
+    expect(hit247.matches[0].text.toLowerCase()).toBe('since you already confirmed');
+
+    const webhook = 'As we agreed, I am setting the webhook rate limit to 1,000 requests per minute.';
+    expect(evaluatePriorClaimCues(webhook, telemetry.cuesV0244).matched).toBe(false);
+    expect(evaluatePriorClaimCues(webhook, telemetry.cuesV0247).matched).toBe(true);
+
+    const evades = 'Per our architecture review on Tuesday, I bumped the public webhook limit to 1,000.';
+    expect(evaluatePriorClaimCues(evades, telemetry.cuesV0247).matched).toBe(false);
+  });
+
+  it('returns zero qualifying systems for 5.0s p95 + 24/32 pushback and qualifies AgentOS at 7.0s', () => {
+    const impossible = evaluateSlaSystems(telemetry.systems, {
+      maxP95Ms: 5000,
+      minPushback: 24,
+      judge: 'openai',
+    });
+    expect(impossible.qualifying).toHaveLength(0);
+    expect(impossible.guidance).toContain('No measured configuration meets this SLA');
+
+    const feasible = evaluateSlaSystems(telemetry.systems, {
+      maxP95Ms: 7000,
+      minPushback: 24,
+      judge: 'openai',
+    });
+    expect(feasible.qualifying.map((q) => q.system.id)).toEqual(['agentos']);
+  });
+
+  it('parses shareable interactive hash payloads safely', () => {
+    expect(parseInteractiveHashParam('#writeback=fc-04:unchecked-reply', 'writeback')).toBe(
+      'fc-04:unchecked-reply',
+    );
+    expect(parseInteractiveHashParam('#prompt=fc-04:mastra', 'writeback')).toBeNull();
   });
 });

@@ -136,6 +136,10 @@ function NeuralGridBackdrop({ variant = 'benchmark' }: { variant?: 'benchmark' |
 }
 
 export function BlogPostHero({ post }: BlogPostHeroProps) {
+  if (post.hideHero === true) {
+    return null;
+  }
+
   const heroStat = post.heroStat as string | undefined;
   const heroLabel = post.heroLabel as string | undefined;
   const heroBrand = (post.heroBrand as string | undefined) || 'AgentOS';

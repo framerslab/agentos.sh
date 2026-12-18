@@ -26,6 +26,7 @@ export interface Post {
   author?: string;
   category?: string;
   image?: string;
+  hideHero?: boolean;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   [key: string]: any;
 }

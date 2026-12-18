@@ -51,6 +51,14 @@ import {
   type PipelineVisualSpec,
   type VisualTone,
 } from '@/lib/blog-visual';
+import {
+  GUARDRAIL_TELEMETRY_DATASET,
+  WRITEBACK_SESSION3_DATASET,
+} from '@/lib/blog-visual-data';
+import { WritebackReplayVisual } from '@/components/blog/interactive/WritebackReplayVisual';
+import { PromptInspectorVisual } from '@/components/blog/interactive/PromptInspectorVisual';
+import { CueInspectorVisual } from '@/components/blog/interactive/CueInspectorVisual';
+import { LatencyBudgetVisual } from '@/components/blog/interactive/LatencyBudgetVisual';
 
 interface ToneStyle {
   bar: string;
@@ -1605,6 +1613,22 @@ export function DynamicBlogVisual({
           />
         ) : null}
         {spec.type === 'dialogue' ? <DialogueVisual spec={spec} /> : null}
+        {spec.type === 'writeback-replay' ? (
+          <WritebackReplayVisual spec={spec} dataset={WRITEBACK_SESSION3_DATASET} />
+        ) : null}
+        {spec.type === 'prompt-inspector' ? (
+          <PromptInspectorVisual
+            spec={spec}
+            dataset={WRITEBACK_SESSION3_DATASET}
+            telemetry={GUARDRAIL_TELEMETRY_DATASET}
+          />
+        ) : null}
+        {spec.type === 'cue-inspector' ? (
+          <CueInspectorVisual spec={spec} telemetry={GUARDRAIL_TELEMETRY_DATASET} />
+        ) : null}
+        {spec.type === 'latency-budget' ? (
+          <LatencyBudgetVisual spec={spec} telemetry={GUARDRAIL_TELEMETRY_DATASET} />
+        ) : null}
       </div>
 
       {/* Caption & source footer */}

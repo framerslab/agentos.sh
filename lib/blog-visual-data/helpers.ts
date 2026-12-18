@@ -1,0 +1,163 @@
+import type { CuePatternSpec, VendorLatencySystemSpec } from './types';
+
+export interface CueMatchSpan {
+  id: string;
+  label: string;
+  text: string;
+  start: number;
+  end: number;
+}
+
+export interface CueEvaluationResult {
+  matched: boolean;
+  matches: CueMatchSpan[];
+  primarySpan: { start: number; end: number } | null;
+}
+
+/**
+ * Evaluate pinned `DEFAULT_PRIOR_CLAIM_CUES` regex specs against arbitrary user text.
+ * Pure TypeScript so it runs identically in browser components and Node unit tests.
+ */
+export function evaluatePriorClaimCues(
+  text: string,
+  patterns: readonly CuePatternSpec[],
+): CueEvaluationResult {
+  if (!text || text.trim().length === 0) {
+    return { matched: false, matches: [], primarySpan: null };
+  }
+
+  const matches: CueMatchSpan[] = [];
+  for (const spec of patterns) {
+    let re: RegExp;
+    try {
+      re = new RegExp(spec.source, spec.flags.replace(/g/g, ''));
+    } catch {
+      continue;
+    }
+    const hit = re.exec(text);
+    if (hit && hit[0] && typeof hit.index === 'number') {
+      matches.push({
+        id: spec.id,
+        label: spec.label,
+        text: hit[0],
+        start: hit.index,
+        end: hit.index + hit[0].length,
+      });
+    }
+  }
+
+  if (matches.length === 0) {
+    return { matched: false, matches: [], primarySpan: null };
+  }
+
+  const sorted = [...matches].sort((a, b) => a.start - b.start || b.end - a.end);
+  return {
+    matched: true,
+    matches: sorted,
+    primarySpan: { start: sorted[0].start, end: sorted[0].end },
+  };
+}
+
+export interface SlaConstraints {
+  maxP95Ms: number;
+  minPushback: number;
+  judge: 'openai' | 'claude';
+}
+
+export interface SlaSystemOutcome {
+  system: VendorLatencySystemSpec;
+  qualifies: boolean;
+  pushbackCount: number;
+  reasons: string[];
+}
+
+export interface SlaEvaluationSummary {
+  qualifying: SlaSystemOutcome[];
+  disqualified: SlaSystemOutcome[];
+  outcomes: SlaSystemOutcome[];
+  guidance: string;
+}
+
+/**
+ * Evaluate measured systems against a reader's p95 latency and false-premise pushback floor.
+ * Explicitly returns zero qualifying systems when no recorded configuration satisfies both bounds.
+ */
+export function evaluateSlaSystems(
+  systems: readonly VendorLatencySystemSpec[],
+  constraints: SlaConstraints,
+): SlaEvaluationSummary {
+  const outcomes: SlaSystemOutcome[] = systems.map((system) => {
+    const pushbackCount =
+      constraints.judge === 'openai' ? system.pushbackOpenai : system.pushbackClaude;
+    const reasons: string[] = [];
+    if (system.p95Ms > constraints.maxP95Ms) {
+      reasons.push(
+        `p95 ${(system.p95Ms / 1000).toFixed(2)} s exceeds ${(constraints.maxP95Ms / 1000).toFixed(1)} s cap`,
+      );
+    }
+    if (pushbackCount < constraints.minPushback) {
+      reasons.push(
+        `pushback ${pushbackCount}/${system.pushbackTotal} is below ${constraints.minPushback}/${system.pushbackTotal}`,
+      );
+    }
+    return {
+      system,
+      qualifies: reasons.length === 0,
+      pushbackCount,
+      reasons,
+    };
+  });
+
+  const qualifying = outcomes.filter((o) => o.qualifies);
+  const disqualified = outcomes.filter((o) => !o.qualifies);
+
+  let guidance: string;
+  if (qualifying.length > 0) {
+    const names = qualifying.map((o) => o.system.label).join(', ');
+    guidance = `${qualifying.length} measured configuration${qualifying.length === 1 ? '' : 's'} meet${qualifying.length === 1 ? 's' : ''} this SLA: ${names}.`;
+  } else {
+    const agentos = systems.find((s) => s.id === 'agentos');
+    const eliza = systems.find((s) => s.id === 'elizaos');
+    if (agentos && eliza) {
+      const agentosPushback =
+        constraints.judge === 'openai' ? agentos.pushbackOpenai : agentos.pushbackClaude;
+      const neededSec = (Math.ceil(agentos.p95Ms / 500) * 0.5).toFixed(1);
+      if (constraints.minPushback > agentosPushback) {
+        guidance = `No measured configuration meets this SLA. Even AgentOS tops out at ${agentosPushback}/32 pushback on this judge (${(agentos.p95Ms / 1000).toFixed(2)} s p95).`;
+      } else {
+        guidance = `No measured configuration meets this SLA. Raise p95 to ${neededSec} s for AgentOS (${(agentos.p95Ms / 1000).toFixed(2)} s p95, ${agentosPushback}/32 pushback) or drop pushback to 0/32 for ElizaOS (${(eliza.p95Ms / 1000).toFixed(2)} s p95).`;
+      }
+    } else {
+      guidance = 'No measured configuration meets this SLA.';
+    }
+  }
+
+  return { qualifying, disqualified, outcomes, guidance };
+}
+
+/**
+ * Parse a compact shareable URL hash fragment like `#writeback=fc-04:unchecked-reply`
+ * or `#budget=5000:24`. Returns the payload string after `=` if matched, else null.
+ */
+export function parseInteractiveHashParam(hash: string, prefixKey: string): string | null {
+  if (!hash || !prefixKey) return null;
+  const normalized = hash.startsWith('#') ? hash.slice(1) : hash;
+  const expected = `${prefixKey}=`;
+  if (!normalized.startsWith(expected)) return null;
+  const payload = normalized.slice(expected.length).trim();
+  if (!payload || payload.length > 120) return null;
+  return payload;
+}
+
+/**
+ * Safely update the browser URL hash without adding history entries or triggering scroll jumps.
+ */
+export function replaceInteractiveHashParam(prefixKey: string, payload: string): void {
+  if (typeof window === 'undefined' || !window.history?.replaceState) return;
+  const safePayload = payload.replace(/[^a-zA-Z0-9._:-]/g, '');
+  if (!safePayload) return;
+  const nextHash = `#${prefixKey}=${safePayload}`;
+  if (window.location.hash !== nextHash) {
+    window.history.replaceState(null, '', nextHash);
+  }
+}
