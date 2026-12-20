@@ -25,7 +25,6 @@ export function SiteHeader() {
   const NAV_LINKS = useMemo(() => [
     { href: `${localePrefix}/features`, label: t('features') },
     { href: `${localePrefix}/gmi`, label: t('gmis') },
-    { href: `${localePrefix}/anti-gaslighting`, label: t('guardrails') },
     { href: `${localePrefix}/evals`, label: t('evals') },
     { href: `${localePrefix}/about`, label: t('about') },
     { href: 'https://paracosm.agentos.sh', label: 'Paracosm' },

@@ -1133,7 +1133,7 @@
     "bannerAriaRegion": "デフォルト有効の反ガスライティング・ガードレールとOpen Evalsのお知らせ",
     "bannerLeadStrong": "GMIで反ガスライティングがデフォルト有効：",
     "bannerLeadBody": "全体の虚偽前提への反論率 0% → 84.4%–90.6%（捏造主張 16/16）、100ターンあたり追加コスト約 +$0.009（通常ターンは $0・0.1ms未満）。",
-    "bannerCtaGuardrail": "ガードレール →",
+    "bannerCtaGuardrail": "記事を読む →",
     "bannerCtaEvals": "評価ハブ →",
     "bannerDismissAria": "お知らせバナーを閉じる",
     "flagshipAlt": "LongMemEval-S N=500 精度（ルーティング 85.6%、単一 gpt-6.2-sol 84.4%、単一 gpt-4o 84.2%）、同一20件での4ベンダー速度・コスト比較（100.0% 20/20、48.9秒、埋め込み込み約$0.0135 / 除外$0.0115、Mastra・ElizaOS・Mem0比で1.5x〜9.8x高速・最大4.6x低コスト、30件スライスで93.3% 28/30 Oracleタイ）、およびペルソナ対ガスライティング反論率（4ベンダー直接比較で Guarded GMI 84.4%〜87.5% 対 Mastra OM・ElizaOS・Dense Vector RAG 0%、Mem0 OSS 6.3%；16ペルソナ・アブレーションで 84.4%〜90.6%；捏造主張100%）の3パネル比較図。",

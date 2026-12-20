@@ -1133,7 +1133,7 @@
     "bannerAriaRegion": "Ankündigung zum standardmäßig aktiven Anti-Gaslighting-Guardrail und den Open Evals",
     "bannerLeadStrong": "Anti-Gaslighting standardmäßig aktiv für GMIs:",
     "bannerLeadBody": "0 % → 84,4 %–90,6 % Widerspruch insgesamt (16/16 erfundene Aussagen) für +$0.009 Zusatzkosten / 100 Turns ($0 & < 0,1 ms bei normalen Turns).",
-    "bannerCtaGuardrail": "Guardrail →",
+    "bannerCtaGuardrail": "Artikel lesen →",
     "bannerCtaEvals": "Open Evals →",
     "bannerDismissAria": "Ankündigungsbanner schließen",
     "flagshipAlt": "Drei-Panel-Benchmark-Übersicht zu LongMemEval-S N=500 Genauigkeit (85.6% geroutet, 84.4% einzelner gpt-6.2-sol, 84.2% einzelner gpt-4o), 4-Anbieter-Geschwindigkeit und -Kosten auf 20 Fällen (100.0% 20/20, 48.9s, ~$0.0135 pro Fall inkl. Embeddings / $0.0115 ohne Embeddings, 1.5x–9.8x schneller und bis zu 4.6x günstiger gegenüber Mastra, ElizaOS und Mem0; sowie 93.3% 28/30 Oracle-Gleichstand) und Persona-Anti-Gaslighting-Pushback (84.4%–87.5% Guarded GMI im 4-Anbieter-Vergleich gegenüber 0% bei Mastra OM, ElizaOS und Dense Vector RAG sowie 6.3% bei Mem0 OSS; 84.4%–90.6% in der 16-Persona-Ablation; 100% bei erfundenen Aussagen).",
