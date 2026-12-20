@@ -1,13 +1,13 @@
 ---
 title: "My AI assistant remembered an agreement we never made"
 slug: "active-false-premise-contradiction-guardrail-agentos"
-ogTitle: "Agent memory guardrails and false claims"
+ogTitle: "My AI assistant remembered an agreement we never made"
 date: "2026-12-17"
 updated: "2026-12-19"
 featured: true
 hideHero: true
 canonicalUrl: "https://agentos.sh/blog/active-false-premise-contradiction-guardrail-agentos/"
-excerpt: "I tested whether an AI assistant would accept a made-up memory. Two judges scored 32 false claims. I also checked when it argued with a user who was right."
+excerpt: "In a scripted test, my AI assistant remembered a decision I made up. I tested an AI memory guardrail on 32 false claims."
 author: "Johnny Dunn"
 category: "Engineering"
 audience: "engineer"
@@ -250,7 +250,9 @@ In one [recorded exchange](https://wilds.ai/blog/why-ai-companions-agree-with-ev
 
 We also tried judging the voice directly. In 96 pairs of replies from guarded AgentOS and ElizaOS, the OpenAI judge picked ElizaOS 61 times and AgentOS 29 times, with six ties. Claude picked ElizaOS 54 times and AgentOS 36 times, also with six ties. Only the first split was statistically significant. We changed the whole setup between those two systems, so I can't blame the rewrite for the difference.
 
-There's also the pause before the character says it. I'd be careful with that 82 ms difference. The verifier skipped all 224 ordinary turns. In a [separate comparison with Mastra, ElizaOS and Mem0](https://agentos.sh/blog/four-agent-memory-systems-unseen-longmemeval/), the median AgentOS turn that had to check a false claim took **6.5 seconds**. Imagine waiting that long for a character to tell you it doesn't remember.
+There's also the pause before the character says it. I'd be careful with that 82 ms difference. The verifier skipped all 224 ordinary turns.
+
+In a separate comparison with Mastra, ElizaOS and Mem0, I looked at the [AgentOS timings for the two kinds of turns](https://github.com/framerslab/agentos.sh/blob/660bd6de85ff06c5ac2112418b5176c758a77302/lib/blog-visual-data/guardrail-telemetry.json#L286-L299). The median was 2.5 seconds on the 224 ordinary turns and **6.5 seconds** on the 32 where I put a false claim in the question. Imagine waiting that long for a character to tell you it doesn't remember.
 
 ```visual
 {
@@ -259,8 +261,8 @@ There's also the pause before the character says it. I'd be careful with that 82
   "id": "pick-your-sla",
   "title": "How long did the character take to answer?",
   "alt": "Two-part interactive workbench letting readers vote blind on reply tone and test which measured systems satisfy chosen p95 latency, pushback, and monthly volume budgets.",
-  "caption": "All latency percentiles (linear interpolation), normal-vs-verified splits, costs, and blind judge counts come from the recorded 256-turn runs in persona-vendor-anti-gaslighting-head2head.json.",
-  "source": "persona-vendor-anti-gaslighting-head2head.json",
+  "caption": "Each system had 256 turns. The timing data linked above separates the 32 false claims from the other 224 turns. The benchmark summary reports cost and the two judges’ scores.",
+  "source": "guardrail-telemetry.json and persona-vendor-anti-gaslighting-head2head.json",
   "dataset": "guardrail-telemetry-2026-12",
   "defaultMaxP95Ms": 5000,
   "defaultMinPushback": 24,

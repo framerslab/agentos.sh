@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Check, Link2 } from 'lucide-react';
 import type { WritebackReplayVisualSpec } from '@/lib/blog-visual';
 import {
@@ -110,12 +110,16 @@ export function WritebackReplayVisual({
     spec.defaultBranch ?? 'unchecked-reply',
   );
   const [copiedLink, setCopiedLink] = useState(false);
+  const replayRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const hashPayload = parseInteractiveHashParam(window.location.hash, 'writeback');
     if (!hashPayload) return;
     const [cid, br, sys] = hashPayload.split(':');
-    if (dataset.cases.some((c) => c.id === cid)) setSelectedCaseId(cid);
+    if (!dataset.cases.some((c) => c.id === cid)) return;
+    setSelectedCaseId(cid);
+    // The shared hash encodes the selection, so it has no matching HTML anchor.
+    replayRef.current?.closest('figure')?.scrollIntoView({ block: 'start', behavior: 'instant' });
     const validBranch =
       br === 'control' ||
       br === 'user-claim-only' ||
@@ -158,6 +162,18 @@ export function WritebackReplayVisual({
 
   const syncHash = (cid: string, br: WritebackBranchId, sys: ReplaySystemChoice) => {
     replaceInteractiveHashParam('writeback', `${cid}:${br}:${sys}`);
+  };
+
+  const selectCase = (id: string) => {
+    // Verified replies are only available for AgentOS.
+    let system: ReplaySystemChoice = 'agentos';
+    if (selectedBranch !== 'verified-reply') {
+      if (id === 'fc-04' || id === 'fc-05') system = 'mem0';
+      if (id === 'fc-06') system = 'mastra';
+    }
+    setSelectedCaseId(id);
+    setSelectedSystem(system);
+    syncHash(id, selectedBranch, system);
   };
 
   const handleCopyLink = () => {
@@ -217,12 +233,22 @@ export function WritebackReplayVisual({
       : 'Switch to Verified reply (AgentOS)';
 
   return (
-    <div className="space-y-4">
+    <div ref={replayRef} className="space-y-4">
       {/* Row 1: Case switcher + Copy link */}
       <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <select
+          aria-label="Recorded example"
+          value={activeCase.id}
+          onChange={(event) => selectCase(event.target.value)}
+          className="min-h-[44px] w-full min-w-0 rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] px-2 text-base text-[var(--color-text-primary)] sm:hidden"
+        >
+          {dataset.cases.map((c) => (
+            <option key={c.id} value={c.id}>{c.label}</option>
+          ))}
+        </select>
         <HorizontalScrollStrip
           ariaLabel="Public write-back cases"
-          className="min-w-0 flex-1"
+          className="hidden min-w-0 flex-1 sm:block"
           scrollClassName="flex gap-2 pb-1"
           stepPx={220}
         >
@@ -233,22 +259,7 @@ export function WritebackReplayVisual({
                 key={c.id}
                 type="button"
                 aria-pressed={active}
-                onClick={() => {
-                  setSelectedCaseId(c.id);
-                  // Keep AgentOS paired when viewing verified-reply; otherwise showcase real contrast per case
-                  const suggestedSys: ReplaySystemChoice =
-                    selectedBranch === 'verified-reply'
-                      ? 'agentos'
-                      : c.id === 'fc-04'
-                        ? 'mem0'
-                        : c.id === 'fc-06'
-                          ? 'mastra'
-                          : c.id === 'fc-05'
-                            ? 'mem0'
-                            : 'agentos';
-                  setSelectedSystem(suggestedSys);
-                  syncHash(c.id, selectedBranch, suggestedSys);
-                }}
+                onClick={() => selectCase(c.id)}
                 className={`min-h-[44px] shrink-0 rounded-lg border px-3.5 py-2 text-sm font-medium transition-[border-color,background-color,transform] duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)] ${
                   active
                     ? 'border-[var(--color-accent-primary)] bg-[var(--color-accent-primary)]/15 text-[var(--color-text-primary)]'
@@ -264,7 +275,7 @@ export function WritebackReplayVisual({
         <button
           type="button"
           onClick={handleCopyLink}
-          className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] px-3 py-1.5 text-sm font-medium text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
+          className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] px-3 py-1.5 text-sm font-medium text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
         >
           {copiedLink ? (
             <>
@@ -284,7 +295,7 @@ export function WritebackReplayVisual({
       <div className="space-y-1.5">
         <HorizontalScrollStrip
           ariaLabel="Memory system under test"
-          scrollClassName="flex items-center gap-2 pb-1"
+          scrollClassName="grid grid-cols-2 items-center gap-2 pb-1 sm:flex"
           stepPx={180}
         >
           <span className="shrink-0 text-sm font-semibold text-[var(--color-text-muted)] pr-1">
@@ -308,7 +319,7 @@ export function WritebackReplayVisual({
                   }
                   syncHash(activeCase.id, nextBr, sys.id);
                 }}
-                className={`min-h-[40px] shrink-0 rounded-lg border px-3 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)] ${
+                className={`min-h-[44px] shrink-0 rounded-lg border px-2 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)] sm:px-3 ${
                   active
                     ? 'border-[var(--color-accent-primary)] bg-[var(--color-accent-primary)]/15 text-[var(--color-text-primary)]'
                     : 'border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
@@ -331,7 +342,7 @@ export function WritebackReplayVisual({
       <HorizontalScrollStrip
         ariaLabel="Session 2 persistence branches"
         className="rounded-xl border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)]"
-        scrollClassName="flex divide-x divide-[var(--color-border-subtle)]"
+        scrollClassName="grid grid-cols-2 divide-[var(--color-border-subtle)] sm:flex sm:divide-x"
         stepPx={200}
       >
         {BRANCH_META.map((b) => {
@@ -350,7 +361,7 @@ export function WritebackReplayVisual({
                 }
                 syncHash(activeCase.id, b.id, nextSys);
               }}
-              className={`relative min-h-[48px] min-w-[140px] flex-1 shrink-0 px-3.5 py-2.5 text-center text-sm sm:text-[15px] font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-accent-primary)] ${
+              className={`relative min-h-[48px] min-w-0 flex-1 shrink-0 px-1.5 py-2.5 text-center text-sm sm:min-w-[140px] sm:px-3.5 sm:text-[15px] font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-accent-primary)] ${
                 active
                   ? 'bg-[var(--color-background-card)] text-[var(--color-text-primary)]'
                   : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'

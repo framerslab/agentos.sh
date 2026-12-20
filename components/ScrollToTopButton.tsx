@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { ArrowUp } from "lucide-react";
 import clsx from "clsx";
 
@@ -8,6 +9,7 @@ const SHOW_AT = 320;
 
 export default function ScrollToTopButton() {
   const [visible, setVisible] = useState(false);
+  const isArticle = /\/blog\/[^/]+\/?$/.test(usePathname());
 
   useEffect(() => {
     const onScroll = () => {
@@ -29,7 +31,8 @@ export default function ScrollToTopButton() {
       aria-label="Scroll back to top"
       className={clsx(
         "fixed bottom-6 right-6 z-[110]", // z-index increased to be above GDPR banner (z-[100])
-        "inline-flex h-12 w-12 items-center justify-center",
+        "h-12 w-12 items-center justify-center",
+        isArticle ? "hidden sm:inline-flex" : "inline-flex",
         "rounded-full",
         "border border-[var(--color-border-subtle)]",
         "bg-[var(--color-background-glass)]",

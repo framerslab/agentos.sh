@@ -180,7 +180,7 @@ export default function BlogPostPage({ params: { locale, slug } }: Props) {
       )}
 
       {/* Keep prose readable while tables, code, and interactive figures use the full column. */}
-      <div className="[&>article>:is(p,ul,ol,blockquote)]:max-w-[36rem] [&>article>p]:text-[1.125rem]">
+      <div className="[&>article>:is(p,ul,ol,blockquote)]:max-w-[36rem] [&>article>p]:text-[1.125rem] [&>article>:is(blockquote,ul,ol)_p]:text-[1.125rem]">
         <MarkdownRenderer content={post.content} fullWidth />
       </div>
 
@@ -234,7 +234,7 @@ export default function BlogPostPage({ params: { locale, slug } }: Props) {
       <Comments slug={slug} />
 
       {/* Footer */}
-      <footer className="mt-14 border-t border-[var(--color-border-subtle)] pt-8">
+      <footer className="mt-14 flex flex-wrap items-center justify-between gap-x-4 border-t border-[var(--color-border-subtle)] pt-8">
         <Link
           href={blogHref as Route}
           className="inline-flex min-h-[44px] items-center gap-2 text-base font-semibold text-[var(--color-text-link)] hover:underline"
@@ -242,6 +242,9 @@ export default function BlogPostPage({ params: { locale, slug } }: Props) {
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           Back to all articles
         </Link>
+        <a href="#main-content" className="inline-flex min-h-[44px] items-center text-base font-semibold text-[var(--color-text-link)] hover:underline sm:hidden">
+          Back to top
+        </a>
       </footer>
     </>
   );

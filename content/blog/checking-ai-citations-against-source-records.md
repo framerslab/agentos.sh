@@ -7,7 +7,7 @@ image: "/img/blog/og/checking-ai-citations-against-source-records.png"
 category: "Engineering"
 audience: "engineer"
 canonicalUrl: "https://agentos.sh/blog/checking-ai-citations-against-source-records/"
-excerpt: "A source pointed to the right cell and the answer was still wrong. I tested seven cases in AgentOS, starting with how we link to sources in wilds.ai."
+excerpt: "A citation pointed to cell D4 both times. My verifier caught the first wrong answer. I moved the typo into the source record and tried again."
 slug: "checking-ai-citations-against-source-records"
 date: "2026-12-19"
 updated: "2026-12-19"
@@ -51,7 +51,7 @@ const matches =
   source.payload.unit === proposal.unit
 ```
 
-The [evidence verifier](https://github.com/framerslab/agentos/blob/1fb6fd771b26070ab09b70d1b8b773809c720565/src/safety/claims/EvidenceClaimVerifier.ts) checks the record and calls the rule I supplied for this kind of evidence. It also checks how the rule arrived at its answer. For the last case below I deliberately labeled a matching answer as supported by similarity alone.
+The [evidence verifier](https://github.com/framerslab/agentos/blob/1fb6fd771b26070ab09b70d1b8b773809c720565/src/safety/claims/EvidenceClaimVerifier.ts) checks the record and calls the rule I supplied for this kind of evidence. My rule also has to say how it reached its answer. The verifier takes my word for that part. In the last case below I left the comparison alone and changed the label from `deterministic` to `similarity`.
 
 | What I gave it | Result |
 | --- | --- |

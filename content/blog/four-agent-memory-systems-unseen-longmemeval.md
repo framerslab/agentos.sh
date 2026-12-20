@@ -1,12 +1,12 @@
 ---
-title: "Do I need an agent memory library if the whole chat fits in the prompt?"
+title: "Agent memory vs. full context on 50 chat sessions"
 ogTitle: "Full context vs. retrieval on 50 chat sessions"
 date: "2026-12-17"
 updated: "2026-12-19"
 featured: true
 hideHero: true
 canonicalUrl: "https://agentos.sh/blog/four-agent-memory-systems-unseen-longmemeval/"
-excerpt: "I compared full context and retrieval on 50-session chats. Two judges read the same answers. The cost and timing depended on what I counted for each run."
+excerpt: "I sent a model all 50 sessions, then tried retrieval. Two judges graded the answers. When does building an index pay off?"
 author: "Johnny Dunn"
 category: "Engineering"
 audience: "engineer"

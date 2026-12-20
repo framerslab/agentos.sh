@@ -1,12 +1,12 @@
 ---
 title: "Why replaying 50 chat sessions with GraphRAG took half an hour"
-ogTitle: "Why a GraphRAG replay took half an hour"
+ogTitle: "Why a 50-session GraphRAG replay took 30 minutes"
 date: "2026-12-17"
 updated: "2026-12-19"
 featured: false
 hideHero: true
 canonicalUrl: "https://agentos.sh/blog/how-we-benchmark-agentos-memory-and-graphrag/"
-excerpt: "Replaying 50 chats through GraphRAG took 1,790 seconds. We tracked repeat embeddings, timeouts and a reranker that never saw the answer we had already found."
+excerpt: "Across 20 histories, GraphRAG averaged 1,790 seconds to load 50 sessions into an empty store and answer one question."
 author: "Johnny Dunn"
 category: "Engineering"
 audience: "engineer"
@@ -66,7 +66,9 @@ Say I ask how many people turned up for Tuesday's budget review. The message I n
 
 We combined results from several searches, kept the first 20 and handed them to a model to sort by relevance. If the passage I wanted came second in one search and never showed up in the others, it could finish twenty-first. At that point it didn't particularly matter how good the reranker was.
 
-We [let it see 60 candidates and kept 20](https://github.com/framerslab/agentos/pull/1086). We didn't increase the number of tokens we allowed into the prompt. On those same 20 histories GPT-6.2 Sol gave us 19 correct answers, up from 17. Claude Sonnet 5.5 gave us 18, up from 16. I'd take that as a reason to log the candidates you discard. We'd already looked at the misses.
+We [let it see 60 candidates and kept 20](https://github.com/framerslab/agentos/pull/1086). We didn't increase the number of tokens we allowed into the prompt.
+
+GPT-6.2 Sol answered the questions. We saved each answer and gave both judges the same text. On those same 20 histories GPT-6.2 Sol, grading its own answers, marked 19 correct, up from 17. Claude Sonnet 5.5 marked 18 correct, up from 16. I'd take that as a reason to log the candidates you discard. We'd already looked at the misses.
 
 ## I was pretty sure it was the writes
 
