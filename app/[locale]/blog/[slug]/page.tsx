@@ -8,7 +8,7 @@ import { Comments } from '@/components/blog/Comments';
 import { BlogPostHero } from '@/components/blog/BlogPostHero';
 import { ReadingProgress } from '@/components/blog/ReadingProgress';
 import { Calendar, ArrowLeft, ArrowRight, Clock, Tag, User } from 'lucide-react';
-import { locales } from '../../../../i18n';
+import { defaultLocale, locales } from '../../../../i18n';
 import { canonical as canonicalUrl } from '@/lib/seo/canonical';
 import { hreflangAlternates } from '@/lib/seo/hreflang';
 import { countMarkdownWords, estimateReadingTimeMinutes, formatUtcDate } from '@/lib/format-date';
@@ -109,14 +109,14 @@ export default function BlogPostPage({ params: { locale, slug } }: Props) {
       {/* Back link */}
       <Link
         href={blogHref as Route}
-        className="mb-8 inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-[var(--color-text-secondary)] transition-colors hover:text-[var(--color-text-link)]"
+        className="mb-3 inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-[var(--color-text-secondary)] transition-colors hover:text-[var(--color-text-link)]"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         Back to blog
       </Link>
 
       {/* Post header — title leads directly without ornamental eyebrow above H1 */}
-      <header className="mb-8">
+      <header className="mb-5">
         <h1 className="text-[2rem] font-extrabold leading-[1.12] tracking-tight text-[var(--color-text-primary)] [text-wrap:balance] sm:text-4xl lg:text-[2.75rem]">
           {post.title}
         </h1>
@@ -161,7 +161,7 @@ export default function BlogPostPage({ params: { locale, slug } }: Props) {
         {/* Dek / lead paragraph */}
         {post.excerpt && (
           <p
-            className="mt-6 border-l-[3px] pl-5 text-[1.0625rem] leading-relaxed text-[var(--color-text-secondary)] sm:text-lg"
+            className="mt-4 max-w-[39rem] border-l-[3px] pl-5 text-lg leading-relaxed text-[var(--color-text-secondary)]"
             style={{
               borderImage:
                 'linear-gradient(180deg, #22d3ee 0%, var(--color-accent-primary) 100%) 1',
@@ -179,8 +179,10 @@ export default function BlogPostPage({ params: { locale, slug } }: Props) {
         <TableOfContents content={post.content} articleTitle={post.title} placement="inline" />
       )}
 
-      {/* Post content */}
-      <MarkdownRenderer content={post.content} fullWidth />
+      {/* Keep prose readable while tables, code, and interactive figures use the full column. */}
+      <div className="[&>article>:is(p,ul,ol,blockquote)]:max-w-[36rem] [&>article>p]:text-[1.125rem] [&>article>:is(blockquote,ul,ol)_p]:text-[1.125rem]">
+        <MarkdownRenderer content={post.content} fullWidth />
+      </div>
 
       {/* Related Articles for SEO & reader discovery */}
       {relatedPosts.length > 0 && (
@@ -232,7 +234,7 @@ export default function BlogPostPage({ params: { locale, slug } }: Props) {
       <Comments slug={slug} />
 
       {/* Footer */}
-      <footer className="mt-14 border-t border-[var(--color-border-subtle)] pt-8">
+      <footer className="mt-14 flex flex-wrap items-center justify-between gap-x-4 border-t border-[var(--color-border-subtle)] pt-8">
         <Link
           href={blogHref as Route}
           className="inline-flex min-h-[44px] items-center gap-2 text-base font-semibold text-[var(--color-text-link)] hover:underline"
@@ -240,6 +242,9 @@ export default function BlogPostPage({ params: { locale, slug } }: Props) {
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           Back to all articles
         </Link>
+        <a href="#main-content" className="inline-flex min-h-[44px] items-center text-base font-semibold text-[var(--color-text-link)] hover:underline sm:hidden">
+          Back to top
+        </a>
       </footer>
     </>
   );
@@ -259,7 +264,8 @@ export default function BlogPostPage({ params: { locale, slug } }: Props) {
             description: post.excerpt || post.title,
             datePublished: post.date,
             dateModified: post.updated || post.lastModified || post.date,
-            inLanguage: locale,
+            // Each localized shell renders the same English Markdown file.
+            inLanguage: defaultLocale,
             timeRequired: `PT${readMinutes}M`,
             ...(wordCount > 0 ? { wordCount } : {}),
             ...(post.category ? { articleSection: post.category } : {}),
@@ -324,7 +330,7 @@ export default function BlogPostPage({ params: { locale, slug } }: Props) {
         <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 via-transparent to-cyan-500/10" />
       </div>
 
-      <div className="relative z-10 mx-auto max-w-7xl px-4 pb-24 pt-24 sm:px-6 sm:pt-28 lg:px-10 2xl:max-w-[90rem] 2xl:px-12">
+      <div className="relative z-10 mx-auto max-w-6xl px-4 pb-24 pt-20 sm:px-6 sm:pt-24 lg:px-10 2xl:max-w-[82rem] 2xl:px-12">
         {hasToc ? (
           <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_15rem] lg:gap-x-10 xl:grid-cols-[minmax(0,1fr)_16rem] xl:gap-x-12 2xl:grid-cols-[7.5rem_minmax(0,1fr)_16rem]">
             {/* Left optical counterweight on 2xl+ viewports */}
