@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
-import type { Route } from 'next';
+import { blogPostHref } from '@/lib/seo/blog-href';
 import { getAllPosts, type Post } from '@/lib/markdown';
 import { canonical } from '@/lib/seo/canonical';
 import { hreflangAlternates } from '@/lib/seo/hreflang';
@@ -137,7 +137,7 @@ export default async function BlogPage({ params: { locale } }: Props) {
             <div className="min-w-0 self-center">
               {byline(lead)}
               <Link
-                href={`/${locale}/blog/${lead.slug}` as Route}
+                href={blogPostHref(locale, lead.slug)}
                 className="group mt-3 block rounded-sm focus-visible:outline-offset-4"
               >
                 <h2 className="text-[2rem] font-bold leading-[1.12] tracking-tight [text-wrap:balance] group-hover:underline sm:text-[2.75rem]">
@@ -160,7 +160,7 @@ export default async function BlogPage({ params: { locale } }: Props) {
                 {byline(post)}
                 <h2 className="mt-3 text-2xl font-bold leading-tight tracking-tight [text-wrap:balance] sm:text-3xl">
                   <Link
-                    href={`/${locale}/blog/${post.slug}` as Route}
+                    href={blogPostHref(locale, post.slug)}
                     className="block min-h-11 hover:underline focus-visible:outline-offset-4"
                   >
                     {post.title}
@@ -186,7 +186,7 @@ export default async function BlogPage({ params: { locale } }: Props) {
               >
                 {byline(post)}
                 <Link
-                  href={`/${locale}/blog/${post.slug}` as Route}
+                  href={blogPostHref(locale, post.slug)}
                   className="group block max-w-[43rem] rounded-sm focus-visible:outline-offset-4"
                 >
                   <h3 className="text-[1.375rem] font-bold leading-tight tracking-tight group-hover:underline sm:text-2xl">

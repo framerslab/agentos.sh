@@ -9,6 +9,7 @@ import { ReadingProgress } from '@/components/blog/ReadingProgress';
 import { ArrowLeft, ArrowRight, Clock } from 'lucide-react';
 import { defaultLocale, locales } from '../../../../i18n';
 import { canonical as canonicalUrl } from '@/lib/seo/canonical';
+import { blogPostHref } from '@/lib/seo/blog-href';
 import { hreflangAlternates } from '@/lib/seo/hreflang';
 import { countMarkdownWords, estimateReadingTimeMinutes, formatUtcDate } from '@/lib/format-date';
 import { extractToc } from '@/lib/toc';
@@ -166,12 +167,11 @@ export default function BlogPostPage({ params: { locale, slug } }: Props) {
           </h2>
           <div className="grid gap-4 sm:grid-cols-3">
             {relatedPosts.map((rel) => {
-              const safeSlug = encodeURIComponent(rel.slug.replace(/[^a-zA-Z0-9_-]/g, ''));
               const relReadMins = estimateReadingTimeMinutes(rel.content);
               return (
                 <Link
-                  key={safeSlug}
-                  href={`/${locale}/blog/${safeSlug}` as Route}
+                  key={rel.slug}
+                  href={blogPostHref(locale, rel.slug)}
                   className="group flex flex-col rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-5 transition-all hover:-translate-y-0.5 hover:border-[var(--color-accent-primary)] hover:shadow-lg"
                 >
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium text-[var(--color-text-secondary)] tabular-nums">
