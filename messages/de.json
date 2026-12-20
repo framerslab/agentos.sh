@@ -1,4 +1,19 @@
 {
+  "blogIndex": {
+    "title": "Blog",
+    "intro": "KI-Agenten in TypeScript entwickeln und testen.",
+    "more": "Weitere Artikel",
+    "read": "Artikel lesen",
+    "minutes": "{minutes} Min. Lesezeit",
+    "sheet": "Beispiel · Rev. B",
+    "page": "Seite 7 · Tabelle 2",
+    "maximum": "Max. Eingang",
+    "answer": "Antwort",
+    "record": "Gespeichert",
+    "verifier": "Prüfung",
+    "rejected": "Abgelehnt",
+    "passed": "Bestanden"
+  },
   "metadata": {
     "title": "AgentOS — Autonome KI-Agenten mit Adaptiver Intelligenz bauen",
     "description": "Autonome KI-Agenten mit adaptiver Intelligenz und emergenten Verhaltensweisen bauen. Multimodaler RAG, kognitives Gedächtnis, Streaming-Leitplanken, Sprach-Pipeline und 14 LLM-Anbieter. Open-Source TypeScript-Laufzeit.",

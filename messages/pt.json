@@ -1,4 +1,19 @@
 {
+  "blogIndex": {
+    "title": "Blog",
+    "intro": "Como criar e testar agentes de IA em TypeScript.",
+    "more": "Mais artigos",
+    "read": "Ler artigo",
+    "minutes": "{minutes} min de leitura",
+    "sheet": "Exemplo · Rev. B",
+    "page": "Pág. 7 · Tabela 2",
+    "maximum": "Entrada máxima",
+    "answer": "Resposta",
+    "record": "Valor salvo",
+    "verifier": "Verificação",
+    "rejected": "Rejeitada",
+    "passed": "Aprovada"
+  },
   "metadata": {
     "title": "AgentOS — Construa Agentes de IA Autônomos com Inteligência Adaptativa",
     "description": "Construa agentes de IA autônomos com inteligência adaptativa e comportamentos emergentes. RAG multimodal, memória cognitiva, guardrails em streaming, pipeline de voz e 14 provedores LLM. Runtime TypeScript open source.",

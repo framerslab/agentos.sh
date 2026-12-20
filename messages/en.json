@@ -1,4 +1,19 @@
 {
+  "blogIndex": {
+    "title": "Blog",
+    "intro": "Building and testing AI agents in TypeScript.",
+    "more": "More articles",
+    "read": "Read article",
+    "minutes": "{minutes} min read",
+    "sheet": "Sample spec sheet · Rev B",
+    "page": "Page 7 · Table 2",
+    "maximum": "Maximum input",
+    "answer": "Answer",
+    "record": "Stored value",
+    "verifier": "Verifier",
+    "rejected": "Rejected",
+    "passed": "Passed"
+  },
   "metadata": {
     "title": "AgentOS: Open-Source TypeScript AI Agent Runtime & GMIs",
     "description": "Open-source TypeScript runtime for AI agents that remember, adapt, and spawn tools. Build GMIs with cognitive memory, hybrid FTS5, and GraphRAG. Apache 2.0.",

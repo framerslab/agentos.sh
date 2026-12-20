@@ -1,18 +1,20 @@
 ---
-title: "Playtesting a Game with AI Digital Twins in Paracosm"
+title: "Playtesting Drug Wars with five AI player profiles"
 date: "2026-11-17"
+updated: "2026-12-20"
 featured: false
-excerpt: "Five digital twins of game players spent a simulated first week in Drug Wars: 1984 for $7.57. Here is the Paracosm code, what each twin did, and how the results compare with browser playtests of the same game."
+excerpt: "Our simulated guest ended the week $62,916 in debt. A model playing the same role in a browser paid it off. We’d left a $50,000 payout out of the simulation."
 author: "AgentOS Team"
 category: "Case Study"
 audience: "evaluator"
 image: "/img/blog/paracosm/drug-wars-1984-first-dashboard.png"
-imageCaption: "The first dashboard of Drug Wars: 1984 on Normal, captured in a browser. The digital twins in this post never saw it."
 heroBrand: "Paracosm"
-keywords: "ai playtesting, playtesting with ai, digital twin playtesting, ai player personas, synthetic playtesters, game playtesting simulation, hexaco personas, paracosm, paracosm playtesting, player retention simulation, ai game testing, wilds.ai, agentos"
+keywords: "Drug Wars 1984, Paracosm, digital twin playtesting, AI players, wilds.ai"
 ---
 
-We gave five kinds of player a simulated first week of [Drug Wars: 1984](https://wilds.ai/@wildsai/drug-wars-1984), a turn-based trading and crime game on [wilds.ai](https://wilds.ai), using [Paracosm](https://github.com/framerslab/paracosm). Four of the five digital twins ended the week less willing to come back than they started. One ended it more willing. None quit.
+When we wrote down the rules for [Drug Wars: 1984](https://wilds.ai/@wildsai/drug-wars-1984), we missed an achievement. It paid enough to clear the entire starting loan.
+
+We’d given five [Paracosm](https://github.com/framerslab/paracosm) players a description of the game. We also had a model play those five roles in a browser on [wilds.ai](https://wilds.ai). The guest who could see the screen collected the money. The guest who had to go by what we’d written finished the week $62,916 in debt.
 
 | The run | |
 |---|---|
@@ -28,7 +30,7 @@ Every player line in this post is simulated. No real player took part, and the t
 
 ## What can a digital twin of a player tell a game team?
 
-A digital twin of a player is a simulated person with a stated temperament, goals and reasons to leave, placed in a model of your game. It rehearses a week of return visits in minutes and writes down why it made each choice, and a team can use that record to decide which questions to test first. A twin built this way knows only what you told it about the game. It cannot see a screen, press a key, run into a hidden price rule, or tell you what real people will do.
+You give a player twin a temperament, goals, reasons to leave and a description of your game. It can simulate a week of visits in minutes and record why it made each choice. You can use that record to decide what to test first. The twin has only the details you give it, so it has no access to the screens, key presses or hidden price rules. Its choices tell you how that simulation went.
 
 ## How the game became a scenario
 
@@ -73,7 +75,7 @@ This is the scenario draft, cut to one of each repeating part:
 
 Effect sizes are table entries that the engine scales, which is why a debt event moved a twin's debt by thousands of dollars and never by the full 60,000.
 
-Paracosm's usual frame is a leader who runs departments. We gave that frame a different meaning. The actor is one player, each turn is one visit, and the five departments are the player's own inner voices: money, risk, patience, curiosity and a screen reader. Nobody in the simulation can change the game. An earlier attempt framed the scenario as a game studio, and the actor became a design lead, so we threw that run away.
+Paracosm usually gives a leader a set of departments to run. We made the actor a player, made each turn a visit, and used the five departments for the player's own advice on money, risk, patience, curiosity and reading the screen. We kept the same scenario for all five players. The director sometimes invented offers and encounters that don’t exist in the game. In an earlier run we set up a game studio, got a design lead for an actor and threw out the run.
 
 Beside the draft, the engine reads a seed document of game facts:
 
@@ -88,7 +90,7 @@ Beside the draft, the engine reads a seed document of game facts:
 
 ## How a kind of player became an actor
 
-The listing below is a sketch of the run's script, cut to the library's public calls and checked against the README and type definitions of `paracosm` 0.9.1132:
+This sketch uses `paracosm` 0.9.1132. It leaves out our scenario builder and `customEvents`, which supplied the six visits. You’ll need to supply your own scenario and events to run a version of this test.
 
 ```typescript
 import { readFile } from 'node:fs/promises';
@@ -141,7 +143,7 @@ const run = await wm.simulate({
 console.log(run.fingerprint, run.finalState?.metrics);
 ```
 
-Our script does two more things. It turns the hand-written draft into `player-week.scenario.json` with a helper the package does not export, so all five twins play one compiled scenario. It passes six scripted visit beats through `customEvents`, a typed option of `simulate`. With `webSearch` and `liveSearch` off, a twin learns about the game only from the seed, the draft and those six beats.
+Our script uses a helper outside the package's public exports to turn the hand-written draft into `player-week.scenario.json`. All five twins use the same compiled scenario. The script also passes six scripted visits through `customEvents`, a typed option of `simulate`. We turned off `webSearch` and `liveSearch`, so the seed, the draft and those six visits are all the twins have to go on.
 
 ### The five player personas
 
@@ -155,7 +157,7 @@ Our script does two more things. It turns the hand-written draft into `player-we
 
 The six numbers are a [HEXACO](https://hexaco.org/scaledescriptions) profile on Paracosm's 0 to 1 scale. The names are invented.
 
-The kinds of player come from research into what gamers write in public, including app store reviews, Steam discussions, Reddit threads and review sites. A separate citation pass then went back to the sources. Of 1,413 quoted strings in the persona research, 1,135 were confirmed at their source, 236 could not be reached (226 of them on Reddit), 26 had no URL, 3 were wrong and 13 were the files' own wording. We reprint none of those quotes here.
+We drew the player types from what gamers wrote in app store reviews, Steam discussions, Reddit threads and review sites. In a separate pass, we checked 1,413 quoted strings against their sources. We confirmed 1,135, couldn't reach 236 (226 of them on Reddit), found 26 with no URL, and found 3 that were wrong and 13 that came from the research files themselves. We reprint none of those quotes here.
 
 ## What came out
 
@@ -169,7 +171,7 @@ Intent to come back, fun and frustration run from 0 to 100, and start at 60, 40 
 | Run-game player | Visit 3 (+8.0) | Visit 6 (-2.9) | 51.9 | 42.7 | 18.3 | $1,593 | $54,453 | lukewarm |
 | Casual phone sim player | Visit 3 (+5.0) | Visit 4 (-8.7) | 52.6 | 45.6 | 14.5 | $2,033 | $63,118 | lukewarm |
 
-No twin quit, so "where they would have left" below means the point of greatest pull away from the game.
+All five twins finished the week. When we say "where they would have left" below, we mean where their intent to return dropped most sharply.
 
 - **First-time guest:** visit 4, as the debt went from $53,650 to $65,588. By the last visit the curiosity voice had named a sharper threat, the broken ending: "If that's real, it removes the strongest reason to return, because the payoff is withheld."
 - **Dope Wars veteran:** visit 4, a contact menu that asked again. Intent fell 8.7 points and fun fell 9.7, the worst single visit of the five runs.
@@ -179,7 +181,7 @@ No twin quit, so "where they would have left" below means the point of greatest 
 
 ## Two first weeks, visit by visit
 
-The event titles and the quoted choices are the engine's own words. The event director invents people and side offers, so names such as Teodoro and Marisol appear here and nowhere in the game facts we supplied. Its titles can also disagree with the scores: "Ledger Ticks Up 5,880" sits on a visit where the recorded debt rose $3,881.
+The event titles and quoted choices come straight from the engine. The event director made up people and side offers, including Teodoro and Marisol, who appear nowhere in the game facts we supplied. One visit is titled "Ledger Ticks Up 5,880". The recorded debt rose $3,881.
 
 ### First-time guest
 
@@ -235,7 +237,7 @@ The event titles and the quoted choices are the engine's own words. The event di
 
 ## Twins beside browser plays
 
-A model also played the real game in a real browser as the same five kinds of player, acting through what the screen showed for up to 200 actions a person, so these plays are simulated as well. [How wilds.ai runs AI playtests with personas and real browsers](https://wilds.ai/blog/ai-playtesting) covers that side of our testing. The row below is the careful first person of each group, who has the same HEXACO profile as the twin.
+We also had a model play the game through a browser as the same five kinds of player. It worked from what it could see on screen and took up to 200 actions per persona. These were simulated players, too. [How wilds.ai runs AI playtests with personas and real browsers](https://wilds.ai/blog/ai-playtesting) covers that test setup. Each row uses the first, careful persona from its browser group, whose HEXACO profile matches the twin's.
 
 | Kind of player | Twin at the end of the week | Browser play | Browser: would have left at | Browser: return? |
 |---|---|---|---|---|
@@ -245,15 +247,17 @@ A model also played the real game in a real browser as the same five kinds of pl
 | Run-game player | Intent 51.9, fun 42.7, net -$52,860 | Hard, day 3, net -$97,270. Fun 4, difficulty 9 | Action 71, the day 2 interest | Only for the Records board, if day 1 could be won |
 | Casual phone sim player | Intent 52.6, fun 45.6, net -$61,085 | Easy, two games. The first ended in a DEA raid at net +$46,700. Fun 5, difficulty 7 | Action 135, that raid | Maybe once |
 
-The difficulty differs by row. The twins played the seed's Normal numbers, and Normal was the only preset a player could reach when we ran this. The browser test harness applied easy, hard or nightmare to four of the five, so the guest row is the closest match.
+The twins used the seed's Normal numbers. At the time, Normal was the only preset a player could reach. The browser test harness applied easy, hard or nightmare to four of the five personas, leaving the guest on Normal as the closest match.
 
 <img src="/img/blog/paracosm/drug-wars-1984-day-2-morning-report.png" alt="The Drug Wars: 1984 morning report panel for day 2, listing a cold snap, two street rumours, a Harlem note and today's oracle. No line mentions the loan shark's debt or interest." style="width:100%;border-radius:8px;margin:1.5rem 0;" />
 
 *The day 2 morning report from the guest's browser play on Normal. The debt had gone from $50,000 to $56,000 overnight, and the report does not mention it. A twin has no way to notice this.*
 
-**Where the two agree.** Both point at the debt. The browser veteran and run-game player would have left over the day 2 interest, and the guest and casual twins took their sharpest falls on the visit when the debt jumped. The twins took the safe option in 28 of 30 decisions, and the browser's careful players read the screens closely. The casual player's first sale was a high point in the browser, and the casual twin's fun first rose on a small first buy.
+The debt came up in both tests. The browser veteran and run-game player said they would have left over the day 2 interest. The guest and casual twins had their biggest drops in intent on the visit when their debt jumped. The twins chose the safe option in 28 of 30 decisions, and the careful browser personas read the screens closely. The casual browser player's first sale was a high point. The casual twin's fun first rose on a small buy.
 
-**Where they differ.** Every simulated browser player in the table reached a point where they would have left, and no twin quit. The browser guest cleared the debt on day 2, after an achievement paid $50,000, and the seed never mentioned that payout. No twin ever held more than $2,184 in cash. The optimizer twin ended the week most willing to return, while the browser optimizer found no profitable trade on a preset whose buy and sell markup the seed left out. The two faced different presets, so this row says as much about the test setup as about the player.
+The browser guest earned $50,000 from an achievement and was debt-free by the day 3 snapshot. The scenario we gave the twins had no such payout. The most cash any of them held was $2,184. That’s a pretty big omission if you’re asking what a player would do about a loan.
+
+The optimizer twin ended the week most willing to return. The browser optimizer played on Nightmare and found no profitable trade. The seed left out that preset's buy and sell markup, so the two optimizer runs tell us as much about the setup as they do about the persona.
 
 The clock differs too. At 12% a day, six game days would take $50,000 to about $98,700. The twins' debts ended between $54,453 and $63,118 and their game day reached only 1.00 to 1.36, so their debts do not track the game's real interest.
 
@@ -278,23 +282,25 @@ The clock differs too. At 12% a day, six game days would take $50,000 to about $
 
 Each row and the total are rounded separately. That averages $1.51 and 8 minutes a person. Claude Sonnet 5.5 ran the five inner voices and took $7.27 of the spend. Claude Haiku 5.5 ran the decision, the event director, the judge and the city's reactions for $0.30. Compiling the scenario on Sonnet cost another $0.13.
 
-The whole effort cost $11.59, because $3.89 went to attempts we discarded: one whose process died during its first person, the game studio framing, and a scenario drafted from a prompt that gave cash and debt a default start of $1,000,000. Pinning a hand-written draft fixed the last one.
+We spent $11.59 in all, including $3.89 on attempts we tossed. One attempt's process died during its first person. The others were the game studio framing and a scenario drafted from a prompt that set starting cash and debt to $1,000,000 by default. Pinning a hand-written draft fixed that last one.
 
 Spend comes from our script's count of tokens in each API response, because the library prices these two models at a fallback rate. The README estimates $3 to $5 for an `economy` run on Anthropic with its default models. This post gives no dollar figure for the browser plays.
 
 ## What we do with it
 
-The twins help us choose what to test. A browser play or real players' return data is what answers it. This run raises three questions:
+We use the twins' choices to decide what to check next. A browser run can show what happens on screen. To see who actually comes back, we need return data from real players.
 
-1. **Does the day 2 debt jump end the session for careful players?** Two simulated browser players said they would leave over it. The guest and casual twins took their sharpest falls on a debt visit and stayed. Real players' return data can settle it.
+1. **Does the day 2 debt jump end a session?** Two browser personas said they’d leave. To check that, we’d need to know which players reached the report, when they stopped and whether they came back.
 2. **Does a spreadsheet-minded player stay on Normal?** The optimizer twin ended with the highest intent, 63.9. The browser optimizer, on nightmare, would not return on that preset and would try Normal once. A browser play on Normal would test it.
 3. **Does the ending reward the week?** The guest and optimizer twins raised it from the seed's description of a broken ending. A play that reaches day 30 would test it.
 
 The browser side of our testing, including persona players, rule checks and phone and desktop runs, is in [our write-up of AI playtesting at wilds.ai](https://wilds.ai/blog/ai-playtesting). wilds.ai is a platform for AI characters and AI-created games, built on AgentOS by the same team. [Drug Wars: 1984 has its own page there](https://wilds.ai/@wildsai/drug-wars-1984).
 
-## December 12, 2026 follow-up: the same five personas on the live rebuild
+<div id="december-12-2026-follow-up-the-same-five-personas-on-the-live-rebuild" class="scroll-mt-24"></div>
 
-When we ran the first five personas through [Drug Wars: 1984](https://wilds.ai/app/world/drug-wars-1984) on November 17, they averaged 3.8 out of 10 on fun. Two said they would never come back, and one could not clear Day 1 on a 390px phone. Every one of them hit the same wall: opaque overnight debt math, flat fights, and nowhere to walk outside the trade table.
+## What the five personas saw in the December 12 screenshots
+
+On November 17 the five browser personas averaged 3.8 out of 10 for fun in [Drug Wars: 1984](https://wilds.ai/app/world/drug-wars-1984). The veteran ruled out returning. The optimizer had played on Nightmare and would try Normal once.
 
 We shipped four waves against those notes, live on production commit `f99b498a4782`:
 
@@ -303,16 +309,20 @@ We shipped four waves against those notes, live on production commit `f99b498a47
 - **1984 night horror and base raids (`#7204`, `#7202`):** After 10:00 PM, UHF static climbs across the boroughs, Blue-Label splicers stalk dark blocks and raid fortified bases, daytime chatter foreshadows the night shift, and three cut-paper horror plates (`payphone-static`, `subway-wraith`, `tenement-crt`) intersplice with the board.
 - **Borough compass exploration and curfew extraction (`#7226`):** Six daytime cut-paper street plates paired above an N/S/E/W compass and a two-column IN, OUT, UP, and DOWN pad, plus a Stalker Pressure meter and sprint-home curfew loop.
 
-We ran the same five personas back against live 2x captures at `1440x900` (Terminal and Paper Ledger looks) and `390x844` phone. All 15 WebP plates served HTTP 200, with zero runtime errors, zero horizontal overflow, and zero text under 14px.
+On December 12 we showed the same five persona profiles screenshots of the new build at `1440x900` and `390x844`. The November test involved actions in the browser. The December scores came from reviewing captures. We can compare the comments, but the change in scores mixes a new build with a different test.
 
-| Persona | Surface | Nov 17 Fun | Dec 12 Fun | Delta | Dec 12 Return Intent |
-|---|---|---|---|---|---|
-| **Dana Okafor (Guest)** | 1440px desktop | 5.0 / 10 | **7.5 / 10** | +2.5 | Would play again this week |
-| **Dana Okafor (Veteran)** | 1440px desktop | 2.0 / 10 | **6.5 / 10** | +4.5 | Would run another Normal or Hard session |
-| **Marcus Bell (Optimizer)** | 1440px desktop | 3.0 / 10 | **7.0 / 10** | +4.0 | Would return to optimize routes |
-| **Priya (Run-game)** | 390px phone | 4.0 / 10 | **7.0 / 10** | +3.0 | Would play on commute |
-| **Dana (Casual muted)** | 390px phone | 5.0 / 10 | **6.5 / 10** | +1.5 | Likely to return for short sessions |
-| **Mean across all 5** | **Desktop and phone** | **3.8 / 10** | **6.9 / 10** | **+3.1** | **5 of 5 would return** |
+We checked the pages separately. All 15 WebP images loaded, the screenshots showed no horizontal overflow and we found no text smaller than 14px.
+
+| Persona | Surface | Nov 17 fun score (browser play) | Dec 12 fun score (screenshots) | Dec 12 Return Intent |
+|---|---|---|---|---|
+| **Dana Okafor (Guest)** | 1440px desktop | 5.0 / 10 | **7.5 / 10** | Would play again this week |
+| **Dana Okafor (Veteran)** | 1440px desktop | 2.0 / 10 | **6.5 / 10** | Would run another Normal or Hard session |
+| **Marcus Bell (Optimizer)** | 1440px desktop | 3.0 / 10 | **7.0 / 10** | Would return to optimize routes |
+| **Priya (Run-game)** | 390px phone | 4.0 / 10 | **7.0 / 10** | Would play on commute |
+| **Dana (Casual muted)** | 390px phone | 5.0 / 10 | **6.5 / 10** | Likely to return for short sessions |
+| **Mean across all 5** | **Desktop and phone** | **3.8 / 10** | **6.9 / 10** | **4 would return, 1 likely** |
+
+*The following comments came from simulated personas reviewing the December screenshots.*
 
 > "Walking west to the Corner Bodega Backroom with that crisp street painting and Depth 1/3 push-or-bail loop hooked me immediately, and seeing Tony's +$6,000 midnight jump right in the header finally makes the stakes clear." (Dana Okafor, first-time guest, 7.5/10)
 
@@ -320,28 +330,29 @@ We ran the same five personas back against live 2x captures at `1440x900` (Termi
 
 > "Explicitly surfacing the 12% midnight countdown, 20% post-10 PM club goods spread, Tool Edges like Beeper and Lockpicks, and Depth and Noise meters turns guesswork into an actual optimization game." (Marcus Bell, optimizer, 7.0/10)
 
-### What is still rough (why it scored 6.9, not 8.5)
+<div id="what-is-still-rough-why-it-scored-69-not-85" class="scroll-mt-24"></div>
 
-We kept the personas cold and did not grade on a curve. Three concrete issues from the live 2x captures are queued for the next polish pass:
+### What still got in the way on a phone
+
+We gave the personas a fresh look at the build and kept the scores they gave us. We queued three issues from the live 2x captures for the next round of fixes.
 
 1. **Toast collisions:** When three night bulletins fire at once on desktop, the bottom-right toast stack sits over the `DOWN HOME` and `Hub / HOME` strip in the right sidebar. On a 390px phone, a Rain weather toast sits over the green `Continue` button inside the Gang Shootout modal.
 2. **Nighttime street art tint:** At 12:30 AM under the `NIGHT SHIFT` badge, the right-sidebar `Corner Bodega Backroom` card still displays its sunlit daytime plate while the center column shows the dark payphone horror plate.
 3. **Bottom-edge clipping and early scavenging payouts:** Empty-state Pack and cased-block cards clip their lowest button slightly at 900px viewport height, and pulling $79 from an early bodega run still barely dents Big Tony's $6,720 Night-2 vig.
 
-Re-running the same five personas after shipping moved the mean from 3.8 to 6.9, flipped return intent to 5 of 5, and handed us the exact bugs left between 6.9 and 8+.
+The five profiles averaged 6.9 out of 10 for fun in the December screenshot review. Four said they’d come back. One said they likely would. The finding we can check on a phone is the Rain message covering Continue. Open the game at 390px and see whether you can tap the button. To measure retention we need actual return visits.
 
 <img src="/img/blog/paracosm/drug-wars-1984-streets-compass-2026-12-12.png" alt="Drug Wars: 1984 live on December 12, 2026 at 1440x900 showing the Corner Bodega Backroom street painting above the N/S/E/W compass and IN/OUT/UP/DOWN pad." style="width:100%;border-radius:8px;margin:1.5rem 0;" />
 
-*Corner Bodega Backroom on live build `f99b498a4782`: cut-paper street art sits directly above the compass and two-column auxiliary controls, with Tony's nightly interest jump visible in the top bar.*
+*In Corner Bodega Backroom on live build `f99b498a4782`, the cut-paper street art sits right above the compass and two-column auxiliary controls. You can see Tony's nightly interest jump in the top bar.*
 
 <img src="/img/blog/paracosm/drug-wars-1984-night-horror-2026-12-12.png" alt="Drug Wars: 1984 Night Shift after 10:00 PM showing the Dead-Channel payphone horror plate, Stalker Pressure meter, and stacked bulletin toasts overlapping the lower-right compass footer." style="width:100%;border-radius:8px;margin:1.5rem 0;" />
 
-*Night Shift after 10:00 PM: the Dead-Channel payphone horror plate and Stalker Pressure HUD landed well, and the cold panel immediately flagged the stacked bottom-right bulletin toasts covering the compass footer.*
+*In Night Shift after 10:00 PM, the Dead-Channel payphone horror plate and Stalker Pressure HUD went over well. The cold panel immediately flagged the bulletin toasts stacked at the bottom right, where they covered the compass footer.*
 
 <img src="/img/blog/paracosm/drug-wars-1984-phone-compass-2026-12-12.png" alt="Drug Wars: 1984 on a 390x844 phone showing the collapsed Bronx map pill, Grand Concourse street painting, N/S/E/W compass, and IN/OUT/UP/DOWN buttons fitting on one screen." style="width:100%;max-width:420px;border-radius:8px;margin:1.5rem auto;display:block;" />
 
-*390x844 phone view: collapsed map pill, street scene painting, compass rose, auxiliary buttons, and distance-to-home bar all fit on one screen with zero horizontal overflow.*
-
+*In the 390x844 phone view, the collapsed map pill, street scene painting, compass rose, auxiliary buttons, and distance-to-home bar fit on one screen with zero horizontal overflow.*
 
 ## Limits
 
@@ -366,6 +377,6 @@ Start from the [Paracosm site](https://paracosm.agentos.sh), the [source on GitH
 ## Sources
 
 - Paracosm 0.9.1132, Apache-2.0: [framerslab/paracosm](https://github.com/framerslab/paracosm), [paracosm.agentos.sh](https://paracosm.agentos.sh)
-- HEXACO scale descriptions: [hexaco.org](https://hexaco.org/scaledescriptions)
+- [HEXACO scale descriptions](https://hexaco.org/scaledescriptions)
 - Browser playtesting at wilds.ai: [AI Playtesting: How Our Agents Test Games](https://wilds.ai/blog/ai-playtesting)
 - The game: [Drug Wars: 1984 on wilds.ai](https://wilds.ai/@wildsai/drug-wars-1984)

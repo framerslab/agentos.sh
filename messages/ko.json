@@ -1,4 +1,19 @@
 {
+  "blogIndex": {
+    "title": "블로그",
+    "intro": "TypeScript로 AI 에이전트를 만들고 테스트하는 방법",
+    "more": "다른 글",
+    "read": "글 읽기",
+    "minutes": "{minutes}분 소요",
+    "sheet": "사양 예시 · 개정 B",
+    "page": "7쪽 · 표 2",
+    "maximum": "최대 입력",
+    "answer": "답변",
+    "record": "저장값",
+    "verifier": "검증 결과",
+    "rejected": "거부",
+    "passed": "통과"
+  },
   "metadata": {
     "title": "AgentOS — 적응형 지능을 갖춘 자율 AI 에이전트 구축",
     "description": "적응형 지능과 창발적 행동을 갖춘 자율 AI 에이전트를 구축하세요. 멀티모달 RAG, 인지 메모리, 스트리밍 가드레일, 음성 파이프라인 및 14개 LLM 제공자. 오픈소스 TypeScript 런타임.",

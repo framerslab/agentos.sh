@@ -5,11 +5,11 @@ import { getAllPosts, getPostBySlug, getPostSlugs } from '@/lib/markdown';
 import { MarkdownRenderer } from '@/components/markdown-renderer';
 import { TableOfContents } from '@/components/blog/TableOfContents';
 import { Comments } from '@/components/blog/Comments';
-import { BlogPostHero } from '@/components/blog/BlogPostHero';
 import { ReadingProgress } from '@/components/blog/ReadingProgress';
-import { Calendar, ArrowLeft, ArrowRight, Clock, Tag, User } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Clock } from 'lucide-react';
 import { defaultLocale, locales } from '../../../../i18n';
 import { canonical as canonicalUrl } from '@/lib/seo/canonical';
+import { blogPostHref } from '@/lib/seo/blog-href';
 import { hreflangAlternates } from '@/lib/seo/hreflang';
 import { countMarkdownWords, estimateReadingTimeMinutes, formatUtcDate } from '@/lib/format-date';
 import { extractToc } from '@/lib/toc';
@@ -72,6 +72,7 @@ export async function generateMetadata({ params: { locale, slug } }: Props) {
       ],
       type: 'article',
       publishedTime: post.date,
+      modifiedTime: post.updated || post.lastModified || post.date,
       authors: [post.author || 'Framers Lab, Inc.'],
     },
     twitter: {
@@ -109,7 +110,7 @@ export default function BlogPostPage({ params: { locale, slug } }: Props) {
       {/* Back link */}
       <Link
         href={blogHref as Route}
-        className="mb-3 inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-[var(--color-text-secondary)] transition-colors hover:text-[var(--color-text-link)]"
+        className="mb-3 inline-flex min-h-[44px] items-center gap-2 text-[15px] font-semibold text-[var(--color-text-secondary)] transition-colors hover:text-[var(--color-text-link)]"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         Back to blog
@@ -121,66 +122,34 @@ export default function BlogPostPage({ params: { locale, slug } }: Props) {
           {post.title}
         </h1>
 
-        {/* Clean wrapping metadata bar (safe on 390px mobile, >=14px) */}
-        <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[var(--color-text-secondary)]">
-          {post.category && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-violet-500/30 bg-violet-500/10 px-3 py-1 text-sm font-semibold text-[var(--color-text-link)]">
-              <Tag className="h-3.5 w-3.5" aria-hidden="true" />
-              {post.category}
-            </span>
-          )}
-          {formattedDate && (
-            <time dateTime={post.date} className="inline-flex items-center gap-1.5 tabular-nums">
-              <Calendar className="h-4 w-4 text-[var(--color-text-muted)]" aria-hidden="true" />
-              {formattedDate}
-            </time>
-          )}
-          <span className="inline-flex items-center gap-1.5 font-medium text-[var(--color-text-primary)] tabular-nums">
-            <Clock className="h-4 w-4 text-[var(--color-text-link)]" aria-hidden="true" />
-            {readMinutes} min read
-          </span>
-          {post.author && (
-            <span className="inline-flex items-center gap-1.5">
-              <User className="h-4 w-4 text-[var(--color-text-muted)]" aria-hidden="true" />
-              {isJohnny ? (
-                <a
-                  href="https://johnny.mov"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-semibold text-[var(--color-text-primary)] underline decoration-violet-500/45 underline-offset-4 transition-colors hover:text-[var(--color-text-link)]"
-                >
-                  {post.author}
-                </a>
-              ) : (
-                <span className="font-medium text-[var(--color-text-primary)]">{post.author}</span>
-              )}
-            </span>
-          )}
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[15px] text-[var(--color-text-secondary)]">
+          {post.author && (isJohnny ? (
+            <a
+              href="https://johnny.mov/"
+              className="inline-flex min-h-11 items-center font-semibold text-[var(--color-text-link)] underline underline-offset-4"
+            >
+              {post.author}
+            </a>
+          ) : (
+            <span className="font-medium">{post.author}</span>
+          ))}
+          {formattedDate && <time dateTime={post.date}>{formattedDate}</time>}
+          <span>{readMinutes} min read</span>
         </div>
-
-        {/* Dek / lead paragraph */}
         {post.excerpt && (
-          <p
-            className="mt-4 max-w-[39rem] border-l-[3px] pl-5 text-lg leading-relaxed text-[var(--color-text-secondary)]"
-            style={{
-              borderImage:
-                'linear-gradient(180deg, #22d3ee 0%, var(--color-accent-primary) 100%) 1',
-            }}
-          >
+          <p className="mt-3 max-w-[36rem] text-lg leading-relaxed [text-wrap:pretty]">
             {post.excerpt}
           </p>
         )}
       </header>
 
-      <BlogPostHero post={post} />
-
       {/* Mobile collapsible TOC */}
       {hasToc && (
-        <TableOfContents content={post.content} articleTitle={post.title} placement="inline" />
+        <TableOfContents content={post.content} placement="inline" />
       )}
 
       {/* Keep prose readable while tables, code, and interactive figures use the full column. */}
-      <div className="[&>article>:is(p,ul,ol,blockquote)]:max-w-[36rem] [&>article>p]:text-[1.125rem] [&>article>:is(blockquote,ul,ol)_p]:text-[1.125rem]">
+      <div className="[&>article_:is(p,li)]:text-[var(--color-text-primary)] [&>article>:is(p,ul,ol,blockquote)]:max-w-[36rem] [&>article>p]:text-[1.125rem] [&>article>:is(blockquote,ul,ol)_p]:text-[1.125rem]">
         <MarkdownRenderer content={post.content} fullWidth />
       </div>
 
@@ -198,12 +167,12 @@ export default function BlogPostPage({ params: { locale, slug } }: Props) {
           </h2>
           <div className="grid gap-4 sm:grid-cols-3">
             {relatedPosts.map((rel) => {
-              const safeSlug = encodeURIComponent(rel.slug.replace(/[^a-zA-Z0-9_-]/g, ''));
+              const href = blogPostHref(locale, rel.slug);
               const relReadMins = estimateReadingTimeMinutes(rel.content);
               return (
                 <Link
-                  key={safeSlug}
-                  href={`/${locale}/blog/${safeSlug}` as Route}
+                  key={href}
+                  href={href}
                   className="group flex flex-col rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-5 transition-all hover:-translate-y-0.5 hover:border-[var(--color-accent-primary)] hover:shadow-lg"
                 >
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium text-[var(--color-text-secondary)] tabular-nums">
@@ -326,10 +295,6 @@ export default function BlogPostPage({ params: { locale, slug } }: Props) {
         }}
       />
 
-      <div className="pointer-events-none absolute inset-0">
-        <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 via-transparent to-cyan-500/10" />
-      </div>
-
       <div className="relative z-10 mx-auto max-w-6xl px-4 pb-24 pt-20 sm:px-6 sm:pt-24 lg:px-10 2xl:max-w-[82rem] 2xl:px-12">
         {hasToc ? (
           <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_15rem] lg:gap-x-10 xl:grid-cols-[minmax(0,1fr)_16rem] xl:gap-x-12 2xl:grid-cols-[7.5rem_minmax(0,1fr)_16rem]">
@@ -337,7 +302,7 @@ export default function BlogPostPage({ params: { locale, slug } }: Props) {
             <div aria-hidden="true" className="hidden 2xl:block" />
             <div className="min-w-0">{mainColumn}</div>
             {/* Sticky right-rail table of contents (lg+ only) */}
-            <TableOfContents content={post.content} articleTitle={post.title} />
+            <TableOfContents content={post.content} />
           </div>
         ) : (
           <div className="mx-auto min-w-0 max-w-4xl">{mainColumn}</div>

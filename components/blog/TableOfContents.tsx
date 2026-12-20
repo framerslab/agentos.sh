@@ -15,11 +15,9 @@ export type { TocItem };
  */
 export function TableOfContents({
   content,
-  articleTitle,
   placement = 'sidebar',
 }: {
   content: string;
-  articleTitle?: string;
   placement?: 'sidebar' | 'inline';
 }) {
   const items = useMemo(() => extractToc(content), [content]);
@@ -65,16 +63,13 @@ export function TableOfContents({
             {isActive && (
               <span
                 aria-hidden="true"
-                className="absolute bottom-0 -left-px top-0 w-[2px] rounded-full"
-                style={{
-                  background:
-                    'linear-gradient(180deg, #22d3ee 0%, var(--color-accent-primary) 100%)',
-                }}
+                className="absolute bottom-0 -left-px top-0 w-[2px] bg-current"
               />
             )}
             <a
               href={`#${item.id}`}
-              className={`block py-1.5 text-sm leading-snug transition-colors ${
+              aria-current={isActive ? 'location' : undefined}
+              className={`flex min-h-11 items-center py-2 text-base leading-snug transition-colors focus-visible:outline-offset-[-2px] lg:min-h-0 lg:py-1.5 lg:text-[15px] ${
                 item.level === 3 ? 'pl-7' : 'pl-4'
               } ${
                 isActive
@@ -92,8 +87,8 @@ export function TableOfContents({
 
   if (placement === 'inline') {
     return (
-      <details className="group my-7 rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] lg:hidden">
-        <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-3 px-5 py-3.5 text-sm font-semibold text-[var(--color-text-primary)] select-none">
+      <details className="group my-5 border-y border-[var(--color-border-primary)] lg:hidden">
+        <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-3 py-3 text-base font-semibold text-[var(--color-text-primary)] select-none">
           <span className="inline-flex items-center gap-2.5">
             <List className="h-4 w-4 text-[var(--color-accent-primary)]" aria-hidden="true" />
             On this page ({items.length})
@@ -103,7 +98,7 @@ export function TableOfContents({
             aria-hidden="true"
           />
         </summary>
-        <nav aria-label="Table of contents" className="px-5 pb-5 pt-1">
+        <nav aria-label="Table of contents" className="pb-4">
           {list}
         </nav>
       </details>
@@ -114,21 +109,9 @@ export function TableOfContents({
     <aside aria-label="Table of contents" className="hidden lg:block">
       <div className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pr-2">
         <div className="mb-4 border-b border-[var(--color-border-subtle)] pb-4">
-          <div
-            aria-hidden="true"
-            className="mb-3 h-[2px] w-10 rounded-full"
-            style={{
-              background: 'linear-gradient(90deg, #22d3ee, var(--color-accent-primary))',
-            }}
-          />
-          <h2 className="text-sm font-semibold text-[var(--color-text-primary)]">
+          <h2 className="text-base font-semibold text-[var(--color-text-primary)]">
             On this page
           </h2>
-          {articleTitle && (
-            <p className="mt-1 line-clamp-2 text-sm text-[var(--color-text-muted)]">
-              {articleTitle}
-            </p>
-          )}
         </div>
         {list}
       </div>

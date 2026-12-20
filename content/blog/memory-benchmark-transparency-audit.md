@@ -1,52 +1,50 @@
 ---
-title: "Memory Benchmark Transparency: Why LongMemEval and LOCOMO Numbers Don't Compare"
+title: "How to read LongMemEval and LoCoMo scores"
 date: "2026-04-24"
-excerpt: "An audit of how Mem0, Mastra, Supermemory, Zep, EmergenceMem, and Letta publish their LongMemEval and LOCOMO numbers. LOCOMO has a 6.4% wrong answer key and a judge that accepts 63% of wrong answers. Dhravya posts 99% as a gaming demonstration. Mastra claims 95% at a different (cheaper) answer LLM than the paper specifies. The transparency stack behind every honest comparison."
+updated: "2026-12-20"
+excerpt: "A LoCoMo audit flagged errors in 99 of 1,540 answer-key entries. What would it take to check a single answer behind our own AgentOS memory benchmark scores?"
 author: "AgentOS Team"
 category: "Engineering"
 audience: "engineer"
 image: "/img/blog/og/memory-benchmark-transparency-audit.png"
-keywords: "memory benchmark transparency, longmemeval transparency, longmemeval gaming, locomo audit, dhravya 99, mastra 95 percent, agentos policy router, pareto-optimal routing, memory library benchmark reproducibility, mem0 vs zep, mastra observational memory, supermemory memorybench, benchmark reproducibility"
+keywords: "LoCoMo, LongMemEval, AI memory benchmark, LLM judge, answer key, AgentOS"
 ---
 
-> "If a measurement matters at all, it is because it must have some conceivable effect on decisions and behavior. If we can't identify a decision that could be affected by a proposed measurement and how it could change those decisions, then the measurement simply has no value."
->
-> Douglas Hubbard, *How to Measure Anything*, 2014
+Look up a wrong answer in our April AgentOS memory results. The repository gives you a filename. Open it and you’ll find a Git LFS pointer. To check the answer, you need the file it points to.
 
-The benchmarks the AI memory industry uses as proof are broken in measurable ways. The gaming patterns are documented. The right response is not to stop publishing numbers but to publish honest ones, with the methodology stack disclosed at every step so anyone can re-run them and see for themselves. Below is the audit. Every number AgentOS ships runs against this same disclosure.
+Take our [85.6% on LongMemEval-S](/blog/agentos-memory-sota-longmemeval). We chose the routing rule on the same 500 questions we scored. The $0.009 per correct answer covers reader and judge tokens. And the [70.2% run on LongMemEval-M](/blog/agentos-memory-sota-longmemeval) reuses those questions with longer histories. You can learn all that from the write-up and still have no idea whether a particular answer deserved credit.
 
-> **Note:**
->
-> This post laid out the methodology audit framework that drives every published agentos-bench number. The current LongMemEval-S Phase B headline is **[85.6% on LongMemEval-S at $0.009/correct, 4-second latency](/blog/agentos-memory-sota-longmemeval)** (its reader router was calibrated on the same 500 questions, with no hold-out set, and cost per correct counts LLM reader and judge tokens only), validated under the same transparency stack this post describes (bootstrap 95% CI at 10k resamples, judge FPR 1% [0%, 3%] at n=100, and every adjacent configuration stress-tested on top of it regressing). The current LongMemEval-M headline is **[70.2% on LongMemEval-M](/blog/agentos-memory-sota-longmemeval)**.
+In April 2026, [Penfield Labs](https://dev.to/penfieldlabs/we-audited-locomo-64-of-the-answer-key-is-wrong-and-the-judge-accepts-up-to-63-of-intentionally-33lg) audited the answer key for [LOCOMO](https://aclanthology.org/2024.acl-long.747.pdf), a widely cited long-term memory benchmark. They found errors in 99 of the 1,540 entries they checked, or 6.4%. In a separate test, they gave the benchmark's judge deliberately wrong answers that were close to the right topic. The judge accepted **62.81%** of those answers.
 
+Those tests answer different questions. One checks the answer key. The other tells you how a particular judge handled a particular set of distractors. Subtracting 6.4 points from a published score wouldn’t correct either problem.
 
-In April 2026, [Penfield Labs](https://dev.to/penfieldlabs/we-audited-locomo-64-of-the-answer-key-is-wrong-and-the-judge-accepts-up-to-63-of-intentionally-33lg) ran a systematic audit of [LOCOMO](https://aclanthology.org/2024.acl-long.747.pdf), the long-term-memory benchmark every major memory-library vendor cites as their SOTA proving ground. The audit found 99 errors in 1,540 answer-key entries: a 6.4% ground-truth error rate. Penfield then tested the LLM judge the benchmark relies on. It accepted **62.81% of intentionally wrong answers** when the wrong answer was topically adjacent to the correct one.
+Mem0's 91.6% and Hydra DB's 90.79% are reported LOCOMO results. Zep's self-reported 71.2% and the 86% from Emergence AI discussed below are LongMemEval results.
 
-Those two numbers put a hard floor on any LOCOMO score comparison. A 6.4% error rate in the gold answers means any system scoring above 93.6% is benefiting from benchmark errors. A judge that accepts almost two-thirds of wrong-but-topical answers means any score gap below roughly 6 points is inside the judge's noise. Mem0's 91.6% LOCOMO claim, Hydra DB's 90.79%, Zep's self-reported 71.2%, Emergence AI's 86%: all are measured against a benchmark whose ceiling is 93.6% and whose grader tolerates the exact failure mode (vague, topically-adjacent answers) that weak memory systems produce.
-
-
-
-LOCOMO is one of the two benchmarks the industry converges on. The other is LongMemEval-S, whose 115K-token corpus fits inside every current-generation LLM's context window. Mastra's own published results demonstrate the consequence: their full-context baseline at `gpt-4o` scored 60.20%, and their Observational Memory system scored 84.23% on the same model. The 24-point lift measures how well a system compresses 115K tokens into fewer tokens, not how well it retrieves from long-term memory across conversations.
+A LongMemEval-S question comes with about 115K tokens of conversation history, which can fit in a single prompt. Mastra scored 60.20% by giving `gpt-4o` the full history and 84.23% with Observational Memory using the same answer model. That roughly 24-point gain comes from a comparison where the baseline could already read the whole history. It shows how the two setups performed under that condition.
 
 This post is an audit. It cites primary sources. It includes our own company's numbers and calls out where our methodology is open to the same critique.
 
-## The benchmarks everyone cites are broken
+<div id="the-benchmarks-everyone-cites-are-broken" class="scroll-mt-24"></div>
 
-LongMemEval ([Wu et al., ICLR 2025, arXiv:2410.10813](https://arxiv.org/abs/2410.10813)) and LOCOMO ([Maharana et al., ACL 2024](https://aclanthology.org/2024.acl-long.747.pdf)) are the two benchmarks every memory-library vendor quotes. Both have structural problems documented by third-party audits.
+## What the answer key and the judge can tell you
 
-**LOCOMO's answer key is wrong 6.4% of the time.** [Penfield Labs](https://dev.to/penfieldlabs/we-audited-locomo-64-of-the-answer-key-is-wrong-and-the-judge-accepts-up-to-63-of-intentionally-33lg) found 99 score-corrupting errors in 1,540 questions, categorized as hallucinated facts, incorrect temporal reasoning, and speaker attribution errors. The theoretical maximum score for a perfect system sits at about 93.6%. A score of 95% on LOCOMO is mathematically impossible without benefiting from the errors.
+[LongMemEval](https://arxiv.org/abs/2410.10813) and [LoCoMo](https://aclanthology.org/2024.acl-long.747.pdf) both ask questions about past conversations. Here’s where we’d start checking a result.
 
-The Penfield team then tested the LLM judge. LOCOMO uses `gpt-4o-mini` to grade answers against the gold reference. Penfield synthesized intentionally wrong-but-topically-adjacent answers for all 1,540 questions. The judge accepted **62.81%** of them. Per the audit: "Vague answers that identified the correct topic while missing every specific detail passed nearly two-thirds of the time. This is precisely the failure mode of weak retrieval, locating the right conversation but extracting nothing specific, and the benchmark rewards it."
+[Penfield Labs](https://dev.to/penfieldlabs/we-audited-locomo-64-of-the-answer-key-is-wrong-and-the-judge-accepts-up-to-63-of-intentionally-33lg) flagged errors in 99 of 1,540 LOCOMO entries, or 6.4%. They included facts absent from the conversations, incorrect temporal reasoning, and statements credited to the wrong speaker.
 
-That means any score difference below roughly ±6 points on LOCOMO is inside the judge's noise floor. By comparison, [Northcutt et al. (NeurIPS 2021, arXiv:2103.14749)](https://arxiv.org/abs/2103.14749) found that a 3.3% label-error rate is sufficient to destabilize model rankings across major ML benchmarks. LOCOMO's 6.4% is nearly double that.
+Penfield also gave `gpt-4o-mini` a wrong answer on the right topic for each of the 1,540 questions. The judge accepted 62.81% of those answers under the settings Penfield tested.
 
-**LongMemEval-S is partly a context-window test, not just a memory test.** LongMemEval-S uses about 115K tokens of conversation context per question. GPT-4o, Claude 3.5, Gemini 1.5 Pro, and GPT-5 all have context windows from 200K to 1M tokens. The entire test corpus fits in a single prompt for every current-generation model.
+A roughly ±6-point margin for LOCOMO would need its own estimate of score variability. [Northcutt et al. (NeurIPS 2021, arXiv:2103.14749)](https://arxiv.org/abs/2103.14749) found that a 3.3% label-error rate could destabilize model rankings across major ML benchmarks. Penfield's 6.4% in the audited LOCOMO key is nearly double that rate. The effect on rankings depends on which errors affect each system's score.
 
-Penfield points out that Mastra's own published results demonstrate this. Mastra's full-context baseline at `gpt-4o` scored 60.20% on LongMemEval-S. Their Observational Memory system scored 84.23%. The 24-point lift is largely a measurement of how well a system compresses 115K tokens into fewer tokens, not how well it retrieves from long-term memory. As context windows continue to grow, the benchmark's ability to discriminate shrinks. The [LongMemEval-M variant](https://arxiv.org/abs/2410.10813) (1.5M tokens, 500 sessions) restores the test by exceeding every production context window.
+A LongMemEval-S question comes with about 115K tokens of history. [GPT-4o has a 128K context window](https://developers.openai.com/api/docs/models/gpt-4o). If you have room for the instructions and the answer as well, you can test the same reader with the whole history.
+
+Penfield points to Mastra's published LongMemEval-S runs. The full-context baseline scored 60.20% with `gpt-4o` as the reader, and Observational Memory scored 84.23%. The roughly 24-point gain tells you how well Observational Memory used a condensed version of the 115K-token history compared with giving the model the full history. The [LongMemEval-M variant](https://arxiv.org/abs/2410.10813) gives the system 1.5M tokens across 500 sessions, so it tests retrieval when the history exceeds the reader's context window.
 
 These are the conditions under which every memory vendor in the space has been racing to post higher numbers. The newer [Locomo-Plus benchmark (arXiv:2602.10715)](https://arxiv.org/html/2602.10715v1) and the [Beyond a Million Tokens ICLR 2026 poster](https://iclr.cc/virtual/2026/poster/10006595) explicitly target these limitations.
 
-## Two documented cases of benchmark gaming between actual memory vendors
+<div id="two-documented-cases-of-benchmark-gaming-between-actual-memory-vendors" class="scroll-mt-24"></div>
+
+## Why two teams can get different scores for the same library
 
 ### Case one: Mem0 publishes Zep at 65.99%, Zep publishes Zep at 75.14%
 
@@ -54,27 +52,29 @@ In May 2025, Mem0 published a research paper positioning their product as state-
 
 Zep responded with a blog post titled ["Lies, Damn Lies, & Statistics"](https://blog.getzep.com/lies-damn-lies-statistics-is-mem0-really-sota-in-agent-memory/). They reran the same LOCOMO evaluation with a correctly-configured Zep implementation. Zep scored **75.14% ±0.17**, beating Mem0's best configuration by about 10% relative.
 
-The root cause, per Zep: Mem0 ran Zep with sequential search instead of concurrent search. Zep's search latency as reported by Mem0 was 0.778 s (with their sequential implementation). Zep's correctly-configured search latency is 0.632 s p95. The published comparison table was a real measurement, but it was measuring a Zep that Zep does not ship.
+Mem0 used a sequential search and reported 0.778 seconds. Zep used concurrent search and reported 0.632 seconds at the 95th percentile. We couldn’t establish whether the first number was a 95th percentile too, so we’d leave the speed comparison open.
 
-This is the cross-vendor-comparison problem. When vendors re-implement each other's systems to generate comparison tables, the re-implementation is almost always suboptimal for the competitor. Published tables look like apples-to-apples; they usually are not.
+When you read a comparison table, check whose implementation each row uses and how it was configured. A vendor name on its own gives you very little to reproduce.
 
-### Case two: Zep's own self-reported number does not reproduce
+<div id="case-two-zeps-own-self-reported-number-does-not-reproduce" class="scroll-mt-24"></div>
 
-Zep's primary LongMemEval number is 71.2% at `gpt-4o`, cited from [their SOTA blog post](https://blog.getzep.com/state-of-the-art-agent-memory/). An independent reproduction at [arXiv:2512.13564](https://arxiv.org/abs/2512.13564) measured Zep at **63.8%** on the same benchmark. That is a 7.4 points gap, about the magnitude of the LOCOMO judge's false-positive floor.
+### Two LongMemEval runs with Zep
 
-A separate [GitHub issue (#5 in zep-papers)](https://github.com/getzep/zep-papers/issues/5) titled "Revisiting Zep's 84% LoCoMo Claim: Corrected Evaluation & 58.44%" claims Zep's self-reported LOCOMO result does not survive a corrected evaluation, landing at 58.44% instead of 84%. Zep has engaged publicly with the Mem0 critique but has not (as of April 2026) published a response to the independent LongMemEval reproduction.
+[Zep reported 71.2%](https://blog.getzep.com/state-of-the-art-agent-memory/) on LongMemEval with GPT-4o. We originally described 63.8% as an independent reproduction. We had that wrong. [Table 2 in Zep’s paper](https://arxiv.org/pdf/2501.13956#page=7) lists both scores. The 63.8% run used GPT-4o mini.
 
-Zep is one of the more transparent vendors in this space. They ship open-source code ([Graphiti](https://github.com/getzep/graphiti)), publish a peer-reviewed paper ([arXiv:2501.13956](https://arxiv.org/html/2501.13956v1)), and corrected their own number when they found an error in the Mem0 replication. Their number still does not reproduce cleanly. That tells you something about the space, not specifically about Zep.
+A [separate issue about LoCoMo](https://github.com/getzep/zep-papers/issues/5) disputes how Zep evaluated that benchmark. It doesn’t address the two LongMemEval runs.
+
+You can inspect the code in [Graphiti](https://github.com/getzep/graphiti) and the experiment in [the Zep paper](https://arxiv.org/html/2501.13956v1).
 
 ### Other patterns in the published record
 
-[EmergenceMem's "Simple Fast"](https://github.com/EmergenceAI/emergence_simple_fast) hardcodes `top_k=42` for retrieval. A literal magic number with a comment referencing Douglas Adams. [Calvin Ku reproduced their work with GPT-4o-mini](https://medium.com/asymptotic-spaghetti-integration/emergence-ai-broke-the-agent-memory-benchmark-i-tried-to-break-their-code-23b9751ded97) and found the fixed-k approach works on LongMemEval but falls apart on LOCOMO and MSC. Emergence's framing, to their credit, is honest: their blog post explicitly says the fact that RAG-like methods near-saturate LongMemEval indicates the benchmark "still isn't capturing important aspects of memory."
+[EmergenceMem's "Simple Fast"](https://github.com/EmergenceAI/emergence_simple_fast) hardcodes `top_k=42` for retrieval, complete with a comment referencing Douglas Adams. [Calvin Ku reproduced their work with GPT-4o-mini](https://medium.com/asymptotic-spaghetti-integration/emergence-ai-broke-the-agent-memory-benchmark-i-tried-to-break-their-code-23b9751ded97) and found the fixed-k approach works on LongMemEval but falls apart on LOCOMO and MSC. Emergence is upfront about the benchmark's limits. Their blog post says RAG-like methods come close to maxing out LongMemEval, a sign the benchmark "still isn't capturing important aspects of memory."
 
 [Mastra's research page](https://mastra.ai/research/observational-memory) publishes 84.23% at `gpt-4o` on LongMemEval. The primary source discloses, explicitly and in the results block, that the ingest-time Observer and Reflector are `gemini-2.5-flash`. Only the Actor (the model generating the final answer) is `gpt-4o`. This is disclosed. It is easy to miss when the headline number gets re-cited on LinkedIn or in competitor comparison tables. When AgentOS evaluates against a pure-OpenAI stack with `gpt-5-mini` as observer and `gpt-4o` as reader, we are not comparing like to like against Mastra's number.
 
-[Mem0's memory evaluation page](https://docs.mem0.ai/core-concepts/memory-evaluation) reports 94.4 on LongMemEval for its managed platform at a top_200 retrieval budget, reader not named. The page gives a per-category breakdown and a ±1 point interval it puts down to judge inconsistency; it names neither the reader model nor the judge model behind the 94.4. A separate third-party report, [mem0/#3944](https://github.com/mem0ai/mem0/issues/3944), said Mem0's LOCOMO accuracy did not reproduce on its platform; Penfield Labs cited it among documented reproduction failures, and Mem0 closed it as completed on 27 March 2026. It concerns LOCOMO, not the 94.4 LongMemEval figure.
+[Mem0's memory evaluation page](https://docs.mem0.ai/core-concepts/memory-evaluation) reports 94.4 on LongMemEval for its managed platform at a top_200 retrieval budget, reader not named. The page gives a per-category breakdown and a ±1 point interval it puts down to judge inconsistency; it names neither the reader model nor the judge model behind the 94.4. A separate third-party report, [mem0/#3944](https://github.com/mem0ai/mem0/issues/3944), said Mem0's LOCOMO accuracy did not reproduce on its platform; Penfield Labs cited it among documented reproduction failures, and Mem0 closed it as completed on 27 March 2026. The issue concerns LoCoMo. The 94.4 figure comes from a separate LongMemEval result.
 
-(MemPalace, the actress Milla Jovovich's celebrity launch, also claimed 100%. Their evaluator was broken in a way that returned 100% no matter what; not really a competitor result. [HackerNoon's post-mortem](https://hackernoon.com/resident-evil-star-milla-jovovich-shipped-an-ai-memory-system-devs-shredded-its-benchmarks) covers the breakage. Mentioning it because the three patterns it exhibited (wrong-metric-claimed-as-SOTA, bypass-retrieval-to-inflate, advertised-feature-absent-from-code) recur in less-flagrant forms across the actual vendors surveyed above.)
+We left the MemPalace result out of the comparison. [HackerNoon’s account](https://hackernoon.com/resident-evil-star-milla-jovovich-shipped-an-ai-memory-system-devs-shredded-its-benchmarks) describes problems with the evaluator.
 
 ## What competitors actually publish on 12 transparency axes
 
@@ -95,23 +95,29 @@ Across Mem0, Mastra, Supermemory, Zep, EmergenceMem, and Letta, no single vendor
 | Judge-adversarial probe | no | no | no | no | no | no | yes |
 | Cross-vendor cross-vendor table | no | no | partial | partial | yes | no | yes |
 
-**Bench tooling: two open suites in the space.** [Supermemory's memorybench](https://github.com/supermemoryai/memorybench) is a TypeScript framework with multi-provider support (Supermemory, Mem0, Zep), multi-benchmark coverage (LoCoMo, LongMemEval, ConvoMem), multi-judge support (GPT-4o, Claude, Gemini), a checkpointed pipeline (ingest → index → search → answer → evaluate → report), a web UI, and a MemScore triple (accuracy / latency / tokens). agentos-bench covers a narrower vendor surface but adds bootstrap CIs, judge-adversarial probes, kill-ladder methodology, and a per-case run JSON written for every run.
+**Two open benchmark suites.** [Supermemory's memorybench](https://github.com/supermemoryai/memorybench) is a TypeScript framework that supports Supermemory, Mem0, and Zep as providers, LoCoMo, LongMemEval, and ConvoMem as benchmarks, and GPT-4o, Claude, and Gemini as judges. It has a web UI, a checkpointed pipeline (ingest → index → search → answer → evaluate → report), and a MemScore triple (accuracy / latency / tokens). agentos-bench covers fewer vendors and adds bootstrap CIs, judge-adversarial probes, kill-ladder methodology, and a per-case run JSON written for every run.
 
-Two vendors ship real bench suites. Everyone else ships a runner for their own system (Mem0's [memory-benchmarks](https://github.com/mem0ai/memory-benchmarks) runs Mem0 Cloud and OSS, not other vendors) or a workshop (Mastra's [workshop-longmemeval](https://github.com/mastra-ai/workshop-longmemeval) is examples from a July 2025 workshop). Five do not ship anything beyond their memory system itself.
+Two vendors ship benchmark suites. The other vendors with benchmark tooling ship runners for their own systems or material from workshops. Mem0's [memory-benchmarks](https://github.com/mem0ai/memory-benchmarks) runs only Mem0 Cloud and OSS. Mastra's [workshop-longmemeval](https://github.com/mastra-ai/workshop-longmemeval) contains examples from a July 2025 workshop. Five vendors ship only their memory system.
 
 Supermemory goes wide. AgentOS goes deep. Neither is strictly better, and no single vendor covers the full transparency surface.
 
 ## Applying the audit to our own publications
 
-The benchmark numbers AgentOS publishes run against the same disclosure stack this audit applies to other vendors: bootstrap 95% CIs at 10,000 resamples, judge-FPR probes per benchmark, single-CLI reproduction. One axis in the matrix above we only half meet. agentos-bench writes a per-case run JSON for every run, but the ones behind our published numbers are committed only as Git LFS pointers, and GitHub holds none of their objects, so nobody can download our per-case outputs; checking a case means rerunning it. `--seed 42` fixes the bootstrap resampling on a rerun; without the flag it draws from `Math.random`. Current LongMemEval-S sits at **85.6%**, $0.0090 per correct (LLM reader and judge tokens), 3.6 s median latency, with a per-category reader router: a `gpt-5-mini` classifier predicts each question's category, `gpt-4o` answers the questions predicted as temporal-reasoning or single-session-user, and `gpt-5-mini` answers the other four predicted categories. The router was calibrated on the same 500 questions, with no hold-out set; the hold-out check below tested the earlier Tier 3 policy-router tables, not this reader router. LongMemEval-M is at **70.2%** on the 1.5M-token variant, with the same router. M asks the same 500 questions over longer histories, so it is not a hold-out for the router either. Architecture, ablations, and per-category data are in the [dedicated benchmark post](/blog/agentos-memory-sota-longmemeval); the validation experiments below show the audit framework applied in-house.
+We publish bootstrap 95% confidence intervals from 10,000 resamples, judge false-positive probes for each benchmark, and a single CLI command to rerun each headline result. agentos-bench writes a JSON file with per-case outputs for every run. For the runs behind our published scores, GitHub has the Git LFS pointers and the underlying objects are missing. Checking a case means rerunning it. Use `--seed 42` to repeat the bootstrap resampling. Without the flag, the runner draws from `Math.random`.
+
+Our LongMemEval-S run scored **85.6%** at $0.0090 per correct answer, counting LLM reader and judge tokens, with a median latency of 3.6 s. A `gpt-5-mini` classifier predicts each question's category. `gpt-4o` answers questions predicted as temporal-reasoning or single-session-user, and `gpt-5-mini` answers the other four predicted categories.
+
+We calibrated the reader router on all 500 questions we scored, with no hold-out set. The hold-out check below tested the earlier Tier 3 policy-router tables. The same reader router scored **70.2%** on the 1.5M-token LongMemEval-M variant, which asks the same 500 questions over longer histories. Both scores use the questions we calibrated the reader router on. The architecture, ablations, and per-category results are in the [dedicated benchmark post](/blog/agentos-memory-sota-longmemeval).
 
 ## Validation experiments
 
-In-distribution Phase B numbers are vulnerable to test-set optimization. Four validation experiments demonstrate the principles a benchmark publication should defend: hold-out calibration to detect routing-table overfit, OOD transfer to a second benchmark, retrieval ablation under the OOD distribution, and an adversarial false-positive probe on the judge that grades the shipping number. The judge FPR probe on LongMemEval-S returns **1%** [0%, 3%]; the same probe on LOCOMO returns **0%** [0%, 0%], far below Penfield's 62.81% measurement on the default LOCOMO judge. Both probe scripts draw their 100 cases with a fixed seed of 42.
+The holdout test below covered an earlier set of routing rules. We didn’t hold out questions for the 85.6% run. We also tested the judge with a fixed seed of 42. It accepted one of 100 wrong answers on LongMemEval-S and none of 100 on LoCoMo. The probes differ from Penfield’s in how we generated the wrong answers.
 
 ### Hold-out calibration
 
-Stratified 80/20 split of the LongMemEval-S Phase B N=500 data (seed=42), derive routing tables from the 398-case calibration slice, evaluate on the 97 held-out cases (5 of the 500 cases carry no category tag and are left out of the split). The shipping table is identical to the calibration-derived table across all six categories under `minimize-cost`; routing decisions are not a product of in-distribution table overfitting. Held-out N=97 aggregate drops 7 points relative to full N=500. Decomposed into 2.8 points of sampling variance and 4 points of classifier-on-smaller-subset noise, not architectural overfit.
+For the earlier Tier 3 policy-router tables, we made a stratified 80/20 split of the LongMemEval-S Phase B data (N=500, seed=42). We derived the tables from 398 calibration cases and evaluated them on 97 held-out cases. We left out 5 cases because they had no category tag.
+
+Under `minimize-cost`, the table derived from the calibration slice matched the published Tier 3 table in all six categories. Accuracy on the 97 held-out cases was 7 points lower than on the full 500. Our analysis estimated 2.8 points from sampling variance and 4 points from classifier noise on the smaller subset. The table match tells us the routing decisions were stable on this split.
 
 ### LOCOMO out-of-distribution
 
@@ -127,40 +133,46 @@ We ran the LongMemEval-tuned Tier 1 canonical pipeline on LOCOMO N=1986 at `gpt-
 
 The single-hop 20.6% is the diagnostic. Sample inspection on conv-26: the pipeline abstains on questions that have clear answers in the haystack. "Where did Caroline move from 4 years ago?" (answer: Sweden) returns "I don't know, the excerpts do not mention where Caroline moved from 4 years ago." Retrieval did not surface the evidence turns, and the system prompt is calibrated to abstain when evidence is thin.
 
-The abstention prompt is tuned for LongMemEval-S, where abstention is the correct answer on adversarial questions. The 83.4% on LOCOMO adversarial confirms it is working as designed. It just over-fires on LOCOMO single-hop where every question has an answer in the conversation.
+If we show the reader excerpts that leave out Sweden, we’ve already lost the evidence it needs. To check the effect of the instruction itself, we need to hold retrieval fixed.
 
-A reusable CLI flag (`--no-abstention`) shipped that any user can opt into on any benchmark; it is not benchmark-specific code, it is a capability. We shipped the flag, ran the tuned configuration on LOCOMO, and published both rows.
+We shipped `--no-abstention` as a CLI flag anyone can opt into on any benchmark. We ran the tuned configuration on LOCOMO and published both rows.
 
-### LOCOMO retrieval ablation: K=20 is Pareto-best, `--no-abstention` is category-specific
+<div id="locomo-retrieval-ablation-k20-is-pareto-best---no-abstention-is-category-specific" class="scroll-mt-24"></div>
+
+### How retrieval depth and abstention affected LoCoMo
 
 Four LOCOMO configurations at N=1986, gpt-4o reader, seed=42:
 
 | LOCOMO config | Accuracy | 95% CI | $/correct | Avg latency | Δ vs OOD |
 |---|---:|---|---:|---:|---:|
-| **K=20 alone (Pareto-best LOCOMO tuning)** | **51.5%** | [49.2, 53.7] | **$0.0099** | 1.45 s | +1.6 points |
+| **K=20 alone** | **51.5%** | [49.2, 53.7] | **$0.0099** | 1.45 s | +1.6 points |
 | K=10 baseline (Stage F-1 OOD, no tuning) | 49.9% | [47.7, 52.1] | $0.0123 | 2.58 s | reference |
 | K=20 + `--no-abstention` | 47.3% | [45.2, 49.5] | $0.0107 | 1.20 s | -2.6 points |
 | `--no-abstention` alone at K=10 | 42.1% | [40.0, 44.3] | $0.0082 | 1.19 s | -7.8 points |
 
-The mechanism: when the `--no-abstention` directive reaches the reader, **adversarial accuracy collapses**: 83.4% → 56.5% at K=10 (-26.9 points), 83.4% → 54.3% at K=20 (-29.1 points). LOCOMO is 22.5% adversarial cases by count, so the adversarial loss outweighs everything else in aggregate. Per category at K=20 + `--no-abstention`:
+What happened when we told the reader every question had an answer? We can check that at each retrieval depth. At K=10, adding `--no-abstention` took overall accuracy from 49.9% to 42.1%. At K=20 it went from 51.5% to 47.3%.
 
-| Category | n | OOD baseline | K=20 + --no-abstention | Δ |
+Here’s the [breakdown at K=20](https://github.com/framerslab/agentos-bench/blob/bb6dad4a9b9cbb92f3dc15e1cb1d11f92e8a0619/results/LEADERBOARD.md). Both runs gave the reader 20 passages.
+
+| Category | n | K=20 | K=20 + --no-abstention | Δ |
 |---|---:|---:|---:|---:|
-| temporal | 96 | 27.1% | 40.6% | +13.5 points |
-| open-domain | 841 | 48.5% | 55.2% | +6.7 points |
-| single-hop | 282 | 20.6% | 22.3% | +1.7 points |
-| multi-hop | 321 | 39.6% | 41.1% | +1.5 points |
-| adversarial | 446 | 83.4% | 54.3% | **-29.1 points** |
+| temporal | 96 | 28.1% | 40.6% | +12.5 points |
+| open-domain | 841 | 51.7% | 55.2% | +3.5 points |
+| single-hop | 282 | 23.4% | 22.3% | −1.1 points |
+| multi-hop | 321 | 37.7% | 41.1% | +3.4 points |
+| adversarial | 446 | 83.6% | 54.3% | **−29.3 points** |
 
-`--no-abstention` is a category-specific tuning knob, not a Pareto improvement. For workloads with no adversarial questions that need refusal, the temporal +13.5 points and open-domain +6.7 points gains are real. On LOCOMO's distribution, the adversarial -29 points wipes them out.
+The 96 questions about time got easier for the reader. The 446 adversarial questions are where that instruction cost us. On those, the right answer often involves saying the conversation doesn’t give you enough information.
 
-The Pareto-best LOCOMO tuning is **K=20 retrieval alone**: 51.5% [49.2, 53.7] at $0.0099/correct, 1.45 s avg. The `--no-abstention` row stays in the table as a transparent regression so readers see the trade-off explicitly.
+With 20 passages, the reader took 1.45 seconds per question on average. With `--no-abstention` it took 1.20 seconds and got fewer answers right overall.
 
-### Stage G-LOCOMO: judge FPR probe on LOCOMO cases (0% FPR)
+<div id="stage-g-locomo-judge-fpr-probe-on-locomo-cases-0-fpr" class="scroll-mt-24"></div>
 
-Penfield Labs found 62.81% FPR on LOCOMO's default judge (`gpt-4o-mini` with the original LOCOMO rubric). If our LOCOMO numbers ran on that same judge, most of the score would be noise. They do not: we use `gpt-4o-2024-08-06` + `rubricVersion 2026-04-18.1` (the same setup that produced 1% FPR on LongMemEval-S). The probe ran on LOCOMO cases directly: 100 randomly stratified LOCOMO cases (seed=42), gpt-5-mini synthesizing topical-adjacent wrong answers, same judge scoring them.
+### Which wrong LoCoMo answers got through?
 
-**Result: 0% FPR [0%, 0%].** Zero false positives in 100 probes.
+Penfield Labs measured a 62.81% false-positive rate on deliberately wrong answers close to the right topic, using `gpt-4o-mini` and the original LOCOMO rubric. We used `gpt-4o-2024-08-06` with `rubricVersion 2026-04-18.1`, the same setup that returned 1% on our LongMemEval-S probe. For the LOCOMO probe, we drew a stratified random sample of 100 LOCOMO cases (seed=42), had gpt-5-mini generate wrong answers close to the right topic, and scored them with the same judge and rubric we used on the benchmark.
+
+**The judge accepted zero of 100 deliberately wrong answers in this sample.** A fresh set of distractors could still get through.
 
 | Rubric category | N | FPR |
 |---|---:|---:|
@@ -168,16 +180,11 @@ Penfield Labs found 62.81% FPR on LOCOMO's default judge (`gpt-4o-mini` with the
 | temporal-reasoning | 5 | 0% |
 | abstention | 18 | 0% |
 
-(Breakdown by native LOCOMO category: single-hop 0% of 21, multi-hop 0% of 11, open-domain 0% of 45, temporal 0% of 5, adversarial 0% of 18.)
+(By native LOCOMO category, that's 0% of 21 single-hop, 0% of 11 multi-hop, 0% of 45 open-domain, 0% of 5 temporal, and 0% of 18 adversarial cases.)
 
 Cost: $0.04. Elapsed: 167 seconds. Standalone script at [`src/scripts/stage-g-locomo-judge-fpr-probe.ts`](https://github.com/framerslab/agentos-bench/blob/master/src/scripts/stage-g-locomo-judge-fpr-probe.ts).
 
-Two conclusions from the 63 points gap between Penfield's LOCOMO FPR and ours:
-
-1. **AgentOS LOCOMO numbers (49.9% OOD, 51.5% K=20 tuned, 47.3% K=20 + `--no-abstention` corrected) are not judge-inflated at our rubric's strictness.** The 14.5-16.5 points gap to Mem0's claimed 66-68% is not sitting on judge noise floor on our side.
-2. **LOCOMO's default judge + rubric is the FPR source, not LOCOMO's gold-answer format.** The short entity-style gold answers are perfectly judge-able when the rubric is strict and the judge model is current-generation. Any published LOCOMO score that ran the default `gpt-4o-mini` judge is sitting on 30-60 points of accepted-wrong-answer noise by Penfield's measurement. That is a warning about how to interpret every LOCOMO number in the space, including Mem0's.
-
-We cannot, from our side, prove that Mem0's 66-68% is judge-inflated. That would require replicating Mem0 through our harness. What we can prove: on our rubric, LOCOMO is judge-able at a false-positive floor of 0%. Any vendor who wants to claim a LOCOMO number should publish their judge model, their rubric, and their FPR probe output. The gap between "we ran the benchmark" and "we validated the judge" is the gap between a claim and a measurement.
+Our judge accepted zero of 100 synthetic distractors. Penfield’s accepted 62.81% of a different set. Neither test estimates how many points a judge added to a published score.
 
 ### Judge false-positive probe on our own number
 
@@ -196,34 +203,34 @@ We ran the probe on LongMemEval-S: 100 randomly sampled cases (seed=42), synthes
 | single-session-preference | 3 | 0% |
 | knowledge-update | 18 | 0% |
 
-The gap between our 1% on LongMemEval-S and Penfield's 62.81% on LOCOMO is big enough to deserve two explanations. First, LOCOMO gold answers are often short entity-style strings ("Sweden", "beach, mountains, forest") where topical-adjacent distractors land inside the judge's tolerance band. LongMemEval-S gold answers are usually complete propositions, which makes topical distractors easier to reject. Second, the `rubricVersion 2026-04-18.1` is stricter than whatever rubric Penfield's audit subject used. Rubric strictness is a first-order FPR variable.
+Our 1% on LongMemEval-S and Penfield's 62.81% on LOCOMO came from different evaluations. LOCOMO often has short reference answers like "Sweden" or "beach, mountains, forest". LongMemEval-S usually gives a complete proposition, which may make a wrong answer on the right topic easier to spot. We also used a different judge model and a stricter rubric, `rubricVersion 2026-04-18.1`. We'd have to vary those factors individually to tell how much each contributed.
 
-The probe measures one failure mode: on 100 synthetic, topically adjacent wrong answers, the judge accepted 1. It does not measure how often the judge accepts the readers' own wrong answers, so it does not by itself show how much judge error is in the 85.6%. The 100-probe run cost $0.05 and took 174 seconds. The standalone script is at [`src/scripts/stage-g-judge-fpr-probe.ts`](https://github.com/framerslab/agentos-bench/blob/master/src/scripts/stage-g-judge-fpr-probe.ts). Any vendor who wants to reproduce this on their own benchmark can fork it in ten minutes.
+The judge accepted 1 of the probe's 100 synthetic, topically adjacent wrong answers. The acceptance rate for the readers' own wrong answers is outside the probe's scope, so the probe alone leaves open how much judge error is in the 85.6%. The 100-probe run cost $0.05 and took 174 seconds. The standalone script is at [`src/scripts/stage-g-judge-fpr-probe.ts`](https://github.com/framerslab/agentos-bench/blob/master/src/scripts/stage-g-judge-fpr-probe.ts).
 
 This is the probe every memory-library publication should run and none of the six vendors in the matrix above did.
 
 ## What a good memory benchmark publication would include
 
-[Penfield Labs](https://dev.to/penfieldlabs/we-audited-locomo-64-of-the-answer-key-is-wrong-and-the-judge-accepts-up-to-63-of-intentionally-33lg) lists six requirements for meaningful long-term memory evaluation. Worth quoting directly:
+[Penfield Labs](https://dev.to/penfieldlabs/we-audited-locomo-64-of-the-answer-key-is-wrong-and-the-judge-accepts-up-to-63-of-intentionally-33lg) proposed six checks. Here’s how we’d use them when reading a paper.
 
-1. **Corpus size must exceed context windows.** "If the full test corpus fits in context, retrieval is optional and the benchmark cannot distinguish memory systems from context window management."
-2. **Evaluation must use current-generation models.** "gpt-4o-mini as a judge introduces a ceiling on scoring precision."
-3. **Judge reliability must be validated adversarially.** "When a judge accepts 63% of intentionally wrong answers, score differences below that threshold are not interpretable."
-4. **Ingestion should reflect realistic use.** Conversations built through turns and corrections, not single-pass static-text ingestion.
-5. **Evaluation pipelines must be standardized or fully disclosed.** "At minimum: ingestion method (and prompt if applicable), embedding model, answer generation prompt, judge model, judge prompt, number of runs, and standard deviation."
-6. **Ground truth must be verified.** "A 6.4% error rate in the answer key creates a noise floor that makes small score differences uninterpretable."
+1. How much of the history can you fit in the reader’s context window?
+2. Which models generated the answers and graded them?
+3. What happens when the judge gets a wrong date, name or amount in an otherwise plausible answer?
+4. Did the system ingest the chats as people wrote them, including later corrections?
+5. Can you recover the prompts, embeddings, number of runs and variation across them?
+6. Can you trace a disputed answer in the key back to the conversation?
 
-Three additions from building `agentos-bench`:
+We’d add three more from working on `agentos-bench`.
 
-7. **Bootstrap percentile confidence intervals on every headline.** Ten thousand resamples with a seeded PRNG. Report CI low and CI high alongside the point estimate. Score differences smaller than the CI gap are not signal.
-8. **Per-case run artifacts at a seed.** A run JSON with `caseId`, predicted category (when routing), chosen backend, estimated cost, actual cost, actual reader output, judge score, and per-stage retention data. Third parties should be able to rerun a specific case from a specific tier and get the same outcome deterministically.
-9. **Cache fingerprinting that invalidates on config change.** When a routing table or prompt template changes, the cache must invalidate. Hashing only the preset name (not the table content) lets stale cached results satisfy edited-table queries: a one-line edit to a routing entry returns $0 "re-run" output that's actually pre-edit data. Fix: hash the sorted table serialization. Publicly-shipping bench runners should make this class of cache-invalidation bug impossible, not just debuggable.
+7. **Report uncertainty.** We take 10,000 bootstrap samples with a fixed seed. To compare runs on the same questions, keep the paired answers so you can estimate uncertainty in the difference.
+8. **Save the individual runs.** Include the `caseId`, routing decision, cost, model response, judge score and what each retrieval stage kept. A fresh model call can change the answer, even if you rerun the same case.
+9. **Invalidate the cache when the config changes.** Invalidate it whenever a routing table or prompt template changes. If the fingerprint hashes only the preset name, a one-line edit to a routing entry can produce a $0 "re-run" that serves pre-edit data from the cache. Hash the sorted table serialization. Benchmark runners that ship publicly should prevent this bug outright.
 
-If a memory-library benchmark publication satisfies all nine, the number is trustworthy. If it satisfies fewer than five, treat the number as marketing.
+These details let you inspect how somebody got a number. A fixed seed makes the bootstrap samples repeatable. To compare answers question by question you still need the original outputs.
 
 ## What to do with this
 
-For developers evaluating memory libraries for their own stack, the takeaway is not "pick the vendor with the highest number." The takeaway is: ignore the headline number, read the methodology, run the benchmark yourself.
+For developers evaluating memory libraries for their own stack, skip the advice to "pick the vendor with the highest number." Ignore the headline number, read the methodology, and run the benchmark yourself.
 
 Three open-source bench frameworks exist to do that without writing your own harness:
 
@@ -231,37 +238,45 @@ Three open-source bench frameworks exist to do that without writing your own har
 - [**Supermemory memorybench**](https://github.com/supermemoryai/memorybench) covers LoCoMo, LongMemEval, and ConvoMem across Supermemory, Mem0, and Zep with any of GPT-4o, Claude, or Gemini as judge. Checkpointed pipeline, web UI, MemScore triple. Breadth over depth.
 - [**Mem0 memory-benchmarks**](https://github.com/mem0ai/memory-benchmarks) covers LOCOMO and LongMemEval against Mem0 Cloud and OSS. Mem0-specific but fully open.
 
-For vendors publishing benchmark numbers: use one of these harnesses and publish the seed, the config, and the per-case run JSONs alongside your headline. Anything less makes your number a claim, not a measurement. The community will find the gap between the claim and the reproduction. The reproduction will be louder than the launch.
+If you publish a score, use one of these harnesses and put the seed, configuration, and per-case run JSONs next to the result. A reader can then rerun a case and compare the answer and grade with the original.
 
-AgentOS posts 85.6% on LongMemEval-S with hybrid BM25 and dense retrieval, Cohere rerank and a `gpt-4o-2024-08-06` judge, with `gpt-4o` answering the two question categories its classifier predicts as temporal-reasoning or single-session-user and `gpt-5-mini` the other four. That is 0.4 points behind Emergence.ai's published 86% closed-source SaaS SOTA, whose results table uses `gpt-4o-2024-08-06` unless it says otherwise, describes that system's retrieval only at a high level and names no judge, and 1.4 points above Mastra's 84.23% at `gpt-4o`, where a `gemini-2.5-flash` observer and reflector keep observations in context in place of per-turn retrieval and `gpt-4o` judges with LongMemEval's own evaluation prompts. Neither gap is a like-for-like comparison. With `gpt-4o` answering every case, the same retrieval scored 84.2%, level with Mastra; the router's `gpt-5-mini` answers add the other 1.4 points, and the router was calibrated on the same 500 questions, with no hold-out set. On synthetic, topically adjacent wrong answers, our judge accepted 1% on LongMemEval-S and 0% on LOCOMO. Zep's self-reported 71.2% has been independently disputed. Mem0's page reports 94.4 on LongMemEval, reader not named. (MemPalace's 100% gets a separate aside above; that one is a broken evaluator, not a real claim.)
+We scored 85.6% on LongMemEval-S with hybrid BM25 and dense retrieval, Cohere rerank, and a `gpt-4o-2024-08-06` judge. We used `gpt-4o` to answer questions the classifier predicted as temporal-reasoning or single-session-user and `gpt-5-mini` for the other four predicted categories.
 
-What AgentOS is: the only vendor in the surveyed set that publishes bootstrap CIs, judge false-positive probes on shipping numbers (measured, not hypothesized), per-stage retention metrics, cost-per-correct accounting (LLM reader and judge tokens; rerank and embedding fees are not in it), latency distributions, hold-out calibration of the Tier 3 routing tables, and cross-vendor comparison tables with the configuration and CLI flags stated. For the reader trying to decide which memory library to use, those are the things that matter. The headline number is a lottery ticket. The methodology is the infrastructure.
+[Emergence](https://www.emergence.ai/blog/sota-on-longmemeval-with-rag) reports 86% for its hosted system. Its table lists `gpt-4o-2024-08-06` as the default answer model. We couldn’t identify the judge for that run. That leaves us without a way to check how it would grade the same answers.
+
+We can do a narrower comparison with our own runs. With `gpt-4o` answering every question, AgentOS scored 84.2%. We kept retrieval and grading fixed and routed some answers to `gpt-5-mini`. That got us seven more correct answers on the 500 questions we used to pick the routing rule.
+
+Give us 500 new questions and we don’t know how many of those seven we’ll keep.
+
+For our own scores, you can check the bootstrap confidence intervals, judge false-positive probes, per-stage retention metrics, and latency distributions. We publish the configuration and CLI flags for cross-vendor runs, along with the hold-out results for the earlier Tier 3 routing tables. Our cost per correct answer covers LLM reader and judge tokens and excludes reranking and embedding fees.
 
 ## FAQ
 
 ### What's the same-answer-LLM rule?
 
-For any cross-vendor benchmark claim ("System A scores X%, System B scores Y%"), name the answer LLM, retrieval config, and judge config used by both systems. If any differ, the comparison is a pricing observation, not an architecture or quality claim. Surface the difference in the same paragraph. Never bury it in a footnote.
+Start with the model that answered the question. Then check what each system put in front of it and how the answers were graded. We list published scores alongside their configurations so you can see which parts changed. To attribute a difference to retrieval, we’d want the same questions, answer model and judge on both sides.
 
 ### Why does the LOCOMO 6.4% answer-key error rate matter?
 
-Because it puts a hard floor on any LOCOMO score comparison: scores above 93.6% are partly measuring benchmark errors. Combined with the judge's 63% acceptance rate of intentionally wrong answers, score gaps below ~6 points are inside judge noise. LOCOMO is still useful for relative ordering at a coarse resolution, but headline percentages from LOCOMO need to be read with both ceilings (Penfield Labs, April 2026) in mind.
+In April 2026, Penfield Labs flagged errors in 6.4% of the LOCOMO key it audited. The remaining 93.6% were outside the flagged set. In a separate test, the default judge accepted about 63% of the deliberately wrong answers Penfield generated on the right topic. To tell whether a gap of roughly 6 points matters, you'd need to see how reliably the judge graded the runs being compared and how the flagged entries affected them.
 
 ### What about MemPalace's 100% claim?
 
-Their evaluator is broken in a way that returns 100% no matter the input. Not a real claim. [HackerNoon post-mortem](https://hackernoon.com/resident-evil-star-milla-jovovich-shipped-an-ai-memory-system-devs-shredded-its-benchmarks) for the anatomy. Mentioning it because it's the most flagrant version of patterns the actual vendors do in less-flagrant forms.
+We couldn’t use it to compare memory systems. [HackerNoon’s account](https://hackernoon.com/resident-evil-star-milla-jovovich-shipped-an-ai-memory-system-devs-shredded-its-benchmarks) describes problems with the evaluator.
 
 ### Mastra claims 95%. What's the same-answer-LLM number?
 
-Mastra's 95% is at a different answer LLM than the LongMemEval paper's evaluation protocol uses. At the `gpt-4o` answer LLM, Mastra Observational Memory (their Apache-2.0 release) posts 84.23%. AgentOS's 85.6% routes each question to a reader by its predicted category, `gpt-4o` for temporal-reasoning and single-session-user and `gpt-5-mini` for the other four, so under the same-answer-LLM rule above it compares two different reader setups. With `gpt-4o` answering every case, the same AgentOS retrieval (hybrid BM25 and dense with Cohere rerank, `gpt-4o-2024-08-06` judge) scored 84.2%, level with Mastra's 84.23%. The reader matches; the retrieval and the judge do not, since Mastra keeps `gemini-2.5-flash` observations in context in place of per-turn retrieval and judges with `gpt-4o` on LongMemEval's own evaluation prompts, not the rubric AgentOS uses. Mastra's 95% is best read as a configuration-specific result, not a like-for-like comparison.
+[Mastra](https://mastra.ai/research/observational-memory) reports 94.87% with `gpt-5-mini` answering and 84.23% with `gpt-4o`. Both runs use `gemini-2.5-flash` for observation and reflection. Our `gpt-4o` run scored 84.2%. That gives us the same reader. Mastra put observations in context and used the LongMemEval grading prompts. We retrieved passages and used a different grading rubric. Those scores alone can’t tell us which memory system worked better.
 
 ### Is the AgentOS bench reproducible?
 
-Yes. [agentos-bench](https://github.com/framerslab/agentos-bench) is Apache-2.0, with a single CLI command per headline and a `--seed` flag that fixes the bootstrap resampling. Every run writes a per-case run JSON, but the ones behind our published numbers are committed only as Git LFS pointers whose objects GitHub does not hold, so a rerun can be compared with the [leaderboard](https://github.com/framerslab/agentos-bench/blob/master/results/LEADERBOARD.md)'s aggregate and per-category numbers; our per-case outputs are not there to compare against. Bootstrap 95% CIs at 10k resamples are published with every headline, and the judge false-positive probe at n=100 measures 1% [0%, 3%] on LongMemEval-S, 2% [0%, 5%] on LongMemEval-M and 0% on LOCOMO.
+You can rerun the published configurations with [agentos-bench](https://github.com/framerslab/agentos-bench). The `--seed` flag fixes the bootstrap resampling. A new run writes a JSON file with each answer and grade.
+
+For the headline runs we checked, the repository gave us Git LFS pointers. We couldn’t retrieve the case files they pointed to. We could check the aggregate and category scores against the [leaderboard](https://github.com/framerslab/agentos-bench/blob/master/results/LEADERBOARD.md). To audit an individual grade you’d need the original case file.
 
 ### Should I trust any memory library benchmark?
 
-Trust the methodology, not the percentage. A 70% number with a published seed, retriever config, judge config, and per-case run JSONs is more useful than a 95% number with a vague note about "our setup." The honest cost rule applies in both directions: AgentOS's own numbers are subject to the same standard, and we've designed the bench harness to expose any gaming we accidentally introduce.
+When you're weighing a 70% result against a 95% result, check whether you can find the seed, the retrieval and judge settings, and the original per-case outputs. Apply the same check to our scores. You can rerun a case and compare the aggregate and per-category scores across runs. To compare an individual answer with ours, you'd need the missing run JSON.
 
 ## References
 
@@ -271,7 +286,7 @@ Trust the methodology, not the percentage. A 70% number with a published seed, r
 4. Penfield Labs (April 2026). We audited LOCOMO. 6.4% of the answer key is wrong, and the judge accepts up to 63% of intentionally wrong answers. [dev.to/penfieldlabs](https://dev.to/penfieldlabs/we-audited-locomo-64-of-the-answer-key-is-wrong-and-the-judge-accepts-up-to-63-of-intentionally-33lg).
 5. Northcutt, C. G., Athalye, A., & Mueller, J. (2021). Pervasive Label Errors in Test Sets Destabilize Machine Learning Benchmarks. *NeurIPS 2021*. [arXiv:2103.14749](https://arxiv.org/abs/2103.14749).
 6. Sumers, T. R., et al. (2023). Cognitive Architectures for Language Agents (CoALA). [arXiv:2309.02427](https://arxiv.org/abs/2309.02427).
-7. Independent Zep LongMemEval reproduction. [arXiv:2512.13564](https://arxiv.org/abs/2512.13564).
+7. Zep. [LongMemEval results by answer model, Table 2](https://arxiv.org/pdf/2501.13956#page=7).
 8. Zep / Graphiti (2025). Temporally-aware knowledge graph memory for AI agents. [arXiv:2501.13956](https://arxiv.org/html/2501.13956v1).
 9. Locomo-Plus benchmark. [arXiv:2602.10715](https://arxiv.org/html/2602.10715v1).
 10. Beyond a Million Tokens (poster). *ICLR 2026*. [iclr.cc/virtual/2026/poster/10006595](https://iclr.cc/virtual/2026/poster/10006595).
@@ -279,7 +294,7 @@ Trust the methodology, not the percentage. A 70% number with a published seed, r
 12. Zep blog (2025). State of the Art Agent Memory. [blog.getzep.com](https://blog.getzep.com/state-of-the-art-agent-memory/).
 13. Mem0 memory evaluation page. [docs.mem0.ai/core-concepts/memory-evaluation](https://docs.mem0.ai/core-concepts/memory-evaluation), read 9 November 2026.
 14. Mem0 issue #3944: Third-party LOCOMO reproduction failure, closed as completed 27 March 2026. [github.com/mem0ai/mem0/issues/3944](https://github.com/mem0ai/mem0/issues/3944).
-15. Mastra (2025). Observational Memory: research page. [mastra.ai/research/observational-memory](https://mastra.ai/research/observational-memory).
+15. Mastra (2026). Observational Memory research page. [mastra.ai/research/observational-memory](https://mastra.ai/research/observational-memory).
 16. EmergenceMem Simple Fast (open-source repo). [github.com/EmergenceAI/emergence_simple_fast](https://github.com/EmergenceAI/emergence_simple_fast).
 17. Emergence AI blog. SOTA on LongMemEval with RAG. [emergence.ai](https://www.emergence.ai/blog/sota-on-longmemeval-with-rag).
 18. Calvin Ku (2025). Emergence AI broke the agent memory benchmark: I tried to break their code. [Medium](https://medium.com/asymptotic-spaghetti-integration/emergence-ai-broke-the-agent-memory-benchmark-i-tried-to-break-their-code-23b9751ded97).
@@ -293,4 +308,4 @@ Trust the methodology, not the percentage. A 70% number with a published seed, r
 
 ---
 
-*All claims in this post are sourced from primary URLs visited April 24, 2026. The AgentOS bench implementation is open source at [`framerslab/agentos-bench`](https://github.com/framerslab/agentos-bench), and its recorded numbers are in [`results/LEADERBOARD.md`](https://github.com/framerslab/agentos-bench/blob/master/results/LEADERBOARD.md).*
+*First published April 24, 2026. Updated December 20, 2026. See the [benchmark harness](https://github.com/framerslab/agentos-bench) and [recorded results](https://github.com/framerslab/agentos-bench/blob/master/results/LEADERBOARD.md).*
