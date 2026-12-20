@@ -61,7 +61,7 @@ This table groups published LongMemEval-S runs that use `gpt-4o` as the reader a
 
 On our 500 questions, one more correct answer moves the score by 0.2 percentage points. Mastra’s 84.23% and our 84.2% tell me to look at how the teams ran and graded the tests before I draw any conclusions about the difference.
 
-With `gpt-4o` as the reader, AgentOS and Mastra Observational Memory (Apache-2.0) are level on LongMemEval-S at 84.2% and 84.23%, respectively. Those are the two best "you can install this and use it in your product under a permissive license" scores for memory libraries. The reader router sends four categories to `gpt-5-mini`, bringing AgentOS to **85.6%**. The router was calibrated on the same 500 questions, with no hold-out set, so the gain is in-sample. EmergenceMem's 86% Internal score comes from a SaaS endpoint. Their public reference reports 79% in a repo with no license.
+I got **85.6%** after routing four categories to `gpt-5-mini`. I picked those categories on the same 500 questions. EmergenceMem’s 86% comes from its hosted system. The team reports 79% for the public reference implementation.
 
 AgentOS has a p50 latency of 3,558 ms. EmergenceMem publishes a median of 5,650 ms. The remaining vendors don't publish per-case latency.
 
@@ -156,9 +156,9 @@ The benchmark ships two variants by haystack scale:
 | **S** | ~115K | ~50 | Usually fits in [GPT-4o’s 128K window](https://developers.openai.com/api/docs/models/gpt-4o) if the prompt and response leave enough room. |
 | **M** | ~1.5M | ~500 | Too long for that reader in one call. |
 
-Going from S to M changes the retrieval problem as the corpus grows 13×. At S scale, a memory architecture has to compete with putting the whole conversation straight into the context window. [Mastra's full-context baseline](https://mastra.ai/research/observational-memory) [^2] scores 60.20% at `gpt-4o`. With Observational Memory on the same model, Mastra scores 84.23%. Part of that 24-point lift comes from token compression. The OM config fits in fewer tokens, so the reader has less to process. Penfield Labs makes the same point in [their April 2026 LOCOMO audit](https://dev.to/penfieldlabs/we-audited-locomo-64-of-the-answer-key-is-wrong-and-the-judge-accepts-up-to-63-of-intentionally-33lg) [^3]. When the corpus fits in the context window, part of what the benchmark measures is how well you manage that window.
+A question on S comes with about 115,000 tokens of history. You can give all of it to `gpt-4o`. [Mastra tried that](https://mastra.ai/research/observational-memory) [^2] and got 60.20%. With Observational Memory and the same reader, the team got 84.23%. That comparison changes both the length of the input and what the model gets to read. I can’t tell how much of the gain came from shortening the history alone.
 
-At M scale the corpus does not fit in context. Retrieval is the only path, and the benchmark measures whether retrieval can find the relevant chunks in roughly 25,000 candidates across 500 sessions.
+My M runs had about 1.5 million tokens per question. That exceeded the context window of either reader I used. The retriever had to pick from about 25,000 chunks across 500 sessions.
 
 <div id="the-vendor-landscape-on-longmemeval-audited-2026-04-29" class="scroll-mt-24"></div>
 
@@ -172,7 +172,7 @@ The table below covers every memory library or platform with a public LongMemEva
 | [Mastra Observational Memory](https://mastra.ai/research/observational-memory) | Apache 2.0 | 84.23-94.87% | **not published** |
 | [Hindsight (vectorize.io)](https://github.com/vectorize-io/hindsight) | open repo | 91.4% | not published |
 | [Neutrally](https://github.com/xiaowu0162/LongMemEval/issues) | public production system | 89.4% (LongMemEval repo issue submission, gpt-4o judge) | not published |
-| [Zep / Graphiti](https://blog.getzep.com/state-of-the-art-agent-memory/) | Apache 2.0 | [71.2% with GPT-4o, 63.8% with GPT-4o mini](https://arxiv.org/pdf/2501.13956#page=7) | See paper |
+| [Zep / Graphiti](https://blog.getzep.com/state-of-the-art-agent-memory/) | Apache 2.0 | [71.2% with GPT-4o, 63.8% with GPT-4o mini](https://arxiv.org/pdf/2501.13956#page=7) | not reported in the paper |
 | [EmergenceMem](https://www.emergence.ai/blog/sota-on-longmemeval-with-rag) | 86% Internal is **closed-source SaaS**; the 79% reference repo [`emergence_simple_fast`](https://github.com/EmergenceAI/emergence_simple_fast) **has no license** (public code, not legally redistributable) | 79% (no-license repo) / 86% (closed SaaS) | not published |
 | [Supermemory](https://supermemory.ai/research/) | open | 81.6-99% | not published |
 | [MemMachine](https://github.com/memmachine) | open repo | 93% | not published |
@@ -212,7 +212,7 @@ The dataset, evaluation harness, and rubric are open source at [xiaowu0162/LongM
 | System | Accuracy | 95% range | License | Source |
 |---|---:|---|---|---|
 | AgentBrain | 71.7% (Test 0) | not published | closed-source SaaS | [github.com/AgentBrainHQ](https://github.com/AgentBrainHQ) |
-| **🚀 AgentOS** (sem-embed + reader router + top-K=5) | **70.2%** | **[66.0%, 74.0%]** | **Apache-2.0** | [agentos-bench](https://github.com/framerslab/agentos-bench) |
+| **AgentOS** (sem-embed + reader router + top-K=5) | **70.2%** | **[66.0%, 74.0%]** | **Apache-2.0** | [agentos-bench](https://github.com/framerslab/agentos-bench) |
 | LongMemEval paper, strongest GPT-4o result | 72.0% (round, Top-10) / 71.4% (session, Top-5) | not published | open repo | [Wu et al., ICLR 2025, Table 3](https://arxiv.org/abs/2410.10813) |
 | Mem0 v3, Mastra OM, Hindsight, Zep, EmergenceMem, Supermemory, MemMachine, Memoria, agentmemory, Backboard, ByteRover, Letta, Cognee | not published | | various | reports S only |
 
@@ -222,9 +222,9 @@ AgentOS scored 70.2%, close to the strongest published M results in the LongMemE
 
 The 70.2% configuration uses HyDE-augmented BM25 + dense retrieval over `text-embedding-3-small`, Cohere `rerank-v3.5` cross-encoder rerank with a candidate-pool multiplier of 5, **reader-top-K=5**, and the same per-category reader router used at S scale. A LongMemEval-M haystack contains ~1.5M tokens spread across 500 sessions, producing ~25,000 candidate chunks. The reader sees only the 5 highest-scoring chunks the cross-encoder returns.
 
-I sent the reader five chunks. [Table 3 of Wu et al.](https://arxiv.org/abs/2410.10813) reports both five and ten. Its best GPT-4o result used ten. Adding another five chunks also changes where the relevant passage sits in the prompt. [Liu et al.](https://arxiv.org/abs/2307.03172) tested how position affects answers in long contexts.
+I sent the reader five chunks. Would ten have helped? In [Table 3 of Wu et al.](https://arxiv.org/pdf/2410.10813#page=9), look at the two `K = V + fact` rows for GPT-4o. When the retriever returned individual exchanges, going from five to ten raised accuracy from 65.7% to 72.0%. When it returned whole sessions, accuracy went from 71.4% to 70.0%.
 
-At M scale, scores were higher when the retriever gave the reader fewer, better-ranked chunks. The retriever has to find the relevant chunks, and the reader has to use them to answer.
+The size of a result matters here. Ten exchanges can fit in less space than a single session. [Liu et al.](https://arxiv.org/abs/2307.03172) also found that where the relevant passage sits in a long prompt can affect the answer.
 
 At $0.0078 per correct answer over a 1.5M-token haystack, 1,000 correct answers cost about $7.80. The run spent $2.74 on LLM reader and judge tokens for 500 questions, or about $5.48 per 1,000 questions asked.
 
@@ -247,7 +247,7 @@ Each variant was tested as a single-variable change on top of the 70.2% configur
 |---|---:|---:|---|
 | `--reader-top-k 3` | 65.2% | -5.0 points; ranges disjoint | refuted |
 | `--hyde` off | 69.2% | -1.0 points; tied within range | marginal |
-| `--rerank-candidate-multiplier 10` | 60.0% | -10.2 points; ranges disjoint | catastrophically refuted |
+| `--rerank-candidate-multiplier 10` | 60.0% | -10.2 points; ranges disjoint | lower accuracy |
 | `--two-call-reader` (Chain-of-Note) | 58.6% | -11.6 points; ranges disjoint | refuted |
 
 Top-K=5 with HyDE on and rerank-multiplier 5 is the local optimum in the tested parameter space.
@@ -260,7 +260,9 @@ I left HyDE off for S and on for M in these runs. Five more correct answers on M
 
 ## Part 3: Why M is harder than S
 
-Multi-session and temporal-reasoning make up 53% of all M cases and have the lowest per-category scores at M scale (48.9% and 66.2%, respectively). The cross-encoder has a harder time finding the relevant session as the number of candidates per haystack grows from 50 to 500. Multi-session bridge queries require the model to combine evidence from two distinct sessions. At S scale you have to pick 2 of 50. At M scale it's 2 of 500. Those two categories have the most room to improve on M, and higher scores there would raise the overall score.
+The reader missed 68 of the 133 questions that needed more than one session. That’s 68 of the 149 mistakes on the entire M run. If I were going to read through the misses by hand, I’d start there.
+
+The next lowest score was on preferences, at 63.3%. Questions about time scored a little better at 66.2%, but there were 133 of them and only 30 about preferences.
 
 On the longer histories, the score for questions about what the assistant said fell from 98.2% to 96.4%. For questions about what the user said, it went from 92.9% to 91.4%. Preferences were another story. The reader got 26 of 30 right on S and 19 of 30 on M.
 
@@ -268,19 +270,11 @@ On the longer histories, the score for questions about what the assistant said f
 
 ## Mastra's `gpt-5-mini` configuration scores above their `gpt-4o` configuration
 
-Mastra reports 84.23% on LongMemEval-S with `gpt-4o` as the reader and 94.87% with `gpt-5-mini`. The two configurations also differ in how they prepare the material for the reader. The `gpt-5-mini` setup does some of the reasoning at ingest, using observers and reflectors.
+The model names in [Mastra’s results](https://mastra.ai/research/observational-memory) refer to two different jobs. In both runs, `gemini-2.5-flash` wrote the observations and condensed them as the history grew. Mastra calls those jobs observation and reflection.
 
-In [Mastra’s 84.23% run](https://mastra.ai/research/observational-memory), `gpt-4o` answers the question. `gemini-2.5-flash` does the observation and reflection work when the conversations come in.
+The model answering the question changed. Mastra reports 84.23% with `gpt-4o` and 94.87% with `gpt-5-mini` on LongMemEval-S.
 
-In Mastra's `gpt-5-mini` + Observational Memory configuration, the pipeline does additional ingest-time work. A [`gemini-2.5-flash`](https://blog.google/technology/google-deepmind/gemini-2-5/) "observer" runs over each session at ingest and extracts structured observation logs. A second `gemini-2.5-flash` "reflector" synthesizes the observations into long-term cross-session insights. At query time, the `gpt-5-mini` reader uses the observation log and the reflections. It never sees the raw chunks. The architecture is documented on [Mastra's Observational Memory research page](https://mastra.ai/research/observational-memory) and described in [VentureBeat's coverage](https://venturebeat.com/data/observational-memory-cuts-ai-agent-costs-10x-and-outscores-rag-on-long).
-
-The 94.87% is excluded from the comparison tables in this post for two reasons:
-
-1. AgentOS at the same stack (`gpt-5-mini` reader + `gemini-2.5-flash` observer) on LongMemEval-S Phase A produced 70.4%, a 24-point gap from the published headline. The methodology disclosed on Mastra's research page does not contain enough detail for direct reproduction.
-
-2. There's no published confidence range for the 94.87%. Mastra's reported 84.23% with `gpt-4o` falls inside the 95% confidence range for AgentOS's 85.6% run [82.4%, 88.6%]. AgentOS scored 84.2% with `gpt-4o` answering every question. At that resolution, Mastra and AgentOS are tied.
-
-The matched cross-vendor comparison in Part 1 is AgentOS's `gpt-4o`-only run against Mastra's `gpt-4o` configuration.
+I got 84.2% with `gpt-4o` answering every question. Mastra gave it an observation log. I gave it retrieved passages. We also graded the answers differently. Matching the reader gets me part of the way to a comparison. I’d still want to grade both sets of answers with the same rubric.
 
 ---
 
@@ -290,7 +284,7 @@ The patterns documented below are the methodology checks the agentos-bench harne
 
 ### LOCOMO answer-key and judge error rates
 
-[Penfield Labs (April 2026)](https://dev.to/penfieldlabs/we-audited-locomo-64-of-the-answer-key-is-wrong-and-the-judge-accepts-up-to-63-of-intentionally-33lg) audited LOCOMO and reported 99 errors in 1,540 answer-key entries (6.4% ground-truth error rate), and a 62.81% false-positive rate on LOCOMO's default LLM judge against an intentionally-wrong topically-adjacent answer set.
+[Penfield Labs](https://dev.to/penfieldlabs/we-audited-locomo-64-of-the-answer-key-is-wrong-and-the-judge-accepts-up-to-63-of-intentionally-33lg) [^3] flagged 99 errors in 1,540 LoCoMo answer keys in April 2026. In a separate test, the default judge accepted 62.81% of the deliberately wrong answers Penfield wrote about the right topic.
 
 Those errors don’t tell me how many points to discount from somebody’s score. I’d want to look at the questions where the systems disagreed and check the answers against the original conversations.
 
@@ -300,7 +294,7 @@ For context, [Northcutt et al. (NeurIPS 2021)](https://arxiv.org/abs/2103.14749)
 
 A LongMemEval-S question comes with about 115K tokens of chat history. That makes it possible to try a [full-context baseline](/blog/four-agent-memory-systems-unseen-longmemeval/) with a reader that has room for the history, instructions and answer.
 
-Mastra's full-context baseline with `gpt-4o` is 60.20%. Its Observational Memory configuration scores 84.23% with the same model. Token compression accounts for part of the 24-point gap, making it harder to isolate the effect of the retrieval architecture.
+Mastra’s full-context run with `gpt-4o` scored 60.20%. The Observational Memory run scored 84.23%. To isolate the effect of length, I’d want a third run with a different way of compressing the history to the same size.
 
 With GPT-4o I couldn’t run that same full-history comparison on M.
 
@@ -409,7 +403,7 @@ Multi-session had the lowest score on both variants. On M it scored 48.9%, up fr
 Two mechanisms that target that gap are untested here:
 
 1. Stage E: Hindsight 4-network typed-observer, adding a typed-graph signal orthogonal to BM25 + dense + Cohere rerank. Architecture follows [Hindsight (vectorize.io, 2025)](https://arxiv.org/html/2512.12818v1).
-2. K=V+fact key augmentation (Wu et al., Table 3 configuration) indexes sessions by raw content and extracted facts and uses dual-key vector lookup. The Phase B `--rerank-candidate-multiplier 10` ablation showed a change of -10.2 points in the same retrieval-heavy categories K=V+fact would affect. That suggests any gains from K=V+fact may be limited.
+2. Wu et al. added extracted facts to the text they indexed (`K = V + fact`). I’d have to rebuild the index to test that. My candidate-pool experiment changed how many results reached the reranker.
 
 ---
 
@@ -447,7 +441,7 @@ Reproducible memory benchmarks require a published seed, configuration, and per-
 
 ## What I would rerun
 
-In the April 29, 2026 snapshot, `gpt-4o` alone scored 84.2% on LongMemEval-S with the same retrieval, level with Mastra's `gpt-4o` result. The routed run scored **85.6%** at $0.0090 per correct answer in LLM reader and judge tokens. It used `gpt-5-mini` for four of the six categories. I tuned the routing table on the same 500 questions, so the 1.4-point gain is in-sample.
+In the April 29, 2026 snapshot, `gpt-4o` alone scored 84.2% on LongMemEval-S with the same retrieval. The routed run scored **85.6%** at $0.0090 per correct answer in LLM reader and judge tokens. It used `gpt-5-mini` for four of the six categories. I tuned the routing table on the same 500 questions, so the 1.4-point gain is in-sample.
 
 LongMemEval-M scored **70.2%** at $0.0078 per correct answer with the same router. M has histories longer than GPT-4o’s context window, and it reuses all 500 S questions. Neither run validates the router on held-out questions. In the public results I found that April, AgentOS was the only open-source library above 65% on M.
 
@@ -503,7 +497,7 @@ The figures here are from the 2026-04-29 leaderboard snapshot. If you ship a mem
 
 [^1]: Wu, D., Wang, J., Hu, P., et al. (2024). *LongMemEval: Benchmarking chat assistants on long-term interactive memory.* ICLR 2025. <https://arxiv.org/abs/2410.10813>
 
-[^2]: Mastra. (2025). *Observational Memory: Research and methodology.* Mastra research blog. <https://mastra.ai/research/observational-memory>
+[^2]: Mastra. (2026). *Observational Memory: Research and methodology.* Mastra research blog. <https://mastra.ai/research/observational-memory>
 
 [^3]: Penfield Labs. (2026, April). *We audited LOCOMO: 6.4% of the answer key is wrong and the judge accepts up to 63% of intentionally wrong answers.* dev.to. <https://dev.to/penfieldlabs/we-audited-locomo-64-of-the-answer-key-is-wrong-and-the-judge-accepts-up-to-63-of-intentionally-33lg>
 

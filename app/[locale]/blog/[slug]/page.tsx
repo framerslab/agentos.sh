@@ -167,11 +167,12 @@ export default function BlogPostPage({ params: { locale, slug } }: Props) {
           </h2>
           <div className="grid gap-4 sm:grid-cols-3">
             {relatedPosts.map((rel) => {
+              const href = blogPostHref(locale, rel.slug);
               const relReadMins = estimateReadingTimeMinutes(rel.content);
               return (
                 <Link
-                  key={rel.slug}
-                  href={blogPostHref(locale, rel.slug)}
+                  key={href}
+                  href={href}
                   className="group flex flex-col rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-5 transition-all hover:-translate-y-0.5 hover:border-[var(--color-accent-primary)] hover:shadow-lg"
                 >
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium text-[var(--color-text-secondary)] tabular-nums">

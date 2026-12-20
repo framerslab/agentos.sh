@@ -2,7 +2,7 @@
 title: "How to read LongMemEval and LoCoMo scores"
 date: "2026-04-24"
 updated: "2026-12-20"
-excerpt: "A LoCoMo audit flagged errors in 99 of 1,540 answers. What would it take to check a single answer behind our own AgentOS memory benchmark scores?"
+excerpt: "A LoCoMo audit flagged errors in 99 of 1,540 answer-key entries. What would it take to check a single answer behind our own AgentOS memory benchmark scores?"
 author: "AgentOS Team"
 category: "Engineering"
 audience: "engineer"
@@ -133,7 +133,7 @@ We ran the LongMemEval-tuned Tier 1 canonical pipeline on LOCOMO N=1986 at `gpt-
 
 The single-hop 20.6% is the diagnostic. Sample inspection on conv-26: the pipeline abstains on questions that have clear answers in the haystack. "Where did Caroline move from 4 years ago?" (answer: Sweden) returns "I don't know, the excerpts do not mention where Caroline moved from 4 years ago." Retrieval did not surface the evidence turns, and the system prompt is calibrated to abstain when evidence is thin.
 
-The abstention prompt is tuned for LongMemEval-S, where abstention is the correct answer on adversarial questions. The 83.4% on LOCOMO adversarial confirms it is working as designed. It just over-fires on LOCOMO single-hop where every question has an answer in the conversation.
+If we show the reader excerpts that leave out Sweden, we’ve already lost the evidence it needs. To check the effect of the instruction itself, we need to hold retrieval fixed.
 
 We shipped `--no-abstention` as a CLI flag anyone can opt into on any benchmark. We ran the tuned configuration on LOCOMO and published both rows.
 
@@ -150,19 +150,21 @@ Four LOCOMO configurations at N=1986, gpt-4o reader, seed=42:
 | K=20 + `--no-abstention` | 47.3% | [45.2, 49.5] | $0.0107 | 1.20 s | -2.6 points |
 | `--no-abstention` alone at K=10 | 42.1% | [40.0, 44.3] | $0.0082 | 1.19 s | -7.8 points |
 
-When the `--no-abstention` directive reaches the reader, **adversarial accuracy collapses**. The drop is 83.4% → 56.5% at K=10 (-26.9 points) and 83.4% → 54.3% at K=20 (-29.1 points). Adversarial cases make up 22.5% of LOCOMO by count, so those losses outweigh the gains elsewhere in the overall score. The figures below break down the results by category at K=20 + `--no-abstention`.
+What happened when we told the reader every question had an answer? We can check that at each retrieval depth. At K=10, adding `--no-abstention` took overall accuracy from 49.9% to 42.1%. At K=20 it went from 51.5% to 47.3%.
 
-| Category | n | OOD baseline | K=20 + --no-abstention | Δ |
+Here’s the [breakdown at K=20](https://github.com/framerslab/agentos-bench/blob/bb6dad4a9b9cbb92f3dc15e1cb1d11f92e8a0619/results/LEADERBOARD.md). Both runs gave the reader 20 passages.
+
+| Category | n | K=20 | K=20 + --no-abstention | Δ |
 |---|---:|---:|---:|---:|
-| temporal | 96 | 27.1% | 40.6% | +13.5 points |
-| open-domain | 841 | 48.5% | 55.2% | +6.7 points |
-| single-hop | 282 | 20.6% | 22.3% | +1.7 points |
-| multi-hop | 321 | 39.6% | 41.1% | +1.5 points |
-| adversarial | 446 | 83.4% | 54.3% | **-29.1 points** |
+| temporal | 96 | 28.1% | 40.6% | +12.5 points |
+| open-domain | 841 | 51.7% | 55.2% | +3.5 points |
+| single-hop | 282 | 23.4% | 22.3% | −1.1 points |
+| multi-hop | 321 | 37.7% | 41.1% | +3.4 points |
+| adversarial | 446 | 83.6% | 54.3% | **−29.3 points** |
 
-`--no-abstention` helps some categories at the expense of others. For workloads without adversarial questions that require refusal, the relevant gains are +13.5 points on temporal questions and +6.7 points on open-domain questions. In LOCOMO's mix, the -29 points on adversarial questions wipe out those gains.
+The 96 questions about time got easier for the reader. The 446 adversarial questions are where that instruction cost us. On those, the right answer often involves saying the conversation doesn’t give you enough information.
 
-K=20 alone had the highest accuracy in this table at 51.5%. K=20 with `--no-abstention` finished faster, averaging 1.20 seconds against 1.45. That second run changed two things from baseline.
+With 20 passages, the reader took 1.45 seconds per question on average. With `--no-abstention` it took 1.20 seconds and got fewer answers right overall.
 
 <div id="stage-g-locomo-judge-fpr-probe-on-locomo-cases-0-fpr" class="scroll-mt-24"></div>
 
@@ -203,7 +205,7 @@ We ran the probe on LongMemEval-S: 100 randomly sampled cases (seed=42), synthes
 
 Our 1% on LongMemEval-S and Penfield's 62.81% on LOCOMO came from different evaluations. LOCOMO often has short reference answers like "Sweden" or "beach, mountains, forest". LongMemEval-S usually gives a complete proposition, which may make a wrong answer on the right topic easier to spot. We also used a different judge model and a stricter rubric, `rubricVersion 2026-04-18.1`. We'd have to vary those factors individually to tell how much each contributed.
 
-The judge accepted 1 of the probe's 100 synthetic, topically adjacent wrong answers. The acceptance rate for the readers' own wrong answers is outside the probe's scope, so the probe alone leaves open how much judge error is in the 85.6%. The 100-probe run cost $0.05 and took 174 seconds. The standalone script is at [`src/scripts/stage-g-judge-fpr-probe.ts`](https://github.com/framerslab/agentos-bench/blob/master/src/scripts/stage-g-judge-fpr-probe.ts). Any vendor who wants to reproduce this on their own benchmark can fork it in ten minutes.
+The judge accepted 1 of the probe's 100 synthetic, topically adjacent wrong answers. The acceptance rate for the readers' own wrong answers is outside the probe's scope, so the probe alone leaves open how much judge error is in the 85.6%. The 100-probe run cost $0.05 and took 174 seconds. The standalone script is at [`src/scripts/stage-g-judge-fpr-probe.ts`](https://github.com/framerslab/agentos-bench/blob/master/src/scripts/stage-g-judge-fpr-probe.ts).
 
 This is the probe every memory-library publication should run and none of the six vendors in the matrix above did.
 
@@ -240,11 +242,11 @@ If you publish a score, use one of these harnesses and put the seed, configurati
 
 We scored 85.6% on LongMemEval-S with hybrid BM25 and dense retrieval, Cohere rerank, and a `gpt-4o-2024-08-06` judge. We used `gpt-4o` to answer questions the classifier predicted as temporal-reasoning or single-session-user and `gpt-5-mini` for the other four predicted categories.
 
-Our score was 0.4 points below Emergence.ai's published 86% for its closed-source SaaS. Its results table specifies `gpt-4o-2024-08-06` unless a row says otherwise. The company describes that system's retrieval at a high level and leaves the judge unspecified. Our score was 1.4 points above Mastra's 84.23% with `gpt-4o` as the reader. Mastra uses `gemini-2.5-flash` for its observer and reflector, keeps the resulting observations in context in place of per-turn retrieval, and grades with `gpt-4o` using LongMemEval's own evaluation prompts. Both gaps come from comparisons across different setups.
+[Emergence](https://www.emergence.ai/blog/sota-on-longmemeval-with-rag) reports 86% for its hosted system. Its table lists `gpt-4o-2024-08-06` as the default answer model. We couldn’t identify the judge for that run. That leaves us without a way to check how it would grade the same answers.
 
-With `gpt-4o` answering every case, the same AgentOS retrieval scored 84.2%, about level with Mastra. Routing some answers to `gpt-5-mini` added 1.4 points on the same 500 questions we used to calibrate the router, with no hold-out set. In our probes with synthetic wrong answers close to the right topic, our judge accepted 1% on LongMemEval-S and 0% on LOCOMO.
+We can do a narrower comparison with our own runs. With `gpt-4o` answering every question, AgentOS scored 84.2%. We kept retrieval and grading fixed and routed some answers to `gpt-5-mini`. That got us seven more correct answers on the 500 questions we used to pick the routing rule.
 
-Our own routing result is a good place to start. If you hand us 500 new questions, we don’t know how many of those seven extra correct answers we’ll keep.
+Give us 500 new questions and we don’t know how many of those seven we’ll keep.
 
 For our own scores, you can check the bootstrap confidence intervals, judge false-positive probes, per-stage retention metrics, and latency distributions. We publish the configuration and CLI flags for cross-vendor runs, along with the hold-out results for the earlier Tier 3 routing tables. Our cost per correct answer covers LLM reader and judge tokens and excludes reranking and embedding fees.
 
@@ -252,7 +254,7 @@ For our own scores, you can check the bootstrap confidence intervals, judge fals
 
 ### What's the same-answer-LLM rule?
 
-For any cross-vendor benchmark claim ("System A scores X%, System B scores Y%"), name the answer LLM, retrieval config, and judge config used by both systems. If any of those differ, limit the claim to pricing and spell out the difference in the same paragraph.
+Start with the model that answered the question. Then check what each system put in front of it and how the answers were graded. We list published scores alongside their configurations so you can see which parts changed. To attribute a difference to retrieval, we’d want the same questions, answer model and judge on both sides.
 
 ### Why does the LOCOMO 6.4% answer-key error rate matter?
 
@@ -264,11 +266,13 @@ We couldn’t use it to compare memory systems. [HackerNoon’s account](https:/
 
 ### Mastra claims 95%. What's the same-answer-LLM number?
 
-Mastra's 95% uses a different answer LLM from the one in the LongMemEval paper's evaluation protocol. With `gpt-4o` answering, Mastra Observational Memory (their Apache-2.0 release) scored 84.23%. For AgentOS's 85.6%, the predicted category determines which reader answers each question. AgentOS uses `gpt-4o` for temporal-reasoning and single-session-user and `gpt-5-mini` for the other four. Under the same-answer-LLM rule above, that comparison uses two different reader setups. With `gpt-4o` answering every case, AgentOS scored 84.2%, level with Mastra's 84.23%, using the same hybrid BM25 and dense retrieval with Cohere rerank and the `gpt-4o-2024-08-06` judge. That matches the reader. Mastra keeps `gemini-2.5-flash` observations in context without per-turn retrieval and judges with `gpt-4o` on LongMemEval's own evaluation prompts. AgentOS uses a different rubric. Read Mastra's 95% as a result for that configuration.
+[Mastra](https://mastra.ai/research/observational-memory) reports 94.87% with `gpt-5-mini` answering and 84.23% with `gpt-4o`. Both runs use `gemini-2.5-flash` for observation and reflection. Our `gpt-4o` run scored 84.2%. That gives us the same reader. Mastra put observations in context and used the LongMemEval grading prompts. We retrieved passages and used a different grading rubric. Those scores alone can’t tell us which memory system worked better.
 
 ### Is the AgentOS bench reproducible?
 
-Yes. [agentos-bench](https://github.com/framerslab/agentos-bench) is Apache-2.0. Each headline result has a single CLI command, and `--seed` fixes the bootstrap resampling. Every run writes a JSON file with per-case results. For our published runs, the repository contains only the Git LFS pointers, and the objects they point to are missing from GitHub. That leaves the [leaderboard](https://github.com/framerslab/agentos-bench/blob/master/results/LEADERBOARD.md)'s aggregate and per-category numbers for checking a rerun. Every headline includes bootstrap 95% CIs from 10k resamples. At n=100, the judge false-positive probe measures 1% [0%, 3%] on LongMemEval-S, 2% [0%, 5%] on LongMemEval-M and 0% on LOCOMO.
+You can rerun the published configurations with [agentos-bench](https://github.com/framerslab/agentos-bench). The `--seed` flag fixes the bootstrap resampling. A new run writes a JSON file with each answer and grade.
+
+For the headline runs we checked, the repository gave us Git LFS pointers. We couldn’t retrieve the case files they pointed to. We could check the aggregate and category scores against the [leaderboard](https://github.com/framerslab/agentos-bench/blob/master/results/LEADERBOARD.md). To audit an individual grade you’d need the original case file.
 
 ### Should I trust any memory library benchmark?
 
@@ -290,7 +294,7 @@ When you're weighing a 70% result against a 95% result, check whether you can fi
 12. Zep blog (2025). State of the Art Agent Memory. [blog.getzep.com](https://blog.getzep.com/state-of-the-art-agent-memory/).
 13. Mem0 memory evaluation page. [docs.mem0.ai/core-concepts/memory-evaluation](https://docs.mem0.ai/core-concepts/memory-evaluation), read 9 November 2026.
 14. Mem0 issue #3944: Third-party LOCOMO reproduction failure, closed as completed 27 March 2026. [github.com/mem0ai/mem0/issues/3944](https://github.com/mem0ai/mem0/issues/3944).
-15. Mastra (2025). Observational Memory research page. [mastra.ai/research/observational-memory](https://mastra.ai/research/observational-memory).
+15. Mastra (2026). Observational Memory research page. [mastra.ai/research/observational-memory](https://mastra.ai/research/observational-memory).
 16. EmergenceMem Simple Fast (open-source repo). [github.com/EmergenceAI/emergence_simple_fast](https://github.com/EmergenceAI/emergence_simple_fast).
 17. Emergence AI blog. SOTA on LongMemEval with RAG. [emergence.ai](https://www.emergence.ai/blog/sota-on-longmemeval-with-rag).
 18. Calvin Ku (2025). Emergence AI broke the agent memory benchmark: I tried to break their code. [Medium](https://medium.com/asymptotic-spaghetti-integration/emergence-ai-broke-the-agent-memory-benchmark-i-tried-to-break-their-code-23b9751ded97).

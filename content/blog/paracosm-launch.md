@@ -50,7 +50,7 @@ The [2025 ACM survey on world models](https://dl.acm.org/doi/full/10.1145/374644
 
 **Understanding-world models** lay out possible actions so an agent can decide what to do. This is the older meaning of the term, from [Ha and Schmidhuber's 2018 paper](https://arxiv.org/abs/1803.10122), which gave the field its name. The agent uses an internal simulator to imagine future states before it acts. The simulation can run without pixels or video. There are three working branches, and popular discussions keep overlooking the first two.
 
-- **Learned latent-dynamics models.** Hafner et al's [Dreamer line](https://danijar.com/project/dreamer/) (V1 2019, V2 2020, V3 2023) predicts dynamics in a learned latent space and trains policies inside the dream rollouts. DeepMind's MuZero (Schrittwieser et al 2020) applies the same idea to chess, shogi, Go, and Atari with a learned model that needs no hand-coded rules. Yann LeCun's JEPA family (I-JEPA 2023, V-JEPA 2024, V-JEPA 2 2025) is explicitly anti-pixel. The argument is that reconstructing pixels is "wasteful" and that predictions should capture meaning. LeCun's 2022 position paper *A Path Towards Autonomous Machine Intelligence* is the canonical statement. AMI Labs carries on that work. These approaches leave out pixel and video generation.
+- **Learned models.** In [DreamerV3](https://arxiv.org/pdf/2301.04104#page=3), an agent can try a sequence of actions in a compact representation of the world. It can do that without drawing a frame for each step. During training, a decoder reconstructs the original observations, including images. That distinction matters if you want to know what the model has to produce every time an agent makes a decision.
 - **Physics-based simulators.** [MuJoCo](https://mujoco.org/) (Todorov et al, open-sourced by DeepMind 2021), Brax (Google's JAX-based differentiable physics, 2021), NVIDIA's Isaac Sim / Isaac Lab / Isaac Gym stack, [Genesis](https://genesis-world.readthedocs.io/en/latest/user_guide/overview/why_a_new_simulator.html) (2024-2025, claiming 10-80× speedup over predecessors), DiffTaichi, Sanchez-Gonzalez et al's Graph Network Simulators at DeepMind. The [*Review of Nine Physics Engines for Reinforcement Learning*](https://arxiv.org/html/2407.08590v1) treats these as the substrate for training agent policies. By the strict definition (deterministic, queryable, replayable, action-conditional) these are world models. The robotics community just wasn't labeling them as such publicly until the 2024 generative-video wave forced the field to define its terms.
 - **Structured / LLM-based.** This is the newest branch. Paracosm uses typed JSON state, an LLM for reasoning, a deterministic kernel, and a queryable artifact. The open-source category is small enough to name every notable project. [AgentSociety](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5954414), [WarAgent](https://github.com/agiresearch/WarAgent), and [Stanford Generative Agents](https://arxiv.org/abs/2304.03442) sit at the population end. [Concordia](https://arxiv.org/abs/2312.03664) sits at the narrative end, and Paracosm at the directed-swarm end.
 
@@ -114,7 +114,7 @@ I came across [MiroFish](https://github.com/666ghj/MiroFish), which uses [OASIS]
 
 I wanted to follow a single leader's decisions, the way I can in Crusader Kings. The leader makes a call, and a group of specialists and about 100 agents with their own personality profiles respond. The kernel applies the decision as a bounded numerical effect. Then I can compare runs and see where a leader's traits or goals changed a decision, and what the world threw at them afterward.
 
-Paracosm is the lane between MiroFish (bottom-up emergent prediction at one-million-agent scale) and the academic structured world models (formal, hand-coded, no LLM). It is the LLM-driven, deterministic-kernel, top-down agent swarm with measurable divergence. Paracosm revolves around counterfactual analysis and digital twins, and as such can emulate and support simulation of any type of digital twin, human, event, or any object with action or motion.
+In Paracosm I start with a decision I can change. If I give two commanders the same food reserves, the same crew and the same weather report, do they send a team out? The simulation can follow the consequences I’ve given it a way to model.
 
 ## What those NPCs were doing in the vault
 
@@ -159,9 +159,11 @@ Grounded citations head off a problem that starts as soon as the prompt gets vag
 
 So at compile time an LLM reads the seed and picks search queries, and the engine sends each one to [Serper](https://serper.dev), [Tavily](https://tavily.com), [Firecrawl](https://www.firecrawl.dev), and [Brave](https://brave.com/search/api/) in parallel through AgentOS's `WebSearchService`, which drops duplicate URLs and near-duplicate snippets, fuses the providers' rankings, and hands back the results the engine writes into the scenario's research bundle. During the run, each event's research packet is recalled from that bundle by the event's keywords. With `liveSearch` on, an event the bundle covers thinly gets a fresh search on its keywords after the Director has proposed it, so the department analyses can work from literature newer than the model's training cutoff.
 
-The citations go into the department prompts, so each specialist has actual literature to quote when it needs a number. Medical cites radiation studies on a Mars run. Engineering points to FEMA protocols in a coastal evacuation scenario. Communications cites AI Safety Institute statements for an AI-lab decision. Every specialist note in the resulting `RunArtifact` carries the citations its department used. If the model leaves them out, the engine attaches the top facts from the event's research packet. The artifact also lists every citation in the run once, so a researcher can check which sources informed each analysis. The commander's decision records its rationale and full reasoning, and draws on the department reports it read.
+Each department gets a packet of research with the prompt. On Mars that might include a paper on radiation exposure. The department can cite the paper in its report.
 
-I spend the extra API calls because citations give me something to check. If a department attaches three sources, I can look them up and see whether they support its inference. An analysis without sources can sound just as plausible, so I read it as part of the simulation's story.
+There’s a catch when you read a `RunArtifact`. If the model returns an empty citation list and the packet contains facts, the engine attaches up to five of them to the report. That tells me which references were available. I can’t tell from the list alone which ones the model relied on.
+
+I still have to open the paper. A dose measured on the way to Mars and a dose measured on the surface answer two different questions.
 
 <div id="what-the-llm-actually-reads-each-turn" class="scroll-mt-24"></div>
 
@@ -346,7 +348,7 @@ In agentos-bench, [`HexacoEncodingBias`](https://github.com/framerslab/agentos-b
 A scenario starts with the key personnel seeded by the user or compiler. The engine fills out the roster using [`agent-generator.ts:63`](https://github.com/framerslab/paracosm/blob/master/src/engine/core/agent-generator.ts#L63). It draws from a fixed pool of names, weights department assignments toward life-critical roles and samples HEXACO in [0.2, 0.8] so no agent starts pinned to a pole. Boring on purpose. The per-turn loop is in [`progression.ts`](https://github.com/framerslab/paracosm/blob/master/src/engine/core/progression.ts).
 
 1. **Aging.** Birthdays accumulate. Over 60 hits an age-stepped natural-causes probability.
-2. **Cause-attributed mortality.** The six independent causes (natural, radiation cancer, starvation, despair, fatal fracture, accident) each have their own trigger conditions. Death carries the cause as a string. The stats card shows `DEATHS 8 (3 radiation · 2 accident · 1 despair / 5 age)`. The verdict reads the same breakdown.
+2. **Cause of death.** The simulation records natural causes, radiation cancer, starvation, despair, fatal fractures and accidents separately. That lets me check how many deaths in a run were due to accidents and how many were due to age.
 3. **Partnership formation.** Unpartnered adults aged 20–60, HEXACO compatibility above 0.4 (six-axis distance scaled by age delta, Extraversion boost on initiator), morale-gated probability. ([`progression.ts:344`](https://github.com/framerslab/paracosm/blob/master/src/engine/core/progression.ts#L344-L378))
 4. **Births.** Partnered couples reproduce at 3× the unpartnered base rate when morale > 40% and food reserves > 6 months. Child HEXACO is mid-parent + `±0.05` jitter per trait, Mars-born, clamped [0.05, 0.95]. Heritability with mutation. ([`progression.ts:419`](https://github.com/framerslab/paracosm/blob/master/src/engine/core/progression.ts#L419-L446))
 5. **Career progression.** Junior → Senior after 5 years and Senior → Lead after 12. Each promotion depends on a roll scaled by the turn's length (`0.15 * timeDelta` and `0.08 * timeDelta`). On Mars's 8-year turns, the first is certain and the second has a 64% chance. Promotion events go out on the SSE stream.
@@ -514,7 +516,9 @@ When a forge fails safety or correctness, `forgeAttempts` records it with the fi
 
 <div id="run-a-simulation-in-five-minutes" class="scroll-mt-24"></div>
 
-## Run the Mars simulation
+<div id="run-the-mars-simulation" class="scroll-mt-24"></div>
+
+## Run a fishing town simulation
 
 ```bash
 npm install paracosm
@@ -533,7 +537,7 @@ runs.forEach(({ actor, artifact }) => {
 });
 ```
 
-Three actors. Three trajectories. Same seed. Same kernel. Different HEXACO vectors generated by the engine. The artifact for each one carries every decision, every forged tool, every citation, every cost line.
+The town has to respond to a ban on certain fishing nets. The seed stays at 42 for all three runs. Each actor gets a different set of HEXACO traits. To compare their decisions, open the three run artifacts.
 
 For the deeper case where you want to fork the world from a specific turn and rerun with a different leader:
 
@@ -609,7 +613,7 @@ Each run returns its own artifact. Look at the branch’s parent run ID and fork
 
 **Not a trained model.** AMI Labs, V-JEPA, I-JEPA train weights. Paracosm uses existing frontier LLMs (configurable per run) plus existing search APIs. No model weights produced.
 
-A run can help you think through a decision by showing what follows from the scenario's assumptions. Forecasting still requires real-world data. The artifact gives you the commander's stated rationale and reasoning, the sources each specialist drew on, and a DOI for each citation where one exists. You can follow that record before drawing a conclusion from the run.
+I can follow a decision back to the commander’s stated reasons, the department reports and the references attached to them. Where a citation includes a DOI, I can go straight to the paper. To find out whether the scenario predicts anything outside the simulation, I’d need to compare it with real events.
 
 **A top-down agent swarm.** Paracosm uses 1 commander, 5 specialist departments, and ~100 personality-typed cells. The seed fixes the kernel’s random draws for identical inputs. Fresh model calls can change those inputs. [OASIS](https://openreview.net/forum?id=JBzTculaVV) and [MiroFish](https://github.com/666ghj/MiroFish) operate at 1k to 1M agents. They use the dynamics that emerge from the bottom up as the output of their predictions. The [Inside Mars Genesis case study](/en/blog/inside-mars-genesis-ai-colony-simulation/) goes into how Paracosm's swarm is built.
 
