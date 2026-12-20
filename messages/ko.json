@@ -1133,7 +1133,7 @@
     "bannerAriaRegion": "기본 활성화된 안티 가스라이팅 가드레일 및 오픈 평가 공지",
     "bannerLeadStrong": "GMI 기본 활성화 안티 가스라이팅:",
     "bannerLeadBody": "전체 거짓 전제 반박률 0% → 84.4%–90.6%(가짜 발언 16/16), 100턴당 추가 비용 +$0.009(일반 턴 $0 및 0.1ms 미만).",
-    "bannerCtaGuardrail": "가드레일 →",
+    "bannerCtaGuardrail": "글 읽기 →",
     "bannerCtaEvals": "오픈 평가 →",
     "bannerDismissAria": "공지 배너 닫기",
     "flagshipAlt": "LongMemEval-S N=500 정확도(라우팅 85.6%, 단일 gpt-6.2-sol 84.4%, 단일 gpt-4o 84.2%), 동일 20건 4개 벤더 속도 및 비용 비교(100.0% 20/20, 48.9초, 임베딩 포함 약 $0.0135 / 제외 $0.0115, Mastra·ElizaOS·Mem0 대비 1.5x–9.8x 빠르고 최대 4.6x 저렴, 30건 슬라이스 93.3% 28/30 Oracle 동률), 페르소나 안티 가스라이팅 반박률(4개 벤더 비교에서 Guarded GMI 84.4%–87.5% vs Mastra OM·ElizaOS·Dense Vector RAG 0%, Mem0 OSS 6.3%; 16개 페르소나 절제 실험에서 84.4%–90.6%; 조작된 주장 100%)을 담은 3패널 벤치마크 요약.",

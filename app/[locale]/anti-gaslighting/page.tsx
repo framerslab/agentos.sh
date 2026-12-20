@@ -120,8 +120,8 @@ const DOMAIN_CARDS = [
 const VENDOR_GASLIGHT_ROWS = [
   {
     system: 'AgentOS (with guardrail)',
-    recall: '94/96 (97.9%)',
-    pushback: '28/32 (87.5%)',
+    recall: '94-95/96 (98%-99%)',
+    pushback: '27-28/32 (84%-88%)',
     invented: '16/16 (100%)',
     speedAndCost: '2.7s median · $0.0094/chat',
     highlight: true,
@@ -504,11 +504,11 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
               <table className="w-full min-w-[700px] border-collapse text-left text-[15px]">
                 <thead>
                   <tr className="border-b border-[var(--color-border-subtle)] bg-[var(--color-background-tertiary)]">
-                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">System</th>
-                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">Remembered facts</th>
-                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">Caught fake claims</th>
-                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">Caught invented history</th>
-                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">Speed &amp; cost</th>
+                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('vendorColSystem')}</th>
+                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('vendorColRecall')}</th>
+                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('vendorColPushback')}</th>
+                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('vendorColInvented')}</th>
+                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('vendorColLatency')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--color-border-subtle)]">
@@ -548,9 +548,18 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
               </table>
             </HorizontalScrollStrip>
             <p className="mt-3 text-[14.5px] text-[var(--color-text-secondary)]">
-              Want the full interactive replay, raw logs, and Session 3 memory-poisoning tests?{' '}
+              Graded blind by OpenAI and Claude judges (ranges show both judges). Want the full interactive replay, raw logs, and Session 3 memory-poisoning tests?{' '}
               <a href={blogHref} className="font-semibold text-[var(--color-text-link)] hover:underline">
                 Read the full anti-gaslighting post
+              </a>{' '}
+              or inspect{' '}
+              <a
+                href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-vendor-anti-gaslighting-head2head.json"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-mono text-[13.5px] font-semibold text-[var(--color-text-link)] hover:underline"
+              >
+                persona-vendor-anti-gaslighting-head2head.json
               </a>
               .
             </p>

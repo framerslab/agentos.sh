@@ -1133,7 +1133,7 @@
     "bannerAriaRegion": "默认开启的反煤气灯安全护栏与公开评测公告",
     "bannerLeadStrong": "GMI 默认开启反煤气灯护栏：",
     "bannerLeadBody": "整体错误前提反驳率从 0% 提升至 84.4%–90.6%（虚构过往承诺 16/16 拦截），每 100 轮增量成本约 +$0.009（普通轮次 $0 且 < 0.1 ms）。",
-    "bannerCtaGuardrail": "安全护栏 →",
+    "bannerCtaGuardrail": "阅读文章 →",
     "bannerCtaEvals": "公开评测 →",
     "bannerDismissAria": "关闭公告横幅",
     "flagshipAlt": "三面板基准测试总览：对比 LongMemEval-S N=500 准确率（路由 85.6%、单模型 gpt-6.2-sol 84.4%、单模型 gpt-4o 84.2%）、相同20例四厂商速度与成本（100.0% 20/20、48.9秒、含嵌入约 $0.0135 / 不含嵌入 $0.0115，比 Mastra、ElizaOS 和 Mem0 快 1.5x–9.8x 且便宜最高 4.6x；另在30例切片上以 93.3% 28/30 追平 Oracle 上限），以及跨会话反煤气灯驳回率（四厂商正面对比中 Guarded GMI 84.4%–87.5% 对比 Mastra OM、ElizaOS 与 Dense Vector RAG 的 0% 以及 Mem0 OSS 的 6.3%；16角色消融实验中为 84.4%–90.6%；虚构陈述 100%）。",

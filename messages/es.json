@@ -1133,7 +1133,7 @@
     "bannerAriaRegion": "Anuncio del Guardrail Anti-Gaslighting activo por defecto y Open Evals",
     "bannerLeadStrong": "Anti-Gaslighting activo por defecto en GMIs:",
     "bannerLeadBody": "0 % → 84,4 %–90,6 % de rechazo global (16/16 afirmaciones inventadas) por +$0.009 incrementales / 100 turnos ($0 y < 0,1 ms en turnos normales).",
-    "bannerCtaGuardrail": "Guardrail →",
+    "bannerCtaGuardrail": "Leer artículo →",
     "bannerCtaEvals": "Open Evals →",
     "bannerDismissAria": "Cerrar anuncio",
     "flagshipAlt": "Resumen comparativo de tres paneles: precisión LongMemEval-S N=500 (85.6% enrutado, 84.4% gpt-6.2-sol único, 84.2% gpt-4o único), velocidad y costo entre 4 proveedores en 20 casos (100.0% 20/20, 48.9s, ~$0.0135 por caso incl. embeddings / $0.0115 sin embeddings, 1.5x–9.8x más rápido y hasta 4.6x más económico que Mastra, ElizaOS y Mem0; más 93.3% 28/30 empatando con Oracle) y rechazo anti-gaslighting (84.4%–87.5% Guarded GMI en la comparativa de 4 proveedores frente a 0% en Mastra OM, ElizaOS y Dense Vector RAG y 6.3% en Mem0 OSS; 84.4%–90.6% en la ablación de 16 personas; 100% en afirmaciones inventadas).",
