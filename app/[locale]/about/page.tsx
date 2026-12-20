@@ -188,6 +188,39 @@ export default async function AboutPage({ params: { locale } }: Props) {
           <p className="text-lg leading-relaxed text-[var(--color-text-secondary)]">{t('mission.p2')}</p>
         </section>
 
+        {/* Guardrails */}
+        <section id="guardrails" className="scroll-mt-24 rounded-3xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-8 sm:p-10 space-y-5 shadow-lg">
+          <h2 className="text-3xl font-bold">Guardrails</h2>
+          <p className="text-lg leading-relaxed text-[var(--color-text-secondary)]">
+            AgentOS ships runtime guardrails for PII redaction, unsafe tool checks, and anti-gaslighting memory protection. When a user claims the agent agreed to something in an earlier chat that never happened, AgentOS checks its own conversation history before replying so the agent does not roll over and save a false claim into memory.
+          </p>
+          <div className="flex flex-wrap gap-3 pt-1">
+            <a
+              href={locale === 'en' ? '/blog/active-false-premise-contradiction-guardrail-agentos/' : `/${locale}/blog/active-false-premise-contradiction-guardrail-agentos/`}
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[var(--color-accent-primary)] bg-violet-500/10 px-5 py-2.5 text-sm font-semibold text-[var(--color-text-link)] hover:bg-violet-500/20 transition-colors"
+            >
+              Read the anti-gaslighting writeup
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </a>
+            <a
+              href={locale === 'en' ? '/anti-gaslighting/' : `/${locale}/anti-gaslighting/`}
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-background-tertiary)] px-5 py-2.5 text-sm font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
+            >
+              Guardrail overview
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </a>
+            <a
+              href="https://docs.agentos.sh/features/guardrails"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-background-tertiary)] px-5 py-2.5 text-sm font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
+            >
+              Guardrails docs
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </a>
+          </div>
+        </section>
+
         {/* Partners & Sponsors */}
         <section id="partners" className="rounded-3xl bg-gradient-to-r from-violet-500/10 via-transparent to-cyan-500/10 p-8 sm:p-12 border border-[var(--color-border-subtle)] space-y-10">
           <div className="text-center space-y-4">
