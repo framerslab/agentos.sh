@@ -1,4 +1,19 @@
 {
+  "blogIndex": {
+    "title": "博客",
+    "intro": "使用 TypeScript 构建和测试 AI 智能体。",
+    "more": "更多文章",
+    "read": "阅读文章",
+    "minutes": "阅读需 {minutes} 分钟",
+    "sheet": "示例规格书 · B 版",
+    "page": "第 7 页 · 表 2",
+    "maximum": "最大输入",
+    "answer": "回答",
+    "record": "存储值",
+    "verifier": "验证结果",
+    "rejected": "未通过",
+    "passed": "通过"
+  },
   "metadata": {
     "title": "AgentOS — 构建具有自适应智能的自主AI代理",
     "description": "构建具有自适应智能和涌现行为的自主AI代理。多模态RAG、认知记忆、流式护栏、语音管道和14个LLM提供商。开源TypeScript运行时。",

@@ -1,33 +1,30 @@
 ---
-title: "Building AI Companions with Agentic Tools, Memory, and Personality in TypeScript"
+title: "How to give an AI companion tools in TypeScript"
 date: "2026-04-14"
-excerpt: "Build an AI companion in TypeScript on AgentOS: agent() with inline tools, HEXACO personality and cognitive memory, and the layer wilds.ai adds on top."
+updated: "2026-12-20"
+excerpt: "A character on wilds.ai can search for a GIF, send it and describe it. The chat route decides which tools the model can ask for on that particular turn."
 author: "AgentOS Team"
 category: "Tutorial"
 audience: "engineer"
 image: "/img/blog/og/building-ai-companions-agentic-tools.png"
-keywords: "build AI companion TypeScript, AI companion with memory, agentic tools tutorial, AI agent tools TypeScript, persistent AI memory, HEXACO personality AI, AI companion SDK, cognitive memory implementation, AI vision tool, AI GIF search tool, createAgent TypeScript, AgentOS companion tutorial, AI roleplay framework, AI character with tools"
+keywords: "TypeScript AI companion, wilds.ai, tool calling, character prompts, AgentOS"
 ---
 
-> "Each of those things are just a small part of it. I collect information to use in my own way. All of that blends to create a mixture that forms me and gives rise to my conscience."
->
-> — Major Motoko Kusanagi, *Ghost in the Shell*, 1995
+A character on [wilds.ai](https://wilds.ai) can send a GIF if the chat route supplies a callback for GIF search. Leave the callback out and the model never sees that tool on the turn.
 
-The companion product on [wilds.ai](https://wilds.ai) was the first AgentOS deployment we built where the user explicitly cares about continuity. A simulator like Mars Genesis runs once, produces an artifact, and the user inspects it. A companion runs forever, in the background, and the user expects the entity on the other end to remember that they had a fight on Tuesday and that their mom is named Cara.
+We use `agent()` for the turn itself. The companion code has a longer job. It keeps the character’s memories, tracks changes in personality and decides which tools the next request gets.
 
-The mechanical implication is that everything that *might* persist needs to actually persist. Memory. Personality drift. Tool affordances. Provider preferences. In wilds.ai, a companion layer written on top of AgentOS's `agent()` keeps all of that, and this post shows where the line between the two runs. "Designed for continuity" is what separates a companion stack from a chat-completion API call. This post is the implementation walk.
+The companions on [wilds.ai](https://wilds.ai) are the working example. The `agent()` API, inline tools, HEXACO personality, cognitive memory, and the policy router are open source in [AgentOS](https://github.com/framerslab/agentos). The `CompanionOrchestrator`, `CompanionMemoryBridge`, recall pipeline, and companion tools live in wilds.ai's own application code. Its `@wilds/*` packages are unpublished, so the samples show how the code fits together and only run inside wilds.ai.
 
-This post walks through building an AI companion with persistent memory, agentic tools, and a quantified personality system, with the companions on [wilds.ai](https://wilds.ai) as the worked example. The AgentOS pieces (`agent()`, inline tools, HEXACO personality, cognitive memory, the policy router) are open source in [AgentOS](https://github.com/framerslab/agentos). The companion layer on top of them (`CompanionOrchestrator`, `CompanionMemoryBridge`, the recall pipeline and the companion's tools) is wilds.ai's own application code. Its `@wilds/*` packages are not published, so the samples taken from it show its shape and do not run outside wilds.ai.
-
-If you haven't read the [case study](https://agentos.sh/blog/ai-companion-case-study-wilds) showing what this looks like from a user's perspective, start there. This post is the implementation guide.
+The [case study](https://agentos.sh/blog/ai-companion-case-study-wilds) shows what this looks like from the user's side of the chat.
 
 ## The architecture
 
-An AgentOS companion is a `createAgent()` call with three layers:
+The `createAgent()` call supplies the character instructions and the tools. The wilds.ai orchestrator handles recall separately.
 
-1. **Personality and instructions** (system prompt): who the companion is, how they speak, what they know
-2. **Tools** (function calls): what the companion can do during a conversation turn
-3. **Memory** (retrieval callbacks): what the companion remembers across sessions, through `agent()`'s `memoryProvider` hooks or tools that query a memory store
+1. **Instructions** give the model a character to play, a voice and the part of the story it should know.
+2. **Tools** let the model request an action during a conversation.
+3. **Recall callbacks** fetch older messages and memories for that character.
 
 ```typescript
 import { agent as createAgent } from '@framers/agentos/api/agent';
@@ -43,16 +40,22 @@ const companion = createAgent({
 });
 ```
 
-`characterDirective`, `hexacoTraits`, `agenticTools`, `policyRouter` and `companionWriterSkill` are yours to build; the sections below show the tools, the personality and the router. The LLM sees one system prompt that `agent()` assembles from `instructions`, `name`, the personality and each skill's content, plus the tool schemas and the conversation history. It generates text and tool calls. AgentOS executes the tool calls, returns the results, and lets the LLM continue for up to `maxSteps` steps per turn (5 when unset).
+One detail if you’re reading [the AgentOS source](https://github.com/framerslab/agentos/blob/master/src/api/agent.ts). This call uses `agent()` with the default runtime. You’d set `runtime: 'gmi'` to start a Generalized Mind Instance. In this example the companion app brings the character instructions and memory into the turn.
+
+By default, `agent()` builds a prompt from `instructions`, `name`, the personality traits and skills. The wilds.ai app supplies its own prompt through `systemBlocks`. The model gets the available tool schemas and can request calls. AgentOS returns their results to the model until the reply is ready or it reaches `maxSteps`. The [default is five](https://github.com/framerslab/agentos/blob/master/src/api/agent.ts).
+
+We set the example above to eight steps. The wilds.ai chat configuration discussed below allows twelve. Those are limits. A single reply can finish much sooner.
 
 ## Defining agentic tools
 
-Tools are the core differentiator. Most AI companion frameworks give the LLM a system prompt and a context window. AgentOS gives it callable functions.
-
-The key pattern: **define tools as closures that capture request-scoped state.** Each tool knows which user it's serving, which companion it belongs to, and what content policy applies.
+The memory lookup uses `actorId` and `slug` from the current request. Pass a GIF search callback as the third argument and the model gets a `send_gif` schema too. Leave it out and the model can still recall a memory and inspect an image.
 
 ```typescript
-function buildCompanionTools(actorId: string, slug: string, policyTier: string) {
+function buildCompanionTools(
+  actorId: string,
+  slug: string,
+  findGif?: (query: string) => Promise<unknown>,
+) {
   return {
     recall_memories: {
       description: 'Search your long-term memory about this user.',
@@ -63,27 +66,29 @@ function buildCompanionTools(actorId: string, slug: string, policyTier: string) 
         },
         required: ['query'],
       },
-      execute: async ({ query }) => {
+      execute: async ({ query }: { query: string }) => {
         // Closure captures actorId and slug
         const memories = await searchMemoryTraces(actorId, slug, query);
         return { memories };
       },
     },
 
-    send_gif: {
-      description: 'Send a GIF reaction from Giphy.',
-      parameters: {
-        type: 'object',
-        properties: {
-          query: { type: 'string', description: 'GIF search query' },
+    ...(findGif ? {
+      send_gif: {
+        description: 'Send a GIF reaction from Giphy.',
+        parameters: {
+          type: 'object',
+          properties: {
+            query: { type: 'string', description: 'GIF search query' },
+          },
+          required: ['query'],
         },
-        required: ['query'],
+        execute: async ({ query }: { query: string }) => {
+          const result = await findGif(query);
+          return result ?? { error: 'No GIF found' };
+        },
       },
-      execute: async ({ query }) => {
-        const result = await searchGiphy(query);
-        return result ?? { error: 'No GIF found' };
-      },
-    },
+    } : {}),
 
     analyze_image: {
       description: 'Look at an image URL to see what it contains.',
@@ -94,7 +99,7 @@ function buildCompanionTools(actorId: string, slug: string, policyTier: string) 
         },
         required: ['image_url'],
       },
-      execute: async ({ image_url }) => {
+      execute: async ({ image_url }: { image_url: string }) => {
         const description = await describeImage(image_url);
         return { description };
       },
@@ -103,13 +108,17 @@ function buildCompanionTools(actorId: string, slug: string, policyTier: string) 
 }
 ```
 
-This cannot come from a registry or plugin system. The `actorId` and `slug` closures are different for every request. Define tools inline where you have the runtime context. `searchMemoryTraces`, `searchGiphy` and `describeImage` stand in for your own lookups.
+With `buildCompanionTools(actorId, slug)`, the keys are `recall_memories` and `analyze_image`. Pass `searchGiphy` as the third argument to include `send_gif`.
 
-wilds.ai's companion builds all of its tools this way, in three factories that close over the request's state. Five recall tools are always on (`recall_messages`, `search_conversation`, `conversation_stats`, `recall_attachments`, `recall_memories`), and so is `export_conversation`. The other twelve register only when wilds.ai's chat route passes in the callback behind them: `send_selfie`, `send_gif`, `send_photo`, `web_search`, `generate_image`, `generate_video`, `analyze_image`, `deep_research`, `verify_claims`, `news_search`, `recall_other_companions` and `remember_moment`. The LLM decides which to call from the conversation, across up to `maxSteps` model steps per turn, each of which can call tools; wilds.ai's companion runs with `maxSteps: 12`.
+Define these tools inline where you have the request's `actorId` and `slug`. A registry or plugin entry on its own can't supply values that change with each request. `searchMemoryTraces`, `searchGiphy` and `describeImage` stand in for your own lookups.
+
+On wilds.ai, we build the companion's tools in three factories that close over the request's state. Five recall tools are always available (`recall_messages`, `search_conversation`, `conversation_stats`, `recall_attachments`, `recall_memories`), along with `export_conversation`.
+
+The other twelve are available only when the chat route supplies the callback for each one (`send_selfie`, `send_gif`, `send_photo`, `web_search`, `generate_image`, `generate_video`, `analyze_image`, `deep_research`, `verify_claims`, `news_search`, `recall_other_companions` and `remember_moment`). The model decides which of the available tools to call based on the conversation. It can call tools at each of the turn's `maxSteps` model steps. The wilds.ai companion runs with `maxSteps: 12`.
 
 ## Wiring persistent memory
 
-Memory is what separates a companion from a chatbot. AgentOS implements [cognitive memory](https://docs.agentos.sh/features/cognitive-memory) with five trace types:
+The orchestrator retrieves older context before generation. The model can ask for another lookup while it’s working on the reply. AgentOS stores five kinds of traces in [cognitive memory](https://docs.agentos.sh/features/cognitive-memory).
 
 | Type | What it stores | Example |
 |------|---------------|---------|
@@ -149,12 +158,12 @@ const companion = createAgent({
   name: 'Alice',
   instructions: characterDirective,
   tools: {
-    ...buildCompanionTools(actorId, slug, policyTier),
+    ...buildCompanionTools(actorId, slug, searchGiphy),
     // Memory tools are also inline closures
     recall_memories: {
       description: 'Search your long-term memory about this user.',
       parameters: { /* ... */ },
-      execute: async ({ query }) => {
+      execute: async ({ query }: { query: string }) => {
         const ctx = await memoryBridge.assembleContext(query, 10);
         return { memories: ctx.systemPromptSection };
       },
@@ -163,44 +172,48 @@ const companion = createAgent({
 });
 ```
 
-The bridge has two jobs. Before generating each reply, wilds.ai's orchestrator calls `assembleContext` and puts the result in the system prompt; the `recall_memories` tool calls the same method when the companion decides to look something up. After each reply, `syncAfterTurn` writes one episodic trace for the exchange and passes both messages to the observer, whose reflector turns accumulated conversation into typed traces once enough of it builds up. Decay (the Ebbinghaus curve) and hourly consolidation run in AgentOS's `CognitiveMemoryManager` under the facade.
+Before each reply, the wilds.ai orchestrator calls `assembleContext` and puts the recalled material into the system prompt. If the companion wants to look something up during the turn, its `recall_memories` tool calls the same method.
 
-For a markdown-native take on the same substrate, [`souledAgent()`](https://docs.agentos.sh/getting-started/high-level-api) loads a `SOUL.md` workspace and wires its [`memory/` wiki](https://docs.agentos.sh/features/soul-files) as the companion's long-term memory: the agent reads `memory/index.md` from its prelude, opens pages with a `read_memory_page` tool, and folds new conversation back into entity and concept pages on consolidation. Same cognitive store underneath; the markdown is the source of truth you can read, edit, and commit.
+After the reply, `syncAfterTurn` writes one episodic trace for the exchange and passes both messages to the observer. Once enough conversation has built up, the observer's reflector turns it into typed traces. AgentOS's `CognitiveMemoryManager` handles decay along the Ebbinghaus curve and hourly consolidation under the facade.
+
+[`souledAgent()`](https://docs.agentos.sh/getting-started/high-level-api) loads a `SOUL.md` workspace and uses its [`memory/` wiki](https://docs.agentos.sh/features/soul-files) as the companion's long-term memory. The agent reads `memory/index.md` from its prelude, opens pages with a `read_memory_page` tool, and folds new conversations into entity and concept pages during consolidation. It uses the same cognitive store underneath. The Markdown files are the source of truth, and you can read, edit, and commit them.
 
 ## Quantified personality
 
 AgentOS uses the [HEXACO model](https://en.wikipedia.org/wiki/HEXACO_model_of_personality_structure) from personality psychology. Six dimensions, each scored 0 to 1:
 
 ```typescript
-personality: {
+const personality = {
   honesty: 0.7,       // blunt and direct vs evasive and self-serving
   emotionality: 0.6,  // emotionally reactive vs stoic
   extraversion: 0.8,  // energetic and talkative vs reserved
   agreeableness: 0.65, // cooperative vs confrontational
   conscientiousness: 0.5, // organized vs spontaneous
   openness: 0.9,      // curious and creative vs conventional
-}
+};
 ```
 
-`agent()` turns each trait above 0.65 or below 0.35 into one directive in the system prompt and adds nothing for a trait in between, so in the profile above honesty, extraversion and openness speak while the other three stay quiet. High openness tells the model to explore creative angles and draw unexpected connections. Low agreeableness tells it to question assumptions and push back when something seems wrong. High emotionality asks for emotional awareness and empathy. On the default runtime, `agent()` keeps no mood from one turn to the next.
+`agent()` turns each trait above 0.65 or below 0.35 into one directive in the system prompt. In the profile above, only honesty, extraversion and openness get directives. High openness asks the model to explore creative angles and draw unexpected connections. Low agreeableness asks it to question assumptions and push back when something seems wrong. High emotionality asks for emotional awareness and empathy. The default `agent()` runtime starts each turn without a mood carried forward from the last one.
 
-wilds.ai goes further in its own layer. It keeps the companion's mood as a PAD-model state (the `moodPad` below), and it lets the personality drift: AgentOS's `analyzePersonaDrift` reads the companion's memory traces and relationship changes and proposes bounded trait changes, and wilds.ai applies them to its own copy of the traits. wilds.ai also writes its companions' system prompt itself, through `agent()`'s `systemBlocks` option, which replaces the prompt `agent()` would assemble; its trait phrases come from the live, drifted values.
+wilds.ai keeps the companion's mood in a PAD-model state, shown below as `moodPad`. AgentOS's `analyzePersonaDrift` reads the companion's memory traces and relationship changes and proposes bounded changes to its traits. wilds.ai applies those changes to its own copy of the traits. It also writes the system prompt through `agent()`'s `systemBlocks` option, which replaces the prompt `agent()` would assemble. The trait phrases in that prompt come from the companion's updated values.
 
 ### Policy routing
 
-The `router` option takes a model router. AgentOS's `PolicyAwareRouter` routes on the conversation's content tier, one of four: safe, standard, mature, and private-adult (the agent's `policyTier`, or the router's default tier). Mature and private-adult conversations go to a per-tier override or a model from its uncensored catalog; safe and standard ones go to the base router you hand it, or stay on the agent's own model. It picks models and blocks nothing.
+You can pass AgentOS's `PolicyAwareRouter` through the `router` option to choose a model for the conversation. It reads the agent's `policyTier` or uses the router's default tier. For mature and private-adult conversations, it picks a per-tier override or a model from its uncensored catalog. For safe and standard conversations, it uses the base router you supplied or keeps the agent's own model.
 
-The boundary itself is wilds.ai's. Its content-policy guardrail checks the user's message against the tier before generation and the companion's reply after it (through `agent()`'s `onAfterGeneration` hook), and swaps a blocked reply for a fallback message. AgentOS's guardrail packs run on the full AgentOS runtime; `agent()` applies none. With `agent()`'s directives, the personality shapes how the companion words a refusal: a high-agreeableness companion is told to validate the other perspective and stay supportive, a low-agreeableness one to push back. The safety boundary is identical. The character voice is not.
+wilds.ai runs the content checks. Its guardrail checks the user's message against the tier before generation. Afterward, it checks the companion's reply through `agent()`'s `onAfterGeneration` hook and swaps in a fallback if the reply is blocked. AgentOS's guardrail packs run on the full runtime, so wilds.ai supplies these checks when using `agent()`.
+
+With `agent()`'s personality directives, the same boundary can sound different depending on the character. A high-agreeableness companion is told to validate the user's perspective and stay supportive. A low-agreeableness companion is told to push back.
 
 ### Graduated familiarity
 
-Trust builds over time. wilds.ai builds graduated familiarity on top of the runtime: its relationship engine keeps a trust score from 0 to 100, and a stage needs both enough trust and enough memory traces, so a few intense messages can't make a companion "bonded" without the history, and a long history can't do it without the trust:
+wilds.ai's relationship engine keeps a trust score from 0 to 100. Every stage after Stranger requires a minimum trust score and a minimum number of memory traces. Reaching "bonded" takes both, so a few intense messages or a long history alone won't get you there.
 
-- **Stranger** (below the acquaintance gate): first meeting, warm but not presumptuous, no references to past events
-- **Acquaintance** (trust 15+, 10+ memories): recognizes the user, remembers basic facts, friendly without assuming familiarity
-- **Familiar** (trust 35+, 40+ memories): inside references and shared context, brings up past conversations when relevant
-- **Close** (trust 60+, 100+ memories): knows the user's patterns, moods and preferences, brings up shared memories naturally
-- **Bonded** (trust 80+, 200+ memories): shorthand-heavy, deeply personal
+- **Stranger** (below the acquaintance gate) treats it as a first meeting. The companion is warm and makes no assumptions about familiarity or references to past events.
+- **Acquaintance** (trust 15+, 10+ memories) recognizes the user, remembers basic facts, and stays friendly without assuming familiarity.
+- **Familiar** (trust 35+, 40+ memories) draws on shared context, makes inside references, and brings up past conversations when they fit.
+- **Close** (trust 60+, 100+ memories) knows the user's patterns, moods and preferences, and works shared memories into conversation naturally.
+- **Bonded** (trust 80+, 200+ memories) uses a lot of shorthand and speaks in a deeply personal way.
 
 wilds.ai resolves the stage each time it builds the companion's agent for a message and adds that stage's preamble to the system prompt. As trust and memories accumulate, the companion moves up the stages and its behavior shifts with them.
 
@@ -234,7 +247,9 @@ for await (const event of orchestrator.handleMessageStream({
 }
 ```
 
-wilds.ai's `CompanionOrchestrator` wraps `createAgent()` with the companion pipeline: trust and mood updates (the PAD model), memory recall and encoding through the bridge, persona drift checks, and a prompt that has the model break a reply into up to five chat bubbles with `[msg_break]` markers. `handleMessageStream` yields `text` chunks and one `done` event with the complete reply. The route streams the text over SSE as it arrives; after `done` it sends the `memory_formed` events the bridge queued, splits the reply into its bubbles, and sends the media `onMediaResolved` collected, so the client can show the reply as it streams, memory formation toasts, and media as it resolves.
+The wilds.ai `CompanionOrchestrator` wraps `createAgent()` to update trust and mood using the PAD model for mood, recall and encode memories through the bridge, and check for personality drift. Its prompt asks the model to mark up to five chat bubbles in a reply with `[msg_break]`.
+
+The route sends `text` chunks over SSE as `handleMessageStream` produces them. Once the `done` event arrives, it sends the queued `memory_formed` events, splits the reply into bubbles and sends the media collected by `onMediaResolved`.
 
 ## Start building
 
@@ -244,9 +259,9 @@ npm install @framers/agentos
 
 The [5-minute quickstart](https://agentos.sh/blog/build-typescript-ai-agent-5-minutes) gets you to a working agent. The [Skills vs Tools vs Extensions guide](https://docs.agentos.sh/architecture/skills-vs-tools-vs-extensions) explains when to use each capability system. The [cognitive memory docs](https://docs.agentos.sh/features/cognitive-memory) cover the full memory architecture.
 
-Try a companion at [wilds.ai](https://wilds.ai), where companion chat runs on `agent()` and the companion layer described above.
+You can try the companion chat at [wilds.ai](https://wilds.ai). It runs on `agent()` with the companion layer that gives the character its tools for each turn.
 
-AgentOS source: [github.com/framerslab/agentos](https://github.com/framerslab/agentos) (Apache 2.0). The companion layer described above is wilds.ai's and is not part of it.
+The AgentOS source is available under Apache 2.0 at [github.com/framerslab/agentos](https://github.com/framerslab/agentos). The companion layer lives in wilds.ai's own application code.
 
 ---
 

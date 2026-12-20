@@ -1,23 +1,20 @@
 ---
-title: "Build a TypeScript AI Agent Runtime in 5 Minutes (AgentOS Quickstart)"
+title: "Build a TypeScript agent with memory in AgentOS"
 date: "2026-04-12"
-excerpt: "From npm install to a TypeScript agent with a HEXACO personality, cognitive memory across sessions, web search and a claim-by-claim citation check. Five steps."
+updated: "2026-12-20"
+excerpt: "In one example a TypeScript assistant recalls what Sarah told it in a previous session. In another it compares the claims in an answer with retrieved passages."
 author: "AgentOS Team"
 category: "Tutorial"
 audience: "engineer"
 image: "/img/blog/og/build-typescript-ai-agent-5-minutes.png"
-keywords: "typescript ai agent runtime, build ai agent typescript, typescript ai agent framework, ai agent quickstart, agentos tutorial, AI agent SDK TypeScript, cognitive memory tutorial, HEXACO personality AI"
+keywords: "TypeScript agent tutorial, AgentOS, session memory, citation verification, web search"
 ---
 
-> "Begin at the beginning, the King said gravely, and go on till you come to the end: then stop."
->
-> *Alice in Wonderland*, 1865
+The first script asks `gpt-4o` to explain the Monty Hall problem and prints the reply. You’ll need an OpenAI key for that call. The [AgentOS package](https://github.com/framerslab/agentos/blob/master/package.json) specifies Node 22 or newer.
 
-Five-minute tutorials are usually a lie. They omit the API key setup, they assume your network and your `node_modules` cooperate, and they end at "hello world" instead of at something you can use. This one tries not to be that. By the end of these five minutes you'll have a TypeScript agent with an opt-in HEXACO personality, cognitive memory that carries what a user told it into their next session, a web search tool, and a check that scores every claim in an answer against the sources it found. The full example is 67 lines of TypeScript. None of those lines are placeholder code.
+Save the first example as `monty.ts`. Once you’ve installed the package and set `OPENAI_API_KEY`, run `npx tsx monty.ts` in a project with `"type": "module"` in `package.json`. The later web search examples also use `TAVILY_API_KEY`. The model and search providers may charge for those calls.
 
-If you are setting up your first AgentOS agent and run into trouble at any step, the [Discord](https://wilds.ai/discord) is the fastest way to unblock yourself; we monitor it. Runnable examples live in [examples/](https://github.com/framerslab/agentos/tree/master/examples) in the agentos repository. They import the built `dist/`, so run them from a clone after `pnpm install && pnpm build`. `high-level-api.mjs` is the closest match to this tutorial.
-
-Zero to a working AI agent with personality, cognitive memory, web search, and citation checks. Five steps.
+If you get stuck setting up your first agent, ask in [Discord](https://wilds.ai/discord). We monitor it. To run the AgentOS repository's [examples/](https://github.com/framerslab/agentos/tree/master/examples), clone the repo and run `pnpm install && pnpm build` first. The examples import the built `dist/`, and `high-level-api.mjs` is the closest match to this tutorial.
 
 ## Step 1: Install
 
@@ -32,7 +29,7 @@ export OPENAI_API_KEY=sk-your-key
 # or ANTHROPIC_API_KEY, GEMINI_API_KEY, GROQ_API_KEY, etc.
 ```
 
-AgentOS auto-detects which provider you have configured. It ships [14 LLM providers](https://github.com/framerslab/agentos/blob/master/src/core/llm/providers/AIModelProviderManager.ts), each with the model it uses when you name none:
+The first script asks for `provider: 'openai'` and reads `OPENAI_API_KEY`. AgentOS ships with [14 LLM providers](https://github.com/framerslab/agentos/blob/master/src/core/llm/providers/AIModelProviderManager.ts). The table shows how to configure each one and which model it uses by default.
 
 | Provider | API Key Variable | Default model |
 |----------|-----------------|---------------|
@@ -65,7 +62,7 @@ const result = await generateText({
 console.log(result.text);
 ```
 
-One LLM call, one response. Now let's add personality and memory.
+That's one model call. `result.text` holds the explanation you print to the console.
 
 ## Step 3: Add Personality and Memory
 
@@ -97,11 +94,15 @@ console.log(reply.text); // this turn's prompt carries what Sarah said on Monday
 await assistant.close();
 ```
 
-Every session keeps its own message history, on either runtime. Monday's fact reaches Friday's session through cognitive memory. With `runtime: 'gmi'` and `memory` set, the agent builds one memory manager that all of its sessions share, files each message a user sends under their `userId`, and recalls it in any later session opened with the same id. Without `runtime: 'gmi'`, `agent()` keeps session history only and logs a warning that it does not apply `memory`. Memory embeds through OpenAI, Gemini or Ollama. Anthropic, Groq and xAI have no embedding models in AgentOS, so an agent on one of those needs one of the three keys as well, or `memory: { embedding: { provider, model } }` naming the one to use.
+Each session keeps its own chat history on either runtime. With `runtime: 'gmi'` and `memory` set, the sessions also share a memory manager. It stores each user message under that user's `userId`, so Friday's session can recall what Sarah said on Monday when you open it with the same ID. If you leave out `runtime: 'gmi'`, `agent()` still keeps session history and warns that `memory` has no effect.
+
+Monday and Friday are session names. Run both calls in the same process. We haven’t configured storage that survives a restart.
+
+AgentOS can get embeddings from OpenAI, Gemini or Ollama. If you use Anthropic, Groq or xAI for chat, configure an embedding provider as well. OpenAI and Gemini need a key, and Ollama can run locally. You can name the provider and model with `memory: { embedding: { provider, model } }`.
 
 ### How Personality Works
 
-[HEXACO personality traits](https://docs.agentos.sh/features/cognitive-memory-guide), based on the [six-factor model from personality psychology](https://hexaco.org/hexaco-inventory) ([Ashton & Lee, 2007](https://doi.org/10.1177/1088868306294907)), shape how the agent communicates. Each trait above 0.65 or below 0.35 adds one directive to the system prompt, and a value in between adds none; on the GMI runtime the same traits also tune seven of the eight memory mechanisms. Recent research shows that [LLMs can reliably simulate HEXACO personality structures](https://arxiv.org/abs/2508.00742) with coherent factor recovery.
+[HEXACO personality traits](https://docs.agentos.sh/features/cognitive-memory-guide) shape how the agent talks. They come from the [six-factor model from personality psychology](https://hexaco.org/hexaco-inventory) ([Ashton & Lee, 2007](https://doi.org/10.1177/1088868306294907)). Each trait above 0.65 or below 0.35 adds one instruction to the system prompt. Values in between leave the prompt alone. On the GMI runtime, those same traits also tune seven of the eight memory mechanisms. One study found that [LLMs can reliably simulate HEXACO personality structures](https://arxiv.org/abs/2508.00742) with coherent factor recovery.
 
 | Trait | High Value Effect | Low Value Effect |
 |-------|------------------|-----------------|
@@ -116,12 +117,12 @@ Every session keeps its own message history, on either runtime. Monday's fact re
 
 [Cognitive memory](https://docs.agentos.sh/features/cognitive-memory) goes beyond chat history. [8 mechanisms modeled on published memory research](https://docs.agentos.sh/api/classes/CognitiveMechanismsEngine) run on top of a decay model that every trace follows:
 
-- **[Ebbinghaus decay](https://en.wikipedia.org/wiki/Forgetting_curve)**: the decay model under all eight. Memories fade exponentially over time (R = e^(-t/S)), [replicated and validated by Murre & Dros (2015)](https://pmc.ncbi.nlm.nih.gov/articles/PMC4492928/). Emotionally intense events resist decay: above an intensity of 0.8 a memory encodes as a flashbulb memory, with five times the stability.
+- **[Ebbinghaus decay](https://en.wikipedia.org/wiki/Forgetting_curve)** is the model all eight use. Memories fade exponentially over time (R = e^(-t/S)), a finding [replicated and validated by Murre & Dros (2015)](https://pmc.ncbi.nlm.nih.gov/articles/PMC4492928/). Memories of emotionally intense events decay more slowly. Above an intensity of 0.8, a memory is encoded as a flashbulb memory with five times the stability.
 - **[Reconsolidation](https://doi.org/10.1038/35021052)**: retrieved memories drift toward the agent's current emotional context ([Nader et al., 2000](https://doi.org/10.1038/35021052)).
 - **[Retrieval-induced forgetting](https://doi.org/10.1037/0278-7393.20.5.1063)**: retrieving one memory suppresses competing memories ([Anderson, Bjork & Bjork, 1994](https://doi.org/10.1037/0278-7393.20.5.1063)).
 - **[Memory types](https://docs.agentos.sh/features/memory-system-overview)**: traces are episodic, semantic, procedural, prospective or relational, and a slot-based working memory holds the ones in focus.
 
-This approach mirrors the [ACT-R cognitive architecture](https://arxiv.org/html/2512.20651) used by recent AI memory systems like [Memory Bear](https://arxiv.org/html/2512.20651) and [CortexGraph](https://github.com/prefrontal-systems/cortexgraph), which also integrate Ebbinghaus decay with activation scheduling.
+AgentOS tracks how a memory changes over time. Two other memory projects you can look at are [Memory Bear](https://arxiv.org/html/2512.20651) and [CortexGraph](https://github.com/prefrontal-systems/cortexgraph).
 
 ## Step 4: Add Tools
 
@@ -158,9 +159,13 @@ console.log(result.text);
 // within maxSteps (5 by default) model calls.
 ```
 
-A tool is a name mapped to a description, a JSON Schema for its arguments and an `execute` function; `agent()` also takes an `ExternalToolRegistry` or prompt-only tool schemas. `WebSearchService` sends each query to every provider you register (Firecrawl, Tavily, Serper and Brave) in parallel and fuses their rankings. The [agentos-extensions](https://github.com/framerslab/agentos-extensions) registry holds more than 100 curated extension packs, among them news search, image search, browser automation and deep research. Their tools are `ITool` objects, and `agent()` accepts those in the same tool map.
+You give a tool a name, a description, a JSON Schema for its arguments and an `execute` function. `agent()` also accepts an `ExternalToolRegistry` or prompt-only tool schemas. `WebSearchService` sends each query to all the providers you register in parallel and combines their rankings. It supports Firecrawl, Tavily, Serper and Brave.
+
+The [agentos-extensions](https://github.com/framerslab/agentos-extensions) registry has more than 100 curated extension packs, including news search, image search, browser automation and deep research. You can pass their `ITool` objects to `agent()` in the same tool map.
 
 ## Step 5: Check Answers Against Sources
+
+Keep the `search` setup from step 4. If you’re working in the same file, add `embedText` to the existing AgentOS import and skip the duplicate import below.
 
 ```typescript
 import { agent, embedText } from '@framers/agentos';
@@ -191,11 +196,15 @@ for (const claim of answer.grounding?.claims ?? []) {
 }
 ```
 
-With [`verifyCitations`](https://docs.agentos.sh/features/citation-verification), `generate()` sends the prompt to `retrieve` for sources, splits the answer into sentence-sized claims, and scores each claim by the cosine similarity of its embedding to the closest source: [`CitationVerifier`](https://docs.agentos.sh/api/classes/CitationVerifier) marks it `supported` at 0.6 or above, `unverifiable` below 0.3, and `weak` in between. Pass an `nliFn` as well and a supported claim that the NLI model reads as contradicted is marked `contradicted`. The check runs after the answer is written and never holds it back; when retrieval fails, `grounding` stays unset. It runs on `generate()`. On the default runtime `session.send()` runs it too, and `session.stream()` sets `grounding` to a promise that settles once the text completes; `stream()` and sessions on the GMI runtime skip it.
+With [`verifyCitations`](https://docs.agentos.sh/features/citation-verification) enabled, `generate()` passes the prompt to `retrieve` to get sources. It breaks the answer into sentence-sized claims and scores each one by the cosine similarity between its embedding and the closest source's embedding. [`CitationVerifier`](https://docs.agentos.sh/api/classes/CitationVerifier) marks a claim `supported` at 0.6 or above, `unverifiable` below 0.3, and `weak` in between. If you pass an `nliFn`, the verifier marks a `supported` claim as `contradicted` when the NLI model finds a contradiction.
+
+In this example, `supported` only tells you a passage cleared the similarity threshold. Two sentences can have almost every word in common and give you different numbers.
+
+The check runs after the answer is written and never holds it back. If retrieval fails, `grounding` stays unset. On the default runtime, `session.send()` also runs the check, and `session.stream()` sets `grounding` to a promise that settles when the text finishes. The `stream()` method skips the check, as do sessions on the GMI runtime.
 
 ## Where Guardrails Run
 
-`agent()` accepts `guardrails` and `security` options without applying them: it logs a warning that names them, and its [capability contract](https://github.com/framerslab/agentos/blob/master/src/api/runtime/capabilityContract.ts) lists both as accepted but deferred. The [6 guardrail packs](https://docs.agentos.sh/features/guardrails) run on the full AgentOS runtime (`AgentOS.create()`), which evaluates every guardrail registered with it against the user's input and the agent's output:
+If you pass `guardrails` or `security` to `agent()`, it logs a warning naming the option and leaves it unapplied. Its [capability contract](https://github.com/framerslab/agentos/blob/master/src/api/runtime/capabilityContract.ts) lists both as accepted but deferred. The [6 guardrail packs](https://docs.agentos.sh/features/guardrails) run on the full runtime. Start it with `AgentOS.create()` to have it evaluate each guardrail you register against the user's input and the agent's output.
 
 | Guardrail | Detection Method | What It Catches |
 |-----------|-----------------|-----------------|
@@ -208,7 +217,11 @@ With [`verifyCitations`](https://docs.agentos.sh/features/citation-verification)
 
 `agency()` reports the guardrail ids it is given as not enforced, so on that path too the packs need the full runtime.
 
-## Full Example: 67 Lines
+<div id="full-example-67-lines" class="scroll-mt-24"></div>
+
+## Two calls in one TypeScript file
+
+The agent has citation checking enabled. The session call shows how to use memory. For the `generate()` call we also print each claim beside the start of its closest source and the URL, when available. Read the passage before you trust the similarity score. This example has no `nliFn`, so it can miss [a contradiction in an otherwise close match](/blog/checking-ai-citations-against-source-records/).
 
 ```typescript
 import { agent, embedText } from '@framers/agentos';
@@ -260,7 +273,7 @@ const myAgent = agent({
     },
   },
 
-  // Claim-by-claim check on generate() answers
+  // Compare claims with the sources retrieved for a turn
   verifyCitations: {
     retrieve: sources,
     embedFn: async (texts) =>
@@ -276,6 +289,10 @@ console.log(reply.text);
 // generate(): one turn without memory, plus the citation check
 const answer = await myAgent.generate('Which chips launched this week?');
 console.log(answer.grounding?.supportedRatio);
+for (const claim of answer.grounding?.claims ?? []) {
+  console.log(claim.text, claim.verdict);
+  console.log(claim.sourceSnippet, claim.sourceRef);
+}
 
 await myAgent.close();
 ```
@@ -301,15 +318,17 @@ npm install @framers/agentos
 
 ### What's the minimum Node version?
 
-Node 22 LTS or later. AgentOS uses native fetch, top-level await, and the structured-clone-friendly Worker APIs that all stabilized by 22.
+The [package manifest](https://github.com/framerslab/agentos/blob/master/package.json) specifies Node 22 or newer. Check `node --version` in the shell where you’ll run the example.
 
 ### Can I use this without an OpenAI API key?
 
-Yes. AgentOS auto-detects whichever provider key you set. Set `ANTHROPIC_API_KEY` for Claude, `GEMINI_API_KEY` for Gemini, or run [Ollama](https://ollama.ai/) locally with no key at all (set `OLLAMA_BASE_URL`). The runtime resolves models the same way regardless of source. Cognitive memory is the one piece that needs an embedding model, from OpenAI, Gemini or Ollama.
+AgentOS detects the provider you configure. You can set `ANTHROPIC_API_KEY` for Claude or `GEMINI_API_KEY` for Gemini. To run [Ollama](https://ollama.ai/) locally without a key, set `OLLAMA_BASE_URL`. AgentOS resolves models the same way across providers. If you turn on cognitive memory, you'll also need an embedding model from OpenAI, Gemini or Ollama.
 
 ### How does cognitive memory persist between sessions?
 
-In process memory. With `runtime: 'gmi'` and `memory` set, the agent keeps one memory manager, over an in-memory vector store and knowledge graph, and every session it opens shares it. A session opened with the same `userId` recalls what that user said in earlier sessions; a session opened without one recalls only its own. The memory ends when the process exits or you call `agent.close()`. To keep memory across restarts, give the agent a `memoryProvider` backed by your own store in place of `memory`: `agent()` calls its `getContext()` before each model call and its `observe()` after each turn. See the [cognitive memory docs](https://docs.agentos.sh/features/cognitive-memory) for the full memory architecture.
+Cognitive memory lives in the running process. With `runtime: 'gmi'` and `memory` set, the agent's sessions share one memory manager backed by an in-memory vector store and knowledge graph. Open a session with the same `userId` to recall what that user said earlier. A session without a `userId` can only recall its own history.
+
+That memory lasts until the process exits or you call `agent.close()`. To keep it across restarts, replace `memory` with a `memoryProvider` backed by your own store. `agent()` calls the provider's `getContext()` before each model call and `observe()` after each turn. The [cognitive memory docs](https://docs.agentos.sh/features/cognitive-memory) describe the full architecture.
 
 ### Is HEXACO required, or opt-in?
 
@@ -317,11 +336,13 @@ Opt-in. Omit the `personality` block entirely and the agent runs with no trait s
 
 ### Can I run this fully local with Ollama?
 
-Yes, with `OLLAMA_BASE_URL` set (`http://localhost:11434` for a default install). Set `provider: 'ollama'` and `model` to any tag you have pulled (the default is `llama3.2`), and skip the API key entirely. Personality and tools work against local models, tools on models that support tool calling. With `runtime: 'gmi'`, memory embeds with `nomic-embed-text`, so pull that too. Guardrails need the full runtime, local or not. Latency depends on your hardware.
+For a local run, set `OLLAMA_BASE_URL` (`http://localhost:11434` on a default install). Use `provider: 'ollama'` and set `model` to a tag you've pulled. The default is `llama3.2`, and you can skip the API key.
+
+Personality works with local models. For tools, pick a model that supports tool calling. If you use `runtime: 'gmi'` for memory, pull `nomic-embed-text` too. Guardrails still need the full runtime, and latency depends on your hardware.
 
 ### What's the difference between AgentOS and other TypeScript agent frameworks?
 
-The runtime ships cognitive memory, HEXACO personality, emergent tool forging, and guardrails as first-class primitives, not bolt-ons. Most TypeScript agent frameworks expose graph orchestration over an LLM and stop there. AgentOS treats the agent as a stateful runtime with measured memory and personality behavior. The [framework comparison](/blog/agentos-vs-langgraph-vs-crewai) writes the same agent in AgentOS, LangGraph, CrewAI, Mastra and VoltAgent and says where each one is the better pick.
+The [framework comparison](/blog/agentos-vs-langgraph-vs-crewai) shows how five libraries connect a search tool to an agent. The Mastra and VoltAgent examples leave parts of the setup to you.
 
 ---
 

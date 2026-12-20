@@ -1,4 +1,19 @@
 {
+  "blogIndex": {
+    "title": "ブログ",
+    "intro": "TypeScript で AI エージェントを構築し、テストする。",
+    "more": "その他の記事",
+    "read": "記事を読む",
+    "minutes": "約{minutes}分",
+    "sheet": "仕様書の例 · B 版",
+    "page": "7 ページ · 表 2",
+    "maximum": "最大入力",
+    "answer": "回答",
+    "record": "保存値",
+    "verifier": "検証結果",
+    "rejected": "不合格",
+    "passed": "合格"
+  },
   "metadata": {
     "title": "AgentOS — 適応型インテリジェンスを備えた自律AIエージェントの構築",
     "description": "適応型インテリジェンスと創発的行動を備えた自律AIエージェントを構築。マルチモーダルRAG、認知メモリ、ストリーミングガードレール、音声パイプライン、14のLLMプロバイダー。オープンソースTypeScriptランタイム。",
