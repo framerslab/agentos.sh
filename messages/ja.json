@@ -1174,9 +1174,6 @@
     "ctaDocs": "GMIアーキテクチャを読む",
     "ctaDefaults": "永続的AIペルソナ",
     "ctaEvals": "研究と2027年論文",
-    "spotlightTitle": "Generalized Mind Instances (GMIs): 永続的AIペルソナと認知メモリ",
-    "spotlightDescription": "HEXACO性格モデル、PAD感情ダイナミクス、エビングハウス認知メモリ、SQLite FTS5ハイブリッド検索、GraphRAGを統合し、Wilds.aiとParacosmの本番環境を駆動します。",
-    "spotlightCta": "GMIを見る",
     "navPersonas": "永続的ペルソナ",
     "navArchitecture": "7層アーキテクチャ",
     "navMemory": "ハイブリッド＆GraphRAGメモリ",
@@ -1201,9 +1198,6 @@
     "navGuardrails": "迎合防止ガードレール",
     "guardrailsHeading": "AIへのガスライティングと誤前提ハルシネーションを防ぐ（迎合防止ガードレール）",
     "guardrailsLead": "高い想起率を持つAIでも、ユーザーが意図的または無意識にAIへガスライティングを行うと、丁寧に振る舞おうとして起きていない出来事をハルシネーションしたり自分の記憶と矛盾したりします（研究分野では迎合／sycophancyと呼ばれます）。PremiseContradictionGuardrailはgmi()および認知記憶付きsouledAgent()で標準ON（premiseGuard: falseで無効化可能、単体AgentOS/generateTextでは任意有効化）として、応答・記憶確定前に検証します。",
-    "spotlightBadgePushback": "0% → 90.6% 反論率（OpenAI評価）",
-    "spotlightBadgeRecall": "500セッション想起 4.65倍高速",
-    "spotlightBadgeCost": "+$0.0014/会話（約110会話/$1）",
     "proofLayersLabel": "統合7層認知ターンループ",
     "proofLayersDetail": "ペルソナ、感情、上限付き記憶、オーケストレーション、ツール生成、PremiseContradictionGuardrail、37チャネル。",
     "proofPushbackLabel": "セッション横断ペルソナ想起",
@@ -1278,7 +1272,22 @@
     "competitorRow1Takeaway": "フロンティア精度を達成しつつ Mastra より 3.3 倍高速・40% 低コスト、Mem0 より +28.3 ポイント高精度かつ 5 分の 1 のコスト。",
     "competitorRow2Takeaway": "高精度だが、レイテンシは 3.3 倍遅く、ケースあたりコストは 68% 高い。",
     "competitorRow3Takeaway": "ケースあたりコストは同等だが、エンドツーエンドのレイテンシが 4.9 倍遅い。",
-    "competitorRow4Takeaway": "精度が 28.3 ポイント低く、コストは 5 倍、レイテンシは 21.8 倍。"
+    "competitorRow4Takeaway": "精度が 28.3 ポイント低く、コストは 5 倍、レイテンシは 21.8 倍。",
+    "featuresSpotlight": {
+      "title": "Generalized Mind Instances (GMIs)",
+      "body": "GMI はエージェントが過去の会話を覚え、性格を保てるようにします。ガードレールが、その記憶と矛盾する主張を指摘します。",
+      "pushback": "誤った主張への反論率 90.6%",
+      "recall": "500 セッションで想起が 4.65 倍高速",
+      "overview": "GMI の概要",
+      "guardrail": "アンチ・ガスライティング ガードレール",
+      "evals": "評価",
+      "layers": {
+        "persona": "ペルソナ",
+        "mood": "ムード",
+        "memory": "記憶",
+        "guardrail": "ガードレール"
+      }
+    }
   },
   "evalsPage": {
     "metaTitle": "AgentOS 評価・ベンチマーク — 長期記憶、反ガスライティングガードレール、ユニットエコノミクス",

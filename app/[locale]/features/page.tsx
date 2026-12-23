@@ -73,9 +73,26 @@ export async function generateMetadata({ params: { locale } }: Props): Promise<M
   };
 }
 
+/** Shared classes for the GMI spotlight links and proof chips. */
+const SPOT_LINK =
+  'inline-flex w-full min-w-0 max-w-full min-h-[44px] items-center justify-center gap-1.5 rounded-lg border px-2 py-2 text-center text-[14px] font-semibold leading-5 whitespace-normal hover:underline underline-offset-4 focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#6234b3] dark:focus-visible:outline-[#39e6fc] sm:w-auto sm:gap-2 sm:px-3 sm:text-[15px] lg:px-4';
+const SPOT_SECONDARY =
+  'border-[#556783] bg-white text-[#081124] dark:border-[#8497ad] dark:bg-[#111d27] dark:text-[#f4f8ff]';
+const SPOT_PRIMARY =
+  'col-span-full border-[#005953] bg-[linear-gradient(110deg,#005953_0%,#174989_50%,#5424ae_100%)] text-white dark:border-[#8497ad]';
+const SPOT_CHIP =
+  'max-w-full rounded-full border px-3 py-1 text-[14px] font-semibold leading-5 sm:py-1.5 sm:text-[15px]';
+/** The four layers drawn beside the GMI spotlight, top to bottom, with their accent colours. */
+const SPOT_LAYERS = [
+  ['persona', 'text-[#007187] dark:text-[#26e0ef]'],
+  ['mood', 'text-[#3054b7] dark:text-[#77a6ff]'],
+  ['memory', 'text-[#7031a8] dark:text-[#bb83ff]'],
+  ['guardrail', 'text-[#9e296f] dark:text-[#ff98d7]'],
+] as const;
+
 export default async function FeaturesPage({ params: { locale } }: Props) {
   const tGmi = await getTranslations({ locale: locale as Locale, namespace: 'gmiPage' });
-  const tFooter = await getTranslations({ locale: locale as Locale, namespace: 'footer' });
+  const spot = (key: string) => tGmi(`featuresSpotlight.${key}`);
   const gmiHref = locale === 'en' ? '/gmi/' : `/${locale}/gmi/`;
   const guardrailHref = locale === 'en' ? '/anti-gaslighting/' : `/${locale}/anti-gaslighting/`;
   const evalsHref = locale === 'en' ? '/evals/' : `/${locale}/evals/`;
@@ -106,53 +123,85 @@ export default async function FeaturesPage({ params: { locale } }: Props) {
           catalog. Each section explains one capability surface in detail.
         </p>
 
-        {/* GMI Architecture & Guardrails Spotlight */}
-        <div className="mt-7 flex flex-col items-start justify-between gap-4 rounded-2xl border border-violet-500/30 dark:border-cyan-400/25 bg-violet-500/[0.06] dark:bg-cyan-400/[0.05] p-5 sm:flex-row sm:items-center sm:p-6">
-          <div className="max-w-2xl">
-            <div className="flex items-center gap-2 text-[17px] font-bold text-[var(--color-text-primary)]">
-              <Brain className="h-5 w-5 text-[var(--color-text-link)] shrink-0" aria-hidden="true" />
-              <span>{tGmi('spotlightTitle')}</span>
-            </div>
-            <p className="mt-1.5 text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
-              {tGmi('spotlightDescription')}
+        {/* GMI spotlight: one text column plus a layer diagram on large screens. */}
+        <section
+          aria-labelledby="features-gmi"
+          className="mt-7 grid w-full min-w-0 max-w-full grid-cols-1 items-center gap-0 rounded-2xl border border-violet-500/30 bg-[#f7f5ff] p-4 text-[#081124] [overflow-wrap:anywhere] dark:border-cyan-400/25 dark:bg-[#08141d] dark:text-[#f4f8ff] sm:p-6 lg:grid-cols-[minmax(0,1fr)_272px] lg:gap-8 lg:px-8 lg:py-7"
+        >
+          <div className="min-w-0">
+            <h2
+              id="features-gmi"
+              className="m-0 flex items-center gap-3 text-[21px] font-bold leading-6 tracking-tight sm:text-[24px] sm:leading-8"
+            >
+              <Brain className="h-7 w-7 shrink-0 text-[#6234b3] dark:text-[#39e6fc]" aria-hidden="true" />
+              <span className="min-w-0 [text-wrap:balance]">{spot('title')}</span>
+            </h2>
+            <p className="mt-2 max-w-[54ch] text-[18px] font-normal leading-[26px] text-[#142542] dark:text-[#d9e8ff] sm:leading-[27px]">
+              {spot('body')}
             </p>
-            <div className="mt-3 flex flex-wrap items-center gap-2 text-[14px] font-semibold text-[var(--color-text-primary)]">
-              <span className="rounded-full border border-emerald-500/35 bg-emerald-500/10 px-3 py-0.5">
-                {tGmi('spotlightBadgePushback')}
-              </span>
-              <span className="rounded-full border border-cyan-500/35 bg-cyan-500/10 px-3 py-0.5">
-                {tGmi('spotlightBadgeRecall')}
-              </span>
-              <span className="rounded-full border border-violet-500/35 bg-violet-500/10 px-3 py-0.5">
-                {tGmi('spotlightBadgeCost')}
-              </span>
+            <ul role="list" className="mt-3 flex min-w-0 list-none flex-wrap items-center gap-2 p-0 sm:gap-3">
+              <li className={`${SPOT_CHIP} border-[#237863] bg-[#def5ee] dark:border-[#57dbc1] dark:bg-[#10332f]`}>
+                {spot('pushback')}
+              </li>
+              <li className={`${SPOT_CHIP} border-[#7347a6] bg-[#ece6ff] dark:border-[#b787ef] dark:bg-[#28213c]`}>
+                {spot('recall')}
+              </li>
+            </ul>
+            <div className="mt-4 grid min-w-0 grid-cols-1 gap-2 min-[380px]:grid-cols-[minmax(0,2.75fr)_minmax(0,1fr)] sm:mt-5 sm:flex sm:flex-wrap sm:gap-3 lg:gap-4">
+              <a href={gmiHref} className={`${SPOT_LINK} ${SPOT_PRIMARY}`}>
+                <span className="min-w-0">{spot('overview')}</span>
+                <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+              </a>
+              <a href={guardrailHref} className={`${SPOT_LINK} ${SPOT_SECONDARY}`}>
+                <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span className="min-w-0">{spot('guardrail')}</span>
+                <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+              </a>
+              <a href={evalsHref} className={`${SPOT_LINK} ${SPOT_SECONDARY}`}>
+                <span className="min-w-0">{spot('evals')}</span>
+                <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+              </a>
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-            <a
-              href={guardrailHref}
-              className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg bg-[linear-gradient(135deg,#059669_0%,#0e7490_55%,#6d28d9_100%)] px-4 py-2 text-[15px] font-semibold text-white border border-white/15 hover:brightness-110 transition-all"
-            >
-              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-              <span>{tFooter('antiGaslighting')}</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </a>
-            <a
-              href={gmiHref}
-              className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.16] bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
-            >
-              <span>{tGmi('spotlightCta')}</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </a>
-            <a
-              href={evalsHref}
-              className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.16] bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
-            >
-              <span>{tFooter('evals')}</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </a>
+
+          {/* Decorative summary of what a GMI holds; the card reads fully without it. */}
+          <div aria-hidden="true" className="hidden min-w-0 self-center lg:block">
+            {SPOT_LAYERS.map(([key, color]) => (
+              <div key={key} className="relative grid min-h-[44px] grid-cols-[176px_minmax(0,1fr)] items-center gap-2 py-1">
+                <svg
+                  viewBox="0 0 176 76"
+                  width="176"
+                  height="76"
+                  focusable="false"
+                  className={`pointer-events-none -my-5 block overflow-visible ${color}`}
+                >
+                  <defs>
+                    <radialGradient id={`features-gmi-${key}`}>
+                      <stop stopColor="currentColor" stopOpacity=".96" />
+                      <stop offset=".16" stopColor="currentColor" stopOpacity=".48" />
+                      <stop offset=".8" stopColor="currentColor" stopOpacity=".16" />
+                      <stop offset="1" stopColor="currentColor" stopOpacity=".32" />
+                    </radialGradient>
+                  </defs>
+                  <path d="M4 38 78 6 152 38 78 70Z" className="fill-[#f7f5ff] dark:fill-[#08141d]" />
+                  <path
+                    d="M4 38 78 6 152 38 78 70Z"
+                    fill={`url(#features-gmi-${key})`}
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinejoin="round"
+                    style={{ filter: 'drop-shadow(0 0 6px currentColor)' }}
+                  />
+                  <g className="text-[#142542] dark:text-[#d9e8ff]">
+                    <path d="M128 38H176" stroke="currentColor" />
+                    <circle cx="128" cy="38" r="2.5" fill="currentColor" />
+                  </g>
+                </svg>
+                <span className="min-w-0 text-[15px] font-medium leading-5">{spot(`layers.${key}`)}</span>
+              </div>
+            ))}
           </div>
-        </div>
+        </section>
       </section>
 
       {/* Above-the-fold interactive section rendered via SSR for instant LCP */}

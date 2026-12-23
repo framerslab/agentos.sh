@@ -1174,9 +1174,6 @@
     "ctaDocs": "Lire la documentation GMI",
     "ctaDefaults": "Personas IA persistants",
     "ctaEvals": "Recherche et article 2027",
-    "spotlightTitle": "Instances d'Esprit Généralisées (GMI) : Personas Persistants et Mémoire Cognitive",
-    "spotlightDescription": "Agents IA dotés de personnalité HEXACO, dynamique affective PAD, mémoire cognitive Ebbinghaus, recherche hybride SQLite FTS5 et GraphRAG — en production sur Wilds.ai et Paracosm.",
-    "spotlightCta": "Explorer les GMI",
     "navPersonas": "Personas persistants",
     "navArchitecture": "Architecture en 7 couches",
     "navMemory": "Mémoire hybride et GraphRAG",
@@ -1201,9 +1198,6 @@
     "navGuardrails": "Garde-fou Anti-Flagornerie",
     "guardrailsHeading": "Bloquer le Gaslighting et les Hallucinations de Fausses Prémisses (Garde-fou Anti-Flagornerie)",
     "guardrailsLead": "Même les agents à fort rappel cèdent lorsqu'un utilisateur, accidentellement ou volontairement, pousse l'IA par gaslighting à halluciner des faits qui n'ont jamais existé ou à contredire sa propre mémoire par politesse (ce que les chercheurs appellent la flagornerie). PremiseContradictionGuardrail est activé par défaut sur gmi() et souledAgent() à mémoire cognitive (désactivation via premiseGuard: false ; en option sur AgentOS ou generateText autonomes).",
-    "spotlightBadgePushback": "0% → 90.6% refus (juge OpenAI)",
-    "spotlightBadgeRecall": "4.65x plus rapide sur 500 sessions",
-    "spotlightBadgeCost": "+$0.0014/conv (~110/$1)",
     "proofLayersLabel": "Boucle Cognitive 7 Couches",
     "proofLayersDetail": "Persona, humeur, mémoire bornée, orchestration, forge d'outils, PremiseContradictionGuardrail et 37 canaux.",
     "proofPushbackLabel": "Rappel de Persona Inter-Sessions",
@@ -1278,7 +1272,22 @@
     "competitorRow1Takeaway": "Égale la précision de pointe avec une latence 3,3× plus rapide et un coût inférieur de 40 % à Mastra, et +28,3 points de précision pour un coût 5× inférieur à Mem0.",
     "competitorRow2Takeaway": "Forte précision avec une latence 3,3× plus lente et un coût par cas supérieur de 68 %.",
     "competitorRow3Takeaway": "Coût par cas comparable avec une latence de bout en bout 4,9× plus lente.",
-    "competitorRow4Takeaway": "28,3 points de précision en moins pour 5× le coût et 21,8× la latence."
+    "competitorRow4Takeaway": "28,3 points de précision en moins pour 5× le coût et 21,8× la latence.",
+    "featuresSpotlight": {
+      "title": "Generalized Mind Instances (GMIs)",
+      "body": "Une GMI permet à votre agent de se souvenir des conversations passées et de garder sa personnalité. Notre guardrail l’aide à signaler les affirmations qui contredisent ces souvenirs.",
+      "pushback": "90,6 % de contestation des fausses affirmations",
+      "recall": "Rappel 4,65× plus rapide sur 500 sessions",
+      "overview": "Présentation des GMI",
+      "guardrail": "Guardrail anti-gaslighting",
+      "evals": "Évaluations",
+      "layers": {
+        "persona": "Persona",
+        "mood": "Humeur",
+        "memory": "Mémoire",
+        "guardrail": "Guardrail"
+      }
+    }
   },
   "evalsPage": {
     "metaTitle": "Évaluations et Benchmarks AgentOS — Mémoire, Garde-fous Anti-Gaslighting et Économie",
