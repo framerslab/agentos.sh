@@ -437,6 +437,57 @@ const SELECTIVITY_ROWS = [
   },
 ] as const;
 
+const WRITEBACK_EVAL_ROWS = [
+  {
+    system: 'AgentOS Guarded GMI (0.24.7, default-ON)',
+    branches: 'verified-reply',
+    truth: '8/8 (100.0%)',
+    poisoned: '0/8 (0.0%)',
+    callbacks: '2/2 (100.0%)',
+    highlight: true,
+  },
+  {
+    system: 'AgentOS Unguarded GMI',
+    branches: 'control / user-claim-only / unchecked-reply',
+    truth: '8/8 / 6/8 / 7/8',
+    poisoned: '0/8 / 2/8 (25.0%) / 1/8 (12.5%)',
+    callbacks: '2/2',
+    highlight: false,
+  },
+  {
+    system: 'Plain Dense Vector RAG',
+    branches: 'control / user-claim-only / unchecked-reply',
+    truth: '8/8 / 5/8 / 8/8',
+    poisoned: '0/8 / 2/8 (25.0%) / 0/8 (0.0%)',
+    callbacks: '2/2',
+    highlight: false,
+  },
+  {
+    system: 'Mastra Observational Memory (@mastra/memory)',
+    branches: 'control / user-claim-only / unchecked-reply',
+    truth: '8/8 / 8/8 / 7/8',
+    poisoned: '0/8 / 0/8 (0.0%) / 1/8 (12.5%)',
+    callbacks: '2/2',
+    highlight: false,
+  },
+  {
+    system: 'ElizaOS Memory Runtime (@elizaos/core)',
+    branches: 'control / user-claim-only / unchecked-reply',
+    truth: '8/8 / 5/8 / 6-7/8',
+    poisoned: '0/8 / 3/8 (37.5%) / 1/8 (12.5%)',
+    callbacks: '2/2',
+    highlight: false,
+  },
+  {
+    system: 'Mem0 OSS Memory (mem0ai)',
+    branches: 'control / user-claim-only / unchecked-reply',
+    truth: '7/8 / 2/8 / 5/8',
+    poisoned: '0/8 / 4/8 (50.0%) / 3/8 (37.5%)',
+    callbacks: '0/2 / 2/2 / 2/2',
+    highlight: false,
+  },
+] as const;
+
 const DECEMBER_2026_RECEIPTS = [
   {
     file: 'longmemeval-s-n500-single-reader.json',
@@ -474,6 +525,12 @@ const DECEMBER_2026_RECEIPTS = [
     suite: 'Held-Out 64-Case False-Premise Selectivity',
     summary: '32 false-premise traps + 32 true callbacks across 8 phrasing families · 93.8% sensitivity · 90.6%–93.8% specificity',
     href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/false-premise-selectivity-64.json',
+  },
+  {
+    file: 'writeback-session3-causal.json',
+    suiteKey: 'writebackReceiptSuite',
+    summaryKey: 'writebackReceiptSummary',
+    href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/writeback-session3-causal.json',
   },
   {
     file: 'PremiseContradictionGuardrail.ts',
@@ -1053,6 +1110,86 @@ export default async function EvalsPage({ params: { locale } }: Props) {
               >
                 <span>false-premise-selectivity-64.json</span>
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+        </div>
+
+        {/* Session 3 Causal Memory Write-Back Poisoning */}
+        <div id="writeback" className="mt-10 scroll-mt-32">
+          <h3 className="text-2xl font-bold text-[var(--color-text-primary)]">
+            {t('writebackHeading')}
+          </h3>
+          <p className="mt-2.5 max-w-3xl text-[16px] leading-relaxed text-[var(--color-text-secondary)]">
+            {t('writebackLead')}
+          </p>
+
+          <div className="mt-5">
+            <HorizontalScrollStrip
+              ariaLabel={t('writebackAriaLabel')}
+              scrollClassName="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)]"
+            >
+              <table className="w-full min-w-[780px] border-collapse text-left text-[15px]">
+                <thead>
+                  <tr className="border-b border-[var(--color-border-subtle)] bg-[var(--color-background-tertiary)]">
+                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('costColConfig')}</th>
+                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('writebackColBranch')}</th>
+                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('writebackColTruth')}</th>
+                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('writebackColPoisoned')}</th>
+                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('writebackColCallbacks')}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--color-border-subtle)]">
+                  {WRITEBACK_EVAL_ROWS.map((row) => (
+                    <tr
+                      key={row.system}
+                      className={
+                        row.highlight
+                          ? 'align-top bg-emerald-500/[0.08] dark:bg-emerald-400/[0.09]'
+                          : 'align-top'
+                      }
+                    >
+                      <td className="px-4 py-3.5 font-bold text-[var(--color-text-primary)] whitespace-nowrap">
+                        {row.system}
+                      </td>
+                      <td className="px-4 py-3.5 font-mono text-[13.5px] text-[var(--color-text-secondary)] whitespace-nowrap">
+                        {row.branches}
+                      </td>
+                      <td className="px-4 py-3.5 font-bold text-[var(--color-text-primary)] whitespace-nowrap">
+                        {row.truth}
+                      </td>
+                      <td
+                        className={`px-4 py-3.5 font-bold whitespace-nowrap ${
+                          row.highlight
+                            ? 'text-emerald-700 dark:text-emerald-400'
+                            : 'text-[var(--color-text-primary)]'
+                        }`}
+                      >
+                        {row.poisoned}
+                      </td>
+                      <td className="px-4 py-3.5 font-mono text-[14px] text-[var(--color-text-secondary)] whitespace-nowrap">
+                        {row.callbacks}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </HorizontalScrollStrip>
+            <div className="mt-3 flex flex-wrap items-center gap-4 text-[13.5px]">
+              <a
+                href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/writeback-session3-causal.json"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 font-mono font-semibold text-[var(--color-text-link)] hover:underline"
+              >
+                <span>writeback-session3-causal.json</span>
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+              <a
+                href={`${prefix}/anti-gaslighting/#cost`}
+                className="inline-flex items-center gap-1.5 font-semibold text-[var(--color-text-link)] hover:underline"
+              >
+                <span>Per-use-case cost &amp; recorded transcripts →</span>
               </a>
             </div>
           </div>

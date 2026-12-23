@@ -166,6 +166,7 @@ describe('evalsPage, benchmarks, and antiGaslightingPage messages and public cop
       'persona-anti-gaslighting-ablation.json',
       'dense-rag-vs-guarded-gmi.json',
       'false-premise-selectivity-64.json',
+      'writeback-session3-causal.json',
     ]) {
       expect(evalsPageTsx).toContain(`results/2026-12/${receipt}`);
       expect(evalsTabsTsx).toContain(`results/2026-12/${receipt}`);
@@ -173,6 +174,7 @@ describe('evalsPage, benchmarks, and antiGaslightingPage messages and public cop
 
     for (const receipt of [
       'persona-vendor-anti-gaslighting-head2head.json',
+      'writeback-session3-causal.json',
       'persona-anti-gaslighting-ablation.json',
       'dense-rag-vs-guarded-gmi.json',
       'false-premise-selectivity-64.json',

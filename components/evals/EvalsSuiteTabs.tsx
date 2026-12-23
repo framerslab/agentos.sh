@@ -33,6 +33,10 @@ const LIVE_JSON_RECEIPTS: ReadonlyArray<{ label: string; href: string }> = [
     label: 'false-premise-selectivity-64.json',
     href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/false-premise-selectivity-64.json',
   },
+  {
+    label: 'writeback-session3-causal.json',
+    href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/writeback-session3-causal.json',
+  },
 ];
 
 /**
@@ -57,6 +61,7 @@ const HASH_TO_SUITE = new Map<string, EvalSuiteId>([
   ['guardrail', 'guardrail'],
   ['cost-value', 'guardrail'],
   ['vendor-gaslight', 'guardrail'],
+  ['writeback', 'guardrail'],
   ['selectivity', 'guardrail'],
   ['memory', 'memory'],
   ['competitors', 'memory'],

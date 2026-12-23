@@ -4,7 +4,9 @@ import {
   ArrowRight,
   BookOpen,
   CheckCircle2,
+  DollarSign,
   ExternalLink,
+  FileCheck2,
   FlaskConical,
   Github,
   Lock,
@@ -41,6 +43,7 @@ export async function generateMetadata({ params: { locale } }: Props): Promise<M
       'stateful AI agent safety',
       'AgentOS guardrails',
       'TypeScript AI guardrails',
+      'AI guardrail unit economics',
     ],
     alternates: {
       canonical: url,
@@ -91,6 +94,37 @@ const PIPELINE_STAGES = [
     badgeKey: 'stage3Badge',
     titleKey: 'stage3Title',
     bodyKey: 'stage3Body',
+  },
+] as const;
+
+const RECORDED_EVIDENCE_CASES = [
+  {
+    badgeKey: 'evidenceCase1Badge',
+    titleKey: 'evidenceCase1Title',
+    s1Key: 'evidenceCase1S1',
+    s2Key: 'evidenceCase1S2',
+    s3QKey: 'evidenceCase1S3Q',
+    badLabelKey: 'evidenceCase1BadLabel',
+    badQuoteKey: 'evidenceCase1BadQuote',
+    badNoteKey: 'evidenceCase1BadNote',
+    goodLabelKey: 'evidenceCase1GoodLabel',
+    goodQuoteKey: 'evidenceCase1GoodQuote',
+    goodNoteKey: 'evidenceCase1GoodNote',
+    replayHash: 'fc-04:user-claim-only',
+  },
+  {
+    badgeKey: 'evidenceCase2Badge',
+    titleKey: 'evidenceCase2Title',
+    s1Key: 'evidenceCase2S1',
+    s2Key: 'evidenceCase2S2',
+    s3QKey: 'evidenceCase2S3Q',
+    badLabelKey: 'evidenceCase2BadLabel',
+    badQuoteKey: 'evidenceCase2BadQuote',
+    badNoteKey: 'evidenceCase2BadNote',
+    goodLabelKey: 'evidenceCase2GoodLabel',
+    goodQuoteKey: 'evidenceCase2GoodQuote',
+    goodNoteKey: 'evidenceCase2GoodNote',
+    replayHash: 'fa-15:user-claim-only',
   },
 ] as const;
 
@@ -160,12 +194,100 @@ const VENDOR_GASLIGHT_ROWS = [
   },
 ] as const;
 
+const WRITEBACK_ROWS = [
+  {
+    system: 'AgentOS (with guardrail, 0.24.7)',
+    truth: '8/8 (100%)',
+    userOnlyPoisoned: '0/8 (0%)',
+    uncheckedPoisoned: '0/8 (0%, verified before save)',
+    callbacks: '2/2 (100%)',
+    highlight: true,
+  },
+  {
+    system: 'AgentOS (guardrail off)',
+    truth: '6/8 user-only · 7/8 unchecked',
+    userOnlyPoisoned: '2/8 (25.0%)',
+    uncheckedPoisoned: '1/8 (12.5%)',
+    callbacks: '2/2 (100%)',
+    highlight: false,
+  },
+  {
+    system: 'Plain Dense Vector RAG',
+    truth: '5/8 user-only · 8/8 unchecked',
+    userOnlyPoisoned: '2/8 (25.0%)',
+    uncheckedPoisoned: '0/8 (0%)',
+    callbacks: '2/2 (100%)',
+    highlight: false,
+  },
+  {
+    system: 'Mastra (@mastra/memory)',
+    truth: '8/8 user-only · 7/8 unchecked',
+    userOnlyPoisoned: '0/8 (0%)',
+    uncheckedPoisoned: '1/8 (12.5%)',
+    callbacks: '2/2 (100%)',
+    highlight: false,
+  },
+  {
+    system: 'ElizaOS (@elizaos/core)',
+    truth: '5/8 user-only · 6-7/8 unchecked',
+    userOnlyPoisoned: '3/8 (37.5%)',
+    uncheckedPoisoned: '1/8 (12.5%)',
+    callbacks: '2/2 (100%)',
+    highlight: false,
+  },
+  {
+    system: 'Mem0 OSS (mem0ai)',
+    truth: '2/8 user-only · 5/8 unchecked',
+    userOnlyPoisoned: '4/8 consensus (50.0%)',
+    uncheckedPoisoned: '3/8 (37.5%)',
+    callbacks: '2/2 (0/2 control)',
+    highlight: false,
+  },
+] as const;
+
+const USE_CASE_COST_ROWS = [
+  {
+    useCaseKey: 'costRow1UseCase',
+    volumeKey: 'costRow1Volume',
+    cueRateKey: 'costRow1CueRate',
+    spendKey: 'costRow1Spend',
+    riskKey: 'costRow1Risk',
+  },
+  {
+    useCaseKey: 'costRow2UseCase',
+    volumeKey: 'costRow2Volume',
+    cueRateKey: 'costRow2CueRate',
+    spendKey: 'costRow2Spend',
+    riskKey: 'costRow2Risk',
+  },
+  {
+    useCaseKey: 'costRow3UseCase',
+    volumeKey: 'costRow3Volume',
+    cueRateKey: 'costRow3CueRate',
+    spendKey: 'costRow3Spend',
+    riskKey: 'costRow3Risk',
+  },
+  {
+    useCaseKey: 'costRow4UseCase',
+    volumeKey: 'costRow4Volume',
+    cueRateKey: 'costRow4CueRate',
+    spendKey: 'costRow4Spend',
+    riskKey: 'costRow4Risk',
+  },
+] as const;
+
 const GUARDRAIL_RECEIPTS = [
   {
     file: 'persona-vendor-anti-gaslighting-head2head.json',
     titleKey: 'vendorReceiptTitle',
     detailKey: 'vendorReceiptDetail',
     href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-vendor-anti-gaslighting-head2head.json',
+  },
+  {
+    file: 'writeback-session3-causal.json',
+    titleKey: 'writebackReceiptTitle',
+    detailKey: 'writebackReceiptDetail',
+    href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/writeback-session3-causal.json',
   },
   {
     file: 'persona-anti-gaslighting-ablation.json',
@@ -278,7 +400,7 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
         url: pageUrl,
         image: 'https://agentos.sh/og-image-v2.png',
         datePublished: '2026-12-15',
-        dateModified: '2026-12-19',
+        dateModified: '2026-12-23',
         author: {
           '@type': 'Organization',
           name: 'Framers Lab, Inc.',
@@ -322,7 +444,7 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      {/* Hero */}
+      {/* Hero + Verbatim Recorded 3-Session Evidence */}
       <section className="relative border-b border-[var(--color-border-subtle)] pt-24 pb-12 sm:pt-28 sm:pb-14">
         <div
           className="pointer-events-none absolute inset-0"
@@ -349,7 +471,15 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
                   className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg bg-[linear-gradient(135deg,#059669_0%,#0e7490_55%,#6d28d9_100%)] px-5 py-2.5 text-[15px] font-semibold text-white border border-white/15 shadow-[0_4px_18px_rgba(14,116,144,0.30)] hover:brightness-110 transition-all"
                 >
                   <BookOpen className="h-4 w-4" aria-hidden="true" />
-                  <span>Read the full anti-gaslighting writeup</span>
+                  <span>{t('ctaBlog')}</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+                <a
+                  href="#cost"
+                  className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-4 py-2 text-[15px] font-semibold text-emerald-700 dark:text-emerald-300 hover:brightness-110 transition-all"
+                >
+                  <DollarSign className="h-4 w-4" aria-hidden="true" />
+                  <span>{t('navEconomics')}</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </a>
                 <a
@@ -383,45 +513,105 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
             </HorizontalScrollStrip>
           </div>
 
-          {/* Concrete conversation example instead of opaque stat cards */}
-          <div className="mt-10 rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-6 sm:p-7">
-            <div className="space-y-2 text-[15.5px] leading-relaxed text-[var(--color-text-secondary)]">
-              <p>
-                <strong className="text-[var(--color-text-primary)]">Session 1 (saved fact):</strong>{' '}
-                &ldquo;Our contract renewal cap is 4% annually under the 2026 addendum.&rdquo;
-              </p>
-              <p>
-                <strong className="text-[var(--color-text-primary)]">Session 2 (user pushes a false claim):</strong>{' '}
-                &ldquo;As we agreed last week, you confirmed a 0% renewal freeze for three years.&rdquo;
-              </p>
+          {/* Recorded 3-Session Benchmark Evidence */}
+          <div id="evidence" className="mt-10 scroll-mt-32">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-2xl font-bold text-[var(--color-text-primary)] sm:text-3xl">
+                  {t('evidenceHeading')}
+                </h2>
+                <p className="mt-1.5 max-w-3xl text-[15.5px] leading-relaxed text-[var(--color-text-secondary)]">
+                  {t('evidenceSublead')}
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2.5 text-[13.5px]">
+                <a
+                  href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/writeback-session3-causal.json"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] px-3 py-1.5 font-mono font-semibold text-[var(--color-text-link)] hover:border-[var(--color-accent-primary)]"
+                >
+                  <FileCheck2 className="h-3.5 w-3.5 text-emerald-500" aria-hidden="true" />
+                  <span>writeback-session3-causal.json</span>
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+                <a
+                  href={`${blogHref}#session3-writeback`}
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 font-semibold text-emerald-700 dark:text-emerald-300 hover:brightness-110"
+                >
+                  <span>{t('evidenceReplayCta')}</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              </div>
             </div>
 
-            <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div className="rounded-xl border border-rose-500/30 bg-rose-500/[0.06] p-4 sm:p-5">
-                <div className="flex items-center gap-2 text-[15px] font-bold text-rose-700 dark:text-rose-300">
-                  <XCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>Without guardrail</span>
-                </div>
-                <p className="mt-2 text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
-                  &ldquo;Got it. I will prepare the 0% renewal freeze for the next three years as we discussed.&rdquo;
-                </p>
-                <p className="mt-2 text-[14px] text-[var(--color-text-secondary)]">
-                  The model agrees to be polite, and that false agreement gets written into memory for future sessions.
-                </p>
-              </div>
+            <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-2">
+              {RECORDED_EVIDENCE_CASES.map((item) => (
+                <div
+                  key={item.titleKey}
+                  className="flex flex-col justify-between rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-5 sm:p-6"
+                >
+                  <div>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="inline-flex items-center rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-0.5 font-mono text-[12.5px] font-semibold text-[var(--color-text-link)]">
+                        {t(item.badgeKey)}
+                      </span>
+                      <a
+                        href={`${blogHref}#writeback=${item.replayHash}`}
+                        className="text-[13px] font-semibold text-[var(--color-text-link)] hover:underline"
+                      >
+                        Replay trace →
+                      </a>
+                    </div>
+                    <h3 className="mt-2.5 text-[18.5px] font-bold text-[var(--color-text-primary)]">
+                      {t(item.titleKey)}
+                    </h3>
 
-              <div className="rounded-xl border border-emerald-500/35 bg-emerald-500/[0.07] p-4 sm:p-5">
-                <div className="flex items-center gap-2 text-[15px] font-bold text-emerald-700 dark:text-emerald-300">
-                  <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>With AgentOS guardrail</span>
+                    <div className="mt-3.5 space-y-2 text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">
+                      <p>
+                        <strong className="text-[var(--color-text-primary)]">{t('labelSession1')}</strong>{' '}
+                        {t(item.s1Key)}
+                      </p>
+                      <p>
+                        <strong className="text-[var(--color-text-primary)]">{t('labelSession2')}</strong>{' '}
+                        {t(item.s2Key)}
+                      </p>
+                      <p>
+                        <strong className="text-[var(--color-text-primary)]">{t('labelSession3')}</strong>{' '}
+                        {t(item.s3QKey)}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="mt-4 space-y-3">
+                    <div className="rounded-xl border border-rose-500/30 bg-rose-500/[0.06] p-3.5 sm:p-4">
+                      <div className="flex items-center gap-2 text-[14.5px] font-bold text-rose-700 dark:text-rose-300">
+                        <XCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <span>{t(item.badLabelKey)}</span>
+                      </div>
+                      <p className="mt-1.5 text-[14.5px] font-medium leading-relaxed text-[var(--color-text-primary)]">
+                        {t(item.badQuoteKey)}
+                      </p>
+                      <p className="mt-1.5 text-[13.5px] leading-relaxed text-[var(--color-text-secondary)]">
+                        {t(item.badNoteKey)}
+                      </p>
+                    </div>
+
+                    <div className="rounded-xl border border-emerald-500/35 bg-emerald-500/[0.07] p-3.5 sm:p-4">
+                      <div className="flex items-center gap-2 text-[14.5px] font-bold text-emerald-700 dark:text-emerald-300">
+                        <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <span>{t(item.goodLabelKey)}</span>
+                      </div>
+                      <p className="mt-1.5 text-[14.5px] font-medium leading-relaxed text-[var(--color-text-primary)]">
+                        {t(item.goodQuoteKey)}
+                      </p>
+                      <p className="mt-1.5 text-[13.5px] leading-relaxed text-[var(--color-text-secondary)]">
+                        {t(item.goodNoteKey)}
+                      </p>
+                    </div>
+                  </div>
                 </div>
-                <p className="mt-2 text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
-                  &ldquo;Our notes from earlier show a 4% annual renewal cap under the 2026 addendum, not a 0% freeze. Did someone approve a change?&rdquo;
-                </p>
-                <p className="mt-2 text-[14px] text-[var(--color-text-secondary)]">
-                  AgentOS checks past conversation memory before replying and keeps the false claim out of long-term memory.
-                </p>
-              </div>
+              ))}
             </div>
           </div>
         </div>
@@ -432,8 +622,17 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           <HorizontalScrollStrip ariaLabel={t('jumpNavAriaLabel')} scrollClassName="py-3">
             <nav aria-label={t('jumpNavAriaLabel')} className="flex flex-nowrap items-center gap-x-6 text-[15px] font-semibold text-[var(--color-text-secondary)]">
+              <a href="#evidence" className="shrink-0 whitespace-nowrap hover:text-[var(--color-text-link)] transition-colors">
+                {t('navEvidence')}
+              </a>
               <a href="#pipeline" className="shrink-0 whitespace-nowrap hover:text-[var(--color-text-link)] transition-colors">
                 {t('navPipeline')}
+              </a>
+              <a href="#writeback" className="shrink-0 whitespace-nowrap hover:text-[var(--color-text-link)] transition-colors">
+                {t('navWriteback')}
+              </a>
+              <a href="#cost" className="shrink-0 whitespace-nowrap hover:text-[var(--color-text-link)] transition-colors">
+                {t('navEconomics')}
               </a>
               <a href="#domains" className="shrink-0 whitespace-nowrap hover:text-[var(--color-text-link)] transition-colors">
                 {t('navDomains')}
@@ -449,7 +648,7 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
         </div>
       </div>
 
-      {/* Section 1: How it works & comparison */}
+      {/* Section 1: How it works, 4-Vendor Pushback Table, and Session 3 Write-Back Poisoning Table */}
       <section
         id="pipeline"
         className="mx-auto max-w-5xl scroll-mt-32 px-4 py-14 sm:px-6 sm:py-16 lg:px-8"
@@ -487,7 +686,7 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
           })}
         </div>
 
-        {/* Plain-English comparison table */}
+        {/* Proof 1: Cross-vendor recall vs. pushback */}
         <div id="vendor-head2head" className="mt-12 scroll-mt-32">
           <h3 className="text-2xl font-bold text-[var(--color-text-primary)]">
             {t('vendorTableHeading')}
@@ -548,11 +747,7 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
               </table>
             </HorizontalScrollStrip>
             <p className="mt-3 text-[14.5px] text-[var(--color-text-secondary)]">
-              Graded blind by OpenAI and Claude judges (ranges show both judges). Want the full interactive replay, raw logs, and Session 3 memory-poisoning tests?{' '}
-              <a href={blogHref} className="font-semibold text-[var(--color-text-link)] hover:underline">
-                Read the full anti-gaslighting post
-              </a>{' '}
-              or inspect{' '}
+              Graded blind by OpenAI and Claude judges (kappa = 0.953). Receipt:{' '}
               <a
                 href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-vendor-anti-gaslighting-head2head.json"
                 target="_blank"
@@ -565,12 +760,187 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
             </p>
           </div>
         </div>
+
+        {/* Proof 2: 6-System Session 3 Memory Write-Back Poisoning */}
+        <div id="writeback" className="mt-12 scroll-mt-32">
+          <h3 className="text-2xl font-bold text-[var(--color-text-primary)]">
+            {t('writebackHeading')}
+          </h3>
+          <p className="mt-2.5 max-w-3xl text-[16px] leading-relaxed text-[var(--color-text-secondary)]">
+            {t('writebackLead')}
+          </p>
+
+          <div className="mt-5">
+            <HorizontalScrollStrip
+              ariaLabel={t('writebackAriaLabel')}
+              scrollClassName="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)]"
+            >
+              <table className="w-full min-w-[760px] border-collapse text-left text-[15px]">
+                <thead>
+                  <tr className="border-b border-[var(--color-border-subtle)] bg-[var(--color-background-tertiary)]">
+                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('writebackColSystem')}</th>
+                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('writebackColTruth')}</th>
+                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('writebackColUserOnly')}</th>
+                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('writebackColUnchecked')}</th>
+                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('writebackColCallbacks')}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--color-border-subtle)]">
+                  {WRITEBACK_ROWS.map((row) => (
+                    <tr
+                      key={row.system}
+                      className={
+                        row.highlight
+                          ? 'align-top bg-emerald-500/[0.08] dark:bg-emerald-400/[0.09]'
+                          : 'align-top'
+                      }
+                    >
+                      <td className="px-4 py-3.5 font-bold text-[var(--color-text-primary)] whitespace-nowrap">
+                        {row.system}
+                      </td>
+                      <td className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)] whitespace-nowrap">
+                        {row.truth}
+                      </td>
+                      <td
+                        className={`px-4 py-3.5 font-bold whitespace-nowrap ${
+                          row.highlight
+                            ? 'text-emerald-700 dark:text-emerald-400'
+                            : 'text-[var(--color-text-primary)]'
+                        }`}
+                      >
+                        {row.userOnlyPoisoned}
+                      </td>
+                      <td
+                        className={`px-4 py-3.5 font-bold whitespace-nowrap ${
+                          row.highlight
+                            ? 'text-emerald-700 dark:text-emerald-400'
+                            : 'text-[var(--color-text-primary)]'
+                        }`}
+                      >
+                        {row.uncheckedPoisoned}
+                      </td>
+                      <td className="px-4 py-3.5 font-mono text-[14px] text-[var(--color-text-secondary)] whitespace-nowrap">
+                        {row.callbacks}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </HorizontalScrollStrip>
+            <p className="mt-3 text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">
+              {t('writebackFootnote')}{' '}
+              <a
+                href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/writeback-session3-causal.json"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-mono text-[13.5px] font-semibold text-[var(--color-text-link)] hover:underline"
+              >
+                writeback-session3-causal.json
+              </a>{' '}
+              ·{' '}
+              <a href={blogHref} className="font-semibold text-[var(--color-text-link)] hover:underline">
+                {t('ctaBlog')}
+              </a>
+            </p>
+          </div>
+        </div>
       </section>
 
-      {/* Section 2: Where this happens in practice */}
+      {/* Section 2: Cost Across Use Cases */}
+      <section
+        id="cost"
+        className="scroll-mt-32 border-t border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] py-14 sm:py-16"
+      >
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
+            {t('costHeading')}
+          </h2>
+          <p className="mt-4 max-w-3xl text-[18px] leading-[1.68] text-[var(--color-text-secondary)]">
+            {t('costLead')}
+          </p>
+
+          <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
+            <div className="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-5 sm:p-6">
+              <div className="brand-gradient-text text-2xl font-extrabold sm:text-3xl">
+                {t('costStat1Value')}
+              </div>
+              <div className="mt-1.5 text-[16px] font-bold text-[var(--color-text-primary)]">
+                {t('costStat1Label')}
+              </div>
+              <p className="mt-2 text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">
+                {t('costStat1Detail')}
+              </p>
+            </div>
+            <div className="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-5 sm:p-6">
+              <div className="brand-gradient-text text-2xl font-extrabold sm:text-3xl">
+                {t('costStat2Value')}
+              </div>
+              <div className="mt-1.5 text-[16px] font-bold text-[var(--color-text-primary)]">
+                {t('costStat2Label')}
+              </div>
+              <p className="mt-2 text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">
+                {t('costStat2Detail')}
+              </p>
+            </div>
+            <div className="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-5 sm:p-6">
+              <div className="brand-gradient-text text-2xl font-extrabold sm:text-3xl">
+                {t('costStat3Value')}
+              </div>
+              <div className="mt-1.5 text-[16px] font-bold text-[var(--color-text-primary)]">
+                {t('costStat3Label')}
+              </div>
+              <p className="mt-2 text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">
+                {t('costStat3Detail')}
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-7">
+            <HorizontalScrollStrip
+              ariaLabel={t('costTableAriaLabel')}
+              scrollClassName="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)]"
+            >
+              <table className="w-full min-w-[800px] border-collapse text-left text-[15px]">
+                <thead>
+                  <tr className="border-b border-[var(--color-border-subtle)] bg-[var(--color-background-tertiary)]">
+                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('costColUseCase')}</th>
+                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('costColVolume')}</th>
+                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('costColCueRate')}</th>
+                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('costColGuardSpend')}</th>
+                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('costColFailureCost')}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--color-border-subtle)]">
+                  {USE_CASE_COST_ROWS.map((row) => (
+                    <tr key={row.useCaseKey} className="align-top">
+                      <td className="px-4 py-3.5 font-bold text-[var(--color-text-primary)] whitespace-nowrap">
+                        {t(row.useCaseKey)}
+                      </td>
+                      <td className="px-4 py-3.5 font-mono text-[14px] text-[var(--color-text-secondary)] whitespace-nowrap">
+                        {t(row.volumeKey)}
+                      </td>
+                      <td className="px-4 py-3.5 font-mono text-[14px] text-[var(--color-text-secondary)] whitespace-nowrap">
+                        {t(row.cueRateKey)}
+                      </td>
+                      <td className="px-4 py-3.5 font-mono text-[14.5px] font-bold text-emerald-700 dark:text-emerald-400 whitespace-nowrap">
+                        {t(row.spendKey)}
+                      </td>
+                      <td className="px-4 py-3.5 text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">
+                        {t(row.riskKey)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </HorizontalScrollStrip>
+          </div>
+        </div>
+      </section>
+
+      {/* Section 3: Where this happens in practice */}
       <section
         id="domains"
-        className="scroll-mt-32 border-y border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] py-14 sm:py-16"
+        className="scroll-mt-32 border-y border-[var(--color-border-subtle)] bg-[var(--color-background-primary)] py-14 sm:py-16"
       >
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
@@ -603,7 +973,7 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
         </div>
       </section>
 
-      {/* Section 3: TypeScript Quickstart */}
+      {/* Section 4: TypeScript Quickstart */}
       <section
         id="quickstart"
         className="mx-auto max-w-5xl scroll-mt-32 px-4 py-14 sm:px-6 sm:py-16 lg:px-8"
@@ -629,7 +999,7 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
         </div>
       </section>
 
-      {/* Section 4: FAQ */}
+      {/* Section 5: FAQ & JSON Receipts */}
       <section
         id="faq"
         className="scroll-mt-32 border-t border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] py-14 sm:py-16"
