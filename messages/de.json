@@ -1129,14 +1129,14 @@
     "ctaSeeRunJsons": "agentos-bench auf GitHub ansehen",
     "ctaBenchmarksPage": "Vollständige Benchmark-Referenz",
     "footnote": "Weitere veröffentlichte LongMemEval-S-Werte sind agentmemory 96.2% (Reader GPT-4o), Mastra OM 94.9% (Reader gpt-5-mini) und Supermemory 85.2% (Reader gemini-3-pro). Das Leaderboard von agentos-bench führt jede Zeile mit Reader und Quelle auf.",
-    "highlightGuardrailTitle": "Anti-Sykophantie- & Falschprämissen-Guardrail",
+    "highlightGuardrailTitle": "Anti-Gaslighting-Guardrail",
     "highlightGuardrailValue": "0% → 90.6%",
-    "highlightGuardrailDetail": "Verhindert, dass Nutzer eine KI versehentlich oder absichtlich durch Gaslighting dazu bringen, nie geschehene Dinge zu halluzinieren oder aus Höflichkeit dem eigenen Gedächtnis zu widersprechen (Sykophantie). Standardmäßig AN bei gmi() & souledAgent() mit kognitivem Speicher (Opt-out: premiseGuard: false; Opt-in bei AgentOS/generateText). Blinder Doppel-Judge (16 Personas, 256 Turns): 0% → 90.6% OpenAI gpt-6.2-sol, 3.1% → 84.4% Claude claude-sonnet-5-5, 16/16 erfundene Behauptungen · 100% → 3.1% Nachgeben · +82 ms · +$0.0014/16 Turns (~110 Konv./$1; $0 & <0.1 ms normale Turns)",
+    "highlightGuardrailDetail": "Hindert Agenten daran, falschen Behauptungen über frühere Chats zuzustimmen und sie ins Langzeitgedächtnis zu schreiben. Bei AgentOS GMIs standardmäßig aktiv: steigert den Widerspruch von 0% auf 84.4%–90.6% (16/16 erfundene Behauptungen von OpenAI- und Claude-Blind-Judges erkannt), ohne zusätzliche Aufrufe bei normalen Nachrichten.",
     "highlightBoundedTitle": "Begrenzter 500-Session-Abruf",
     "highlightBoundedValue": "4.65x",
     "highlightBoundedDetail": "Schnellerer begrenzter Entity-Graph-Walk auf 500-Session LongMemEval-M (9,302s → 2,000s, 0 Fehler) · separat 93.3% (28/30) Hybrid- + Rerank-Genauigkeit auf 30 ungesehenen LongMemEval-S-Anfragen",
     "visualTablistLabel": "Verifizierte Architekturdiagramme",
-    "visualTabGuardrail": "PremiseContradictionGuardrail",
+    "visualTabGuardrail": "Anti-Gaslighting-Guardrail",
     "visualTabRecall": "Begrenzter 500-Session-Abruf",
     "visualInspectGmi": "GMI-Guardrails ansehen",
     "visualGuardrailAlt": "Sykophantie vor dem Speichern stoppen: PremiseContradictionGuardrail hebt Falschprämissen-Widerspruch von 0% auf 90.6% im OpenAI-Judge (100% auf 3.1% Nachgeben) bei +$0.0014 pro Konversation.",
@@ -1153,7 +1153,11 @@
     "bannerDismissAria": "Ankündigungsbanner schließen",
     "flagshipAlt": "Drei-Panel-Benchmark-Übersicht zu LongMemEval-S N=500 Genauigkeit (85.6% geroutet, 84.4% einzelner gpt-6.2-sol, 84.2% einzelner gpt-4o), 4-Anbieter-Geschwindigkeit und -Kosten auf 20 Fällen (100.0% 20/20, 48.9s, ~$0.0135 pro Fall inkl. Embeddings / $0.0115 ohne Embeddings, 1.5x–9.8x schneller und bis zu 4.6x günstiger gegenüber Mastra, ElizaOS und Mem0; sowie 93.3% 28/30 Oracle-Gleichstand) und Persona-Anti-Gaslighting-Pushback (84.4%–87.5% Guarded GMI im 4-Anbieter-Vergleich gegenüber 0% bei Mastra OM, ElizaOS und Dense Vector RAG sowie 6.3% bei Mem0 OSS; 84.4%–90.6% in der 16-Persona-Ablation; 100% bei erfundenen Aussagen).",
     "flagshipCaption": "Direkter Vergleich über alle 500 LongMemEval-S-Fälle, den Live-Pareto-Lauf mit vier Anbietern sowie den 16-Persona-Test gegen falsche Prämissen. Klicken Sie auf die Grafik für alle Tabellen und JSON-Belege unter /evals.",
-    "citationsStripHeading": "Primärquellen & verifizierte Ergebnis-Belege"
+    "citationsStripHeading": "Primärquellen & verifizierte Ergebnis-Belege",
+    "bannerCtaWhatIsIt": "Was ist das? →",
+    "ctaWhatIsGaslighting": "Was ist KI-Gaslighting?",
+    "ctaWhyGaslightingHappens": "Warum es passiert & Replay",
+    "ctaGraphRagRead": "GraphRAG-Profiling"
   },
   "paracosmBanner": {
     "ariaVisit": "Paracosm: paracosm.agentos.sh besuchen",
@@ -1463,7 +1467,11 @@
     "vendorGaslightPushbackCol": "Pushback (OpenAI / Claude)",
     "vendorGaslightRolloverCol": "Blindes Nachgeben (OpenAI / Claude)",
     "vendorReceiptSuite": "Live-4-Anbieter-Vergleich gegen sitzungsübergreifendes Gaslighting",
-    "vendorReceiptSummary": "16 Personas · 256 Turns/System · 32 Fallen · Guarded GMI 87.5% OpenAI / 84.4% Claude (+2/32 gemischt) Pushback (16/16 erfunden) gegenüber Mastra 0/32, ElizaOS 0/32, Mem0 2/32 (gpt-6.3-astra + claude-sonnet-5-5, Kappa = 0.953 auf 140 Falschprämissen-Items)"
+    "vendorReceiptSummary": "16 Personas · 256 Turns/System · 32 Fallen · Guarded GMI 87.5% OpenAI / 84.4% Claude (+2/32 gemischt) Pushback (16/16 erfunden) gegenüber Mastra 0/32, ElizaOS 0/32, Mem0 2/32 (gpt-6.3-astra + claude-sonnet-5-5, Kappa = 0.953 auf 140 Falschprämissen-Items)",
+    "ctaWhatIsGaslighting": "Was ist KI-Gaslighting?",
+    "ctaWhyGaslightingHappens": "Warum es passiert & Replay",
+    "ctaFourSystemStudy": "4-System-Vergleich",
+    "ctaHowGuardrailWorks": "Wie das Guardrail funktioniert"
   },
   "antiGaslightingPage": {
     "metaTitle": "Anti-Gaslighting- & Falschprämissen-Guardrail (PremiseContradictionGuardrail) | AgentOS",

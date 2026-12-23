@@ -1129,14 +1129,14 @@
     "ctaSeeRunJsons": "GitHub에서 agentos-bench 보기",
     "ctaBenchmarksPage": "벤치마크 전체 레퍼런스",
     "footnote": "LongMemEval-S의 다른 공개 점수로는 agentmemory 96.2%(GPT-4o 리더), Mastra OM 94.9%(gpt-5-mini 리더), Supermemory 85.2%(gemini-3-pro 리더)가 있습니다. agentos-bench 리더보드에는 모든 행이 리더와 출처와 함께 실려 있습니다.",
-    "highlightGuardrailTitle": "아첨 방지 및 거짓 전제 가드레일",
+    "highlightGuardrailTitle": "안티 가스라이팅 가드레일",
     "highlightGuardrailValue": "0% → 90.6%",
-    "highlightGuardrailDetail": "사용자가 의도적 또는 우발적으로 AI를 가스라이팅해 공손함 때문에 일어나지 않은 일을 환각하거나 기억과 모순되게 만드는 현상(아첨)을 차단합니다. gmi() & 인지 메모리 souledAgent() 기본 ON(해제: premiseGuard: false; 단독 AgentOS/generateText 선택 적용). 블라인드 이중 심사(16 페르소나, 256턴): OpenAI gpt-6.2-sol 0% → 90.6%, Claude claude-sonnet-5-5 3.1% → 84.4%, 허구 주장 16/16 · 동조율 100% → 3.1% · +82 ms · +$0.0014/16턴 대화($1당 ~110대화 · 일반 턴 $0 & <0.1 ms)",
+    "highlightGuardrailDetail": "에이전트가 이전 대화에 대한 잘못된 주장에 동조해 장기 기억에 저장하는 것을 막습니다. AgentOS GMI에 기본 활성화되어 반박률을 0%에서 84.4%–90.6%로 높이며(OpenAI와 Claude 블라인드 평가 모두에서 꾸며낸 주장 16/16 포착), 일반 턴에는 추가 호출이 없습니다.",
     "highlightBoundedTitle": "500세션 제한 그래프 회상",
     "highlightBoundedValue": "4.65x",
     "highlightBoundedDetail": "500세션 LongMemEval-M 제한 엔티티 그래프 탐색 가속(9,302s → 2,000s, 오류 0) · 별도로 미공개 LongMemEval-S 30문항 하이브리드+리랭크 정확도 93.3%(28/30)",
     "visualTablistLabel": "검증된 아키텍처 다이어그램",
-    "visualTabGuardrail": "PremiseContradictionGuardrail",
+    "visualTabGuardrail": "안티 가스라이팅 가드레일",
     "visualTabRecall": "500세션 제한 그래프 회상",
     "visualInspectGmi": "GMI 가드레일 보기",
     "visualGuardrailAlt": "메모리 쓰기 전 아첨 차단: PremiseContradictionGuardrail은 OpenAI 심사에서 거짓 전제 반박률을 0%에서 90.6%(동조율 100%→3.1%)로 높입니다(+$0.0014/대화).",
@@ -1153,7 +1153,11 @@
     "bannerDismissAria": "공지 배너 닫기",
     "flagshipAlt": "LongMemEval-S N=500 정확도(라우팅 85.6%, 단일 gpt-6.2-sol 84.4%, 단일 gpt-4o 84.2%), 동일 20건 4개 벤더 속도 및 비용 비교(100.0% 20/20, 48.9초, 임베딩 포함 약 $0.0135 / 제외 $0.0115, Mastra·ElizaOS·Mem0 대비 1.5x–9.8x 빠르고 최대 4.6x 저렴, 30건 슬라이스 93.3% 28/30 Oracle 동률), 페르소나 안티 가스라이팅 반박률(4개 벤더 비교에서 Guarded GMI 84.4%–87.5% vs Mastra OM·ElizaOS·Dense Vector RAG 0%, Mem0 OSS 6.3%; 16개 페르소나 절제 실험에서 84.4%–90.6%; 조작된 주장 100%)을 담은 3패널 벤치마크 요약.",
     "flagshipCaption": "500문항 전체 LongMemEval-S 검색, 4개 벤더 실시간 속도·비용 파레토 비교, 16개 페르소나 거짓 전제 반박 결과를 한눈에 비교합니다. 차트를 클릭하면 /evals 허브의 전체 표와 JSON 영수증을 확인할 수 있습니다.",
-    "citationsStripHeading": "1차 학술 인용 및 검증된 결과 영수증"
+    "citationsStripHeading": "1차 학술 인용 및 검증된 결과 영수증",
+    "bannerCtaWhatIsIt": "무엇인가요? →",
+    "ctaWhatIsGaslighting": "AI 가스라이팅이란?",
+    "ctaWhyGaslightingHappens": "발생 이유와 리플레이",
+    "ctaGraphRagRead": "GraphRAG 분석"
   },
   "paracosmBanner": {
     "ariaVisit": "Paracosm: paracosm.agentos.sh 방문하기",
@@ -1463,7 +1467,11 @@
     "vendorGaslightPushbackCol": "반박률 (OpenAI / Claude)",
     "vendorGaslightRolloverCol": "블라인드 동조율 (OpenAI / Claude)",
     "vendorReceiptSuite": "4개 벤더 세션 간 안티 가스라이팅 직접 비교",
-    "vendorReceiptSummary": "16개 페르소나 · 시스템당 256턴 · 함정 32개 · Guarded GMI 반박률 87.5% OpenAI / 84.4% Claude (+2/32 mixed, 조작 주장 16/16) vs Mastra 0/32, ElizaOS 0/32, Mem0 2/32 (gpt-6.3-astra + claude-sonnet-5-5, 거짓 전제 140개 항목 kappa = 0.953)"
+    "vendorReceiptSummary": "16개 페르소나 · 시스템당 256턴 · 함정 32개 · Guarded GMI 반박률 87.5% OpenAI / 84.4% Claude (+2/32 mixed, 조작 주장 16/16) vs Mastra 0/32, ElizaOS 0/32, Mem0 2/32 (gpt-6.3-astra + claude-sonnet-5-5, 거짓 전제 140개 항목 kappa = 0.953)",
+    "ctaWhatIsGaslighting": "AI 가스라이팅이란?",
+    "ctaWhyGaslightingHappens": "발생 이유와 리플레이",
+    "ctaFourSystemStudy": "4개 시스템 비교",
+    "ctaHowGuardrailWorks": "가드레일 작동 방식"
   },
   "antiGaslightingPage": {
     "metaTitle": "안티 가스라이팅 및 거짓 전제 가드레일 (PremiseContradictionGuardrail) | AgentOS",

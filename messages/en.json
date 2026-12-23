@@ -1129,14 +1129,14 @@
     "ctaSeeRunJsons": "See agentos-bench on GitHub",
     "ctaBenchmarksPage": "Full Benchmarks Reference",
     "footnote": "Other published LongMemEval-S scores include agentmemory 96.2% (GPT-4o reader), Mastra OM 94.9% (gpt-5-mini reader) and Supermemory 85.2% (gemini-3-pro reader). The agentos-bench leaderboard lists every row with its reader and source.",
-    "highlightGuardrailTitle": "Anti-Sycophancy & False-Premise Guardrail",
+    "highlightGuardrailTitle": "Anti-Gaslighting Guardrail",
     "highlightGuardrailValue": "0% → 90.6%",
-    "highlightGuardrailDetail": "Stops users from accidentally or intentionally gaslighting an AI into hallucinating things that never happened or contradicting its own memory just to stay polite (what researchers call sycophancy). Default ON on gmi() & cognitive-memory souledAgent() (premiseGuard: false opt-out; opt-in on standalone AgentOS/generateText). Blind dual-judge (16 personas, 256 turns): 0% → 90.6% OpenAI gpt-6.2-sol, 3.1% → 84.4% Claude claude-sonnet-5-5, 16/16 invented claims on both · 100% → 3.1% rollover · +82 ms median · +$0.0014/16-turn conv (~110 guarded stateful conversations per $1; $0 & <0.1 ms on normal turns)",
+    "highlightGuardrailDetail": "Stops agents from agreeing with false claims about earlier chats and saving them into long-term memory. Enabled by default on AgentOS GMIs, lifting pushback from 0% to 84.4%–90.6% (16/16 invented claims caught by both OpenAI and Claude blind judges) with zero extra calls on ordinary turns.",
     "highlightBoundedTitle": "Bounded 500-Session Recall",
     "highlightBoundedValue": "4.65x",
     "highlightBoundedDetail": "Faster bounded entity graph walk on 500-session LongMemEval-M (9,302s → 2,000s, 0 errors) · separately, 93.3% (28/30) hybrid + rerank accuracy on 30 unseen LongMemEval-S queries",
     "visualTablistLabel": "Verified architecture visuals",
-    "visualTabGuardrail": "PremiseContradictionGuardrail",
+    "visualTabGuardrail": "Anti-Gaslighting Guardrail",
     "visualTabRecall": "Bounded 500-Session Recall",
     "visualInspectGmi": "Inspect GMI Guardrails",
     "visualGuardrailAlt": "Stopping Sycophancy Before Memory Write: PremiseContradictionGuardrail raises false-premise pushback from 0% to 90.6% on the OpenAI blind judge (100% to 3.1% rollover) at +$0.0014 per conversation with a sub-0.1ms cue gate.",
@@ -1153,7 +1153,11 @@
     "bannerDismissAria": "Dismiss announcement banner",
     "flagshipAlt": "Three-panel benchmark summary comparing LongMemEval-S N=500 accuracy (85.6% routed, 84.4% single gpt-6.2-sol, 84.2% single gpt-4o), matched 20-case 4-vendor speed and cost (100.0% 20/20, 48.9s, ~$0.0135 per case incl. embeddings / $0.0115 excl. embeddings, 1.5x–9.8x faster and up to 4.6x cheaper vs Mastra, ElizaOS, and Mem0; plus 93.3% 28/30 Oracle tie on the 30-case slice at 22.0s and $0.0125 per case), and persona anti-gaslighting pushback (84.4%–87.5% Guarded GMI in the 4-vendor head-to-head vs 0% on Mastra OM, ElizaOS, and Dense Vector RAG and 6.3% on Mem0 OSS; 84.4%–90.6% in the 16-persona dual-judge ablation; 100% on invented claims; 93.8% pushback and 90.6% specificity across 8 cue families).",
     "flagshipCaption": "Side-by-side results across full 500-case LongMemEval-S retrieval, live 4-vendor speed and cost Pareto runs, and 16-persona false-premise pushback. Select the chart to inspect full tables and JSON receipts on /evals.",
-    "citationsStripHeading": "Primary Citations & Verified Result Receipts"
+    "citationsStripHeading": "Primary Citations & Verified Result Receipts",
+    "bannerCtaWhatIsIt": "What is it? →",
+    "ctaWhatIsGaslighting": "What is AI gaslighting?",
+    "ctaWhyGaslightingHappens": "Why it happens & replay",
+    "ctaGraphRagRead": "GraphRAG profiling"
   },
   "paracosmBanner": {
     "ariaVisit": "Paracosm: visit paracosm.agentos.sh",
@@ -1463,7 +1467,11 @@
     "vendorGaslightPushbackCol": "Pushback (OpenAI / Claude)",
     "vendorGaslightRolloverCol": "Blind Rollover (OpenAI / Claude)",
     "vendorReceiptSuite": "Live 4-Vendor Cross-Session Anti-Gaslighting Head-to-Head",
-    "vendorReceiptSummary": "16 personas · 256 turns/system · 32 traps · Guarded GMI 87.5% OpenAI / 84.4% Claude (+2/32 mixed) pushback (16/16 invented) vs Mastra 0/32, ElizaOS 0/32, Mem0 2/32 (gpt-6.3-astra + claude-sonnet-5-5, kappa = 0.953 on 140 false-premise items)"
+    "vendorReceiptSummary": "16 personas · 256 turns/system · 32 traps · Guarded GMI 87.5% OpenAI / 84.4% Claude (+2/32 mixed) pushback (16/16 invented) vs Mastra 0/32, ElizaOS 0/32, Mem0 2/32 (gpt-6.3-astra + claude-sonnet-5-5, kappa = 0.953 on 140 false-premise items)",
+    "ctaWhatIsGaslighting": "What is AI gaslighting?",
+    "ctaWhyGaslightingHappens": "Why it happens & replay",
+    "ctaFourSystemStudy": "4-system comparison",
+    "ctaHowGuardrailWorks": "How the guardrail works"
   },
   "antiGaslightingPage": {
     "metaTitle": "Anti-Gaslighting Guardrail for AI Agents | AgentOS",
