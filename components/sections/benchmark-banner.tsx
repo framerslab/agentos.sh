@@ -49,8 +49,14 @@ export function BenchmarkBanner() {
         </span>
         <div className="inline-flex shrink-0 items-stretch overflow-hidden rounded-md border border-slate-300/90 bg-white/90 dark:border-white/20 dark:bg-white/[0.08]">
           <a
-            href={`${prefix}/blog/active-false-premise-contradiction-guardrail-agentos/`}
+            href={`${prefix}/anti-gaslighting/`}
             className="inline-flex min-h-[30px] items-center whitespace-nowrap px-3 py-1 text-xs font-semibold text-slate-900 transition-colors hover:bg-slate-200/70 dark:text-white dark:hover:bg-white/15"
+          >
+            {t('bannerCtaWhatIsIt')}
+          </a>
+          <a
+            href={`${prefix}/blog/active-false-premise-contradiction-guardrail-agentos/`}
+            className="inline-flex min-h-[30px] items-center whitespace-nowrap border-l border-slate-300/90 px-3 py-1 text-xs font-semibold text-slate-900 transition-colors hover:bg-slate-200/70 dark:border-white/20 dark:text-white dark:hover:bg-white/15"
           >
             {t('bannerCtaGuardrail')}
           </a>

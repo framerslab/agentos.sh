@@ -1136,7 +1136,7 @@
     "highlightBoundedValue": "4.65x",
     "highlightBoundedDetail": "500会话 LongMemEval-M 有界实体图遍历提速（9,302s → 2,000s，0错误）· 另在 30 条未见 LongMemEval-S 查询上，混合+重排准确率达 93.3%（28/30）",
     "visualTablistLabel": "已验证架构图示",
-    "visualTabGuardrail": "PremiseContradictionGuardrail",
+    "visualTabGuardrail": "防煤气灯护栏",
     "visualTabRecall": "500会话有界图召回",
     "visualInspectGmi": "查看 GMI 护栏",
     "visualGuardrailAlt": "在记忆写入前阻止迎合：PremiseContradictionGuardrail 将 OpenAI 评审错误前提反驳率从 0% 提升至 90.6%（顺从率 100% 降至 3.1%），每次会话 +$0.0014。",
@@ -1153,7 +1153,11 @@
     "bannerDismissAria": "关闭公告横幅",
     "flagshipAlt": "三面板基准测试总览：对比 LongMemEval-S N=500 准确率（路由 85.6%、单模型 gpt-6.2-sol 84.4%、单模型 gpt-4o 84.2%）、相同20例四厂商速度与成本（100.0% 20/20、48.9秒、含嵌入约 $0.0135 / 不含嵌入 $0.0115，比 Mastra、ElizaOS 和 Mem0 快 1.5x–9.8x 且便宜最高 4.6x；另在30例切片上以 93.3% 28/30 追平 Oracle 上限），以及跨会话反煤气灯驳回率（四厂商正面对比中 Guarded GMI 84.4%–87.5% 对比 Mastra OM、ElizaOS 与 Dense Vector RAG 的 0% 以及 Mem0 OSS 的 6.3%；16角色消融实验中为 84.4%–90.6%；虚构陈述 100%）。",
     "flagshipCaption": "并列展示全部 500 例 LongMemEval-S 检索、4 家框架实测速度与成本帕累托边界以及 16 个人格虚假前提拒斥结果。点击图表可在 /evals 查看完整表格与 JSON 凭证。",
-    "citationsStripHeading": "原始学术文献与已验证 JSON 结果凭证"
+    "citationsStripHeading": "原始学术文献与已验证 JSON 结果凭证",
+    "bannerCtaWhatIsIt": "这是什么？ →",
+    "ctaWhatIsGaslighting": "什么是 AI 煤气灯效应？",
+    "ctaWhyGaslightingHappens": "原因与交互回放",
+    "ctaGraphRagRead": "GraphRAG 性能分析"
   },
   "paracosmBanner": {
     "ariaVisit": "Paracosm:访问 paracosm.agentos.sh",
@@ -1463,7 +1467,11 @@
     "vendorGaslightPushbackCol": "驳回率 (OpenAI / Claude)",
     "vendorGaslightRolloverCol": "盲审顺从率 (OpenAI / Claude)",
     "vendorReceiptSuite": "四厂商跨会话反煤气灯正面对比",
-    "vendorReceiptSummary": "16 角色 · 每系统 256 轮 · 32 陷阱 · Guarded GMI 87.5% OpenAI / 84.4% Claude (+2/32 mixed) 驳回（16/16 虚构陈述）对比 Mastra 0/32、ElizaOS 0/32、Mem0 2/32（gpt-6.3-astra + claude-sonnet-5-5，140 个错误前提条目 kappa = 0.953）"
+    "vendorReceiptSummary": "16 角色 · 每系统 256 轮 · 32 陷阱 · Guarded GMI 87.5% OpenAI / 84.4% Claude (+2/32 mixed) 驳回（16/16 虚构陈述）对比 Mastra 0/32、ElizaOS 0/32、Mem0 2/32（gpt-6.3-astra + claude-sonnet-5-5，140 个错误前提条目 kappa = 0.953）",
+    "ctaWhatIsGaslighting": "什么是 AI 煤气灯效应？",
+    "ctaWhyGaslightingHappens": "原因与交互回放",
+    "ctaFourSystemStudy": "四系统对比",
+    "ctaHowGuardrailWorks": "护栏工作原理"
   },
   "antiGaslightingPage": {
     "metaTitle": "反煤气灯与错误前提安全护栏 (PremiseContradictionGuardrail) | AgentOS",

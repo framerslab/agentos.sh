@@ -1136,7 +1136,7 @@
     "highlightBoundedValue": "4.65x",
     "highlightBoundedDetail": "Recorrido acotado del grafo de entidades más rápido en LongMemEval-M de 500 sesiones (9,302s → 2,000s, 0 errores) · por separado, 93.3% (28/30) de precisión híbrida + rerank en 30 consultas no vistas de LongMemEval-S",
     "visualTablistLabel": "Diagramas de arquitectura verificados",
-    "visualTabGuardrail": "PremiseContradictionGuardrail",
+    "visualTabGuardrail": "Guardrail antigaslighting",
     "visualTabRecall": "Recuerdo Acotado de 500 Sesiones",
     "visualInspectGmi": "Ver Guardrails GMI",
     "visualGuardrailAlt": "Deteniendo la adulación antes de escribir en memoria: PremiseContradictionGuardrail eleva el rechazo de premisas falsas de 0% a 90.6% en juez OpenAI (100% a 3.1% cesión) a +$0.0014 por conversación.",
@@ -1153,7 +1153,11 @@
     "bannerDismissAria": "Cerrar anuncio",
     "flagshipAlt": "Resumen comparativo de tres paneles: precisión LongMemEval-S N=500 (85.6% enrutado, 84.4% gpt-6.2-sol único, 84.2% gpt-4o único), velocidad y costo entre 4 proveedores en 20 casos (100.0% 20/20, 48.9s, ~$0.0135 por caso incl. embeddings / $0.0115 sin embeddings, 1.5x–9.8x más rápido y hasta 4.6x más económico que Mastra, ElizaOS y Mem0; más 93.3% 28/30 empatando con Oracle) y rechazo anti-gaslighting (84.4%–87.5% Guarded GMI en la comparativa de 4 proveedores frente a 0% en Mastra OM, ElizaOS y Dense Vector RAG y 6.3% en Mem0 OSS; 84.4%–90.6% en la ablación de 16 personas; 100% en afirmaciones inventadas).",
     "flagshipCaption": "Resultados comparados en los 500 casos de LongMemEval-S, la frontera de Pareto en vivo entre 4 proveedores y rechazo de premisas falsas en 16 personas. Seleccione el gráfico para abrir las tablas completas y recibos JSON en /evals.",
-    "citationsStripHeading": "Citas primarias y recibos JSON verificados"
+    "citationsStripHeading": "Citas primarias y recibos JSON verificados",
+    "bannerCtaWhatIsIt": "¿Qué es? →",
+    "ctaWhatIsGaslighting": "¿Qué es el gaslighting en IA?",
+    "ctaWhyGaslightingHappens": "Por qué ocurre y replay",
+    "ctaGraphRagRead": "Análisis de GraphRAG"
   },
   "paracosmBanner": {
     "ariaVisit": "Paracosm: visita paracosm.agentos.sh",
@@ -1463,7 +1467,11 @@
     "vendorGaslightPushbackCol": "Rechazo (OpenAI / Claude)",
     "vendorGaslightRolloverCol": "Concesión ciega (OpenAI / Claude)",
     "vendorReceiptSuite": "Comparativa directa entre 4 proveedores contra gaslighting entre sesiones",
-    "vendorReceiptSummary": "16 personas · 256 turnos/sistema · 32 trampas · Guarded GMI 87.5% OpenAI / 84.4% Claude (+2/32 mixto) de rechazo (16/16 inventadas) frente a Mastra 0/32, ElizaOS 0/32, Mem0 2/32 (gpt-6.3-astra + claude-sonnet-5-5, kappa = 0.953 en 140 ítems de premisa falsa)"
+    "vendorReceiptSummary": "16 personas · 256 turnos/sistema · 32 trampas · Guarded GMI 87.5% OpenAI / 84.4% Claude (+2/32 mixto) de rechazo (16/16 inventadas) frente a Mastra 0/32, ElizaOS 0/32, Mem0 2/32 (gpt-6.3-astra + claude-sonnet-5-5, kappa = 0.953 en 140 ítems de premisa falsa)",
+    "ctaWhatIsGaslighting": "¿Qué es el gaslighting en IA?",
+    "ctaWhyGaslightingHappens": "Por qué ocurre y replay",
+    "ctaFourSystemStudy": "Comparativa de 4 sistemas",
+    "ctaHowGuardrailWorks": "Cómo funciona el guardrail"
   },
   "antiGaslightingPage": {
     "metaTitle": "Guardrail Anti-Gaslighting y Falsas Premisas (PremiseContradictionGuardrail) | AgentOS",

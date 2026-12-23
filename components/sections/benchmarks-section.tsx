@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { useLocale, useTranslations } from 'next-intl'
-import { ArrowRight, ExternalLink, Trophy, Github, ShieldCheck } from 'lucide-react'
+import { ArrowRight, BookOpen, ExternalLink, Trophy, Github, ShieldCheck } from 'lucide-react'
 import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip'
 
 /**
@@ -311,12 +311,20 @@ export function BenchmarksSection() {
                 {t('highlightGuardrailDetail')}
               </div>
             </div>
-            <div className="mt-4">
+            <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
               <a
                 href={`${prefix}/anti-gaslighting/`}
                 className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--color-text-link)] hover:underline"
               >
-                <span>{t('visualInspectGmi')}</span>
+                <span>{t('ctaWhatIsGaslighting')}</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+              <a
+                href={`${prefix}/blog/active-false-premise-contradiction-guardrail-agentos/`}
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--color-text-secondary)] hover:text-[var(--color-text-link)] hover:underline"
+              >
+                <BookOpen className="h-4 w-4" aria-hidden="true" />
+                <span>{t('ctaWhyGaslightingHappens')}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </a>
             </div>
@@ -418,13 +426,43 @@ export function BenchmarksSection() {
                 </div>
               </HorizontalScrollStrip>
             </div>
-            <a
-              href={`${prefix}/anti-gaslighting/`}
-              className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-[var(--color-text-link)] hover:underline"
-            >
-              <span>{t('visualInspectGmi')}</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </a>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              {activeVisual === 'guardrail' ? (
+                <>
+                  <a
+                    href={`${prefix}/anti-gaslighting/`}
+                    className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-[var(--color-text-link)] hover:underline"
+                  >
+                    <span>{t('ctaWhatIsGaslighting')}</span>
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </a>
+                  <a
+                    href={`${prefix}/blog/active-false-premise-contradiction-guardrail-agentos/`}
+                    className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-[var(--color-text-secondary)] hover:text-[var(--color-text-link)] hover:underline"
+                  >
+                    <span>{t('ctaWhyGaslightingHappens')}</span>
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </a>
+                </>
+              ) : (
+                <>
+                  <a
+                    href={`${prefix}/gmi/`}
+                    className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-[var(--color-text-link)] hover:underline"
+                  >
+                    <span>{t('ctaPersonasSizing')}</span>
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </a>
+                  <a
+                    href={`${prefix}/blog/how-we-benchmark-agentos-memory-and-graphrag/`}
+                    className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-[var(--color-text-secondary)] hover:text-[var(--color-text-link)] hover:underline"
+                  >
+                    <span>{t('ctaGraphRagRead')}</span>
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </a>
+                </>
+              )}
+            </div>
           </div>
 
           <figure
@@ -751,7 +789,19 @@ export function BenchmarksSection() {
             className="inline-flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-6 py-3 text-sm font-medium text-[var(--color-text-primary)] transition-all hover:border-emerald-400"
           >
             <ShieldCheck className="h-4 w-4 text-emerald-500" aria-hidden />
-            {t('visualInspectGmi')}
+            {t('ctaWhatIsGaslighting')}
+            <ArrowRight className="h-4 w-4" aria-hidden />
+          </a>
+          <a
+            href={
+              locale === 'en'
+                ? '/blog/active-false-premise-contradiction-guardrail-agentos/'
+                : `/${locale}/blog/active-false-premise-contradiction-guardrail-agentos/`
+            }
+            className="inline-flex items-center gap-2 rounded-full border border-[var(--color-border-subtle)] px-6 py-3 text-sm font-medium text-[var(--color-text-primary)] transition-all hover:border-[var(--color-border-primary)] hover:bg-[var(--color-background-secondary)]"
+          >
+            <BookOpen className="h-4 w-4 text-[var(--color-text-link)]" aria-hidden />
+            {t('ctaWhyGaslightingHappens')}
             <ArrowRight className="h-4 w-4" aria-hidden />
           </a>
           <a

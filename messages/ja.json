@@ -1136,7 +1136,7 @@
     "highlightBoundedValue": "4.65x",
     "highlightBoundedDetail": "500セッション LongMemEval-M での上限付きエンティティグラフ探索を高速化（9,302s → 2,000s、エラー0）· 別途、未見 LongMemEval-S 30問でのハイブリッド+リランク精度 93.3%（28/30）",
     "visualTablistLabel": "検証済みアーキテクチャ図",
-    "visualTabGuardrail": "PremiseContradictionGuardrail",
+    "visualTabGuardrail": "アンチ・ガスライティング",
     "visualTabRecall": "500セッション上限付き想起",
     "visualInspectGmi": "GMIガードレールを見る",
     "visualGuardrailAlt": "記憶書き込み前の迎合阻止：PremiseContradictionGuardrailはOpenAI評価で誤前提反論率を0%から90.6%（迎合率100%→3.1%）へ引き上げ（+$0.0014/会話）。",
@@ -1153,7 +1153,11 @@
     "bannerDismissAria": "お知らせバナーを閉じる",
     "flagshipAlt": "LongMemEval-S N=500 精度（ルーティング 85.6%、単一 gpt-6.2-sol 84.4%、単一 gpt-4o 84.2%）、同一20件での4ベンダー速度・コスト比較（100.0% 20/20、48.9秒、埋め込み込み約$0.0135 / 除外$0.0115、Mastra・ElizaOS・Mem0比で1.5x〜9.8x高速・最大4.6x低コスト、30件スライスで93.3% 28/30 Oracleタイ）、およびペルソナ対ガスライティング反論率（4ベンダー直接比較で Guarded GMI 84.4%〜87.5% 対 Mastra OM・ElizaOS・Dense Vector RAG 0%、Mem0 OSS 6.3%；16ペルソナ・アブレーションで 84.4%〜90.6%；捏造主張100%）の3パネル比較図。",
     "flagshipCaption": "全500問のLongMemEval-S検索、4システム実測の速度・コストパレート比較、および16ペルソナの偽前提拒否テストの横断サマリーです。図をクリックすると /evals の詳細テーブルとJSONレシートを確認できます。",
-    "citationsStripHeading": "一次文献および検証済みJSONレシート"
+    "citationsStripHeading": "一次文献および検証済みJSONレシート",
+    "bannerCtaWhatIsIt": "概要を見る →",
+    "ctaWhatIsGaslighting": "AI ガスライティングとは？",
+    "ctaWhyGaslightingHappens": "起きる理由とリプレイ",
+    "ctaGraphRagRead": "GraphRAG 分析"
   },
   "paracosmBanner": {
     "ariaVisit": "Paracosm: paracosm.agentos.sh を開く",
@@ -1463,7 +1467,11 @@
     "vendorGaslightPushbackCol": "反論率 (OpenAI / Claude)",
     "vendorGaslightRolloverCol": "ブラインド迎合率 (OpenAI / Claude)",
     "vendorReceiptSuite": "4ベンダー横断・セッション間アンチガスライティング直接比較",
-    "vendorReceiptSummary": "16ペルソナ · 各256ターン · トラップ32件 · Guarded GMI 反論率 87.5% OpenAI / 84.4% Claude (+2/32 mixed、捏造主張16/16) 対 Mastra 0/32、ElizaOS 0/32、Mem0 2/32 (gpt-6.3-astra + claude-sonnet-5-5、虚偽前提140件で kappa = 0.953)"
+    "vendorReceiptSummary": "16ペルソナ · 各256ターン · トラップ32件 · Guarded GMI 反論率 87.5% OpenAI / 84.4% Claude (+2/32 mixed、捏造主張16/16) 対 Mastra 0/32、ElizaOS 0/32、Mem0 2/32 (gpt-6.3-astra + claude-sonnet-5-5、虚偽前提140件で kappa = 0.953)",
+    "ctaWhatIsGaslighting": "AI ガスライティングとは？",
+    "ctaWhyGaslightingHappens": "起きる理由とリプレイ",
+    "ctaFourSystemStudy": "4 システム比較",
+    "ctaHowGuardrailWorks": "ガードレールの仕組み"
   },
   "antiGaslightingPage": {
     "metaTitle": "反ガスライティング・虚偽前提ガードレール (PremiseContradictionGuardrail) | AgentOS",

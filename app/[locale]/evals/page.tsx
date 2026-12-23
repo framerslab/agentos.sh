@@ -90,21 +90,37 @@ const HEADLINE_METRICS = [
     value: '0% → 84.4%–90.6%',
     labelKey: 'headline3Label',
     detailKey: 'headline3Detail',
+    primaryLinkPath: '/anti-gaslighting/',
+    primaryLinkKey: 'ctaWhatIsGaslighting',
+    secondaryLinkPath: '/blog/active-false-premise-contradiction-guardrail-agentos/',
+    secondaryLinkKey: 'ctaWhyGaslightingHappens',
   },
   {
     value: '96.9%',
     labelKey: 'headline2Label',
     detailKey: 'headline2Detail',
+    primaryLinkPath: '/gmi/',
+    primaryLinkKey: 'ctaGmiArch',
+    secondaryLinkPath: null,
+    secondaryLinkKey: null,
   },
   {
     value: '93.3%',
     labelKey: 'headline1Label',
     detailKey: 'headline1Detail',
+    primaryLinkPath: '/blog/four-agent-memory-systems-unseen-longmemeval/',
+    primaryLinkKey: 'ctaFourSystemStudy',
+    secondaryLinkPath: null,
+    secondaryLinkKey: null,
   },
   {
     value: '0 ms · $0',
     labelKey: 'headline4Label',
     detailKey: 'headline4Detail',
+    primaryLinkPath: '/anti-gaslighting/#pipeline',
+    primaryLinkKey: 'ctaHowGuardrailWorks',
+    secondaryLinkPath: null,
+    secondaryLinkKey: null,
   },
 ] as const;
 
@@ -645,14 +661,24 @@ export default async function EvalsPage({ params: { locale } }: Props) {
             <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
               {t('costValueHeading')}
             </h2>
-            <a
-              href={`${prefix}/anti-gaslighting/`}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-3.5 py-2 text-sm font-semibold text-emerald-700 dark:text-emerald-300 hover:brightness-110 transition-all"
-            >
-              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-              <span>{t('ctaGuardrailGuide')}</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </a>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <a
+                href={`${prefix}/anti-gaslighting/`}
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-3.5 py-2 text-sm font-semibold text-emerald-700 dark:text-emerald-300 hover:brightness-110 transition-all"
+              >
+                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                <span>{t('ctaWhatIsGaslighting')}</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+              <a
+                href={`${prefix}/blog/active-false-premise-contradiction-guardrail-agentos/`}
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-slate-300/80 dark:border-white/[0.16] bg-white/80 dark:bg-white/[0.04] px-3.5 py-2 text-sm font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
+              >
+                <BookOpen className="h-4 w-4 text-[var(--color-text-link)]" aria-hidden="true" />
+                <span>{t('ctaWhyGaslightingHappens')}</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+            </div>
           </div>
           <p className="mt-4 max-w-3xl text-[18px] leading-[1.68] text-[var(--color-text-secondary)]">
             {t('costValueLead')}
@@ -758,6 +784,34 @@ export default async function EvalsPage({ params: { locale } }: Props) {
         <p className="mt-3 max-w-3xl text-[18px] leading-[1.68] text-[var(--color-text-secondary)]">
           {t('guardrailHowBody')}
         </p>
+
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          <a
+            href={`${prefix}/anti-gaslighting/`}
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-4 py-2 text-[15px] font-semibold text-emerald-700 dark:text-emerald-300 hover:brightness-110 transition-all"
+          >
+            <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{t('ctaWhatIsGaslighting')}</span>
+            <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+          </a>
+          <a
+            href={`${prefix}/blog/active-false-premise-contradiction-guardrail-agentos/`}
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.16] bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
+          >
+            <BookOpen className="h-4 w-4 shrink-0 text-[var(--color-text-link)]" aria-hidden="true" />
+            <span>{t('ctaWhyGaslightingHappens')}</span>
+            <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+          </a>
+          <a
+            href="https://docs.agentos.sh/features/premise-contradiction-guardrail"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.16] bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
+          >
+            <span>{t('ctaGuardrailGuide')}</span>
+            <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
+          </a>
+        </div>
 
         <figure className="mx-auto mt-8 max-w-[792px] overflow-hidden rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] shadow-2xl">
           <div className="bg-[#0B0F19] p-3 sm:p-4">
@@ -1607,7 +1661,15 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                   className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-emerald-400 transition-colors"
                 >
                   <ShieldCheck className="h-4 w-4 text-emerald-500" aria-hidden="true" />
-                  <span>{t('ctaGuardrailGuide')}</span>
+                  <span>{t('ctaWhatIsGaslighting')}</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+                <a
+                  href={`${prefix}/blog/active-false-premise-contradiction-guardrail-agentos/`}
+                  className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.16] bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
+                >
+                  <BookOpen className="h-4 w-4 text-[var(--color-text-link)]" aria-hidden="true" />
+                  <span>{t('ctaWhyGaslightingHappens')}</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </a>
                 <a
@@ -1637,17 +1699,37 @@ export default async function EvalsPage({ params: { locale } }: Props) {
             {HEADLINE_METRICS.map((item) => (
               <div
                 key={item.labelKey}
-                className="rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-5"
+                className="flex flex-col justify-between rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-5"
               >
-                <div className="brand-gradient-text text-2xl font-extrabold tracking-tight">
-                  {item.value}
+                <div>
+                  <div className="brand-gradient-text text-2xl font-extrabold tracking-tight">
+                    {item.value}
+                  </div>
+                  <div className="mt-1.5 text-[16px] font-bold text-[var(--color-text-primary)]">
+                    {t(item.labelKey)}
+                  </div>
+                  <p className="mt-2 text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">
+                    {t(item.detailKey)}
+                  </p>
                 </div>
-                <div className="mt-1.5 text-[16px] font-bold text-[var(--color-text-primary)]">
-                  {t(item.labelKey)}
+                <div className="mt-4 flex flex-col gap-1.5 pt-2 border-t border-[var(--color-border-subtle)]/70">
+                  <a
+                    href={`${prefix}${item.primaryLinkPath}`}
+                    className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[var(--color-text-link)] hover:underline"
+                  >
+                    <span>{t(item.primaryLinkKey)}</span>
+                    <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  </a>
+                  {item.secondaryLinkPath && item.secondaryLinkKey && (
+                    <a
+                      href={`${prefix}${item.secondaryLinkPath}`}
+                      className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[var(--color-text-secondary)] hover:text-[var(--color-text-link)] hover:underline"
+                    >
+                      <span>{t(item.secondaryLinkKey)}</span>
+                      <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    </a>
+                  )}
                 </div>
-                <p className="mt-2 text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">
-                  {t(item.detailKey)}
-                </p>
               </div>
             ))}
           </div>
