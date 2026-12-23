@@ -1,0 +1,73 @@
+name: Deploy agentos.sh to GitHub Pages
+
+on:
+  push:
+    branches: [ master ]
+  workflow_dispatch:
+  schedule:
+    # Daily at 06:00 UTC: refresh the build-time-fetched /stats.json so star
+    # counts and npm download numbers don't go stale between code deploys.
+    # Cheap (one extra GitHub Pages build per day) and means visitors don't
+    # see week-old stats just because nothing else shipped.
+    - cron: '0 6 * * *'
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        # version is read from package.json packageManager field (pnpm@10.15.1)
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 20
+          # No pnpm-lock.yaml in this repo; disable setup-node@v5's default
+          # package-manager cache, which otherwise errors with "Dependencies
+          # lock file is not found". pnpm is provisioned by the step above.
+          package-manager-cache: false
+      - name: Install dependencies
+        run: pnpm install --no-frozen-lockfile
+      - name: Build and export
+        env:
+          NEXT_PUBLIC_PLAUSIBLE_DOMAIN: agentos.sh
+          NEXT_PUBLIC_GA_MEASUREMENT_ID: ${{ secrets.NEXT_PUBLIC_GA_MEASUREMENT_ID }}
+          NEXT_PUBLIC_POSTHOG_KEY: ${{ secrets.NEXT_PUBLIC_POSTHOG_KEY }}
+          NEXT_PUBLIC_CLARITY_PROJECT_ID: ${{ secrets.NEXT_PUBLIC_CLARITY_PROJECT_ID }}
+          NEXT_PUBLIC_GISCUS_REPO: ${{ secrets.NEXT_PUBLIC_GISCUS_REPO }}
+          NEXT_PUBLIC_GISCUS_REPO_ID: ${{ secrets.NEXT_PUBLIC_GISCUS_REPO_ID }}
+          NEXT_PUBLIC_GISCUS_CATEGORY: ${{ secrets.NEXT_PUBLIC_GISCUS_CATEGORY }}
+          NEXT_PUBLIC_GISCUS_CATEGORY_ID: ${{ secrets.NEXT_PUBLIC_GISCUS_CATEGORY_ID }}
+          # GITHUB_TOKEN is auto-injected by Actions; raises the unauthenticated
+          # GitHub API rate limit from 60/hr (per IP) to 5000/hr (per token) so
+          # scripts/fetch-public-stats.mjs reliably populates public/stats.json.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: pnpm run build
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./out
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+

@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 720" role="img" aria-labelledby="gmi-title gmi-desc" font-family="Inter, system-ui, -apple-system, sans-serif">
+  <title id="gmi-title">GMI architecture · seven concentric layers around the LLM core</title>
+  <desc id="gmi-desc">A Generalized Mind Instance is rendered as seven concentric layers wrapping a central LLM core. From outermost to innermost: Channels (messaging adapters and external surfaces), Guardrails (PII, toxicity, grounding, circuit breakers), Tools (ToolOrchestrator, runtime forging, capability discovery), Orchestration (workflow, mission, AgentGraph, HITL, planning), Memory (cognitive memory with Ebbinghaus decay and 8 mechanisms, working memory, RAG, GraphRAG, citation verifier), Personality (HEXACO trait vector and PAD mood that biases encoding and retrieval), and the LLM core (model dispatch, fallback chains, streaming).</desc>
+
+  <defs>
+    <style>
+      .heading      { fill: #0f172a; font-size: 18px; font-weight: 700; }
+      .subtitle     { fill: #475569; font-size: 12px; }
+      .ring-label   { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+      .core-text    { font-size: 12px; font-weight: 800; fill: #92400e; letter-spacing: 0.05em; }
+      .core-tag     { font-size: 9px; fill: #92400e; }
+      .legend-title { fill: #0f172a; font-size: 13px; font-weight: 700; }
+      .legend-text  { fill: #475569; font-size: 11px; }
+      .legend-tag   { fill: #64748b; font-size: 10px; font-style: italic; }
+
+      /* Light defaults */
+      .ring-channels      { fill: none; stroke: #60a5fa; stroke-width: 28; opacity: 0.32; }
+      .ring-guardrails    { fill: none; stroke: #f59e0b; stroke-width: 26; opacity: 0.32; }
+      .ring-tools         { fill: none; stroke: #34d399; stroke-width: 24; opacity: 0.32; }
+      .ring-orchestration { fill: none; stroke: #a78bfa; stroke-width: 22; opacity: 0.34; }
+      .ring-memory        { fill: none; stroke: #22d3ee; stroke-width: 20; opacity: 0.34; }
+      .ring-personality   { fill: none; stroke: #f472b6; stroke-width: 18; opacity: 0.34; }
+      .core-glow          { fill: #fbbf24; opacity: 0.18; }
+      .core-fill          { fill: #fbbf24; opacity: 0.7; }
+
+      .label-channels      { fill: #1d4ed8; }
+      .label-guardrails    { fill: #b45309; }
+      .label-tools         { fill: #047857; }
+      .label-orchestration { fill: #6d28d9; }
+      .label-memory        { fill: #0e7490; }
+      .label-personality   { fill: #be185d; }
+
+      .swatch-channels      { fill: #60a5fa; }
+      .swatch-guardrails    { fill: #f59e0b; }
+      .swatch-tools         { fill: #34d399; }
+      .swatch-orchestration { fill: #a78bfa; }
+      .swatch-memory        { fill: #22d3ee; }
+      .swatch-personality   { fill: #f472b6; }
+      .swatch-core          { fill: #fbbf24; }
+
+      @media (prefers-color-scheme: dark) {
+        .heading      { fill: #f1f5f9; }
+        .subtitle     { fill: #94a3b8; }
+        .legend-title { fill: #f1f5f9; }
+        .legend-text  { fill: #cbd5e1; }
+        .legend-tag   { fill: #94a3b8; }
+
+        .ring-channels      { opacity: 0.42; }
+        .ring-guardrails    { opacity: 0.42; }
+        .ring-tools         { opacity: 0.42; }
+        .ring-orchestration { opacity: 0.44; }
+        .ring-memory        { opacity: 0.44; }
+        .ring-personality   { opacity: 0.44; }
+
+        .label-channels      { fill: #93c5fd; }
+        .label-guardrails    { fill: #fcd34d; }
+        .label-tools         { fill: #6ee7b7; }
+        .label-orchestration { fill: #c4b5fd; }
+        .label-memory        { fill: #67e8f9; }
+        .label-personality   { fill: #f9a8d4; }
+
+        .core-text    { fill: #fde68a; }
+        .core-tag     { fill: #fde68a; }
+      }
+    </style>
+    <filter id="gmi-core-glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Header -->
+  <text x="570" y="32" text-anchor="middle" class="heading">GMI · Seven layers around an LLM core</text>
+  <text x="570" y="54" text-anchor="middle" class="subtitle">A Generalized Mind Instance is the persona, memory, and behavior surface that wraps a single LLM call.</text>
+
+  <!-- Concentric rings centered at (340, 380) -->
+  <!-- Outermost: channels (r=300, stroke 28) -->
+  <circle cx="340" cy="380" r="300" class="ring-channels"/>
+  <text x="340" y="64" text-anchor="middle" class="ring-label label-channels">Channels</text>
+
+  <!-- Guardrails (r=268, stroke 26) -->
+  <circle cx="340" cy="380" r="268" class="ring-guardrails"/>
+  <text x="340" y="98" text-anchor="middle" class="ring-label label-guardrails">Guardrails</text>
+
+  <!-- Tools (r=238, stroke 24) -->
+  <circle cx="340" cy="380" r="238" class="ring-tools"/>
+  <text x="340" y="130" text-anchor="middle" class="ring-label label-tools">Tools</text>
+
+  <!-- Orchestration (r=210, stroke 22) -->
+  <circle cx="340" cy="380" r="210" class="ring-orchestration"/>
+  <text x="340" y="160" text-anchor="middle" class="ring-label label-orchestration">Orchestration</text>
+
+  <!-- Memory (r=184, stroke 20) -->
+  <circle cx="340" cy="380" r="184" class="ring-memory"/>
+  <text x="340" y="188" text-anchor="middle" class="ring-label label-memory">Memory</text>
+
+  <!-- Personality (r=160, stroke 18) -->
+  <circle cx="340" cy="380" r="160" class="ring-personality"/>
+  <text x="340" y="214" text-anchor="middle" class="ring-label label-personality">Personality</text>
+
+  <!-- LLM Core (filled center) -->
+  <circle cx="340" cy="380" r="130" class="core-glow"/>
+  <circle cx="340" cy="380" r="92" class="core-fill" filter="url(#gmi-core-glow)"/>
+  <text x="340" y="376" text-anchor="middle" class="core-text">LLM CORE</text>
+  <text x="340" y="394" text-anchor="middle" class="core-tag">model · prompt assembly</text>
+  <text x="340" y="408" text-anchor="middle" class="core-tag">streaming · fallback chains</text>
+
+  <!-- Legend column on the right -->
+  <g transform="translate(700, 80)">
+    <text x="0" y="0" class="legend-title">Layers</text>
+    <text x="0" y="20" class="legend-tag">Outermost (faces the world) → innermost (the model itself)</text>
+
+    <!-- Channels -->
+    <circle cx="10" cy="50" r="6" class="swatch-channels"/>
+    <text x="28" y="54" class="legend-title">Channels</text>
+    <text x="28" y="70" class="legend-text">12 messaging adapters · web, Discord, Slack,</text>
+    <text x="28" y="84" class="legend-text">Telegram, voice (Twilio · Telnyx · Plivo).</text>
+
+    <!-- Guardrails -->
+    <circle cx="10" cy="118" r="6" class="swatch-guardrails"/>
+    <text x="28" y="122" class="legend-title">Guardrails</text>
+    <text x="28" y="138" class="legend-text">5-tier security · PII · toxicity · grounding</text>
+    <text x="28" y="152" class="legend-text">guard · CircuitBreaker · CostGuard.</text>
+
+    <!-- Tools -->
+    <circle cx="10" cy="186" r="6" class="swatch-tools"/>
+    <text x="28" y="190" class="legend-title">Tools</text>
+    <text x="28" y="206" class="legend-text">ToolOrchestrator · runtime forging via</text>
+    <text x="28" y="220" class="legend-text">forge_tool · 110 extensions · 88 skills.</text>
+
+    <!-- Orchestration -->
+    <circle cx="10" cy="254" r="6" class="swatch-orchestration"/>
+    <text x="28" y="258" class="legend-title">Orchestration</text>
+    <text x="28" y="274" class="legend-text">workflow() · mission() · AgentGraph · HITL ·</text>
+    <text x="28" y="288" class="legend-text">PlanningEngine · checkpointing.</text>
+
+    <!-- Memory -->
+    <circle cx="10" cy="322" r="6" class="swatch-memory"/>
+    <text x="28" y="326" class="legend-title">Memory</text>
+    <text x="28" y="342" class="legend-text">Cognitive memory · Ebbinghaus decay ·</text>
+    <text x="28" y="356" class="legend-text">8 mechanisms · RAG · GraphRAG · citations.</text>
+
+    <!-- Personality -->
+    <circle cx="10" cy="390" r="6" class="swatch-personality"/>
+    <text x="28" y="394" class="legend-title">Personality</text>
+    <text x="28" y="410" class="legend-text">HEXACO trait vector + PAD mood that biases</text>
+    <text x="28" y="424" class="legend-text">encoding, retrieval, prompt format. Optional.</text>
+
+    <!-- Core -->
+    <circle cx="10" cy="458" r="6" class="swatch-core"/>
+    <text x="28" y="462" class="legend-title">LLM core</text>
+    <text x="28" y="478" class="legend-text">11 providers + OpenRouter fan-out · automatic</text>
+    <text x="28" y="492" class="legend-text">fallback chains · streaming dispatch.</text>
+
+    <text x="0" y="544" class="legend-tag">All seven layers compose; the GMI itself is a thin coordinator</text>
+    <text x="0" y="558" class="legend-tag">that delegates each turn to its specialized collaborators.</text>
+  </g>
+</svg>

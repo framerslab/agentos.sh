@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1600">
+  <title>Spawning an agent at runtime | AgentOS demo</title>
+  <style>
+    :root {
+      --bg: #0a0d14;
+      --bg-panel: #0e1320;
+      --bg-elevated: #131a2c;
+      --bg-soft: #131a2c;
+      --border: #1e2740;
+      --border-strong: #2a3551;
+      --text: #e8ecf5;
+      --text-muted: #8a96b3;
+      --text-dim: #5a6585;
+      --accent: #b48bff;
+      --green: #3ecf8e;
+      --green-dim: rgba(62, 207, 142, 0.12);
+      --green-border: rgba(62, 207, 142, 0.4);
+      --amber: #ffb454;
+      --comment: #5c6378;
+      --code-kw: #c678dd;
+      --code-str: #98c379;
+      --code-fn: #61afef;
+      --code-num: #d19a66;
+      --code-prop: #e06c75;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    .frame { max-width: 1500px; margin: 0 auto; padding: 36px 48px; }
+
+    .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark { width: 38px; height: 38px; flex-shrink: 0; }
+    .brand-mark img { width: 100%; height: 100%; display: block; }
+    .brand-name { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
+    .brand-name .gradient {
+      background: linear-gradient(135deg, #8B5CF6 0%, #EC4899 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .brand-tag { color: var(--text-muted); font-size: 13px; }
+
+    .stats { display: flex; gap: 12px; align-items: center; font-size: 13px; }
+    .pill {
+      padding: 6px 12px; border-radius: 999px;
+      background: var(--bg-elevated); border: 1px solid var(--border);
+      color: var(--text-muted); font-variant-numeric: tabular-nums;
+    }
+    .pill strong { color: var(--text); }
+    .pill.win { border-color: var(--accent); color: var(--text); }
+    .pill.win strong { color: var(--accent); }
+
+    .title-block { margin-bottom: 24px; max-width: 920px; }
+    h1 { font-size: 32px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 10px; line-height: 1.2; }
+    .lede { color: var(--text-muted); font-size: 15px; }
+    .lede a { color: var(--text); text-decoration: underline; text-underline-offset: 4px; }
+    .lede code { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--text); }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+    .tab {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 14px; border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px; font-weight: 500;
+    }
+    .tab .num {
+      font-family: 'JetBrains Mono', monospace; font-size: 11px;
+      color: var(--text-dim); font-variant-numeric: tabular-nums;
+    }
+    .tab.active {
+      border-color: var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text);
+    }
+    .tab.active .num { color: var(--text-muted); }
+
+    .panels { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 22px; }
+    .panel {
+      background: var(--bg-panel); border: 1px solid var(--border);
+      border-radius: 12px; overflow: hidden;
+    }
+    .panel-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 14px;
+      background: var(--bg-elevated); border-bottom: 1px solid var(--border);
+      font-size: 12px; color: var(--text-muted);
+      font-family: 'JetBrains Mono', 'Menlo', monospace;
+    }
+    .panel-header .filename { color: var(--text); }
+    .dots { display: flex; gap: 5px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--border-strong); }
+    .badge {
+      padding: 2px 7px; border-radius: 4px; font-size: 10px;
+      font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase;
+    }
+    .badge.live {
+      background: var(--green-dim); color: var(--green);
+      border: 1px solid var(--green-border);
+    }
+    .badge.lang { color: var(--text-dim); border: none; padding: 0; }
+
+    pre.code {
+      margin: 0; padding: 16px 18px;
+      font-family: 'JetBrains Mono', 'Menlo', 'Consolas', monospace;
+      font-size: 12.5px; line-height: 1.6; tab-size: 2;
+      white-space: pre; overflow-x: auto;
+      color: var(--text);
+    }
+    .kw { color: var(--code-kw); }
+    .str { color: var(--code-str); }
+    .fn { color: var(--code-fn); }
+    .num { color: var(--code-num); }
+    .bool { color: var(--code-num); }
+    .com { color: var(--comment); font-style: italic; }
+    .punc { color: var(--text-muted); }
+    .prop { color: var(--code-prop); }
+
+    .output { padding: 16px 18px; }
+
+    .forge-card {
+      border: 1px solid var(--green-border);
+      background: var(--green-dim);
+      border-radius: 8px; padding: 10px 14px; margin-bottom: 14px;
+    }
+    .forge-line {
+      font-family: 'JetBrains Mono', monospace; font-size: 13px;
+    }
+    .forge-tag { color: var(--green); font-weight: 600; }
+    .forge-meta {
+      margin-left: 26px; margin-top: 2px;
+      font-family: 'JetBrains Mono', monospace; font-size: 12px;
+      color: var(--text-muted);
+    }
+    .forge-meta .yes { color: var(--green); }
+    .forge-comment {
+      margin-left: 26px; margin-top: 4px;
+      font-family: 'JetBrains Mono', monospace; font-size: 11px;
+      color: var(--text-dim); font-style: italic;
+    }
+
+    .answer-label {
+      font-family: 'JetBrains Mono', monospace; font-size: 11px;
+      font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--accent); margin-bottom: 6px;
+    }
+    .answer-box {
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      border-radius: 8px; padding: 12px 14px; margin-bottom: 14px;
+      font-size: 13px; line-height: 1.65; color: var(--text);
+      white-space: pre-wrap;
+    }
+
+    .calls-label {
+      font-family: 'JetBrains Mono', monospace; font-size: 11px;
+      font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--text-muted); margin-bottom: 4px;
+    }
+    .calls {
+      font-family: 'JetBrains Mono', monospace; font-size: 12px;
+      line-height: 1.7; color: var(--text-muted); margin-bottom: 10px;
+    }
+    .calls .arrow { color: var(--accent); }
+    .calls .agent { color: var(--text); }
+
+    .usage {
+      font-family: 'JetBrains Mono', monospace; font-size: 12px;
+      color: var(--text-muted); font-variant-numeric: tabular-nums;
+    }
+    .usage .v { color: var(--text); }
+
+    .caption {
+      color: var(--text-muted); font-size: 14px;
+      max-width: 920px; margin-top: 18px; line-height: 1.6;
+    }
+    .caption code { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--accent); }
+    .caption strong { color: var(--text); }
+
+    .footer { display: flex; align-items: center; gap: 12px; padding-top: 18px; flex-wrap: wrap; }
+    .cta {
+      padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: 500;
+      text-decoration: none; transition: all 0.15s;
+      border: 1px solid var(--border); background: var(--bg-elevated); color: var(--text);
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .cta.primary { background: var(--text); color: var(--bg); border-color: var(--text); }
+    .cta.ghost { background: transparent; color: var(--text-muted); border-color: transparent; }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-mark">
+          <img src="../logos/agentos-icon-transparent-256x256.png" alt="AgentOS" />
+        </div>
+        <div>
+          <div class="brand-name">Agent<span class="gradient">OS</span></div>
+          <div class="brand-tag">Open-source TypeScript runtime · Apache 2.0</div>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="pill win"><strong>85.6%</strong> LongMemEval-S</div>
+        <div class="pill">reader router: gpt-4o + gpt-5-mini</div>
+        <div class="pill"><strong>84.2%</strong> with gpt-4o alone</div>
+      </div>
+    </header>
+
+    <div class="title-block">
+      <h1>A hierarchical agency spawns a specialist</h1>
+      <p class="lede">
+        The script builds a hierarchical agency like <code>examples/emergent-hierarchical-spawning.mjs</code>, with one specialist allowed, and gives it the sandbox-security brief from <code>examples/single-agent-briefing.mjs</code>. The output is from one run against the OpenAI API. Both examples are in <a href="https://github.com/framerslab/agentos/tree/master/examples">framerslab/agentos/examples</a>.
+      </p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active"><span class="num">01</span> Spawn an agent at runtime</button>
+    </div>
+
+    <div class="panels">
+      <div class="panel">
+        <div class="panel-header">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+            <span class="filename">adapted from examples/emergent-hierarchical-spawning.mjs</span>
+          </div>
+          <span class="badge lang">JavaScript</span>
+        </div>
+        <pre class="code"><span class="kw">import</span> { agency } <span class="kw">from</span> <span class="str">'@framers/agentos'</span>;
+
+<span class="kw">const</span> team = <span class="fn">agency</span>({
+  <span class="prop">provider</span>: <span class="str">'openai'</span>,
+  <span class="prop">model</span>: <span class="str">'gpt-4o'</span>,
+  <span class="prop">strategy</span>: <span class="str">'hierarchical'</span>,
+  <span class="prop">instructions</span>:
+    <span class="str">'Coordinate a research team. If the task needs a '</span> +
+    <span class="str">'capability your roster does not cover, call '</span> +
+    <span class="str">'spawn_specialist to mint one.'</span>,
+  <span class="prop">agents</span>: {
+    <span class="prop">researcher</span>: { <span class="prop">instructions</span>: <span class="str">'Find authoritative sources.'</span> },
+    <span class="prop">writer</span>:     { <span class="prop">instructions</span>: <span class="str">'Produce concise prose.'</span> },
+  },
+  <span class="prop">emergent</span>: {
+    <span class="prop">enabled</span>: <span class="bool">true</span>,
+    <span class="prop">judge</span>:   <span class="bool">true</span>,
+    <span class="prop">planner</span>: { <span class="prop">maxSpecialists</span>: <span class="num">1</span>, <span class="prop">requireJustification</span>: <span class="bool">true</span>, <span class="prop">maxJudgeCalls</span>: <span class="num">3</span> },
+  },
+  <span class="prop">on</span>: {
+    <span class="prop">emergentForge</span>: (<span class="prop">e</span>) =&gt; <span class="fn">console</span>.<span class="fn">log</span>(
+      <span class="str">`[FORGE] spawned "${e.agentName}" approved=${e.approved}`</span>
+    ),
+  },
+});
+
+<span class="kw">const</span> result = <span class="kw">await</span> team.<span class="fn">generate</span>(
+  <span class="str">'Write a 2-paragraph briefing on agentic-AI '</span> +
+  <span class="str">'sandbox security risks. Include a security-'</span> +
+  <span class="str">'audit perspective on node:vm vs container '</span> +
+  <span class="str">'isolation. The team has no security auditor; '</span> +
+  <span class="str">'spawn one if needed.'</span>,
+);
+
+<span class="fn">console</span>.<span class="fn">log</span>(result.text);</pre>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+            <span class="filename">output of one run (OpenAI API)</span>
+          </div>
+          <span class="badge live">● Captured run</span>
+        </div>
+        <div class="output">
+          <div class="forge-card">
+            <div class="forge-line">
+              <span class="forge-tag">[FORGE]</span> spawned <span style="color:var(--text)">"security_auditor"</span> approved=<span class="yes">true</span>
+            </div>
+            <div class="forge-comment">// emergentForge fires after EmergentAgentJudge approves the spec; the manager can call delegate_to_security_auditor from its next turn</div>
+          </div>
+
+          <div class="answer-label">Final answer (gpt-4o)</div>
+          <div class="answer-box">Agentic AI systems operating in sandbox environments present unique security challenges, particularly when considering the isolation methods used to contain these systems. Node:vm (Virtual Machines) provide robust isolation as each VM operates with its own OS and resources, offering strong separation from other environments on the same host. This level of isolation helps to contain the potential impact of any security breach within the AI agent itself. However, VMs can be resource-intensive and potentially slower, as they require more overhead to emulate physical hardware, which might influence performance for high-demand AI tasks.
+
+Conversely, container-based isolation, such as Docker, offers a more lightweight and flexible approach as containers share the host kernel while isolating the application at the process level. This can be advantageous for deploying numerous, smaller agentic AI instances. However, from a security-audit perspective, containers can be more vulnerable to kernel-level attacks since they share the same underlying OS. The shared kernel can pose risks if one AI agent exploits a vulnerability to affect others. Therefore, when managing agentic AI in sandbox environments, it is crucial to balance the isolation strength of VMs with the efficiency and scalability of containers, while continuously monitoring and patching both systems to mitigate emerging security risks.</div>
+
+          <div class="calls-label">Agent calls (2)</div>
+          <div class="calls">
+            <div><span class="arrow">→</span> <span class="agent">researcher:</span> "Research security risks associated with agentic AI in sandbox environments..."</div>
+            <div><span class="arrow">→</span> <span class="agent">writer:</span> "Based on the research summary, produce a two-paragraph briefing for a CTO..."</div>
+          </div>
+
+          <div class="usage">
+            tokens: <span class="v">4,272</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="caption">
+      The team starts with <strong>researcher</strong> + <strong>writer</strong>. The prompt asks for a security audit, which neither covers. The manager calls <code>spawn_specialist</code>, EmergentAgentJudge approves the spec, and <strong>security_auditor</strong> joins the roster, which gives the manager a <code>delegate_to_security_auditor</code> tool. The agent-call list shows that in this run the manager delegated to researcher and writer only. The final answer above is what GPT-4o returned in that run. Its first paragraph misdescribes <code>node:vm</code>, which runs code in a V8 context inside the Node.js process; Node's documentation says it is not a security mechanism.
+    </p>
+
+    <footer class="footer">
+      <a class="cta primary" href="https://github.com/framerslab/agentos">Source on GitHub</a>
+      <a class="cta" href="https://www.npmjs.com/package/@framers/agentos">npm install @framers/agentos</a>
+      <a class="cta ghost" href="https://agentos.sh/blog/agentos-memory-sota-longmemeval">85.6% on LongMemEval-S →</a>
+      <a class="cta ghost" href="https://github.com/framerslab/agentos/tree/master/examples">Browse the example scripts →</a>
+    </footer>
+  </div>
+</body>
+</html>
