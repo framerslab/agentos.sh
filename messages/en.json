@@ -1174,9 +1174,6 @@
     "ctaDocs": "Read GMI Architecture Docs",
     "ctaDefaults": "Persistent AI Personas",
     "ctaEvals": "Research & 2027 Paper",
-    "spotlightTitle": "Generalized Mind Instances (GMIs): Persistent AI Personas & Cognitive Memory",
-    "spotlightDescription": "Stateful AI agents with HEXACO personality, bounded 500-session cognitive memory (4.65x faster), hybrid FTS5/GraphRAG recall, and default-ON PremiseContradictionGuardrail that stops users from accidentally or intentionally gaslighting an AI into contradicting its memory (0% to 90.6% OpenAI judge pushback, +$0.0014/16-turn conv, ~110 guarded stateful conversations per $1) — powering Wilds.ai and Paracosm.",
-    "spotlightCta": "Explore GMIs",
     "navPersonas": "Persistent Personas",
     "navArchitecture": "7-Layer Architecture",
     "navMemory": "Hybrid & GraphRAG Memory",
@@ -1201,9 +1198,6 @@
     "navGuardrails": "Anti-Sycophancy Guardrail",
     "guardrailsHeading": "Stop AI Gaslighting & False-Premise Hallucinations (Anti-Sycophancy Guardrail)",
     "guardrailsLead": "Even high-recall agents cave when users accidentally or intentionally gaslight an AI into hallucinating things that never happened or contradicting its own memory just to stay polite (what researchers call sycophancy). PremiseContradictionGuardrail is enabled by default on gmi() and cognitive-memory souledAgent() (opt out with premiseGuard: false; opt in on standalone AgentOS or generateText) to verify disputed claims before a reply or memory write commits.",
-    "spotlightBadgePushback": "0% → 90.6% OpenAI judge pushback",
-    "spotlightBadgeRecall": "4.65x faster 500-session recall",
-    "spotlightBadgeCost": "+$0.0014/conv (~110/$1)",
     "proofLayersLabel": "Unified Cognitive Turn Loop",
     "proofLayersDetail": "Persona, mood, bounded memory, orchestration, tool forging, PremiseContradictionGuardrail, and 37 channel adapters.",
     "proofPushbackLabel": "Cross-Session Persona Recall",
@@ -1278,7 +1272,22 @@
     "competitorRow1Takeaway": "Matches frontier accuracy at 3.3× faster latency and 40% lower cost than Mastra, and +28.3 points higher accuracy at 5× lower cost than Mem0.",
     "competitorRow2Takeaway": "Strong accuracy at 3.3× slower latency and 68% higher cost per case.",
     "competitorRow3Takeaway": "Comparable cost per case at 4.9× slower end-to-end latency.",
-    "competitorRow4Takeaway": "28.3 points lower accuracy at 5× the cost and 21.8× the latency."
+    "competitorRow4Takeaway": "28.3 points lower accuracy at 5× the cost and 21.8× the latency.",
+    "featuresSpotlight": {
+      "title": "Generalized Mind Instances (GMIs)",
+      "body": "A GMI lets your agent remember past chats and keep its personality. Our guardrail helps it flag claims that contradict those memories.",
+      "pushback": "90.6% pushback on false claims",
+      "recall": "4.65× faster recall across 500 sessions",
+      "overview": "GMI overview",
+      "guardrail": "Anti-gaslighting guardrail",
+      "evals": "Evals",
+      "layers": {
+        "persona": "Persona",
+        "mood": "Mood",
+        "memory": "Memory",
+        "guardrail": "Guardrail"
+      }
+    }
   },
   "evalsPage": {
     "metaTitle": "AgentOS Evaluations & Benchmarks — Memory Recall, Anti-Gaslighting Guardrails & Unit Economics",

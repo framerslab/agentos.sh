@@ -1174,9 +1174,6 @@
     "ctaDocs": "阅读 GMI 架构文档",
     "ctaDefaults": "持久化 AI 人格",
     "ctaEvals": "研究与 2027 论文",
-    "spotlightTitle": "广义心智实例 (GMIs)：持久化 AI 人格与认知记忆",
-    "spotlightDescription": "融合 HEXACO 人格模型、PAD 情绪动态、艾宾浩斯认知记忆、SQLite FTS5 混合检索与 GraphRAG，已稳定驱动 Wilds.ai 与 Paracosm 生产环境。",
-    "spotlightCta": "探索 GMI",
     "navPersonas": "持久化人格",
     "navArchitecture": "七层架构",
     "navMemory": "混合检索与 GraphRAG",
@@ -1201,9 +1198,6 @@
     "navGuardrails": "反迎合护栏",
     "guardrailsHeading": "阻止 AI 煤气灯诱导与错误前提幻觉（反迎合护栏）",
     "guardrailsLead": "即使记忆召回率极高，当用户无意或刻意对 AI 进行煤气灯诱导（gaslighting）时，AI 也常为了保持礼貌而幻觉从未发生过的事情或违背自身记忆（研究者称之为迎合/sycophancy）。PremiseContradictionGuardrail 在 gmi() 与启用认知记忆的 souledAgent() 上默认开启（可通过 premiseGuard: false 关闭；独立 AgentOS 或 generateText 按需开启），在回复与记忆提交前核验争议前提。",
-    "spotlightBadgePushback": "0% → 90.6% 反驳率（OpenAI评审）",
-    "spotlightBadgeRecall": "500会话召回提速 4.65x",
-    "spotlightBadgeCost": "+$0.0014/会话（约110次/$1）",
     "proofLayersLabel": "统一7层认知轮次循环",
     "proofLayersDetail": "人设、情绪、有界记忆、编排、工具锻造、PremiseContradictionGuardrail 与 37 个通道适配器。",
     "proofPushbackLabel": "跨会话角色记忆召回",
@@ -1278,7 +1272,22 @@
     "competitorRow1Takeaway": "达到前沿准确率，延迟比 Mastra 快 3.3 倍且成本低 40%，准确率比 Mem0 高 +28.3 个百分点且成本低 5 倍。",
     "competitorRow2Takeaway": "准确率较高，但延迟慢 3.3 倍且单例成本高 68%。",
     "competitorRow3Takeaway": "单例成本相近，但端到端延迟慢 4.9 倍。",
-    "competitorRow4Takeaway": "准确率低 28.3 个百分点，成本高 5 倍且延迟高 21.8 倍。"
+    "competitorRow4Takeaway": "准确率低 28.3 个百分点，成本高 5 倍且延迟高 21.8 倍。",
+    "featuresSpotlight": {
+      "title": "Generalized Mind Instances (GMIs)",
+      "body": "GMI 让你的智能体记住过去的对话并保持个性。我们的护栏会标出与这些记忆相矛盾的说法。",
+      "pushback": "对虚假说法的反驳率 90.6%",
+      "recall": "500 次会话中回忆速度提升 4.65 倍",
+      "overview": "GMI 概览",
+      "guardrail": "防煤气灯护栏",
+      "evals": "评测",
+      "layers": {
+        "persona": "人格",
+        "mood": "情绪",
+        "memory": "记忆",
+        "guardrail": "护栏"
+      }
+    }
   },
   "evalsPage": {
     "metaTitle": "AgentOS 评测与基准 — 长期记忆、防煤气灯护栏与单位经济性",

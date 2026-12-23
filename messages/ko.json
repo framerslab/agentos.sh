@@ -1174,9 +1174,6 @@
     "ctaDocs": "GMI 아키텍처 문서",
     "ctaDefaults": "영속적 AI 페르소나",
     "ctaEvals": "연구 및 2027년 논문",
-    "spotlightTitle": "Generalized Mind Instances (GMIs): 영속적 AI 페르소나 및 인지 메모리",
-    "spotlightDescription": "HEXACO 성격 모델, PAD 감정 역학, 에빙하우스 인지 메모리, SQLite FTS5 하이브리드 검색, GraphRAG로 Wilds.ai와 Paracosm 프로덕션을 구동합니다.",
-    "spotlightCta": "GMI 살펴보기",
     "navPersonas": "영속적 페르소나",
     "navArchitecture": "7계층 아키텍처",
     "navMemory": "하이브리드 & GraphRAG 메모리",
@@ -1201,9 +1198,6 @@
     "navGuardrails": "아첨 방지 가드레일",
     "guardrailsHeading": "AI 가스라이팅 및 거짓 전제 환각 차단 (아첨 방지 가드레일)",
     "guardrailsLead": "회상률이 높은 AI라도 사용자가 의도적이거나 우발적으로 가스라이팅을 가하면, 공손함을 유지하려다 일어나지 않은 일을 환각하거나 자신의 기억과 모순되는 답을 내놓습니다(연구에서는 이를 아첨/sycophancy이라 부릅니다). PremiseContradictionGuardrail은 gmi()와 인지 메모리 souledAgent()에서 기본 활성화(premiseGuard: false로 해제, 단독 AgentOS/generateText는 선택 적용)되어 응답과 메모리 커밋 전에 검증합니다.",
-    "spotlightBadgePushback": "0% → 90.6% 반박률 (OpenAI 심사)",
-    "spotlightBadgeRecall": "500세션 회상 4.65배 가속",
-    "spotlightBadgeCost": "+$0.0014/대화 (~110대화/$1)",
     "proofLayersLabel": "통합 7계층 인지 턴 루프",
     "proofLayersDetail": "페르소나, 감정, 제한 메모리, 오케스트레이션, 도구 생성, PremiseContradictionGuardrail, 37개 채널 어댑터.",
     "proofPushbackLabel": "세션 간 페르소나 회상",
@@ -1278,7 +1272,22 @@
     "competitorRow1Takeaway": "프론티어 정확도를 달성하면서 Mastra보다 3.3배 빠르고 40% 저렴하며, Mem0보다 +28.3포인트 높고 5배 저렴합니다.",
     "competitorRow2Takeaway": "높은 정확도지만 지연 시간이 3.3배 느리고 케이스당 비용이 68% 더 높습니다.",
     "competitorRow3Takeaway": "케이스당 비용은 비슷하지만 종단 간 지연 시간이 4.9배 더 느립니다.",
-    "competitorRow4Takeaway": "정확도가 28.3포인트 낮고 비용은 5배, 지연 시간은 21.8배입니다."
+    "competitorRow4Takeaway": "정확도가 28.3포인트 낮고 비용은 5배, 지연 시간은 21.8배입니다.",
+    "featuresSpotlight": {
+      "title": "Generalized Mind Instances (GMIs)",
+      "body": "GMI는 에이전트가 지난 대화를 기억하고 성격을 유지하게 합니다. 가드레일은 그 기억과 모순되는 주장을 짚어 냅니다.",
+      "pushback": "잘못된 주장 반박률 90.6%",
+      "recall": "500개 세션에서 4.65배 빠른 회상",
+      "overview": "GMI 개요",
+      "guardrail": "안티 가스라이팅 가드레일",
+      "evals": "평가",
+      "layers": {
+        "persona": "페르소나",
+        "mood": "기분",
+        "memory": "기억",
+        "guardrail": "가드레일"
+      }
+    }
   },
   "evalsPage": {
     "metaTitle": "AgentOS 평가 및 벤치마크 — 장기 기억, 안티-가스라이팅 가드레일, 단위 경제성",
