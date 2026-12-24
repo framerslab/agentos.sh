@@ -101,7 +101,7 @@ export function HorizontalScrollStrip({
         role="region"
         aria-label={ariaLabel}
         onKeyDown={handleKeyDown}
-        className={`overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)] ${scrollClassName}`}
+        className={`overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)] ${scrollClassName}`}
       >
         {children}
       </div>

@@ -7,7 +7,7 @@ updated: "2026-12-23"
 featured: true
 hideHero: true
 canonicalUrl: "https://agentos.sh/blog/active-false-premise-contradiction-guardrail-agentos/"
-excerpt: "Even when an agent retrieves the right memory, chat models agree with false claims about past chats and save them into long-term memory."
+excerpt: "Recorded three-session transcripts, 160 memory write-back runs across six setups, four-vendor comparisons, and guardrail costs from $3 to $22 per month."
 author: "AgentOS Team"
 category: "Engineering"
 audience: "engineer"
