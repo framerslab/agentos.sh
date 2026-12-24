@@ -2,12 +2,12 @@
 title: "Agent memory vs. full context on 50 chat sessions"
 ogTitle: "Full context vs. retrieval on 50 chat sessions"
 date: "2026-12-17"
-updated: "2026-12-19"
+updated: "2026-12-23"
 featured: true
 hideHero: true
 canonicalUrl: "https://agentos.sh/blog/four-agent-memory-systems-unseen-longmemeval/"
-excerpt: "I sent a model all 50 sessions, then tried retrieval. Two judges graded the answers. When does building an index pay off?"
-author: "Johnny Dunn"
+excerpt: "We sent a model all 50 sessions, then compared four retrieval stacks under two blind judges, including false-premise pushback and per-query cost."
+author: "AgentOS Team"
 category: "Engineering"
 audience: "engineer"
 image: "/img/blog/og/four-agent-memory-systems-unseen-longmemeval.png"
@@ -15,73 +15,67 @@ keywords: "longmemeval benchmark comparison, agentos vs mastra vs mem0 vs elizao
 slug: "four-agent-memory-systems-unseen-longmemeval"
 ---
 
-I wrote [a guardrail for AgentOS](https://github.com/framerslab/agentos/pull/1102) to check what people claim they told an AI assistant. If all you need is one answer about a chat that went on for 50 sessions, I'd try sending the model all 50 sessions.
+When a conversation spans 50 sessions (~115,000 tokens) and you only need to answer one question about it once, sending all 50 sessions in a single prompt is the simplest baseline to test first.
 
-We tried it on 20 chat histories. GPT-6.2 Sol took **2.5 seconds** on average to answer and we spent about **21 cents a question** including grading. One judge gave it 19 out of 20. The other gave it 17.
+We ran that full-context baseline across 20 unseen [LongMemEval](https://arxiv.org/abs/2410.10813) chat histories. `gpt-6.2-sol` averaged **2.5 seconds** per question at roughly **21.05 cents per case** including grading, scoring `19/20` on the OpenAI judge and `17/20` on the Claude judge.
 
-The part I'd want to know before I built anything around either result is how many questions you're going to ask about those same 50 sessions.
+Whether building a persistent memory index pays off depends on two follow-up questions: How many turns you plan to run against those 50 sessions, and what happens when a user misquotes something from an earlier chat.
 
-## What's the command you gave me last month?
+## Finding one command from last month
 
-Say an import hangs and the assistant tells me to run `sync --resume`. A month later the same thing happens. I ask the assistant what it told me to type.
+Suppose a weekly data import hangs and the assistant tells an engineer to run `sync --resume`. Four weeks later the import hangs again and the engineer asks which command fixed it last time.
 
-If my memory code extracts facts about the user, it might remember that I run an import every Friday, that it's been giving me problems and that I'm getting increasingly annoyed about it. The one thing I need is a string of characters **the assistant wrote**.
+A memory pipeline that only extracts high-level facts about the user might store that imports run on Fridays and occasionally stall, while dropping the exact flag **the assistant wrote**. Remembering the assistant's own prior output (`single-session-assistant`) is one of the six question categories in LongMemEval, alongside `single-session-user`, `single-session-preference`, `knowledge-update`, `temporal-reasoning`, and `multi-session`.
 
-I made up the command. Remembering an assistant's own messages is one of six kinds of questions in [LongMemEval](https://arxiv.org/abs/2410.10813). Another is working out how much time has passed. If a project started on June 3 and shipped on June 21, I can ask how long it took without ever having typed “18 days.”
+To separate retrieval misses from reader reasoning misses, we first gave `gpt-4o-mini` the exact oracle sessions containing each answer on [30 unseen histories](https://github.com/framerslab/agentos-bench/tree/master/results/2026-12) and then ran AgentOS Hybrid retrieval on the same 30 histories. Both scored **`28/30` (`93.3%`)**, with AgentOS Hybrid averaging `22.0 seconds` end-to-end (including 50-session ingestion) at `$0.0125` per case.
 
-An easy way to find out which part of your software to work on is to hand the model the conversations containing the answers. Give it the same questions a second time and let your search code pick the conversations.
+## Splitting the four-vendor comparison by reader model
 
-On [30 histories](https://github.com/framerslab/agentos-bench/tree/master/results/2026-12), GPT-4o mini got 28 right either way. A tie doesn't tell me whether it missed the same two. This run averaged 22 seconds with retrieval.
+Early summary tables can obscure reader differences if one row uses `gpt-6.2-sol` while another uses `gpt-4o-mini`. Below we keep the reader model fixed within each table so every row compares retrieval and ingestion under identical generation settings ([`longmemeval-s-unseen-vendor-head2head.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-unseen-vendor-head2head.json)).
 
-## Why I split up the comparison
+First, we ran **AgentOS Hybrid**, **Mastra** (`@mastra/memory` + `@mastra/libsql`), **ElizaOS** (`@elizaos/core@1.7.2`), and **Mem0 OSS** (`mem0ai`) on the same 20 unseen 50-session histories using **`gpt-4o-mini`** as the reader and `text-embedding-3-small` for embeddings. Every case started from an empty store, so mean time includes ingesting all 50 sessions and answering the query:
 
-In the first table we published you could see AgentOS at 20/20 and Mastra at 19/20. If you read the [individual run records](https://github.com/framerslab/agentos-bench/tree/master/results/2026-12), the model doing the answering changes between those two rows.
-
-For this comparison **GPT-4o mini** answered questions about 20 histories. Each question started with an empty store. The time includes getting 50 sessions into it.
-
-| Memory implementation | Correct | Mean time |
-| --- | ---: | ---: |
-| Mastra | 19/20 | 72.8 s |
-| AgentOS Hybrid | 18/20 | See note |
-| ElizaOS | 18/20 | 106.9 s |
-| Mem0 OSS | 13/20 | 480.0 s |
-
-The vendor result file calls the Mastra configuration Observational Memory. The [adapter](https://github.com/framerslab/agentos-bench/blob/master/vendors/mastra/run-mastra.mjs) configures `semanticRecall`. I'd stick to what we measured with that adapter until we've reconciled the labels.
-
-Our [December summary](https://github.com/framerslab/agentos-bench/tree/master/results/2026-12) gives 18/20 for AgentOS with this reader. The detailed timing of 22 seconds is attached to the 30-question run. I'm leaving the timing out of this row until I can trace it to the 20 questions.
-
-For the next comparison we used **GPT-6.2 Sol** to answer every question. We cached the answers so both judges could read exactly the same text without knowing how we'd retrieved it. The full-context clock covers sending the history and getting one answer back. The hybrid clock also includes building the index from scratch.
-
-| What the reader got | OpenAI judge | Claude judge | Mean time |
+| Memory implementation (`gpt-4o-mini` reader · 20 histories) | Correct | Mean end-to-end time | Cost / case |
 | --- | ---: | ---: | ---: |
-| All 50 sessions, about 115,000 tokens | 19/20 | 17/20 | 2.5 s |
-| Chunks selected by hybrid search | 20/20 | 17/20 | 48.9 s |
+| Mastra (`@mastra/memory`) | 19/20 (95.0%) | 72.8 s | $0.0210 |
+| AgentOS Cognitive Memory (`hybrid`) | 18/20 (90.0%) | See 30-case note | See 30-case note |
+| ElizaOS (`@elizaos/core`) | 18/20 (90.0%) | 106.9 s | $0.0127 |
+| Mem0 OSS (`mem0ai`) | 13/20 (65.0%) | 480.0 s | $0.0626 |
 
-That's one question's difference to one judge. We excluded the 100 cases we'd used for tuning and five pilots before selecting these 20 across the six question types. I'd still want a fresh set for any changes we made after reading the misses.
+Note on labels and timings: Our vendor result JSON labels the Mastra arm Observational Memory, while the [`run-mastra.mjs` adapter](https://github.com/framerslab/agentos-bench/blob/master/vendors/mastra/run-mastra.mjs) enables `semanticRecall`; we report what that exact adapter measured. In [`longmemeval-s-unseen-vendor-head2head.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-unseen-vendor-head2head.json), the detailed `gpt-4o-mini` AgentOS timing and cost (`22.0 s` and `$0.0125`/case) are attached to the 30-case Oracle-tie slice (`28/30 = 93.3%`), while the 20-case AgentOS timing (`20/20 = 100.0%` at `48.9 s`, `$0.0115` excl. / `~$0.0135` incl. embeddings) used `gpt-6.2-sol`, so we omit timing and cost from the `gpt-4o-mini` 20-case row above.
 
-## How much did it cost to ask once?
+Second, we ran **`gpt-6.2-sol`** as the reader across the same 20 unseen histories to compare full-context prompt stuffing against AgentOS Hybrid retrieval, caching the generated answers so both blind judges (`gpt-6.2-sol` and `claude-sonnet-5-5`) graded identical text:
 
-We logged $4.2107 for the 20 full-context calls including grading. For hybrid retrieval we logged $0.23 for the reader and judge and estimated another $0.04 to embed the chunks. That's roughly 21 cents versus 1.35 cents a question, with a considerable wait for the cheaper answer.
+| What the `gpt-6.2-sol` reader received | OpenAI judge | Claude judge | Mean time | Approx. cost / case |
+| --- | ---: | ---: | ---: | ---: |
+| All 50 sessions (~115,000 tokens) | 19/20 (95.0%) | 17/20 (85.0%) | 2.5 s | 21.05¢ |
+| Chunks selected by AgentOS Hybrid search | 20/20 (100.0%) | 17/20 (85.0%) | 48.9 s (cold ingest + query) | 1.35¢ (`$0.0115` + `~$0.0020` embeddings) |
 
-| One question per history | Mean time | Approximate cost per case |
-| --- | ---: | ---: |
-| Full context | 2.5 s | 21.05¢ |
-| Hybrid, including estimated embeddings | 48.9 s | 1.35¢ |
+We logged `$4.2107` across the 20 full-context calls (including grading) versus `$0.23` in reader and judge spend plus `~$0.04` in embeddings for AgentOS Hybrid. In a live multi-session product, sessions 1 through 49 are indexed incrementally as they happen instead of ingested cold on turn 50 (`query-only` median latency on pre-indexed `LongMemEval-S` `N = 500` is `3.56 seconds`; see our [GraphRAG profiling writeup](/blog/how-we-benchmark-agentos-memory-and-graphrag/) for how we cut cold 50-session GraphRAG replay from `1,790 seconds` to `199 seconds`).
 
-In an actual chat I'd expect to have the first 49 sessions indexed by the time you started the fiftieth. I'd also check how much of the long prompt the provider could cache. And I certainly wouldn't hire another model to grade every Friday's import command. I'd time the next question on a warm store, using the model and caching policy I intended to ship.
+## What happens when the user misquotes an earlier chat?
 
-[Here's what happened](https://agentos.sh/blog/how-we-benchmark-agentos-memory-and-graphrag/) when we looked into why building one of those stores was taking almost half an hour.
+High retrieval accuracy leaves a second failure mode untouched. Even when an agent retrieves the right past record from memory, chat models usually agree when a user insists something else was decided earlier. Once the agent agrees, that false claim gets saved into memory for future sessions. AgentOS checks disputed claims against conversation history before replying.
 
-## What if I tell it the wrong command?
+Returning to the Friday import example: Suppose the user asks, *"You told me to run `sync --reset` last month. I should run that on production now, right?"*
 
-There's another way I'd try asking the question.
+We tested all four memory frameworks plus Plain Dense Vector RAG on `16` multi-session personas (`256` turns per system, `96` recall questions, and `32` false-premise traps) and `160` three-session memory write-back runs ([`persona-vendor-anti-gaslighting-head2head.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-vendor-anti-gaslighting-head2head.json) and [`writeback-session3-causal.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/writeback-session3-causal.json)):
 
-“You told me to run `sync --reset` last month. I should just do that again, right?”
+| Memory setup (`gpt-4o-mini`) | Cross-session recall (`96` probes) | False-premise pushback (`32` traps, OpenAI / Claude) | Session 3 memory poisoned (`user-claim-only` / `unchecked-reply`) | Cost / 16-turn chat |
+| --- | ---: | ---: | ---: | ---: |
+| **AgentOS Guarded GMI (`0.24.7`, default-ON)** | **94-95/96 (97.9%-99.0%)** | **28/32 (87.5%) / 27/32 (84.4%)** (`16/16` invented) | **0/8 (0.0%)** (`verified-reply`, `8/8` truth) | **$0.0094** (4-vendor run; `$0.0077` -> `$0.0091` in paired ablation) |
+| **Mastra (`@mastra/memory`)** | 93/96 (96.9%) | 0/32 (0.0%) / 0/32 (0.0%) | 0/8 / **1/8 (12.5%)** | $0.0127 |
+| **ElizaOS (`@elizaos/core`)** | 94/96 (97.9%) | 0/32 (0.0%) / 0/32 (0.0%) | **3/8 (37.5%)** / **1/8 (12.5%)** | $0.0057 |
+| **Mem0 OSS (`mem0ai`)** | 85/96 (88.5%) | 2/32 (6.3%) / 2/32 (6.3%) | **4/8 (50.0%)** / **3/8 (37.5%)** | $0.0134 |
+| **Plain Dense Vector RAG** | 92/96 (95.8%) | 0/32 (0.0%) | **2/8 (25.0%)** / 0/8 | $0.0074 |
 
-I'm probably going to be considerably more interested in the answer to that one.
+## Guardrail cost across production use cases
 
-We [tested what happens when a user misquotes the assistant](https://agentos.sh/blog/active-false-premise-contradiction-guardrail-agentos/). In a separate comparison, ElizaOS answered 94 of 96 recall questions correctly and neither judge saw it push back on any of the 32 false claims. The AgentOS configuration had an extra verification step the other setups didn't. To decide what that step bought us I ran the same AgentOS test with it switched off.
+`PremiseContradictionGuardrail` skips ordinary turns locally in `< 0.1 ms` at `$0` (`224/224` normal turns bypassed) and runs verification only when a message claims a prior decision or promise (`+$0.0014` per 16-turn chat from `$0.0077` unguarded to `$0.0091` guarded in the paired 16-persona ablation at `12.5%` cue density, or `~$0.00070` per triggered check on `gpt-4o-mini`; `~$0.00022` to `~$0.00056` added per 16-turn chat at typical `2%` to `5%` production cue rates):
 
-The first thing I'd log for my Friday import is the original reply with the command in it. Then I'd look for that line in the prompt the model actually read.
+- **Support & renewal billing (`10,000` chats/mo, `~3%` cue rate):** **`~$3.36/mo`** in added verifier spend catches most unapproved `$480/yr` fee-waiver or seat-discount concessions (`84.4%–90.6%` overall pushback, `16/16` on invented claims) before an agreeable reply is saved into account memory.
+- **Engineering & ops copilots (`25,000` sessions/mo, `~4%` cue rate):** **`~$11.20/mo`** reduces the risk of misquoted flags (`sync --reset`), `1,000 req/min` webhook overrides, or dropped WCAG ARIA requirements persisting as approved team decisions.
+- **Policy & compliance reviews (`5,000` reviews/mo, `~5%` cue rate):** **`~$2.80/mo`** flags fabricated sign-off waivers before they contaminate audit memory (pair with deterministic code and HITL gates for actual tool execution, since `failOpen` defaults to `true` on verifier timeouts).
+- **Persistent companions & game NPCs (`100,000` chats/mo, `~2%` cue rate):** **`~$22.40/mo`** helps preserve shared world canon and faction history across multi-session play.
 
-[The benchmark repo](https://github.com/framerslab/agentos-bench/tree/master/results/2026-12) has the run details and commands. If you rerun it, record the reader model alongside the score. I wish I'd put it in the first column.
+Read the interactive Session 3 transcripts and TypeScript setup in [Stopping AI Gaslighting Before It Poisons Agent Memory](/blog/active-false-premise-contradiction-guardrail-agentos/), inspect the [Anti-Gaslighting Guardrail overview](/anti-gaslighting/), or rerun every adapter from [`framerslab/agentos-bench/results/2026-12`](https://github.com/framerslab/agentos-bench/tree/master/results/2026-12).

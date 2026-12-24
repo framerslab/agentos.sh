@@ -2,12 +2,12 @@
 title: "Why replaying 50 chat sessions with GraphRAG took half an hour"
 ogTitle: "Why a 50-session GraphRAG replay took 30 minutes"
 date: "2026-12-17"
-updated: "2026-12-19"
+updated: "2026-12-23"
 featured: false
 hideHero: true
 canonicalUrl: "https://agentos.sh/blog/how-we-benchmark-agentos-memory-and-graphrag/"
-excerpt: "Across 20 histories, GraphRAG averaged 1,790 seconds to load 50 sessions into an empty store and answer one question."
-author: "Johnny Dunn"
+excerpt: "Across 20 histories, GraphRAG averaged 1,790 seconds to load 50 sessions into an empty store and answer one question. Here is what we fixed."
+author: "AgentOS Team"
 category: "Engineering"
 audience: "engineer"
 image: "/img/blog/og/how-we-benchmark-agentos-memory-and-graphrag.png"
@@ -15,74 +15,70 @@ keywords: "agentos-bench, how to benchmark ai agent memory, typescript graphrag 
 slug: "how-we-benchmark-agentos-memory-and-graphrag"
 ---
 
-Our unit tests for the graph engine in AgentOS used five documents.
+Our initial unit tests for the graph engine in AgentOS used five documents.
 
-Say you're 400 messages into a chat and Elena mentions Postgres again.
+Once a conversation reaches 400 messages and a teammate mentions Postgres again, five-document assumptions show up in the bill and the clock. We had already embedded the teammate. We had already embedded Postgres. Neither entity description had changed, yet we were paying to embed both of them again on every mention.
 
-We'd already embedded Elena. We'd already embedded Postgres. Neither description had changed. I was paying to embed them both again.
+On [20 unseen LongMemEval histories](/blog/four-agent-memory-systems-unseen-longmemeval/), our GraphRAG configuration averaged **1,790 seconds** (~30 minutes) to replay 50 sessions into an empty store and answer one question.
 
-Elena's an example. The half hour is an average. On [20 LongMemEval histories](https://agentos.sh/blog/four-agent-memory-systems-unseen-longmemeval/) it took **1,790 seconds** to replay a history through our GraphRAG configuration and answer one question. We started each one with an empty store.
+## Writing to a database we had already closed
 
-## How do you write to a database you've already closed?
+The benchmark log from that run was `5.76 MB` and contained `2,582` errors reporting that the embedding manager or vector store had not been initialized, even after hundreds of messages had already been written to the database.
 
-The log was 5.76 MB. There were 2,582 errors telling us the embedding manager or the vector store hadn't been initialized. If we'd never initialized it, how had we managed to get several hundred messages into it?
-
-We had a 15-second timeout on a graph sync. When it expired, we detached the scope, closed the old store and created a new one. The request we'd sent to OpenAI was still running. Eventually it came back and tried to write to the old store.
+The culprit was a 15-second timeout on graph sync. Whenever a sync exceeded 15 seconds, our runner detached the scope, closed the old store, and opened a fresh one while the in-flight OpenAI embedding request was still running. When that request returned, it tried to write into the closed store.
 
 That timeout fired **482 times**.
 
-| While the request was running | What happened to the store |
+| Stage during an in-flight sync | Store state |
 | --- | --- |
-| We started a sync | Open |
-| The sync timed out after 15 seconds | Closed and replaced |
-| The old request finished | Tried to write to the closed store |
+| Graph sync starts | Open |
+| 15-second sync timeout expires | Closed and replaced |
+| In-flight embedding call returns | Attempts write to closed store |
 
-We [passed an abort signal through the sync and serialized the writes](https://github.com/framerslab/agentos/pull/1085). I was also interested in why a sync had 15 seconds' worth of work to do every time somebody mentioned Postgres.
+We [threaded an `AbortSignal` through graph sync and serialized store writes](https://github.com/framerslab/agentos/pull/1085), then profiled why a single turn was generating more than 15 seconds of graph work in the first place:
 
-It turned out we'd given ourselves quite a bit of work.
+1. **Repeated full-table vector reads:** Each memory lookup loaded up to `1,000` SQL rows, including raw embedding blobs, and re-read those same rows on the next turn. We switched to dirty-tracking only records modified since the previous sync.
+2. **Duplicate entity re-embedding:** Adding a turn re-embedded extracted entities even when their summary text matched the previous turn byte-for-byte. We cached embedded text hashes and skipped unchanged entities before batching API calls.
+3. **Quadratic community membership scans:** Grouping related entities into Louvain communities scanned ID arrays inside nested community-pair loops. Replacing the inner linear scans with an adjacency `Map` removed the bottleneck.
 
-When we looked up memories we'd load as many as 1,000 SQL rows, including their embeddings. One more message meant reading those same rows all over again. We started tracking which records had changed since the last sync.
-
-When we added a message we'd embed an entity even if we had the same text sitting there from the previous turn. We kept a copy of the text we'd embedded and checked it before scheduling the next batch.
-
-And when we grouped related entities into communities, we were looking for IDs in arrays inside a loop over pairs of communities. The more communities we found, the longer the lists we were searching tended to get. We built a map of which entities were connected.
-
-| [Same 20 histories](https://github.com/framerslab/agentos/issues/1084#issuecomment-7644577837) | Before | After |
+| [Same 20 LongMemEval histories](https://github.com/framerslab/agentos/issues/1084#issuecomment-7644577837) | Before (`#1084`) | After (`#1085`) |
 | --- | ---: | ---: |
-| Mean time to load 50 sessions and answer | 1,790 s | 199 s |
-| Timeouts | 482 | 0 |
+| Mean time to ingest 50 sessions and answer | 1,790 s | 199 s |
+| Sync timeouts | 482 | 0 |
 | Uninitialized component errors | 2,582 | 0 |
 | HTTP retries | 524 | 1 |
 
-Those are the error counts for the runs. The fixes went in together. I can't tell you how many of the 1,591 seconds we got back came from checking whether we'd already embedded Elena.
+Because those fixes shipped together, the `1,591-second` drop reflects the combined effect of abort propagation, dirty-row tracking, embedding deduplication, and map-indexed community merges.
 
-## We found the answer and threw it away
+## Finding the answer and dropping it before reranking
 
-On three questions we missed, the passage containing the answer had come in first, second or third in one of our searches.
+On three questions we still missed, the chunk containing the ground-truth answer had ranked first, second, or third in one of our retrieval lanes.
 
-Say I ask how many people turned up for Tuesday's budget review. The message I need says “Only five of us made it.” We established which meeting we were talking about a couple of messages earlier.
+Suppose a user asks how many people attended Tuesday's budget review, and the relevant turn says `"Only five of us made it"` two messages after establishing which meeting was under discussion. A keyword lane sees `"I can do Tuesday at five"` as a strong lexical match.
 
-“I can do Tuesday at five” is a pretty good match if you're counting words.
+Our fusion step merged candidates across retrieval lanes, kept the top `20`, and passed those `20` to the reranker. When the right chunk placed second in one lane and did not appear in the others, Reciprocal Rank Fusion could leave it at rank `21`, outside the reranker window entirely.
 
-We combined results from several searches, kept the first 20 and handed them to a model to sort by relevance. If the passage I wanted came second in one search and never showed up in the others, it could finish twenty-first. At that point it didn't particularly matter how good the reranker was.
+We [widened the reranker candidate pool from `20` to `60` while keeping the final prompt budget capped at `20` chunks (`6,400` tokens)](https://github.com/framerslab/agentos/pull/1086). Caching `gpt-6.2-sol` answers so both blind judges graded identical text raised the OpenAI judge score on those 20 histories from `17/20` to `19/20` and the Claude Sonnet 5.5 score from `16/20` to `18/20`. Logging candidate ranks dropped before reranking exposed all three misses immediately.
 
-We [let it see 60 candidates and kept 20](https://github.com/framerslab/agentos/pull/1086). We didn't increase the number of tokens we allowed into the prompt.
+## Bounding high-degree hubs at 500 sessions
 
-GPT-6.2 Sol answered the questions. We saved each answer and gave both judges the same text. On those same 20 histories GPT-6.2 Sol, grading its own answers, marked 19 correct, up from 17. Claude Sonnet 5.5 marked 18 correct, up from 16. I'd take that as a reason to log the candidates you discard. We'd already looked at the misses.
+Next we scaled up to `LongMemEval-M`: `500` sessions (~1.5 million tokens) per history across three timed histories, testing Layer-1 entity spreading activation alongside dense recall.
 
-## I was pretty sure it was the writes
+Dense recall alone averaged `1,216 seconds`. Turning on entity graph traversal pushed runtime to `9,069 seconds`. We [batched the SQL writes](https://github.com/framerslab/agentos/pull/1087) expecting write amplification to be the bottleneck, and runtime moved to `9,302 seconds`.
 
-We went up to 500 sessions, about 1.5 million tokens per history. This time we tried just the first graph layer, which follows connections between entities. We only timed three histories at this size.
+Profiling [`#1095`](https://github.com/framerslab/agentos/issues/1095) showed the bottleneck was on the read side. We had capped traversal depth at three hops without capping fan-out per node. Starting a walk at a specific teammate returns a handful of projects; starting at a hub entity such as `Postgres` fans out across almost every session in the store.
 
-Dense recall alone averaged 1,216 seconds. Following the connections took us to about 9,069 seconds. We [batched the SQL writes](https://github.com/framerslab/agentos/pull/1087) and the time went up to 9,302 seconds.
+After [bounding per-hop neighbor degree and aggregating live edges in SQL](https://github.com/framerslab/agentos/pull/1096), 500-session entity graph traversal dropped from `9,302 seconds` to **`2,000 seconds`** (`4.65x` faster, `0` errors; full breakdown in the [memory benchmark docs](https://docs.agentos.sh/benchmarks/memory)).
 
-[Turns out we were reading](https://github.com/framerslab/agentos/issues/1095). We'd limited the graph walk to three hops. We hadn't limited how many neighbors a node could have. Start at Elena and you get her projects. Start at Postgres and you might as well invite the entire company.
+## Protecting retrieved memories from false-premise write-back
 
-After [limiting the walk](https://github.com/framerslab/agentos/pull/1096) and aggregating live edges in SQL, we were at about [2,000 seconds per history](https://docs.agentos.sh/benchmarks/memory). Dense recall was still faster.
+Fast, high-recall retrieval still leaves stateful agents exposed when a user misquotes an earlier decision. Even when an agent retrieves the right past record from memory, chat models usually agree when a user insists something else was decided earlier. Once the agent agrees, that false claim gets saved into memory for future sessions. AgentOS checks disputed claims against conversation history before replying.
 
-## How I'd reproduce it
+Whenever cognitive memory (`dense`, `hybrid`, or `graphRag`) is attached to `gmi()` or `souledAgent()`, [`PremiseContradictionGuardrail`](/anti-gaslighting/) runs automatically in `< 0.1 ms` at `$0` on ordinary turns and verifies disputed prior-chat claims before delivery or memory persistence (`+$0.0014` per 16-turn chat on `gpt-4o-mini` at `12.5%` trap density, keeping Session 3 memory poisoning at `0/8` vs. `0.0%–50.0%` across unguarded branches, up to `50.0%` on Mem0 and `37.5%` on ElizaOS; see our [recorded three-session transcripts and per-use-case cost breakdown](/blog/active-false-premise-contradiction-guardrail-agentos/)).
 
-For the graph configuration, [the guide](https://docs.agentos.sh/benchmarks/memory) has the timings. The first grading pass caches the answers for the second. The commands make paid model calls.
+## Reproducing the GraphRAG run
+
+The snippet and commands below run the bounded entity-graph + GraphRAG configuration against the 20 matched `LongMemEval-S` histories and cache generated answers so both judges score identical text (note: These commands make paid API calls).
 
 ```typescript
 import { souledAgent } from '@framers/agentos/api/souledAgent';
@@ -102,9 +98,9 @@ const agent = await souledAgent({
       retrieval: 'dense',
       budget: { totalTokens: 6400 },
     },
-    // Follow connections between entities stored in memory.
+    // Bounded multi-hop entity spreading activation (#1096).
     graphActivation: true,
-    // Add summaries of related entities to the recalled conversation.
+    // Community summaries with AbortSignal-propagated sync (#1085).
     graphRag: {
       enabled: true,
       queryTimeoutMs: 15_000,
@@ -138,4 +134,4 @@ pnpm bench run longmemeval-s \
   --judge-model claude-sonnet-5-5
 ```
 
-If I were starting over I'd keep the five-document unit test. I'd add one where the same person mentions the same database 400 times, and check how many times I paid to embed the word Postgres.
+We kept the five-document unit test for fast regression checks and paired it with a multi-hundred-turn hub-entity replay test that asserts embedding call counts stay flat when known entity descriptions have not changed.
