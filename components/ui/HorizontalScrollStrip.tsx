@@ -9,6 +9,7 @@ export interface HorizontalScrollStripProps {
   className?: string;
   scrollClassName?: string;
   stepPx?: number;
+  hideScrollbar?: boolean;
 }
 
 /**
@@ -22,8 +23,10 @@ export function HorizontalScrollStrip({
   className = '',
   scrollClassName = '',
   stepPx = 280,
+  hideScrollbar = false,
 }: HorizontalScrollStripProps) {
   const scrollerRef = useRef<HTMLDivElement | null>(null);
+  const [hydrated, setHydrated] = useState(false);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
 
@@ -39,6 +42,7 @@ export function HorizontalScrollStrip({
     const el = scrollerRef.current;
     if (!el) return;
     updateScrollState();
+    setHydrated(true);
 
     const onScroll = () => updateScrollState();
     el.addEventListener('scroll', onScroll, { passive: true });
@@ -101,7 +105,7 @@ export function HorizontalScrollStrip({
         role="region"
         aria-label={ariaLabel}
         onKeyDown={handleKeyDown}
-        className={`overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)] ${scrollClassName}`}
+        className={`overflow-x-auto ${hideScrollbar && hydrated ? '[scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden ' : ''}focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)] ${scrollClassName}`}
       >
         {children}
       </div>

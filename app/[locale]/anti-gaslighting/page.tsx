@@ -455,7 +455,7 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
           aria-hidden="true"
         />
 
-        <div className="relative z-10 mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <h1 className="text-4xl font-extrabold tracking-tight text-[var(--color-text-primary)] sm:text-5xl lg:text-[52px] leading-[1.08]">
             {t('heroTitle')}
           </h1>
@@ -464,7 +464,7 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
           </p>
 
           <div className="mt-7">
-            <HorizontalScrollStrip ariaLabel={t('actionsAriaLabel')} scrollClassName="pb-1">
+            <HorizontalScrollStrip ariaLabel={t('actionsAriaLabel')} scrollClassName="pb-1" hideScrollbar>
               <div className="flex flex-nowrap items-center gap-3">
                 <a
                   href={blogHref}
@@ -619,8 +619,8 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
 
       {/* Sticky Section Jump Bar */}
       <div className="sticky top-[50px] sm:top-[56px] z-30 border-b border-[var(--color-border-subtle)] bg-[var(--color-background-primary)]/92 backdrop-blur-md">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <HorizontalScrollStrip ariaLabel={t('jumpNavAriaLabel')} scrollClassName="py-3">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <HorizontalScrollStrip ariaLabel={t('jumpNavAriaLabel')} scrollClassName="py-3" hideScrollbar>
             <nav aria-label={t('jumpNavAriaLabel')} className="flex flex-nowrap items-center gap-x-6 text-[15px] font-semibold text-[var(--color-text-secondary)]">
               <a href="#evidence" className="shrink-0 whitespace-nowrap hover:text-[var(--color-text-link)] transition-colors">
                 {t('navEvidence')}
@@ -651,7 +651,7 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
       {/* Section 1: How it works, 4-Vendor Pushback Table, and Session 3 Write-Back Poisoning Table */}
       <section
         id="pipeline"
-        className="mx-auto max-w-5xl scroll-mt-32 px-4 py-14 sm:px-6 sm:py-16 lg:px-8"
+        className="mx-auto max-w-6xl scroll-mt-32 px-4 py-14 sm:px-6 sm:py-16 lg:px-8"
       >
         <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
           {t('pipelineHeading')}
@@ -851,7 +851,7 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
         id="cost"
         className="scroll-mt-32 border-t border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] py-14 sm:py-16"
       >
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
             {t('costHeading')}
           </h2>
@@ -942,7 +942,7 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
         id="domains"
         className="scroll-mt-32 border-y border-[var(--color-border-subtle)] bg-[var(--color-background-primary)] py-14 sm:py-16"
       >
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
             {t('domainsHeading')}
           </h2>
@@ -976,7 +976,7 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
       {/* Section 4: TypeScript Quickstart */}
       <section
         id="quickstart"
-        className="mx-auto max-w-5xl scroll-mt-32 px-4 py-14 sm:px-6 sm:py-16 lg:px-8"
+        className="mx-auto max-w-6xl scroll-mt-32 px-4 py-14 sm:px-6 sm:py-16 lg:px-8"
       >
         <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
           {t('quickstartHeading')}
@@ -1004,7 +1004,7 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
         id="faq"
         className="scroll-mt-32 border-t border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] py-14 sm:py-16"
       >
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
             {t('faqHeading')}
           </h2>
