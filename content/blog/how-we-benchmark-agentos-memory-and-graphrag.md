@@ -134,4 +134,4 @@ pnpm bench run longmemeval-s \
   --judge-model claude-sonnet-5-5
 ```
 
-We kept the five-document unit test for fast regression checks and paired it with a multi-hundred-turn hub-entity replay test that asserts embedding call counts stay flat when known entity descriptions have not changed.
+We kept the five-document unit test for fast regression checks and paired it with a multi-hundred-turn hub-entity replay test that asserts embedding call counts stay flat when known entity descriptions have not changed. For our companion open Apache-2.0 multi-session persona and anti-gaslighting evaluation harnesses in `framerslab/agentos-bench`, see [Benchmarking Multi-Session AI Persona Recall Beyond Exact Keywords](/blog/ai-persona-continuity-paraphrase-recall-benchmark/) and [An Open Benchmark for AI Agent Anti-Gaslighting and Memory Poisoning](/blog/open-anti-gaslighting-benchmark-ai-agents/).

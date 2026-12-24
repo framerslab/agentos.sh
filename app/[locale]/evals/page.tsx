@@ -101,8 +101,8 @@ const HEADLINE_METRICS = [
     detailKey: 'headline2Detail',
     primaryLinkPath: '/gmi/',
     primaryLinkKey: 'ctaGmiArch',
-    secondaryLinkPath: null,
-    secondaryLinkKey: null,
+    secondaryLinkPath: '/blog/ai-persona-continuity-paraphrase-recall-benchmark/',
+    secondaryLinkKey: 'ctaPersonaBenchmark',
   },
   {
     value: '87.8%',
@@ -566,7 +566,7 @@ const DECEMBER_2026_RECEIPTS = [
   },
   {
     file: 'false-premise-selectivity-64.json',
-    suite: 'Held-Out 64-Case False-Premise Selectivity',
+    suite: '64-Case False-Premise Selectivity (selectivity-pack/1)',
     summary: '32 false-premise traps + 32 true callbacks across 8 phrasing families · 0.24.13 two-stage: 96.9% OAI / 87.5% CLD pushback (16/16 conflicts), 0% rollover, 93.8% specificity (3.3× fewer rewrites)',
     href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/false-premise-selectivity-64.json',
   },
@@ -902,6 +902,23 @@ export default async function EvalsPage({ params: { locale } }: Props) {
             <BookOpen className="h-4 w-4 shrink-0 text-[var(--color-text-link)]" aria-hidden="true" />
             <span>{t('ctaWhyGaslightingHappens')}</span>
             <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+          </a>
+          <a
+            href={`${prefix}/blog/open-anti-gaslighting-benchmark-ai-agents/`}
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.16] bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
+          >
+            <FlaskConical className="h-4 w-4 shrink-0 text-[var(--color-text-link)]" aria-hidden="true" />
+            <span>{t('ctaOpenGaslightingBenchmark')}</span>
+            <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+          </a>
+          <a
+            href="https://frame.dev/blog/designing-blind-benchmarks-for-false-premise-memory-poisoning"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.16] bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
+          >
+            <span>{t('ctaFrameMethodology')}</span>
+            <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
           </a>
           <a
             href="https://docs.agentos.sh/features/premise-contradiction-guardrail"
@@ -1612,7 +1629,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
             ))}
           </div>
 
-          <div className="mt-7">
+          <div className="mt-7 flex flex-wrap items-center gap-3">
             <a
               href="https://docs.agentos.sh/benchmarks/personas"
               target="_blank"
@@ -1621,6 +1638,33 @@ export default async function EvalsPage({ params: { locale } }: Props) {
             >
               <FlaskConical className="h-4 w-4" aria-hidden="true" />
               <span>{t('sizingCtaDocs')}</span>
+              <ExternalLink className="h-4 w-4" aria-hidden="true" />
+            </a>
+            <a
+              href={`${prefix}/blog/ai-persona-continuity-paraphrase-recall-benchmark/`}
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.16] bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
+            >
+              <BookOpen className="h-4 w-4 text-[var(--color-text-link)]" aria-hidden="true" />
+              <span>{t('ctaPersonaBenchmark')}</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+            <a
+              href="https://frame.dev/blog/evaluating-multi-session-ai-persona-continuity"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.16] bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
+            >
+              <span>{t('ctaFrameMethodology')}</span>
+              <ExternalLink className="h-4 w-4" aria-hidden="true" />
+            </a>
+            <a
+              href="https://github.com/framerslab/agentos-bench/tree/master/src/benchmarks/persona"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.16] bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-[15px] font-semibold font-mono text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
+            >
+              <Github className="h-4 w-4" aria-hidden="true" />
+              <span>src/benchmarks/persona</span>
               <ExternalLink className="h-4 w-4" aria-hidden="true" />
             </a>
           </div>
@@ -1851,6 +1895,22 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                 >
                   <BookOpen className="h-4 w-4 text-[var(--color-text-link)]" aria-hidden="true" />
                   <span>{t('ctaWhyGaslightingHappens')}</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+                <a
+                  href={`${prefix}/blog/open-anti-gaslighting-benchmark-ai-agents/`}
+                  className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.16] bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
+                >
+                  <FlaskConical className="h-4 w-4 text-[var(--color-text-link)]" aria-hidden="true" />
+                  <span>{t('ctaOpenGaslightingBenchmark')}</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+                <a
+                  href={`${prefix}/blog/ai-persona-continuity-paraphrase-recall-benchmark/`}
+                  className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.16] bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
+                >
+                  <BookOpen className="h-4 w-4 text-[var(--color-text-link)]" aria-hidden="true" />
+                  <span>{t('ctaPersonaBenchmark')}</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </a>
                 <a

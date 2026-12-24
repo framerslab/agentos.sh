@@ -167,7 +167,11 @@ const LONGMEMEVAL_S_ROWS: BenchmarkRow[] = [
   },
 ]
 
-const PRIMARY_BENCHMARK_CITATIONS: ReadonlyArray<{ label: string; href: string }> = [
+const PRIMARY_BENCHMARK_CITATIONS: ReadonlyArray<{
+  label?: string
+  labelKey?: 'citationPersonaSuite' | 'citationWriteBackSuite'
+  href: string
+}> = [
   {
     label: 'Wu et al., LongMemEval (ICLR 2025, arXiv:2410.10813)',
     href: 'https://arxiv.org/abs/2410.10813',
@@ -199,6 +203,14 @@ const PRIMARY_BENCHMARK_CITATIONS: ReadonlyArray<{ label: string; href: string }
   {
     label: '64-Case Selectivity JSON',
     href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/false-premise-selectivity-64.json',
+  },
+  {
+    labelKey: 'citationPersonaSuite',
+    href: 'https://github.com/framerslab/agentos-bench/tree/master/src/benchmarks/persona',
+  },
+  {
+    labelKey: 'citationWriteBackSuite',
+    href: 'https://github.com/framerslab/agentos-bench/tree/master/src/benchmarks/writeback',
   },
 ]
 
@@ -351,6 +363,14 @@ export function BenchmarksSection() {
                 <span>{t('ctaWhyGaslightingHappens')}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </a>
+              <a
+                href={`${prefix}/blog/open-anti-gaslighting-benchmark-ai-agents/`}
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--color-text-secondary)] hover:text-[var(--color-text-link)] hover:underline"
+              >
+                <BookOpen className="h-4 w-4" aria-hidden="true" />
+                <span>{t('ctaAntiGaslightingBenchmark')}</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </a>
             </div>
           </div>
           <div className="flex flex-col justify-between rounded-2xl border border-cyan-500/30 dark:border-cyan-400/25 bg-[var(--color-background-secondary)] p-7 sm:p-8 backdrop-blur">
@@ -365,12 +385,20 @@ export function BenchmarksSection() {
                 {t('highlightBoundedDetail')}
               </div>
             </div>
-            <div className="mt-4">
+            <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
               <a
                 href={`${prefix}/gmi/`}
                 className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--color-text-link)] hover:underline"
               >
                 <span>{t('ctaPersonasSizing')}</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+              <a
+                href={`${prefix}/blog/ai-persona-continuity-paraphrase-recall-benchmark/`}
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--color-text-secondary)] hover:text-[var(--color-text-link)] hover:underline"
+              >
+                <BookOpen className="h-4 w-4" aria-hidden="true" />
+                <span>{t('ctaPersonaBenchmark')}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </a>
             </div>
@@ -475,6 +503,13 @@ export function BenchmarksSection() {
                     className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-[var(--color-text-link)] hover:underline"
                   >
                     <span>{t('ctaPersonasSizing')}</span>
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </a>
+                  <a
+                    href={`${prefix}/blog/ai-persona-continuity-paraphrase-recall-benchmark/`}
+                    className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-[var(--color-text-secondary)] hover:text-[var(--color-text-link)] hover:underline"
+                  >
+                    <span>{t('ctaPersonaBenchmark')}</span>
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </a>
                   <a
@@ -774,7 +809,7 @@ export function BenchmarksSection() {
                   rel="noopener noreferrer"
                   className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] px-3.5 py-1.5 text-xs font-semibold text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-accent-primary)] hover:text-[var(--color-text-primary)]"
                 >
-                  <span>{citation.label}</span>
+                  <span>{citation.labelKey ? t(citation.labelKey) : citation.label}</span>
                   <ExternalLink className="h-3 w-3 text-[var(--color-text-link)]" aria-hidden="true" />
                 </a>
               ))}
@@ -826,6 +861,30 @@ export function BenchmarksSection() {
           >
             <BookOpen className="h-4 w-4 text-[var(--color-text-link)]" aria-hidden />
             {t('ctaWhyGaslightingHappens')}
+            <ArrowRight className="h-4 w-4" aria-hidden />
+          </a>
+          <a
+            href={
+              locale === 'en'
+                ? '/blog/open-anti-gaslighting-benchmark-ai-agents/'
+                : `/${locale}/blog/open-anti-gaslighting-benchmark-ai-agents/`
+            }
+            className="inline-flex items-center gap-2 rounded-full border border-[var(--color-border-subtle)] px-6 py-3 text-sm font-medium text-[var(--color-text-primary)] transition-all hover:border-[var(--color-border-primary)] hover:bg-[var(--color-background-secondary)]"
+          >
+            <BookOpen className="h-4 w-4 text-[var(--color-text-link)]" aria-hidden />
+            {t('ctaAntiGaslightingBenchmark')}
+            <ArrowRight className="h-4 w-4" aria-hidden />
+          </a>
+          <a
+            href={
+              locale === 'en'
+                ? '/blog/ai-persona-continuity-paraphrase-recall-benchmark/'
+                : `/${locale}/blog/ai-persona-continuity-paraphrase-recall-benchmark/`
+            }
+            className="inline-flex items-center gap-2 rounded-full border border-[var(--color-border-subtle)] px-6 py-3 text-sm font-medium text-[var(--color-text-primary)] transition-all hover:border-[var(--color-border-primary)] hover:bg-[var(--color-background-secondary)]"
+          >
+            <BookOpen className="h-4 w-4 text-[var(--color-text-link)]" aria-hidden />
+            {t('ctaPersonaBenchmark')}
             <ArrowRight className="h-4 w-4" aria-hidden />
           </a>
           <a

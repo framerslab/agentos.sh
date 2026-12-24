@@ -1124,7 +1124,7 @@
     "highlightMAccuracy": "AgentOS LongMemEval-M",
     "highlightMValue": "70.2%",
     "highlightMCi": "カテゴリ別リーダールーター、top-5 検索 · 正解あたり $0.0078（リーダーとジャッジのトークンのみ） · LongMemEval 論文の GPT-4o 最良構成は top-10 で 72.0% · ルーターは M と共通の S の問題で調整（ホールドアウトなし）",
-    "matrixIntro": "AgentOS の行と EmergenceMem Simple Fast の再実行は LongMemEval 全 500 問に対する agentos-bench の結果で、gpt-4o-2024-08-06 が採点しています。*付きの金額は OpenAI（リーダー・埋め込み・主ジャッジ）のトークン費用で、Cohere rerank-v3.5 API 料金と Anthropic 副ジャッジ監査は含みません。ingest や live replay の注記がある行は 50 セッション取り込み込みの p50 を併記しています。ベンダー行は各社の公表値です。",
+    "matrixIntro": "AgentOS の行と EmergenceMem Simple Fast の再実行は LongMemEval 全 500 問に対する agentos-bench の結果で、gpt-4o-2024-08-06 が採点しています。*付きの金額は OpenAI（リーダー・埋め込み・主ジャッジ）のトークン費用で、Cohere rerank-v3.5 API 料金と Anthropic 副ジャッジ監査は含みません。ingest や live replay の注記がある行は 50 セッション取り込み込みの p50 を併記しています。ベンダー行は各社の公表値です。 LongMemEval は ICLR 2025 の学術データセット（Wu et al.）であり、16ペルソナ継続性スイート（persona-pack/1）および3部構成アンチガスライティングスイート（selectivity-pack/1、writeback-pack/1）は Framers Lab が独自に構築した agentos-bench の Apache-2.0 ベンチマークです。",
     "ctaReadAudit": "トランスペアレンシー監査を読む",
     "ctaSeeRunJsons": "GitHub で agentos-bench を見る",
     "ctaBenchmarksPage": "ベンチマーク完全リファレンス",
@@ -1157,7 +1157,11 @@
     "bannerCtaWhatIsIt": "概要を見る →",
     "ctaWhatIsGaslighting": "AI ガスライティングとは？",
     "ctaWhyGaslightingHappens": "起きる理由とリプレイ",
-    "ctaGraphRagRead": "GraphRAG 分析"
+    "ctaGraphRagRead": "GraphRAG 分析",
+    "ctaPersonaBenchmark": "ペルソナベンチマーク",
+    "ctaAntiGaslightingBenchmark": "公開アンチガスライティングベンチマーク",
+    "citationPersonaSuite": "Framers Lab ペルソナスイート (src/benchmarks/persona)",
+    "citationWriteBackSuite": "Framers Lab 記憶書き戻しスイート (src/benchmarks/writeback)"
   },
   "paracosmBanner": {
     "ariaVisit": "Paracosm: paracosm.agentos.sh を開く",
@@ -1291,7 +1295,9 @@
         "memory": "記憶",
         "guardrail": "ガードレール"
       }
-    }
+    },
+    "ctaPersonaBenchmark": "ペルソナベンチマーク解説",
+    "ctaPersonaHarness": "ペルソナハーネス (agentos-bench)"
   },
   "evalsPage": {
     "metaTitle": "AgentOS 評価・ベンチマーク — 長期記憶、反ガスライティングガードレール、ユニットエコノミクス",
@@ -1313,7 +1319,7 @@
     "paperBadge": "技術論文（公開予定）",
     "paperTag": "2027年公開予定 · ベンチマークは今すぐ公開中",
     "paperTitle": "Generalized Mind Instances：ステートフルAIエージェントにおける有界長期記憶とプリコミット反迎合制御",
-    "paperSummary": "Framers Lab は認知メモリ、500セッション有界グラフ検索、二重ジャッジ反迎合評価の全成果を 2027年技術論文としてまとめています。評価ハーネスと生ログは Apache 2.0 で公開済みです。",
+    "paperSummary": "Framers Lab は認知メモリ、500セッション有界グラフ検索、二重ジャッジ反迎合評価の全成果を 2027年技術論文としてまとめています。評価ハーネスと生ログは Apache 2.0 で公開済みです。 LongMemEval や LoCoMo のアダプタに加え、Framers Lab はマルチセッション・ペルソナ継続性スイート（persona-pack/1）と3部構成のアンチガスライティング・記憶書き戻しスイート（selectivity-pack/1、writeback-pack/1）を独自開発し、Apache 2.0 で公開しています。",
     "navMetrics": "指標解説",
     "navCostValue": "コスト対効果",
     "navGuardrail": "反ガスライティング",
@@ -1485,7 +1491,10 @@
     "lme500RowAstraLatency": "2,310 ms クエリ（取り込み込み 52.3s）",
     "lme500RowAstraNote": "Cohere rerank-v3.5 を用いた全500問の単一リーダー実行、ルーティングなし・エラー 0 件（OpenAI 費用 $23.01*；claude-sonnet-5-5 監査一致率 93.6%、kappa = 0.748）。",
     "lme500RowSolCohereLatency": "1,809 ms クエリ（取り込み込み 46.4s）",
-    "lme500RowSolCohereNote": "Cohere rerank-v3.5・ルーティングなしの低コスト単一リーダー Pareto 構成（OpenAI 費用 $5.90*、リランクなし 1x プール RRF 比 +2.0 ポイント；claude-sonnet-5-5 監査一致率 91.4%、kappa = 0.702）。"
+    "lme500RowSolCohereNote": "Cohere rerank-v3.5・ルーティングなしの低コスト単一リーダー Pareto 構成（OpenAI 費用 $5.90*、リランクなし 1x プール RRF 比 +2.0 ポイント；claude-sonnet-5-5 監査一致率 91.4%、kappa = 0.702）。",
+    "ctaPersonaBenchmark": "ペルソナベンチマーク解説",
+    "ctaOpenGaslightingBenchmark": "公開アンチガスライティングベンチマーク",
+    "ctaFrameMethodology": "評価メソドロジー (Frame.dev)"
   },
   "antiGaslightingPage": {
     "metaTitle": "反ガスライティング・虚偽前提ガードレール (PremiseContradictionGuardrail) | AgentOS",
@@ -1574,7 +1583,7 @@
     "faq4Q": "ベンチマーク結果を監査・再現するにはどうすればよいですか？",
     "faq4A": "すべてのペルソナ定義、トラップ入力、2社ブラインド審査ルーブリック、生JSONログはApache 2.0ライセンスで framerslab/agentos-bench に公開されています。",
     "receiptsHeading": "検証済みJSONレシートとガードレール実装ソース",
-    "receiptsLead": "4ベンダー対ガスライティング直接比較、ペルソナ・アブレーション、4アーム検索比較、64件選択性テストのすべてが、Apache-2.0ガードレール実装とともに framerslab/agentos-bench にJSONレシートとして公開されています。",
+    "receiptsLead": "4ベンダー対ガスライティング直接比較、ペルソナ・アブレーション、4アーム検索比較、64件選択性テストのすべてが、Apache-2.0ガードレール実装とともに framerslab/agentos-bench にJSONレシートとして公開されています。 Framers Lab は3つのアンチガスライティング評価ハーネス（src/benchmarks/persona、selectivity、writeback）を独自開発して Apache 2.0 で公開しており、どのエージェント基盤でも再実行できます。",
     "vendorTableHeading": "4ベンダー対ガスライティング直接比較（Mastra・ElizaOS・Mem0・Guarded GMI）",
     "vendorTableLead": "16マルチセッション・ペルソナ · 各システム256ターン · 想起プローブ96件 · 虚偽前提トラップ32件（記憶矛盾16件 + 捏造発言16件） · OpenAI gpt-6.3-astra と Anthropic claude-sonnet-5-5 による二重ブラインド採点（各1,464/1,464件パース、リーク0、虚偽前提140件で kappa = 0.953）。",
     "vendorColSystem": "メモリシステム",
@@ -1670,6 +1679,8 @@
     "vendorTableFootnote": "OpenAI と Claude のブラインド審査で採点（kappa = 0.953）。結果ファイル:",
     "rowAgentosGuarded": "AgentOS（ガードレール有効）",
     "rowAgentosGuardedVer": "AgentOS（ガードレール有効, 0.24.7）",
-    "rowAgentosUnguarded": "AgentOS（ガードレール無効）"
+    "rowAgentosUnguarded": "AgentOS（ガードレール無効）",
+    "ctaBenchmarkPost": "公開ベンチマーク解説",
+    "ctaFrameMethodology": "評価メソドロジー (Frame.dev)"
   }
 }

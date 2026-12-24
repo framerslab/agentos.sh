@@ -475,6 +475,14 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </a>
                 <a
+                  href={`${prefix}/blog/open-anti-gaslighting-benchmark-ai-agents/`}
+                  className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.16] bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
+                >
+                  <FlaskConical className="h-4 w-4 text-[var(--color-text-link)]" aria-hidden="true" />
+                  <span>{t('ctaBenchmarkPost')}</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+                <a
                   href="#cost"
                   className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-4 py-2 text-[15px] font-semibold text-emerald-700 dark:text-emerald-300 hover:brightness-110 transition-all"
                 >
@@ -1041,6 +1049,43 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
             <p className="mt-2 max-w-3xl text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
               {t('receiptsLead')}
             </p>
+            <div className="mt-3.5 flex flex-wrap items-center gap-2.5 text-[14px]">
+              <a
+                href={`${prefix}/blog/open-anti-gaslighting-benchmark-ai-agents/`}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-3 py-1.5 font-semibold text-emerald-700 dark:text-emerald-300 hover:brightness-110"
+              >
+                <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{t('ctaBenchmarkPost')}</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+              <a
+                href="https://frame.dev/blog/designing-blind-benchmarks-for-false-premise-memory-poisoning"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-background-primary)] px-3 py-1.5 font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)]"
+              >
+                <span>{t('ctaFrameMethodology')}</span>
+                <ExternalLink className="h-3.5 w-3.5 text-[var(--color-text-link)]" aria-hidden="true" />
+              </a>
+              <a
+                href="https://github.com/framerslab/agentos-bench/tree/master/src/benchmarks/writeback"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-background-primary)] px-3 py-1.5 font-mono text-[13px] font-semibold text-[var(--color-text-secondary)] hover:border-[var(--color-accent-primary)] hover:text-[var(--color-text-primary)]"
+              >
+                <span>src/benchmarks/writeback</span>
+                <ExternalLink className="h-3.5 w-3.5 text-[var(--color-text-link)]" aria-hidden="true" />
+              </a>
+              <a
+                href="https://github.com/framerslab/agentos-bench/tree/master/src/benchmarks/selectivity"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-background-primary)] px-3 py-1.5 font-mono text-[13px] font-semibold text-[var(--color-text-secondary)] hover:border-[var(--color-accent-primary)] hover:text-[var(--color-text-primary)]"
+              >
+                <span>src/benchmarks/selectivity</span>
+                <ExternalLink className="h-3.5 w-3.5 text-[var(--color-text-link)]" aria-hidden="true" />
+              </a>
+            </div>
             <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
               {GUARDRAIL_RECEIPTS.map((receipt) => (
                 <a

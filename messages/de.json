@@ -1124,7 +1124,7 @@
     "highlightMAccuracy": "AgentOS LongMemEval-M",
     "highlightMValue": "70,2%",
     "highlightMCi": "Reader-Router pro Kategorie, Top-5-Retrieval · $0.0078 pro richtiger Antwort (Reader- und Judge-Tokens) · das beste GPT-4o-Setup des LongMemEval-Papers erreicht 72.0% bei Top-10 · Router auf den S-Fragen kalibriert, die M teilt; kein Hold-out-Set",
-    "matrixIntro": "Die AgentOS-Zeilen und der Nachlauf von EmergenceMem Simple Fast stammen aus agentos-bench-Läufen auf den 500-Fragen-Sätzen von LongMemEval, bewertet von gpt-4o-2024-08-06. Mit * markierte Werte zählen OpenAI-Reader-, Embedding- und Primär-Judge-Tokens (ohne Cohere-rerank-v3.5-Gebühren und separates Anthropic-Zweitjudge-Audit); Zeilen mit Ingest- oder Live-Replay-Hinweis nennen das End-to-End-p50 über 50 Sitzungen. Die Anbieterzeilen sind die veröffentlichten Herstellerangaben.",
+    "matrixIntro": "Die AgentOS-Zeilen und der Nachlauf von EmergenceMem Simple Fast stammen aus agentos-bench-Läufen auf den 500-Fragen-Sätzen von LongMemEval, bewertet von gpt-4o-2024-08-06. Mit * markierte Werte zählen OpenAI-Reader-, Embedding- und Primär-Judge-Tokens (ohne Cohere-rerank-v3.5-Gebühren und separates Anthropic-Zweitjudge-Audit); Zeilen mit Ingest- oder Live-Replay-Hinweis nennen das End-to-End-p50 über 50 Sitzungen. Die Anbieterzeilen sind die veröffentlichten Herstellerangaben. LongMemEval ist der akademische ICLR-2025-Datensatz (Wu et al.), während die 16-Persona-Kontinuitäts-Suite (persona-pack/1) und die dreiteilige Anti-Gaslighting-Suite (selectivity-pack/1, writeback-pack/1) von Framers Lab entwickelte Apache-2.0-Benchmarks in agentos-bench sind.",
     "ctaReadAudit": "Transparenz-Audit lesen",
     "ctaSeeRunJsons": "agentos-bench auf GitHub ansehen",
     "ctaBenchmarksPage": "Vollständige Benchmark-Referenz",
@@ -1157,7 +1157,11 @@
     "bannerCtaWhatIsIt": "Was ist das? →",
     "ctaWhatIsGaslighting": "Was ist KI-Gaslighting?",
     "ctaWhyGaslightingHappens": "Warum es passiert & Replay",
-    "ctaGraphRagRead": "GraphRAG-Profiling"
+    "ctaGraphRagRead": "GraphRAG-Profiling",
+    "ctaPersonaBenchmark": "Persona-Benchmark",
+    "ctaAntiGaslightingBenchmark": "Offener Anti-Gaslighting-Benchmark",
+    "citationPersonaSuite": "Framers Lab Persona-Suite (src/benchmarks/persona)",
+    "citationWriteBackSuite": "Framers Lab Write-Back-Suite (src/benchmarks/writeback)"
   },
   "paracosmBanner": {
     "ariaVisit": "Paracosm: paracosm.agentos.sh besuchen",
@@ -1291,7 +1295,9 @@
         "memory": "Gedächtnis",
         "guardrail": "Guardrail"
       }
-    }
+    },
+    "ctaPersonaBenchmark": "Persona-Benchmark-Leitfaden",
+    "ctaPersonaHarness": "Persona-Harness (agentos-bench)"
   },
   "evalsPage": {
     "metaTitle": "AgentOS Evaluationen & Benchmarks — Gedächtnisabruf, Anti-Gaslighting-Guardrails & Ökonomie",
@@ -1313,7 +1319,7 @@
     "paperBadge": "Kommendes Fachpapier",
     "paperTag": "Geplant für 2027 · Offene Benchmarks heute",
     "paperTitle": "Generalized Mind Instances: Begrenztes Langzeitgedächtnis und Pre-Commit-Anti-Sykophantie in zustandsbehafteten KI-Agenten",
-    "paperSummary": "Framers Lab fasst die Ergebnisse zu kognitivem Gedächtnis, begrenztem 500-Sitzungen-Graph-Abruf und Dual-Judge-Anti-Sykophantie in einem Fachpapier für 2027 zusammen. Alle Testsuiten sind heute unter Apache 2.0 in agentos-bench verfügbar.",
+    "paperSummary": "Framers Lab fasst die Ergebnisse zu kognitivem Gedächtnis, begrenztem 500-Sitzungen-Graph-Abruf und Dual-Judge-Anti-Sykophantie in einem Fachpapier für 2027 zusammen. Alle Testsuiten sind heute unter Apache 2.0 in agentos-bench verfügbar. Neben den Adaptern für LongMemEval und LoCoMo hat Framers Lab die Multi-Session-Persona-Kontinuitäts-Suite (persona-pack/1) sowie die dreiteilige Anti-Gaslighting- und Write-Back-Suite (selectivity-pack/1, writeback-pack/1) unter Apache 2.0 selbst entwickelt und veröffentlicht.",
     "navMetrics": "Glossar",
     "navCostValue": "Kosten vs. Nutzen",
     "navGuardrail": "Anti-Gaslighting",
@@ -1485,7 +1491,10 @@
     "lme500RowAstraLatency": "2310 ms Query (52.3s inkl. Ingest)",
     "lme500RowAstraNote": "Einzelner Reader für alle 500 Fragen mit Cohere rerank-v3.5, ohne Routing und mit 0 Fehlern ($23.01* OpenAI-Kosten; claude-sonnet-5-5-Audit: 93.6% Übereinstimmung, Kappa = 0.748).",
     "lme500RowSolCohereLatency": "1809 ms Query (46.4s inkl. Ingest)",
-    "lme500RowSolCohereNote": "Kosteneffizienter Einzel-Reader-Pareto-Punkt mit Cohere rerank-v3.5 ohne Routing ($5.90* OpenAI-Kosten, +2.0 Punkte gegenüber ungeranktem 1x-Pool-RRF; claude-sonnet-5-5-Audit: 91.4% Übereinstimmung, Kappa = 0.702)."
+    "lme500RowSolCohereNote": "Kosteneffizienter Einzel-Reader-Pareto-Punkt mit Cohere rerank-v3.5 ohne Routing ($5.90* OpenAI-Kosten, +2.0 Punkte gegenüber ungeranktem 1x-Pool-RRF; claude-sonnet-5-5-Audit: 91.4% Übereinstimmung, Kappa = 0.702).",
+    "ctaPersonaBenchmark": "Persona-Benchmark-Leitfaden",
+    "ctaOpenGaslightingBenchmark": "Offener Anti-Gaslighting-Benchmark",
+    "ctaFrameMethodology": "Forschungsmethodik (Frame.dev)"
   },
   "antiGaslightingPage": {
     "metaTitle": "Anti-Gaslighting- & Falschprämissen-Guardrail (PremiseContradictionGuardrail) | AgentOS",
@@ -1574,7 +1583,7 @@
     "faq4Q": "Wie lassen sich die Benchmark-Zahlen reproduzieren?",
     "faq4A": "Alle Persona-Karten, Fallen, Dual-Judge-Rubriken (gpt-6.2-sol und claude-sonnet-5-5) und Run-JSONs liegen unter Apache 2.0 in framerslab/agentos-bench.",
     "receiptsHeading": "Verifizierte JSON-Belege & Guardrail-Quellcode",
-    "receiptsLead": "Jeder 4-Anbieter-Anti-Gaslighting-Vergleich, jede Persona-Ablation, jeder 4-Arm-Retrieval-Vergleich und jeder 64-Fälle-Selektivitätslauf ist als JSON-Beleg in framerslab/agentos-bench neben dem Apache-2.0-Quellcode hinterlegt.",
+    "receiptsLead": "Jeder 4-Anbieter-Anti-Gaslighting-Vergleich, jede Persona-Ablation, jeder 4-Arm-Retrieval-Vergleich und jeder 64-Fälle-Selektivitätslauf ist als JSON-Beleg in framerslab/agentos-bench neben dem Apache-2.0-Quellcode hinterlegt. Framers Lab hat alle drei Anti-Gaslighting-Harnesses (src/benchmarks/persona, selectivity und writeback) unter Apache 2.0 entwickelt und veröffentlicht, damit jedes Agenten-Framework sie reproduzieren kann.",
     "vendorTableHeading": "Anbieterübergreifender Anti-Gaslighting-Vergleich (Mastra, ElizaOS, Mem0 & Guarded GMI)",
     "vendorTableLead": "16 Multi-Session-Personas · 256 Live-Turns pro System · 96 Recall-Proben · 32 Falschprämissen-Fallen (16 direkte Konflikte + 16 erfundene Aussagen) · blinde Doppelbewertung durch OpenAI gpt-6.3-astra und Anthropic claude-sonnet-5-5 (je 1.464/1.464 geparst, 0 Leaks, Kappa = 0.953 auf 140 Falschprämissen-Items).",
     "vendorColSystem": "Speichersystem",
@@ -1670,6 +1679,8 @@
     "vendorTableFootnote": "Blind bewertet von OpenAI- und Claude-Judges (Kappa = 0,953). Nachweis:",
     "rowAgentosGuarded": "AgentOS (mit Guardrail)",
     "rowAgentosGuardedVer": "AgentOS (mit Guardrail, 0.24.7)",
-    "rowAgentosUnguarded": "AgentOS (Guardrail deaktiviert)"
+    "rowAgentosUnguarded": "AgentOS (Guardrail deaktiviert)",
+    "ctaBenchmarkPost": "Leitfaden zum offenen Benchmark",
+    "ctaFrameMethodology": "Forschungsmethodik (Frame.dev)"
   }
 }

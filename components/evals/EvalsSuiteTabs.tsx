@@ -65,6 +65,7 @@ const HASH_TO_SUITE = new Map<string, EvalSuiteId>([
   ['selectivity', 'guardrail'],
   ['memory', 'memory'],
   ['competitors', 'memory'],
+  ['personas', 'personas'],
   ['sizing', 'personas'],
   ['metrics', 'personas'],
   ['citations', 'personas'],
@@ -127,8 +128,9 @@ export function EvalsSuiteTabs({
     if (mapped) {
       setActiveSuite(mapped);
       // Wait one frame for the newly unhidden panel to lay out before scrolling to the anchor.
+      const targetId = rawHash === 'personas' ? SUITE_PRIMARY_HASH.personas : rawHash;
       window.requestAnimationFrame(() => {
-        const el = document.getElementById(rawHash);
+        const el = document.getElementById(targetId);
         if (el) {
           el.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }

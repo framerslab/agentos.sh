@@ -21,7 +21,9 @@ import {
   type WheelEvent as ReactWheelEvent,
 } from 'react';
 import { useTheme } from 'next-themes';
+import { useLocale } from 'next-intl';
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard';
+import { localizeMarkdownHref } from '@/lib/seo/blog-href';
 import { splitTokensByLine, TOKEN_CLASSES, tokenizeCode } from '@/lib/code-highlight';
 import { createHeadingSlugger, slugifyHeading } from '@/lib/format-date';
 import { extractDocumentHeadingIds } from '@/lib/toc';
@@ -444,6 +446,7 @@ function ListItem({
 }
 
 export function MarkdownRenderer({ content, fullWidth = false }: MarkdownRendererProps) {
+  const locale = useLocale();
   const [zoomed, setZoomed] = useState<{ src: string; alt: string } | null>(null);
   const nextSlug = createHeadingSlugger();
   const reservedHeadingIds = useMemo(() => extractDocumentHeadingIds(content), [content]);
@@ -540,9 +543,10 @@ export function MarkdownRenderer({ content, fullWidth = false }: MarkdownRendere
           },
           a({ node: _node, href, children, ...props }) {
             const isExternal = href?.startsWith('http');
+            const resolvedHref = isExternal ? href : localizeMarkdownHref(href, locale);
             return (
               <a
-                href={href}
+                href={resolvedHref}
                 target={isExternal ? '_blank' : undefined}
                 rel={isExternal ? 'noopener noreferrer' : undefined}
                 {...props}
