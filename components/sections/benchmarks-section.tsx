@@ -66,7 +66,7 @@ const LONGMEMEVAL_S_ROWS: BenchmarkRow[] = [
     system: 'AgentOS canonical-hybrid + reader router (gpt-4o + retired gpt-5-mini, Apr 2026)',
     accuracy: '85.6%',
     ci: '[82.4%, 88.6%]',
-    costPerCorrect: '$0.0090*',
+    costPerCorrect: '$0.0090 (reader+judge)',
     p50Latency: '3,558 ms',
     source: {
       label: 'LongMemEval post',
