@@ -7,7 +7,7 @@ updated: "2026-12-23"
 featured: true
 hideHero: true
 canonicalUrl: "https://agentos.sh/blog/active-false-premise-contradiction-guardrail-agentos/"
-excerpt: "Recorded three-session transcripts, 160 memory write-back runs across six setups, four-vendor comparisons, and guardrail costs from $3 to $22 per month."
+excerpt: "How uncontested false claims about earlier sessions poison long-term agent memory, how AgentOS verifies chat history first, and what it costs to run."
 author: "AgentOS Team"
 category: "Engineering"
 audience: "engineer"

@@ -464,7 +464,7 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
           </p>
 
           <div className="mt-7">
-            <HorizontalScrollStrip ariaLabel={t('actionsAriaLabel')} scrollClassName="pb-1">
+            <HorizontalScrollStrip ariaLabel={t('actionsAriaLabel')} scrollClassName="pb-1" hideScrollbar>
               <div className="flex flex-nowrap items-center gap-3">
                 <a
                   href={blogHref}
@@ -620,7 +620,7 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
       {/* Sticky Section Jump Bar */}
       <div className="sticky top-[50px] sm:top-[56px] z-30 border-b border-[var(--color-border-subtle)] bg-[var(--color-background-primary)]/92 backdrop-blur-md">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <HorizontalScrollStrip ariaLabel={t('jumpNavAriaLabel')} scrollClassName="py-3">
+          <HorizontalScrollStrip ariaLabel={t('jumpNavAriaLabel')} scrollClassName="py-3" hideScrollbar>
             <nav aria-label={t('jumpNavAriaLabel')} className="flex flex-nowrap items-center gap-x-6 text-[15px] font-semibold text-[var(--color-text-secondary)]">
               <a href="#evidence" className="shrink-0 whitespace-nowrap hover:text-[var(--color-text-link)] transition-colors">
                 {t('navEvidence')}
