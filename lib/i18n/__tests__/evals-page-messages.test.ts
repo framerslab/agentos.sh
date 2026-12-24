@@ -25,6 +25,9 @@ const FORBIDDEN_PATTERNS = [
   /\bK4m\b/i,
   /\bK4m-hybrid-rerank\b/i,
   /\bgmi-lme500-sol-01\b/i,
+  /\blme500-cohere-astra-01\b/i,
+  /\blme500-cohere-sol-01\b/i,
+  /\bR-cohere\b/i,
   /\bP1-dense\b/i,
   /\bP4-premise-guard\b/i,
   /\bP4\b/i,
@@ -32,6 +35,9 @@ const FORBIDDEN_PATTERNS = [
   /\bV-elizaos\b/i,
   /\bV-mem0\b/i,
   /\bpersona-premise-04\b/i,
+  /\bpersona-premise-05\b/i,
+  /\bpersona-premise-06\b/i,
+  /\bselectivity-04\b/i,
   /\bpersona-vendors-01\b/i,
   /\bvendor-lme-01\b/i,
   /\bcal-02\b/i,
@@ -78,12 +84,18 @@ describe('evalsPage, benchmarks, and antiGaslightingPage messages and public cop
     expect(curData.antiGaslightingPage?.heroLead).not.toBe(enData.antiGaslightingPage?.heroLead);
   });
 
-  test.each(LOCALES)('%s includes the N=500 84.4% single-reader gpt-6.2-sol and 74.2% Agentic GMI figures', (locale) => {
+  test.each(LOCALES)('%s includes the N=500 87.8% gpt-6.3-astra, 86.4% gpt-6.2-sol, 84.4% un-reranked, and 74.2% Agentic GMI figures', (locale) => {
     const data = loadMessages(locale);
+    expect(data.benchmarks?.subtitle).toContain('87.8%');
+    expect(data.benchmarks?.subtitle).toContain('86.4%');
     expect(data.benchmarks?.subtitle).toContain('84.4%');
     expect(data.benchmarks?.subtitle).toContain('74.2%');
+    expect(data.benchmarks?.highlightSCi).toContain('87.8%');
+    expect(data.benchmarks?.highlightSCi).toContain('86.4%');
     expect(data.benchmarks?.highlightSCi).toContain('84.4%');
     expect(data.benchmarks?.highlightSCi).toContain('84.2%');
+    expect(data.evalsPage?.lme500Lead).toContain('87.8%');
+    expect(data.evalsPage?.lme500Lead).toContain('86.4%');
     expect(data.evalsPage?.lme500Lead).toContain('84.4%');
     expect(data.evalsPage?.lme500Lead).toContain('74.2%');
   });

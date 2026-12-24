@@ -110,9 +110,9 @@ const HeroSectionInner = memo(function HeroSectionInner() {
       accentLight: '#9d174d',
     },
     {
-      title: '85.6% LongMemEval-S',
-      detail: 'Reader router (gpt-4o + gpt-5-mini); 84.2% on gpt-4o alone.',
-      href: `${prefix}/blog/agentos-memory-sota-longmemeval/`,
+      title: '87.8% LongMemEval-S (N = 500)',
+      detail: 'Single-reader gpt-6.3-astra + Cohere rerank (439/500); 86.4% on gpt-6.2-sol ($0.0118/case*).',
+      href: `${prefix}/evals/#memory`,
       icon: Trophy,
       accentDark: '#5eead4',
       accentLight: '#047857',

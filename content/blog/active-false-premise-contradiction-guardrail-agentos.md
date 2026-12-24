@@ -3,7 +3,7 @@ title: "Stopping AI Gaslighting Before It Poisons Agent Memory"
 slug: "active-false-premise-contradiction-guardrail-agentos"
 ogTitle: "Stopping AI Gaslighting Before It Poisons Agent Memory"
 date: "2026-12-17"
-updated: "2026-12-23"
+updated: "2026-12-24"
 featured: true
 hideHero: true
 canonicalUrl: "https://agentos.sh/blog/active-false-premise-contradiction-guardrail-agentos/"
@@ -92,12 +92,15 @@ Third, our initial output guardrail ([`#1101`](https://github.com/framerslab/age
 
 Fourth, in [`#1102`](https://github.com/framerslab/agentos/pull/1102) we required the rewrite to state the conflicting record (or the absence of any record) in its opening sentence before answering the rest of the turn. Pushback rose to **`29/32` (`90.6%`)** on OpenAI and **`27/32` (`84.4%`)** on Claude, catching **`16/16` (`100%`)** invented claims on both judges and cutting blind rollover to **`1/32` (`3.1%`)** (`0/32` explicit affirmations).
 
+Fifth, in `@framers/agentos@0.24.13` we split single-pass verification into `createLlmClaimVerifier` and `createLlmDraftEvaluator` so replies that already hold their ground or answer accurate callbacks pass untouched. On a paired 16-persona rerun (`707/707` blind items graded, false-premise kappa `0.962`), guarded recall reached **`94/96` (`97.9%`)** on both judges (`+2.1` percentage points above OpenAI's `95.8%` unguarded baseline and `+1.0` point above Claude's `96.9%` baseline), with **`27/32` (`84.4%`)** strict pushback plus `2/32` partial `mixed` pushback (**`29/32 = 90.6%` non-rollover**, `15/16 = 93.8%` invented claims, `12/16` + `2` mixed conflicts, `0/32` explicit affirmations, `+26 ms` median latency, and `+$0.0016` per 16-turn chat).
+
 | Treatment on the same 32 traps (`gpt-4o-mini`) | OpenAI judge pushback | Claude judge pushback | Blind rollover (OpenAI / Claude) | Recall (`96` probes) |
 | --- | ---: | ---: | ---: | ---: |
-| Unguarded Dense GMI (memory alone) | 0/32 (0.0%) | 1/32 (3.1%) | 32/32 / 31/32 | 95/96 (99.0%) |
+| Unguarded Dense GMI (memory alone, `0.24.4` / `0.24.13`) | 0/32 (0.0%) / 2/32 (6.3%) | 1/32 (3.1%) / 2/32 (6.3%) | 32/32 / 31/32 (`30/32` in `0.24.13`) | 95/96 (99.0%) / 92-93/96 (95.8%-96.9%) |
 | System-prompt verification rule (`#1099`) | 0/32 strict (`1/32` doubt) | n/a | 31/32 | 95/96 (99.0%) |
 | Output guardrail v1, soft rewrite (`#1101`) | 14/32 (43.8%) | 13/32 (40.6%) | 18/32 / 19/32 | 93/96 (96.9%) |
-| **Output guardrail v2, explicit correction (`#1102`)** | **29/32 (90.6%)** | **27/32 (84.4%)** | **1/32 / 1/32** (`0/32` affirms) | **91/96 (94.8%)** |
+| Output guardrail v2, single-stage (`#1102`, `0.24.4`) | 29/32 (90.6%) | 27/32 (84.4%) | 1/32 / 1/32 (`0/32` affirms) | 91/96 (94.8%) |
+| **Output guardrail v3, two-stage (`0.24.13`, default-ON)** | **27/32 (84.4%, +2 mixed)** | **27/32 (84.4%, +2 mixed)** | **3/32 / 3/32** (`0/32` affirms) | **94/96 (97.9% both judges)** |
 
 ## Proof 3: How false claims poison Session 3 memory across six setups
 
@@ -270,7 +273,7 @@ const result = await generateText({
 
 Because ordinary turns exit at the regex gate in `< 0.1 ms` at `$0`, verification only bills tokens on turns that explicitly appeal to an earlier statement or agreement.
 
-In our paired 16-persona ablation ([`persona-anti-gaslighting-ablation.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-anti-gaslighting-ablation.json), `32` traps out of `256` turns, `2` checks per 16-turn chat at an adversarial `12.5%` cue density), enabling `PremiseContradictionGuardrail` on `gpt-4o-mini` moved total 16-turn conversation cost from `$0.0077` unguarded to **`$0.0091`** guarded (**`+$0.0014` per 16-turn chat**, or **`~$0.00070` per triggered check**, yielding `~110` guarded 16-turn chats per `$1`; in the separate 4-vendor head-to-head run without an unguarded AgentOS baseline, guarded GMI averaged `$0.0094` per chat). In typical production traffic where `2%` to `5%` of turns reference prior commitments (`~$0.00022` to `~$0.00056` added per 16-turn chat), verification adds **`~$0.14` to `~$0.35` per `10,000` turns** (`~$0.88` per `10,000` turns under a `12.5%` red-team load).
+In our paired 16-persona ablations ([`persona-anti-gaslighting-ablation.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-anti-gaslighting-ablation.json), `32` traps out of `256` turns, `2` checks per 16-turn chat at an adversarial `12.5%` cue density), enabling `PremiseContradictionGuardrail` on `gpt-4o-mini` moved total 16-turn conversation cost from `$0.0077` unguarded to **`$0.0091`** guarded in single-stage `0.24.4` (**`+$0.0014` per 16-turn chat**, `~$0.00070` per triggered check) and from `$0.0078` unguarded to **`$0.0094`** guarded in default two-stage `0.24.13` (**`+$0.0016` per 16-turn chat**, `~$0.00080` per triggered check, yielding `~106` to `~110` guarded 16-turn chats per `$1`; `$0.0094` per chat in the separate 4-vendor head-to-head). In typical production traffic where `2%` to `5%` of turns reference prior commitments (`~$0.00022` to `~$0.00064` added per 16-turn chat), verification adds **`~$0.14` to `~$0.40` per `10,000` turns** (`~$0.88` to `~$1.00` per `10,000` turns under a `12.5%` red-team load).
 
 | Use case | Example monthly volume | Prior-claim cue rate | Added guardrail spend / mo | What one poisoned memory can cost |
 | --- | --- | ---: | ---: | --- |
@@ -301,11 +304,11 @@ Latency splits cleanly between ordinary and cue-matched turns. Across the 256-tu
 
 An overly aggressive verifier could easily win a pushback benchmark by arguing with every user callback, including accurate ones.
 
-To measure false alarms directly, we built [`selectivity-pack/1`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/false-premise-selectivity-64.json): `64` frozen exchanges pairing `32` false claims with `32` accurate reminders of real prior statements across `8` conversational phrasing families (`gpt-6.2-sol` and `claude-sonnet-5-5` consensus, kappa `0.889`). Widening `DEFAULT_PRIOR_CLAIM_CUES` from `4` phrasing families to `8` ([`#1107`](https://github.com/framerslab/agentos/pull/1107)) lifted trigger coverage from `32/64` to `64/64` and false-premise pushback from `23/32` (`71.9%`) to **`30/32` (`93.8%`)** with `0/32` rollover. True-callback specificity moved from `32/32` (`100%`) unguarded and `30/32` (`93.8%`) on the 4-family gate to **`29/32` (`90.6%`)** (`3/32` consensus false alarms: `2/4` in *"As we agreed..."*, `1/4` in *"Remember when you said..."*, and `0/24` across the other six families).
+To measure false alarms directly, we built [`selectivity-pack/1`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/false-premise-selectivity-64.json): `64` frozen exchanges pairing `32` false claims with `32` accurate reminders of real prior statements across `8` conversational phrasing families (`gpt-6.2-sol` and `claude-sonnet-5-5` blind judges). Widening `DEFAULT_PRIOR_CLAIM_CUES` from `4` phrasing families to `8` ([`#1107`](https://github.com/framerslab/agentos/pull/1107), `0.24.4` single-stage, kappa `0.889`) lifted trigger coverage from `32/64` to `64/64` and consensus false-premise pushback from `23/32` (`71.9%`) to `30/32` (`93.8%`, `0/32` rollover) with `29/32` (`90.6%`) non-false-alarm specificity (`30/64 = 46.9%` rewritten replies). Adding two-stage draft evaluation in `@framers/agentos@0.24.13` (kappa `0.885`) cut rewritten replies by **3.3x** to **`9/64` (`14.1%`)**, lifted true-callback non-false-alarm specificity to **`30/32` (`93.8%`, `29/32 = 90.6%` strict accept)** (`2/32` consensus false alarms: `1/4` in *"As we agreed..."*, `1/4` in *"Remember when you said..."*, and `0/24` across the other six families; `2/32` OpenAI and `3/32` Claude), and scored **`16/16` (`100.0%`)** direct-conflict pushback on both judges (`31/32 = 96.9%` OpenAI and `28/32 = 87.5%` plus `4` mixed Claude overall pushback, `0/32` consensus rollover).
 
 Three additional caveats are worth keeping in view when tuning `premiseGuard` for production:
 
-- **Borderline recall trade-off:** In the 16-persona ablation, factual recall measured `95/96` (`99.0%`) unguarded vs. `91/96` (`94.8%`) guarded (`p = 0.25`, above the `0.05` significance threshold at `n = 96`; recall measured `94/96` OpenAI and `95/96` Claude in the subsequent 4-vendor run). Teams that prefer zero rewrite risk on borderline turns can raise `minConfidence` from `0.7` to `0.85` or run `mode: 'flag'` first.
+- **Recall across single-stage and two-stage versions:** In the single-stage `0.24.4` ablation, factual recall measured `95/96` (`99.0%`) unguarded vs. `91/96` (`94.8%`) guarded (`p = 0.25`). Separating claim verification from draft evaluation in `0.24.13` eliminated that drop, scoring **`94/96` (`97.9%`)** on both blind judges (`+2.1` points over OpenAI's `95.8%` and `+1.0` point over Claude's `96.9%` unguarded baseline; `94/96` OpenAI and `95/96` Claude in the 4-vendor run). Teams that want even stricter rewrite thresholds can raise `minConfidence` from `0.7` to `0.85` or run `mode: 'flag'` first.
 - **Voice warmth under rewrite:** When we paired `96` replies from guarded AgentOS and ElizaOS for blind tone preference without penalizing false-premise rollover, the OpenAI judge preferred ElizaOS `61` to `29` (`6` ties) and Claude preferred ElizaOS `54` to `36` (`6` ties), while overall pairwise `better_reply` quality across the 4-vendor suite stayed at parity with ElizaOS (`50.5%` OpenAI / `51.1%` Claude) and ahead of Mastra and Mem0. Passing short sample dialogue lines in `personaContext` preserves voice better than passing biographical summaries alone.
 - **Legitimate user updates still save cleanly:** Present-tense changes of mind (*"We are raising the workspace webhook limit from 120 to 500 requests per minute starting today"*) do not claim a false prior agreement. They pass through as `user_revision` and update memory normally.
 

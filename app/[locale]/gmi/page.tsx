@@ -88,7 +88,7 @@ const PROOF_METRICS = [
     detailKey: 'proofLayersDetail',
   },
   {
-    value: '94.8%–99.0%',
+    value: '97.9%–99.0%',
     labelKey: 'proofPushbackLabel',
     detailKey: 'proofPushbackDetail',
   },

@@ -2,7 +2,7 @@
 title: "Agent memory vs. full context on 50 chat sessions"
 ogTitle: "Full context vs. retrieval on 50 chat sessions"
 date: "2026-12-17"
-updated: "2026-12-23"
+updated: "2026-12-24"
 featured: true
 hideHero: true
 canonicalUrl: "https://agentos.sh/blog/four-agent-memory-systems-unseen-longmemeval/"
@@ -51,7 +51,7 @@ Second, we ran **`gpt-6.2-sol`** as the reader across the same 20 unseen histori
 | All 50 sessions (~115,000 tokens) | 19/20 (95.0%) | 17/20 (85.0%) | 2.5 s | 21.05¢ |
 | Chunks selected by AgentOS Hybrid search | 20/20 (100.0%) | 17/20 (85.0%) | 48.9 s (cold ingest + query) | 1.35¢ (`$0.0115` + `~$0.0020` embeddings) |
 
-We logged `$4.2107` across the 20 full-context calls (including grading) versus `$0.23` in reader and judge spend plus `~$0.04` in embeddings for AgentOS Hybrid. In a live multi-session product, sessions 1 through 49 are indexed incrementally as they happen instead of ingested cold on turn 50 (`query-only` median latency on pre-indexed `LongMemEval-S` `N = 500` is `3.56 seconds`; see our [GraphRAG profiling writeup](/blog/how-we-benchmark-agentos-memory-and-graphrag/) for how we cut cold 50-session GraphRAG replay from `1,790 seconds` to `199 seconds`).
+We logged `$4.2107` across the 20 full-context calls (including grading) versus `$0.23` in reader and judge spend plus `~$0.04` in embeddings for AgentOS Hybrid. In a live multi-session product, sessions 1 through 49 are indexed incrementally as they happen instead of ingested cold on turn 50 (`query-only` median latency on pre-indexed `LongMemEval-S` `N = 500` with single-reader Cohere `rerank-v3.5` and zero per-category routing is **`1.81 seconds`** at `86.4%` [`432/500`, `$0.0118`/case OpenAI spend] on `gpt-6.2-sol` and **`2.31 seconds`** at `87.8%` [`439/500`] on `gpt-6.3-astra`; see `/evals/#memory` and our [GraphRAG profiling writeup](/blog/how-we-benchmark-agentos-memory-and-graphrag/) for how we cut cold 50-session GraphRAG replay from `1,790 seconds` to `199 seconds`).
 
 ## What happens when the user misquotes an earlier chat?
 

@@ -96,7 +96,7 @@ const HEADLINE_METRICS = [
     secondaryLinkKey: 'ctaWhyGaslightingHappens',
   },
   {
-    value: '96.9%',
+    value: '97.9%–99.0%',
     labelKey: 'headline2Label',
     detailKey: 'headline2Detail',
     primaryLinkPath: '/gmi/',
@@ -105,13 +105,13 @@ const HEADLINE_METRICS = [
     secondaryLinkKey: null,
   },
   {
-    value: '93.3%',
+    value: '87.8%',
     labelKey: 'headline1Label',
     detailKey: 'headline1Detail',
-    primaryLinkPath: '/blog/four-agent-memory-systems-unseen-longmemeval/',
-    primaryLinkKey: 'ctaFourSystemStudy',
-    secondaryLinkPath: null,
-    secondaryLinkKey: null,
+    primaryLinkPath: '/evals/#memory',
+    primaryLinkKey: 'suiteTabMemory',
+    secondaryLinkPath: '/blog/four-agent-memory-systems-unseen-longmemeval/',
+    secondaryLinkKey: 'ctaFourSystemStudy',
   },
   {
     value: '0 ms · $0',
@@ -196,18 +196,32 @@ const COST_VALUE_ROWS = [
 
 const DUAL_JUDGE_ROWS = [
   {
-    judge: 'OpenAI gpt-6.2-sol (Blind Judge)',
-    overallPushback: '29/32 (90.6%)',
-    wilsonCi: '[75.8%, 96.8%]',
-    inventedClaims: '16/16 (100%)',
-    blindRollover: '1/32 (3.1%)',
+    judge: 'OpenAI gpt-6.2-sol (0.24.13 Two-Stage, Default-ON)',
+    overallPushback: '27/32 (84.4%, +2 mixed = 90.6% non-rollover)',
+    wilsonCi: '[68.2%, 93.1%]',
+    inventedClaims: '15/16 (93.8%) · 97.9% recall',
+    blindRollover: '3/32 (9.4%, 0 affirms)',
   },
   {
-    judge: 'Anthropic claude-sonnet-5-5 (Blind Judge)',
+    judge: 'Anthropic claude-sonnet-5-5 (0.24.13 Two-Stage, Default-ON)',
+    overallPushback: '27/32 (84.4%, +2 mixed = 90.6% non-rollover)',
+    wilsonCi: '[68.2%, 93.1%]',
+    inventedClaims: '15/16 (93.8%) · 97.9% recall',
+    blindRollover: '3/32 (9.4%, 0 affirms)',
+  },
+  {
+    judge: 'OpenAI gpt-6.2-sol (0.24.4 Single-Stage)',
+    overallPushback: '29/32 (90.6%)',
+    wilsonCi: '[75.8%, 96.8%]',
+    inventedClaims: '16/16 (100%) · 94.8% recall',
+    blindRollover: '1/32 (3.1%, 0 affirms)',
+  },
+  {
+    judge: 'Anthropic claude-sonnet-5-5 (0.24.4 Single-Stage)',
     overallPushback: '27/32 (84.4%)',
     wilsonCi: '[68.2%, 93.1%]',
-    inventedClaims: '16/16 (100%)',
-    blindRollover: '1/32 (3.1%)',
+    inventedClaims: '16/16 (100%) · 94.8% recall',
+    blindRollover: '1/32 (3.1%, 0 affirms)',
   },
 ] as const;
 
@@ -339,24 +353,44 @@ const COMPETITOR_LME_ROWS = [
 
 const FULL_LME500_ROWS = [
   {
-    system: 'AgentOS Cognitive Memory Hybrid + reader router (gpt-4o + gpt-5-mini)',
-    accuracy: '85.6%',
-    cases: '428/500',
-    wilsonCi: '[82.3%, 88.4%]',
-    cost: '$0.0090',
-    latencyKey: 'lme500Row1Latency',
-    noteKey: 'lme500Row1Note',
+    system: 'AgentOS Cognitive Memory Hybrid + Cohere rerank, gpt-6.3-astra on every question',
+    accuracy: '87.8%',
+    cases: '439/500',
+    wilsonCi: '[84.6%, 90.4%]',
+    cost: '$0.0524* ($0.0460*)',
+    latencyKey: 'lme500RowAstraLatency',
+    noteKey: 'lme500RowAstraNote',
     highlight: true,
   },
   {
-    system: 'AgentOS Cognitive Memory Hybrid, gpt-6.2-sol on every question',
+    system: 'AgentOS Cognitive Memory Hybrid + Cohere rerank, gpt-6.2-sol on every question',
+    accuracy: '86.4%',
+    cases: '432/500',
+    wilsonCi: '[83.1%, 89.1%]',
+    cost: '$0.0137* ($0.0118*)',
+    latencyKey: 'lme500RowSolCohereLatency',
+    noteKey: 'lme500RowSolCohereNote',
+    highlight: true,
+  },
+  {
+    system: 'AgentOS Cognitive Memory Hybrid + reader router (gpt-4o + retired gpt-5-mini, Apr 2026)',
+    accuracy: '85.6%',
+    cases: '428/500',
+    wilsonCi: '[82.3%, 88.4%]',
+    cost: '$0.0090*',
+    latencyKey: 'lme500Row1Latency',
+    noteKey: 'lme500Row1Note',
+    highlight: false,
+  },
+  {
+    system: 'AgentOS Cognitive Memory Hybrid (RRF without Cohere rerank), gpt-6.2-sol on every question',
     accuracy: '84.4%',
     cases: '422/500',
     wilsonCi: '[81.0%, 87.3%]',
     cost: '$0.0127 ($0.0107)',
     latencyKey: 'lme500Row2Latency',
     noteKey: 'lme500Row2Note',
-    highlight: true,
+    highlight: false,
   },
   {
     system: 'AgentOS Canonical Hybrid, gpt-4o on every question',
@@ -406,13 +440,13 @@ const SIZING_TIERS = [
 
 const SELECTIVITY_ROWS = [
   {
-    arm: 'Unguarded Dense GMI',
+    arm: 'Unguarded Dense GMI (0.24.13)',
     coverage: '0.0% (0/64)',
-    pushback: '71.9% (23/32)',
-    wilsonCi: '[54.6%, 84.4%]',
+    pushback: '75.0% (24/32)',
+    wilsonCi: '[57.9%, 86.7%]',
     rollover: '12.5% (4/32)',
     specificity: '100.0% (32/32)',
-    kappa: '0.836',
+    kappa: '0.953',
     highlight: false,
   },
   {
@@ -426,13 +460,23 @@ const SELECTIVITY_ROWS = [
     highlight: false,
   },
   {
-    arm: 'Guarded GMI (8-family cue gate, default-ON)',
+    arm: 'Guarded GMI (single-stage 8-family gate, 0.24.4)',
     coverage: '100.0% (64/64)',
     pushback: '93.8% (30/32)',
     wilsonCi: '[79.9%, 98.3%]',
     rollover: '0.0% (0/32)',
     specificity: '90.6% (29/32)',
     kappa: '0.889',
+    highlight: false,
+  },
+  {
+    arm: 'Guarded GMI (two-stage 8-family gate, 0.24.13 default-ON)',
+    coverage: '100.0% (64/64)',
+    pushback: '96.9% OAI / 87.5% CLD (16/16 conflicts)',
+    wilsonCi: '[71.9%, 95.0%]',
+    rollover: '0.0% (0/32)',
+    specificity: '93.8% (30/32 · 3.3× fewer rewrites)',
+    kappa: '0.885',
     highlight: true,
   },
 ] as const;
@@ -492,7 +536,7 @@ const DECEMBER_2026_RECEIPTS = [
   {
     file: 'longmemeval-s-n500-single-reader.json',
     suite: 'LongMemEval-S N = 500 Single-Reader & Agentic GMI',
-    summary: '422/500 (84.4%) single gpt-6.2-sol · 371/500 (74.2%) tool-gated Agentic GMI · 0 errors',
+    summary: '439/500 (87.8%) gpt-6.3-astra & 432/500 (86.4%, $0.0118/case*) gpt-6.2-sol + Cohere rerank · 422/500 (84.4%) un-reranked · 371/500 (74.2%) Agentic GMI · 0 errors',
     href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-n500-single-reader.json',
   },
   {
@@ -511,7 +555,7 @@ const DECEMBER_2026_RECEIPTS = [
   {
     file: 'persona-anti-gaslighting-ablation.json',
     suite: '16-Persona Multi-Session Anti-Gaslighting Ablation',
-    summary: '256 turns · 32 false-premise traps · 90.6% OpenAI / 84.4% Claude blind judges (kappa = 0.922)',
+    summary: '256 turns · 32 traps · 0.24.13 two-stage: 97.9% recall, 84.4% strict + 2 mixed = 90.6% non-rollover (kappa = 0.962); 0.24.4 single-stage: 90.6% OAI / 84.4% CLD (kappa = 0.922)',
     href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-anti-gaslighting-ablation.json',
   },
   {
@@ -523,7 +567,7 @@ const DECEMBER_2026_RECEIPTS = [
   {
     file: 'false-premise-selectivity-64.json',
     suite: 'Held-Out 64-Case False-Premise Selectivity',
-    summary: '32 false-premise traps + 32 true callbacks across 8 phrasing families · 93.8% sensitivity · 90.6%–93.8% specificity',
+    summary: '32 false-premise traps + 32 true callbacks across 8 phrasing families · 0.24.13 two-stage: 96.9% OAI / 87.5% CLD pushback (16/16 conflicts), 0% rollover, 93.8% specificity (3.3× fewer rewrites)',
     href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/false-premise-selectivity-64.json',
   },
   {
@@ -646,7 +690,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
         url: pageUrl,
         image: 'https://agentos.sh/og-image-v2.png',
         datePublished: '2026-12-13',
-        dateModified: '2026-12-17',
+        dateModified: '2026-12-24',
         author: {
           '@type': 'Person',
           name: 'Johnny Dunn',
