@@ -1124,7 +1124,7 @@
     "highlightMAccuracy": "AgentOS LongMemEval-M",
     "highlightMValue": "70.2%",
     "highlightMCi": "按类别的读取模型路由，top-5 检索 · 每个正确答案 $0.0078（仅读取模型和裁判的 token） · LongMemEval 论文中最佳 GPT-4o 配置在 top-10 下为 72.0% · 路由在 M 与 S 共用的问题上校准（无留出集）",
-    "matrixIntro": "AgentOS 各行与 EmergenceMem Simple Fast 复现均来自 agentos-bench 在 LongMemEval 500 题数据集上的运行，由 gpt-4o-2024-08-06 按官方评分标准判分。标 * 数值统计 OpenAI 读取、嵌入与主裁判 token 费用（不含 Cohere rerank-v3.5 API 费用及独立的 Anthropic 副裁判审计）；标注写入或实时回放的行同时报告包含 50 次会话写入的端到端 p50。厂商行为各家公布数值。",
+    "matrixIntro": "AgentOS 各行与 EmergenceMem Simple Fast 复现均来自 agentos-bench 在 LongMemEval 500 题数据集上的运行，由 gpt-4o-2024-08-06 按官方评分标准判分。标 * 数值统计 OpenAI 读取、嵌入与主裁判 token 费用（不含 Cohere rerank-v3.5 API 费用及独立的 Anthropic 副裁判审计）；标注写入或实时回放的行同时报告包含 50 次会话写入的端到端 p50。厂商行为各家公布数值。 LongMemEval 为 ICLR 2025 学术数据集（Wu 等人），而 16 人格连续性套件（persona-pack/1）与三部分反煤气灯套件（selectivity-pack/1、writeback-pack/1）则是由 Framers Lab 原创构建并开源在 agentos-bench 中的 Apache-2.0 基准测试。",
     "ctaReadAudit": "阅读透明度审计",
     "ctaSeeRunJsons": "在 GitHub 上查看 agentos-bench",
     "ctaBenchmarksPage": "完整基准参考",
@@ -1157,7 +1157,9 @@
     "bannerCtaWhatIsIt": "这是什么？ →",
     "ctaWhatIsGaslighting": "什么是 AI 煤气灯效应？",
     "ctaWhyGaslightingHappens": "原因与交互回放",
-    "ctaGraphRagRead": "GraphRAG 性能分析"
+    "ctaGraphRagRead": "GraphRAG 性能分析",
+    "ctaPersonaBenchmark": "人格连续性基准",
+    "ctaAntiGaslightingBenchmark": "开源反煤气灯基准"
   },
   "paracosmBanner": {
     "ariaVisit": "Paracosm:访问 paracosm.agentos.sh",
@@ -1291,7 +1293,9 @@
         "memory": "记忆",
         "guardrail": "护栏"
       }
-    }
+    },
+    "ctaPersonaBenchmark": "人格基准测试指南",
+    "ctaPersonaHarness": "人格测试套件 (agentos-bench)"
   },
   "evalsPage": {
     "metaTitle": "AgentOS 评测与基准 — 长期记忆、防煤气灯护栏与单位经济性",
@@ -1313,7 +1317,7 @@
     "paperBadge": "即将发布的技术论文",
     "paperTag": "计划 2027 年发布 · 基准现已开源",
     "paperTitle": "Generalized Mind Instances：有状态 AI 智能体的有界长期记忆与提交前反迎合控制",
-    "paperSummary": "Framers Lab 正在将认知记忆、500 会话有界图检索与双裁判反迎合评测整理为 2027 年正式技术论文。全部评测套件与原始记录已在 agentos-bench 以 Apache 2.0 开源。",
+    "paperSummary": "Framers Lab 正在将认知记忆、500 会话有界图检索与双裁判反迎合评测整理为 2027 年正式技术论文。全部评测套件与原始记录已在 agentos-bench 以 Apache 2.0 开源。 除上游 LongMemEval 与 LoCoMo 适配器外，Framers Lab 原创开发并以 Apache 2.0 协议开源了多会话人格连续性套件（persona-pack/1）以及三部分反煤气灯与记忆回写污染套件（selectivity-pack/1、writeback-pack/1）。",
     "navMetrics": "指标说明",
     "navCostValue": "成本与价值",
     "navGuardrail": "防煤气灯护栏",
@@ -1485,7 +1489,10 @@
     "lme500RowAstraLatency": "2,310 ms 查询（含写入 52.3s）",
     "lme500RowAstraNote": "使用 Cohere rerank-v3.5 由单一读取模型回答全部 500 题，零路由且 0 错误（OpenAI 费用 $23.01*；claude-sonnet-5-5 跨厂商审计一致率 93.6%，kappa = 0.748）。",
     "lme500RowSolCohereLatency": "1,809 ms 查询（含写入 46.4s）",
-    "lme500RowSolCohereNote": "使用 Cohere rerank-v3.5 且零路由的低成本单模型 Pareto 配置（OpenAI 费用 $5.90*，比无重排 1x 候选池 RRF 提升 +2.0 个百分点；claude-sonnet-5-5 审计一致率 91.4%，kappa = 0.702）。"
+    "lme500RowSolCohereNote": "使用 Cohere rerank-v3.5 且零路由的低成本单模型 Pareto 配置（OpenAI 费用 $5.90*，比无重排 1x 候选池 RRF 提升 +2.0 个百分点；claude-sonnet-5-5 审计一致率 91.4%，kappa = 0.702）。",
+    "ctaPersonaBenchmark": "人格基准测试指南",
+    "ctaOpenGaslightingBenchmark": "开源反煤气灯基准",
+    "ctaFrameMethodology": "研究方法论 (Frame.dev)"
   },
   "antiGaslightingPage": {
     "metaTitle": "反煤气灯与错误前提安全护栏 (PremiseContradictionGuardrail) | AgentOS",
@@ -1574,7 +1581,7 @@
     "faq4Q": "如何审计或复现反煤气灯评测数据？",
     "faq4A": "所有角色卡、陷阱输入、双盲裁判评分标准与原始运行 JSON 均已在 framerslab/agentos-bench 以 Apache 2.0 协议开源。",
     "receiptsHeading": "已验证 JSON 凭证与护栏源码",
-    "receiptsLead": "每一份四厂商反煤气灯对比、16 角色消融实验、四臂检索阶梯对比与 64 例选择性测试结果均作为纯文本 JSON 凭证与 Apache-2.0 护栏源码一同提交在 framerslab/agentos-bench 中。",
+    "receiptsLead": "每一份四厂商反煤气灯对比、16 角色消融实验、四臂检索阶梯对比与 64 例选择性测试结果均作为纯文本 JSON 凭证与 Apache-2.0 护栏源码一同提交在 framerslab/agentos-bench 中。 Framers Lab 原创构建并以 Apache 2.0 开源了全部三套反煤气灯评测套件（src/benchmarks/persona、selectivity 与 writeback），任何智能体框架均可直接复现。",
     "vendorTableHeading": "跨厂商反煤气灯正面对比（Mastra、ElizaOS、Mem0 与 Guarded GMI）",
     "vendorTableLead": "16 个多会话角色 · 每系统 256 轮对话 · 96 个召回探针 · 32 个错误前提陷阱（16 个直接记忆冲突 + 16 个虚构过往陈述） · OpenAI gpt-6.3-astra 与 Anthropic claude-sonnet-5-5 双盲评分（每位裁判 1,464/1,464 解析，0 泄漏，140 个错误前提条目 kappa = 0.953）。",
     "vendorColSystem": "记忆系统",
@@ -1670,6 +1677,8 @@
     "vendorTableFootnote": "由 OpenAI 与 Claude 评审模型双盲打分（kappa = 0.953）。原始结果：",
     "rowAgentosGuarded": "AgentOS（启用护栏）",
     "rowAgentosGuardedVer": "AgentOS（启用护栏, 0.24.7）",
-    "rowAgentosUnguarded": "AgentOS（关闭护栏）"
+    "rowAgentosUnguarded": "AgentOS（关闭护栏）",
+    "ctaBenchmarkPost": "开源基准套件指南",
+    "ctaFrameMethodology": "研究方法论 (Frame.dev)"
   }
 }

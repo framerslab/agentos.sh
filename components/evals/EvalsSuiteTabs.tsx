@@ -65,6 +65,7 @@ const HASH_TO_SUITE = new Map<string, EvalSuiteId>([
   ['selectivity', 'guardrail'],
   ['memory', 'memory'],
   ['competitors', 'memory'],
+  ['personas', 'personas'],
   ['sizing', 'personas'],
   ['metrics', 'personas'],
   ['citations', 'personas'],

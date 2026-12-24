@@ -200,6 +200,14 @@ const PRIMARY_BENCHMARK_CITATIONS: ReadonlyArray<{ label: string; href: string }
     label: '64-Case Selectivity JSON',
     href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/false-premise-selectivity-64.json',
   },
+  {
+    label: 'Framers Lab Persona Suite (src/benchmarks/persona)',
+    href: 'https://github.com/framerslab/agentos-bench/tree/master/src/benchmarks/persona',
+  },
+  {
+    label: 'Framers Lab Write-Back Suite (src/benchmarks/writeback)',
+    href: 'https://github.com/framerslab/agentos-bench/tree/master/src/benchmarks/writeback',
+  },
 ]
 
 interface MRow {
@@ -351,6 +359,14 @@ export function BenchmarksSection() {
                 <span>{t('ctaWhyGaslightingHappens')}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </a>
+              <a
+                href={`${prefix}/blog/open-anti-gaslighting-benchmark-ai-agents/`}
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--color-text-secondary)] hover:text-[var(--color-text-link)] hover:underline"
+              >
+                <BookOpen className="h-4 w-4" aria-hidden="true" />
+                <span>{t('ctaAntiGaslightingBenchmark')}</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </a>
             </div>
           </div>
           <div className="flex flex-col justify-between rounded-2xl border border-cyan-500/30 dark:border-cyan-400/25 bg-[var(--color-background-secondary)] p-7 sm:p-8 backdrop-blur">
@@ -365,12 +381,20 @@ export function BenchmarksSection() {
                 {t('highlightBoundedDetail')}
               </div>
             </div>
-            <div className="mt-4">
+            <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
               <a
                 href={`${prefix}/gmi/`}
                 className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--color-text-link)] hover:underline"
               >
                 <span>{t('ctaPersonasSizing')}</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+              <a
+                href={`${prefix}/blog/ai-persona-continuity-paraphrase-recall-benchmark/`}
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--color-text-secondary)] hover:text-[var(--color-text-link)] hover:underline"
+              >
+                <BookOpen className="h-4 w-4" aria-hidden="true" />
+                <span>{t('ctaPersonaBenchmark')}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </a>
             </div>
@@ -475,6 +499,13 @@ export function BenchmarksSection() {
                     className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-[var(--color-text-link)] hover:underline"
                   >
                     <span>{t('ctaPersonasSizing')}</span>
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </a>
+                  <a
+                    href={`${prefix}/blog/ai-persona-continuity-paraphrase-recall-benchmark/`}
+                    className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-[var(--color-text-secondary)] hover:text-[var(--color-text-link)] hover:underline"
+                  >
+                    <span>{t('ctaPersonaBenchmark')}</span>
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </a>
                   <a
@@ -826,6 +857,30 @@ export function BenchmarksSection() {
           >
             <BookOpen className="h-4 w-4 text-[var(--color-text-link)]" aria-hidden />
             {t('ctaWhyGaslightingHappens')}
+            <ArrowRight className="h-4 w-4" aria-hidden />
+          </a>
+          <a
+            href={
+              locale === 'en'
+                ? '/blog/open-anti-gaslighting-benchmark-ai-agents/'
+                : `/${locale}/blog/open-anti-gaslighting-benchmark-ai-agents/`
+            }
+            className="inline-flex items-center gap-2 rounded-full border border-[var(--color-border-subtle)] px-6 py-3 text-sm font-medium text-[var(--color-text-primary)] transition-all hover:border-[var(--color-border-primary)] hover:bg-[var(--color-background-secondary)]"
+          >
+            <BookOpen className="h-4 w-4 text-[var(--color-text-link)]" aria-hidden />
+            {t('ctaAntiGaslightingBenchmark')}
+            <ArrowRight className="h-4 w-4" aria-hidden />
+          </a>
+          <a
+            href={
+              locale === 'en'
+                ? '/blog/ai-persona-continuity-paraphrase-recall-benchmark/'
+                : `/${locale}/blog/ai-persona-continuity-paraphrase-recall-benchmark/`
+            }
+            className="inline-flex items-center gap-2 rounded-full border border-[var(--color-border-subtle)] px-6 py-3 text-sm font-medium text-[var(--color-text-primary)] transition-all hover:border-[var(--color-border-primary)] hover:bg-[var(--color-background-secondary)]"
+          >
+            <BookOpen className="h-4 w-4 text-[var(--color-text-link)]" aria-hidden />
+            {t('ctaPersonaBenchmark')}
             <ArrowRight className="h-4 w-4" aria-hidden />
           </a>
           <a

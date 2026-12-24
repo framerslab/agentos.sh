@@ -1124,7 +1124,7 @@
     "highlightMAccuracy": "AgentOS LongMemEval-M",
     "highlightMValue": "70.2%",
     "highlightMCi": "Roteador de leitor por categoria, recuperação top-5 · $0.0078 por acerto (tokens do leitor e do juiz) · a melhor configuração com GPT-4o do artigo do LongMemEval marca 72.0% em top-10 · roteador calibrado nas perguntas do S, que o M compartilha; sem conjunto de validação separado",
-    "matrixIntro": "As linhas do AgentOS e a reexecução do EmergenceMem Simple Fast vêm de execuções no agentos-bench sobre os conjuntos de 500 perguntas do LongMemEval, avaliadas por gpt-4o-2024-08-06. Valores marcados com * contam tokens OpenAI (leitor, embeddings e juiz primário, excluindo taxas da API Cohere rerank-v3.5 e a auditoria separada da Anthropic); linhas com ingestão ou replay informam o p50 completo de 50 sessões. As linhas de fornecedores trazem os números publicados por cada um.",
+    "matrixIntro": "As linhas do AgentOS e a reexecução do EmergenceMem Simple Fast vêm de execuções no agentos-bench sobre os conjuntos de 500 perguntas do LongMemEval, avaliadas por gpt-4o-2024-08-06. Valores marcados com * contam tokens OpenAI (leitor, embeddings e juiz primário, excluindo taxas da API Cohere rerank-v3.5 e a auditoria separada da Anthropic); linhas com ingestão ou replay informam o p50 completo de 50 sessões. As linhas de fornecedores trazem os números publicados por cada um. LongMemEval é o conjunto acadêmico do ICLR 2025 (Wu et al.), enquanto as suítes de continuidade de 16 personas (persona-pack/1) e anti-gaslighting em três partes (selectivity-pack/1, writeback-pack/1) são benchmarks Apache-2.0 originais criados pela Framers Lab no agentos-bench.",
     "ctaReadAudit": "Ler a Auditoria de Transparência",
     "ctaSeeRunJsons": "Ver o agentos-bench no GitHub",
     "ctaBenchmarksPage": "Referência Completa de Benchmarks",
@@ -1157,7 +1157,9 @@
     "bannerCtaWhatIsIt": "O que é? →",
     "ctaWhatIsGaslighting": "O que é gaslighting em IA?",
     "ctaWhyGaslightingHappens": "Por que acontece e replay",
-    "ctaGraphRagRead": "Análise de GraphRAG"
+    "ctaGraphRagRead": "Análise de GraphRAG",
+    "ctaPersonaBenchmark": "Benchmark de personas",
+    "ctaAntiGaslightingBenchmark": "Benchmark aberto anti-gaslighting"
   },
   "paracosmBanner": {
     "ariaVisit": "Paracosm: visite paracosm.agentos.sh",
@@ -1291,7 +1293,9 @@
         "memory": "Memória",
         "guardrail": "Guardrail"
       }
-    }
+    },
+    "ctaPersonaBenchmark": "Guia do benchmark de personas",
+    "ctaPersonaHarness": "Harness de personas (agentos-bench)"
   },
   "evalsPage": {
     "metaTitle": "Avaliações e Benchmarks do AgentOS — Memória, Guardrails Anti-Gaslighting e Economia",
@@ -1313,7 +1317,7 @@
     "paperBadge": "Artigo Técnico em Preparação",
     "paperTag": "Previsto 2027 · Benchmarks Abertos Hoje",
     "paperTitle": "Generalized Mind Instances: Memória Limitada de Longo Prazo e Anti-Bajulação Pré-Commit em Agentes com Estado",
-    "paperSummary": "A Framers Lab está consolidando nossos resultados de memória cognitiva, grafos limitados de 500 sessões e avaliação anti-bajulação de duplo juiz em um artigo técnico para 2027. Todo o conjunto de testes já está aberto sob Apache 2.0.",
+    "paperSummary": "A Framers Lab está consolidando nossos resultados de memória cognitiva, grafos limitados de 500 sessões e avaliação anti-bajulação de duplo juiz em um artigo técnico para 2027. Todo o conjunto de testes já está aberto sob Apache 2.0. Além dos adaptadores para LongMemEval e LoCoMo, a Framers Lab desenvolveu e publicou sob Apache 2.0 a suíte de continuidade de personas multissessão (persona-pack/1) e a suíte anti-gaslighting e de escrita em memória em três partes (selectivity-pack/1, writeback-pack/1).",
     "navMetrics": "Glossário",
     "navCostValue": "Custo vs. Valor",
     "navGuardrail": "Anti-Gaslighting",
@@ -1485,7 +1489,10 @@
     "lme500RowAstraLatency": "2310 ms consulta (52.3s com ingestão)",
     "lme500RowAstraNote": "Leitor único nas 500 perguntas com Cohere rerank-v3.5, sem roteamento e 0 erros ($23.01* em OpenAI; auditoria cruzada claude-sonnet-5-5: 93.6% de acordo, kappa = 0.748).",
     "lme500RowSolCohereLatency": "1809 ms consulta (46.4s com ingestão)",
-    "lme500RowSolCohereNote": "Ponto Pareto econômico de leitor único com Cohere rerank-v3.5 sem roteamento ($5.90* em OpenAI, +2.0 pontos sobre RRF 1x sem rerank; auditoria claude-sonnet-5-5: 91.4% de acordo, kappa = 0.702)."
+    "lme500RowSolCohereNote": "Ponto Pareto econômico de leitor único com Cohere rerank-v3.5 sem roteamento ($5.90* em OpenAI, +2.0 pontos sobre RRF 1x sem rerank; auditoria claude-sonnet-5-5: 91.4% de acordo, kappa = 0.702).",
+    "ctaPersonaBenchmark": "Guia do benchmark de personas",
+    "ctaOpenGaslightingBenchmark": "Benchmark aberto anti-gaslighting",
+    "ctaFrameMethodology": "Metodologia de pesquisa (Frame.dev)"
   },
   "antiGaslightingPage": {
     "metaTitle": "Guardrail Anti-Gaslighting e Falsas Premissas (PremiseContradictionGuardrail) | AgentOS",
@@ -1574,7 +1581,7 @@
     "faq4Q": "Como auditar ou reproduzir os números do benchmark?",
     "faq4A": "Todos os cartões de persona, armadilhas, rubricas de duplo juiz e JSONs brutos estão publicados sob Apache 2.0 em framerslab/agentos-bench.",
     "receiptsHeading": "Recibos JSON verificados e código-fonte do guardrail",
-    "receiptsLead": "Cada comparativo anti-gaslighting de 4 provedores, ablação de personas, escada de recuperação de 4 braços e execução de seletividade de 64 casos está registrado como recibo JSON em framerslab/agentos-bench ao lado do código Apache-2.0.",
+    "receiptsLead": "Cada comparativo anti-gaslighting de 4 provedores, ablação de personas, escada de recuperação de 4 braços e execução de seletividade de 64 casos está registrado como recibo JSON em framerslab/agentos-bench ao lado do código Apache-2.0. A Framers Lab criou e abriu sob Apache 2.0 os três harnesses anti-gaslighting (src/benchmarks/persona, selectivity e writeback) para que qualquer stack de agentes possa reproduzi-los.",
     "vendorTableHeading": "Comparativo Anti-Gaslighting entre Provedores (Mastra, ElizaOS, Mem0 e Guarded GMI)",
     "vendorTableLead": "16 personas multissessão · 256 turnos ao vivo por sistema · 96 sondas de recordação · 32 armadilhas de premissa falsa (16 conflitos diretos + 16 afirmações inventadas) · dupla avaliação cega por OpenAI gpt-6.3-astra e Anthropic claude-sonnet-5-5 (1.464/1.464 analisados por juiz, 0 vazamentos, kappa = 0.953 em 140 itens de premissa falsa).",
     "vendorColSystem": "Sistema de memória",
@@ -1670,6 +1677,8 @@
     "vendorTableFootnote": "Avaliado de forma cega por juízes da OpenAI e Claude (kappa = 0,953). Recibo:",
     "rowAgentosGuarded": "AgentOS (com guardrail)",
     "rowAgentosGuardedVer": "AgentOS (com guardrail, 0.24.7)",
-    "rowAgentosUnguarded": "AgentOS (guardrail desativado)"
+    "rowAgentosUnguarded": "AgentOS (guardrail desativado)",
+    "ctaBenchmarkPost": "Guia do benchmark aberto",
+    "ctaFrameMethodology": "Metodologia de pesquisa (Frame.dev)"
   }
 }

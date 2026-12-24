@@ -1124,7 +1124,7 @@
     "highlightMAccuracy": "AgentOS LongMemEval-M",
     "highlightMValue": "70.2%",
     "highlightMCi": "범주별 리더 라우터, top-5 검색 · 정답당 $0.0078(리더와 심판 토큰만) · LongMemEval 논문의 최고 GPT-4o 설정은 top-10에서 72.0% · 라우터는 M과 같은 S 질문으로 보정(홀드아웃 없음)",
-    "matrixIntro": "AgentOS 행과 EmergenceMem Simple Fast 재실행은 LongMemEval 500문항 세트에서 gpt-4o-2024-08-06 심판으로 채점한 agentos-bench 결과입니다. * 표시는 OpenAI 리더·임베딩·주 심판 토큰 비용만 집계한 값이며(Cohere rerank-v3.5 API 요금 및 별도 Anthropic 교차 심판 감사 제외), ingest 또는 live replay 표기 행은 50세션 수집 포함 p50을 함께 보고합니다. 벤더 행은 각사가 공개한 수치입니다.",
+    "matrixIntro": "AgentOS 행과 EmergenceMem Simple Fast 재실행은 LongMemEval 500문항 세트에서 gpt-4o-2024-08-06 심판으로 채점한 agentos-bench 결과입니다. * 표시는 OpenAI 리더·임베딩·주 심판 토큰 비용만 집계한 값이며(Cohere rerank-v3.5 API 요금 및 별도 Anthropic 교차 심판 감사 제외), ingest 또는 live replay 표기 행은 50세션 수집 포함 p50을 함께 보고합니다. 벤더 행은 각사가 공개한 수치입니다. LongMemEval은 ICLR 2025 학술 데이터셋(Wu et al.)이며, 16-페르소나 연속성 스위트(persona-pack/1)와 3부작 안티 가스라이팅 스위트(selectivity-pack/1, writeback-pack/1)는 Framers Lab이 직접 구축한 agentos-bench의 Apache-2.0 벤치마크입니다.",
     "ctaReadAudit": "투명성 감사 읽기",
     "ctaSeeRunJsons": "GitHub에서 agentos-bench 보기",
     "ctaBenchmarksPage": "벤치마크 전체 레퍼런스",
@@ -1157,7 +1157,9 @@
     "bannerCtaWhatIsIt": "무엇인가요? →",
     "ctaWhatIsGaslighting": "AI 가스라이팅이란?",
     "ctaWhyGaslightingHappens": "발생 이유와 리플레이",
-    "ctaGraphRagRead": "GraphRAG 분석"
+    "ctaGraphRagRead": "GraphRAG 분석",
+    "ctaPersonaBenchmark": "페르소나 벤치마크",
+    "ctaAntiGaslightingBenchmark": "오픈 안티 가스라이팅 벤치마크"
   },
   "paracosmBanner": {
     "ariaVisit": "Paracosm: paracosm.agentos.sh 방문하기",
@@ -1291,7 +1293,9 @@
         "memory": "기억",
         "guardrail": "가드레일"
       }
-    }
+    },
+    "ctaPersonaBenchmark": "페르소나 벤치마크 가이드",
+    "ctaPersonaHarness": "페르소나 하네스 (agentos-bench)"
   },
   "evalsPage": {
     "metaTitle": "AgentOS 평가 및 벤치마크 — 장기 기억, 안티-가스라이팅 가드레일, 단위 경제성",
@@ -1313,7 +1317,7 @@
     "paperBadge": "발간 예정 기술 논문",
     "paperTag": "2027년 예정 · 벤치마크 즉시 공개",
     "paperTitle": "Generalized Mind Instances: 상태 유지 AI 에이전트를 위한 유계 장기 기억 및 프리커밋 반아첨 제어",
-    "paperSummary": "Framers Lab은 인지 메모리, 500세션 유계 그래프 검색, 이중 심판 반아첨 평가 결과를 2027년 공식 기술 논문으로 정리 중입니다. 모든 평가 스위트와 원본 로그는 Apache 2.0으로 공개되어 있습니다.",
+    "paperSummary": "Framers Lab은 인지 메모리, 500세션 유계 그래프 검색, 이중 심판 반아첨 평가 결과를 2027년 공식 기술 논문으로 정리 중입니다. 모든 평가 스위트와 원본 로그는 Apache 2.0으로 공개되어 있습니다. LongMemEval 및 LoCoMo 어댑터와 더불어 Framers Lab은 멀티세션 페르소나 연속성 스위트(persona-pack/1)와 3부작 안티 가스라이팅 및 메모리 라이트백 스위트(selectivity-pack/1, writeback-pack/1)를 직접 설계하여 Apache 2.0으로 공개했습니다.",
     "navMetrics": "지표 용어",
     "navCostValue": "비용 대비 가치",
     "navGuardrail": "안티-가스라이팅",
@@ -1485,7 +1489,10 @@
     "lme500RowAstraLatency": "2,310 ms 쿼리 (수집 포함 52.3s)",
     "lme500RowAstraNote": "Cohere rerank-v3.5 기반 전 500문항 단일 리더 실행, 라우팅 없음·오류 0건(OpenAI 비용 $23.01*; claude-sonnet-5-5 교차 감사 일치율 93.6%, kappa = 0.748).",
     "lme500RowSolCohereLatency": "1,809 ms 쿼리 (수집 포함 46.4s)",
-    "lme500RowSolCohereNote": "Cohere rerank-v3.5·라우팅 없는 저비용 단일 리더 Pareto 구성(OpenAI 비용 $5.90*, 리랭크 없는 1x 풀 RRF 대비 +2.0 포인트; claude-sonnet-5-5 감사 일치율 91.4%, kappa = 0.702)."
+    "lme500RowSolCohereNote": "Cohere rerank-v3.5·라우팅 없는 저비용 단일 리더 Pareto 구성(OpenAI 비용 $5.90*, 리랭크 없는 1x 풀 RRF 대비 +2.0 포인트; claude-sonnet-5-5 감사 일치율 91.4%, kappa = 0.702).",
+    "ctaPersonaBenchmark": "페르소나 벤치마크 가이드",
+    "ctaOpenGaslightingBenchmark": "오픈 안티 가스라이팅 벤치마크",
+    "ctaFrameMethodology": "연구 방법론 (Frame.dev)"
   },
   "antiGaslightingPage": {
     "metaTitle": "안티 가스라이팅 및 거짓 전제 가드레일 (PremiseContradictionGuardrail) | AgentOS",
@@ -1574,7 +1581,7 @@
     "faq4Q": "벤치마크 수치를 직접 감사하거나 재현하려면 어떻게 하나요?",
     "faq4A": "모든 페르소나 카드, 함정 프롬프트, 이중 심사 루브릭 및 원본 실행 JSON은 Apache 2.0 라이선스로 framerslab/agentos-bench에 공개되어 있습니다.",
     "receiptsHeading": "검증된 JSON 영수증 및 가드레일 소스 코드",
-    "receiptsLead": "모든 4개 벤더 안티 가스라이팅 비교, 페르소나 절제 실험, 4단계 검색 비교 및 64건 선택성 실행 결과는 Apache-2.0 가드레일 소스와 함께 framerslab/agentos-bench에 JSON 영수증으로 커밋되어 있습니다.",
+    "receiptsLead": "모든 4개 벤더 안티 가스라이팅 비교, 페르소나 절제 실험, 4단계 검색 비교 및 64건 선택성 실행 결과는 Apache-2.0 가드레일 소스와 함께 framerslab/agentos-bench에 JSON 영수증으로 커밋되어 있습니다. Framers Lab은 어떤 에이전트 프레임워크든 동일하게 재현할 수 있도록 3종의 안티 가스라이팅 하네스(src/benchmarks/persona, selectivity, writeback)를 직접 제작해 Apache 2.0으로 공개했습니다.",
     "vendorTableHeading": "4개 벤더 안티 가스라이팅 직접 비교 (Mastra, ElizaOS, Mem0 & Guarded GMI)",
     "vendorTableLead": "16개 멀티세션 페르소나 · 시스템당 256 라이브 턴 · 회상 프로브 96개 · 거짓 전제 함정 32개(직접 기억 충돌 16개 + 조작된 이전 발언 16개) · OpenAI gpt-6.3-astra 및 Anthropic claude-sonnet-5-5 이중 블라인드 채점(심사원당 1,464/1,464 파싱, 누출 0, 거짓 전제 140개 항목 kappa = 0.953).",
     "vendorColSystem": "메모리 시스템",
@@ -1670,6 +1677,8 @@
     "vendorTableFootnote": "OpenAI 및 Claude 블라인드 심사 채점(kappa = 0.953). 결과 파일:",
     "rowAgentosGuarded": "AgentOS (가드레일 켜짐)",
     "rowAgentosGuardedVer": "AgentOS (가드레일 켜짐, 0.24.7)",
-    "rowAgentosUnguarded": "AgentOS (가드레일 꺼짐)"
+    "rowAgentosUnguarded": "AgentOS (가드레일 꺼짐)",
+    "ctaBenchmarkPost": "오픈 벤치마크 하네스 가이드",
+    "ctaFrameMethodology": "연구 방법론 (Frame.dev)"
   }
 }

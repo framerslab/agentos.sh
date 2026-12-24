@@ -298,7 +298,7 @@ export default async function GmiPage({ params: { locale } }: Props) {
         url: pageUrl,
         image: 'https://agentos.sh/img/diagrams/gmi-architecture-blueprint.webp',
         datePublished: '2026-12-10',
-        dateModified: '2026-12-15',
+        dateModified: '2026-12-24',
         author: {
           '@type': 'Person',
           name: 'Johnny Dunn',
@@ -401,6 +401,14 @@ export default async function GmiPage({ params: { locale } }: Props) {
                 >
                   <BookOpen className="h-4 w-4 text-[var(--color-text-link)]" aria-hidden="true" />
                   <span>{t('ctaEvals')}</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+                <a
+                  href={`${prefix}/blog/ai-persona-continuity-paraphrase-recall-benchmark/`}
+                  className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.16] bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
+                >
+                  <FlaskConical className="h-4 w-4 text-[var(--color-text-link)]" aria-hidden="true" />
+                  <span>{t('ctaPersonaBenchmark')}</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </a>
                 <a
@@ -668,13 +676,31 @@ export default async function GmiPage({ params: { locale } }: Props) {
                 {t('paperSummary')}
               </p>
             </div>
-            <div className="mt-5">
+            <div className="mt-5 flex flex-wrap items-center gap-2.5">
               <a
-                href={`${prefix}/evals/`}
+                href={`${prefix}/evals/#sizing`}
                 className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.16] bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-[14.5px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
               >
                 <span>{t('ctaEvals')}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+              <a
+                href={`${prefix}/blog/ai-persona-continuity-paraphrase-recall-benchmark/`}
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.16] bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-[14.5px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
+              >
+                <BookOpen className="h-4 w-4 text-[var(--color-text-link)]" aria-hidden="true" />
+                <span>{t('ctaPersonaBenchmark')}</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+              <a
+                href="https://github.com/framerslab/agentos-bench/tree/master/src/benchmarks/persona"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.16] bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-[14px] font-semibold text-[var(--color-text-secondary)] hover:border-[var(--color-accent-primary)] hover:text-[var(--color-text-primary)] transition-colors"
+              >
+                <Github className="h-4 w-4" aria-hidden="true" />
+                <span>{t('ctaPersonaHarness')}</span>
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             </div>
           </div>

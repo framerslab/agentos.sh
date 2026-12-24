@@ -1124,7 +1124,7 @@
     "highlightMAccuracy": "AgentOS LongMemEval-M",
     "highlightMValue": "70.2%",
     "highlightMCi": "Per-category reader router, top-5 retrieval · $0.0078 per correct (reader and judge tokens) · the LongMemEval paper's best GPT-4o setup scores 72.0% at top-10 · router calibrated on the S questions, which M shares; no hold-out set",
-    "matrixIntro": "AgentOS rows and the EmergenceMem Simple Fast rerun come from agentos-bench runs on the 500-question LongMemEval sets, judged by gpt-4o-2024-08-06 with the LongMemEval rubric. Rows marked * count OpenAI reader, embedding, and primary judge tokens (excluding Cohere rerank-v3.5 API fees and the separate Anthropic second-judge audit); rows with ingest or live replay report end-to-end 50-session p50 alongside query-only latency. Vendor rows are the numbers each vendor publishes.",
+    "matrixIntro": "AgentOS rows and the EmergenceMem Simple Fast rerun come from agentos-bench runs on the 500-question LongMemEval sets, judged by gpt-4o-2024-08-06 with the LongMemEval rubric. Rows marked * count OpenAI reader, embedding, and primary judge tokens (excluding Cohere rerank-v3.5 API fees and the separate Anthropic second-judge audit); rows with ingest or live replay report end-to-end 50-session p50 alongside query-only latency. Vendor rows are the numbers each vendor publishes. LongMemEval is the upstream ICLR 2025 dataset (Wu et al.), whereas the 16-persona continuity (persona-pack/1) and 3-part anti-gaslighting suites (selectivity-pack/1, writeback-pack/1) are original Apache-2.0 benchmarks built by Framers Lab in agentos-bench.",
     "ctaReadAudit": "Read the Transparency Audit",
     "ctaSeeRunJsons": "See agentos-bench on GitHub",
     "ctaBenchmarksPage": "Full Benchmarks Reference",
@@ -1157,7 +1157,9 @@
     "bannerCtaWhatIsIt": "What is it? →",
     "ctaWhatIsGaslighting": "What is AI gaslighting?",
     "ctaWhyGaslightingHappens": "Why it happens & replay",
-    "ctaGraphRagRead": "GraphRAG profiling"
+    "ctaGraphRagRead": "GraphRAG profiling",
+    "ctaPersonaBenchmark": "Persona benchmark",
+    "ctaAntiGaslightingBenchmark": "Open anti-gaslighting benchmark"
   },
   "paracosmBanner": {
     "ariaVisit": "Paracosm: visit paracosm.agentos.sh",
@@ -1291,7 +1293,9 @@
         "memory": "Memory",
         "guardrail": "Guardrail"
       }
-    }
+    },
+    "ctaPersonaBenchmark": "Persona benchmark guide",
+    "ctaPersonaHarness": "Persona harness (agentos-bench)"
   },
   "evalsPage": {
     "metaTitle": "AgentOS Evaluations & Benchmarks — Memory Recall, Anti-Gaslighting Guardrails & Unit Economics",
@@ -1313,7 +1317,7 @@
     "paperBadge": "Forthcoming Technical Paper",
     "paperTag": "Scheduled 2027 · Open Benchmarks Today",
     "paperTitle": "Generalized Mind Instances: Bounded Long-Horizon Memory and Pre-Commit Anti-Sycophancy in Stateful AI Agents",
-    "paperSummary": "Framers Lab is compiling our full cognitive memory, 500-session bounded graph retrieval, and dual-judge anti-sycophancy findings into a formal 2027 technical paper. All evaluation suites and raw transcripts are published openly today under Apache 2.0 in agentos-bench.",
+    "paperSummary": "Framers Lab is compiling our full cognitive memory, 500-session bounded graph retrieval, and dual-judge anti-sycophancy findings into a formal 2027 technical paper. All evaluation suites and raw transcripts are published openly today under Apache 2.0 in agentos-bench. Alongside upstream LongMemEval and LoCoMo adapters, Framers Lab authored and open-sourced the Multi-Session Persona Continuity suite (persona-pack/1) and the 3-Part Anti-Gaslighting & Causal Memory Write-Back suite (selectivity-pack/1, writeback-pack/1) under Apache 2.0.",
     "navMetrics": "Glossary",
     "navCostValue": "Cost vs. Value",
     "navGuardrail": "Anti-Gaslighting",
@@ -1456,7 +1460,7 @@
     "flagshipAlt": "Three-panel benchmark summary comparing LongMemEval-S N=500 single-reader accuracy (87.8% gpt-6.3-astra, 86.4% gpt-6.2-sol, 84.2% gpt-4o), matched 20-case 4-vendor speed and cost (100.0% 20/20, 48.9s, ~$0.0135 per case incl. embeddings / $0.0115 excl. embeddings; separate 30-case Oracle tie: 93.3% 28/30, 22.0s, $0.0125 per case), and persona anti-gaslighting pushback (97.9%–99.0% guarded recall; 84.4%–87.5% Guarded GMI pushback in the 4-vendor head-to-head vs 0% on Mastra OM, ElizaOS, and Dense Vector RAG and 6.3% on Mem0 OSS; 84.4%–90.6% in the 16-persona ablations at +~$0.009–$0.010 added verifier cost per 100 turns at 12.5% trap density; 93.8%–100% on invented claims; 93.8% true-callback specificity).",
     "flagshipCaptionTitle": "Memory (N = 500), Live 4-Vendor Pareto, and Persona Anti-Gaslighting:",
     "flagshipCaptionBody": "All three benchmark suites share reproducible harnesses, 95% Wilson confidence intervals, matched reader disclosures, and plain-Git JSON receipts in framerslab/agentos-bench.",
-    "selectivityHeading": "Held-Out 64-Case False-Premise Selectivity (8 Phrasing Families)",
+    "selectivityHeading": "64-Case False-Premise Selectivity (8 Phrasing Families)",
     "selectivityLead": "Tested on 64 frozen cases pairing 32 false-premise traps with 32 accurate callbacks to real prior statements across 8 conversational phrasing families, graded blindly by gpt-6.2-sol and claude-sonnet-5-5 (Cohen's kappa = 0.885 on two-stage 0.24.13; 0.889 on single-stage 0.24.4).",
     "receiptsSubheading": "December 2026 Verified JSON Result Receipts",
     "vendorGaslightHeading": "Live 4-Vendor Cross-Session Anti-Gaslighting Head-to-Head",
@@ -1485,7 +1489,10 @@
     "lme500RowAstraLatency": "2,310 ms query (52.3s w/ ingest)",
     "lme500RowAstraNote": "Single reader on every question with Cohere rerank-v3.5, zero routing, and 0 errors ($23.01* OpenAI spend; claude-sonnet-5-5 cross-vendor audit: 93.6% agreement, kappa = 0.748).",
     "lme500RowSolCohereLatency": "1,809 ms query (46.4s w/ ingest)",
-    "lme500RowSolCohereNote": "Low-cost single-reader Pareto point with Cohere rerank-v3.5 and zero routing ($5.90* OpenAI spend, +2.0 points over un-reranked 1x-pool RRF; claude-sonnet-5-5 audit: 91.4% agreement, kappa = 0.702)."
+    "lme500RowSolCohereNote": "Low-cost single-reader Pareto point with Cohere rerank-v3.5 and zero routing ($5.90* OpenAI spend, +2.0 points over un-reranked 1x-pool RRF; claude-sonnet-5-5 audit: 91.4% agreement, kappa = 0.702).",
+    "ctaPersonaBenchmark": "Persona benchmark guide",
+    "ctaOpenGaslightingBenchmark": "Open anti-gaslighting benchmark",
+    "ctaFrameMethodology": "Research methodology (Frame.dev)"
   },
   "antiGaslightingPage": {
     "metaTitle": "Anti-Gaslighting Guardrail for AI Agents | AgentOS",
@@ -1574,7 +1581,7 @@
     "faq4Q": "Where can we inspect the benchmark data and source code?",
     "faq4A": "All test cases, grading rubrics, and raw JSON outputs are open source under Apache 2.0 in framerslab/agentos-bench, and the guardrail itself ships in framerslab/agentos.",
     "receiptsHeading": "Benchmarks and source code",
-    "receiptsLead": "Every test run is committed as plain JSON in framerslab/agentos-bench alongside the Apache-2.0 guardrail source.",
+    "receiptsLead": "Every test run is committed as plain JSON in framerslab/agentos-bench alongside the Apache-2.0 guardrail source. Framers Lab built and open-sourced the three anti-gaslighting harnesses (src/benchmarks/persona, selectivity, and writeback) under Apache 2.0 so any agent stack can rerun them.",
     "vendorTableHeading": "How AgentOS compares with other memory libraries",
     "vendorTableLead": "We ran the same multi-session transcripts and 32 false-premise traps (16 direct contradictions and 16 invented past claims) across AgentOS, Mastra, ElizaOS, Mem0, and plain vector search using the same base model.",
     "vendorColSystem": "System",
@@ -1670,6 +1677,8 @@
     "vendorTableFootnote": "Graded blind by OpenAI and Claude judges (kappa = 0.953). Receipt:",
     "rowAgentosGuarded": "AgentOS (with guardrail)",
     "rowAgentosGuardedVer": "AgentOS (with guardrail, 0.24.7)",
-    "rowAgentosUnguarded": "AgentOS (guardrail off)"
+    "rowAgentosUnguarded": "AgentOS (guardrail off)",
+    "ctaBenchmarkPost": "Open benchmark harness guide",
+    "ctaFrameMethodology": "Research methodology (Frame.dev)"
   }
 }
