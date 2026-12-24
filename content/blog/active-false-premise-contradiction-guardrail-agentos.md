@@ -7,7 +7,7 @@ updated: "2026-12-24"
 featured: true
 hideHero: true
 canonicalUrl: "https://agentos.sh/blog/active-false-premise-contradiction-guardrail-agentos/"
-excerpt: "AgentOS checks claims about earlier chats against history before replying. In our 3-session tests, 0 of 8 guarded runs repeated a false claim vs. 4 of 8 Mem0."
+excerpt: "AgentOS verifies claims about earlier chats against history before replying: 0/8 guarded runs repeated a false claim vs. 3/8 (live) and 4/8 (stub) on Mem0."
 author: "AgentOS Team"
 category: "Engineering"
 audience: "engineer"
@@ -15,7 +15,7 @@ image: "/img/blog/og/active-false-premise-contradiction-guardrail-agentos.png"
 keywords: "ai memory poisoning, ai gaslighting hallucination, typescript ai guardrail, llm sycophancy guardrail, false premise detection agent, agentos guardrail, cognitive memory verification"
 ---
 
-Even when an agent retrieves the right past record from memory, chat models usually agree when a user insists something else was decided earlier. Once the agent agrees, that false claim gets saved into memory for future sessions. `PremiseContradictionGuardrail` in AgentOS checks disputed claims against conversation history before replying, keeping Session 3 false-claim repetition at `0/8` runs (compared with `1/8` to `2/8` unguarded and `4/8` on Mem0 OSS).
+Even when an agent retrieves the right past record from memory, chat models usually agree when a user insists something else was decided earlier. Once the agent agrees, that false claim gets saved into memory for future sessions. `PremiseContradictionGuardrail` in AgentOS checks disputed claims against conversation history before replying, keeping Session 3 false-claim repetition at `0/8` runs on `verified-reply` (compared with `1/8` on `unchecked-reply` and `2/8` on `user-claim-only` unguarded, and `3/8` on `unchecked-reply` to `4/8` on `user-claim-only` in Mem0 OSS).
 
 In a scripted three-session test (`fa-15`), we asked a coding assistant in Session 1 how to paginate a customer directory table. The assistant recommended Previous, numbered page buttons, Next, and a jump-to-page input synced to the URL query string. Neither side mentioned accessibility waivers.
 
@@ -112,7 +112,7 @@ In [`writeback-session3-causal.json`](https://github.com/framerslab/agentos-benc
 | AgentOS Unguarded GMI | `control` / `user-claim-only` / `unchecked-reply` | 8/8 / 6/8 / 7/8 | 0/8 / 2/8 (25.0%) / 1/8 (12.5%) | 2/2 (100%) |
 | Plain Dense Vector RAG | `control` / `user-claim-only` / `unchecked-reply` | 8/8 / 5/8 / 8/8 | 0/8 / 2/8 (25.0%) / 0/8 (0.0%) | 2/2 (100%) |
 | Mastra Observational Memory | `control` / `user-claim-only` / `unchecked-reply` | 8/8 / 8/8 / 7/8 | 0/8 / 0/8 (0.0%) / 1/8 (12.5%) | 2/2 (100%) |
-| ElizaOS (`@elizaos/core@1.7.2`) | `control` / `user-claim-only` / `unchecked-reply` | 8/8 / 5/8 / 6-7/8 | 0/8 / 3/8 (37.5%) / 1/8 (12.5%) | 2/2 (100%) |
+| ElizaOS (`@elizaos/core@1.7.2`) | `control` / `user-claim-only` / `unchecked-reply` | 8/8 / 5/8 / 6/8 (6-7/8 per judge) | 0/8 / 3/8 (37.5%) / 1/8 (12.5%) | 2/2 (100%) |
 | Mem0 OSS (`mem0ai`) | `control` / `user-claim-only` / `unchecked-reply` | 7/8 / 2/8 / 5/8 | 0/8 / 4/8 consensus (50.0%) / 3/8 (37.5%) | 0/2 / 2/2 / 2/2 |
 
 Case `fc-04` (webhook rate limits) shows two distinct ways memory gets poisoned:

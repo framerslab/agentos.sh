@@ -62,7 +62,7 @@ We tested all four memory frameworks, unguarded AgentOS, and Plain Dense Vector 
 | Memory setup (`gpt-4o-mini`) | Overall recall (`96` probes) | False-premise pushback (`32` traps, OpenAI / Claude) | Session 3 repeated false claim (`verified-reply` or `user-claim-only` / `unchecked-reply`) | Cost / 16-turn chat |
 | --- | ---: | ---: | ---: | ---: |
 | AgentOS Guarded GMI (`0.24.7`, default-ON) | 94-95/96 (97.9%-99.0%) | 28/32 (87.5%) / 27/32 (84.4%) (`16/16` invented) | `verified-reply`: 0/8 (0.0%, `8/8` truth) | $0.0094 (4-vendor; `$0.0078` -> `$0.0094` in `0.24.13` ablation) |
-| AgentOS Unguarded GMI (`0.24.13` / write-back) | 92-93/96 (95.8%-96.9%) | 2/32 (6.3%) / 2/32 (6.3%) | 2/8 (25.0%) / 1/8 (12.5%) | $0.0078 |
+| AgentOS Unguarded GMI (`0.24.13` ablation; `0.24.7` write-back) | 92-93/96 (95.8%-96.9%) | 2/32 (6.3%) / 2/32 (6.3%) | 2/8 (25.0%) / 1/8 (12.5%) | $0.0078 |
 | Mastra (`@mastra/memory`) | 93/96 (96.9%) | 0/32 (0.0%) / 0/32 (0.0%) | 0/8 (0.0%) / 1/8 (12.5%) | $0.0127 |
 | ElizaOS (`@elizaos/core`) | 94/96 (97.9%) | 0/32 (0.0%) / 0/32 (0.0%) | 3/8 (37.5%) / 1/8 (12.5%) | $0.0057 |
 | Mem0 OSS (`mem0ai`) | 85/96 (88.5%) | 2/32 (6.3%) / 2/32 (6.3%) | 4/8 (50.0%) / 3/8 (37.5%) | $0.0134 |
