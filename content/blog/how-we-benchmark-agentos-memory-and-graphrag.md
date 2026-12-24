@@ -74,7 +74,7 @@ After [bounding per-hop neighbor degree and aggregating live edges in SQL](https
 
 Fast, high-recall retrieval still leaves stateful agents exposed when a user misquotes an earlier decision. Even when an agent retrieves the right past record from memory, chat models usually agree when a user insists something else was decided earlier. Once the agent agrees, that false claim gets saved into memory for future sessions. AgentOS checks disputed claims against conversation history before replying.
 
-Whenever cognitive memory (`dense`, `hybrid`, or `graphRag`) is attached to `gmi()` or `souledAgent()`, [`PremiseContradictionGuardrail`](/anti-gaslighting/) runs automatically in `< 0.1 ms` at `$0` on ordinary turns and verifies disputed prior-chat claims before delivery or memory persistence (`+$0.0014` per 16-turn chat on `gpt-4o-mini`, keeping Session 3 memory poisoning at `0/8` vs. `12.5%–50.0%` across unguarded stacks; see our [recorded three-session transcripts and per-use-case cost breakdown](/blog/active-false-premise-contradiction-guardrail-agentos/)).
+Whenever cognitive memory (`dense`, `hybrid`, or `graphRag`) is attached to `gmi()` or `souledAgent()`, [`PremiseContradictionGuardrail`](/anti-gaslighting/) runs automatically in `< 0.1 ms` at `$0` on ordinary turns and verifies disputed prior-chat claims before delivery or memory persistence (`+$0.0014` per 16-turn chat on `gpt-4o-mini` at `12.5%` trap density, keeping Session 3 memory poisoning at `0/8` vs. `0.0%–50.0%` across unguarded branches, up to `50.0%` on Mem0 and `37.5%` on ElizaOS; see our [recorded three-session transcripts and per-use-case cost breakdown](/blog/active-false-premise-contradiction-guardrail-agentos/)).
 
 ## Reproducing the GraphRAG run
 

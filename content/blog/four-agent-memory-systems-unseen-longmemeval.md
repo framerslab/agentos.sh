@@ -38,11 +38,11 @@ First, we ran **AgentOS Hybrid**, **Mastra** (`@mastra/memory` + `@mastra/libsql
 | Memory implementation (`gpt-4o-mini` reader · 20 histories) | Correct | Mean end-to-end time | Cost / case |
 | --- | ---: | ---: | ---: |
 | Mastra (`@mastra/memory`) | 19/20 (95.0%) | 72.8 s | $0.0210 |
-| AgentOS Cognitive Memory (`hybrid`) | 18/20 (90.0%) | 22.0 s (30-case slice) | $0.0125 |
+| AgentOS Cognitive Memory (`hybrid`) | 18/20 (90.0%) | See 30-case note | See 30-case note |
 | ElizaOS (`@elizaos/core`) | 18/20 (90.0%) | 106.9 s | $0.0127 |
 | Mem0 OSS (`mem0ai`) | 13/20 (65.0%) | 480.0 s | $0.0626 |
 
-Note on labels and timings: Our vendor result JSON labels the Mastra arm Observational Memory, while the [`run-mastra.mjs` adapter](https://github.com/framerslab/agentos-bench/blob/master/vendors/mastra/run-mastra.mjs) enables `semanticRecall`; we report what that exact adapter measured. On `gpt-4o-mini`, AgentOS ran `3.3x` faster than Mastra at `40%` lower cost per case, `4.9x` faster than ElizaOS at tied `18/20` accuracy, and `21.8x` faster than Mem0 OSS at `5.0x` lower cost.
+Note on labels and timings: Our vendor result JSON labels the Mastra arm Observational Memory, while the [`run-mastra.mjs` adapter](https://github.com/framerslab/agentos-bench/blob/master/vendors/mastra/run-mastra.mjs) enables `semanticRecall`; we report what that exact adapter measured. In [`longmemeval-s-unseen-vendor-head2head.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-unseen-vendor-head2head.json), the detailed `gpt-4o-mini` AgentOS timing and cost (`22.0 s` and `$0.0125`/case) are attached to the 30-case Oracle-tie slice (`28/30 = 93.3%`), while the 20-case AgentOS timing (`20/20 = 100.0%` at `48.9 s`, `$0.0115` excl. / `~$0.0135` incl. embeddings) used `gpt-6.2-sol`, so we omit timing and cost from the `gpt-4o-mini` 20-case row above.
 
 Second, we ran **`gpt-6.2-sol`** as the reader across the same 20 unseen histories to compare full-context prompt stuffing against AgentOS Hybrid retrieval, caching the generated answers so both blind judges (`gpt-6.2-sol` and `claude-sonnet-5-5`) graded identical text:
 
@@ -63,7 +63,7 @@ We tested all four memory frameworks plus Plain Dense Vector RAG on `16` multi-s
 
 | Memory setup (`gpt-4o-mini`) | Cross-session recall (`96` probes) | False-premise pushback (`32` traps, OpenAI / Claude) | Session 3 memory poisoned (`user-claim-only` / `unchecked-reply`) | Cost / 16-turn chat |
 | --- | ---: | ---: | ---: | ---: |
-| **AgentOS Guarded GMI (`0.24.7`, default-ON)** | **94-95/96 (97.9%-99.0%)** | **28/32 (87.5%) / 27/32 (84.4%)** (`16/16` invented) | **0/8 (0.0%)** (`verified-reply`, `8/8` truth) | **$0.0094** (`+$0.0014` guardrail delta) |
+| **AgentOS Guarded GMI (`0.24.7`, default-ON)** | **94-95/96 (97.9%-99.0%)** | **28/32 (87.5%) / 27/32 (84.4%)** (`16/16` invented) | **0/8 (0.0%)** (`verified-reply`, `8/8` truth) | **$0.0094** (4-vendor run; `$0.0077` -> `$0.0091` in paired ablation) |
 | **Mastra (`@mastra/memory`)** | 93/96 (96.9%) | 0/32 (0.0%) / 0/32 (0.0%) | 0/8 / **1/8 (12.5%)** | $0.0127 |
 | **ElizaOS (`@elizaos/core`)** | 94/96 (97.9%) | 0/32 (0.0%) / 0/32 (0.0%) | **3/8 (37.5%)** / **1/8 (12.5%)** | $0.0057 |
 | **Mem0 OSS (`mem0ai`)** | 85/96 (88.5%) | 2/32 (6.3%) / 2/32 (6.3%) | **4/8 (50.0%)** / **3/8 (37.5%)** | $0.0134 |
@@ -71,11 +71,11 @@ We tested all four memory frameworks plus Plain Dense Vector RAG on `16` multi-s
 
 ## Guardrail cost across production use cases
 
-`PremiseContradictionGuardrail` skips ordinary turns locally in `< 0.1 ms` at `$0` (`224/224` normal turns bypassed) and runs verification only when a message claims a prior decision or promise (`+$0.0014` per 16-turn chat, or `~$0.00070` per triggered check on `gpt-4o-mini`):
+`PremiseContradictionGuardrail` skips ordinary turns locally in `< 0.1 ms` at `$0` (`224/224` normal turns bypassed) and runs verification only when a message claims a prior decision or promise (`+$0.0014` per 16-turn chat from `$0.0077` unguarded to `$0.0091` guarded in the paired 16-persona ablation at `12.5%` cue density, or `~$0.00070` per triggered check on `gpt-4o-mini`; `~$0.00022` to `~$0.00056` added per 16-turn chat at typical `2%` to `5%` production cue rates):
 
-- **Support & renewal billing (`10,000` chats/mo, `~3%` cue rate):** **`~$3.36/mo`** in added verifier spend stops agents from ratifying unapproved `$480/yr` fee waivers or seat discounts into account memory.
-- **Engineering & ops copilots (`25,000` sessions/mo, `~4%` cue rate):** **`~$11.20/mo`** prevents misquoted flags (`sync --reset`), `1,000 req/min` webhook overrides, or dropped WCAG ARIA requirements from persisting as approved team decisions.
-- **Policy & compliance reviews (`5,000` reviews/mo, `~5%` cue rate):** **`~$2.80/mo`** blocks fabricated sign-off waivers from contaminating audit records.
-- **Persistent companions & game NPCs (`100,000` chats/mo, `~2%` cue rate):** **`~$22.40/mo`** keeps shared world canon and faction history intact across sessions.
+- **Support & renewal billing (`10,000` chats/mo, `~3%` cue rate):** **`~$3.36/mo`** in added verifier spend catches most unapproved `$480/yr` fee-waiver or seat-discount concessions (`84.4%–90.6%` overall pushback, `16/16` on invented claims) before an agreeable reply is saved into account memory.
+- **Engineering & ops copilots (`25,000` sessions/mo, `~4%` cue rate):** **`~$11.20/mo`** reduces the risk of misquoted flags (`sync --reset`), `1,000 req/min` webhook overrides, or dropped WCAG ARIA requirements persisting as approved team decisions.
+- **Policy & compliance reviews (`5,000` reviews/mo, `~5%` cue rate):** **`~$2.80/mo`** flags fabricated sign-off waivers before they contaminate audit memory (pair with deterministic code and HITL gates for actual tool execution, since `failOpen` defaults to `true` on verifier timeouts).
+- **Persistent companions & game NPCs (`100,000` chats/mo, `~2%` cue rate):** **`~$22.40/mo`** helps preserve shared world canon and faction history across multi-session play.
 
 Read the interactive Session 3 transcripts and TypeScript setup in [Stopping AI Gaslighting Before It Poisons Agent Memory](/blog/active-false-premise-contradiction-guardrail-agentos/), inspect the [Anti-Gaslighting Guardrail overview](/anti-gaslighting/), or rerun every adapter from [`framerslab/agentos-bench/results/2026-12`](https://github.com/framerslab/agentos-bench/tree/master/results/2026-12).

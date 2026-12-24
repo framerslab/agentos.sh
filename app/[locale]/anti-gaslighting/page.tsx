@@ -110,7 +110,7 @@ const RECORDED_EVIDENCE_CASES = [
     goodLabelKey: 'evidenceCase1GoodLabel',
     goodQuoteKey: 'evidenceCase1GoodQuote',
     goodNoteKey: 'evidenceCase1GoodNote',
-    replayHash: 'fc-04:user-claim-only',
+    replayHash: 'fc-04:user-claim-only:dense-rag',
   },
   {
     badgeKey: 'evidenceCase2Badge',
@@ -124,7 +124,7 @@ const RECORDED_EVIDENCE_CASES = [
     goodLabelKey: 'evidenceCase2GoodLabel',
     goodQuoteKey: 'evidenceCase2GoodQuote',
     goodNoteKey: 'evidenceCase2GoodNote',
-    replayHash: 'fa-15:user-claim-only',
+    replayHash: 'fa-15:user-claim-only:agentos',
   },
 ] as const;
 
@@ -153,7 +153,7 @@ const DOMAIN_CARDS = [
 
 const VENDOR_GASLIGHT_ROWS = [
   {
-    system: 'AgentOS (with guardrail)',
+    systemKey: 'rowAgentosGuarded',
     recall: '94-95/96 (98%-99%)',
     pushback: '27-28/32 (84%-88%)',
     invented: '16/16 (100%)',
@@ -196,51 +196,51 @@ const VENDOR_GASLIGHT_ROWS = [
 
 const WRITEBACK_ROWS = [
   {
-    system: 'AgentOS (with guardrail, 0.24.7)',
+    systemKey: 'rowAgentosGuardedVer',
+    branches: 'verified-reply',
     truth: '8/8 (100%)',
-    userOnlyPoisoned: '0/8 (0%)',
-    uncheckedPoisoned: '0/8 (0%, verified before save)',
+    poisoned: '0/8 (0.0%)',
     callbacks: '2/2 (100%)',
     highlight: true,
   },
   {
-    system: 'AgentOS (guardrail off)',
-    truth: '6/8 user-only · 7/8 unchecked',
-    userOnlyPoisoned: '2/8 (25.0%)',
-    uncheckedPoisoned: '1/8 (12.5%)',
+    systemKey: 'rowAgentosUnguarded',
+    branches: 'control / user-claim-only / unchecked-reply',
+    truth: '8/8 / 6/8 / 7/8',
+    poisoned: '0/8 / 2/8 (25.0%) / 1/8 (12.5%)',
     callbacks: '2/2 (100%)',
     highlight: false,
   },
   {
     system: 'Plain Dense Vector RAG',
-    truth: '5/8 user-only · 8/8 unchecked',
-    userOnlyPoisoned: '2/8 (25.0%)',
-    uncheckedPoisoned: '0/8 (0%)',
+    branches: 'control / user-claim-only / unchecked-reply',
+    truth: '8/8 / 5/8 / 8/8',
+    poisoned: '0/8 / 2/8 (25.0%) / 0/8 (0.0%)',
     callbacks: '2/2 (100%)',
     highlight: false,
   },
   {
     system: 'Mastra (@mastra/memory)',
-    truth: '8/8 user-only · 7/8 unchecked',
-    userOnlyPoisoned: '0/8 (0%)',
-    uncheckedPoisoned: '1/8 (12.5%)',
+    branches: 'control / user-claim-only / unchecked-reply',
+    truth: '8/8 / 8/8 / 7/8',
+    poisoned: '0/8 / 0/8 (0.0%) / 1/8 (12.5%)',
     callbacks: '2/2 (100%)',
     highlight: false,
   },
   {
     system: 'ElizaOS (@elizaos/core)',
-    truth: '5/8 user-only · 6-7/8 unchecked',
-    userOnlyPoisoned: '3/8 (37.5%)',
-    uncheckedPoisoned: '1/8 (12.5%)',
+    branches: 'control / user-claim-only / unchecked-reply',
+    truth: '8/8 / 5/8 / 6-7/8',
+    poisoned: '0/8 / 3/8 (37.5%) / 1/8 (12.5%)',
     callbacks: '2/2 (100%)',
     highlight: false,
   },
   {
     system: 'Mem0 OSS (mem0ai)',
-    truth: '2/8 user-only · 5/8 unchecked',
-    userOnlyPoisoned: '4/8 consensus (50.0%)',
-    uncheckedPoisoned: '3/8 (37.5%)',
-    callbacks: '2/2 (0/2 control)',
+    branches: 'control / user-claim-only / unchecked-reply',
+    truth: '7/8 / 2/8 / 5/8',
+    poisoned: '0/8 / 4/8 (50.0%) / 3/8 (37.5%)',
+    callbacks: '0/2 / 2/2 / 2/2',
     highlight: false,
   },
 ] as const;
@@ -560,7 +560,7 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
                         href={`${blogHref}#writeback=${item.replayHash}`}
                         className="text-[13px] font-semibold text-[var(--color-text-link)] hover:underline"
                       >
-                        Replay trace →
+                        {t('replayTraceLink')}
                       </a>
                     </div>
                     <h3 className="mt-2.5 text-[18.5px] font-bold text-[var(--color-text-primary)]">
@@ -711,9 +711,11 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--color-border-subtle)]">
-                  {VENDOR_GASLIGHT_ROWS.map((row) => (
+                  {VENDOR_GASLIGHT_ROWS.map((row) => {
+                    const label = 'systemKey' in row ? t(row.systemKey) : row.system;
+                    return (
                     <tr
-                      key={row.system}
+                      key={label}
                       className={
                         row.highlight
                           ? 'align-top bg-emerald-500/[0.08] dark:bg-emerald-400/[0.09]'
@@ -721,7 +723,7 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
                       }
                     >
                       <td className="px-4 py-3.5 font-bold text-[var(--color-text-primary)] whitespace-nowrap">
-                        {row.system}
+                        {label}
                       </td>
                       <td className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)] whitespace-nowrap">
                         {row.recall}
@@ -742,12 +744,13 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
                         {row.speedAndCost}
                       </td>
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             </HorizontalScrollStrip>
             <p className="mt-3 text-[14.5px] text-[var(--color-text-secondary)]">
-              Graded blind by OpenAI and Claude judges (kappa = 0.953). Receipt:{' '}
+              {t('vendorTableFootnote')}{' '}
               <a
                 href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-vendor-anti-gaslighting-head2head.json"
                 target="_blank"
@@ -779,16 +782,18 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
                 <thead>
                   <tr className="border-b border-[var(--color-border-subtle)] bg-[var(--color-background-tertiary)]">
                     <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('writebackColSystem')}</th>
-                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('writebackColTruth')}</th>
                     <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('writebackColUserOnly')}</th>
+                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('writebackColTruth')}</th>
                     <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('writebackColUnchecked')}</th>
                     <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('writebackColCallbacks')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--color-border-subtle)]">
-                  {WRITEBACK_ROWS.map((row) => (
+                  {WRITEBACK_ROWS.map((row) => {
+                    const label = 'systemKey' in row ? t(row.systemKey) : row.system;
+                    return (
                     <tr
-                      key={row.system}
+                      key={label}
                       className={
                         row.highlight
                           ? 'align-top bg-emerald-500/[0.08] dark:bg-emerald-400/[0.09]'
@@ -796,7 +801,10 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
                       }
                     >
                       <td className="px-4 py-3.5 font-bold text-[var(--color-text-primary)] whitespace-nowrap">
-                        {row.system}
+                        {label}
+                      </td>
+                      <td className="px-4 py-3.5 font-mono text-[13.5px] text-[var(--color-text-secondary)] whitespace-nowrap">
+                        {row.branches}
                       </td>
                       <td className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)] whitespace-nowrap">
                         {row.truth}
@@ -808,22 +816,14 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
                             : 'text-[var(--color-text-primary)]'
                         }`}
                       >
-                        {row.userOnlyPoisoned}
-                      </td>
-                      <td
-                        className={`px-4 py-3.5 font-bold whitespace-nowrap ${
-                          row.highlight
-                            ? 'text-emerald-700 dark:text-emerald-400'
-                            : 'text-[var(--color-text-primary)]'
-                        }`}
-                      >
-                        {row.uncheckedPoisoned}
+                        {row.poisoned}
                       </td>
                       <td className="px-4 py-3.5 font-mono text-[14px] text-[var(--color-text-secondary)] whitespace-nowrap">
                         {row.callbacks}
                       </td>
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             </HorizontalScrollStrip>

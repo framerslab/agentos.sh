@@ -1189,7 +1189,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                 href={`${prefix}/anti-gaslighting/#cost`}
                 className="inline-flex items-center gap-1.5 font-semibold text-[var(--color-text-link)] hover:underline"
               >
-                <span>Per-use-case cost &amp; recorded transcripts →</span>
+                <span>{t('writebackCostLink')}</span>
               </a>
             </div>
           </div>
