@@ -1,7 +1,7 @@
 ---
 title: "How I picked answer models for LongMemEval-S"
 date: "2026-04-29"
-updated: "2026-12-20"
+updated: "2026-12-24"
 featured: true
 image: "/img/blog/og/agentos-memory-sota-longmemeval.png"
 excerpt: "I picked a model for each question type and scored it on the same 500 questions. My in-sample score on LongMemEval-S went from 84.2% to 85.6%."
@@ -9,6 +9,8 @@ author: "Johnny Dunn"
 category: "Engineering"
 keywords: "LongMemEval-S, LongMemEval-M, AgentOS memory benchmark, reader routing, retrieval, in-sample tuning"
 ---
+
+> **December 2026 update (`@framers/agentos@0.24.13`):** After `gpt-5-mini` retired in December 2026, we ran full `N = 500` `LongMemEval-S` evaluations with a single reader on every question and zero per-category routing (`BM25 + dense hybrid + RRF + Cohere rerank-v3.5`, upstream `gpt-4o-2024-08-06` rubric `2026-11-15.1` including `_abs` abstentions). Single-reader `gpt-6.3-astra` scored **`87.8%` (`439/500`, 95% Wilson CI `[84.6%, 90.4%]`, `2.31s` query p50, `$0.0460`/case OpenAI spend excluding Cohere rerank)**, and single-reader `gpt-6.2-sol` scored **`86.4%` (`432/500`, `[83.1%, 89.1%]`, `1.81s` query p50, `$0.0118`/case OpenAI spend excluding Cohere rerank; `84.4%` without Cohere rerank)**. See the [Open Evaluations Hub](/evals/#memory) and [`longmemeval-s-n500-single-reader.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-n500-single-reader.json) for the current tables. The April 2026 write-up below is preserved as published.
 
 I got seven more answers right on LongMemEval-S without changing how AgentOS searched the conversations. If I were reading somebody else’s results, I’d want to know when they picked the models.
 

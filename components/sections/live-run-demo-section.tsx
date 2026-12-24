@@ -1220,10 +1220,10 @@ export function LiveRunDemoSection() {
           aria-hidden="true"
         />
         <a
-          href={`/${locale}/blog/agentos-memory-sota-longmemeval`}
+          href={`/${locale}/evals#memory`}
           className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2.5 text-sm font-medium text-[var(--color-text-secondary)] transition-all hover:text-[var(--color-text-primary)] hover:translate-x-0.5"
         >
-          85.6% on LongMemEval-S
+          87.8% on LongMemEval-S (N = 500)
           <span aria-hidden="true">→</span>
         </a>
         <a

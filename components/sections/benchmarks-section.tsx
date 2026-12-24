@@ -9,11 +9,11 @@ import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip'
 /**
  * Benchmark data is hardcoded (numbers + citations) since accuracy
  * percentages are language-neutral. Translations cover the prose
- * framing only. Each row names its reader where the source gives one. The
- * 85.6% AgentOS headline routes four question categories to gpt-5-mini, so
- * single-reader AgentOS runs with gpt-6.2-sol (84.4%) and gpt-4o (84.2%)
- * sit beside it along with tool-gated Agentic GMI (74.2%); the footnote
- * names higher published scores and points to the agentos-bench leaderboard.
+ * framing only. Each row names its reader where the source gives one. Single-reader
+ * AgentOS Cognitive Memory Hybrid + Cohere rerank-v3.5 runs lead at 87.8%
+ * (gpt-6.3-astra, 439/500) and 86.4% (gpt-6.2-sol, 432/500) with zero per-category
+ * routing, alongside the historical April 85.6% category router, 84.4% un-reranked
+ * gpt-6.2-sol, 84.2% gpt-4o, and 74.2% tool-gated Agentic GMI.
  */
 
 interface BenchmarkRow {
@@ -28,6 +28,30 @@ interface BenchmarkRow {
 
 const LONGMEMEVAL_S_ROWS: BenchmarkRow[] = [
   {
+    system: 'AgentOS Cognitive Memory Hybrid + Cohere rerank, gpt-6.3-astra on every question (439/500)',
+    accuracy: '87.8%',
+    ci: '[84.6%, 90.4%]',
+    costPerCorrect: '$0.0524*',
+    p50Latency: '2,310 ms (52.3s w/ ingest)',
+    source: {
+      label: 'JSON receipt',
+      href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-n500-single-reader.json',
+    },
+    isAgentos: true,
+  },
+  {
+    system: 'AgentOS Cognitive Memory Hybrid + Cohere rerank, gpt-6.2-sol on every question (432/500)',
+    accuracy: '86.4%',
+    ci: '[83.1%, 89.1%]',
+    costPerCorrect: '$0.0137*',
+    p50Latency: '1,809 ms (46.4s w/ ingest)',
+    source: {
+      label: 'JSON receipt',
+      href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-n500-single-reader.json',
+    },
+    isAgentos: true,
+  },
+  {
     system: 'EmergenceMem Internal, gpt-4o',
     accuracy: '86.0%',
     ci: 'not published',
@@ -39,10 +63,10 @@ const LONGMEMEVAL_S_ROWS: BenchmarkRow[] = [
     },
   },
   {
-    system: 'AgentOS canonical-hybrid + reader router (gpt-4o + gpt-5-mini)',
+    system: 'AgentOS canonical-hybrid + reader router (gpt-4o + retired gpt-5-mini, Apr 2026)',
     accuracy: '85.6%',
     ci: '[82.4%, 88.6%]',
-    costPerCorrect: '$0.0090',
+    costPerCorrect: '$0.0090 (reader+judge)',
     p50Latency: '3,558 ms',
     source: {
       label: 'LongMemEval post',
@@ -51,7 +75,7 @@ const LONGMEMEVAL_S_ROWS: BenchmarkRow[] = [
     isAgentos: true,
   },
   {
-    system: 'AgentOS Cognitive Memory Hybrid, gpt-6.2-sol on every question',
+    system: 'AgentOS Cognitive Memory Hybrid (RRF without Cohere rerank), gpt-6.2-sol on every question (422/500)',
     accuracy: '84.4%',
     ci: '[81.0%, 87.3%]',
     costPerCorrect: '$0.0127',

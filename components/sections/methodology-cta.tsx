@@ -77,11 +77,12 @@ export function MethodologyCTA() {
             {/* Dek */}
             <p className="mx-auto mb-8 max-w-2xl text-center text-base sm:text-lg text-white/75 leading-relaxed">
               agentos-bench is the Apache-2.0 harness behind the memory
-              benchmarks on this site. Its leaderboard lists the 85.6% and
-              70.2% runs with the reader model, memory configuration, 95%
-              confidence interval, latency and cost per correct answer, and
-              the footnote to the 85.6% row gives the 84.2% gpt-4o-only run.
-              Runs that made a score worse stay on the list.
+              benchmarks on this site. Its leaderboard lists the 87.8%
+              (gpt-6.3-astra) and 86.4% (gpt-6.2-sol) zero-router single-reader
+              runs on LongMemEval-S (N = 500) alongside the 70.2% LongMemEval-M
+              run, the historical 85.6% routed run, and the 84.2% gpt-4o-only
+              run, with reader model, confidence interval, latency, and cost
+              scope disclosed per row. Runs that made a score worse stay on the list.
             </p>
 
             {/* What the leaderboard covers: 3-column grid */}
@@ -89,7 +90,7 @@ export function MethodologyCTA() {
               {[
                 {
                   title: 'Results',
-                  body: '85.6% on LongMemEval-S and 70.2% on LongMemEval-M with a per-category reader router; 84.2% on S with gpt-4o answering every question',
+                  body: '87.8% (gpt-6.3-astra) and 86.4% (gpt-6.2-sol) on LongMemEval-S (N = 500) with zero routing; 84.2% on gpt-4o alone; 70.2% on 1.5M-token LongMemEval-M',
                 },
                 {
                   title: 'Judge checks',
