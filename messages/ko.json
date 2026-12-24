@@ -1159,7 +1159,9 @@
     "ctaWhyGaslightingHappens": "발생 이유와 리플레이",
     "ctaGraphRagRead": "GraphRAG 분석",
     "ctaPersonaBenchmark": "페르소나 벤치마크",
-    "ctaAntiGaslightingBenchmark": "오픈 안티 가스라이팅 벤치마크"
+    "ctaAntiGaslightingBenchmark": "오픈 안티 가스라이팅 벤치마크",
+    "citationPersonaSuite": "Framers Lab 페르소나 스위트 (src/benchmarks/persona)",
+    "citationWriteBackSuite": "Framers Lab 라이트백 스위트 (src/benchmarks/writeback)"
   },
   "paracosmBanner": {
     "ariaVisit": "Paracosm: paracosm.agentos.sh 방문하기",

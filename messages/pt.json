@@ -1159,7 +1159,9 @@
     "ctaWhyGaslightingHappens": "Por que acontece e replay",
     "ctaGraphRagRead": "Análise de GraphRAG",
     "ctaPersonaBenchmark": "Benchmark de personas",
-    "ctaAntiGaslightingBenchmark": "Benchmark aberto anti-gaslighting"
+    "ctaAntiGaslightingBenchmark": "Benchmark aberto anti-gaslighting",
+    "citationPersonaSuite": "Suíte de Personas Framers Lab (src/benchmarks/persona)",
+    "citationWriteBackSuite": "Suíte Write-Back Framers Lab (src/benchmarks/writeback)"
   },
   "paracosmBanner": {
     "ariaVisit": "Paracosm: visite paracosm.agentos.sh",

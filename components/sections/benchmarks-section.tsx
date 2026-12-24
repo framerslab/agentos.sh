@@ -167,7 +167,11 @@ const LONGMEMEVAL_S_ROWS: BenchmarkRow[] = [
   },
 ]
 
-const PRIMARY_BENCHMARK_CITATIONS: ReadonlyArray<{ label: string; href: string }> = [
+const PRIMARY_BENCHMARK_CITATIONS: ReadonlyArray<{
+  label?: string
+  labelKey?: 'citationPersonaSuite' | 'citationWriteBackSuite'
+  href: string
+}> = [
   {
     label: 'Wu et al., LongMemEval (ICLR 2025, arXiv:2410.10813)',
     href: 'https://arxiv.org/abs/2410.10813',
@@ -201,11 +205,11 @@ const PRIMARY_BENCHMARK_CITATIONS: ReadonlyArray<{ label: string; href: string }
     href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/false-premise-selectivity-64.json',
   },
   {
-    label: 'Framers Lab Persona Suite (src/benchmarks/persona)',
+    labelKey: 'citationPersonaSuite',
     href: 'https://github.com/framerslab/agentos-bench/tree/master/src/benchmarks/persona',
   },
   {
-    label: 'Framers Lab Write-Back Suite (src/benchmarks/writeback)',
+    labelKey: 'citationWriteBackSuite',
     href: 'https://github.com/framerslab/agentos-bench/tree/master/src/benchmarks/writeback',
   },
 ]
@@ -805,7 +809,7 @@ export function BenchmarksSection() {
                   rel="noopener noreferrer"
                   className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] px-3.5 py-1.5 text-xs font-semibold text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-accent-primary)] hover:text-[var(--color-text-primary)]"
                 >
-                  <span>{citation.label}</span>
+                  <span>{citation.labelKey ? t(citation.labelKey) : citation.label}</span>
                   <ExternalLink className="h-3 w-3 text-[var(--color-text-link)]" aria-hidden="true" />
                 </a>
               ))}

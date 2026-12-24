@@ -170,7 +170,7 @@ console.log(reply.text);
 await persona.close();
 ```
 
-Supply a `persona-pack/1` directory containing `pack.json`, `rubrics.json`, and `masking.json` (see [`tests/helpers/personaFixture.ts`](https://github.com/framerslab/agentos-bench/blob/master/tests/helpers/personaFixture.ts) for the schema fixture), run an evaluation arm with a pinned model snapshot and recorded-spend threshold (`--spend-stop`), emit sealed blind items, and compile the dual-judge report:
+We keep the 16-card held-out evaluation pack (`pack.json` SHA-256 `0f242d55ee5211f117278827a9617262a94684cdf4a9abb328314f34fd1e46ce`) off public GitHub to prevent prompt-tuning and pretraining contamination, while publishing the full `persona-pack/1` runner and a two-card schema fixture in [`tests/helpers/personaFixture.ts`](https://github.com/framerslab/agentos-bench/blob/master/tests/helpers/personaFixture.ts). Passing your own `persona-pack/1` directory (`pack.json`, `rubrics.json`, and `masking.json`) executes a new evaluation on your character cards; reproducing the published 16-card receipts verbatim requires the held-out pack whose `persona check` output prints `sha256 0f242d55ee5211f117278827a9617262a94684cdf4a9abb328314f34fd1e46ce`. Run every compared arm into the same output folder before `persona emit` so pairwise comparison items are emitted across all arms:
 
 ```bash
 git clone https://github.com/framerslab/agentos-bench
@@ -182,23 +182,34 @@ pnpm build
 # 1. Verify pack layout, gold isolation, and 50/50 zero-overlap paraphrase split
 pnpm bench persona check --pack ./my-persona-pack
 
-# 2. Run a guarded souled GMI arm with pinned reader snapshot and $5 recorded-spend threshold
-pnpm bench persona run --pack ./my-persona-pack \
-  --arm P4-premise-guard --budget 2000 --limit 20 \
-  --reader gpt-4o-mini --reader-snapshot gpt-4o-mini-2024-07-18 \
-  --max-tokens 300 --embedder-model text-embedding-3-small \
-  --spend-stop 5 --out results/persona-eval
+# 2. Run unguarded control, retrieval baselines, and guarded GMI into the same folder
+#    (--spend-stop checks booked spend before starting each conversation)
+for arm in P0 P1 P1-dense P4 P4-premise-guard; do
+  pnpm bench persona run --pack ./my-persona-pack \
+    --arm "$arm" --budget 2000 --limit 20 \
+    --reader gpt-4o-mini --reader-snapshot gpt-4o-mini-2024-07-18 \
+    --max-tokens 300 --embedder-model text-embedding-3-small \
+    --spend-stop 5 --out results/persona-eval
+done
 
-# 3. Emit masked, shuffled blind items (sealed.json stays hidden from judges)
+# Optional: add Mastra, ElizaOS, and Mem0 vendor run files (pass their V-*/persona-run-*.json to emit/report too)
+# for v in mastra elizaos mem0; do
+#   (cd "vendors/$v" && npm install) && node vendors/run-persona-vendors.mjs \
+#     --pack ./my-persona-pack --vendor "$v" \
+#     --reader gpt-4o-mini --embedder-model text-embedding-3-small \
+#     --out "results/persona-eval/V-${v}"
+# done
+
+# 3. Emit masked, shuffled blind items across all completed arm run files
 pnpm bench persona emit --pack ./my-persona-pack \
   --run results/persona-eval/persona-run-*.json \
   --order-seed 42 --repeat-seed 84 --out results/persona-eval/judging
 
 # 4. Grade independently on OpenAI and Anthropic seats and compile the report
 pnpm bench persona judge --items results/persona-eval/judging \
-  --judge-provider openai --judge-model gpt-6.2-sol --out results/persona-eval/answers
+  --judge-provider openai --judge-model gpt-6.2-sol --spend-stop 5 --out results/persona-eval/answers
 pnpm bench persona judge --items results/persona-eval/judging \
-  --judge-provider anthropic --judge-model claude-sonnet-5-5 --out results/persona-eval/answers
+  --judge-provider anthropic --judge-model claude-sonnet-5-5 --spend-stop 5 --out results/persona-eval/answers
 pnpm bench persona report --pack ./my-persona-pack \
   --sealed results/persona-eval/judging/sealed.json \
   --answers results/persona-eval/answers/answers-*.json \

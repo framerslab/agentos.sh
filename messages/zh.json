@@ -1159,7 +1159,9 @@
     "ctaWhyGaslightingHappens": "原因与交互回放",
     "ctaGraphRagRead": "GraphRAG 性能分析",
     "ctaPersonaBenchmark": "人格连续性基准",
-    "ctaAntiGaslightingBenchmark": "开源反煤气灯基准"
+    "ctaAntiGaslightingBenchmark": "开源反煤气灯基准",
+    "citationPersonaSuite": "Framers Lab 人格评测套件 (src/benchmarks/persona)",
+    "citationWriteBackSuite": "Framers Lab 记忆回写评测套件 (src/benchmarks/writeback)"
   },
   "paracosmBanner": {
     "ariaVisit": "Paracosm:访问 paracosm.agentos.sh",

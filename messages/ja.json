@@ -1159,7 +1159,9 @@
     "ctaWhyGaslightingHappens": "起きる理由とリプレイ",
     "ctaGraphRagRead": "GraphRAG 分析",
     "ctaPersonaBenchmark": "ペルソナベンチマーク",
-    "ctaAntiGaslightingBenchmark": "公開アンチガスライティングベンチマーク"
+    "ctaAntiGaslightingBenchmark": "公開アンチガスライティングベンチマーク",
+    "citationPersonaSuite": "Framers Lab ペルソナスイート (src/benchmarks/persona)",
+    "citationWriteBackSuite": "Framers Lab 記憶書き戻しスイート (src/benchmarks/writeback)"
   },
   "paracosmBanner": {
     "ariaVisit": "Paracosm: paracosm.agentos.sh を開く",

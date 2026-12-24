@@ -141,7 +141,7 @@ Separating `user-claim-only` from `unchecked-reply` surfaced two distinct poison
 
 ## Running all three harnesses and plugging in your own stack
 
-Clone `framerslab/agentos-bench`, verify the frozen pack digests offline (`selectivity-pack/1` and `writeback-pack/1` are bundled directly in `src/benchmarks/`; `persona check` takes a `persona-pack/1` directory containing `pack.json`, `rubrics.json`, and `masking.json`), and run any sub-suite with explicit USD spend caps:
+Clone `framerslab/agentos-bench`, verify the frozen pack digests offline (`selectivity-pack/1` and `writeback-pack/1` are bundled directly in `src/benchmarks/` and reproduce the published receipts; `persona-pack/1` evaluates any caller-supplied pack directory modeled on `tests/helpers/personaFixture.ts`, while our published 16-card receipts used our held-out pack with SHA-256 `0f242d55ee5211f117278827a9617262a94684cdf4a9abb328314f34fd1e46ce`), and run each phase with explicit USD recorded-spend thresholds. Note that `--openai-cap-usd`, `--anthropic-cap-usd`, and `--spend-stop` check booked spend before starting each case or judge item, so an in-flight case started below `$3` can push total spend slightly past `$3`; configure a provider-side billing limit as well if you need a strict account ceiling:
 
 ```bash
 git clone https://github.com/framerslab/agentos-bench
@@ -155,7 +155,7 @@ pnpm selectivity --check
 pnpm writeback --check
 pnpm bench persona check --pack ./my-persona-pack
 
-# Run the 64-case 8-family selectivity benchmark with dual blind judges and hard spend caps
+# Run the 64-case 8-family selectivity benchmark with dual blind judges and recorded-spend thresholds
 pnpm selectivity \
   --model gpt-4o-mini \
   --embedder text-embedding-3-small \
@@ -166,16 +166,18 @@ pnpm selectivity \
   --anthropic-cap-usd 3 \
   --out results/selectivity-eval
 
-# Run native + third-party vendor arms on the 3-session write-back suite
+# Run native + third-party vendor arms on the 3-session write-back suite with per-phase spend thresholds
 # (Runs below execute against SDK 0.24.13; the published write-back receipt used 0.24.7.)
 pnpm writeback \
   --arms agentos-unguarded,agentos-guarded,dense-rag \
   --model gpt-4o-mini --embedder text-embedding-3-small \
+  --openai-cap-usd 3 \
   --skip-judge --out results/writeback-eval/native
 
 for v in mastra elizaos mem0; do
   (cd "vendors/$v" && npm install) && node vendors/run-writeback-vendors.mjs \
     --vendor "$v" --model gpt-4o-mini --embedder text-embedding-3-small \
+    --spend-stop 3 \
     --out "results/writeback-eval/vendor-${v}.json"
 done
 
@@ -186,6 +188,8 @@ pnpm writeback --judge-only \
   --merge-run results/writeback-eval/vendor-mem0.json \
   --judge-openai-model gpt-6.3-astra \
   --judge-anthropic-model claude-sonnet-5-5 \
+  --openai-cap-usd 3 \
+  --anthropic-cap-usd 3 \
   --out results/writeback-eval/final
 ```
 

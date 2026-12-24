@@ -1159,7 +1159,9 @@
     "ctaWhyGaslightingHappens": "Why it happens & replay",
     "ctaGraphRagRead": "GraphRAG profiling",
     "ctaPersonaBenchmark": "Persona benchmark",
-    "ctaAntiGaslightingBenchmark": "Open anti-gaslighting benchmark"
+    "ctaAntiGaslightingBenchmark": "Open anti-gaslighting benchmark",
+    "citationPersonaSuite": "Framers Lab Persona Suite (src/benchmarks/persona)",
+    "citationWriteBackSuite": "Framers Lab Write-Back Suite (src/benchmarks/writeback)"
   },
   "paracosmBanner": {
     "ariaVisit": "Paracosm: visit paracosm.agentos.sh",
