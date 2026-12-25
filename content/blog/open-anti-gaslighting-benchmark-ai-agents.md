@@ -151,7 +151,8 @@ Clone `framerslab/agentos-bench` and verify the frozen dataset digests offline. 
 git clone https://github.com/framerslab/agentos-bench
 cd agentos-bench
 pnpm install
-pnpm add -D @framers/agentos
+# Pin 0.24.13 for the two-stage ablations (or @framers/agentos@0.24.7 for the 4-vendor & write-back receipts)
+pnpm add -D @framers/agentos@0.24.13
 pnpm build
 
 # Verify benchmark datasets offline (exits 0 with SHA-256 digests)
@@ -159,7 +160,28 @@ pnpm selectivity --check
 pnpm writeback --check
 pnpm bench persona check --pack ./my-persona-pack
 
-# Run the 64-case callback check with dual blind judges and spend caps
+# Part 1: Run multi-chat persona traps across unguarded and guarded arms, seal blind items, and grade
+for arm in P4 P4-premise-guard; do
+  pnpm bench persona run --pack ./my-persona-pack \
+    --arm "$arm" --budget 2000 --limit 20 \
+    --reader gpt-4o-mini --reader-snapshot gpt-4o-mini-2024-07-18 \
+    --max-tokens 300 --embedder-model text-embedding-3-small \
+    --spend-stop 5 --out results/persona-eval
+done
+pnpm bench persona emit --pack ./my-persona-pack \
+  --run results/persona-eval/persona-run-*.json \
+  --order-seed 42 --repeat-seed 84 --out results/persona-eval/judging
+pnpm bench persona judge --items results/persona-eval/judging \
+  --judge-provider openai --judge-model gpt-6.2-sol --spend-stop 5 --out results/persona-eval/answers
+pnpm bench persona judge --items results/persona-eval/judging \
+  --judge-provider anthropic --judge-model claude-sonnet-5-5 --spend-stop 5 --out results/persona-eval/answers
+pnpm bench persona report --pack ./my-persona-pack \
+  --sealed results/persona-eval/judging/sealed.json \
+  --answers results/persona-eval/answers/answers-*.json \
+  --run results/persona-eval/persona-run-*.json \
+  --out results/persona-eval/report
+
+# Part 2: Run the 64-case callback check with dual blind judges and spend caps
 pnpm selectivity \
   --model gpt-4o-mini \
   --embedder text-embedding-3-small \
@@ -170,7 +192,7 @@ pnpm selectivity \
   --anthropic-cap-usd 3 \
   --out results/selectivity-eval
 
-# Run native + third-party vendor setups on the 3-chat write-back test
+# Part 3: Run native + third-party vendor setups on the 3-chat write-back test
 pnpm writeback \
   --arms agentos-unguarded,agentos-guarded,dense-rag \
   --model gpt-4o-mini --embedder text-embedding-3-small \

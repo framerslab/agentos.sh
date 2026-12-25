@@ -175,7 +175,7 @@ You do not need to migrate off your current memory database or agent framework t
   "id": "drop-into-your-stack",
   "title": "Add pre-save verification to your existing stack",
   "alt": "Seven-tab TypeScript integration switcher showing drop-in premise verification and memory write-back gating for Mem0, Mastra, Vercel AI SDK, LangGraph, ElizaOS, OpenAI + pgvector, and AgentOS GMI.",
-  "caption": "All external integrations use createPremiseGuard from @framers/agentos/safety/guardrails and gate memory writes on checked.memory.messages.",
+  "caption": "All external integrations use createPremiseGuard from @framers/agentos/safety/guardrails and gate memory writes on checked.allowMemoryWrite.",
   "source": "@framers/agentos/safety/guardrails",
   "defaultStack": "mem0"
 }

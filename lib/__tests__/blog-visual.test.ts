@@ -975,6 +975,12 @@ describe('interactive blog visual schemas & helpers', () => {
       parseInteractiveHashParam('#cue=v0.24.7:custom:As%20we%20agreed', 'cue'),
     ).toBe('v0.24.7:custom:As%20we%20agreed');
     expect(parseInteractiveHashParam('#prompt=fc-04:mastra', 'writeback')).toBeNull();
+    expect(
+      parseInteractiveHashParam('#cue=v0.24.7:wcag-absent&stack=mem0', 'stack'),
+    ).toBe('mem0');
+    expect(
+      parseInteractiveHashParam('#cue=v0.24.7:wcag-absent&stack=mem0', 'cue'),
+    ).toBe('v0.24.7:wcag-absent');
   });
 
   it('provides plain-English labels and two-sentence scenarioSetup introductions across all datasets', () => {

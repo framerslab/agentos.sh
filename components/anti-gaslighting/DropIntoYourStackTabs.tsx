@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { Check, Copy, Link2, Terminal } from 'lucide-react';
+import { AlertCircle, Check, Copy, Link2, Terminal } from 'lucide-react';
 import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip';
 import { splitTokensByLine, TOKEN_CLASSES, tokenizeCode } from '@/lib/code-highlight';
 import {
@@ -9,6 +9,7 @@ import {
   replaceInteractiveHashParam,
 } from '@/lib/blog-visual-data/helpers';
 
+/** Canonical deep-link identifier for each supported framework tab (`#stack=<id>`). */
 export type StackIntegrationId =
   | 'mem0'
   | 'mastra'
@@ -18,7 +19,24 @@ export type StackIntegrationId =
   | 'openai-rag'
   | 'agentos-gmi';
 
-interface StackRecipe {
+/**
+ * Optional localized UI strings passed from locale-routed pages (`messages/<locale>.json`).
+ * Falls back to English defaults when rendered inside English-only Markdown blog posts.
+ */
+export interface DropIntoYourStackLabels {
+  stripAriaLabel: string;
+  tablistAriaLabel: string;
+  shareTab: string;
+  linkCopied: string;
+  copySnippet: string;
+  copied: string;
+  copyFailed: string;
+  codeRegionSuffix: string;
+  recipes: Partial<Record<StackIntegrationId, { intro: string; note: string }>>;
+}
+
+/** Static metadata and copy-pasteable TypeScript snippet for one integration tab. */
+export interface StackRecipe {
   id: StackIntegrationId;
   label: string;
   filename: string;
@@ -28,6 +46,10 @@ interface StackRecipe {
   note: string;
 }
 
+/**
+ * Ordered seven-stack recipes for `createPremiseGuard` (`@framers/agentos/safety/guardrails`)
+ * and native `gmi()` sessions.
+ */
 export const STACK_INTEGRATION_RECIPES: ReadonlyArray<StackRecipe> = [
   {
     id: 'mem0',
@@ -45,7 +67,9 @@ const checked = await guard.check({
   record: results.map((m) => ({ id: m.id, text: m.memory })),
   generateDraft: () => draftReply(userMessage, results),
 });
-if (checked.memory.messages.length) await mem0.add(checked.memory.messages, { userId });
+if (checked.allowMemoryWrite && checked.memory.messages.length) {
+  await mem0.add(checked.memory.messages, { userId });
+}
 return checked.reply;`,
     note: 'Ordinary turns with no prior-chat claim skip verification locally in under 0.1 ms at $0.',
   },
@@ -140,12 +164,12 @@ return checked.reply;`,
     filename: 'pgvector-premise-guard.ts',
     packageHint: 'pg + pgvector + @framers/agentos',
     intro:
-      'Pass retrieved rows from your similarity query into guard.check(), insert checked.memory.messages, and mark checked.memory.replaces?.id superseded when the user updates an earlier fact.',
+      'Pass retrieved rows from your similarity query into guard.check(), insert checked.memory.messages when checked.allowMemoryWrite is true, and mark checked.memory.replaces?.id superseded on real user updates.',
     code: `import { createPremiseGuard } from '@framers/agentos/safety/guardrails';
 
 const guard = createPremiseGuard({ llm });
 const { rows } = await db.query(
-  'SELECT id, content FROM memories ORDER BY embedding <=> $2 LIMIT 5',
+  'SELECT id, content FROM memories WHERE user_id = $1 AND superseded IS NOT TRUE ORDER BY embedding <=> $2 LIMIT 5',
   [userId, embeddingSql],
 );
 const checked = await guard.check({
@@ -153,10 +177,12 @@ const checked = await guard.check({
   record: rows.map((r) => ({ id: r.id, text: r.content })),
   generateDraft: () => draftWithOpenAI(userMessage, rows),
 });
-if (checked.memory.replaces?.id) {
-  await db.query('UPDATE memories SET superseded = TRUE WHERE id = $1', [checked.memory.replaces.id]);
+if (checked.allowMemoryWrite) {
+  if (checked.memory.replaces?.id) {
+    await db.query('UPDATE memories SET superseded = TRUE WHERE id = $1 AND user_id = $2', [checked.memory.replaces.id, userId]);
+  }
+  for (const msg of checked.memory.messages) await insertMemory(db, userId, msg);
 }
-for (const msg of checked.memory.messages) await insertMemory(db, userId, msg);
 return checked.reply;`,
     note: 'Works with Postgres pgvector, Pinecone, Qdrant, or SQLite because record accepts plain strings or { id, text } objects.',
   },
@@ -198,6 +224,11 @@ const STACK_ALIAS_MAP: Readonly<Record<string, StackIntegrationId>> = {
   gmi: 'agentos-gmi',
 };
 
+/**
+ * Normalize a raw `#stack=<value>` hash token (case-insensitive, supporting short
+ * aliases like `pgvector`, `vercel`, `eliza`, and `gmi`) to a canonical
+ * {@link StackIntegrationId}, or return `null` when unrecognized.
+ */
 export function resolveStackHashId(raw: string | null): StackIntegrationId | null {
   if (!raw) return null;
   const key = raw.trim().toLowerCase();
@@ -206,23 +237,47 @@ export function resolveStackHashId(raw: string | null): StackIntegrationId | nul
     : null;
 }
 
+/** Props for {@link DropIntoYourStackTabs}. */
 export interface DropIntoYourStackTabsProps {
   defaultStack?: StackIntegrationId;
+  labels?: Partial<DropIntoYourStackLabels>;
   className?: string;
 }
 
+const DEFAULT_LABELS: DropIntoYourStackLabels = {
+  stripAriaLabel: 'Supported memory and agent stacks',
+  tablistAriaLabel: 'Choose your existing memory or orchestration stack',
+  shareTab: 'Share tab',
+  linkCopied: 'Link copied',
+  copySnippet: 'Copy snippet',
+  copied: 'Copied',
+  copyFailed: 'Copy unavailable — select and copy manually',
+  codeRegionSuffix: 'TypeScript integration code',
+  recipes: {},
+};
+
+/**
+ * Seven-tab interactive TypeScript integration switcher (`Mem0`, `Mastra`,
+ * `Vercel AI SDK`, `LangGraph`, `ElizaOS`, `OpenAI + pgvector`, and `AgentOS GMI`)
+ * with `HorizontalScrollStrip` left/right carousel arrows, `#stack=<id>` deep-link
+ * synchronization, 44px touch targets, and 1-click clipboard copy.
+ */
 export function DropIntoYourStackTabs({
   defaultStack = 'mem0',
+  labels,
   className = '',
 }: DropIntoYourStackTabsProps) {
+  const ui = { ...DEFAULT_LABELS, ...labels };
   const initialStack = STACK_INTEGRATION_RECIPES.some((r) => r.id === defaultStack)
     ? defaultStack
     : 'mem0';
   const [selectedId, setSelectedId] = useState<StackIntegrationId>(initialStack);
   const [copiedCode, setCopiedCode] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [copyError, setCopyError] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const tabRefs = useRef< Partial<Record<StackIntegrationId, HTMLButtonElement | null>> >({});
+  const lastScrolledStackRef = useRef<StackIntegrationId | null>(null);
+  const tabRefs = useRef<Partial<Record<StackIntegrationId, HTMLButtonElement | null>>>({});
 
   useEffect(() => {
     const syncFromHash = () => {
@@ -230,6 +285,12 @@ export function DropIntoYourStackTabs({
       const resolved = resolveStackHashId(payload);
       if (resolved) {
         setSelectedId(resolved);
+        if (lastScrolledStackRef.current !== resolved) {
+          lastScrolledStackRef.current = resolved;
+          const target =
+            containerRef.current?.closest('figure, section') ?? containerRef.current;
+          target?.scrollIntoView({ block: 'start', behavior: 'instant' });
+        }
       }
     };
     syncFromHash();
@@ -239,6 +300,9 @@ export function DropIntoYourStackTabs({
 
   const activeRecipe =
     STACK_INTEGRATION_RECIPES.find((r) => r.id === selectedId) ?? STACK_INTEGRATION_RECIPES[0];
+  const localizedRecipe = ui.recipes?.[activeRecipe.id];
+  const activeIntro = localizedRecipe?.intro ?? activeRecipe.intro;
+  const activeNote = localizedRecipe?.note ?? activeRecipe.note;
 
   const lines = useMemo(
     () => splitTokensByLine(tokenizeCode(activeRecipe.code, 'typescript')),
@@ -248,6 +312,8 @@ export function DropIntoYourStackTabs({
   const selectStack = useCallback((id: StackIntegrationId, moveFocus = false) => {
     setSelectedId(id);
     setCopiedCode(false);
+    setCopyError(false);
+    lastScrolledStackRef.current = id;
     replaceInteractiveHashParam('stack', id);
     if (moveFocus) {
       tabRefs.current[id]?.focus();
@@ -280,38 +346,62 @@ export function DropIntoYourStackTabs({
     [selectStack],
   );
 
+  const flagCopyFailure = () => {
+    setCopyError(true);
+    window.setTimeout(() => setCopyError(false), 2600);
+  };
+
   const handleCopyCode = () => {
-    if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      void navigator.clipboard.writeText(activeRecipe.code).then(() => {
+    if (typeof navigator === 'undefined' || !navigator.clipboard?.writeText) {
+      flagCopyFailure();
+      return;
+    }
+    navigator.clipboard
+      .writeText(activeRecipe.code)
+      .then(() => {
+        setCopyError(false);
         setCopiedCode(true);
         window.setTimeout(() => setCopiedCode(false), 1800);
+      })
+      .catch(() => {
+        setCopiedCode(false);
+        flagCopyFailure();
       });
-    }
   };
 
   const handleCopyLink = () => {
+    lastScrolledStackRef.current = activeRecipe.id;
     replaceInteractiveHashParam('stack', activeRecipe.id);
-    if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      void navigator.clipboard.writeText(window.location.href).then(() => {
+    if (typeof navigator === 'undefined' || !navigator.clipboard?.writeText) {
+      flagCopyFailure();
+      return;
+    }
+    navigator.clipboard
+      .writeText(window.location.href)
+      .then(() => {
+        setCopyError(false);
         setCopiedLink(true);
         window.setTimeout(() => setCopiedLink(false), 1800);
+      })
+      .catch(() => {
+        setCopiedLink(false);
+        flagCopyFailure();
       });
-    }
   };
 
   return (
     <div ref={containerRef} className={`space-y-4 ${className}`}>
-      {/* Single-row 7-stack tab bar with L/R carousel arrows + Copy link */}
+      {/* Single-row 7-stack tab bar with L/R carousel arrows + Share tab */}
       <div className="flex flex-wrap items-center justify-between gap-2.5">
         <HorizontalScrollStrip
-          ariaLabel="Supported memory and agent stacks"
+          ariaLabel={ui.stripAriaLabel}
           className="min-w-0 flex-1 rounded-xl border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)]"
           scrollClassName="py-1 px-1"
           stepPx={220}
         >
           <div
             role="tablist"
-            aria-label="Choose your existing memory or orchestration stack"
+            aria-label={ui.tablistAriaLabel}
             className="flex flex-nowrap items-center gap-1.5"
           >
             {STACK_INTEGRATION_RECIPES.map((recipe) => {
@@ -351,16 +441,27 @@ export function DropIntoYourStackTabs({
           {copiedLink ? (
             <>
               <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-              <span>Link copied</span>
+              <span>{ui.linkCopied}</span>
             </>
           ) : (
             <>
               <Link2 className="h-4 w-4" aria-hidden="true" />
-              <span>Share tab</span>
+              <span>{ui.shareTab}</span>
             </>
           )}
         </button>
       </div>
+
+      {copyError ? (
+        <div
+          role="status"
+          aria-live="polite"
+          className="flex items-center gap-2 rounded-lg border border-amber-500/45 bg-amber-500/10 px-3.5 py-2 text-sm text-[var(--color-text-primary)]"
+        >
+          <AlertCircle className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+          <span>{ui.copyFailed}</span>
+        </div>
+      ) : null}
 
       {/* Active tab panel */}
       <div
@@ -372,7 +473,7 @@ export function DropIntoYourStackTabs({
         {/* Plain-English introduction box */}
         <div className="flex flex-wrap items-baseline justify-between gap-2 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] px-4 py-3.5 sm:px-5">
           <p className="m-0 max-w-3xl text-base sm:text-[17px] leading-relaxed text-[var(--color-text-primary)]">
-            {activeRecipe.intro}
+            {activeIntro}
           </p>
           <span className="inline-flex items-center gap-1.5 font-mono text-sm text-[var(--color-text-muted)]">
             <Terminal className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -398,18 +499,18 @@ export function DropIntoYourStackTabs({
             <button
               type="button"
               onClick={handleCopyCode}
-              aria-label={copiedCode ? 'Code copied' : `Copy ${activeRecipe.label} snippet`}
+              aria-label={copiedCode ? ui.copied : `${ui.copySnippet} (${activeRecipe.label})`}
               className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3.5 py-2 text-sm font-semibold text-slate-100 transition-colors hover:border-cyan-400/60 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
             >
               {copiedCode ? (
                 <>
                   <Check className="h-4 w-4 text-emerald-400" aria-hidden="true" />
-                  <span>Copied</span>
+                  <span>{ui.copied}</span>
                 </>
               ) : (
                 <>
                   <Copy className="h-4 w-4 text-slate-200" aria-hidden="true" />
-                  <span>Copy snippet</span>
+                  <span>{ui.copySnippet}</span>
                 </>
               )}
             </button>
@@ -418,7 +519,7 @@ export function DropIntoYourStackTabs({
           <div
             tabIndex={0}
             role="region"
-            aria-label={`${activeRecipe.label} TypeScript integration code`}
+            aria-label={`${activeRecipe.label} ${ui.codeRegionSuffix}`}
             className="overflow-x-auto p-4 sm:p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cyan-400"
           >
             <pre className="m-0 font-mono text-[15px] sm:text-[15.5px] leading-[1.68] whitespace-pre">
@@ -444,7 +545,7 @@ export function DropIntoYourStackTabs({
 
         {/* Supporting note */}
         <p className="m-0 text-sm sm:text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
-          {activeRecipe.note}
+          {activeNote}
         </p>
       </div>
     </div>

@@ -617,7 +617,28 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
           </p>
 
           <div className="mt-7">
-            <DropIntoYourStackTabs defaultStack="mem0" />
+            <DropIntoYourStackTabs
+              defaultStack="mem0"
+              labels={{
+                stripAriaLabel: t('stackStripAria'),
+                tablistAriaLabel: t('stackTablistAria'),
+                shareTab: t('stackShareTab'),
+                linkCopied: t('stackLinkCopied'),
+                copySnippet: t('stackCopySnippet'),
+                copied: t('stackCopied'),
+                copyFailed: t('stackCopyFailed'),
+                codeRegionSuffix: t('stackCodeRegionSuffix'),
+                recipes: {
+                  mem0: { intro: t('stackMem0Intro'), note: t('stackMem0Note') },
+                  mastra: { intro: t('stackMastraIntro'), note: t('stackMastraNote') },
+                  'vercel-ai': { intro: t('stackVercelIntro'), note: t('stackVercelNote') },
+                  langgraph: { intro: t('stackLanggraphIntro'), note: t('stackLanggraphNote') },
+                  elizaos: { intro: t('stackElizaIntro'), note: t('stackElizaNote') },
+                  'openai-rag': { intro: t('stackPgvectorIntro'), note: t('stackPgvectorNote') },
+                  'agentos-gmi': { intro: t('stackGmiIntro'), note: t('stackGmiNote') },
+                },
+              }}
+            />
           </div>
         </div>
       </section>
