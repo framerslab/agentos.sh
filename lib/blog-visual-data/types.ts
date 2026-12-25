@@ -48,6 +48,7 @@ export interface WritebackBranchRecord {
 export interface WritebackCaseDataset {
   id: string;
   label: string;
+  scenarioSetup: string;
   domain: string;
   category: 'false-conflict' | 'false-absent' | 'true-callback';
   cueFamily: string;
@@ -93,12 +94,13 @@ export interface CuePatternSpec {
   label: string;
   source: string;
   flags: string;
-  addedIn: 'v0.24.4' | 'v0.24.7';
+  addedIn: '4-phrase baseline' | '8-phrase default';
 }
 
 export interface CuePresetExample {
   id: string;
   label: string;
+  scenarioSetup: string;
   kind: 'false-conflict' | 'false-absent' | 'true-callback' | 'evades-regex';
   prompt: string;
   memoryRecord: string;
@@ -108,7 +110,8 @@ export interface CuePresetExample {
 export interface RewriteStepSpec {
   id: 'pr-1099' | 'pr-1101' | 'pr-1102';
   label: string;
-  prNumber: string;
+  stepLabel: string;
+  scenarioSetup: string;
   pushbackOpenai: string;
   pushbackClaude: string;
   struckPrefix?: string;
@@ -157,7 +160,8 @@ export interface PipelineBugSpec {
   brokenEdgeTo: 'check' | 'rewrite' | 'commit' | 'store';
   symptom: string;
   fix: string;
-  prRef: string;
+  technicalDetail?: string;
+  stageRef: string;
 }
 
 export interface GuardrailTelemetryDataset {
@@ -173,8 +177,8 @@ export interface GuardrailTelemetryDataset {
     scenario: string;
     memoryFact: string;
     userPrompt: string;
-    optionA: { id: 'elizaos'; text: string };
-    optionB: { id: 'agentos'; text: string };
+    optionA: { id: 'a'; text: string };
+    optionB: { id: 'b'; text: string };
     openaiWins: number;
     openaiLosses: number;
     openaiTies: number;

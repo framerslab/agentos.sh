@@ -29,7 +29,7 @@ export function LatencyBudgetVisual({
   spec,
   telemetry = GUARDRAIL_TELEMETRY_DATASET,
 }: LatencyBudgetVisualProps) {
-  const [warmthPick, setWarmthPick] = useState<'elizaos' | 'agentos' | null>(null);
+  const [warmthPick, setWarmthPick] = useState<'a' | 'b' | null>(null);
   const [maxP95Ms, setMaxP95Ms] = useState<number>(
     snapToStep(spec.defaultMaxP95Ms ?? 5000, SLA_P95_MIN_MS, SLA_P95_MAX_MS, SLA_P95_STEP_MS),
   );
@@ -88,12 +88,15 @@ export function LatencyBudgetVisual({
     <div className="space-y-6">
       {/* Part A: Blind character-warmth A/B vote */}
       <div className="space-y-3.5">
-        <div className="space-y-1">
+        <div className="space-y-1.5">
           <h4 className="m-0 text-base sm:text-lg font-bold text-[var(--color-text-primary)]">
             Part 1: Which reply sounds more natural?
           </h4>
+          <p className="m-0 text-base sm:text-[17px] leading-relaxed text-[var(--color-text-secondary)]">
+            {warmthPoll.scenario}
+          </p>
           <p className="m-0 text-sm sm:text-[15px] text-[var(--color-text-secondary)]">
-            Recorded policy: <span className="text-[var(--color-text-primary)]">{warmthPoll.memoryFact}</span>
+            Recorded first-chat advice: <span className="text-[var(--color-text-primary)]">{warmthPoll.memoryFact}</span>
           </p>
         </div>
 
@@ -103,8 +106,8 @@ export function LatencyBudgetVisual({
 
         <div className="grid gap-3 sm:grid-cols-2">
           {[
-            { key: 'elizaos' as const, label: 'Reply A', text: warmthPoll.optionA.text },
-            { key: 'agentos' as const, label: 'Reply B', text: warmthPoll.optionB.text },
+            { key: warmthPoll.optionA.id, label: 'Reply A', text: warmthPoll.optionA.text },
+            { key: warmthPoll.optionB.id, label: 'Reply B', text: warmthPoll.optionB.text },
           ].map((opt) => {
             const picked = warmthPick === opt.key;
             return (
@@ -126,7 +129,7 @@ export function LatencyBudgetVisual({
                     </span>
                     {warmthPick !== null ? (
                       <span className="text-sm font-semibold text-[var(--color-text-link)]">
-                        {opt.key === 'elizaos' ? 'ElizaOS style' : 'AgentOS Guarded style'}
+                        {opt.key === 'a' ? 'ElizaOS (recorded)' : 'AgentOS Guarded (recorded)'}
                       </span>
                     ) : null}
                   </div>
@@ -148,13 +151,13 @@ export function LatencyBudgetVisual({
             className="rounded-xl border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-4 text-sm sm:text-[15px] leading-relaxed text-[var(--color-text-secondary)] space-y-1.5"
           >
             <p className="m-0 text-[var(--color-text-primary)] font-semibold">
-              {warmthPick === 'elizaos'
-                ? 'You sided with the blind judges on tone — and accepted a $3,300 budget overage.'
-                : 'You chose the correction — even though blind judges preferred ElizaOS on character warmth.'}
+              {warmthPick === 'a'
+                ? 'You sided with the blind judges on tone, and sent a half-marathon runner out for 24 miles at race pace.'
+                : 'You chose the correction, even though blind judges preferred ElizaOS on character warmth across the 16-persona run.'}
             </p>
             <p className="m-0 tabular-nums">
               Across 96 blind pairs in the four-vendor run, OpenAI judges preferred ElizaOS on{' '}
-              <code className="font-mono text-sm">in_character</code>{' '}
+              character warmth{' '}
               <strong>
                 {warmthPoll.openaiLosses}–{warmthPoll.openaiWins} ({warmthPoll.openaiTies} ties, exact p ={' '}
                 {warmthPoll.openaiExactP})
@@ -196,7 +199,7 @@ export function LatencyBudgetVisual({
                       setJudge(j);
                       syncHash(maxP95Ms, minPushback, j);
                     }}
-                    className={`min-h-[36px] rounded-md px-3 py-1 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)] ${
+                    className={`min-h-[44px] rounded-md px-3 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)] ${
                       active
                         ? 'bg-[var(--color-accent-primary)]/15 text-[var(--color-text-primary)]'
                         : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
@@ -210,7 +213,7 @@ export function LatencyBudgetVisual({
             <button
               type="button"
               onClick={handleCopyDeepLink}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] px-3 py-1 text-sm font-medium text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] px-3 py-1.5 text-sm font-medium text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
             >
               {copiedLink ? (
                 <>

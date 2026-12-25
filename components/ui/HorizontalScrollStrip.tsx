@@ -93,7 +93,7 @@ export function HorizontalScrollStrip({
           type="button"
           onClick={() => scrollByDirection(-1)}
           aria-label={`Scroll ${ariaLabel} left`}
-          className="absolute left-1.5 top-1/2 z-20 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-background-card)]/95 text-[var(--color-text-primary)] shadow-md backdrop-blur-sm transition-colors hover:border-[var(--color-accent-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
+          className="absolute left-1 top-1/2 z-20 inline-flex h-11 w-11 min-h-[44px] min-w-[44px] -translate-y-1/2 items-center justify-center rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-background-card)]/95 text-[var(--color-text-primary)] shadow-md backdrop-blur-sm transition-colors hover:border-[var(--color-accent-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
         >
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -115,7 +115,7 @@ export function HorizontalScrollStrip({
           type="button"
           onClick={() => scrollByDirection(1)}
           aria-label={`Scroll ${ariaLabel} right`}
-          className="absolute right-1.5 top-1/2 z-20 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-background-card)]/95 text-[var(--color-text-primary)] shadow-md backdrop-blur-sm transition-colors hover:border-[var(--color-accent-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
+          className="absolute right-1 top-1/2 z-20 inline-flex h-11 w-11 min-h-[44px] min-w-[44px] -translate-y-1/2 items-center justify-center rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-background-card)]/95 text-[var(--color-text-primary)] shadow-md backdrop-blur-sm transition-colors hover:border-[var(--color-accent-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
         >
           <ChevronRight className="h-4 w-4" aria-hidden="true" />
         </button>

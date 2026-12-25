@@ -23,7 +23,17 @@ export type BlogVisualType =
   | 'writeback-replay'
   | 'prompt-inspector'
   | 'cue-inspector'
-  | 'latency-budget';
+  | 'latency-budget'
+  | 'stack-integration';
+
+export type StackIntegrationSpecId =
+  | 'mem0'
+  | 'mastra'
+  | 'vercel-ai'
+  | 'langgraph'
+  | 'elizaos'
+  | 'openai-rag'
+  | 'agentos-gmi';
 
 export type WritebackReplayDatasetId = 'writeback-session3-2026-12';
 export type GuardrailTelemetryDatasetId = 'guardrail-telemetry-2026-12';
@@ -184,6 +194,11 @@ export interface LatencyBudgetVisualSpec extends BlogVisualEnvelope {
   defaultMonthlyChats?: number;
 }
 
+export interface StackIntegrationVisualSpec extends BlogVisualEnvelope {
+  type: 'stack-integration';
+  defaultStack?: StackIntegrationSpecId;
+}
+
 export type BlogVisualSpec =
   | JourneyVisualSpec
   | BarsVisualSpec
@@ -192,7 +207,8 @@ export type BlogVisualSpec =
   | WritebackReplayVisualSpec
   | PromptInspectorVisualSpec
   | CueInspectorVisualSpec
-  | LatencyBudgetVisualSpec;
+  | LatencyBudgetVisualSpec
+  | StackIntegrationVisualSpec;
 
 export interface ParseBlogVisualFailure {
   ok: false;
@@ -272,6 +288,15 @@ const VALID_PROMPT_INSPECTOR_ARMS = new Set<PromptInspectorArmSpecId>([
   'dense-rag',
 ]);
 const VALID_REWRITE_STEPS = new Set<RewriteStepSpecId>(['pr-1099', 'pr-1101', 'pr-1102']);
+const VALID_STACK_INTEGRATION_IDS = new Set<StackIntegrationSpecId>([
+  'mem0',
+  'mastra',
+  'vercel-ai',
+  'langgraph',
+  'elizaos',
+  'openai-rag',
+  'agentos-gmi',
+]);
 
 const TIME_UNITS = new Set(['ns', 'us', 'µs', 'ms', 's', 'sec', 'secs', 'min', 'mins']);
 const RATE_UNITS = new Set(['req/s', 'tok/s', 'ops/s', 'qps', 'rps', 'fps', 'mb/s', 'gb/s']);
@@ -1418,6 +1443,43 @@ function validateLatencyBudget(
   };
 }
 
+function validateStackIntegration(
+  obj: Record<string, unknown>,
+  envelope: BlogVisualEnvelope,
+): { ok: true; spec: StackIntegrationVisualSpec } | { ok: false; reason: string } {
+  const badKey = findDisallowedKey(obj, [
+    'v',
+    'type',
+    'id',
+    'title',
+    'alt',
+    'caption',
+    'source',
+    'defaultStack',
+  ]);
+  if (badKey !== null) {
+    return { ok: false, reason: `Disallowed property "${badKey}" in stack-integration spec` };
+  }
+  let defaultStack: StackIntegrationSpecId | undefined;
+  if (obj.defaultStack !== undefined) {
+    if (
+      typeof obj.defaultStack !== 'string' ||
+      !VALID_STACK_INTEGRATION_IDS.has(obj.defaultStack as StackIntegrationSpecId)
+    ) {
+      return { ok: false, reason: 'Invalid defaultStack in stack-integration spec' };
+    }
+    defaultStack = obj.defaultStack as StackIntegrationSpecId;
+  }
+  return {
+    ok: true,
+    spec: {
+      ...envelope,
+      type: 'stack-integration',
+      ...(defaultStack !== undefined ? { defaultStack } : {}),
+    },
+  };
+}
+
 function formatDiagnosticScalar(value: unknown): string {
   if (
     typeof value === 'string' ||
@@ -1523,6 +1585,10 @@ export function parseBlogVisual(raw: string): ParseBlogVisualResult {
       }
       case 'latency-budget': {
         const res = validateLatencyBudget(parsed, envelope);
+        return res.ok ? res : { ok: false, reason: res.reason, ...fallback };
+      }
+      case 'stack-integration': {
+        const res = validateStackIntegration(parsed, envelope);
         return res.ok ? res : { ok: false, reason: res.reason, ...fallback };
       }
       default:
@@ -1694,6 +1760,7 @@ export function extractVisualReadableText(raw: string): string {
     case 'prompt-inspector':
     case 'cue-inspector':
     case 'latency-budget':
+    case 'stack-integration':
       parts.push(spec.alt);
       break;
   }

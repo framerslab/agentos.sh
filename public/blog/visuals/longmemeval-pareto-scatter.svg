@@ -1,11 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="760" height="530" viewBox="0 0 760 530"
      role="img" aria-labelledby="lme-title" aria-describedby="lme-desc" lang="en">
   <title id="lme-title">Unseen LongMemEval-S: Accuracy vs. Cost &amp; Latency</title>
-  <desc id="lme-desc">All six systems used the same 20 unseen 50-session cases, matched reader and blind judge.
+  <desc id="lme-desc">All six systems used the same 20 unseen 50-session cases, text-embedding-3-small, and the upstream LongMemEval blind judge.
+    AgentOS rows ran gpt-6.2-sol (18/20 on gpt-4o-mini; 28/30 at 22.0s and $0.0125 on n = 30); Mastra Memory (semanticRecall), ElizaOS, and Mem0 ran gpt-4o-mini.
     Lower cost is to the left, higher accuracy is up, and smaller bubbles indicate lower latency.
-    AgentOS Hybrid led on all three measures with 100% (20/20), 48.9 seconds and $0.0115 per case.
+    AgentOS Hybrid scored 100% (20/20), 48.9 seconds and $0.0115 per case.
     Its cost excludes about 250 embedding calls (about $0.002 per case). All other costs include embeddings.
-    Mastra (Observational Memory) achieved 95% (19/20), 72.8 seconds and $0.0210 per case.
+    Mastra Memory (semanticRecall) achieved 95% (19/20), 72.8 seconds and $0.0210 per case.
     AgentOS GMI + Entity Graph achieved 95% (19/20), 156.7 seconds and $0.0127 per case.
     Two bubbles nearly coincide at 90% (18/20). AgentOS Dense GMI, the outer ring, took 118.0 seconds at $0.0126 per case.
     ElizaOS, the inner ring, took 106.9 seconds at $0.0127 per case.
@@ -64,7 +65,7 @@
     <rect x=".75" y=".75" width="758.5" height="528.5" rx="16"
           fill="#0B0F19" stroke="#1E293B" stroke-width="1.5"/>
     <text class="heading" x="24" y="34">Unseen LongMemEval-S: Accuracy vs. Cost &amp; Latency</text>
-    <text class="subtitle" x="24" y="57" textLength="704" lengthAdjust="spacingAndGlyphs">Identical 20 unseen 50-session cases · matched reader &amp; blind judge · bubble size = latency (s/case)</text>
+    <text class="subtitle" x="24" y="57" textLength="704" lengthAdjust="spacingAndGlyphs">Same 20 unseen 50-session cases · gpt-6.2-sol (AgentOS) &amp; gpt-4o-mini (vendors) · size = latency</text>
 
     <!-- Cost increases by $0.01 every 92 units. Accuracy increases by 10 points every 58 units. -->
     <path fill="none" stroke="#1E293B"

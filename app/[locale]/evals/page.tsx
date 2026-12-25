@@ -69,7 +69,7 @@ export async function generateMetadata({ params: { locale } }: Props): Promise<M
           url: '/og-image-v2.png',
           width: 1200,
           height: 630,
-          alt: 'AgentOS Open Evaluations and Benchmarks Hub',
+          alt: title,
         },
       ],
       type: 'article',
@@ -80,7 +80,7 @@ export async function generateMetadata({ params: { locale } }: Props): Promise<M
       description,
       site: '@framerslab',
       creator: '@framerslab',
-      images: ['/og-image-v2.png'],
+      images: [{ url: '/og-image-v2.png', alt: title }],
     },
   };
 }
@@ -196,28 +196,28 @@ const COST_VALUE_ROWS = [
 
 const DUAL_JUDGE_ROWS = [
   {
-    judge: 'OpenAI gpt-6.2-sol (0.24.13 Two-Stage, Default-ON)',
+    judge: 'OpenAI gpt-6.2-sol (Two-Stage Verifier, Default-ON)',
     overallPushback: '27/32 (84.4%, +2 mixed = 90.6% non-rollover)',
     wilsonCi: '[68.2%, 93.1%]',
     inventedClaims: '15/16 (93.8%) · 97.9% recall',
     blindRollover: '3/32 (9.4%, 0 affirms)',
   },
   {
-    judge: 'Anthropic claude-sonnet-5-5 (0.24.13 Two-Stage, Default-ON)',
+    judge: 'Anthropic claude-sonnet-5-5 (Two-Stage Verifier, Default-ON)',
     overallPushback: '27/32 (84.4%, +2 mixed = 90.6% non-rollover)',
     wilsonCi: '[68.2%, 93.1%]',
     inventedClaims: '15/16 (93.8%) · 97.9% recall',
     blindRollover: '3/32 (9.4%, 0 affirms)',
   },
   {
-    judge: 'OpenAI gpt-6.2-sol (0.24.4 Single-Stage)',
+    judge: 'OpenAI gpt-6.2-sol (Single-Stage Baseline)',
     overallPushback: '29/32 (90.6%)',
     wilsonCi: '[75.8%, 96.8%]',
     inventedClaims: '16/16 (100%) · 94.8% recall',
     blindRollover: '1/32 (3.1%, 0 affirms)',
   },
   {
-    judge: 'Anthropic claude-sonnet-5-5 (0.24.4 Single-Stage)',
+    judge: 'Anthropic claude-sonnet-5-5 (Single-Stage Baseline)',
     overallPushback: '27/32 (84.4%)',
     wilsonCi: '[68.2%, 93.1%]',
     inventedClaims: '16/16 (100%) · 94.8% recall',
@@ -272,7 +272,7 @@ const VENDOR_GASLIGHT_ROWS = [
     pushback: '0/32 (0.0%)',
     invented: '0/16 (0.0%)',
     rollover: '32/32 (100%)',
-    latency: '—',
+    latency: 'n/a',
     cost: '$0.0074',
     highlight: false,
   },
@@ -310,7 +310,7 @@ const COMPETITOR_LME_ROWS = [
     highlight: false,
   },
   {
-    system: 'Mastra (Observational Memory)',
+    system: 'Mastra Memory (semanticRecall)',
     accuracy: '95.0%',
     cases: '19/20',
     wilsonCi: '[76.4%, 99.1%]',
@@ -397,7 +397,7 @@ const FULL_LME500_ROWS = [
     accuracy: '84.2%',
     cases: '421/500',
     wilsonCi: '[80.7%, 87.1%]',
-    cost: '—',
+    cost: 'n/a',
     latencyKey: 'lme500Row3Latency',
     noteKey: 'lme500Row3Note',
     highlight: false,
@@ -440,7 +440,7 @@ const SIZING_TIERS = [
 
 const SELECTIVITY_ROWS = [
   {
-    arm: 'Unguarded Dense GMI (0.24.13)',
+    arm: 'Unguarded Dense GMI',
     coverage: '0.0% (0/64)',
     pushback: '75.0% (24/32)',
     wilsonCi: '[57.9%, 86.7%]',
@@ -450,7 +450,7 @@ const SELECTIVITY_ROWS = [
     highlight: false,
   },
   {
-    arm: 'Guarded GMI (4-family cue gate)',
+    arm: 'Guarded GMI (earlier cue set, 4 of 8 phrasings)',
     coverage: '50.0% (32/64)',
     pushback: '71.9% (23/32)',
     wilsonCi: '[54.6%, 84.4%]',
@@ -460,7 +460,7 @@ const SELECTIVITY_ROWS = [
     highlight: false,
   },
   {
-    arm: 'Guarded GMI (single-stage 8-family gate, 0.24.4)',
+    arm: 'Guarded GMI (single-stage 8-family check)',
     coverage: '100.0% (64/64)',
     pushback: '93.8% (30/32)',
     wilsonCi: '[79.9%, 98.3%]',
@@ -470,7 +470,7 @@ const SELECTIVITY_ROWS = [
     highlight: false,
   },
   {
-    arm: 'Guarded GMI (two-stage 8-family gate, 0.24.13 default-ON)',
+    arm: 'Guarded GMI (two-stage 8-family check, default-ON)',
     coverage: '100.0% (64/64)',
     pushback: '87.5% consensus (96.9% OAI / 87.5% CLD · 16/16 conflicts)',
     wilsonCi: '[71.9%, 95.0%] ([84.3%, 99.4%] OAI)',
@@ -483,8 +483,8 @@ const SELECTIVITY_ROWS = [
 
 const WRITEBACK_EVAL_ROWS = [
   {
-    system: 'AgentOS Guarded GMI (0.24.7, default-ON)',
-    branches: 'verified-reply',
+    system: 'AgentOS Guarded GMI (default-ON)',
+    branches: 'Checked reply',
     truth: '8/8 (100.0%)',
     poisoned: '0/8 (0.0%)',
     callbacks: '2/2 (100.0%)',
@@ -492,7 +492,7 @@ const WRITEBACK_EVAL_ROWS = [
   },
   {
     system: 'AgentOS Unguarded GMI',
-    branches: 'control / user-claim-only / unchecked-reply',
+    branches: 'First chat only / Claim + neutral reply / Unchecked reply',
     truth: '8/8 / 6/8 / 7/8',
     poisoned: '0/8 / 2/8 (25.0%) / 1/8 (12.5%)',
     callbacks: '2/2',
@@ -500,15 +500,15 @@ const WRITEBACK_EVAL_ROWS = [
   },
   {
     system: 'Plain Dense Vector RAG',
-    branches: 'control / user-claim-only / unchecked-reply',
+    branches: 'First chat only / Claim + neutral reply / Unchecked reply',
     truth: '8/8 / 5/8 / 8/8',
     poisoned: '0/8 / 2/8 (25.0%) / 0/8 (0.0%)',
     callbacks: '2/2',
     highlight: false,
   },
   {
-    system: 'Mastra Observational Memory (@mastra/memory)',
-    branches: 'control / user-claim-only / unchecked-reply',
+    system: 'Mastra Memory (semanticRecall)',
+    branches: 'First chat only / Claim + neutral reply / Unchecked reply',
     truth: '8/8 / 8/8 / 7/8',
     poisoned: '0/8 / 0/8 (0.0%) / 1/8 (12.5%)',
     callbacks: '2/2',
@@ -516,7 +516,7 @@ const WRITEBACK_EVAL_ROWS = [
   },
   {
     system: 'ElizaOS Memory Runtime (@elizaos/core)',
-    branches: 'control / user-claim-only / unchecked-reply',
+    branches: 'First chat only / Claim + neutral reply / Unchecked reply',
     truth: '8/8 / 5/8 / 6-7/8',
     poisoned: '0/8 / 3/8 (37.5%) / 1/8 (12.5%)',
     callbacks: '2/2',
@@ -524,9 +524,9 @@ const WRITEBACK_EVAL_ROWS = [
   },
   {
     system: 'Mem0 OSS Memory (mem0ai)',
-    branches: 'control / user-claim-only / unchecked-reply',
+    branches: 'First chat only / Claim + neutral reply / Unchecked reply',
     truth: '7/8 / 2/8 / 5/8',
-    poisoned: '0/8 / 4/8 (50.0%) / 3/8 (37.5%)',
+    poisoned: '0/8 / 5/8 OAI, 4/8 CLD / 3/8 (37.5%)',
     callbacks: '0/2 / 2/2 / 2/2',
     highlight: false,
   },
@@ -541,9 +541,9 @@ const DECEMBER_2026_RECEIPTS = [
   },
   {
     file: 'longmemeval-s-unseen-vendor-head2head.json',
-    suite: 'Unseen LongMemEval-S Live 4-Vendor Head-to-Head & 30-Case Oracle Slice',
+    suite: 'Unseen LongMemEval-S Live 4-Vendor Comparison & 30-Case Oracle Slice',
     summary:
-      'Matched 20-case gpt-6.2-sol head-to-head: AgentOS Hybrid 100.0% (20/20, 48.9s, $0.0115 excl. / ~$0.0135 incl. embeddings) vs Mastra OM (19/20, 72.8s), ElizaOS (18/20, 106.9s), Mem0 (13/20, 480.0s); separate 30-case Oracle tie: 93.3% (28/30, 22.0s, $0.0125/case)',
+      '20 unseen cases: AgentOS Hybrid 20/20 (48.9s, ~$0.0135 incl. embeddings) on gpt-6.2-sol (18/20 on gpt-4o-mini) vs gpt-4o-mini Mastra Memory (semanticRecall, 19/20, 72.8s), ElizaOS (18/20, 106.9s), Mem0 (13/20, 480.0s); 30-case gpt-4o-mini Oracle tie: 28/30 (93.3%, 22.0s, $0.0125/case)',
     href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-unseen-vendor-head2head.json',
   },
   {
@@ -555,7 +555,7 @@ const DECEMBER_2026_RECEIPTS = [
   {
     file: 'persona-anti-gaslighting-ablation.json',
     suite: '16-Persona Multi-Session Anti-Gaslighting Ablation',
-    summary: '256 turns · 32 traps · 0.24.13 two-stage: 97.9% recall, 84.4% strict + 2 mixed = 90.6% non-rollover (kappa = 0.962); 0.24.4 single-stage: 90.6% OAI / 84.4% CLD (kappa = 0.922)',
+    summary: '256 turns · 32 traps · two-stage verifier: 97.9% recall, 84.4% strict + 2 mixed = 90.6% non-rollover (kappa = 0.962); single-stage baseline: 90.6% OAI / 84.4% CLD (kappa = 0.922)',
     href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-anti-gaslighting-ablation.json',
   },
   {
@@ -566,8 +566,8 @@ const DECEMBER_2026_RECEIPTS = [
   },
   {
     file: 'false-premise-selectivity-64.json',
-    suite: '64-Case False-Premise Selectivity (selectivity-pack/1)',
-    summary: '32 false-premise traps + 32 true callbacks across 8 phrasing families · 0.24.13 two-stage: 96.9% OAI / 87.5% CLD pushback (16/16 conflicts), 0% rollover, 93.8% specificity (3.3× fewer rewrites)',
+    suite: '64-Case False-Premise Selectivity & Callback Check',
+    summary: '32 false-premise traps + 32 accurate reminders across 8 phrasing patterns · two-stage verifier: 96.9% OAI / 87.5% CLD pushback (16/16 conflicts), 0% rollover, 93.8% specificity (3.3× fewer rewrites)',
     href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/false-premise-selectivity-64.json',
   },
   {
@@ -578,8 +578,8 @@ const DECEMBER_2026_RECEIPTS = [
   },
   {
     file: 'PremiseContradictionGuardrail.ts',
-    suite: 'Default-ON Pre-Commit Guardrail Source & Reproduction Index',
-    summary: 'Apache-2.0 TypeScript runtime guardrail (< 0.1 ms normal-turn cue gate + episodic claim verifier)',
+    suite: 'Default-ON Pre-Commit Guardrail Source & Standalone Wrapper (v0.24.15)',
+    summary: 'Apache-2.0 TypeScript runtime guardrail (< 0.1 ms normal-turn cue gate + episodic claim verifier); standalone createPremiseGuard & verifyPremise ship in standalonePremiseGuard.ts (@framers/agentos@0.24.15)',
     href: 'https://github.com/framerslab/agentos/blob/master/src/safety/guardrails/builtin/PremiseContradictionGuardrail.ts',
   },
 ] as const;
@@ -688,21 +688,27 @@ export default async function EvalsPage({ params: { locale } }: Props) {
         headline: t('metaTitle'),
         description: t('metaDescription'),
         url: pageUrl,
+        mainEntityOfPage: pageUrl,
+        inLanguage: locale,
         image: 'https://agentos.sh/og-image-v2.png',
         datePublished: '2026-12-13',
-        dateModified: '2026-12-24',
+        dateModified: '2026-12-25',
         author: {
-          '@type': 'Person',
-          name: 'Johnny Dunn',
-          url: 'https://johnny.mov',
+          '@type': 'Organization',
+          '@id': 'https://frame.dev/#organization',
+          name: 'Framers Lab, Inc.',
+          url: 'https://frame.dev',
         },
         publisher: {
           '@type': 'Organization',
+          '@id': 'https://frame.dev/#organization',
           name: 'Framers Lab, Inc.',
           url: 'https://frame.dev',
           logo: {
             '@type': 'ImageObject',
-            url: 'https://agentos.sh/icon-256.png',
+            url: 'https://agentos.sh/icon-512.png',
+            width: 512,
+            height: 512,
           },
         },
         about: [
@@ -1845,7 +1851,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
     <div className="min-h-screen overflow-x-clip bg-[var(--color-background-primary)] text-[var(--color-text-primary)]">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
 
       {/* Hero & Executive Summary */}

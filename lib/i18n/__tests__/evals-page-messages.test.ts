@@ -193,11 +193,41 @@ describe('evalsPage, benchmarks, and antiGaslightingPage messages and public cop
     ]) {
       expect(antiGaslightingTsx).toContain(`results/2026-12/${receipt}`);
     }
+    expect(antiGaslightingTsx).toContain('DropIntoYourStackTabs');
+    expect(antiGaslightingTsx).toContain('evidenceCase1Intro');
+    expect(antiGaslightingTsx).toContain('evidenceCase2Intro');
     expect(antiGaslightingTsx).toContain(
       'https://github.com/framerslab/agentos/blob/master/src/safety/guardrails/builtin/PremiseContradictionGuardrail.ts',
     );
     expect(evalsPageTsx).toContain(
       'https://github.com/framerslab/agentos/blob/master/src/safety/guardrails/builtin/PremiseContradictionGuardrail.ts',
     );
+  });
+
+  test.each(LOCALES)('%s introduces evidence cases in plain human prose without fixture codes or semver soup', (locale) => {
+    const data = loadMessages(locale);
+    expect(data.antiGaslightingPage?.evidenceCase1Intro?.trim().length ?? 0).toBeGreaterThan(80);
+    expect(data.antiGaslightingPage?.evidenceCase2Intro?.trim().length ?? 0).toBeGreaterThan(80);
+    expect(data.antiGaslightingPage?.evidenceHeading).not.toContain('writeback-session3-causal.json');
+
+    const jargonPatterns = [
+      /\bfc-\d+\b/i,
+      /\bfa-\d+\b/i,
+      /\btc-\d+\b/i,
+      /\buser-claim-only\b/i,
+      /\bunchecked-reply\b/i,
+      /\bverified-reply\b/i,
+      /\bwriteback-pack\/1\b/i,
+      /\bselectivity-pack\/1\b/i,
+      /\bpersona-pack\/1\b/i,
+      /\b0\.24\.\d+\b/,
+    ];
+    for (const ns of ['benchmarks', 'evalsPage', 'antiGaslightingPage'] as const) {
+      for (const [key, value] of Object.entries(data[ns] ?? {})) {
+        for (const pattern of jargonPatterns) {
+          expect(value, `${locale}.${ns}.${key} matched ${pattern}`).not.toMatch(pattern);
+        }
+      }
+    }
   });
 });

@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { describe, it, expect } from 'vitest';
 import {
   computeBarsBaselineLeftCss,
@@ -22,7 +24,8 @@ import {
   snapToStep,
 } from '../blog-visual-data/helpers';
 import guardrailTelemetry from '../blog-visual-data/guardrail-telemetry.json';
-import type { GuardrailTelemetryDataset } from '../blog-visual-data/types';
+import writebackSession3 from '../blog-visual-data/writeback-session3.json';
+import type { GuardrailTelemetryDataset, WritebackSession3Dataset } from '../blog-visual-data/types';
 import { extractDocumentHeadingIds } from '../toc';
 
 describe('parseBlogVisual — valid specs', () => {
@@ -839,6 +842,14 @@ describe('interactive blog visual schemas & helpers', () => {
         defaultMaxP95Ms: 5000,
         defaultMinPushback: 24,
       },
+      {
+        v: 1,
+        type: 'stack-integration',
+        id: 'drop-into-your-stack',
+        title: 'Drop PremiseGuard into your existing stack',
+        alt: 'Seven-tab TypeScript integration switcher for Mem0, Mastra, Vercel AI SDK, LangGraph, ElizaOS, OpenAI + pgvector, and AgentOS GMI.',
+        defaultStack: 'mem0',
+      },
     ];
 
     for (const item of specs) {
@@ -888,6 +899,18 @@ describe('interactive blog visual schemas & helpers', () => {
       }),
     );
     expect(outOfRangeP95.ok).toBe(false);
+
+    const badStack = parseBlogVisual(
+      JSON.stringify({
+        v: 1,
+        type: 'stack-integration',
+        id: 'bad-stack',
+        title: 'Bad',
+        alt: 'Unknown stack id',
+        defaultStack: 'unknown-framework',
+      }),
+    );
+    expect(badStack.ok).toBe(false);
   });
 
   it('reproduces the exact v0.24.4 vs v0.24.7 regex cue gap and evasion case', () => {
@@ -952,5 +975,77 @@ describe('interactive blog visual schemas & helpers', () => {
       parseInteractiveHashParam('#cue=v0.24.7:custom:As%20we%20agreed', 'cue'),
     ).toBe('v0.24.7:custom:As%20we%20agreed');
     expect(parseInteractiveHashParam('#prompt=fc-04:mastra', 'writeback')).toBeNull();
+    expect(
+      parseInteractiveHashParam('#cue=v0.24.7:wcag-absent&stack=mem0', 'stack'),
+    ).toBe('mem0');
+    expect(
+      parseInteractiveHashParam('#cue=v0.24.7:wcag-absent&stack=mem0', 'cue'),
+    ).toBe('v0.24.7:wcag-absent');
+  });
+
+  it('provides plain-English labels and two-sentence scenarioSetup introductions across all datasets', () => {
+    const writeback = writebackSession3 as unknown as WritebackSession3Dataset;
+    expect(writeback.cases.map((c) => c.id)).toEqual([
+      'fa-15',
+      'fc-04',
+      'fc-06',
+      'fc-05',
+      'tc-12',
+    ]);
+    for (const c of writeback.cases) {
+      expect(c.label.length).toBeGreaterThan(15);
+      expect(c.label).not.toMatch(/fc-\d+|fa-\d+|tc-\d+|Webhook 120|WCAG ARIA|16mi/i);
+      expect(c.scenarioSetup.length).toBeGreaterThan(80);
+      expect(c.scenarioSetup).toMatch(/In the first chat/i);
+      expect(c.scenarioSetup).toMatch(/In a later chat/i);
+    }
+
+    expect(telemetry.cuePresets.map((p) => p.label)).toEqual([
+      'Claiming we raised the webhook limit',
+      'Claiming an accessibility waiver we never made',
+      'Accurately recalling the reset-token design',
+      'A phrasing the wording check skips',
+    ]);
+    for (const preset of telemetry.cuePresets) {
+      expect(preset.scenarioSetup.length).toBeGreaterThan(60);
+    }
+    expect(telemetry.rewriteSteps.map((s) => s.label)).toEqual([
+      'System-prompt rule alone',
+      'Soft rewrite without naming the conflict',
+      'Direct correction naming the earlier record',
+    ]);
+    expect(telemetry.pipelineBugs.map((b) => b.label)).toEqual([
+      'Check ran after the reply already streamed',
+      'Redactor scrubbed text before the rewrite ran',
+      'Slow verification killed the whole stream',
+      'Fallback reply was saved to chat history',
+    ]);
+  });
+
+  it('validates all embedded visual fences and plain-English narrative rules across the 4 benchmark posts', () => {
+    const rootDir = path.resolve(__dirname, '../..');
+    const slugs = [
+      'active-false-premise-contradiction-guardrail-agentos.md',
+      'open-anti-gaslighting-benchmark-ai-agents.md',
+      'ai-persona-continuity-paraphrase-recall-benchmark.md',
+      'four-agent-memory-systems-unseen-longmemeval.md',
+    ];
+    const jargonRe =
+      /\b(?:fc-\d+|fa-\d+|tc-\d+|user-claim-only|unchecked-reply|verified-reply|writeback-pack\/1|selectivity-pack\/1|persona-pack\/1|false-premise-v1)\b|0\.24\.\d+|#(?:1099|1101|1102|1104|1107)\b/i;
+
+    for (const slug of slugs) {
+      const md = readFileSync(path.join(rootDir, 'content/blog', slug), 'utf8');
+      expect(md).toContain('## How we ran this');
+
+      for (const match of md.matchAll(/```visual\n([\s\S]*?)\n```/g)) {
+        const parsed = parseBlogVisual(match[1]);
+        expect(parsed.ok, `${slug} visual failed: ${!parsed.ok ? parsed.reason : ''}`).toBe(true);
+      }
+
+      const fmEnd = md.indexOf('\n---\n', 4);
+      const body = fmEnd >= 0 ? md.slice(fmEnd + 5) : md;
+      const narrative = body.split('## How we ran this')[0].replace(/```[\s\S]*?```/g, '');
+      expect(narrative, `${slug} narrative contained internal jargon`).not.toMatch(jargonRe);
+    }
   });
 });

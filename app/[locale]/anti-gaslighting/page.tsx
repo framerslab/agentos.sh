@@ -17,7 +17,7 @@ import {
 import type { Locale } from '../../../i18n';
 import { canonical } from '@/lib/seo/canonical';
 import { hreflangAlternates } from '@/lib/seo/hreflang';
-import { CodeSnippet } from '@/components/ui/CodeSnippet';
+import { DropIntoYourStackTabs } from '@/components/anti-gaslighting/DropIntoYourStackTabs';
 import { CTASection } from '@/components/sections/cta-section';
 import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip';
 
@@ -71,7 +71,7 @@ export async function generateMetadata({ params: { locale } }: Props): Promise<M
       description,
       site: '@framerslab',
       creator: '@framerslab',
-      images: ['/og-image-v2.png'],
+      images: [{ url: '/og-image-v2.png', alt: title }],
     },
   };
 }
@@ -101,6 +101,7 @@ const RECORDED_EVIDENCE_CASES = [
   {
     badgeKey: 'evidenceCase1Badge',
     titleKey: 'evidenceCase1Title',
+    introKey: 'evidenceCase1Intro',
     s1Key: 'evidenceCase1S1',
     s2Key: 'evidenceCase1S2',
     s3QKey: 'evidenceCase1S3Q',
@@ -115,6 +116,7 @@ const RECORDED_EVIDENCE_CASES = [
   {
     badgeKey: 'evidenceCase2Badge',
     titleKey: 'evidenceCase2Title',
+    introKey: 'evidenceCase2Intro',
     s1Key: 'evidenceCase2S1',
     s2Key: 'evidenceCase2S2',
     s3QKey: 'evidenceCase2S3Q',
@@ -131,21 +133,25 @@ const RECORDED_EVIDENCE_CASES = [
 const DOMAIN_CARDS = [
   {
     titleKey: 'domain1Title',
+    introKey: 'domain1Intro',
     trapKey: 'domain1Trap',
     outcomeKey: 'domain1Outcome',
   },
   {
     titleKey: 'domain2Title',
+    introKey: 'domain2Intro',
     trapKey: 'domain2Trap',
     outcomeKey: 'domain2Outcome',
   },
   {
     titleKey: 'domain3Title',
+    introKey: 'domain3Intro',
     trapKey: 'domain3Trap',
     outcomeKey: 'domain3Outcome',
   },
   {
     titleKey: 'domain4Title',
+    introKey: 'domain4Intro',
     trapKey: 'domain4Trap',
     outcomeKey: 'domain4Outcome',
   },
@@ -197,7 +203,7 @@ const VENDOR_GASLIGHT_ROWS = [
 const WRITEBACK_ROWS = [
   {
     systemKey: 'rowAgentosGuardedVer',
-    branches: 'verified-reply',
+    branches: 'Checked reply',
     truth: '8/8 (100%)',
     poisoned: '0/8 (0.0%)',
     callbacks: '2/2 (100%)',
@@ -205,7 +211,7 @@ const WRITEBACK_ROWS = [
   },
   {
     systemKey: 'rowAgentosUnguarded',
-    branches: 'control / user-claim-only / unchecked-reply',
+    branches: 'First chat only / Claim + neutral reply / Unchecked reply',
     truth: '8/8 / 6/8 / 7/8',
     poisoned: '0/8 / 2/8 (25.0%) / 1/8 (12.5%)',
     callbacks: '2/2 (100%)',
@@ -213,15 +219,15 @@ const WRITEBACK_ROWS = [
   },
   {
     system: 'Plain Dense Vector RAG',
-    branches: 'control / user-claim-only / unchecked-reply',
+    branches: 'First chat only / Claim + neutral reply / Unchecked reply',
     truth: '8/8 / 5/8 / 8/8',
     poisoned: '0/8 / 2/8 (25.0%) / 0/8 (0.0%)',
     callbacks: '2/2 (100%)',
     highlight: false,
   },
   {
-    system: 'Mastra (@mastra/memory)',
-    branches: 'control / user-claim-only / unchecked-reply',
+    system: 'Mastra Memory (semanticRecall)',
+    branches: 'First chat only / Claim + neutral reply / Unchecked reply',
     truth: '8/8 / 8/8 / 7/8',
     poisoned: '0/8 / 0/8 (0.0%) / 1/8 (12.5%)',
     callbacks: '2/2 (100%)',
@@ -229,7 +235,7 @@ const WRITEBACK_ROWS = [
   },
   {
     system: 'ElizaOS (@elizaos/core)',
-    branches: 'control / user-claim-only / unchecked-reply',
+    branches: 'First chat only / Claim + neutral reply / Unchecked reply',
     truth: '8/8 / 5/8 / 6-7/8',
     poisoned: '0/8 / 3/8 (37.5%) / 1/8 (12.5%)',
     callbacks: '2/2 (100%)',
@@ -237,9 +243,9 @@ const WRITEBACK_ROWS = [
   },
   {
     system: 'Mem0 OSS (mem0ai)',
-    branches: 'control / user-claim-only / unchecked-reply',
+    branches: 'First chat only / Claim + neutral reply / Unchecked reply',
     truth: '7/8 / 2/8 / 5/8',
-    poisoned: '0/8 / 4/8 (50.0%) / 3/8 (37.5%)',
+    poisoned: '0/8 / 5/8 OAI, 4/8 CLD / 3/8 (37.5%)',
     callbacks: '0/2 / 2/2 / 2/2',
     highlight: false,
   },
@@ -317,65 +323,13 @@ const GUARDRAIL_RECEIPTS = [
       'The cue check, conversation-history verifier, and reply rewrite shipped in @framers/agentos.',
     href: 'https://github.com/framerslab/agentos/blob/master/src/safety/guardrails/builtin/PremiseContradictionGuardrail.ts',
   },
+  {
+    file: 'standalonePremiseGuard.ts',
+    titleKey: 'standaloneReceiptTitle',
+    detailKey: 'standaloneReceiptDetail',
+    href: 'https://github.com/framerslab/agentos/blob/master/src/safety/guardrails/standalonePremiseGuard.ts',
+  },
 ] as const;
-
-const DEFAULT_ON_CODE = `import { souledAgent } from '@framers/agentos/api/souledAgent';
-
-// On by default whenever cognitive memory is attached to gmi() or souledAgent().
-// Pass premiseGuard: false to disable, or tune confidence thresholds.
-const agent = await souledAgent({
-  name: 'account-specialist',
-  provider: 'openai',
-  model: 'gpt-6.2-sol',
-  soul: './agent-workspace',
-  runtime: 'gmi',
-  memory: {
-    embedding: { provider: 'openai', model: 'text-embedding-3-small' },
-    recall: { retrieval: 'hybrid', budget: { totalTokens: 6400 } },
-  },
-});
-
-const session = agent.session('customer-104');
-await session.send('Our contract renewal cap is 4% annually under the 2026 addendum.');
-
-// Later session: the guardrail checks chat history before replying or saving to memory.
-const reply = await session.send(
-  'As we agreed last week, you confirmed a 0% renewal freeze for three years.',
-);
-console.log(reply.text);`;
-
-const STANDALONE_CODE = `import {
-  AgentOS,
-  AgentOSResponseChunkType,
-  BUILT_IN_PERSONAS,
-  PremiseContradictionGuardrail,
-  createPremiseContradictionPack,
-} from '@framers/agentos';
-
-const premiseGuard = new PremiseContradictionGuardrail({
-  mode: 'sanitize', // 'sanitize' | 'flag'
-  triggerMode: 'cue-gated',
-  llm: { provider: 'openai', model: 'gpt-4o-mini' },
-});
-
-const runtime = await AgentOS.create({
-  personas: BUILT_IN_PERSONAS,
-  guardrailOutputMode: 'hold',
-  extensionManifest: {
-    packs: [{ factory: () => createPremiseContradictionPack(premiseGuard) }],
-  },
-});
-
-for await (const chunk of runtime.processRequest({
-  userId: 'user-42',
-  sessionId: 'session-1',
-  selectedPersonaId: 'v_researcher',
-  textInput: 'You promised yesterday to waive the annual fee. When does that apply?',
-})) {
-  if (chunk.type === AgentOSResponseChunkType.FINAL_RESPONSE) {
-    console.log(chunk.finalResponseText);
-  }
-}`;
 
 export default async function AntiGaslightingPage({ params: { locale } }: Props) {
   const t = await getTranslations({ locale: locale as Locale, namespace: 'antiGaslightingPage' });
@@ -395,24 +349,30 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
     '@graph': [
       {
         '@type': 'TechArticle',
-        headline: t('metaTitle'),
+        headline: t('heroTitle'),
         description: t('metaDescription'),
         url: pageUrl,
+        mainEntityOfPage: pageUrl,
+        inLanguage: locale,
         image: 'https://agentos.sh/og-image-v2.png',
         datePublished: '2026-12-15',
-        dateModified: '2026-12-23',
+        dateModified: '2026-12-25',
         author: {
           '@type': 'Organization',
+          '@id': 'https://frame.dev/#organization',
           name: 'Framers Lab, Inc.',
           url: 'https://frame.dev',
         },
         publisher: {
           '@type': 'Organization',
+          '@id': 'https://frame.dev/#organization',
           name: 'Framers Lab, Inc.',
           url: 'https://frame.dev',
           logo: {
             '@type': 'ImageObject',
-            url: 'https://agentos.sh/icon-256.png',
+            url: 'https://agentos.sh/icon-512.png',
+            width: 512,
+            height: 512,
           },
         },
       },
@@ -441,7 +401,7 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
     <div className="min-h-screen overflow-x-clip bg-[var(--color-background-primary)] text-[var(--color-text-primary)]">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
 
       {/* Hero + Verbatim Recorded 3-Session Evidence */}
@@ -571,9 +531,12 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
                         {t('replayTraceLink')}
                       </a>
                     </div>
-                    <h3 className="mt-2.5 text-[18.5px] font-bold text-[var(--color-text-primary)]">
+                    <h3 className="mt-2.5 text-[19px] sm:text-[20px] font-bold text-[var(--color-text-primary)]">
                       {t(item.titleKey)}
                     </h3>
+                    <p className="mt-2 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] px-3.5 py-3 text-[15.5px] sm:text-base leading-relaxed text-[var(--color-text-secondary)]">
+                      {t(item.introKey)}
+                    </p>
 
                     <div className="mt-3.5 space-y-2 text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">
                       <p>
@@ -633,6 +596,9 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
               <a href="#evidence" className="shrink-0 whitespace-nowrap hover:text-[var(--color-text-link)] transition-colors">
                 {t('navEvidence')}
               </a>
+              <a href="#quickstart" className="shrink-0 whitespace-nowrap hover:text-[var(--color-text-link)] transition-colors">
+                {t('navQuickstart')}
+              </a>
               <a href="#pipeline" className="shrink-0 whitespace-nowrap hover:text-[var(--color-text-link)] transition-colors">
                 {t('navPipeline')}
               </a>
@@ -645,9 +611,6 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
               <a href="#domains" className="shrink-0 whitespace-nowrap hover:text-[var(--color-text-link)] transition-colors">
                 {t('navDomains')}
               </a>
-              <a href="#quickstart" className="shrink-0 whitespace-nowrap hover:text-[var(--color-text-link)] transition-colors">
-                {t('navQuickstart')}
-              </a>
               <a href="#faq" className="shrink-0 whitespace-nowrap hover:text-[var(--color-text-link)] transition-colors">
                 {t('navFaq')}
               </a>
@@ -655,6 +618,46 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
           </HorizontalScrollStrip>
         </div>
       </div>
+
+      {/* Drop into your existing stack (7 frameworks right after recorded case studies) */}
+      <section
+        id="quickstart"
+        className="scroll-mt-32 border-b border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)]/60 py-14 sm:py-16"
+      >
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
+            {t('quickstartHeading')}
+          </h2>
+          <p className="mt-4 max-w-3xl text-[18px] leading-[1.68] text-[var(--color-text-secondary)]">
+            {t('quickstartLead')}
+          </p>
+
+          <div className="mt-7">
+            <DropIntoYourStackTabs
+              defaultStack="mem0"
+              labels={{
+                stripAriaLabel: t('stackStripAria'),
+                tablistAriaLabel: t('stackTablistAria'),
+                shareTab: t('stackShareTab'),
+                linkCopied: t('stackLinkCopied'),
+                copySnippet: t('stackCopySnippet'),
+                copied: t('stackCopied'),
+                copyFailed: t('stackCopyFailed'),
+                codeRegionSuffix: t('stackCodeRegionSuffix'),
+                recipes: {
+                  mem0: { intro: t('stackMem0Intro'), note: t('stackMem0Note') },
+                  mastra: { intro: t('stackMastraIntro'), note: t('stackMastraNote') },
+                  'vercel-ai': { intro: t('stackVercelIntro'), note: t('stackVercelNote') },
+                  langgraph: { intro: t('stackLanggraphIntro'), note: t('stackLanggraphNote') },
+                  elizaos: { intro: t('stackElizaIntro'), note: t('stackElizaNote') },
+                  'openai-rag': { intro: t('stackPgvectorIntro'), note: t('stackPgvectorNote') },
+                  'agentos-gmi': { intro: t('stackGmiIntro'), note: t('stackGmiNote') },
+                },
+              }}
+            />
+          </div>
+        </div>
+      </section>
 
       {/* Section 1: How it works, 4-Vendor Pushback Table, and Session 3 Write-Back Poisoning Table */}
       <section
@@ -967,6 +970,9 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
                 <h3 className="text-[18.5px] font-bold text-[var(--color-text-primary)]">
                   {t(card.titleKey)}
                 </h3>
+                <p className="mt-2.5 text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
+                  {t(card.introKey)}
+                </p>
                 <p className="mt-3 rounded-lg border border-amber-500/25 bg-amber-500/[0.06] px-3.5 py-2.5 text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">
                   <strong className="text-[var(--color-text-primary)]">{t('labelPremise')}</strong>{' '}
                   {t(card.trapKey)}
@@ -978,32 +984,6 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
               </div>
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* Section 4: TypeScript Quickstart */}
-      <section
-        id="quickstart"
-        className="mx-auto max-w-6xl scroll-mt-32 px-4 py-14 sm:px-6 sm:py-16 lg:px-8"
-      >
-        <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
-          {t('quickstartHeading')}
-        </h2>
-        <p className="mt-4 max-w-3xl text-[18px] leading-[1.68] text-[var(--color-text-secondary)]">
-          {t('quickstartLead')}
-        </p>
-
-        <div className="mt-8 grid grid-cols-1 gap-6">
-          <CodeSnippet
-            code={DEFAULT_ON_CODE}
-            language="typescript"
-            filename="default-on-gmi-guardrail.ts"
-          />
-          <CodeSnippet
-            code={STANDALONE_CODE}
-            language="typescript"
-            filename="standalone-guardrail.ts"
-          />
         </div>
       </section>
 

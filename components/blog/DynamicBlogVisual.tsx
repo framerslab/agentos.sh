@@ -94,6 +94,14 @@ const LazyLatencyBudgetVisual = dynamic(
   { loading: () => <InteractiveVisualFallback /> },
 );
 
+const LazyStackIntegrationVisual = dynamic(
+  () =>
+    import('@/components/anti-gaslighting/DropIntoYourStackTabs').then(
+      (mod) => mod.DropIntoYourStackTabs,
+    ),
+  { loading: () => <InteractiveVisualFallback /> },
+);
+
 interface ToneStyle {
   bar: string;
   dot: string;
@@ -1651,6 +1659,9 @@ export function DynamicBlogVisual({
         {spec.type === 'prompt-inspector' ? <LazyPromptInspectorVisual spec={spec} /> : null}
         {spec.type === 'cue-inspector' ? <LazyCueInspectorVisual spec={spec} /> : null}
         {spec.type === 'latency-budget' ? <LazyLatencyBudgetVisual spec={spec} /> : null}
+        {spec.type === 'stack-integration' ? (
+          <LazyStackIntegrationVisual defaultStack={spec.defaultStack} />
+        ) : null}
       </div>
 
       {/* Caption & source footer */}

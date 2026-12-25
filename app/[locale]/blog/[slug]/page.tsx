@@ -40,13 +40,15 @@ export async function generateMetadata({ params: { locale, slug } }: Props) {
   const ogPath = post.image && post.image.startsWith('/img/blog/og/')
     ? post.image
     : generatedOgPath;
-  const ogImageUrl = `${SITE_ORIGIN}${ogPath}`;
+  const ogVersion = encodeURIComponent(String(post.updated || post.lastModified || post.date || ''));
+  const ogImageUrl = `${SITE_ORIGIN}${ogPath}${ogVersion ? `?v=${ogVersion}` : ''}`;
+  const ogAlt = post.imageAlt || `${post.title} | AgentOS Engineering`;
   const fallbackImageUrl = post.image
     ? `${SITE_ORIGIN}${post.image}`
     : `${SITE_ORIGIN}/og-image-v2.png`;
 
   return {
-    title: `${post.title} — AgentOS Blog`,
+    title: `${post.title} | AgentOS Blog`,
     description: post.excerpt || post.title,
     keywords: post.keywords || '',
     alternates: {
@@ -58,16 +60,17 @@ export async function generateMetadata({ params: { locale, slug } }: Props) {
       description: post.excerpt || post.title,
       url,
       siteName: 'AgentOS',
+      locale: locale === 'en' ? 'en_US' : locale,
       images: [
         {
           url: ogImageUrl,
           width: 1200,
           height: 630,
-          alt: post.title,
+          alt: ogAlt,
           type: 'image/png',
         },
         ...(post.image && !post.image.startsWith('/img/blog/og/')
-          ? [{ url: fallbackImageUrl, alt: post.title }]
+          ? [{ url: fallbackImageUrl, alt: ogAlt }]
           : []),
       ],
       type: 'article',
@@ -79,7 +82,7 @@ export async function generateMetadata({ params: { locale, slug } }: Props) {
       card: 'summary_large_image' as const,
       title: post.title,
       description: post.excerpt || post.title,
-      images: [ogImageUrl],
+      images: [{ url: ogImageUrl, alt: ogAlt }],
       site: '@framerslab',
       creator: '@framerslab',
     },
@@ -90,13 +93,13 @@ export default function BlogPostPage({ params: { locale, slug } }: Props) {
   const post = getPostBySlug(slug);
   if (!post) notFound();
 
-  const blogHref = `/${locale}/blog`;
+  const blogHref = locale === defaultLocale ? '/blog/' : `/${locale}/blog/`;
   const canonical = canonicalUrl(locale, `/blog/${slug}`);
   const formattedDate = formatUtcDate(post.date, 'long');
   const wordCount = countMarkdownWords(post.content);
   const readMinutes = estimateReadingTimeMinutes(post.content);
   const hasToc = extractToc(post.content).length > 0;
-  const isOrgAuthor = !post.author || /\b(team|inc|llc|ai|labs|group)\b/i.test(post.author);
+  const isOrgAuthor = !post.author || /\b(team|inc|llc|ai|labs?|framers|group)\b|frame\.dev/i.test(post.author);
   const isJohnny = !isOrgAuthor && post.author?.trim().toLowerCase() === 'johnny dunn';
 
   const allPosts = getAllPosts().filter((p) => p.slug !== slug);
@@ -241,6 +244,7 @@ export default function BlogPostPage({ params: { locale, slug } }: Props) {
             author: isOrgAuthor
               ? {
                   '@type': 'Organization',
+                  '@id': 'https://frame.dev/#organization',
                   name: 'Framers Lab, Inc.',
                   url: 'https://frame.dev',
                 }
@@ -258,13 +262,14 @@ export default function BlogPostPage({ params: { locale, slug } }: Props) {
                   },
             publisher: {
               '@type': 'Organization',
+              '@id': 'https://frame.dev/#organization',
               name: 'Framers Lab, Inc.',
               url: 'https://frame.dev',
               logo: {
                 '@type': 'ImageObject',
-                url: 'https://agentos.sh/og-image-v2.png',
-                width: 1200,
-                height: 630,
+                url: 'https://agentos.sh/icon-512.png',
+                width: 512,
+                height: 512,
               },
             },
             mainEntityOfPage: canonical,
@@ -272,7 +277,7 @@ export default function BlogPostPage({ params: { locale, slug } }: Props) {
               '@type': 'ImageObject',
               url: post.image
                 ? `https://agentos.sh${post.image}`
-                : 'https://agentos.sh/og-image-v2.png',
+                : `https://agentos.sh/img/blog/og/${slug}.png`,
               width: 1200,
               height: 630,
             },

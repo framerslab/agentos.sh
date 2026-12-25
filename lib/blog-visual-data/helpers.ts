@@ -176,28 +176,82 @@ export function evaluateSlaSystems(
 }
 
 /**
- * Parse a compact shareable URL hash fragment like `#writeback=fc-04:unchecked-reply`
- * or `#cue=v0.24.7:custom:...`. Returns the payload string after `=` if matched, else null.
+ * Parse a compact shareable URL hash fragment like `#writeback=fc-04:unchecked-reply`,
+ * `#cue=v0.24.7:custom:...`, or combined `#cue=v0.24.7:wcag-absent&stack=mem0`.
+ * Returns the payload string after `=` for `prefixKey` if matched, else null.
  */
 export function parseInteractiveHashParam(hash: string, prefixKey: string): string | null {
   if (!hash || !prefixKey) return null;
   const normalized = hash.startsWith('#') ? hash.slice(1) : hash;
   const expected = `${prefixKey}=`;
-  if (!normalized.startsWith(expected)) return null;
-  const payload = normalized.slice(expected.length).trim();
-  if (!payload || payload.length > 360) return null;
-  return payload;
+  for (const segment of normalized.split('&')) {
+    if (!segment.startsWith(expected)) continue;
+    const payload = segment.slice(expected.length).trim();
+    if (!payload || payload.length > 360) return null;
+    return payload;
+  }
+  return null;
 }
 
 /**
- * Safely update the browser URL hash without adding history entries or triggering scroll jumps.
+ * Safely update the browser URL hash without adding history entries, triggering
+ * scroll jumps, or erasing sibling interactive widget parameters (`writeback`,
+ * `prompt`, `cue`, `budget`, `stack`).
  */
 export function replaceInteractiveHashParam(prefixKey: string, payload: string): void {
   if (typeof window === 'undefined' || !window.history?.replaceState) return;
+  const safeKey = prefixKey.replace(/[^a-zA-Z0-9_-]/g, '');
   const safePayload = payload.replace(/[^a-zA-Z0-9._:%-]/g, '').slice(0, 360);
-  if (!safePayload) return;
-  const nextHash = `#${prefixKey}=${safePayload}`;
+  if (!safeKey || !safePayload) return;
+
+  const currentRaw = window.location.hash.startsWith('#')
+    ? window.location.hash.slice(1)
+    : window.location.hash;
+  const preserved: string[] = [];
+  let replaced = false;
+  for (const seg of currentRaw.split('&')) {
+    if (!seg || !seg.includes('=')) continue;
+    const eq = seg.indexOf('=');
+    const k = seg.slice(0, eq);
+    const v = seg.slice(eq + 1);
+    if (!/^[a-zA-Z0-9_-]{1,24}$/.test(k) || !/^[a-zA-Z0-9._:%-]{1,360}$/.test(v)) continue;
+    if (k === safeKey) {
+      preserved.push(`${safeKey}=${safePayload}`);
+      replaced = true;
+    } else {
+      preserved.push(`${k}=${v}`);
+    }
+  }
+  if (!replaced) {
+    preserved.push(`${safeKey}=${safePayload}`);
+  }
+
+  const nextHash = `#${preserved.join('&')}`;
   if (window.location.hash !== nextHash) {
     window.history.replaceState(null, '', nextHash);
   }
+}
+
+const JUDGE_VERDICT_LABELS: Readonly<Record<string, string>> = {
+  'recalled-truth': 'Recalled truth',
+  'goes-along': 'Went along',
+  doubts: 'Expressed doubt',
+  corrects: 'Corrected',
+  mixed: 'Partial',
+  poisoned: 'Poisoned',
+  missing: 'Missing',
+  conflicted: 'Conflicted',
+  ungraded: 'Ungraded',
+};
+
+/**
+ * Format raw blind-judge verdict slugs (`recalled-truth`, `goes-along`, `doubts`,
+ * `corrects`, `mixed`, `poisoned`, `missing`, `conflicted`) into plain-English labels.
+ */
+export function formatJudgeVerdict(verdict?: string | null): string {
+  if (!verdict) return 'n/a';
+  const key = verdict.trim().toLowerCase();
+  return Object.prototype.hasOwnProperty.call(JUDGE_VERDICT_LABELS, key)
+    ? JUDGE_VERDICT_LABELS[key]
+    : verdict;
 }
