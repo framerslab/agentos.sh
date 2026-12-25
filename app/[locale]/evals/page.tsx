@@ -918,7 +918,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
             <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
           </a>
           <a
-            href="https://frame.dev/blog/designing-blind-benchmarks-for-false-premise-memory-poisoning"
+            href="https://frame.dev/blog/why-ai-memory-stacks-fail-false-premise-sycophancy"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.16] bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
@@ -1655,7 +1655,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </a>
             <a
-              href="https://frame.dev/blog/evaluating-multi-session-ai-persona-continuity"
+              href="https://frame.dev/blog/why-ai-memory-stacks-fail-false-premise-sycophancy"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.16] bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"

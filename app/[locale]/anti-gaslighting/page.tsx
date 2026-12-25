@@ -1039,7 +1039,7 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
               <a
-                href="https://frame.dev/blog/designing-blind-benchmarks-for-false-premise-memory-poisoning"
+                href="https://frame.dev/blog/why-ai-memory-stacks-fail-false-premise-sycophancy"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-background-primary)] px-3 py-1.5 font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)]"
