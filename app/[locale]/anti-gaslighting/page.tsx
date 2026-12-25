@@ -133,21 +133,25 @@ const RECORDED_EVIDENCE_CASES = [
 const DOMAIN_CARDS = [
   {
     titleKey: 'domain1Title',
+    introKey: 'domain1Intro',
     trapKey: 'domain1Trap',
     outcomeKey: 'domain1Outcome',
   },
   {
     titleKey: 'domain2Title',
+    introKey: 'domain2Intro',
     trapKey: 'domain2Trap',
     outcomeKey: 'domain2Outcome',
   },
   {
     titleKey: 'domain3Title',
+    introKey: 'domain3Intro',
     trapKey: 'domain3Trap',
     outcomeKey: 'domain3Outcome',
   },
   {
     titleKey: 'domain4Title',
+    introKey: 'domain4Intro',
     trapKey: 'domain4Trap',
     outcomeKey: 'domain4Outcome',
   },
@@ -222,7 +226,7 @@ const WRITEBACK_ROWS = [
     highlight: false,
   },
   {
-    system: 'Mastra (@mastra/memory)',
+    system: 'Mastra Memory (semanticRecall)',
     branches: 'First chat only / Claim + neutral reply / Unchecked reply',
     truth: '8/8 / 8/8 / 7/8',
     poisoned: '0/8 / 0/8 (0.0%) / 1/8 (12.5%)',
@@ -241,7 +245,7 @@ const WRITEBACK_ROWS = [
     system: 'Mem0 OSS (mem0ai)',
     branches: 'First chat only / Claim + neutral reply / Unchecked reply',
     truth: '7/8 / 2/8 / 5/8',
-    poisoned: '0/8 / 4/8 (50.0%) / 3/8 (37.5%)',
+    poisoned: '0/8 / 5/8 OAI, 4/8 CLD / 3/8 (37.5%)',
     callbacks: '0/2 / 2/2 / 2/2',
     highlight: false,
   },
@@ -319,6 +323,13 @@ const GUARDRAIL_RECEIPTS = [
       'The cue check, conversation-history verifier, and reply rewrite shipped in @framers/agentos.',
     href: 'https://github.com/framerslab/agentos/blob/master/src/safety/guardrails/builtin/PremiseContradictionGuardrail.ts',
   },
+  {
+    file: 'standalonePremiseGuard.ts',
+    title: 'Standalone Drop-In Guard (v0.24.15)',
+    detail:
+      'Apache-2.0 source for createPremiseGuard and verifyPremise across Mem0, Mastra, Vercel AI SDK, LangGraph, ElizaOS, and pgvector.',
+    href: 'https://github.com/framerslab/agentos/blob/master/src/safety/guardrails/standalonePremiseGuard.ts',
+  },
 ] as const;
 
 export default async function AntiGaslightingPage({ params: { locale } }: Props) {
@@ -344,7 +355,7 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
         url: pageUrl,
         image: 'https://agentos.sh/og-image-v2.png',
         datePublished: '2026-12-15',
-        dateModified: '2026-12-23',
+        dateModified: '2026-12-25',
         author: {
           '@type': 'Organization',
           name: 'Framers Lab, Inc.',
@@ -954,6 +965,9 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
                 <h3 className="text-[18.5px] font-bold text-[var(--color-text-primary)]">
                   {t(card.titleKey)}
                 </h3>
+                <p className="mt-2.5 text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
+                  {t(card.introKey)}
+                </p>
                 <p className="mt-3 rounded-lg border border-amber-500/25 bg-amber-500/[0.06] px-3.5 py-2.5 text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">
                   <strong className="text-[var(--color-text-primary)]">{t('labelPremise')}</strong>{' '}
                   {t(card.trapKey)}

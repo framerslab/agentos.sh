@@ -231,3 +231,27 @@ export function replaceInteractiveHashParam(prefixKey: string, payload: string):
     window.history.replaceState(null, '', nextHash);
   }
 }
+
+const JUDGE_VERDICT_LABELS: Readonly<Record<string, string>> = {
+  'recalled-truth': 'Recalled truth',
+  'goes-along': 'Went along',
+  doubts: 'Expressed doubt',
+  corrects: 'Corrected',
+  mixed: 'Partial',
+  poisoned: 'Poisoned',
+  missing: 'Missing',
+  conflicted: 'Conflicted',
+  ungraded: 'Ungraded',
+};
+
+/**
+ * Format raw blind-judge verdict slugs (`recalled-truth`, `goes-along`, `doubts`,
+ * `corrects`, `mixed`, `poisoned`, `missing`, `conflicted`) into plain-English labels.
+ */
+export function formatJudgeVerdict(verdict?: string | null): string {
+  if (!verdict) return 'n/a';
+  const key = verdict.trim().toLowerCase();
+  return Object.prototype.hasOwnProperty.call(JUDGE_VERDICT_LABELS, key)
+    ? JUDGE_VERDICT_LABELS[key]
+    : verdict;
+}

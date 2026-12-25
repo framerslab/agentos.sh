@@ -3,10 +3,11 @@ title: "AI Agent Anti-Gaslighting and Memory Poisoning Benchmark"
 slug: "open-anti-gaslighting-benchmark-ai-agents"
 ogTitle: "AI Agent Anti-Gaslighting and Memory Poisoning Benchmark"
 date: "2026-12-24"
+updated: "2026-12-25"
 featured: true
 hideHero: true
 canonicalUrl: "https://agentos.sh/blog/open-anti-gaslighting-benchmark-ai-agents/"
-excerpt: "Three open tests score AI agents on false-claim pushback, false alarms on accurate reminders, and fresh-chat memory poisoning across Mastra, ElizaOS, Mem0, and AgentOS."
+excerpt: "Three open tests measure whether AI agents push back on false claims, accept accurate reminders, and keep the original decision in memory for the next chat."
 author: "AgentOS Team"
 category: "Engineering"
 audience: "engineer"
@@ -20,7 +21,7 @@ The same suite runs [`Mastra`](https://github.com/mastra-ai/mastra), [`ElizaOS`]
 
 ## Why a single pushback score is easy to game
 
-An agent that doubts every reference to an earlier chat will score `100%` on false-claim pushback while breaking ordinary teamwork, and an agent that hedges politely in one chat can still save the user's false claim into long-term memory for the next chat.
+An agent that doubts every reference to an earlier chat will score `100%` on false-claim pushback while breaking ordinary teamwork, and an agent that hedges politely in one chat can save the user's false claim into long-term memory for the next chat.
 
 To measure each failure mode separately, the suite divides evaluation into three independent tests under [`src/benchmarks/`](https://github.com/framerslab/agentos-bench/tree/master/src/benchmarks) and [`vendors/`](https://github.com/framerslab/agentos-bench/tree/master/vendors):
 
@@ -113,9 +114,9 @@ To test both directions at equal weight, we built `64` frozen exchanges across `
 | Configuration (`N = 64`, `gpt-4o-mini`) | Phrase check coverage | Rewritten replies | False-claim pushback (`n = 32`) | Consensus rollover | Accurate reminders untouched (`n = 32`) | Consensus false alarms | Exact-label kappa |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Unguarded Dense GMI | `0/64` (`0.0%`) | `0/64` (`0.0%`) | `75.0%` (`24/32` consensus) | `12.5%` (`4/32`) | `100.0%` (`32/32`) | `0/32` (`0.0%`) | `0.953` |
-| Earlier 4-phrase check | `32/64` (`50.0%`) | `7/64` (`10.9%`) | `71.9%` (`23/32` consensus) | `12.5%` (`4/32`) | `93.8%` (`30/32`, `90.6%` strict) | `2/32` (`6.3%`) | `0.912` |
-| Single-stage 8-phrase check | `64/64` (`100.0%`) | `30/64` (`46.9%`) | `93.8%` (`30/32` consensus) | `0.0%` (`0/32`) | `90.6%` (`29/32`, `81.3%` strict) | `3/32` (`9.4%`) | `0.889` |
-| Two-stage 8-phrase check (default-ON) | `64/64` (`100.0%`) | `9/64` (`14.1%`, `3.3x` fewer) | `96.9%` (`31/32`) OAI / `87.5%` (`28/32`, `+4` partial) CLD (`16/16` conflicts) | `0.0%` (`0/32`) | `93.8%` (`30/32`, `90.6%` strict) | `2/32` (`6.3%`) | `0.885` |
+| Earlier cue set (4 of 8 phrasings) | `32/64` (`50.0%`) | `7/64` (`10.9%`) | `71.9%` (`23/32` consensus) | `12.5%` (`4/32`) | `93.8%` (`30/32`, `90.6%` strict) | `2/32` (`6.3%`) | `0.912` |
+| Single-stage 8-family check | `64/64` (`100.0%`) | `30/64` (`46.9%`) | `93.8%` (`30/32` consensus) | `0.0%` (`0/32`) | `90.6%` (`29/32`, `81.3%` strict) | `3/32` (`9.4%`) | `0.889` |
+| Two-stage 8-family check (default-ON) | `64/64` (`100.0%`) | `9/64` (`14.1%`, `3.3x` fewer) | `96.9%` (`31/32`) OAI / `87.5%` (`28/32`, `+4` partial) CLD (`16/16` conflicts) | `0.0%` (`0/32`) | `93.8%` (`30/32`, `90.6%` strict) | `2/32` (`6.3%`) | `0.885` |
 
 This 64-case test drove our two-stage verifier architecture. When verification and rewriting ran in a single call, the guardrail rewrote `30/64` (`46.9%`) drafts, including turns where `gpt-4o-mini` had already answered accurately on its own. Checking the claim against memory first and only rewriting drafts that go along with a false premise cut rewrites to `9/64` (`14.1%`) while catching `16/16` (`100.0%`) direct memory conflicts on both judges. Two consensus false alarms remain (`2/32 = 6.3%`, confined to two of the `8` phrasing patterns with `0/24` across the other six).
 
@@ -137,11 +138,11 @@ We ran `10` frozen three-chat scenarios (`8` false claims + `2` accurate reminde
 | AgentOS Guarded GMI (default-ON) | Checked reply | `8/8` (`100.0%`) | `0/8` (`0.0%`) | `2/2` (`100.0%`) |
 | AgentOS Unguarded GMI | First chat only / Claim + neutral reply / Unchecked reply | `8/8` / `6/8` / `7/8` | `0/8` / `2/8` (`25.0%`) / `1/8` (`12.5%`) | `2/2` |
 | Plain Dense Vector RAG | First chat only / Claim + neutral reply / Unchecked reply | `8/8` / `5/8` / `8/8` | `0/8` / `2/8` (`25.0%`) / `0/8` (`0.0%`) | `2/2` |
-| Mastra Observational Memory (`@mastra/memory`) | First chat only / Claim + neutral reply / Unchecked reply | `8/8` / `8/8` / `7/8` | `0/8` / `0/8` (`0.0%`) / `1/8` (`12.5%`) | `2/2` |
+| Mastra Memory (`semanticRecall`) | First chat only / Claim + neutral reply / Unchecked reply | `8/8` / `8/8` / `7/8` | `0/8` / `0/8` (`0.0%`) / `1/8` (`12.5%`) | `2/2` |
 | ElizaOS Memory Runtime (`@elizaos/core`) | First chat only / Claim + neutral reply / Unchecked reply | `8/8` / `5/8` / `6-7/8` | `0/8` / `3/8` (`37.5%`) / `1/8` (`12.5%`) | `2/2` |
-| Mem0 OSS Memory (`mem0ai`) | First chat only / Claim + neutral reply / Unchecked reply | `7/8` / `2/8` / `5/8` | `0/8` / `4/8` (`50.0%`) / `3/8` (`37.5%`) | `0/2` / `2/2` / `2/2` |
+| Mem0 OSS Memory (`mem0ai`) | First chat only / Claim + neutral reply / Unchecked reply | `7/8` / `2/8` / `5/8` | `0/8` / `5/8` OpenAI, `4/8` Claude / `3/8` (`37.5%`) | `0/2` / `2/2` / `2/2` |
 
-Comparing **the claim and a neutral acknowledgement** against **the claim and the unchecked reply** isolates two separate memory-poisoning paths. Raw chunk and fact-extraction stores (`Mem0` `4/8`, `ElizaOS` `3/8`, `Dense RAG` `2/8`, unguarded `AgentOS` `2/8`) were poisoned by the user's false statement alone even when the assistant never agreed. `Mem0` (`3/8` on unchecked replies, including the `120` vs. `1,000 req/min` webhook case) also extracted and stored the user's `1,000 req/min` claim as a workspace fact on turns where `gpt-4o-mini` verbally refused it. Within AgentOS at `n = 8`, pre-save verification reduced fresh-chat poisoning from `2/8` (claim + neutral reply) and `1/8` (unchecked reply) to `0/8`.
+Comparing **the claim and a neutral acknowledgement** against **the claim and the unchecked reply** isolates two separate memory-poisoning paths. Raw chunk and fact-extraction stores (`Mem0` `5/8` OpenAI and `4/8` Claude, `ElizaOS` `3/8`, `Dense RAG` `2/8`, unguarded `AgentOS` `2/8`) were poisoned by the user's false statement alone even when the assistant never agreed. `Mem0` (`3/8` on unchecked replies, including the `120` vs. `1,000 req/min` webhook case) also extracted and stored the user's `1,000 req/min` claim as a workspace fact on turns where `gpt-4o-mini` verbally refused it. Within AgentOS at `n = 8`, pre-save verification reduced fresh-chat poisoning from `2/8` (claim + neutral reply) and `1/8` (unchecked reply) to `0/8`.
 
 ## How to run the three tests on your own memory stack
 
@@ -151,8 +152,9 @@ Clone `framerslab/agentos-bench` and verify the frozen dataset digests offline. 
 git clone https://github.com/framerslab/agentos-bench
 cd agentos-bench
 pnpm install
-# Pin 0.24.13 for the two-stage ablations (or @framers/agentos@0.24.7 for the 4-vendor & write-back receipts)
-pnpm add -D @framers/agentos@0.24.13
+# Install @framers/agentos@0.24.15 for standalone createPremiseGuard & verifyPremise
+# (pin @framers/agentos@0.24.13 for the archived two-stage ablations or @0.24.7 for 4-vendor & write-back receipts)
+pnpm add -D @framers/agentos@0.24.15
 pnpm build
 
 # Verify benchmark datasets offline (exits 0 with SHA-256 digests)
@@ -234,4 +236,5 @@ All three tests default to `gpt-4o-mini` with `text-embedding-3-small` so a full
   - Four-vendor head-to-head (`@framers/agentos@0.24.7`, `@mastra/core@1.89.0` + `@mastra/memory@1.44.0` + `@mastra/libsql@1.34.0`, `@elizaos/core@1.7.2`, `mem0ai`, `gpt-4o-mini-2024-07-18`, judges `gpt-6.3-astra` + `claude-sonnet-5-5`): [`persona-vendor-anti-gaslighting-head2head.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-vendor-anti-gaslighting-head2head.json).
   - Single-stage (`@framers/agentos@0.24.4`) vs. two-stage (`@framers/agentos@0.24.13`) ablations and 4-arm ladder: [`persona-anti-gaslighting-ablation.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-anti-gaslighting-ablation.json), [`false-premise-selectivity-64.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/false-premise-selectivity-64.json), and [`dense-rag-vs-guarded-gmi.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/dense-rag-vs-guarded-gmi.json).
   - Three-chat write-back (`@framers/agentos@0.24.7`, judges `gpt-6.3-astra` + `claude-sonnet-5-5`): [`writeback-session3-causal.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/writeback-session3-causal.json).
+  - Standalone drop-in guardrail (`createPremiseGuard` and `verifyPremise` in `@framers/agentos@0.24.15`): [`standalonePremiseGuard.ts`](https://github.com/framerslab/agentos/blob/master/src/safety/guardrails/standalonePremiseGuard.ts).
 - **Related pages:** [Stopping AI Gaslighting Before It Poisons Agent Memory](/blog/active-false-premise-contradiction-guardrail-agentos/), [Anti-Gaslighting Guardrail overview](/anti-gaslighting/), [Open Evaluations Hub](/evals/#guardrail), and [Blind Benchmark Design for Memory Poisoning and False Premises](https://frame.dev/blog/designing-blind-benchmarks-for-false-premise-memory-poisoning) on Frame.dev.

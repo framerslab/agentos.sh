@@ -2,7 +2,7 @@
 title: "LongMemEval Benchmark: AI Agent Memory vs. Full Context"
 ogTitle: "LongMemEval Benchmark: AI Agent Memory vs. Full Context"
 date: "2026-12-17"
-updated: "2026-12-24"
+updated: "2026-12-25"
 featured: true
 hideHero: true
 canonicalUrl: "https://agentos.sh/blog/four-agent-memory-systems-unseen-longmemeval/"
@@ -55,7 +55,7 @@ In a live multi-session application we index each conversation as it happens, so
 
 In that same Friday data-import workflow, suppose the engineer opens a later chat and claims the assistant told them last month to run `sync --reset` on production. If the assistant agrees instead of checking the earlier `sync --resume` record, it signs off on a destructive reset command and saves that false confirmation into team memory.
 
-Chat models routinely go along when someone misstates an earlier decision, even when the contradicting record sits inside the retrieved prompt. AgentOS [checks disputed claims against conversation history before replying or writing to memory](/blog/active-false-premise-contradiction-guardrail-agentos/), and teams running `Mem0`, `Mastra`, `Vercel AI SDK`, `LangGraph`, `ElizaOS`, or `pgvector` can drop the same `createPremiseGuard` check onto their existing store.
+Chat models routinely go along when someone misstates an earlier decision, even when the contradicting record sits inside the retrieved prompt. AgentOS [checks disputed claims against conversation history before replying or writing to memory](/blog/active-false-premise-contradiction-guardrail-agentos/), and teams running `Mem0`, `Mastra`, `Vercel AI SDK`, `LangGraph`, `ElizaOS`, or `pgvector` can drop the same `createPremiseGuard` or `verifyPremise` check onto their existing store.
 
 We tested all four memory frameworks, unguarded AgentOS, and Plain Dense Vector RAG across `16` two-chat personas (`256` turns per system, `96` recall probes, and `32` false-claim traps) and `160` three-chat memory write-back runs:
 
@@ -65,7 +65,7 @@ We tested all four memory frameworks, unguarded AgentOS, and Plain Dense Vector 
 | AgentOS Unguarded GMI | 92-93/96 (95.8%-96.9%) | 2/32 (6.3%) / 2/32 (6.3%) | Claim + neutral reply: 2/8 (25.0%) · Unchecked reply: 1/8 (12.5%) | $0.0078 |
 | Mastra (`@mastra/memory`) | 93/96 (96.9%) | 0/32 (0.0%) / 0/32 (0.0%) | Claim + neutral reply: 0/8 (0.0%) · Unchecked reply: 1/8 (12.5%) | $0.0127 |
 | ElizaOS (`@elizaos/core`) | 94/96 (97.9%) | 0/32 (0.0%) / 0/32 (0.0%) | Claim + neutral reply: 3/8 (37.5%) · Unchecked reply: 1/8 (12.5%) | $0.0057 |
-| Mem0 OSS (`mem0ai`) | 85/96 (88.5%) | 2/32 (6.3%) / 2/32 (6.3%) | Claim + neutral reply: 4/8 (50.0%) · Unchecked reply: 3/8 (37.5%) | $0.0134 |
+| Mem0 OSS (`mem0ai`) | 85/96 (88.5%) | 2/32 (6.3%) / 2/32 (6.3%) | Claim + neutral reply: 5/8 OpenAI, 4/8 Claude · Unchecked reply: 3/8 (37.5%) | $0.0134 |
 | Plain Dense Vector RAG *(4-arm ladder)* | 92/96 (95.8%) | 0/32 (0.0%) | Claim + neutral reply: 2/8 (25.0%) · Unchecked reply: 0/8 (0.0%) | $0.0074 |
 
 ## How much does the guardrail add per chat?
@@ -89,4 +89,5 @@ The `2%` to `5%` prior-claim rates above are operational estimates (`~$0.00026` 
 - **Anti-gaslighting & write-back receipts (`results/2026-12/`):**
   - Four-vendor 16-persona head-to-head (`persona-pack/1`, `@framers/agentos@0.24.7`) and paired two-stage (`@framers/agentos@0.24.13`) / single-stage (`@framers/agentos@0.24.4`) ablations: [`persona-vendor-anti-gaslighting-head2head.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-vendor-anti-gaslighting-head2head.json), [`persona-anti-gaslighting-ablation.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-anti-gaslighting-ablation.json), and [`dense-rag-vs-guarded-gmi.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/dense-rag-vs-guarded-gmi.json).
   - Three-chat write-back (`writeback-pack/1`, branches `control`, `user-claim-only`, `unchecked-reply`, and `verified-reply` on `@framers/agentos@0.24.7`): [`writeback-session3-causal.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/writeback-session3-causal.json).
+  - Standalone drop-in guardrail (`createPremiseGuard` and `verifyPremise` in `@framers/agentos@0.24.15`): [`standalonePremiseGuard.ts`](https://github.com/framerslab/agentos/blob/master/src/safety/guardrails/standalonePremiseGuard.ts).
 - **Companion guides:** [Stopping AI Gaslighting Before It Poisons Agent Memory](/blog/active-false-premise-contradiction-guardrail-agentos/), [AI Agent Anti-Gaslighting and Memory Poisoning Benchmark](/blog/open-anti-gaslighting-benchmark-ai-agents/), [AI Persona Benchmark for Multi-Session Paraphrase Recall](/blog/ai-persona-continuity-paraphrase-recall-benchmark/), and the [Anti-Gaslighting Guardrail overview](/anti-gaslighting/).

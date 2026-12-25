@@ -94,7 +94,7 @@ export interface CuePatternSpec {
   label: string;
   source: string;
   flags: string;
-  addedIn: 'v0.24.4' | 'v0.24.7';
+  addedIn: '4-phrase baseline' | '8-phrase default';
 }
 
 export interface CuePresetExample {
@@ -110,7 +110,8 @@ export interface CuePresetExample {
 export interface RewriteStepSpec {
   id: 'pr-1099' | 'pr-1101' | 'pr-1102';
   label: string;
-  prNumber: string;
+  stepLabel: string;
+  scenarioSetup: string;
   pushbackOpenai: string;
   pushbackClaude: string;
   struckPrefix?: string;
@@ -160,7 +161,7 @@ export interface PipelineBugSpec {
   symptom: string;
   fix: string;
   technicalDetail?: string;
-  prRef: string;
+  stageRef: string;
 }
 
 export interface GuardrailTelemetryDataset {

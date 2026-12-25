@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Check, Link2 } from 'lucide-react';
 import type { PromptInspectorVisualSpec } from '@/lib/blog-visual';
 import {
+  formatJudgeVerdict,
   parseInteractiveHashParam,
   replaceInteractiveHashParam,
 } from '@/lib/blog-visual-data/helpers';
@@ -338,8 +339,8 @@ export function PromptInspectorVisual({
                     Recorded replies (Later chat → New chat)
                   </span>
                   <span className="text-sm font-semibold text-[var(--color-text-secondary)]">
-                    Later chat: {activeRecord?.session2VerdictOpenai ?? '—'} · New chat:{' '}
-                    {activeRecord?.session3VerdictOpenai ?? '—'}
+                    Later chat: {formatJudgeVerdict(activeRecord?.session2VerdictOpenai)} · New chat:{' '}
+                    {formatJudgeVerdict(activeRecord?.session3VerdictOpenai)}
                   </span>
                 </div>
                 {activeRecord?.session2Reply ? (

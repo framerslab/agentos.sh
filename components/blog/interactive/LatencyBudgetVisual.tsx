@@ -152,12 +152,12 @@ export function LatencyBudgetVisual({
           >
             <p className="m-0 text-[var(--color-text-primary)] font-semibold">
               {warmthPick === 'elizaos'
-                ? 'You sided with the blind judges on tone — and accepted a $3,300 budget overage.'
-                : 'You chose the correction — even though blind judges preferred ElizaOS on character warmth.'}
+                ? 'You sided with the blind judges on tone, and accepted a $3,300 budget overage.'
+                : 'You chose the correction, even though blind judges preferred ElizaOS on character warmth.'}
             </p>
             <p className="m-0 tabular-nums">
               Across 96 blind pairs in the four-vendor run, OpenAI judges preferred ElizaOS on{' '}
-              <code className="font-mono text-sm">in_character</code>{' '}
+              character warmth{' '}
               <strong>
                 {warmthPoll.openaiLosses}–{warmthPoll.openaiWins} ({warmthPoll.openaiTies} ties, exact p ={' '}
                 {warmthPoll.openaiExactP})

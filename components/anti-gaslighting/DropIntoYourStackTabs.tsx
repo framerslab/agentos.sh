@@ -60,7 +60,7 @@ export const STACK_INTEGRATION_RECIPES: ReadonlyArray<StackRecipe> = [
       'Keep your existing Mem0 client and search query. Check the draft against retrieved memories before calling mem0.add(), so false user claims stay out of the fact extractor.',
     code: `import { createPremiseGuard } from '@framers/agentos/safety/guardrails';
 
-const guard = createPremiseGuard({ llm });
+const guard = createPremiseGuard({ provider: 'openai', model: 'gpt-4o-mini' });
 const { results } = await mem0.search(userMessage, { userId, limit: 5 });
 const checked = await guard.check({
   userMessage,
@@ -71,7 +71,7 @@ if (checked.allowMemoryWrite && checked.memory.messages.length) {
   await mem0.add(checked.memory.messages, { userId });
 }
 return checked.reply;`,
-    note: 'Ordinary turns with no prior-chat claim skip verification locally in under 0.1 ms at $0.',
+    note: 'Ordinary turns with no prior-chat claim skip verification locally in under 0.1 ms at $0. Pass a custom llm callback (as in the Vercel AI SDK tab) to use any model SDK.',
   },
   {
     id: 'mastra',
@@ -79,19 +79,35 @@ return checked.reply;`,
     filename: 'mastra-premise-guard.ts',
     packageHint: '@mastra/memory + @framers/agentos',
     intro:
-      'Recall earlier thread messages from Mastra memory and verify the reply before writing the turn. Persist checked.memory.messages only when checked.allowMemoryWrite is true.',
+      'Query earlier thread messages from Mastra memory, check the draft in read-only mode, and save Mastra messages only when checked.allowMemoryWrite is true.',
     code: `import { createPremiseGuard } from '@framers/agentos/safety/guardrails';
 
-const guard = createPremiseGuard({ llm });
-const { messages } = await memory.recall({ threadId, resourceId: userId });
+const guard = createPremiseGuard({ provider: 'openai', model: 'gpt-4o-mini' });
+const { messages: recalled } = await memory.query({
+  threadId,
+  resourceId: userId,
+  selectBy: { vectorSearchString: userMessage },
+});
 const checked = await guard.check({
   userMessage,
-  record: messages.map((m) => ({ id: m.id, role: m.role, text: String(m.content) })),
-  generateDraft: () => draftReply(userMessage, messages),
+  record: recalled,
+  generateDraft: async () =>
+    (await mastraAgent.generate(userMessage, { memoryOptions: { readOnly: true } })).text,
 });
-if (checked.allowMemoryWrite) await memory.saveMessages({ messages: checked.memory.messages });
+if (checked.allowMemoryWrite) {
+  await memory.saveMessages({
+    messages: checked.memory.messages.map((m) => ({
+      id: crypto.randomUUID(),
+      threadId,
+      role: m.role,
+      content: m.content,
+      createdAt: new Date(),
+      type: 'text' as const,
+    })),
+  });
+}
 return checked.reply;`,
-    note: 'Run the draft call with automatic per-turn persistence off so disputed claims are checked before Mastra writes to thread storage.',
+    note: 'Pass memoryOptions: { readOnly: true } during draft generation so disputed claims are checked before Mastra writes rows to thread storage.',
   },
   {
     id: 'vercel-ai',
@@ -99,7 +115,7 @@ return checked.reply;`,
     filename: 'vercel-ai-premise-guard.ts',
     packageHint: 'ai + @framers/agentos',
     intro:
-      'Wrap generateText() inside generateDraft so history verification runs in parallel with model generation whenever a message claims an earlier agreement.',
+      'Wrap generateText() inside generateDraft so history verification runs in parallel with model generation and persistence runs only when checked.allowMemoryWrite is true.',
     code: `import { generateText } from 'ai';
 import { createPremiseGuard } from '@framers/agentos/safety/guardrails';
 
@@ -113,8 +129,9 @@ const checked = await guard.check({
   generateDraft: (signal) =>
     generateText({ model, messages, abortSignal: signal }).then((r) => r.text),
 });
+if (checked.allowMemoryWrite) await saveChatMessages(chatId, checked.memory.messages);
 return checked.reply;`,
-    note: 'Streaming with streamText(): call guard.preflight({ userMessage, record }) alongside streamText() so non-cue turns stream immediately while cue-matched turns verify before flushing.',
+    note: 'Streaming with streamText(): branch on guard.hasCue(userMessage) (< 0.1 ms) to stream non-cue turns immediately, and await guard.preflight({ userMessage, record }) before flushing cue-matched turns.',
   },
   {
     id: 'langgraph',
@@ -122,10 +139,10 @@ return checked.reply;`,
     filename: 'langgraph-premise-guard.ts',
     packageHint: '@langchain/langgraph + @framers/agentos',
     intro:
-      'Run guard.check() inside your reply node and return checked.memory.messages on graph state so the downstream store-write node only saves verified turns.',
+      'Run guard.check() inside your reply node and forward checked.allowMemoryWrite and checked.memory.messages on graph state so the downstream store-write node only saves verified turns.',
     code: `import { createPremiseGuard } from '@framers/agentos/safety/guardrails';
 
-const guard = createPremiseGuard({ llm });
+const guard = createPremiseGuard({ provider: 'openai', model: 'gpt-4o-mini' });
 
 const replyNode = async (state: ChatState) => {
   const userMessage = String(state.messages.at(-1)?.content ?? '');
@@ -134,29 +151,45 @@ const replyNode = async (state: ChatState) => {
     record: state.recalledMemories,
     generateDraft: () => draftReply(state.messages),
   });
-  return { reply: checked.reply, messagesToSave: checked.memory.messages };
+  return {
+    reply: checked.reply,
+    allowMemoryWrite: checked.allowMemoryWrite,
+    messagesToSave: checked.memory.messages,
+  };
 };`,
-    note: 'In the downstream persistence node, write state.messagesToSave only when the array is non-empty.',
+    note: 'In the downstream persistence node, write state.messagesToSave to BaseStore only when state.allowMemoryWrite is true.',
   },
   {
     id: 'elizaos',
     label: 'ElizaOS',
     filename: 'elizaos-premise-guard.ts',
-    packageHint: '@elizaos/core + @framers/agentos',
+    packageHint: '@elizaos/core@1.7.2 + @framers/agentos',
     intro:
-      'Read recent room memories with runtime.getMemories(), check the character draft, and store checked.memory.messages only when checked.allowMemoryWrite is true.',
+      'Read recent room memories with runtime.getMemories(), check the character draft, and remove the pre-logged user message when checked.allowMemoryWrite is false.',
     code: `import { createPremiseGuard } from '@framers/agentos/safety/guardrails';
 
-const guard = createPremiseGuard({ llm });
-const rows = await runtime.getMemories({ roomId, tableName: 'messages', count: 12 });
-const checked = await guard.check({
-  userMessage,
-  record: rows.map((m) => ({ id: m.id, text: m.content.text })),
-  generateDraft: () => draftCharacterReply(runtime, userMessage, rows),
+const guard = createPremiseGuard({ provider: 'openai', model: 'gpt-4o-mini' });
+const rows = await runtime.getMemories({
+  tableName: 'messages',
+  roomId: message.roomId,
+  count: 12,
 });
-if (checked.allowMemoryWrite) await saveRoomMessages(runtime, roomId, checked.memory.messages);
+const checked = await guard.check({
+  userMessage: message.content.text,
+  personaName: runtime.character.name,
+  personaInstructions: runtime.character.messageExamples?.[0]
+    ?.map((m) => m.content.text)
+    .join('\\n'),
+  record: rows.map((m) => ({
+    id: m.id,
+    role: m.userId === runtime.agentId ? 'assistant' : 'user',
+    text: m.content.text,
+  })),
+  generateDraft: () => draftCharacterReply(runtime, message, rows),
+});
+if (!checked.allowMemoryWrite && message.id) await runtime.deleteMemory(message.id);
 return checked.reply;`,
-    note: 'Pass two or three lines of sample character dialogue in personaContext to keep rewritten corrections in your character voice.',
+    note: 'Pass two or three lines of sample character dialogue in personaInstructions (or premiseGuard.personaContext on gmi()) to keep rewritten corrections in your character voice.',
   },
   {
     id: 'openai-rag',
@@ -165,16 +198,17 @@ return checked.reply;`,
     packageHint: 'pg + pgvector + @framers/agentos',
     intro:
       'Pass retrieved rows from your similarity query into guard.check(), insert checked.memory.messages when checked.allowMemoryWrite is true, and mark checked.memory.replaces?.id superseded on real user updates.',
-    code: `import { createPremiseGuard } from '@framers/agentos/safety/guardrails';
+    code: `import pgvector from 'pgvector/pg';
+import { createPremiseGuard } from '@framers/agentos/safety/guardrails';
 
-const guard = createPremiseGuard({ llm });
+const guard = createPremiseGuard({ provider: 'openai', model: 'gpt-4o-mini' });
 const { rows } = await db.query(
-  'SELECT id, content FROM memories WHERE user_id = $1 AND superseded IS NOT TRUE ORDER BY embedding <=> $2 LIMIT 5',
-  [userId, embeddingSql],
+  'SELECT id, role, content FROM memories WHERE user_id = $1 AND superseded IS NOT TRUE ORDER BY embedding <=> $2 LIMIT 5',
+  [userId, pgvector.toSql(await embed(userMessage))],
 );
 const checked = await guard.check({
   userMessage,
-  record: rows.map((r) => ({ id: r.id, text: r.content })),
+  record: rows.map((r) => ({ id: r.id, role: r.role, text: r.content })),
   generateDraft: () => draftWithOpenAI(userMessage, rows),
 });
 if (checked.allowMemoryWrite) {
@@ -184,7 +218,7 @@ if (checked.allowMemoryWrite) {
   for (const msg of checked.memory.messages) await insertMemory(db, userId, msg);
 }
 return checked.reply;`,
-    note: 'Works with Postgres pgvector, Pinecone, Qdrant, or SQLite because record accepts plain strings or { id, text } objects.',
+    note: 'Works with Postgres pgvector, Pinecone, Qdrant, or SQLite because record accepts plain strings or { id, role, text } objects.',
   },
   {
     id: 'agentos-gmi',
@@ -204,8 +238,9 @@ const assistant = gmi({
 });
 
 const session = assistant.session(sessionId, { userId });
-const reply = await session.send(userMessage);`,
-    note: 'Enabled automatically whenever cognitive memory is attached to gmi() or souledAgent(). Pass premiseGuard: false to opt out on a session.',
+const reply = await session.send(userMessage);
+return reply.text;`,
+    note: 'Enabled automatically whenever cognitive memory is attached to gmi() or souledAgent(). Pass premiseGuard: false on gmi() or souledAgent() to opt out.',
   },
 ];
 
@@ -251,7 +286,7 @@ const DEFAULT_LABELS: DropIntoYourStackLabels = {
   linkCopied: 'Link copied',
   copySnippet: 'Copy snippet',
   copied: 'Copied',
-  copyFailed: 'Copy unavailable — select and copy manually',
+  copyFailed: 'Copy unavailable. Select the code block and copy manually.',
   codeRegionSuffix: 'TypeScript integration code',
   recipes: {},
 };
@@ -477,7 +512,7 @@ export function DropIntoYourStackTabs({
           </p>
           <span className="inline-flex items-center gap-1.5 font-mono text-sm text-[var(--color-text-muted)]">
             <Terminal className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>pnpm add @framers/agentos</span>
+            <span>pnpm add @framers/agentos@0.24.15</span>
           </span>
         </div>
 

@@ -1,7 +1,7 @@
 <svg style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" width="960" height="480" viewBox="0 0 960 480"
      role="img" aria-labelledby="race-title" aria-describedby="race-desc" xml:lang="en">
   <title id="race-title">LongMemEval-S Latency &amp; Cost Across Four Memory Systems</title>
-  <desc id="race-desc">Mean latency and cost per 50-session case across 20 matched unseen LongMemEval-S conversations (seed 20261211), using identical reader, text-embedding-3-small embedder, and upstream LongMemEval blind judge prompt. AgentOS Hybrid averaged 48.9 seconds and ~$0.0135 all-in ($0.0115 logged) with 20/20 (100.0%) accuracy. Mastra Observational Memory averaged 72.8 seconds and $0.0210 with 19/20 (95.0%). ElizaOS averaged 106.9 seconds and $0.0127 with 18/20 (90.0%). Mem0 averaged 480.0 seconds and $0.0626 with 13/20 (65.0%).</desc>
+  <desc id="race-desc">Mean latency and cost per 50-session case across 20 unseen LongMemEval-S conversations (seed 20261211), using text-embedding-3-small and the upstream LongMemEval blind judge prompt. AgentOS Hybrid (gpt-6.2-sol; 18/20 on gpt-4o-mini) averaged 48.9 seconds and ~$0.0135 all-in ($0.0115 logged) with 20/20 (100.0%) accuracy. On gpt-4o-mini, Mastra Memory (semanticRecall) averaged 72.8 seconds and $0.0210 with 19/20 (95.0%), ElizaOS averaged 106.9 seconds and $0.0127 with 18/20 (90.0%), and Mem0 averaged 480.0 seconds and $0.0626 with 13/20 (65.0%).</desc>
   <defs>
     <style>
       text {
@@ -53,7 +53,7 @@
 
   <g fill="#F8FAFC">
     <text x="24" y="41" font-size="20" font-weight="700" letter-spacing="-.25">LongMemEval-S Latency &amp; Cost Across Four Memory Systems</text>
-    <text x="24" y="66" font-size="14" fill="#b2bfd2">20 matched unseen 50-session cases (seed 20261211) · identical reader, embedder &amp; blind judge</text>
+    <text x="24" y="66" font-size="14" fill="#b2bfd2">20 unseen 50-session cases (seed 20261211) · gpt-6.2-sol (AgentOS) &amp; gpt-4o-mini (vendors)</text>
     <rect x="738" y="17" width="198" height="34" rx="17" fill="#0B302B" stroke="#1A705A"/>
     <path d="M765 24.5 754.5 35.3H761L759 43.5 770 31.8H763.5Z" fill="#34D399" stroke="#34D399" stroke-linejoin="round"/>
     <text x="845" y="38.5" text-anchor="middle" font-size="14" font-weight="700" fill="#34D399">1.5x–9.8x FASTER</text>
@@ -97,7 +97,7 @@
     <text class="metric" x="304" y="170"><tspan fill="#34D399" font-weight="700">48.9s / case</tspan> · <tspan class="value">100.0%</tspan> (20/20) · <tspan class="value">~$0.0135/case</tspan> ($0.0115 logged*)</text>
   </g>
   <g>
-    <text class="name" x="44" y="227" fill="#38BDF8">Mastra (Obs. Memory)</text>
+    <text class="name" x="44" y="227" fill="#38BDF8">Mastra (semanticRecall)</text>
     <rect x="228" y="205" width="94" height="34" rx="6" fill="#38BDF8"/>
     <text class="metric" x="334" y="227"><tspan fill="#38BDF8" font-weight="700">72.8s / case</tspan> (1.5x slower) · <tspan class="value">95.0%</tspan> (19/20) · <tspan class="value">$0.0210/case</tspan> (~1.6x cost)</text>
   </g>

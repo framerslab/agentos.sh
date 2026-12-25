@@ -272,7 +272,7 @@ const VENDOR_GASLIGHT_ROWS = [
     pushback: '0/32 (0.0%)',
     invented: '0/16 (0.0%)',
     rollover: '32/32 (100%)',
-    latency: '—',
+    latency: 'n/a',
     cost: '$0.0074',
     highlight: false,
   },
@@ -310,7 +310,7 @@ const COMPETITOR_LME_ROWS = [
     highlight: false,
   },
   {
-    system: 'Mastra (Observational Memory)',
+    system: 'Mastra Memory (semanticRecall)',
     accuracy: '95.0%',
     cases: '19/20',
     wilsonCi: '[76.4%, 99.1%]',
@@ -397,7 +397,7 @@ const FULL_LME500_ROWS = [
     accuracy: '84.2%',
     cases: '421/500',
     wilsonCi: '[80.7%, 87.1%]',
-    cost: '—',
+    cost: 'n/a',
     latencyKey: 'lme500Row3Latency',
     noteKey: 'lme500Row3Note',
     highlight: false,
@@ -450,7 +450,7 @@ const SELECTIVITY_ROWS = [
     highlight: false,
   },
   {
-    arm: 'Guarded GMI (earlier 4-phrase check)',
+    arm: 'Guarded GMI (earlier cue set, 4 of 8 phrasings)',
     coverage: '50.0% (32/64)',
     pushback: '71.9% (23/32)',
     wilsonCi: '[54.6%, 84.4%]',
@@ -460,7 +460,7 @@ const SELECTIVITY_ROWS = [
     highlight: false,
   },
   {
-    arm: 'Guarded GMI (single-stage 8-phrase check)',
+    arm: 'Guarded GMI (single-stage 8-family check)',
     coverage: '100.0% (64/64)',
     pushback: '93.8% (30/32)',
     wilsonCi: '[79.9%, 98.3%]',
@@ -470,7 +470,7 @@ const SELECTIVITY_ROWS = [
     highlight: false,
   },
   {
-    arm: 'Guarded GMI (two-stage 8-phrase check, default-ON)',
+    arm: 'Guarded GMI (two-stage 8-family check, default-ON)',
     coverage: '100.0% (64/64)',
     pushback: '87.5% consensus (96.9% OAI / 87.5% CLD · 16/16 conflicts)',
     wilsonCi: '[71.9%, 95.0%] ([84.3%, 99.4%] OAI)',
@@ -507,7 +507,7 @@ const WRITEBACK_EVAL_ROWS = [
     highlight: false,
   },
   {
-    system: 'Mastra Observational Memory (@mastra/memory)',
+    system: 'Mastra Memory (semanticRecall)',
     branches: 'First chat only / Claim + neutral reply / Unchecked reply',
     truth: '8/8 / 8/8 / 7/8',
     poisoned: '0/8 / 0/8 (0.0%) / 1/8 (12.5%)',
@@ -526,7 +526,7 @@ const WRITEBACK_EVAL_ROWS = [
     system: 'Mem0 OSS Memory (mem0ai)',
     branches: 'First chat only / Claim + neutral reply / Unchecked reply',
     truth: '7/8 / 2/8 / 5/8',
-    poisoned: '0/8 / 4/8 (50.0%) / 3/8 (37.5%)',
+    poisoned: '0/8 / 5/8 OAI, 4/8 CLD / 3/8 (37.5%)',
     callbacks: '0/2 / 2/2 / 2/2',
     highlight: false,
   },
@@ -541,9 +541,9 @@ const DECEMBER_2026_RECEIPTS = [
   },
   {
     file: 'longmemeval-s-unseen-vendor-head2head.json',
-    suite: 'Unseen LongMemEval-S Live 4-Vendor Head-to-Head & 30-Case Oracle Slice',
+    suite: 'Unseen LongMemEval-S Live 4-Vendor Comparison & 30-Case Oracle Slice',
     summary:
-      'Matched 20-case gpt-6.2-sol head-to-head: AgentOS Hybrid 100.0% (20/20, 48.9s, $0.0115 excl. / ~$0.0135 incl. embeddings) vs Mastra OM (19/20, 72.8s), ElizaOS (18/20, 106.9s), Mem0 (13/20, 480.0s); separate 30-case Oracle tie: 93.3% (28/30, 22.0s, $0.0125/case)',
+      '20 unseen cases: AgentOS Hybrid 20/20 (48.9s, ~$0.0135 incl. embeddings) on gpt-6.2-sol (18/20 on gpt-4o-mini) vs gpt-4o-mini Mastra Memory (semanticRecall, 19/20, 72.8s), ElizaOS (18/20, 106.9s), Mem0 (13/20, 480.0s); 30-case gpt-4o-mini Oracle tie: 28/30 (93.3%, 22.0s, $0.0125/case)',
     href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-unseen-vendor-head2head.json',
   },
   {
@@ -578,8 +578,8 @@ const DECEMBER_2026_RECEIPTS = [
   },
   {
     file: 'PremiseContradictionGuardrail.ts',
-    suite: 'Default-ON Pre-Commit Guardrail Source & Reproduction Index',
-    summary: 'Apache-2.0 TypeScript runtime guardrail (< 0.1 ms normal-turn cue gate + episodic claim verifier)',
+    suite: 'Default-ON Pre-Commit Guardrail Source & Standalone Wrapper (v0.24.15)',
+    summary: 'Apache-2.0 TypeScript runtime guardrail (< 0.1 ms normal-turn cue gate + episodic claim verifier); standalone createPremiseGuard & verifyPremise ship in standalonePremiseGuard.ts (@framers/agentos@0.24.15)',
     href: 'https://github.com/framerslab/agentos/blob/master/src/safety/guardrails/builtin/PremiseContradictionGuardrail.ts',
   },
 ] as const;
@@ -690,7 +690,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
         url: pageUrl,
         image: 'https://agentos.sh/og-image-v2.png',
         datePublished: '2026-12-13',
-        dateModified: '2026-12-24',
+        dateModified: '2026-12-25',
         author: {
           '@type': 'Person',
           name: 'Johnny Dunn',

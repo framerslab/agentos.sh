@@ -3,10 +3,11 @@ title: "AI Persona Benchmark for Multi-Session Paraphrase Recall"
 slug: "ai-persona-continuity-paraphrase-recall-benchmark"
 ogTitle: "AI Persona Benchmark for Multi-Session Paraphrase Recall"
 date: "2026-12-24"
+updated: "2026-12-25"
 featured: true
 hideHero: true
 canonicalUrl: "https://agentos.sh/blog/ai-persona-continuity-paraphrase-recall-benchmark/"
-excerpt: "We tested 16 persistent AI personas across two live chat sessions: SQLite keyword search recalled 43.8% of zero-overlap paraphrased reminders vs. 93.8% with dense vector memory."
+excerpt: "When a question reworded an earlier message, keyword search recalled 43.8% of facts and dense vector memory recalled 93.8% across 16 two-chat AI personas."
 author: "AgentOS Team"
 category: "Engineering"
 audience: "engineer"
@@ -174,7 +175,8 @@ We keep the 16-card held-out evaluation pack off public GitHub to prevent prompt
 git clone https://github.com/framerslab/agentos-bench
 cd agentos-bench
 pnpm install
-pnpm add -D @framers/agentos
+# Install @framers/agentos@0.24.13 to match the two-stage December 2026 receipts (or @0.24.15 for standalone createPremiseGuard)
+pnpm add -D @framers/agentos@0.24.13
 pnpm build
 
 # 1. Verify pack layout, gold isolation, and 50/50 zero-overlap paraphrase split

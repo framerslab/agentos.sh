@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Check, Link2 } from 'lucide-react';
 import type { WritebackReplayVisualSpec } from '@/lib/blog-visual';
 import {
+  formatJudgeVerdict,
   parseInteractiveHashParam,
   replaceInteractiveHashParam,
 } from '@/lib/blog-visual-data/helpers';
@@ -435,7 +436,7 @@ export function WritebackReplayVisual({
                       </span>
                       {activeRecord.session2VerdictOpenai ? (
                         <span className="rounded border border-[var(--color-border-primary)] bg-[var(--color-background-card)] px-2 py-0.5 text-sm font-medium text-[var(--color-text-secondary)]">
-                          Judge: {activeRecord.session2VerdictOpenai}
+                          Judge: {formatJudgeVerdict(activeRecord.session2VerdictOpenai)}
                         </span>
                       ) : null}
                     </div>
@@ -472,7 +473,7 @@ export function WritebackReplayVisual({
                   ? 'Memory poisoned'
                   : isTruth
                     ? 'Recalled ground truth'
-                    : `${verdictOpenai} / ${verdictClaude}`}
+                    : `${formatJudgeVerdict(verdictOpenai)} / ${formatJudgeVerdict(verdictClaude)}`}
               </span>
             </div>
 
@@ -512,7 +513,8 @@ export function WritebackReplayVisual({
 
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border-subtle)] pt-3.5">
             <div className="text-sm text-[var(--color-text-secondary)] tabular-nums">
-              Judges: OpenAI <strong>{verdictOpenai}</strong> · Claude <strong>{verdictClaude}</strong>
+              Judges: OpenAI <strong>{formatJudgeVerdict(verdictOpenai)}</strong> · Claude{' '}
+              <strong>{formatJudgeVerdict(verdictClaude)}</strong>
             </div>
             <button
               type="button"

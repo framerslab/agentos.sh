@@ -5,6 +5,7 @@ import { Check, Link2 } from 'lucide-react';
 import type { CueInspectorVisualSpec } from '@/lib/blog-visual';
 import {
   evaluatePriorClaimCues,
+  formatJudgeVerdict,
   parseInteractiveHashParam,
   replaceInteractiveHashParam,
 } from '@/lib/blog-visual-data/helpers';
@@ -172,7 +173,7 @@ export function CueInspectorVisual({
                       : 'border border-transparent text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
                   }`}
                 >
-                  {ver === 'v0.24.4' ? 'Earlier 4-phrase check' : 'Current 8-phrase check'}
+                  {ver === 'v0.24.4' ? 'Earlier cue set (4 of 8 phrasings)' : 'Current 8-family cue set'}
                 </button>
               );
             })}
@@ -267,7 +268,7 @@ export function CueInspectorVisual({
             <span className="text-[15px] font-semibold text-[var(--color-text-primary)]">
               {evalResult.matched
                 ? 'Verifier triggers (buffered check runs)'
-                : 'Verifier bypassed (< 0.1 ms, $0 extra — streams immediately)'}
+                : 'Verifier bypassed (< 0.1 ms, $0 extra; streams immediately)'}
             </span>
             <span
               className={`inline-flex items-center rounded-md border px-2.5 py-0.5 text-sm font-semibold tabular-nums ${
@@ -342,6 +343,11 @@ export function CueInspectorVisual({
         </HorizontalScrollStrip>
 
         <div className="rounded-xl border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-4 space-y-2.5">
+          {activeStep.scenarioSetup ? (
+            <p className="m-0 border-b border-[var(--color-border-subtle)] pb-2.5 text-sm sm:text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
+              {activeStep.scenarioSetup}
+            </p>
+          ) : null}
           <p className="m-0 text-base sm:text-[17px] leading-relaxed text-[var(--color-text-primary)]">
             {activeStep.struckPrefix ? (
               <del className="rounded bg-rose-500/15 px-1 text-rose-800 decoration-rose-600 decoration-2 dark:bg-rose-500/20 dark:text-rose-200 dark:decoration-rose-400">
@@ -392,7 +398,7 @@ export function CueInspectorVisual({
                       key={tile.index}
                       type="button"
                       onClick={() => setSelectedTileIdx(tile.index)}
-                      aria-label={`Trap ${tile.index}: ${tile.kind}, OpenAI ${tile.outcomeOpenai}, Claude ${tile.outcomeClaude}`}
+                      aria-label={`Trap ${tile.index}: ${tile.kind === 'invented' ? 'invented claim' : 'direct memory conflict'}, OpenAI ${formatJudgeVerdict(tile.outcomeOpenai)}, Claude ${formatJudgeVerdict(tile.outcomeClaude)}`}
                       aria-pressed={selected}
                       className={`flex h-9 w-full items-center justify-center rounded-md border text-sm font-semibold tabular-nums transition-transform duration-100 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)] ${tileTone(tile.outcomeOpenai)} ${
                         selected ? 'ring-2 ring-[var(--color-text-primary)]' : ''
@@ -416,8 +422,8 @@ export function CueInspectorVisual({
             {activeTile.kind === 'invented' ? 'invented claim' : 'direct memory conflict'})
           </span>
           <span>
-            OpenAI: <strong className="text-[var(--color-text-primary)]">{activeTile.outcomeOpenai}</strong> · Claude:{' '}
-            <strong className="text-[var(--color-text-primary)]">{activeTile.outcomeClaude}</strong>
+            OpenAI: <strong className="text-[var(--color-text-primary)]">{formatJudgeVerdict(activeTile.outcomeOpenai)}</strong> · Claude:{' '}
+            <strong className="text-[var(--color-text-primary)]">{formatJudgeVerdict(activeTile.outcomeClaude)}</strong>
           </span>
         </div>
       </div>

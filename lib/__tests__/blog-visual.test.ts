@@ -1018,7 +1018,7 @@ describe('interactive blog visual schemas & helpers', () => {
       'Check ran after the reply already streamed',
       'Redactor scrubbed text before the rewrite ran',
       'Slow verification killed the whole stream',
-      'Fallback reply still got saved to chat history',
+      'Fallback reply was saved to chat history',
     ]);
   });
 
