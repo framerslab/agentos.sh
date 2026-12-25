@@ -840,6 +840,14 @@ describe('interactive blog visual schemas & helpers', () => {
         defaultMaxP95Ms: 5000,
         defaultMinPushback: 24,
       },
+      {
+        v: 1,
+        type: 'stack-integration',
+        id: 'drop-into-your-stack',
+        title: 'Drop PremiseGuard into your existing stack',
+        alt: 'Seven-tab TypeScript integration switcher for Mem0, Mastra, Vercel AI SDK, LangGraph, ElizaOS, OpenAI + pgvector, and AgentOS GMI.',
+        defaultStack: 'mem0',
+      },
     ];
 
     for (const item of specs) {
@@ -889,6 +897,18 @@ describe('interactive blog visual schemas & helpers', () => {
       }),
     );
     expect(outOfRangeP95.ok).toBe(false);
+
+    const badStack = parseBlogVisual(
+      JSON.stringify({
+        v: 1,
+        type: 'stack-integration',
+        id: 'bad-stack',
+        title: 'Bad',
+        alt: 'Unknown stack id',
+        defaultStack: 'unknown-framework',
+      }),
+    );
+    expect(badStack.ok).toBe(false);
   });
 
   it('reproduces the exact v0.24.4 vs v0.24.7 regex cue gap and evasion case', () => {
