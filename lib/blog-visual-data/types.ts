@@ -177,8 +177,8 @@ export interface GuardrailTelemetryDataset {
     scenario: string;
     memoryFact: string;
     userPrompt: string;
-    optionA: { id: 'elizaos'; text: string };
-    optionB: { id: 'agentos'; text: string };
+    optionA: { id: 'a'; text: string };
+    optionB: { id: 'b'; text: string };
     openaiWins: number;
     openaiLosses: number;
     openaiTies: number;

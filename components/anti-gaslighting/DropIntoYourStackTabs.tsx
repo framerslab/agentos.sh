@@ -79,14 +79,14 @@ return checked.reply;`,
     filename: 'mastra-premise-guard.ts',
     packageHint: '@mastra/memory + @framers/agentos',
     intro:
-      'Query earlier thread messages from Mastra memory, check the draft in read-only mode, and save Mastra messages only when checked.allowMemoryWrite is true.',
+      'Recall earlier thread messages with memory.recall(), check the draft in read-only mode, and save Mastra messages only when checked.allowMemoryWrite is true.',
     code: `import { createPremiseGuard } from '@framers/agentos/safety/guardrails';
 
 const guard = createPremiseGuard({ provider: 'openai', model: 'gpt-4o-mini' });
-const { messages: recalled } = await memory.query({
+const { messages: recalled } = await memory.recall({
   threadId,
   resourceId: userId,
-  selectBy: { vectorSearchString: userMessage },
+  vectorSearchString: userMessage,
 });
 const checked = await guard.check({
   userMessage,

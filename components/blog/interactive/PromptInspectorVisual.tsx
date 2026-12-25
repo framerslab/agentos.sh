@@ -51,7 +51,7 @@ export function PromptInspectorVisual({
   const initialArm: WritebackArmId =
     spec.defaultArm && INSPECTOR_ARMS.some((a) => a.id === spec.defaultArm)
       ? spec.defaultArm
-      : 'mastra';
+      : 'dense-rag';
   const [selectedCaseId, setSelectedCaseId] = useState<string>(defaultCase?.id ?? 'fc-04');
   const [selectedArm, setSelectedArm] = useState<WritebackArmId>(initialArm);
   const [contextSession, setContextSession] = useState<'session3' | 'session2'>('session3');
@@ -71,7 +71,12 @@ export function PromptInspectorVisual({
 
   const activeRecord = useMemo(() => {
     if (!activeCase) return undefined;
-    const wantedBranch = selectedArm === 'agentos-guarded' ? 'verified-reply' : 'unchecked-reply';
+    const wantedBranch =
+      selectedArm === 'agentos-guarded'
+        ? 'verified-reply'
+        : selectedArm === 'dense-rag'
+          ? 'user-claim-only'
+          : 'unchecked-reply';
     return (
       activeCase.branches.find((b) => b.arm === selectedArm && b.branch === wantedBranch) ??
       activeCase.branches.find((b) => b.arm === selectedArm)

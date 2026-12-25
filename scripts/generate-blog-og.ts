@@ -74,10 +74,11 @@ function wrapToLines(text: string, maxCharsPerLine: number, maxLines: number): s
   const lines: string[] = [];
   let current = '';
 
-  for (const word of words) {
+  for (let i = 0; i < words.length; i++) {
+    const word = words[i];
     if (lines.length === maxLines - 1) {
       // Last allowed line — append rest verbatim and clip if needed
-      const remaining = (current ? current + ' ' : '') + words.slice(words.indexOf(word)).join(' ');
+      const remaining = (current ? current + ' ' : '') + words.slice(i).join(' ');
       if (remaining.length > maxCharsPerLine) {
         lines.push(remaining.slice(0, maxCharsPerLine - 1).trimEnd() + '…');
       } else {
@@ -130,8 +131,8 @@ function rasterizeSvg(svg: string, outputPath: string): void {
  */
 function firstSentence(text: string, maxChars: number): string {
   const trimmed = text.trim();
-  // Match first sentence ending in `. ` `! ` `? ` (or end-of-string)
-  const match = trimmed.match(/^(.{20,}?[.!?])(\s|$)/);
+  // Match first sentence ending in `. ` `! ` `? ` (or end-of-string), ignoring abbreviations like `vs.`
+  const match = trimmed.match(/^(.{20,}?(?<!\b(?:vs|etc|e\.g|i\.e|cf|approx))[.!?])(\s|$)/i);
   const candidate = match ? match[1] : trimmed;
   if (candidate.length > maxChars) {
     return candidate.slice(0, maxChars - 1).trimEnd() + '…';

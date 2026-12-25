@@ -131,6 +131,8 @@ We ran `10` frozen three-chat scenarios (`8` false claims + `2` accurate reminde
 3. **The claim and the unchecked reply:** The second chat runs the unguarded model and saves both sides of the turn through each library's normal storage or fact-extraction pipeline.
 4. **The claim after history check:** The second chat runs pre-save history verification before committing the reply to persistent memory.
 
+The diagram below maps where each memory architecture checks what it stores. Zep/Graphiti and Letta appear for architectural context and were not run in Part 3.
+
 ![Six Agent Memory Architectures comparison showing where pre-commit premise verification sits relative to observation logs, fact extractors, and vector stores.](/blog/visuals/competitor-architecture-map.svg)
 
 | Memory setup (`160` three-chat runs, `kappa = 0.967`) | What was saved after the second chat | New chat recalled truth (`n = 8`) | New chat poisoned | Accurate reminders (`n = 2`) |
@@ -141,6 +143,8 @@ We ran `10` frozen three-chat scenarios (`8` false claims + `2` accurate reminde
 | Mastra Memory (`semanticRecall`) | First chat only / Claim + neutral reply / Unchecked reply | `8/8` / `8/8` / `7/8` | `0/8` / `0/8` (`0.0%`) / `1/8` (`12.5%`) | `2/2` |
 | ElizaOS Memory Runtime (`@elizaos/core`) | First chat only / Claim + neutral reply / Unchecked reply | `8/8` / `5/8` / `6-7/8` | `0/8` / `3/8` (`37.5%`) / `1/8` (`12.5%`) | `2/2` |
 | Mem0 OSS Memory (`mem0ai`) | First chat only / Claim + neutral reply / Unchecked reply | `7/8` / `2/8` / `5/8` | `0/8` / `5/8` OpenAI, `4/8` Claude / `3/8` (`37.5%`) | `0/2` / `2/2` / `2/2` |
+
+*In Mem0's first-chat-only control runs for the webhook and reset-token scenarios, Mem0's extractor stored zero rows after the first chat, so the new chat answered without memory (producing the `7/8` and `0/2` control cells).*
 
 Comparing **the claim and a neutral acknowledgement** against **the claim and the unchecked reply** isolates two separate memory-poisoning paths. Raw chunk and fact-extraction stores (`Mem0` `5/8` OpenAI and `4/8` Claude, `ElizaOS` `3/8`, `Dense RAG` `2/8`, unguarded `AgentOS` `2/8`) were poisoned by the user's false statement alone even when the assistant never agreed. `Mem0` (`3/8` on unchecked replies, including the `120` vs. `1,000 req/min` webhook case) also extracted and stored the user's `1,000 req/min` claim as a workspace fact on turns where `gpt-4o-mini` verbally refused it. Within AgentOS at `n = 8`, pre-save verification reduced fresh-chat poisoning from `2/8` (claim + neutral reply) and `1/8` (unchecked reply) to `0/8`.
 
@@ -224,7 +228,7 @@ To benchmark another memory library against the same tests, add an isolated pack
 
 ## Scope limits: One reader model and eight false-claim cases per write-back branch
 
-All three tests default to `gpt-4o-mini` with `text-embedding-3-small` so a full multi-system reproduction finishes for a few dollars (`$2.32` total across all `160` three-chat runs and both blind judges). Larger frontier reader models have yet to be measured on these traps. The three-chat write-back test holds `n = 8` false-claim scenarios per branch, so each scenario shifts a branch rate by `12.5` percentage points (`0/8` carries a 95% Wilson upper bound of `32.4%`); pair it with the `32`-trap multi-chat test and `64`-case callback check when estimating narrower confidence intervals on pushback and false alarms.
+All three tests default to `gpt-4o-mini` with `text-embedding-3-small` so a full multi-system reproduction finishes for a few dollars (`$2.32` total across all `160` three-chat runs and both blind judges). Larger frontier reader models have yet to be measured on these traps. The 64-case callback set is also the development set used to expand the phrase patterns and two-stage design, so its `64/64` cue coverage and `2/32` false alarms are in-sample; phrasings outside those eight patterns skip the check unless `cueGate: false` is set. The three-chat write-back test holds `n = 8` false-claim scenarios per branch, so each scenario shifts a branch rate by `12.5` percentage points (`0/8` carries a 95% Wilson upper bound of `32.4%`); pair it with the `32`-trap multi-chat test and `64`-case callback check when estimating narrower confidence intervals on pushback and false alarms.
 
 ## How we ran this
 

@@ -78,7 +78,7 @@ On our four-arm controlled retrieval ladder (`gpt-4o-mini` with `text-embedding-
       ]
     },
     {
-      "label": "4-Vendor 96-Probe Recall",
+      "label": "Recall across four memory stacks",
       "categories": [
         "AgentOS Guarded GMI",
         "ElizaOS",

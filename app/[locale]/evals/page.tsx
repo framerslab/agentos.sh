@@ -69,7 +69,7 @@ export async function generateMetadata({ params: { locale } }: Props): Promise<M
           url: '/og-image-v2.png',
           width: 1200,
           height: 630,
-          alt: 'AgentOS Open Evaluations and Benchmarks Hub',
+          alt: title,
         },
       ],
       type: 'article',
@@ -80,7 +80,7 @@ export async function generateMetadata({ params: { locale } }: Props): Promise<M
       description,
       site: '@framerslab',
       creator: '@framerslab',
-      images: ['/og-image-v2.png'],
+      images: [{ url: '/og-image-v2.png', alt: title }],
     },
   };
 }
@@ -688,21 +688,27 @@ export default async function EvalsPage({ params: { locale } }: Props) {
         headline: t('metaTitle'),
         description: t('metaDescription'),
         url: pageUrl,
+        mainEntityOfPage: pageUrl,
+        inLanguage: locale,
         image: 'https://agentos.sh/og-image-v2.png',
         datePublished: '2026-12-13',
         dateModified: '2026-12-25',
         author: {
-          '@type': 'Person',
-          name: 'Johnny Dunn',
-          url: 'https://johnny.mov',
+          '@type': 'Organization',
+          '@id': 'https://frame.dev/#organization',
+          name: 'Framers Lab, Inc.',
+          url: 'https://frame.dev',
         },
         publisher: {
           '@type': 'Organization',
+          '@id': 'https://frame.dev/#organization',
           name: 'Framers Lab, Inc.',
           url: 'https://frame.dev',
           logo: {
             '@type': 'ImageObject',
-            url: 'https://agentos.sh/icon-256.png',
+            url: 'https://agentos.sh/icon-512.png',
+            width: 512,
+            height: 512,
           },
         },
         about: [
@@ -1845,7 +1851,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
     <div className="min-h-screen overflow-x-clip bg-[var(--color-background-primary)] text-[var(--color-text-primary)]">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
 
       {/* Hero & Executive Summary */}

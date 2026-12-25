@@ -149,7 +149,7 @@ export async function resolveLocaleMetadata(locale: Locale) {
           url: '/og-image-v2.png',
           width: 1200,
           height: 630,
-          alt: 'AgentOS - Build Autonomous AI Agents with Adaptive Intelligence'
+          alt: 'AgentOS: Open-source TypeScript AI agent runtime'
         }
       ],
       locale: locale === 'en' ? 'en_US' : locale,
@@ -161,7 +161,7 @@ export async function resolveLocaleMetadata(locale: Locale) {
       description: t('twitterDescription'),
       creator: '@framerslab',
       site: '@framerslab',
-      images: ['/og-image-v2.png']
+      images: [{ url: '/og-image-v2.png', alt: 'AgentOS: Open-source TypeScript AI agent runtime' }]
     },
     // TODO: Add real verification codes when obtained
     // verification: {
@@ -217,7 +217,8 @@ export default async function LocaleLayout({
               },
               author: {
                 '@type': 'Organization',
-                name: 'Frame',
+                '@id': 'https://frame.dev/#organization',
+                name: 'Framers Lab, Inc.',
                 url: 'https://frame.dev',
               },
               downloadUrl: 'https://www.npmjs.com/package/@framers/agentos',
@@ -245,7 +246,7 @@ export default async function LocaleLayout({
                 'https://www.npmjs.com/package/@framers/agentos',
                 'https://docs.agentos.sh',
               ],
-            }),
+            }).replace(/</g, '\\u003c'),
           }}
         />
         <script
@@ -254,18 +255,24 @@ export default async function LocaleLayout({
             __html: JSON.stringify({
               '@context': 'https://schema.org',
               '@type': 'Organization',
-              name: 'Frame',
-              alternateName: ['Frame.dev', 'Frame team'],
+              '@id': 'https://frame.dev/#organization',
+              name: 'Framers Lab, Inc.',
+              alternateName: ['Framers Lab', 'Frame.dev', 'Frame'],
               url: 'https://frame.dev',
-              logo: 'https://agentos.sh/logo.png',
-              email: 'mailto:team@frame.dev',
+              logo: {
+                '@type': 'ImageObject',
+                url: 'https://agentos.sh/icon-512.png',
+                width: 512,
+                height: 512,
+              },
+              email: 'team@frame.dev',
               sameAs: [
                 'https://github.com/framerslab',
                 'https://twitter.com/framerslab',
                 'https://www.linkedin.com/company/framerslab',
                 'https://agentos.sh',
               ],
-            }),
+            }).replace(/</g, '\\u003c'),
           }}
         />
         <script
@@ -281,7 +288,7 @@ export default async function LocaleLayout({
                 target: 'https://docs.agentos.sh/search?q={search_term_string}',
                 'query-input': 'required name=search_term_string',
               },
-            }),
+            }).replace(/</g, '\\u003c'),
           }}
         />
 

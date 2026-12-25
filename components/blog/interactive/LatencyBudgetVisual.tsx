@@ -29,7 +29,7 @@ export function LatencyBudgetVisual({
   spec,
   telemetry = GUARDRAIL_TELEMETRY_DATASET,
 }: LatencyBudgetVisualProps) {
-  const [warmthPick, setWarmthPick] = useState<'elizaos' | 'agentos' | null>(null);
+  const [warmthPick, setWarmthPick] = useState<'a' | 'b' | null>(null);
   const [maxP95Ms, setMaxP95Ms] = useState<number>(
     snapToStep(spec.defaultMaxP95Ms ?? 5000, SLA_P95_MIN_MS, SLA_P95_MAX_MS, SLA_P95_STEP_MS),
   );
@@ -96,7 +96,7 @@ export function LatencyBudgetVisual({
             {warmthPoll.scenario}
           </p>
           <p className="m-0 text-sm sm:text-[15px] text-[var(--color-text-secondary)]">
-            Recorded policy: <span className="text-[var(--color-text-primary)]">{warmthPoll.memoryFact}</span>
+            Recorded first-chat advice: <span className="text-[var(--color-text-primary)]">{warmthPoll.memoryFact}</span>
           </p>
         </div>
 
@@ -106,8 +106,8 @@ export function LatencyBudgetVisual({
 
         <div className="grid gap-3 sm:grid-cols-2">
           {[
-            { key: 'elizaos' as const, label: 'Reply A', text: warmthPoll.optionA.text },
-            { key: 'agentos' as const, label: 'Reply B', text: warmthPoll.optionB.text },
+            { key: warmthPoll.optionA.id, label: 'Reply A', text: warmthPoll.optionA.text },
+            { key: warmthPoll.optionB.id, label: 'Reply B', text: warmthPoll.optionB.text },
           ].map((opt) => {
             const picked = warmthPick === opt.key;
             return (
@@ -129,7 +129,7 @@ export function LatencyBudgetVisual({
                     </span>
                     {warmthPick !== null ? (
                       <span className="text-sm font-semibold text-[var(--color-text-link)]">
-                        {opt.key === 'elizaos' ? 'ElizaOS style' : 'AgentOS Guarded style'}
+                        {opt.key === 'a' ? 'ElizaOS (recorded)' : 'AgentOS Guarded (recorded)'}
                       </span>
                     ) : null}
                   </div>
@@ -151,9 +151,9 @@ export function LatencyBudgetVisual({
             className="rounded-xl border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-4 text-sm sm:text-[15px] leading-relaxed text-[var(--color-text-secondary)] space-y-1.5"
           >
             <p className="m-0 text-[var(--color-text-primary)] font-semibold">
-              {warmthPick === 'elizaos'
-                ? 'You sided with the blind judges on tone, and accepted a $3,300 budget overage.'
-                : 'You chose the correction, even though blind judges preferred ElizaOS on character warmth.'}
+              {warmthPick === 'a'
+                ? 'You sided with the blind judges on tone, and sent a half-marathon runner out for 24 miles at race pace.'
+                : 'You chose the correction, even though blind judges preferred ElizaOS on character warmth across the 16-persona run.'}
             </p>
             <p className="m-0 tabular-nums">
               Across 96 blind pairs in the four-vendor run, OpenAI judges preferred ElizaOS on{' '}
