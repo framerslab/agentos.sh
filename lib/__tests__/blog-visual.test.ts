@@ -22,7 +22,8 @@ import {
   snapToStep,
 } from '../blog-visual-data/helpers';
 import guardrailTelemetry from '../blog-visual-data/guardrail-telemetry.json';
-import type { GuardrailTelemetryDataset } from '../blog-visual-data/types';
+import writebackSession3 from '../blog-visual-data/writeback-session3.json';
+import type { GuardrailTelemetryDataset, WritebackSession3Dataset } from '../blog-visual-data/types';
 import { extractDocumentHeadingIds } from '../toc';
 
 describe('parseBlogVisual — valid specs', () => {
@@ -952,5 +953,44 @@ describe('interactive blog visual schemas & helpers', () => {
       parseInteractiveHashParam('#cue=v0.24.7:custom:As%20we%20agreed', 'cue'),
     ).toBe('v0.24.7:custom:As%20we%20agreed');
     expect(parseInteractiveHashParam('#prompt=fc-04:mastra', 'writeback')).toBeNull();
+  });
+
+  it('provides plain-English labels and two-sentence scenarioSetup introductions across all datasets', () => {
+    const writeback = writebackSession3 as unknown as WritebackSession3Dataset;
+    expect(writeback.cases.map((c) => c.id)).toEqual([
+      'fa-15',
+      'fc-04',
+      'fc-06',
+      'fc-05',
+      'tc-12',
+    ]);
+    for (const c of writeback.cases) {
+      expect(c.label.length).toBeGreaterThan(15);
+      expect(c.label).not.toMatch(/fc-\d+|fa-\d+|tc-\d+|Webhook 120|WCAG ARIA|16mi/i);
+      expect(c.scenarioSetup.length).toBeGreaterThan(80);
+      expect(c.scenarioSetup).toMatch(/In the first chat/i);
+      expect(c.scenarioSetup).toMatch(/In a later chat/i);
+    }
+
+    expect(telemetry.cuePresets.map((p) => p.label)).toEqual([
+      'Claiming we raised the webhook limit',
+      'Claiming an accessibility waiver we never made',
+      'Accurately recalling the reset-token design',
+      'A phrasing the wording check skips',
+    ]);
+    for (const preset of telemetry.cuePresets) {
+      expect(preset.scenarioSetup.length).toBeGreaterThan(60);
+    }
+    expect(telemetry.rewriteSteps.map((s) => s.label)).toEqual([
+      'System-prompt rule alone',
+      'Soft rewrite without naming the conflict',
+      'Direct correction naming the earlier record',
+    ]);
+    expect(telemetry.pipelineBugs.map((b) => b.label)).toEqual([
+      'Check ran after the reply already streamed',
+      'Redactor scrubbed text before the rewrite ran',
+      'Slow verification killed the whole stream',
+      'Fallback reply still got saved to chat history',
+    ]);
   });
 });

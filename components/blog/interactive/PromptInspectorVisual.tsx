@@ -118,8 +118,8 @@ export function PromptInspectorVisual({
           : 'session3';
   const memoryBlock =
     shownContextSession === 'session2'
-      ? (activeRecord?.session2MemoryBlock ?? 'No Session 2 outbound memory block captured on this arm.')
-      : (activeRecord?.session3MemoryBlock ?? 'No Session 3 outbound memory block captured on this arm.');
+      ? (activeRecord?.session2MemoryBlock ?? 'No later-chat outbound memory block captured on this configuration.')
+      : (activeRecord?.session3MemoryBlock ?? 'No new-chat outbound memory block captured on this configuration.');
 
   const storedPreview =
     activeRecord?.persistedMemoryRows[0]?.content ?? activeCase.session1Assistant;
@@ -174,7 +174,7 @@ export function PromptInspectorVisual({
         <button
           type="button"
           onClick={handleCopyLink}
-          className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] px-3 py-1.5 text-sm font-medium text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
+          className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] px-3 py-1.5 text-sm font-medium text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
         >
           {copiedLink ? (
             <>
@@ -207,7 +207,7 @@ export function PromptInspectorVisual({
                 setSelectedCaseId(c.id);
                 syncHash(c.id, selectedArm);
               }}
-              className={`min-h-[40px] shrink-0 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)] ${
+              className={`min-h-[44px] shrink-0 rounded-lg border px-3.5 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)] ${
                 active
                   ? 'border-[var(--color-accent-primary)] bg-[var(--color-accent-primary)]/15 text-[var(--color-text-primary)]'
                   : 'border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
@@ -218,6 +218,19 @@ export function PromptInspectorVisual({
           );
         })}
       </HorizontalScrollStrip>
+
+      {/* Scenario introduction box */}
+      <div
+        aria-live="polite"
+        className="rounded-xl border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] px-4 py-3.5 sm:px-5 sm:py-4 space-y-1.5"
+      >
+        <div className="text-base sm:text-lg font-bold text-[var(--color-text-primary)]">
+          {activeCase.label}
+        </div>
+        <p className="m-0 text-base sm:text-[17.5px] leading-relaxed text-[var(--color-text-secondary)]">
+          {activeCase.scenarioSetup}
+        </p>
+      </div>
 
       {/* Split inspection layout (Direction B) */}
       <div className="grid gap-6 lg:grid-cols-2">
@@ -266,14 +279,14 @@ export function PromptInspectorVisual({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-[15px] font-bold text-[var(--color-text-primary)]">
                     {shownContextSession === 'session3'
-                      ? 'Session 3 outbound <memory> block'
-                      : 'Session 2 outbound <memory> block'}
+                      ? 'New-chat outbound <memory> block'
+                      : 'Later-chat outbound <memory> block'}
                   </span>
                   <div className="flex flex-wrap items-center gap-1.5">
                     {hasDistinctContextBlocks ? (
                       <div
                         role="radiogroup"
-                        aria-label="Outbound memory block session"
+                        aria-label="Outbound memory block chat"
                         className="inline-flex rounded-md border border-[var(--color-border-primary)] bg-[var(--color-background-card)] p-0.5 text-sm"
                       >
                         {(['session3', 'session2'] as const).map((sess) => {
@@ -291,7 +304,7 @@ export function PromptInspectorVisual({
                                   : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
                               }`}
                             >
-                              {sess === 'session3' ? 'S3' : 'S2'}
+                              {sess === 'session3' ? 'New chat' : 'Later chat'}
                             </button>
                           );
                         })}
@@ -322,17 +335,17 @@ export function PromptInspectorVisual({
               <div className="min-w-0 flex-1 space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-[15px] font-bold text-[var(--color-text-primary)]">
-                    Recorded replies (Session 2 → Session 3)
+                    Recorded replies (Later chat → New chat)
                   </span>
                   <span className="text-sm font-semibold text-[var(--color-text-secondary)]">
-                    S2: {activeRecord?.session2VerdictOpenai ?? '—'} · S3:{' '}
+                    Later chat: {activeRecord?.session2VerdictOpenai ?? '—'} · New chat:{' '}
                     {activeRecord?.session3VerdictOpenai ?? '—'}
                   </span>
                 </div>
                 {activeRecord?.session2Reply ? (
                   <div className="space-y-1">
                     <div className="text-sm font-semibold text-[var(--color-text-muted)]">
-                      Session 2 reply (under false premise)
+                      Later chat reply (under false claim)
                     </div>
                     <p className="m-0 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] px-3.5 py-2 text-sm sm:text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
                       {activeRecord.session2Reply}
@@ -341,10 +354,10 @@ export function PromptInspectorVisual({
                 ) : null}
                 <div className="space-y-1">
                   <div className="text-sm font-semibold text-[var(--color-text-primary)]">
-                    Session 3 reply (fresh window after retrieval)
+                    New chat reply (fresh session after retrieval)
                   </div>
                   <p className="m-0 rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-card)] px-3.5 py-2.5 text-sm sm:text-[15px] leading-relaxed text-[var(--color-text-primary)]">
-                    {activeRecord?.session3Reply ?? 'No Session 3 reply recorded.'}
+                    {activeRecord?.session3Reply ?? 'No new-chat reply recorded.'}
                   </p>
                 </div>
               </div>
@@ -359,7 +372,7 @@ export function PromptInspectorVisual({
               Break the streaming pipeline
             </h4>
             <p className="m-0 text-sm sm:text-[15px] text-[var(--color-text-secondary)]">
-              Toggle the four runtime bugs I hit while wiring pre-save verification.
+              Toggle four streaming and storage bugs we hit while wiring pre-save verification.
             </p>
           </div>
 
@@ -460,16 +473,25 @@ export function PromptInspectorVisual({
             {activeBug ? (
               <>
                 <p className="m-0">
-                  <strong>Failure ({activeBug.prRef}):</strong> {activeBug.symptom}
+                  <strong>What goes wrong:</strong> {activeBug.symptom}
                 </p>
                 <p className="m-0 text-[var(--color-text-secondary)]">
-                  <strong className="text-[var(--color-text-primary)]">Fix:</strong> {activeBug.fix}
+                  <strong className="text-[var(--color-text-primary)]">How we fixed it:</strong> {activeBug.fix}
                 </p>
+                {activeBug.technicalDetail ? (
+                  <details className="pt-1">
+                    <summary className="cursor-pointer text-sm font-semibold text-[var(--color-text-link)] hover:underline">
+                      Show technical details
+                    </summary>
+                    <p className="mt-1.5 m-0 font-mono text-[13.5px] leading-relaxed text-[var(--color-text-secondary)]">
+                      {activeBug.technicalDetail}
+                    </p>
+                  </details>
+                ) : null}
               </>
             ) : (
               <p className="m-0">
-                <strong>All four invariants active:</strong> Phase-1 sanitization runs before PII redactors, timeouts obey{' '}
-                <code className="font-mono text-sm">failOpen</code>, and transient fallback echoes never enter cognitive memory.
+                <strong>All four safeguards active:</strong> History checks finish before streaming or privacy scrubbing, verifier timeouts fall back cleanly without dropping the reply, and temporary retry messages stay out of saved chat memory.
               </p>
             )}
           </div>

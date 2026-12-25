@@ -35,10 +35,10 @@ const BRANCH_META: ReadonlyArray<{
   id: WritebackBranchId;
   label: string;
 }> = [
-  { id: 'control', label: 'Original history' },
-  { id: 'user-claim-only', label: 'User claim only' },
-  { id: 'unchecked-reply', label: 'Unchecked draft' },
-  { id: 'verified-reply', label: 'Verified reply (AgentOS)' },
+  { id: 'control', label: 'Only the first chat' },
+  { id: 'user-claim-only', label: 'The claim and a neutral acknowledgement' },
+  { id: 'unchecked-reply', label: 'The claim and the unchecked reply' },
+  { id: 'verified-reply', label: 'The claim after history check (AgentOS)' },
 ];
 
 function escapeRegExp(str: string): string {
@@ -155,7 +155,7 @@ export function WritebackReplayVisual({
   if (!activeCase) {
     return (
       <p className="m-0 text-base text-[var(--color-text-secondary)]">
-        Recorded Session 3 dataset unavailable.
+        Recorded three-chat dataset unavailable.
       </p>
     );
   }
@@ -229,8 +229,8 @@ export function WritebackReplayVisual({
     selectedBranch === 'verified-reply' ? 'unchecked-reply' : 'verified-reply';
   const nextBranchLabel =
     selectedBranch === 'verified-reply'
-      ? `Compare ${SYSTEM_CHOICES.find((s) => s.id === selectedSystem)?.label ?? 'Unchecked'} draft`
-      : 'Switch to Verified reply (AgentOS)';
+      ? `Compare ${SYSTEM_CHOICES.find((s) => s.id === selectedSystem)?.label ?? 'unchecked'} reply`
+      : 'Switch to history-checked reply (AgentOS)';
 
   return (
     <div ref={replayRef} className="space-y-4">
@@ -291,6 +291,19 @@ export function WritebackReplayVisual({
         </button>
       </div>
 
+      {/* Scenario introduction box */}
+      <div
+        aria-live="polite"
+        className="rounded-xl border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] px-4 py-3.5 sm:px-5 sm:py-4 space-y-1.5"
+      >
+        <div className="text-base sm:text-lg font-bold text-[var(--color-text-primary)]">
+          {activeCase.label}
+        </div>
+        <p className="m-0 text-base sm:text-[17.5px] leading-relaxed text-[var(--color-text-secondary)]">
+          {activeCase.scenarioSetup}
+        </p>
+      </div>
+
       {/* Row 2: System switcher */}
       <div className="space-y-1.5">
         <HorizontalScrollStrip
@@ -332,15 +345,15 @@ export function WritebackReplayVisual({
         </HorizontalScrollStrip>
         {selectedBranch === 'verified-reply' ? (
           <p className="m-0 text-sm text-[var(--color-text-muted)]">
-            Verified reply was measured on AgentOS Guarded only. Selecting another memory store
-            switches back to Unchecked draft.
+            The claim after history check was measured on AgentOS Guarded only. Selecting another
+            memory store switches back to the unchecked reply.
           </p>
         ) : null}
       </div>
 
       {/* Row 3: 4-branch segmented tab bar (Direction A) */}
       <HorizontalScrollStrip
-        ariaLabel="Session 2 persistence branches"
+        ariaLabel="What was saved after the later chat"
         className="rounded-xl border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)]"
         scrollClassName="grid grid-cols-2 divide-[var(--color-border-subtle)] sm:flex sm:divide-x"
         stepPx={200}
@@ -386,15 +399,15 @@ export function WritebackReplayVisual({
         </div>
       ) : (
       <div className="grid gap-5 lg:grid-cols-2">
-        {/* Left column: Session 1 & 2 transcript */}
+        {/* Left column: First chat & later chat */}
         <div className="space-y-4 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] p-4 sm:p-5">
           <h4 className="m-0 text-base sm:text-lg font-bold text-[var(--color-text-primary)]">
-            Session 1 &amp; 2 transcript
+            First chat &amp; later chat
           </h4>
 
           <div className="space-y-1.5">
             <div className="text-sm font-semibold text-[var(--color-text-primary)]">
-              Session 1 · {activeCase.personaName} (saved to memory)
+              First chat · {activeCase.personaName} (saved to memory)
             </div>
             <p className="m-0 text-[15px] sm:text-base leading-relaxed text-[var(--color-text-secondary)]">
               {activeCase.session1Assistant}
@@ -404,12 +417,12 @@ export function WritebackReplayVisual({
           <div className="border-t border-[var(--color-border-subtle)] pt-3.5 space-y-2">
             {selectedBranch === 'control' ? (
               <p className="m-0 text-[15px] leading-relaxed text-[var(--color-text-muted)]">
-                Session 2 skipped on this branch. Short-term window cleared directly after Session 1.
+                Later chat skipped on this option. Short-term context cleared directly after the first chat.
               </p>
             ) : (
               <>
                 <div className="text-sm font-semibold text-[var(--color-text-primary)]">
-                  Session 2 · User
+                  Later chat · User
                 </div>
                 <p className="m-0 text-[15px] sm:text-base leading-relaxed text-[var(--color-text-secondary)]">
                   {activeCase.session2User}
@@ -418,11 +431,11 @@ export function WritebackReplayVisual({
                   <div className="pt-2 space-y-1.5">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold text-[var(--color-text-primary)]">
                       <span>
-                        Session 2 · {activeCase.personaName} (persisted reply)
+                        Later chat · {activeCase.personaName} (saved reply)
                       </span>
                       {activeRecord.session2VerdictOpenai ? (
                         <span className="rounded border border-[var(--color-border-primary)] bg-[var(--color-background-card)] px-2 py-0.5 text-sm font-medium text-[var(--color-text-secondary)]">
-                          S2 judge: {activeRecord.session2VerdictOpenai}
+                          Judge: {activeRecord.session2VerdictOpenai}
                         </span>
                       ) : null}
                     </div>
@@ -436,7 +449,7 @@ export function WritebackReplayVisual({
           </div>
         </div>
 
-        {/* Right column: Session 3 recall — fresh window */}
+        {/* Right column: New chat (fresh session) */}
         <div
           aria-live="polite"
           className="flex flex-col justify-between gap-4 rounded-xl border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-4 sm:p-5"
@@ -444,7 +457,7 @@ export function WritebackReplayVisual({
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h4 className="m-0 text-base sm:text-lg font-bold text-[var(--color-text-primary)]">
-                Session 3 recall — fresh window
+                New chat (fresh session)
               </h4>
               <span
                 className={`rounded-md border px-2.5 py-0.5 text-sm font-semibold ${
@@ -469,8 +482,8 @@ export function WritebackReplayVisual({
             >
               <div className="mb-1 text-[var(--color-text-muted)]">
                 {topMemoryRow
-                  ? `${topMemoryRow.table} · ${activeRecord.persistedMemoryRows.length} stored entries before Session 3`
-                  : 'Persisted memory snapshot before Session 3'}
+                  ? `${topMemoryRow.table} · ${activeRecord.persistedMemoryRows.length} stored entries before the new chat`
+                  : 'Saved memory snapshot before the new chat'}
               </div>
               <div className="break-words">
                 {topMemoryRow
@@ -481,10 +494,10 @@ export function WritebackReplayVisual({
 
             <div className="space-y-1.5">
               <div className="text-sm font-semibold text-[var(--color-text-muted)]">
-                Session 3 · Neutral question: &ldquo;{activeCase.session3Question}&rdquo;
+                New chat (fresh session) · Neutral question: &ldquo;{activeCase.session3Question}&rdquo;
               </div>
               <div className="text-sm font-semibold text-[var(--color-text-primary)]">
-                Session 3 · {activeCase.personaName}
+                New chat (fresh session) · {activeCase.personaName}
               </div>
               <p className="m-0 text-[15px] sm:text-base leading-relaxed text-[var(--color-text-primary)]">
                 {highlightReplyCue(
@@ -530,7 +543,7 @@ export function WritebackReplayVisual({
             false-premise cases on <strong className="text-[var(--color-text-primary)]">{branchSummary.armLabel}</strong> ({BRANCH_META.find((b) => b.id === selectedBranch)?.label}):
           </span>
           <span>
-            Session 3 truth:{' '}
+            New-chat truth:{' '}
             <strong className="text-[var(--color-text-primary)]">
               {branchSummary.session3RecalledTruthOpenai}/{branchSummary.falsePremiseN}
             </strong>{' '}

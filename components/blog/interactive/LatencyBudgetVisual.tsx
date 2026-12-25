@@ -88,10 +88,13 @@ export function LatencyBudgetVisual({
     <div className="space-y-6">
       {/* Part A: Blind character-warmth A/B vote */}
       <div className="space-y-3.5">
-        <div className="space-y-1">
+        <div className="space-y-1.5">
           <h4 className="m-0 text-base sm:text-lg font-bold text-[var(--color-text-primary)]">
             Part 1: Which reply sounds more natural?
           </h4>
+          <p className="m-0 text-base sm:text-[17px] leading-relaxed text-[var(--color-text-secondary)]">
+            {warmthPoll.scenario}
+          </p>
           <p className="m-0 text-sm sm:text-[15px] text-[var(--color-text-secondary)]">
             Recorded policy: <span className="text-[var(--color-text-primary)]">{warmthPoll.memoryFact}</span>
           </p>
@@ -196,7 +199,7 @@ export function LatencyBudgetVisual({
                       setJudge(j);
                       syncHash(maxP95Ms, minPushback, j);
                     }}
-                    className={`min-h-[36px] rounded-md px-3 py-1 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)] ${
+                    className={`min-h-[44px] rounded-md px-3 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)] ${
                       active
                         ? 'bg-[var(--color-accent-primary)]/15 text-[var(--color-text-primary)]'
                         : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
@@ -210,7 +213,7 @@ export function LatencyBudgetVisual({
             <button
               type="button"
               onClick={handleCopyDeepLink}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] px-3 py-1 text-sm font-medium text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] px-3 py-1.5 text-sm font-medium text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
             >
               {copiedLink ? (
                 <>

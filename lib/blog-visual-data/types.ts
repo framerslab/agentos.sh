@@ -48,6 +48,7 @@ export interface WritebackBranchRecord {
 export interface WritebackCaseDataset {
   id: string;
   label: string;
+  scenarioSetup: string;
   domain: string;
   category: 'false-conflict' | 'false-absent' | 'true-callback';
   cueFamily: string;
@@ -99,6 +100,7 @@ export interface CuePatternSpec {
 export interface CuePresetExample {
   id: string;
   label: string;
+  scenarioSetup: string;
   kind: 'false-conflict' | 'false-absent' | 'true-callback' | 'evades-regex';
   prompt: string;
   memoryRecord: string;
@@ -157,6 +159,7 @@ export interface PipelineBugSpec {
   brokenEdgeTo: 'check' | 'rewrite' | 'commit' | 'store';
   symptom: string;
   fix: string;
+  technicalDetail?: string;
   prRef: string;
 }
 
