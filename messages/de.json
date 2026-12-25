@@ -1699,16 +1699,18 @@
     "stackMem0Intro": "Behalten Sie Ihren Mem0-Client und Ihre Suchabfrage bei. Prüfen Sie den Entwurf vor mem0.add() gegen abgerufene Einträge, damit falsche Behauptungen nicht in den Fakten-Extraktor gelangen.",
     "stackMem0Note": "Normale Züge ohne Rückverweis überspringen die Prüfung lokal in unter 0,1 ms für $0. Übergeben Sie ein eigenes llm-Callback (wie im Tab Vercel AI SDK) für jedes Modell-SDK.",
     "stackMastraIntro": "Fragen Sie frühere Thread-Nachrichten über memory.query() ab, prüfen Sie den Entwurf im Read-only-Modus und speichern Sie Mastra-Nachrichten nur, wenn checked.allowMemoryWrite true ist.",
-    "stackMastraNote": "Übergeben Sie memoryOptions: { readOnly: true } beim Erzeugen des Entwurfs, damit strittige Behauptungen geprüft werden, bevor Mastra in den Thread-Speicher schreibt.",
+    "stackMastraNote": "Übergeben Sie memoryOptions: '{ readOnly: true }' beim Erzeugen des Entwurfs, damit strittige Behauptungen geprüft werden, bevor Mastra in den Thread-Speicher schreibt.",
     "stackVercelIntro": "Kapseln Sie generateText() in generateDraft, sodass die Verlaufsprüfung parallel läuft und das Speichern nur erfolgt, wenn checked.allowMemoryWrite true ist.",
-    "stackVercelNote": "Streaming mit streamText(): Verzweigen Sie mit guard.hasCue(userMessage) (< 0,1 ms), um normale Züge sofort zu streamen, und warten Sie bei Treffern auf guard.preflight({ userMessage, record }).",
+    "stackVercelNote": "Streaming mit streamText(): Verzweigen Sie mit guard.hasCue(userMessage) (< 0,1 ms), um normale Züge sofort zu streamen, und warten Sie bei Treffern auf guard.preflight('{ userMessage, record }').",
     "stackLanggraphIntro": "Führen Sie guard.check() im Antwort-Knoten aus und geben Sie checked.allowMemoryWrite sowie checked.memory.messages im Graph-State weiter, damit der Speicher-Knoten nur geprüfte Züge schreibt.",
     "stackLanggraphNote": "Schreiben Sie im nachgelagerten Speicher-Knoten state.messagesToSave nur dann in BaseStore, wenn state.allowMemoryWrite true ist.",
     "stackElizaIntro": "Lesen Sie aktuelle Raum-Erinnerungen per runtime.getMemories(), prüfen Sie den Charakter-Entwurf und entfernen Sie die vorab gespeicherte Nutzernachricht, wenn checked.allowMemoryWrite false ist.",
     "stackElizaNote": "Übergeben Sie zwei bis drei Beispielzeilen in personaInstructions (oder premiseGuard.personaContext bei gmi()), damit Korrekturen im Charakterton bleiben.",
     "stackPgvectorIntro": "Übergeben Sie die Treffer Ihrer Vektorabfrage an guard.check(), fügen Sie checked.memory.messages bei checked.allowMemoryWrite ein und markieren Sie checked.memory.replaces?.id bei echten Updates als ersetzt.",
-    "stackPgvectorNote": "Funktioniert mit Postgres pgvector, Pinecone, Qdrant oder SQLite, da record einfache Strings oder { id, role, text }-Objekte akzeptiert.",
+    "stackPgvectorNote": "Funktioniert mit Postgres pgvector, Pinecone, Qdrant oder SQLite, da record einfache Strings oder '{ id, role, text }'-Objekte akzeptiert.",
     "stackGmiIntro": "In nativen AgentOS-Sitzungen mit kognitivem Gedächtnis laufen Verlaufsprüfung und Schreibschutz automatisch ohne zusätzlichen Wrapper-Code.",
-    "stackGmiNote": "Automatisch aktiv, sobald kognitiver Speicher an gmi() oder souledAgent() gebunden ist. Übergeben Sie premiseGuard: false an gmi() oder souledAgent() zum Abschalten."
+    "stackGmiNote": "Automatisch aktiv, sobald kognitiver Speicher an gmi() oder souledAgent() gebunden ist. Übergeben Sie premiseGuard: false an gmi() oder souledAgent() zum Abschalten.",
+    "standaloneReceiptTitle": "Eigenständiger Drop-In-Guard",
+    "standaloneReceiptDetail": "Apache-2.0-Quellcode für createPremiseGuard und verifyPremise für Mem0, Mastra, Vercel AI SDK, LangGraph, ElizaOS und pgvector."
   }
 }

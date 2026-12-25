@@ -1699,16 +1699,18 @@
     "stackMem0Intro": "Conserva tu cliente Mem0 y tu consulta actual. Verifica el borrador frente a los recuerdos recuperados antes de llamar a mem0.add() para evitar que afirmaciones falsas entren al extractor.",
     "stackMem0Note": "Los turnos normales sin referencias previas omiten la verificación localmente en < 0,1 ms a $0. Pasa un callback llm propio (como en Vercel AI SDK) para usar cualquier SDK.",
     "stackMastraIntro": "Consulta mensajes previos del hilo con memory.query(), verifica el borrador en modo solo lectura y guarda mensajes en Mastra solo cuando checked.allowMemoryWrite sea true.",
-    "stackMastraNote": "Pasa memoryOptions: { readOnly: true } al generar el borrador para verificar las afirmaciones antes de que Mastra escriba filas en el hilo.",
+    "stackMastraNote": "Pasa memoryOptions: '{ readOnly: true }' al generar el borrador para verificar las afirmaciones antes de que Mastra escriba filas en el hilo.",
     "stackVercelIntro": "Envuelve generateText() dentro de generateDraft para verificar el historial en paralelo y guardar solo cuando checked.allowMemoryWrite sea true.",
-    "stackVercelNote": "Streaming con streamText(): bifurca con guard.hasCue(userMessage) (< 0,1 ms) para transmitir turnos normales al instante y espera guard.preflight({ userMessage, record }) en turnos con referencia previa.",
+    "stackVercelNote": "Streaming con streamText(): bifurca con guard.hasCue(userMessage) (< 0,1 ms) para transmitir turnos normales al instante y espera guard.preflight('{ userMessage, record }') en turnos con referencia previa.",
     "stackLanggraphIntro": "Ejecuta guard.check() en tu nodo de respuesta y devuelve checked.allowMemoryWrite y checked.memory.messages en el estado del grafo para guardar solo turnos verificados.",
     "stackLanggraphNote": "En el nodo de persistencia posterior, escribe state.messagesToSave en BaseStore solo cuando state.allowMemoryWrite sea true.",
     "stackElizaIntro": "Lee memorias recientes con runtime.getMemories(), verifica el borrador del personaje y elimina el mensaje preguardado del usuario cuando checked.allowMemoryWrite sea false.",
     "stackElizaNote": "Incluye dos o tres líneas de diálogo de ejemplo en personaInstructions (o premiseGuard.personaContext en gmi()) para conservar la voz del personaje al corregir.",
     "stackPgvectorIntro": "Pasa las filas de tu consulta de similitud a guard.check(), inserta checked.memory.messages cuando checked.allowMemoryWrite sea true y marca checked.memory.replaces?.id como sustituido en cambios reales.",
-    "stackPgvectorNote": "Funciona con Postgres pgvector, Pinecone, Qdrant o SQLite porque record acepta cadenas simples u objetos { id, role, text }.",
+    "stackPgvectorNote": "Funciona con Postgres pgvector, Pinecone, Qdrant o SQLite porque record acepta cadenas simples u objetos '{ id, role, text }'.",
     "stackGmiIntro": "En sesiones nativas de AgentOS con memoria cognitiva, la verificación de premisas y la protección de escritura funcionan automáticamente sin código envolvente.",
-    "stackGmiNote": "Activado automáticamente al adjuntar memoria cognitiva a gmi() o souledAgent(). Pasa premiseGuard: false en gmi() o souledAgent() para desactivarlo."
+    "stackGmiNote": "Activado automáticamente al adjuntar memoria cognitiva a gmi() o souledAgent(). Pasa premiseGuard: false en gmi() o souledAgent() para desactivarlo.",
+    "standaloneReceiptTitle": "Guardia independiente lista para integrar",
+    "standaloneReceiptDetail": "Código Apache-2.0 de createPremiseGuard y verifyPremise para Mem0, Mastra, Vercel AI SDK, LangGraph, ElizaOS y pgvector."
   }
 }

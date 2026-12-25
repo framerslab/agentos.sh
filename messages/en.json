@@ -1699,16 +1699,18 @@
     "stackMem0Intro": "Keep your existing Mem0 client and search query. Check the draft against retrieved memories before calling mem0.add(), so false user claims stay out of the fact extractor.",
     "stackMem0Note": "Ordinary turns with no prior-chat claim skip verification locally in under 0.1 ms at $0. Pass a custom llm callback (as in the Vercel AI SDK tab) to use any model SDK.",
     "stackMastraIntro": "Query earlier thread messages from Mastra memory, check the draft in read-only mode, and save Mastra messages only when checked.allowMemoryWrite is true.",
-    "stackMastraNote": "Pass memoryOptions: { readOnly: true } during draft generation so disputed claims are checked before Mastra writes rows to thread storage.",
+    "stackMastraNote": "Pass memoryOptions: '{ readOnly: true }' during draft generation so disputed claims are checked before Mastra writes rows to thread storage.",
     "stackVercelIntro": "Wrap generateText() inside generateDraft so history verification runs in parallel with model generation and persistence runs only when checked.allowMemoryWrite is true.",
-    "stackVercelNote": "Streaming with streamText(): branch on guard.hasCue(userMessage) (< 0.1 ms) to stream non-cue turns immediately, and await guard.preflight({ userMessage, record }) before flushing cue-matched turns.",
+    "stackVercelNote": "Streaming with streamText(): branch on guard.hasCue(userMessage) (< 0.1 ms) to stream non-cue turns immediately, and await guard.preflight('{ userMessage, record }') before flushing cue-matched turns.",
     "stackLanggraphIntro": "Run guard.check() inside your reply node and forward checked.allowMemoryWrite and checked.memory.messages on graph state so the downstream store-write node only saves verified turns.",
     "stackLanggraphNote": "In the downstream persistence node, write state.messagesToSave to BaseStore only when state.allowMemoryWrite is true.",
     "stackElizaIntro": "Read recent room memories with runtime.getMemories(), check the character draft, and remove the pre-logged user message when checked.allowMemoryWrite is false.",
     "stackElizaNote": "Pass two or three lines of sample character dialogue in personaInstructions (or premiseGuard.personaContext on gmi()) to keep rewritten corrections in your character voice.",
     "stackPgvectorIntro": "Pass retrieved rows from your similarity query into guard.check(), insert checked.memory.messages when checked.allowMemoryWrite is true, and mark checked.memory.replaces?.id superseded on real user updates.",
-    "stackPgvectorNote": "Works with Postgres pgvector, Pinecone, Qdrant, or SQLite because record accepts plain strings or { id, role, text } objects.",
+    "stackPgvectorNote": "Works with Postgres pgvector, Pinecone, Qdrant, or SQLite because record accepts plain strings or '{ id, role, text }' objects.",
     "stackGmiIntro": "On native AgentOS cognitive-memory sessions, false-premise verification and memory write-back protection run automatically with zero extra wrapper code.",
-    "stackGmiNote": "Enabled automatically whenever cognitive memory is attached to gmi() or souledAgent(). Pass premiseGuard: false on gmi() or souledAgent() to opt out."
+    "stackGmiNote": "Enabled automatically whenever cognitive memory is attached to gmi() or souledAgent(). Pass premiseGuard: false on gmi() or souledAgent() to opt out.",
+    "standaloneReceiptTitle": "Standalone Drop-In Guard",
+    "standaloneReceiptDetail": "Apache-2.0 source for createPremiseGuard and verifyPremise across Mem0, Mastra, Vercel AI SDK, LangGraph, ElizaOS, and pgvector."
   }
 }

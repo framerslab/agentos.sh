@@ -212,10 +212,23 @@ const checked = await guard.check({
   generateDraft: () => draftWithOpenAI(userMessage, rows),
 });
 if (checked.allowMemoryWrite) {
-  if (checked.memory.replaces?.id) {
-    await db.query('UPDATE memories SET superseded = TRUE WHERE id = $1 AND user_id = $2', [checked.memory.replaces.id, userId]);
+  const client = await db.connect();
+  try {
+    await client.query('BEGIN');
+    if (checked.memory.replaces?.id) {
+      await client.query(
+        'UPDATE memories SET superseded = TRUE WHERE id = $1 AND user_id = $2',
+        [checked.memory.replaces.id, userId],
+      );
+    }
+    for (const msg of checked.memory.messages) await insertMemory(client, userId, msg);
+    await client.query('COMMIT');
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
   }
-  for (const msg of checked.memory.messages) await insertMemory(db, userId, msg);
 }
 return checked.reply;`,
     note: 'Works with Postgres pgvector, Pinecone, Qdrant, or SQLite because record accepts plain strings or { id, role, text } objects.',

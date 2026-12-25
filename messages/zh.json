@@ -1699,16 +1699,18 @@
     "stackMem0Intro": "保留你现有的 Mem0 客户端与检索查询。在调用 mem0.add() 之前先对照检索到的记忆核验草稿，防止虚假用户声明进入事实提取器。",
     "stackMem0Note": "不含过往对话主张的普通轮次在本地 0.1 ms 内以 $0 跳过。如需接入任意模型 SDK，可参照 Vercel AI SDK 标签页传入自定义 llm 回调。",
     "stackMastraIntro": "通过 memory.query() 检索历史消息，在只读模式下校验回复草稿，并仅在 checked.allowMemoryWrite 为 true 时写入 Mastra。",
-    "stackMastraNote": "生成草稿时传入 memoryOptions: { readOnly: true }，确保在 Mastra 写入线程存储之前完成争议主张校验。",
+    "stackMastraNote": "生成草稿时传入 memoryOptions: '{ readOnly: true }'，确保在 Mastra 写入线程存储之前完成争议主张校验。",
     "stackVercelIntro": "将 generateText() 放入 generateDraft 以并行校验历史记录，并仅在 checked.allowMemoryWrite 为 true 时保存消息。",
-    "stackVercelNote": "配合 streamText() 流式输出：先用 guard.hasCue(userMessage)（< 0.1 ms）分流以立即流式返回普通轮次，仅在命中时于输出前等待 guard.preflight({ userMessage, record })。",
+    "stackVercelNote": "配合 streamText() 流式输出：先用 guard.hasCue(userMessage)（< 0.1 ms）分流以立即流式返回普通轮次，仅在命中时于输出前等待 guard.preflight('{ userMessage, record }')。",
     "stackLanggraphIntro": "在回复节点中运行 guard.check()，并将 checked.allowMemoryWrite 与 checked.memory.messages 放入图状态，让下游持久化节点仅写入已校验轮次。",
     "stackLanggraphNote": "在下游持久化节点中，仅当 state.allowMemoryWrite 为 true 时将 state.messagesToSave 写入 BaseStore。",
     "stackElizaIntro": "用 runtime.getMemories() 读取近期房间记忆，校验角色草稿，并在 checked.allowMemoryWrite 为 false 时删除预写入的用户消息。",
     "stackElizaNote": "在 personaInstructions（或 gmi() 的 premiseGuard.personaContext）中传入两三句角色示例台词，可让纠偏回复保持角色原有语气。",
     "stackPgvectorIntro": "将向量相似度查询返回的行传入 guard.check()，在 checked.allowMemoryWrite 为 true 时插入 checked.memory.messages，并在用户真正更新决定时将 checked.memory.replaces?.id 标记为已替代。",
-    "stackPgvectorNote": "适用于 Postgres pgvector、Pinecone、Qdrant 或 SQLite，因为 record 接受纯字符串或 { id, role, text } 对象。",
+    "stackPgvectorNote": "适用于 Postgres pgvector、Pinecone、Qdrant 或 SQLite，因为 record 接受纯字符串或 '{ id, role, text }' 对象。",
     "stackGmiIntro": "在原生 AgentOS 认知记忆会话中，虚假前提核验与记忆回写保护会自动运行，无需额外封装代码。",
-    "stackGmiNote": "只要为 gmi() 或 souledAgent() 挂载认知记忆即自动启用；如需关闭，请在 gmi() 或 souledAgent() 上传入 premiseGuard: false。"
+    "stackGmiNote": "只要为 gmi() 或 souledAgent() 挂载认知记忆即自动启用；如需关闭，请在 gmi() 或 souledAgent() 上传入 premiseGuard: false。",
+    "standaloneReceiptTitle": "独立即插即用防护器",
+    "standaloneReceiptDetail": "面向 Mem0、Mastra、Vercel AI SDK、LangGraph、ElizaOS 与 pgvector 的 createPremiseGuard 和 verifyPremise Apache-2.0 源码。"
   }
 }

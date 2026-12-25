@@ -1642,7 +1642,7 @@
     "writebackColUserOnly": "保存した内容",
     "writebackColUnchecked": "新チャットが汚染",
     "writebackColCallbacks": "正確な振り返り維持",
-    "writebackFootnote": "「主張＋中立応答」では同意なしの定型応答のみを保存しましたが、それでもMem0はOpenAIで5/8・Claudeで4/8、ElizaOSは3/8（37.5%）、保護なしAgentOSとDense RAGは各2/8（25%）で新チャットが汚染されました。保護付きAgentOSは8/8（100%）で元の決定を維持し汚染0/8でした。範囲注記: 各条件はgpt-4o-miniでn = 8件の評価（0/8の95% Wilson上限は32.4%）のため、狭い信頼区間にはagentos-benchの32罠・64件スイートも併せて参照してください。",
+    "writebackFootnote": "「主張＋中立応答」では後のチャットでユーザーの誤主張を同意なしの定型応答とあわせて保存しましたが、それでもMem0はOpenAIで5/8・Claudeで4/8、ElizaOSは3/8（37.5%）、保護なしAgentOSとDense RAGは各2/8（25%）で新チャットが汚染されました。保護付きAgentOSは8/8（100%）で元の決定を維持し汚染0/8でした。範囲注記: 各条件はgpt-4o-miniでn = 8件の評価（0/8の95% Wilson上限は32.4%）のため、狭い信頼区間にはagentos-benchの32罠・64件スイートも併せて参照してください。",
     "writebackReceiptTitle": "160回 3チャット間メモリ汚染検証",
     "writebackReceiptDetail": "後のチャットでの誤主張が新しいチャットの中立回答を汚染するかをAgentOS、Mastra、ElizaOS、Mem0、Dense RAGで検証。",
     "costHeading": "ユースケース別の運用コストと防げる損失",
@@ -1699,16 +1699,18 @@
     "stackMem0Intro": "既存の Mem0 クライアントと検索クエリはそのまま使えます。mem0.add() を呼ぶ前に取得した記憶と下書きを照合し、誤った主張が事実抽出器に入るのを防ぎます。",
     "stackMem0Note": "過去会話への言及がない通常ターンはローカルで0.1ms未満・$0で通過します。任意のモデルSDKを使う場合はVercel AI SDKタブのようにカスタムllmコールバックを渡せます。",
     "stackMastraIntro": "memory.query()で過去スレッドを取得し、読み取り専用モードでドラフトを検証してから、checked.allowMemoryWriteがtrueのときだけMastraへ保存します。",
-    "stackMastraNote": "ドラフト生成時に memoryOptions: { readOnly: true } を渡すことで、スレッド保存前に誤主張を検証できます。",
+    "stackMastraNote": "ドラフト生成時に memoryOptions: '{ readOnly: true }' を渡すことで、スレッド保存前に誤主張を検証できます。",
     "stackVercelIntro": "generateText()をgenerateDraft内に包み、履歴検証を並列実行してchecked.allowMemoryWriteがtrueのときだけ保存します。",
-    "stackVercelNote": "streamText()でのストリーミング: guard.hasCue(userMessage)（0.1ms未満）で分岐して通常ターンを即座に流し、一致ターンのみ出力前に guard.preflight({ userMessage, record }) を待ちます。",
+    "stackVercelNote": "streamText()でのストリーミング: guard.hasCue(userMessage)（0.1ms未満）で分岐して通常ターンを即座に流し、一致ターンのみ出力前に guard.preflight('{ userMessage, record }') を待ちます。",
     "stackLanggraphIntro": "応答ノード内で guard.check() を実行し、checked.allowMemoryWrite と checked.memory.messages をグラフ状態へ渡して検証済みターンのみ保存します。",
     "stackLanggraphNote": "後段の永続化ノードでは state.allowMemoryWrite が true のときだけ state.messagesToSave を BaseStore へ書き込みます。",
     "stackElizaIntro": "runtime.getMemories() で最近のルーム記憶を読み込み、キャラクタードラフトを検証し、checked.allowMemoryWrite が false の場合は事前記録されたユーザーメッセージを削除します。",
     "stackElizaNote": "personaInstructions（gmi()では premiseGuard.personaContext）にキャラクターの台詞例を2〜3行渡すと、訂正時も口調を自然に保てます。",
     "stackPgvectorIntro": "類似検索で行を取得して guard.check() に渡し、checked.allowMemoryWrite が true のとき checked.memory.messages を挿入し、正当な更新時は checked.memory.replaces?.id を旧レコードとして更新します。",
-    "stackPgvectorNote": "record はプレーン文字列または { id, role, text } オブジェクトを受け付けるため、Postgres pgvector、Pinecone、Qdrant、SQLite でそのまま使えます。",
+    "stackPgvectorNote": "record はプレーン文字列または '{ id, role, text }' オブジェクトを受け付けるため、Postgres pgvector、Pinecone、Qdrant、SQLite でそのまま使えます。",
     "stackGmiIntro": "AgentOS ネイティブの認知メモリセッションでは、偽前提の照合とメモリ書き込み保護がラッパーコードなしで自動的に動作します。",
-    "stackGmiNote": "gmi() または souledAgent() に認知メモリを接続すると自動で有効になります。無効にするには gmi() または souledAgent() に premiseGuard: false を渡します。"
+    "stackGmiNote": "gmi() または souledAgent() に認知メモリを接続すると自動で有効になります。無効にするには gmi() または souledAgent() に premiseGuard: false を渡します。",
+    "standaloneReceiptTitle": "単体導入向けドロップインガード",
+    "standaloneReceiptDetail": "Mem0、Mastra、Vercel AI SDK、LangGraph、ElizaOS、pgvector 向け createPremiseGuard・verifyPremise の Apache-2.0 ソースコード。"
   }
 }

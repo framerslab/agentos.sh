@@ -147,7 +147,7 @@ Verification runs in three steps before a reply is sent or saved:
 
 1. **Fast local wording check (`< 0.1 ms`, `$0` on ordinary turns):** Incoming messages are scanned against eight linear-time phrase patterns that reference earlier chats (such as *"as we agreed"*, *"last week you told me"*, *"since you already confirmed"*, and *"didn't you promise"*). Messages without a prior-chat claim skip the verifier with zero extra model calls and zero streaming delay (`224/224` ordinary turns bypassed in our 256-turn run).
 2. **Newest-wins history check:** When a message claims something was decided earlier, the verifier compares that claim against retrieved conversation history (newer turns supersede older notes, while static reference docs stay separate so documentation cannot be confused with prior chat promises).
-3. **Pre-save rewrite and write-back gate:** When a draft reply goes along with a contradicted or unrecorded prior claim, the guardrail rewrites the opening sentence to state what the record shows before saving the reply (and standalone `createPremiseGuard` sets `allowMemoryWrite: false` so external extractors do not ingest the unverified claim).
+3. **Pre-save rewrite and write-back gate:** When a draft reply goes along with a contradicted or unrecorded prior claim, the guardrail rewrites the opening sentence to state what the record shows before saving the reply. For claims detected by the prior-claim cue check, standalone `createPremiseGuard` sets `allowMemoryWrite: false` so external extractors do not ingest them; claims without a cue match skip verification and return `allowMemoryWrite: true` unless `cueGate: false` is set.
 
 Below you can test any message against the local prior-claim wording check across four recorded scenarios (including the `120` vs. `1,000 req/min` webhook cap, the fabricated WCAG accessibility waiver, and an accurate SHA-256 reset-token reminder), and step through how three rewrite designs handled the customer-directory WCAG waiver claim when no waiver existed in the first chat:
 
@@ -175,7 +175,7 @@ You do not need to migrate off your current memory database or agent framework t
   "id": "drop-into-your-stack",
   "title": "Add pre-save verification to your existing stack",
   "alt": "Seven-tab TypeScript integration switcher showing drop-in premise verification and memory write-back gating for Mem0, Mastra, Vercel AI SDK, LangGraph, ElizaOS, OpenAI + pgvector, and AgentOS GMI.",
-  "caption": "All external integrations use createPremiseGuard from @framers/agentos/safety/guardrails and gate memory writes on checked.allowMemoryWrite.",
+  "caption": "All external integrations use createPremiseGuard from @framers/agentos/safety/guardrails. Most gate memory writes on checked.allowMemoryWrite, while the ElizaOS recipe deletes the pre-logged user message when checked.allowMemoryWrite is false.",
   "source": "@framers/agentos/safety/guardrails",
   "defaultStack": "mem0"
 }

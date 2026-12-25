@@ -325,9 +325,8 @@ const GUARDRAIL_RECEIPTS = [
   },
   {
     file: 'standalonePremiseGuard.ts',
-    title: 'Standalone Drop-In Guard (v0.24.15)',
-    detail:
-      'Apache-2.0 source for createPremiseGuard and verifyPremise across Mem0, Mastra, Vercel AI SDK, LangGraph, ElizaOS, and pgvector.',
+    titleKey: 'standaloneReceiptTitle',
+    detailKey: 'standaloneReceiptDetail',
     href: 'https://github.com/framerslab/agentos/blob/master/src/safety/guardrails/standalonePremiseGuard.ts',
   },
 ] as const;
