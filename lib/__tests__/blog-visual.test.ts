@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { describe, it, expect } from 'vitest';
 import {
   computeBarsBaselineLeftCss,
@@ -1012,5 +1014,32 @@ describe('interactive blog visual schemas & helpers', () => {
       'Slow verification killed the whole stream',
       'Fallback reply still got saved to chat history',
     ]);
+  });
+
+  it('validates all embedded visual fences and plain-English narrative rules across the 4 benchmark posts', () => {
+    const rootDir = path.resolve(__dirname, '../..');
+    const slugs = [
+      'active-false-premise-contradiction-guardrail-agentos.md',
+      'open-anti-gaslighting-benchmark-ai-agents.md',
+      'ai-persona-continuity-paraphrase-recall-benchmark.md',
+      'four-agent-memory-systems-unseen-longmemeval.md',
+    ];
+    const jargonRe =
+      /\b(?:fc-\d+|fa-\d+|tc-\d+|user-claim-only|unchecked-reply|verified-reply|writeback-pack\/1|selectivity-pack\/1|persona-pack\/1|false-premise-v1)\b|0\.24\.\d+|#(?:1099|1101|1102|1104|1107)\b/i;
+
+    for (const slug of slugs) {
+      const md = readFileSync(path.join(rootDir, 'content/blog', slug), 'utf8');
+      expect(md).toContain('## How we ran this');
+
+      for (const match of md.matchAll(/```visual\n([\s\S]*?)\n```/g)) {
+        const parsed = parseBlogVisual(match[1]);
+        expect(parsed.ok, `${slug} visual failed: ${!parsed.ok ? parsed.reason : ''}`).toBe(true);
+      }
+
+      const fmEnd = md.indexOf('\n---\n', 4);
+      const body = fmEnd >= 0 ? md.slice(fmEnd + 5) : md;
+      const narrative = body.split('## How we ran this')[0].replace(/```[\s\S]*?```/g, '');
+      expect(narrative, `${slug} narrative contained internal jargon`).not.toMatch(jargonRe);
+    }
   });
 });
