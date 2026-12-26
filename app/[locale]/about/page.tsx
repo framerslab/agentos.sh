@@ -70,6 +70,7 @@ export async function generateMetadata({ params: { locale } }: Props) {
 export default async function AboutPage({ params: { locale } }: Props) {
   const t = await getTranslations({ locale: locale as Locale, namespace: 'about' });
   const tFooter = await getTranslations({ locale: locale as Locale, namespace: 'footer' });
+  const tFooter = await getTranslations({ locale: locale as Locale, namespace: 'footer' });
   const homeHref = `/${locale}`;
   const evalsHref = locale === 'en' ? '/evals/' : `/${locale}/evals/`;
 
@@ -199,7 +200,7 @@ export default async function AboutPage({ params: { locale } }: Props) {
               href={locale === 'en' ? '/guards/' : `/${locale}/guards/`}
               className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-emerald-500/50 bg-emerald-500/10 px-5 py-2.5 text-sm font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20 transition-colors"
             >
-              GUARDS.md standard &amp; streaming pipeline
+              {tFooter('guardsStandard')}
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </a>
             <a

@@ -348,7 +348,7 @@ const RULES: readonly RuleDef[] = [
     category: 'API_KEY',
     isSecret: true,
     stage: 'pre',
-    re: /\bBearer\s+([A-Za-z0-9._~+/-]{20,256}=*)\b/g,
+    re: /\bBearer[ \t]{1,8}([A-Za-z0-9._~+/-]{20,256}=*)\b/g,
     valueGroup: 1,
     validate: (m) => !SYNTHETIC_PLACEHOLDER_RE.test(m),
   },
@@ -411,7 +411,7 @@ const RULES: readonly RuleDef[] = [
     category: 'MRN',
     isSecret: false,
     stage: 'post',
-    re: /\b(?:mrn|medical\s*record(?:\s*number|\s*id)?|patient\s*id)\s*[:#-]?\s*([A-Z]{0,3}\d{5,12})\b/gi,
+    re: /\b(?:mrn|medical[ \t]+record(?:[ \t]+number|[ \t]+id)?|patient[ \t]+id)[ \t]{0,4}[:#-]?[ \t]{0,8}([A-Z]{0,3}\d{5,12})\b/gi,
     valueGroup: 1,
   },
   {
@@ -454,14 +454,14 @@ const RULES: readonly RuleDef[] = [
     category: 'DATE_OF_BIRTH',
     isSecret: false,
     stage: 'post',
-    re: /\b(?:dob|date\s+of\s+birth|born(?:\s+on)?)\s*[:=-]?\s*(\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}\/\d{2,4})\b/gi,
+    re: /\b(?:dob|date[ \t]+of[ \t]+birth|born(?:[ \t]+on)?)[ \t]{0,4}[:=-]?[ \t]{0,8}(\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}\/\d{2,4})\b/gi,
     valueGroup: 1,
   },
   {
     category: 'PASSPORT',
     isSecret: false,
     stage: 'post',
-    re: /\bpassport(?:\s*(?:no\.?|number|#|id))?\s*[:=-]?\s*([A-Z0-9]{6,12})\b/gi,
+    re: /\bpassport(?:[ \t]{0,4}(?:no\.?|number|#|id))?[ \t]{0,4}[:=-]?[ \t]{0,8}([A-Z0-9]{6,12})\b/gi,
     valueGroup: 1,
     validate: (m) => /\d{4,}/.test(m),
   },
@@ -469,7 +469,7 @@ const RULES: readonly RuleDef[] = [
     category: 'DRIVERS_LICENSE',
     isSecret: false,
     stage: 'post',
-    re: /\b(?:driver'?s?\s*license|dl(?:\s*#|\s*no\.?)?)\s*[:=-]?\s*([A-Z0-9-]{6,16})\b/gi,
+    re: /\b(?:driver'?s?[ \t]+license|dl(?:[ \t]{0,4}#|[ \t]{0,4}no\.?)?)[ \t]{0,4}[:=-]?[ \t]{0,8}([A-Z0-9-]{6,16})\b/gi,
     valueGroup: 1,
     validate: (m) => /\d{4,}/.test(m),
   },
@@ -712,10 +712,12 @@ function computeSafeCutIndex(
   const pending = windowText.slice(leftLen);
   if (safeCut > 0 && safeCut < pendingLen && !/\s/.test(pending[safeCut - 1]!) && !/\s/.test(pending[safeCut]!)) {
     let probe = safeCut;
-    while (probe > 0 && !/\s/.test(pending[probe - 1]!) && safeCut - probe < 256) {
+    while (probe > 0 && !/\s/.test(pending[probe - 1]!) && safeCut - probe < STREAM_MAX_TOKEN_CHARS) {
       probe -= 1;
     }
-    if (probe > 0) safeCut = probe;
+    if (safeCut - probe < STREAM_MAX_TOKEN_CHARS) {
+      safeCut = probe;
+    }
   }
 
   if (safeCut > 0 && safeCut < pendingLen) {
@@ -859,7 +861,7 @@ export function runAgentosGuardStream(
 
     pending += incoming;
     if (pending.length > maxHoldbackChars) {
-      maxHoldbackChars = Math.min(pending.length, STREAM_HOLDBACK_CHARS);
+      maxHoldbackChars = pending.length;
     }
 
     const windowText = leftContext + pending;

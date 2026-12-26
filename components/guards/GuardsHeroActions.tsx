@@ -12,6 +12,7 @@ export interface GuardsHeroActionsProps {
   stackRecipesLabel: string;
   compareLabel: string;
   copiedLabel: string;
+  copyFailedLabel: string;
   copyInstallAriaLabel: string;
 }
 
@@ -24,29 +25,42 @@ export function GuardsHeroActions({
   stackRecipesLabel,
   compareLabel,
   copiedLabel,
+  copyFailedLabel,
   copyInstallAriaLabel,
 }: GuardsHeroActionsProps) {
   const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState(false);
 
   useEffect(() => {
     trackGuardsEvent('guards_page_viewed', { route: '/guards/' });
   }, []);
 
+  const flagCopyError = () => {
+    setCopied(false);
+    setCopyError(true);
+    window.setTimeout(() => setCopyError(false), 2600);
+  };
+
   const copyInstall = () => {
-    if (typeof navigator === 'undefined' || !navigator.clipboard?.writeText) return;
+    if (typeof navigator === 'undefined' || !navigator.clipboard?.writeText) {
+      flagCopyError();
+      return;
+    }
     navigator.clipboard
       .writeText(INSTALL_CMD)
       .then(() => {
+        setCopyError(false);
         setCopied(true);
         trackGuardsEvent('guards_snippet_copied', { target: 'install_cmd' });
         window.setTimeout(() => setCopied(false), 1800);
       })
       .catch(() => {
-        setCopied(false);
+        flagCopyError();
       });
   };
 
   return (
+    <div className="space-y-2">
     <HorizontalScrollStrip
       ariaLabel={stripAriaLabel}
       scrollClassName="pb-1 pr-12 sm:pr-2"
@@ -104,5 +118,11 @@ export function GuardsHeroActions({
         </a>
       </div>
     </HorizontalScrollStrip>
+    {copyError ? (
+      <p role="status" aria-live="polite" className="m-0 text-sm text-amber-600 dark:text-amber-300">
+        {copyFailedLabel}
+      </p>
+    ) : null}
+    </div>
   );
 }

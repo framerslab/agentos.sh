@@ -44,9 +44,9 @@ export interface GuardsStreamPlaygroundProps {
 }
 
 const SPLIT_MODES: ReadonlyArray<{ id: ChunkSplitMode; label: string }> = [
-  { id: '1-byte', label: '1-byte SSE' },
-  { id: '3-byte', label: '3-byte SSE' },
-  { id: '16-byte', label: '16-byte SSE' },
+  { id: '1-byte', label: '1-char SSE' },
+  { id: '3-byte', label: '3-char SSE' },
+  { id: '16-byte', label: '16-char SSE' },
   { id: 'random', label: 'Random chunks' },
 ];
 
@@ -75,18 +75,18 @@ export function GuardsStreamPlayground({ labels }: GuardsStreamPlaygroundProps) 
 
   useEffect(() => stopAnimation, [stopAnimation]);
 
+  const isCustomInput = deferredText !== activePreset.sampleInput;
+
   const metrics = useMemo(
     () =>
       runAgentosGuardStream(deferredText, splitMode, {
         enableVaultDemo: activePreset.enableVaultDemo,
         enablePremiseGateDemo: activePreset.enablePremiseGateDemo,
         sessionNonce,
-        expectedSecretSubstrings:
-          deferredText === activePreset.sampleInput ? activePreset.expectedSecretSubstrings : [],
-        preservedDiffSubstrings:
-          deferredText === activePreset.sampleInput ? activePreset.preservedDiffSubstrings : [],
+        expectedSecretSubstrings: !isCustomInput ? activePreset.expectedSecretSubstrings : [],
+        preservedDiffSubstrings: !isCustomInput ? activePreset.preservedDiffSubstrings : [],
       }),
-    [deferredText, splitMode, activePreset, sessionNonce],
+    [deferredText, splitMode, activePreset, sessionNonce, isCustomInput],
   );
 
   const selectPreset = (id: GuardPresetId) => {
@@ -272,7 +272,7 @@ export function GuardsStreamPlayground({ labels }: GuardsStreamPlaygroundProps) 
                 <span>{labels.naiveHeading}</span>
               </div>
               <span className="rounded-md border border-rose-400/35 bg-rose-500/15 px-2.5 py-0.5 font-mono text-[14px] font-semibold text-rose-200">
-                {metrics.naiveLeakCount} {labels.leaksUnit}
+                {isCustomInput ? 'Unmeasured (custom input)' : `${metrics.naiveLeakCount} ${labels.leaksUnit}`}
               </span>
             </div>
             <pre className="m-0 max-h-40 overflow-auto rounded-lg bg-[#070a14]/90 p-3 font-mono text-[14px] leading-relaxed text-rose-100 whitespace-pre-wrap break-all">
@@ -290,11 +290,13 @@ export function GuardsStreamPlayground({ labels }: GuardsStreamPlaygroundProps) 
               <div className="flex flex-wrap items-center gap-2">
                 {isStreaming && liveHoldback > 0 ? (
                   <span className="rounded-md border border-cyan-400/40 bg-cyan-500/15 px-2 py-0.5 font-mono text-[14px] text-cyan-200">
-                    {labels.holdbackActiveLabel}: {liveHoldback} ch
+                    {labels.holdbackActiveLabel}: {metrics.maxHoldbackChars} ch
                   </span>
                 ) : null}
                 <span className="rounded-md border border-emerald-400/40 bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[14px] font-semibold text-emerald-200">
-                  {metrics.guardedLeakCount} {labels.leaksUnit}
+                  {isCustomInput
+                    ? `${metrics.detections.length} redacted`
+                    : `${metrics.guardedLeakCount} ${labels.leaksUnit}`}
                 </span>
               </div>
             </div>
@@ -363,7 +365,7 @@ export function GuardsStreamPlayground({ labels }: GuardsStreamPlaygroundProps) 
               {previewChunksCount} {labels.chunksUnit}
             </span>
             <span className="rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 text-slate-200">
-              {metrics.diffFalsePositives} {labels.diffFpUnit}
+              {isCustomInput ? `${metrics.detections.length} matches` : `${metrics.diffFalsePositives} ${labels.diffFpUnit}`}
             </span>
           </div>
         </div>

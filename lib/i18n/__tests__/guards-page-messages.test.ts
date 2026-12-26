@@ -141,6 +141,12 @@ describe('guardsPage i18n parity, hygiene, and browser Tier-0 streaming engine',
 
     const nonces = new Set(Array.from({ length: 12 }, () => generateVaultSessionNonce()));
     expect(nonces.size).toBeGreaterThan(1);
+
+    // Growing 259-char email starting at index 0 stays held until complete under 1-char splits
+    const longEmail = `${'a'.repeat(64)}@${'b'.repeat(63)}.${'c'.repeat(63)}.${'d'.repeat(63)}.io`;
+    const rLong = runAgentosGuardStream(longEmail, '1-byte');
+    expect(rLong.guardedOutput).toBe('[EMAIL_REDACTED]');
+    expect(rLong.maxHoldbackChars).toBeGreaterThan(256);
   });
 
   test('browser streaming engine catches 1-byte split secrets with 0 diff FP and evaluates vault allowlists dynamically', () => {

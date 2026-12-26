@@ -273,6 +273,7 @@ export default async function GuardsPage({ params: { locale } }: Props) {
                   stackRecipesLabel={t('ctaStackRecipes')}
                   compareLabel={t('ctaCompare')}
                   copiedLabel={t('copied')}
+                  copyFailedLabel={t('copyFailed')}
                   copyInstallAriaLabel={t('copyInstallAria')}
                 />
               </div>

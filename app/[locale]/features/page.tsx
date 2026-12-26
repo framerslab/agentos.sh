@@ -92,6 +92,7 @@ const SPOT_LAYERS = [
 
 export default async function FeaturesPage({ params: { locale } }: Props) {
   const tGmi = await getTranslations({ locale: locale as Locale, namespace: 'gmiPage' });
+  const tFooter = await getTranslations({ locale: locale as Locale, namespace: 'footer' });
   const spot = (key: string) => tGmi(`featuresSpotlight.${key}`);
   const gmiHref = locale === 'en' ? '/gmi/' : `/${locale}/gmi/`;
   const guardsStandardHref = locale === 'en' ? '/guards/' : `/${locale}/guards/`;
@@ -155,7 +156,7 @@ export default async function FeaturesPage({ params: { locale } }: Props) {
               </a>
               <a href={guardsStandardHref} className={`${SPOT_LINK} ${SPOT_SECONDARY}`}>
                 <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span className="min-w-0">GUARDS.md standard</span>
+                <span className="min-w-0">{tFooter('guardsStandard')}</span>
                 <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
               </a>
               <a href={guardrailHref} className={`${SPOT_LINK} ${SPOT_SECONDARY}`}>

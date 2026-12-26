@@ -683,6 +683,7 @@ const OPEN_SOURCE_PROJECTS = [
 
 export default async function EvalsPage({ params: { locale } }: Props) {
   const t = await getTranslations({ locale: locale as Locale, namespace: 'evalsPage' });
+  const tFooter = await getTranslations({ locale: locale as Locale, namespace: 'footer' });
   const prefix = locale === 'en' ? '' : `/${locale}`;
   const pageUrl = canonical(locale, '/evals');
 
@@ -780,7 +781,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                 className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-cyan-500/35 bg-cyan-500/10 px-3.5 py-2 text-sm font-semibold text-cyan-700 dark:text-cyan-300 hover:brightness-110 transition-all"
               >
                 <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                <span>GUARDS.md standard</span>
+                <span>{tFooter('guardsStandard')}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </a>
               <a
