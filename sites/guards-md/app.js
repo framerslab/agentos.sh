@@ -176,49 +176,84 @@ const EXAMPLES = [
     title: 'Redact a reply while it streams',
     sub: 'AgentOS (reference implementation)',
     file: 'stream-guard.ts',
-    deps: 'Depends on: @framers/agentos (Node, Edge, or browser)',
+    deps: 'Depends on: @framers/agentos (Node, Edge, or browser; load GUARDS.md text in caller)',
     code: `import { createGuardPipeline, parseGuardsPolicy } from '@framers/agentos/safety/guardrails';
-import { readFileSync } from 'node:fs';
 
-const pipeline = createGuardPipeline({
-  policy: parseGuardsPolicy(readFileSync('./GUARDS.md', 'utf8')),
-});
+// Pass GUARDS.md text loaded from disk in Node, bundled at build time on Edge, or fetched in a browser
+export function createStreamGuard(guardsMdText: string) {
+  const pipeline = createGuardPipeline({
+    policy: parseGuardsPolicy(guardsMdText),
+  });
 
-// Works over any AsyncIterable<string> or Web ReadableStream<string>
-export async function streamGuardedReply(
-  deltas: AsyncIterable<string>,
-  write: (chunk: string) => void,
-) {
-  for await (const safeChunk of pipeline.guardStream(deltas)) {
-    write(safeChunk);
-  }
+  // Works over any AsyncIterable<string> or Web ReadableStream<string>
+  return async function streamGuardedReply(
+    deltas: AsyncIterable<string>,
+    write: (chunk: string) => void,
+  ) {
+    for await (const safeChunk of pipeline.guardStream(deltas)) {
+      write(safeChunk);
+    }
+  };
 }`,
     note: 'Holds back 256 characters so credentials split across arbitrary chunk sizes redact identically to a full-text pass, while leaving commit SHAs and UUIDs untouched.',
   },
   {
     id: 'claude-hook',
     title: 'Stop a coding agent reading .env',
-    sub: 'Claude Code hook (no AgentOS required)',
+    sub: 'Claude Code file-tool hook (no AgentOS required)',
     file: '.claude/hooks/guards-deny-paths.mjs',
     deps: 'Depends on: Claude Code, Node 18+ (zero external packages)',
-    code: `// Wire under "PreToolUse" in .claude/settings.json:
-// { "matcher": "Read|Bash", "hooks": [{ "type": "command", "command": "node .claude/hooks/guards-deny-paths.mjs" }] }
+    code: `// Wire under "PreToolUse" in .claude/settings.json for file tools:
+// { "matcher": "Read|Edit|Write", "hooks": [{ "type": "command", "command": "node .claude/hooks/guards-deny-paths.mjs" }] }
+// Note: enforce shell/Bash file restrictions with an OS or container sandbox, not regex on command strings.
 import { readFileSync } from 'node:fs';
 
-const guardsMd = readFileSync('./GUARDS.md', 'utf8');
-const denyPaths = [...guardsMd.matchAll(/^\\s*-\\s*"([^"]+)"/gm)].map((m) => m[1]);
+function parseDenyPaths(md) {
+  const fm = /^---\\r?\\n([\\s\\S]*?)\\r?\\n---/.exec(md.trim());
+  if (!fm) throw new Error('Missing YAML frontmatter in GUARDS.md');
+  const lines = fm[1].split(/\\r?\\n/);
+  const idx = lines.findIndex((l) => /^\\s*deny_paths\\s*:/.test(l));
+  if (idx === -1) throw new Error('Missing deny_paths in GUARDS.md');
+  const rest = lines[idx].split(':').slice(1).join(':').trim();
+  if (rest.startsWith('[') && rest.endsWith(']')) {
+    const items = rest.slice(1, -1).split(',').map((s) => s.trim().replace(/^["']|["']$/g, '')).filter(Boolean);
+    if (!items.length) throw new Error('Empty flow list in deny_paths');
+    return items;
+  }
+  if (rest !== '') throw new Error('Unsupported deny_paths syntax');
+  const baseIndent = lines[idx].length - lines[idx].trimStart().length;
+  const out = [];
+  for (let i = idx + 1; i < lines.length; i += 1) {
+    const line = lines[i].replace(/#.*$/, '').trimEnd();
+    if (!line.trim()) continue;
+    const indent = line.length - line.trimStart().length;
+    if (indent <= baseIndent) break;
+    const item = /^\\s*-\\s*(.+)$/.exec(line);
+    if (!item) throw new Error(\`Invalid deny_paths list entry at line \${i + 2}\`);
+    out.push(item[1].trim().replace(/^["']|["']$/g, ''));
+  }
+  if (!out.length) throw new Error('Empty deny_paths list');
+  return out;
+}
 
-const event = JSON.parse(readFileSync(0, 'utf8'));
-const target = String(event.tool_input?.file_path ?? event.tool_input?.command ?? '');
+const toRegex = (glob) => {
+  const body = glob.replace(/[.+^$()|[\\]\\\\]/g, '\\\\$&').replace(/\\*\\*\\//g, '(?:.*/)?').replace(/\\*/g, '[^/]*');
+  return new RegExp(\`^\${body}$\`, 'i');
+};
 
-const toRegex = (glob) =>
-  new RegExp(glob.replace(/[.+^$()|[\\]\\\\]/g, '\\\\$&').replace(/\\*\\*\\//g, '(?:.*/)?').replace(/\\*/g, '[^/]*'), 'i');
-
-if (denyPaths.some((glob) => toRegex(glob).test(target))) {
-  process.stderr.write(\`Blocked by GUARDS.md deny_paths: \${target}\\n\`);
+try {
+  const denyPaths = parseDenyPaths(readFileSync('./GUARDS.md', 'utf8'));
+  const event = JSON.parse(readFileSync(0, 'utf8'));
+  const rawPath = String(event.tool_input?.file_path ?? '').replace(/\\\\/g, '/').replace(/^\\.\\//, '');
+  if (rawPath && denyPaths.some((glob) => toRegex(glob).test(rawPath))) {
+    process.stderr.write(\`Blocked by GUARDS.md deny_paths: \${rawPath}\\n\`);
+    process.exit(2);
+  }
+} catch (err) {
+  process.stderr.write(\`GUARDS.md hook failed closed: \${err.message}\\n\`);
   process.exit(2);
 }`,
-    note: 'Reads deny_paths straight out of your repository GUARDS.md with zero dependencies. Exit code 2 instructs Claude Code to refuse the tool call before execution.',
+    note: 'Parses both block-list and flow-list deny_paths from GUARDS.md, anchors full file paths so *.key never blocks schema.keywords.md, and fails closed with exit code 2. Pair with an OS/container sandbox for Bash commands.',
   },
   {
     id: 'agentos-memory',
@@ -254,10 +289,11 @@ export async function handleTurn(userMessage: string, retrievedNotes: string[]) 
     title: 'Redact in Python',
     sub: 'FastAPI and Presidio (no AgentOS required)',
     file: 'guards_middleware.py',
-    deps: 'Depends on: fastapi, pyyaml, presidio-analyzer, presidio-anonymizer',
+    deps: 'Depends on: fastapi, pydantic, pyyaml, presidio-analyzer, presidio-anonymizer',
     code: `from pathlib import Path
 import yaml
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
 from presidio_analyzer import AnalyzerEngine
 from presidio_anonymizer import AnonymizerEngine
 
@@ -269,14 +305,25 @@ analyzer = AnalyzerEngine()
 anonymizer = AnonymizerEngine()
 app = FastAPI()
 
+class ChatRequest(BaseModel):
+    prompt: str
+
 def guard_input(text: str) -> str:
     if input_action not in ("redact", "block"):
         return text
     findings = analyzer.analyze(text=text, language="en")
     if input_action == "block" and findings:
         raise ValueError("Blocked by GUARDS.md boundaries.input")
-    return anonymizer.anonymize(text=text, analyzer_results=findings).text`,
-    note: 'Parses the same repository GUARDS.md frontmatter in Python and applies Presidio on inbound requests with zero Node or TypeScript runtime involved.',
+    return anonymizer.anonymize(text=text, analyzer_results=findings).text
+
+@app.post("/chat")
+async def chat(req: ChatRequest):
+    try:
+        clean_prompt = guard_input(req.prompt)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return {"guarded_prompt": clean_prompt}`,
+    note: 'Parses the same repository GUARDS.md frontmatter in Python, connects Presidio directly to the FastAPI /chat handler, and returns HTTP 422 when boundaries.input is set to block.',
   },
   {
     id: 'agentos-gmi',
@@ -451,7 +498,7 @@ return checked.reply;`,
   },
 ];
 
-const PLACEHOLDER_RE = /(\[[A-Z0-9_]+(?:_[0-9a-f]{4}_\d+)?\])/g;
+const PLACEHOLDER_RE = /(\[[A-Z]{2,}[A-Z0-9_]*(?:_[0-9a-f]{4}_\d+)?\])/g;
 
 function escapeHtml(s) {
   return String(s)
@@ -582,7 +629,15 @@ function initLiveTool() {
   let chunkMode = '16-char';
   let sampleText = preset.sampleInput;
   let policyText = EDITABLE_DEFAULT_POLICY;
-  let activePolicy = { mode: 'enforce', holdbackChars: 256, presets: ['secrets', 'pii', 'financial', 'clinical'], codeDiffImmunity: true };
+  let activePolicy = {
+    mode: 'enforce',
+    streamOutput: 'redact',
+    piiEnabled: true,
+    holdbackChars: 256,
+    presets: ['secrets', 'pii', 'financial', 'clinical'],
+    codeDiffImmunity: true,
+  };
+  let hasPolicyError = false;
 
   const tabs = Array.from(document.querySelectorAll('.tab-btn[data-scenario]'));
   const chunkBar = document.getElementById('chunk-bar');
@@ -591,6 +646,8 @@ function initLiveTool() {
   const liveView = document.getElementById('live-diff-view');
   const traceView = document.getElementById('recorded-trace-view');
   const diffRows = document.getElementById('diff-rows');
+  const diffMobilePanes = document.getElementById('diff-mobile-panes');
+  const staleBanner = document.getElementById('policy-stale-banner');
   const holdbackHead = document.getElementById('holdback-col-head');
   const summaryBody = document.getElementById('diff-summary-body');
   const cutBtn = document.getElementById('btn-200-cuts');
@@ -654,11 +711,12 @@ function initLiveTool() {
     }
 
     liveView.hidden = false;
-    traceView.hidden = false;
     traceView.hidden = true;
     chunkBar.hidden = false;
     scenarioNote.textContent = preset.setupSentence;
-    holdbackHead.textContent = `Hold back ${activePolicy.holdbackChars} characters`;
+    const holdbackTitle = `Hold back ${activePolicy.holdbackChars} characters`;
+    holdbackHead.textContent = holdbackTitle;
+    cutBtn.disabled = hasPolicyError;
 
     const isEdited = sampleText !== preset.sampleInput;
     const res = runAgentosGuardStream(sampleText, chunkMode, {
@@ -666,6 +724,8 @@ function initLiveTool() {
       presets: activePolicy.presets,
       codeDiffImmunity: activePolicy.codeDiffImmunity,
       mode: activePolicy.mode,
+      streamOutput: activePolicy.streamOutput,
+      piiEnabled: activePolicy.piiEnabled,
       expectedSecretSubstrings: isEdited ? [] : preset.expectedSecretSubstrings,
       preservedDiffSubstrings: isEdited ? [] : preset.preservedDiffSubstrings,
     });
@@ -674,8 +734,9 @@ function initLiveTool() {
     const guardedLines = res.guardedOutput.split('\n');
     const maxLines = Math.max(naiveLines.length, guardedLines.length);
 
-    // Show the most relevant lines (start + lines where redactions/leaks occur) when long, or all lines with scroll
     let rowsHtml = '';
+    let mobileNaiveRows = '';
+    let mobileGuardedRows = '';
     for (let i = 0; i < maxLines; i += 1) {
       const nl = naiveLines[i] ?? '';
       const gl = guardedLines[i] ?? '';
@@ -685,11 +746,29 @@ function initLiveTool() {
         <div class="diff-cell"><span class="diff-ln">${i + 1}</span><span class="diff-code">${nHtml || '&nbsp;'}</span></div>
         <div class="diff-cell"><span class="diff-ln">${i + 1}</span><span class="diff-code">${gHtml || '&nbsp;'}</span></div>
       </div>`;
+      mobileNaiveRows += `<div class="diff-single-row"><span class="diff-ln">${i + 1}</span><span class="diff-code">${nHtml || '&nbsp;'}</span></div>`;
+      mobileGuardedRows += `<div class="diff-single-row"><span class="diff-ln">${i + 1}</span><span class="diff-code">${gHtml || '&nbsp;'}</span></div>`;
     }
     diffRows.innerHTML = rowsHtml;
-    // Scroll down to show the credential lines (near the bottom of the 25-line diff) on initial load
+    if (diffMobilePanes) {
+      diffMobilePanes.innerHTML = `
+        <div class="diff-pane">
+          <div class="diff-pane-head">Regex on each chunk</div>
+          <div class="diff-pane-rows" data-pane="naive">${mobileNaiveRows}</div>
+        </div>
+        <div class="diff-pane">
+          <div class="diff-pane-head">${escapeHtml(holdbackTitle)}</div>
+          <div class="diff-pane-rows" data-pane="guarded">${mobileGuardedRows}</div>
+        </div>
+      `;
+    }
     if (!isEdited) {
       diffRows.scrollTop = diffRows.scrollHeight;
+      if (diffMobilePanes) {
+        diffMobilePanes.querySelectorAll('.diff-pane-rows').forEach((el) => {
+          el.scrollTop = el.scrollHeight;
+        });
+      }
     }
 
     const totalTargets = res.effectiveCheckTotal;
@@ -712,14 +791,14 @@ function initLiveTool() {
         <td>${res.naiveFirstEmitChar.toLocaleString()} characters</td>
       </tr>
       <tr>
-        <td>Hold back ${activePolicy.holdbackChars} characters</td>
+        <td>${escapeHtml(holdbackTitle)}</td>
         <td class="${res.guardedLeakCount > 0 ? 'leak-num' : ''}">${res.guardedLeakCount} of ${totalTargets}</td>
         <td>${codeColText}</td>
         <td>${res.guardedFirstEmitChar.toLocaleString()} characters</td>
       </tr>
       <tr>
         <td>Wait for the full reply</td>
-        <td>0 of ${totalTargets}</td>
+        <td class="${res.singlePassLeakCount > 0 ? 'leak-num' : ''}">${res.singlePassLeakCount} of ${totalTargets}</td>
         <td>${fullCodeFp}</td>
         <td>${sampleText.length.toLocaleString()} characters</td>
       </tr>
@@ -746,6 +825,7 @@ function initLiveTool() {
   });
 
   cutBtn.addEventListener('click', () => {
+    if (hasPolicyError) return;
     const check = runRandomCutEquivalence(sampleText, 200, activePolicy);
     cutResult.textContent = `${check.passed} of ${check.total} random splits matched a single pass (${check.elapsedMs} ms).`;
   });
@@ -772,11 +852,22 @@ function initLiveTool() {
     policyText = policyEditor.value;
     const parsed = parseEditableGuardsPolicy(policyText);
     if (!parsed.ok) {
-      policyError.textContent = `Policy error (keeping last valid policy): ${parsed.error}`;
+      hasPolicyError = true;
+      const msg = `Policy error (showing last valid policy): ${parsed.error}`;
+      policyError.textContent = msg;
       policyError.hidden = false;
+      if (staleBanner) {
+        staleBanner.textContent = msg;
+        staleBanner.hidden = false;
+      }
+      cutBtn.disabled = true;
+      cutResult.textContent = '';
       return;
     }
+    hasPolicyError = false;
     policyError.hidden = true;
+    if (staleBanner) staleBanner.hidden = true;
+    cutBtn.disabled = false;
     activePolicy = parsed.policy;
     cutResult.textContent = '';
     renderDiff();
@@ -785,10 +876,20 @@ function initLiveTool() {
   resetBtn.addEventListener('click', () => {
     sampleText = preset.sampleInput;
     policyText = EDITABLE_DEFAULT_POLICY;
-    activePolicy = { mode: 'enforce', holdbackChars: 256, presets: ['secrets', 'pii', 'financial', 'clinical'], codeDiffImmunity: true };
+    activePolicy = {
+      mode: 'enforce',
+      streamOutput: 'redact',
+      piiEnabled: true,
+      holdbackChars: 256,
+      presets: ['secrets', 'pii', 'financial', 'clinical'],
+      codeDiffImmunity: true,
+    };
+    hasPolicyError = false;
     inputEditor.value = sampleText;
     policyEditor.value = policyText;
     policyError.hidden = true;
+    if (staleBanner) staleBanner.hidden = true;
+    cutBtn.disabled = false;
     cutResult.textContent = '';
     renderDiff();
   });
@@ -828,6 +929,8 @@ function initImplementations() {
   const tbody = document.getElementById('impl-table-body');
   const cards = document.getElementById('impl-cards');
   const sortBtns = Array.from(document.querySelectorAll('.sort-btn[data-sort]'));
+  const sortSelect = document.getElementById('impl-sort-select');
+  const sortDirBtn = document.getElementById('impl-sort-dir-btn');
   if (!tbody || !cards) return;
 
   let sortKey = 'name';
@@ -835,6 +938,9 @@ function initImplementations() {
 
   const render = () => {
     const rows = [...IMPLEMENTATIONS].sort((a, b) => a[sortKey].localeCompare(b[sortKey]) * sortDir);
+
+    if (sortSelect) sortSelect.value = sortKey;
+    if (sortDirBtn) sortDirBtn.textContent = sortDir === 1 ? 'Ascending ↑' : 'Descending ↓';
 
     document.querySelectorAll('th[data-sort-col]').forEach((th) => {
       const col = th.getAttribute('data-sort-col');
@@ -882,11 +988,27 @@ function initImplementations() {
     });
   });
 
+  if (sortSelect) {
+    sortSelect.addEventListener('change', () => {
+      sortKey = sortSelect.value;
+      sortDir = 1;
+      render();
+    });
+  }
+
+  if (sortDirBtn) {
+    sortDirBtn.addEventListener('click', () => {
+      sortDir *= -1;
+      render();
+    });
+  }
+
   render();
 }
 
 function initExamples() {
   const listEl = document.getElementById('example-list');
+  const panelEl = document.getElementById('example-panel');
   const fileEl = document.getElementById('example-file');
   const depsEl = document.getElementById('example-deps');
   const codeEl = document.getElementById('example-code');
@@ -900,22 +1022,48 @@ function initExamples() {
     activeId = hashMatch[1];
   }
 
-  const render = () => {
+  const render = (focusActive = false) => {
     const active = EXAMPLES.find((e) => e.id === activeId) || EXAMPLES[0];
-    listEl.innerHTML = EXAMPLES.map((ex) => `
-      <button type="button" class="example-item" role="tab" data-ex="${ex.id}" aria-selected="${ex.id === active.id}">
+    listEl.innerHTML = EXAMPLES.map((ex) => {
+      const sel = ex.id === active.id;
+      return `
+      <button type="button" id="example-tab-${ex.id}" class="example-item" role="tab" data-ex="${ex.id}" aria-selected="${sel}" aria-controls="example-panel" tabindex="${sel ? '0' : '-1'}">
         <span class="example-item-title">${escapeHtml(ex.title)}</span>
         <span class="example-item-sub">${escapeHtml(ex.sub)}</span>
       </button>
-    `).join('');
+    `;
+    }).join('');
 
-    listEl.querySelectorAll('.example-item').forEach((btn) => {
+    if (panelEl) {
+      panelEl.setAttribute('aria-labelledby', `example-tab-${active.id}`);
+    }
+
+    const items = Array.from(listEl.querySelectorAll('.example-item'));
+    items.forEach((btn, idx) => {
       btn.addEventListener('click', () => {
         activeId = btn.dataset.ex;
         history.replaceState(null, '', `#example=${activeId}`);
-        render();
+        render(false);
+      });
+      btn.addEventListener('keydown', (ev) => {
+        let nextIdx = -1;
+        if (ev.key === 'ArrowDown' || ev.key === 'ArrowRight') nextIdx = (idx + 1) % items.length;
+        else if (ev.key === 'ArrowUp' || ev.key === 'ArrowLeft') nextIdx = (idx - 1 + items.length) % items.length;
+        else if (ev.key === 'Home') nextIdx = 0;
+        else if (ev.key === 'End') nextIdx = items.length - 1;
+        if (nextIdx !== -1) {
+          ev.preventDefault();
+          activeId = EXAMPLES[nextIdx].id;
+          history.replaceState(null, '', `#example=${activeId}`);
+          render(true);
+        }
       });
     });
+
+    if (focusActive) {
+      const targetBtn = document.getElementById(`example-tab-${active.id}`);
+      if (targetBtn) targetBtn.focus();
+    }
 
     fileEl.textContent = active.file;
     depsEl.textContent = active.deps;
@@ -935,7 +1083,7 @@ function initExamples() {
     }
   });
 
-  render();
+  render(false);
 }
 
 initTheme();

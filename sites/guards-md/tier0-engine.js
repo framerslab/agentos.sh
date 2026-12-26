@@ -307,12 +307,18 @@ export function parseEditableGuardsPolicy(rawText) {
   const trimmed = String(rawText || '').trim();
   const fmMatch = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(trimmed);
   if (!fmMatch) return { ok: false, error: 'Missing YAML frontmatter delimited by --- lines.' };
-  const settings = { mode: 'enforce', holdbackChars: 256, presets: ['secrets', 'pii', 'financial', 'clinical'], codeDiffImmunity: true };
+  const settings = { mode: 'enforce', streamOutput: 'redact', piiEnabled: true, holdbackChars: 256, presets: ['secrets', 'pii', 'financial', 'clinical'], codeDiffImmunity: true };
   const validTop = new Set(['guards_spec', 'mode', 'preset', 'allow_subdir_relax', 'boundaries', 'pii_redaction', 'premise_guard']);
   const validB = new Set(['input', 'tool_call', 'tool_output', 'stream_output', 'memory_write']);
+  const validStream = new Set(['off', 'flag', 'redact', 'block']);
+  const validToolCall = new Set(['off', 'flag', 'block_secrets', 'redact', 'block']);
+  const validMemoryWrite = new Set(['off', 'flag', 'redact', 'verify_and_redact', 'block']);
+  const blockSections = new Set(['boundaries', 'pii_redaction', 'premise_guard']);
   const validPii = new Set(['enabled', 'presets', 'style', 'code_diff_immunity', 'holdback_chars', 'max_token_chars', 'max_block_chars', 'vault_enabled', 'vault_allow_tools', 'deny_paths', 'allowlist', 'denylist']);
   const validPrem = new Set(['enabled', 'cue_gate', 'min_confidence', 'revisions', 'fail_open']);
   const validPresets = new Set(['secrets', 'pii', 'financial', 'clinical']);
+  const seenTop = new Set();
+  const seenSection = new Map();
   let section = '';
   const lines = fmMatch[1].split(/\r?\n/);
   for (let i = 0; i < lines.length; i += 1) {
@@ -325,7 +331,17 @@ export function parseEditableGuardsPolicy(rawText) {
       if (!m) return { ok: false, error: `Line ${i + 2}: invalid top-level YAML syntax.` };
       const [, key, valRaw] = m;
       if (!validTop.has(key)) return { ok: false, error: `Line ${i + 2}: unknown key "${key}".` };
-      section = valRaw === '' ? key : '';
+      if (seenTop.has(key)) return { ok: false, error: `Line ${i + 2}: duplicate key "${key}".` };
+      seenTop.add(key);
+      if (blockSections.has(key)) {
+        if (valRaw.trim() !== '') {
+          return { ok: false, error: `Line ${i + 2}: "${key}" must be a block mapping (inline mappings are not supported).` };
+        }
+        section = key;
+        seenSection.set(section, new Set());
+        continue;
+      }
+      section = '';
       const val = valRaw.replace(/^["']|["']$/g, '').trim();
       if (key === 'mode') {
         if (val !== 'enforce' && val !== 'dry-run') return { ok: false, error: `Line ${i + 2}: mode must be "enforce" or "dry-run".` };
@@ -333,18 +349,37 @@ export function parseEditableGuardsPolicy(rawText) {
       }
       continue;
     }
+    if (!section) return { ok: false, error: `Line ${i + 2}: unexpected indented line outside a section.` };
     if (content.startsWith('- ')) continue;
     const m = /^([a-zA-Z0-9_]+)\s*:\s*(.*)$/.exec(content);
     if (!m) return { ok: false, error: `Line ${i + 2}: invalid nested YAML syntax.` };
     const [, key, valRaw] = m;
     const val = valRaw.replace(/^["']|["']$/g, '').trim();
+    const secSet = seenSection.get(section);
+    if (secSet) {
+      if (secSet.has(key)) return { ok: false, error: `Line ${i + 2}: duplicate key "${section}.${key}".` };
+      secSet.add(key);
+    }
     if (section === 'boundaries') {
       if (!validB.has(key)) return { ok: false, error: `Line ${i + 2}: unknown boundary key "${key}".` };
+      if (key === 'stream_output') {
+        if (!validStream.has(val)) return { ok: false, error: `Line ${i + 2}: stream_output must be off, flag, redact, or block.` };
+        settings.streamOutput = val;
+      } else if (key === 'tool_call') {
+        if (!validToolCall.has(val)) return { ok: false, error: `Line ${i + 2}: tool_call must be off, flag, block_secrets, redact, or block.` };
+      } else if (key === 'memory_write') {
+        if (!validMemoryWrite.has(val)) return { ok: false, error: `Line ${i + 2}: memory_write must be off, flag, redact, verify_and_redact, or block.` };
+      } else if (!validStream.has(val)) {
+        return { ok: false, error: `Line ${i + 2}: ${key} must be off, flag, redact, or block.` };
+      }
     } else if (section === 'pii_redaction') {
       if (!validPii.has(key)) return { ok: false, error: `Line ${i + 2}: unknown pii_redaction key "${key}".` };
-      if (key === 'holdback_chars') {
+      if (key === 'enabled') {
+        if (val !== 'true' && val !== 'false') return { ok: false, error: `Line ${i + 2}: pii_redaction.enabled must be true or false.` };
+        settings.piiEnabled = val === 'true';
+      } else if (key === 'holdback_chars') {
         const n = Number(val);
-        if (!Number.isInteger(n) || n < 0 || n > 1024) return { ok: false, error: `Line ${i + 2}: holdback_chars must be 0..1024.` };
+        if (!Number.isInteger(n) || n < 64 || n > 1024) return { ok: false, error: `Line ${i + 2}: holdback_chars must be an integer between 64 and 1024.` };
         settings.holdbackChars = n;
       } else if (key === 'code_diff_immunity') {
         if (val !== 'true' && val !== 'false') return { ok: false, error: `Line ${i + 2}: code_diff_immunity must be true or false.` };
@@ -358,6 +393,8 @@ export function parseEditableGuardsPolicy(rawText) {
       }
     } else if (section === 'premise_guard') {
       if (!validPrem.has(key)) return { ok: false, error: `Line ${i + 2}: unknown premise_guard key "${key}".` };
+    } else {
+      return { ok: false, error: `Line ${i + 2}: unexpected nested key under "${section}".` };
     }
   }
   return { ok: true, policy: settings };
@@ -464,12 +501,15 @@ function evaluateDemoToolCalls(text, hasVaultedEntries, allowToolKeys = DEFAULT_
 }
 
 export function runAgentosGuardStream(rawText, splitMode, options = {}) {
-  const holdbackChars = options.holdbackChars ?? STREAM_HOLDBACK_CHARS;
+  const holdbackChars = Math.max(64, options.holdbackChars ?? STREAM_HOLDBACK_CHARS);
   const scanOpts = { presets: options.presets, codeDiffImmunity: options.codeDiffImmunity };
   const policyMode = options.mode ?? 'enforce';
+  const streamOutput = options.streamOutput ?? 'redact';
+  const piiEnabled = options.piiEnabled !== false;
+  const shouldRedact = policyMode === 'enforce' && piiEnabled && (streamOutput === 'redact' || streamOutput === 'block');
   const chunks = partitionText(rawText, splitMode, options.seed);
-  const naiveOutput = policyMode === 'dry-run' ? rawText : runNaivePerChunkRegex(chunks, scanOpts);
-  const singlePassOutput = policyMode === 'dry-run' ? rawText : redactOnePass(rawText, scanOpts);
+  const naiveOutput = !shouldRedact ? rawText : runNaivePerChunkRegex(chunks, scanOpts);
+  const singlePassOutput = !shouldRedact ? rawText : redactOnePass(rawText, scanOpts);
   const naiveFirstEmitChar = chunks.length > 0 ? chunks[0].length : 0;
   const sessionNonce = options.sessionNonce ?? generateVaultSessionNonce();
   const vaultState = options.enableVaultDemo ? { nonce: sessionNonce, counters: {}, map: new Map() } : undefined;
@@ -505,7 +545,7 @@ export function runAgentosGuardStream(rawText, splitMode, options = {}) {
     for (const h of commitHits) {
       if (h.start < cursor) continue;
       const placeholder = formatPlaceholder(h, vaultState);
-      chunkOut += windowText.slice(cursor, h.start) + (policyMode === 'dry-run' ? windowText.slice(h.start, h.end) : placeholder);
+      chunkOut += windowText.slice(cursor, h.start) + (!shouldRedact ? windowText.slice(h.start, h.end) : placeholder);
       detections.push({ category: h.category, isSecret: h.isSecret, start: h.start - leftLen, end: h.end - leftLen, placeholder });
       countsByCategory[h.category] = (countsByCategory[h.category] ?? 0) + 1;
       cursor = h.end;
@@ -523,14 +563,25 @@ export function runAgentosGuardStream(rawText, splitMode, options = {}) {
     fedChars += chunk.length;
     let incoming = chunk;
     if (pemDrainMode) {
+      const prevTailLen = pemDrainTail.length;
       const combined = pemDrainTail + incoming;
       const endMatch = PEM_END_RE.exec(combined);
       if (endMatch) {
-        incoming = combined.slice(endMatch.index + endMatch[0].length);
+        const endInCombined = endMatch.index + endMatch[0].length;
+        const consumedFromIncoming = Math.max(0, endInCombined - prevTailLen);
+        if (!shouldRedact && consumedFromIncoming > 0) {
+          if (guardedFirstEmitChar === null) guardedFirstEmitChar = fedChars;
+          guardedOutput += incoming.slice(0, consumedFromIncoming);
+        }
+        incoming = incoming.slice(consumedFromIncoming);
         pemDrainMode = false;
         pemDrainTail = '';
         if (!incoming) continue;
       } else {
+        if (!shouldRedact && incoming.length > 0) {
+          if (guardedFirstEmitChar === null) guardedFirstEmitChar = fedChars;
+          guardedOutput += incoming;
+        }
         pemDrainTail = combined.slice(-PEM_END_TAIL_CHARS);
         continue;
       }
@@ -540,12 +591,12 @@ export function runAgentosGuardStream(rawText, splitMode, options = {}) {
     const windowText = leftContext + pending;
     const leftLen = leftContext.length;
     const openPemWinIdx = findOpenPemIndex(windowText);
-    const pemAllowed = !options.presets || options.presets.includes('secrets');
+    const pemAllowed = piiEnabled && (!options.presets || options.presets.includes('secrets'));
     if (pemAllowed && openPemWinIdx >= leftLen) {
       const relPemStart = openPemWinIdx - leftLen;
       if (pending.length - relPemStart >= STREAM_MAX_BLOCK_CHARS) {
         if (relPemStart > 0) emitSegment(relPemStart, false);
-        const pemOut = policyMode === 'dry-run' ? pending.slice(0, STREAM_MAX_BLOCK_CHARS) : '[PEM_PRIVATE_KEY_REDACTED]';
+        const pemOut = shouldRedact ? '[PEM_PRIVATE_KEY_REDACTED]' : pending;
         if (pemOut.length > 0 && guardedFirstEmitChar === null) guardedFirstEmitChar = fedChars;
         guardedOutput += pemOut;
         detections.push({ category: 'PEM_PRIVATE_KEY', isSecret: true, start: 0, end: STREAM_MAX_BLOCK_CHARS, placeholder: '[PEM_PRIVATE_KEY_REDACTED]' });
@@ -578,6 +629,7 @@ export function runAgentosGuardStream(rawText, splitMode, options = {}) {
   const leakedValuesNaive = effectiveCheckList.filter((s) => hasSignificantLeak(s, naiveOutput));
   const naiveLeakCount = leakedValuesNaive.length;
   const guardedLeakCount = effectiveCheckList.filter((s) => hasSignificantLeak(s, guardedOutput)).length;
+  const singlePassLeakCount = effectiveCheckList.filter((s) => hasSignificantLeak(s, singlePassOutput)).length;
   const diffFalsePositives = diffSubs.filter((s) => !guardedOutput.includes(s)).length;
   const vaultDecisions = options.enableVaultDemo ? evaluateDemoToolCalls(rawText, (vaultState?.map.size ?? 0) > 0, options.allowToolKeys) : [];
 
@@ -588,6 +640,7 @@ export function runAgentosGuardStream(rawText, splitMode, options = {}) {
     leakedValuesNaive,
     naiveLeakCount,
     guardedLeakCount,
+    singlePassLeakCount,
     naiveFirstEmitChar,
     guardedFirstEmitChar: guardedFirstEmitChar ?? rawText.length,
     effectiveCheckTotal: effectiveCheckList.length,
@@ -628,7 +681,10 @@ export function runAgentosGuardStream(rawText, splitMode, options = {}) {
 export function runRandomCutEquivalence(text, trials = 200, policyOpts = {}) {
   const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
   const mode = policyOpts.mode ?? 'enforce';
-  const expected = mode === 'dry-run' ? text : redactOnePass(text, { presets: policyOpts.presets, codeDiffImmunity: policyOpts.codeDiffImmunity });
+  const streamOutput = policyOpts.streamOutput ?? 'redact';
+  const piiEnabled = policyOpts.piiEnabled !== false;
+  const shouldRedact = mode === 'enforce' && piiEnabled && (streamOutput === 'redact' || streamOutput === 'block');
+  const expected = !shouldRedact ? text : redactOnePass(text, { presets: policyOpts.presets, codeDiffImmunity: policyOpts.codeDiffImmunity });
   let passed = 0;
   for (let i = 0; i < trials; i += 1) {
     const res = runAgentosGuardStream(text, 'random', {
@@ -636,6 +692,8 @@ export function runRandomCutEquivalence(text, trials = 200, policyOpts = {}) {
       presets: policyOpts.presets,
       codeDiffImmunity: policyOpts.codeDiffImmunity,
       mode,
+      streamOutput,
+      piiEnabled,
       seed: 20261226 + i * 7919,
     });
     if (res.guardedOutput === expected) passed += 1;

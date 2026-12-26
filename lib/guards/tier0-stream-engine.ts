@@ -28,8 +28,12 @@ export type ChunkSplitMode =
 
 export type PresetGroupName = 'secrets' | 'pii' | 'financial' | 'clinical';
 
+export type StreamOutputAction = 'off' | 'flag' | 'redact' | 'block';
+
 export interface EditablePolicySettings {
   mode: 'enforce' | 'dry-run';
+  streamOutput: StreamOutputAction;
+  piiEnabled: boolean;
   holdbackChars: number;
   presets: PresetGroupName[];
   codeDiffImmunity: boolean;
@@ -70,6 +74,7 @@ export interface StreamRunMetrics {
   guardedOutput: string;
   naiveLeakCount: number;
   guardedLeakCount: number;
+  singlePassLeakCount: number;
   naiveFirstEmitChar: number;
   guardedFirstEmitChar: number;
   singlePassOutput: string;
@@ -652,6 +657,13 @@ function formatPlaceholder(
   return handle;
 }
 
+/**
+ * Run single-pass deterministic redaction over `text`, replacing each detected
+ * span with its aligned placeholder (`[<SECRET>_REDACTED]` for credentials,
+ * `[<PII>]` for structured PII). `opts.presets` restricts which category groups
+ * run, and `opts.codeDiffImmunity` (default `true`) exempts non-secret code
+ * identifiers from post-stage matching.
+ */
 export function redactOnePass(text: string, opts?: ScanFilterOptions): string {
   const hits = scanTextInternal(text, opts);
   if (hits.length === 0) return text;
@@ -706,6 +718,8 @@ export function parseEditableGuardsPolicy(rawText: string): EditablePolicyParseR
 
   const settings: EditablePolicySettings = {
     mode: 'enforce',
+    streamOutput: 'redact',
+    piiEnabled: true,
     holdbackChars: 256,
     presets: ['secrets', 'pii', 'financial', 'clinical'],
     codeDiffImmunity: true,
@@ -727,6 +741,10 @@ export function parseEditableGuardsPolicy(rawText: string): EditablePolicyParseR
     'stream_output',
     'memory_write',
   ]);
+  const validStreamActions = new Set<StreamOutputAction>(['off', 'flag', 'redact', 'block']);
+  const validToolCallActions = new Set(['off', 'flag', 'block_secrets', 'redact', 'block']);
+  const validMemoryWriteActions = new Set(['off', 'flag', 'redact', 'verify_and_redact', 'block']);
+  const blockSectionKeys = new Set(['boundaries', 'pii_redaction', 'premise_guard']);
   const validPiiKeys = new Set([
     'enabled',
     'presets',
@@ -744,6 +762,8 @@ export function parseEditableGuardsPolicy(rawText: string): EditablePolicyParseR
   const validPremiseKeys = new Set(['enabled', 'cue_gate', 'min_confidence', 'revisions', 'fail_open']);
   const validPresetNames = new Set<PresetGroupName>(['secrets', 'pii', 'financial', 'clinical']);
 
+  const seenTopKeys = new Set<string>();
+  const seenSectionKeys = new Map<string, Set<string>>();
   let section = '';
   const lines = fmMatch[1]!.split(/\r?\n/);
   for (let i = 0; i < lines.length; i += 1) {
@@ -760,7 +780,22 @@ export function parseEditableGuardsPolicy(rawText: string): EditablePolicyParseR
       if (!validTopKeys.has(key!)) {
         return { ok: false, error: `Line ${i + 2}: unknown key "${key}".` };
       }
-      section = valRaw === '' ? key! : '';
+      if (seenTopKeys.has(key!)) {
+        return { ok: false, error: `Line ${i + 2}: duplicate key "${key}".` };
+      }
+      seenTopKeys.add(key!);
+      if (blockSectionKeys.has(key!)) {
+        if (valRaw!.trim() !== '') {
+          return {
+            ok: false,
+            error: `Line ${i + 2}: "${key}" must be a block mapping (inline mappings are not supported).`,
+          };
+        }
+        section = key!;
+        seenSectionKeys.set(section, new Set<string>());
+        continue;
+      }
+      section = '';
       const val = valRaw!.replace(/^["']|["']$/g, '').trim();
       if (key === 'mode') {
         if (val !== 'enforce' && val !== 'dry-run') {
@@ -771,6 +806,10 @@ export function parseEditableGuardsPolicy(rawText: string): EditablePolicyParseR
       continue;
     }
 
+    if (!section) {
+      return { ok: false, error: `Line ${i + 2}: unexpected indented line outside a section.` };
+    }
+
     if (content.startsWith('- ')) {
       continue;
     }
@@ -779,19 +818,47 @@ export function parseEditableGuardsPolicy(rawText: string): EditablePolicyParseR
     if (!m) return { ok: false, error: `Line ${i + 2}: invalid nested YAML syntax.` };
     const [, key, valRaw] = m;
     const val = valRaw!.replace(/^["']|["']$/g, '').trim();
+    const secSeen = seenSectionKeys.get(section);
+    if (secSeen) {
+      if (secSeen.has(key!)) {
+        return { ok: false, error: `Line ${i + 2}: duplicate key "${section}.${key}".` };
+      }
+      secSeen.add(key!);
+    }
 
     if (section === 'boundaries') {
       if (!validBoundaryKeys.has(key!)) {
         return { ok: false, error: `Line ${i + 2}: unknown boundary key "${key}".` };
       }
+      if (key === 'stream_output') {
+        if (!validStreamActions.has(val as StreamOutputAction)) {
+          return { ok: false, error: `Line ${i + 2}: stream_output must be off, flag, redact, or block.` };
+        }
+        settings.streamOutput = val as StreamOutputAction;
+      } else if (key === 'tool_call') {
+        if (!validToolCallActions.has(val)) {
+          return { ok: false, error: `Line ${i + 2}: tool_call must be off, flag, block_secrets, redact, or block.` };
+        }
+      } else if (key === 'memory_write') {
+        if (!validMemoryWriteActions.has(val)) {
+          return { ok: false, error: `Line ${i + 2}: memory_write must be off, flag, redact, verify_and_redact, or block.` };
+        }
+      } else if (!validStreamActions.has(val as StreamOutputAction)) {
+        return { ok: false, error: `Line ${i + 2}: ${key} must be off, flag, redact, or block.` };
+      }
     } else if (section === 'pii_redaction') {
       if (!validPiiKeys.has(key!)) {
         return { ok: false, error: `Line ${i + 2}: unknown pii_redaction key "${key}".` };
       }
-      if (key === 'holdback_chars') {
+      if (key === 'enabled') {
+        if (val !== 'true' && val !== 'false') {
+          return { ok: false, error: `Line ${i + 2}: pii_redaction.enabled must be true or false.` };
+        }
+        settings.piiEnabled = val === 'true';
+      } else if (key === 'holdback_chars') {
         const n = Number(val);
-        if (!Number.isInteger(n) || n < 0 || n > 1024) {
-          return { ok: false, error: `Line ${i + 2}: holdback_chars must be an integer between 0 and 1024.` };
+        if (!Number.isInteger(n) || n < 64 || n > 1024) {
+          return { ok: false, error: `Line ${i + 2}: holdback_chars must be an integer between 64 and 1024.` };
         }
         settings.holdbackChars = n;
       } else if (key === 'code_diff_immunity') {
@@ -819,6 +886,8 @@ export function parseEditableGuardsPolicy(rawText: string): EditablePolicyParseR
       if (!validPremiseKeys.has(key!)) {
         return { ok: false, error: `Line ${i + 2}: unknown premise_guard key "${key}".` };
       }
+    } else {
+      return { ok: false, error: `Line ${i + 2}: unexpected nested key under "${section}".` };
     }
   }
 
@@ -998,18 +1067,23 @@ export function runAgentosGuardStream(
     presets?: readonly PresetGroupName[];
     codeDiffImmunity?: boolean;
     mode?: 'enforce' | 'dry-run';
+    streamOutput?: StreamOutputAction;
+    piiEnabled?: boolean;
     seed?: number;
   },
 ): StreamRunMetrics {
-  const holdbackChars = options?.holdbackChars ?? STREAM_HOLDBACK_CHARS;
+  const holdbackChars = Math.max(64, options?.holdbackChars ?? STREAM_HOLDBACK_CHARS);
   const scanOpts: ScanFilterOptions = {
     presets: options?.presets,
     codeDiffImmunity: options?.codeDiffImmunity,
   };
   const policyMode = options?.mode ?? 'enforce';
+  const streamOutput = options?.streamOutput ?? 'redact';
+  const piiEnabled = options?.piiEnabled !== false;
+  const shouldRedact = policyMode === 'enforce' && piiEnabled && (streamOutput === 'redact' || streamOutput === 'block');
   const chunks = partitionText(rawText, splitMode, options?.seed);
-  const naiveOutput = policyMode === 'dry-run' ? rawText : runNaivePerChunkRegex(chunks, scanOpts);
-  const singlePassOutput = policyMode === 'dry-run' ? rawText : redactOnePass(rawText, scanOpts);
+  const naiveOutput = !shouldRedact ? rawText : runNaivePerChunkRegex(chunks, scanOpts);
+  const singlePassOutput = !shouldRedact ? rawText : redactOnePass(rawText, scanOpts);
   const naiveFirstEmitChar = chunks.length > 0 ? chunks[0]!.length : 0;
 
   const sessionNonce = options?.sessionNonce ?? generateVaultSessionNonce();
@@ -1055,7 +1129,7 @@ export function runAgentosGuardStream(
       const placeholder = formatPlaceholder(h, vaultState);
       chunkOut +=
         windowText.slice(cursor, h.start) +
-        (policyMode === 'dry-run' ? windowText.slice(h.start, h.end) : placeholder);
+        (!shouldRedact ? windowText.slice(h.start, h.end) : placeholder);
       detections.push({
         category: h.category,
         isSecret: h.isSecret,
@@ -1082,14 +1156,25 @@ export function runAgentosGuardStream(
     fedChars += chunk.length;
     let incoming = chunk;
     if (pemDrainMode) {
+      const prevTailLen = pemDrainTail.length;
       const combined = pemDrainTail + incoming;
       const endMatch = PEM_END_RE.exec(combined);
       if (endMatch) {
-        incoming = combined.slice(endMatch.index + endMatch[0].length);
+        const endInCombined = endMatch.index + endMatch[0].length;
+        const consumedFromIncoming = Math.max(0, endInCombined - prevTailLen);
+        if (!shouldRedact && consumedFromIncoming > 0) {
+          if (guardedFirstEmitChar === null) guardedFirstEmitChar = fedChars;
+          guardedOutput += incoming.slice(0, consumedFromIncoming);
+        }
+        incoming = incoming.slice(consumedFromIncoming);
         pemDrainMode = false;
         pemDrainTail = '';
         if (!incoming) continue;
       } else {
+        if (!shouldRedact && incoming.length > 0) {
+          if (guardedFirstEmitChar === null) guardedFirstEmitChar = fedChars;
+          guardedOutput += incoming;
+        }
         pemDrainTail = combined.slice(-PEM_END_TAIL_CHARS);
         continue;
       }
@@ -1104,14 +1189,14 @@ export function runAgentosGuardStream(
     const leftLen = leftContext.length;
 
     const openPemWinIdx = findOpenPemIndex(windowText);
-    const pemAllowed = !options?.presets || options.presets.includes('secrets');
+    const pemAllowed = piiEnabled && (!options?.presets || options.presets.includes('secrets'));
     if (pemAllowed && openPemWinIdx >= leftLen) {
       const relPemStart = openPemWinIdx - leftLen;
       if (pending.length - relPemStart >= STREAM_MAX_BLOCK_CHARS) {
         if (relPemStart > 0) {
           emitSegment(relPemStart, false);
         }
-        const pemOut = policyMode === 'dry-run' ? pending.slice(0, STREAM_MAX_BLOCK_CHARS) : '[PEM_PRIVATE_KEY_REDACTED]';
+        const pemOut = shouldRedact ? '[PEM_PRIVATE_KEY_REDACTED]' : pending;
         if (pemOut.length > 0 && guardedFirstEmitChar === null) {
           guardedFirstEmitChar = fedChars;
         }
@@ -1170,6 +1255,7 @@ export function runAgentosGuardStream(
   const leakedValuesNaive = effectiveCheckList.filter((s) => hasSignificantLeak(s, naiveOutput));
   const naiveLeakCount = leakedValuesNaive.length;
   const guardedLeakCount = effectiveCheckList.filter((s) => hasSignificantLeak(s, guardedOutput)).length;
+  const singlePassLeakCount = effectiveCheckList.filter((s) => hasSignificantLeak(s, singlePassOutput)).length;
   const diffFalsePositives = diffSubs.filter((s) => !guardedOutput.includes(s)).length;
 
   const vaultDecisions = options?.enableVaultDemo
@@ -1221,6 +1307,7 @@ export function runAgentosGuardStream(
     guardedOutput,
     naiveLeakCount,
     guardedLeakCount,
+    singlePassLeakCount,
     naiveFirstEmitChar,
     guardedFirstEmitChar: guardedFirstEmitChar ?? rawText.length,
     singlePassOutput,
@@ -1259,7 +1346,10 @@ export function runRandomCutEquivalence(
     codeDiffImmunity: policyOpts?.codeDiffImmunity,
   };
   const mode = policyOpts?.mode ?? 'enforce';
-  const expected = mode === 'dry-run' ? text : redactOnePass(text, scanOpts);
+  const streamOutput = policyOpts?.streamOutput ?? 'redact';
+  const piiEnabled = policyOpts?.piiEnabled !== false;
+  const shouldRedact = mode === 'enforce' && piiEnabled && (streamOutput === 'redact' || streamOutput === 'block');
+  const expected = !shouldRedact ? text : redactOnePass(text, scanOpts);
   let passed = 0;
   for (let i = 0; i < trials; i += 1) {
     const res = runAgentosGuardStream(text, 'random', {
@@ -1267,6 +1357,8 @@ export function runRandomCutEquivalence(
       presets: policyOpts?.presets,
       codeDiffImmunity: policyOpts?.codeDiffImmunity,
       mode,
+      streamOutput,
+      piiEnabled,
       seed: 20261226 + i * 7919,
     });
     if (res.guardedOutput === expected) passed += 1;

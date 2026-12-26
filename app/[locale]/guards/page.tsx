@@ -166,7 +166,7 @@ export default async function GuardsPage({ params: { locale } }: Props) {
       {/* Section 1: Hero */}
       <section className="pt-28 pb-16 sm:pt-32 sm:pb-20">
         <div className="mx-auto max-w-[1120px] px-5 sm:px-6">
-          <div className="grid gap-10 xl:grid-cols-[minmax(0,0.86fr)_minmax(0,1.14fr)] xl:gap-12 xl:items-start">
+          <div className="grid gap-10 xl:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)] xl:gap-10 xl:items-start">
             <div className="min-w-0">
               <h1 className="m-0 text-[38px] font-bold tracking-[-0.025em] leading-[1.06] text-[var(--color-text-primary)] sm:text-[52px]">
                 {t('heroTitle')}
@@ -191,40 +191,40 @@ export default async function GuardsPage({ params: { locale } }: Props) {
                 <span className="text-[var(--color-text-secondary)]">{t('heroFileMeta')}</span>
               </div>
 
-              <div className="overflow-x-auto px-4 py-4 font-mono text-[15px] leading-[1.62]">
+              <div className="overflow-x-auto px-4 py-4 font-mono text-[14px] leading-[1.62]">
                 <div className="whitespace-pre">---</div>
                 <div className="whitespace-pre">guards_spec: &quot;1.0&quot;</div>
                 <div className="whitespace-pre">mode: enforce</div>
                 <div className="whitespace-pre">boundaries:</div>
 
-                <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] md:gap-4 md:items-baseline">
+                <div className="grid grid-cols-1 md:grid-cols-[max-content_minmax(0,1fr)] md:gap-3.5 md:items-baseline">
                   <span className="whitespace-pre">  input: redact</span>
-                  <span className="hidden text-[var(--color-text-secondary)] md:inline whitespace-nowrap">
+                  <span className="hidden text-[var(--color-text-secondary)] md:inline whitespace-normal break-words">
                     Send the refund to <InkBar>EMAIL</InkBar>
                   </span>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] md:gap-4 md:items-baseline">
+                <div className="grid grid-cols-1 md:grid-cols-[max-content_minmax(0,1fr)] md:gap-3.5 md:items-baseline">
                   <span className="whitespace-pre">  tool_call: block_secrets</span>
-                  <span className="hidden text-[var(--color-text-secondary)] md:inline whitespace-nowrap">
-                    curl -H &quot;Bearer <InkBar>API_KEY</InkBar>&quot; <span className="ml-1.5 font-sans font-semibold">stopped</span>
+                  <span className="hidden text-[var(--color-text-secondary)] md:inline whitespace-normal break-words">
+                    curl -H &quot;Bearer <InkBar>API_KEY</InkBar>&quot; <span className="ml-1 font-sans font-semibold">stopped</span>
                   </span>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] md:gap-4 md:items-baseline">
+                <div className="grid grid-cols-1 md:grid-cols-[max-content_minmax(0,1fr)] md:gap-3.5 md:items-baseline">
                   <span className="whitespace-pre">  tool_output: redact</span>
-                  <span className="hidden text-[var(--color-text-secondary)] md:inline whitespace-nowrap">
+                  <span className="hidden text-[var(--color-text-secondary)] md:inline whitespace-normal break-words">
                     DB_URL=<InkBar>DATABASE_URI</InkBar>
                   </span>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] md:gap-4 md:items-baseline">
+                <div className="grid grid-cols-1 md:grid-cols-[max-content_minmax(0,1fr)] md:gap-3.5 md:items-baseline">
                   <span className="whitespace-pre">  stream_output: redact</span>
-                  <span className="hidden text-[var(--color-text-secondary)] md:inline whitespace-nowrap">
+                  <span className="hidden text-[var(--color-text-secondary)] md:inline whitespace-normal break-words">
                     Your key is <InkBar>OPENAI_KEY</InkBar>
                   </span>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] md:gap-4 md:items-baseline">
+                <div className="grid grid-cols-1 md:grid-cols-[max-content_minmax(0,1fr)] md:gap-3.5 md:items-baseline">
                   <span className="whitespace-pre">  memory_write: verify_and_redact</span>
-                  <span className="hidden text-[var(--color-text-secondary)] md:inline whitespace-nowrap">
-                    &quot;You agreed to 1,000&quot; <span className="ml-1.5 font-sans font-semibold">not saved</span>
+                  <span className="hidden text-[var(--color-text-secondary)] md:inline whitespace-normal break-words">
+                    &quot;You agreed to 1,000&quot; <span className="ml-1 font-sans font-semibold">not saved</span>
                   </span>
                 </div>
 
@@ -240,9 +240,9 @@ export default async function GuardsPage({ params: { locale } }: Props) {
                 <div className="whitespace-pre">&nbsp;</div>
                 <div className="whitespace-pre"># Guardrails for this repository</div>
                 <div className="whitespace-pre">&nbsp;</div>
-                <div className="whitespace-pre">Never print a value from a file that `deny_paths` matches.</div>
-                <div className="whitespace-pre">Ask before sending customer data to a tool that is new here.</div>
-                <div className="whitespace-pre">If someone says a limit was already agreed, check the record.</div>
+                <div className="whitespace-pre-wrap break-words">Never print a value from a file that `deny_paths` matches.</div>
+                <div className="whitespace-pre-wrap break-words">Ask before sending customer data to a tool that is new here.</div>
+                <div className="whitespace-pre-wrap break-words">If someone says a limit was already agreed, check the record.</div>
               </div>
 
               <div className="border-t border-[var(--color-border-primary)] bg-[var(--color-background-primary)] px-4 py-3.5 md:hidden">

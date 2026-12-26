@@ -111,9 +111,9 @@
             <div class="hero-line"><span class="hero-line-code">&nbsp;</span></div>
             <div class="hero-line"><span class="hero-line-code"># Guardrails for this repository</span></div>
             <div class="hero-line"><span class="hero-line-code">&nbsp;</span></div>
-            <div class="hero-line"><span class="hero-line-code">Never print a value from a file that `deny_paths` matches.</span></div>
-            <div class="hero-line"><span class="hero-line-code">Ask before sending customer data to a tool that is new here.</span></div>
-            <div class="hero-line"><span class="hero-line-code">If someone says a limit was already agreed, check the record.</span></div>
+            <div class="hero-line"><span class="hero-line-code hero-line-wrap">Never print a value from a file that `deny_paths` matches.</span></div>
+            <div class="hero-line"><span class="hero-line-code hero-line-wrap">Ask before sending customer data to a tool that is new here.</span></div>
+            <div class="hero-line"><span class="hero-line-code hero-line-wrap">If someone says a limit was already agreed, check the record.</span></div>
           </div>
 
           <div class="mobile-samples">
@@ -264,12 +264,17 @@
 
         <!-- Live split diff panel (Scenario 1) -->
         <div id="live-diff-view">
+          <p id="policy-stale-banner" class="stale-policy-banner" role="alert" hidden></p>
+
           <div class="diff-frame">
-            <div class="diff-head">
-              <div>Regex on each chunk</div>
-              <div id="holdback-col-head">Hold back 256 characters</div>
+            <div class="diff-desktop">
+              <div class="diff-head">
+                <div>Regex on each chunk</div>
+                <div id="holdback-col-head">Hold back 256 characters</div>
+              </div>
+              <div id="diff-rows" class="diff-rows" role="region" aria-label="Side-by-side streaming redaction diff"></div>
             </div>
-            <div id="diff-rows" class="diff-rows" role="region" aria-label="Side-by-side streaming redaction diff"></div>
+            <div id="diff-mobile-panes" class="diff-mobile" role="region" aria-label="Sequential streaming redaction panes"></div>
           </div>
 
           <div class="table-wrap summary-table-wrap">
@@ -300,7 +305,7 @@
                 <textarea id="input-editor" class="editor-textarea" maxlength="6000" spellcheck="false"></textarea>
               </div>
               <div>
-                <label for="policy-editor" class="field-label">GUARDS.md policy (applied live; unknown keys fail closed)</label>
+                <label for="policy-editor" class="field-label">GUARDS.md policy (mode, boundaries.stream_output, and pii_redaction settings apply live to this stream; unknown or duplicate keys fail closed)</label>
                 <textarea id="policy-editor" class="editor-textarea" maxlength="4000" spellcheck="false"></textarea>
               </div>
             </div>
@@ -382,6 +387,19 @@
           </table>
         </div>
 
+        <div class="impl-mobile-sort">
+          <label for="impl-sort-select" class="impl-sort-label">Sort by</label>
+          <select id="impl-sort-select" class="impl-sort-select">
+            <option value="name">Project</option>
+            <option value="input">Input</option>
+            <option value="toolCall">Tool call</option>
+            <option value="toolOutput">Tool output</option>
+            <option value="stream">Streamed reply</option>
+            <option value="memory">Memory write</option>
+          </select>
+          <button id="impl-sort-dir-btn" type="button" class="impl-sort-dir-btn" aria-label="Toggle sort direction">Ascending ↑</button>
+        </div>
+
         <div id="impl-cards" class="impl-cards"></div>
       </div>
     </section>
@@ -397,7 +415,7 @@
         </p>
 
         <div class="examples-grid">
-          <div id="example-list" class="example-list" role="tablist" aria-label="Worked examples by task"></div>
+          <div id="example-list" class="example-list" role="tablist" aria-orientation="vertical" aria-label="Worked examples by task"></div>
 
           <div class="code-panel" role="tabpanel" id="example-panel">
             <div class="code-panel-head">

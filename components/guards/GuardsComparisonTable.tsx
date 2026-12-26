@@ -239,7 +239,36 @@ export function GuardsComparisonTable({ labels }: GuardsComparisonTableProps) {
         </table>
       </div>
 
-      {/* Narrow-screen stacked blocks (< 1024px) */}
+      {/* Narrow-screen sort controls + stacked blocks (< 1024px) */}
+      <div className="mb-3.5 flex flex-wrap items-center gap-2.5 lg:hidden">
+        <label htmlFor="guards-impl-sort-select" className="text-[15px] font-semibold text-[var(--color-text-secondary)]">
+          Sort by
+        </label>
+        <select
+          id="guards-impl-sort-select"
+          value={sortKey}
+          onChange={(e) => {
+            setSortKey(e.target.value as SortKey);
+            setSortDir('asc');
+          }}
+          className="min-h-[44px] rounded-[4px] border border-[#5B7396] dark:border-[#6F86B5] bg-[var(--color-background-primary)] px-3 text-[16px] font-semibold text-[var(--color-text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-text-primary)]"
+        >
+          {columns.map((col) => (
+            <option key={col.key} value={col.key}>
+              {col.label}
+            </option>
+          ))}
+        </select>
+        <button
+          type="button"
+          onClick={() => setSortDir((prev) => (prev === 'asc' ? 'desc' : 'asc'))}
+          aria-label="Toggle sort direction"
+          className="min-h-[44px] rounded-[4px] border border-[#5B7396] dark:border-[#6F86B5] bg-[var(--color-background-primary)] px-3 text-[15px] font-semibold text-[var(--color-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-text-primary)]"
+        >
+          {sortDir === 'asc' ? 'Ascending ↑' : 'Descending ↓'}
+        </button>
+      </div>
+
       <div className="divide-y divide-[var(--color-border-primary)] border-t border-b border-[var(--color-border-primary)] lg:hidden">
         {sortedRows.map((row) => (
           <article key={row.name} className="py-4 space-y-2.5">

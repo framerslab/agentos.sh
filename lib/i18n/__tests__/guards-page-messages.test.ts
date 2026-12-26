@@ -48,7 +48,7 @@ describe('guardsPage i18n parity, hygiene, and browser Tier-0 streaming engine',
     expect(data.footer?.guardsStandard?.trim().length ?? 0).toBeGreaterThan(0);
   });
 
-  test.each(LOCALES.filter((l) => l !== 'en'))('%s translates section headings and leads', (locale) => {
+  test.each(LOCALES.filter((l) => l !== 'en'))('%s translates section headings, leads, and reference rows', (locale) => {
     const en = loadMessages('en').guardsPage ?? {};
     const cur = loadMessages(locale).guardsPage ?? {};
     for (const key of [
@@ -56,10 +56,18 @@ describe('guardsPage i18n parity, hygiene, and browser Tier-0 streaming engine',
       'heroLead',
       'boundariesHeading',
       'liveHeading',
+      'editedScoringHint',
+      'policyLabel',
       'matchedHeading',
       'implementationsHeading',
       'examplesHeading',
       'specHeading',
+      'refRawLabel',
+      'refSpecLabel',
+      'refStreamBenchLabel',
+      'refPremiseBenchLabel',
+      'refDocsLabel',
+      'refGuardrailsDiffLabel',
       'stewardLine',
     ]) {
       expect(cur[key], `${locale}.guardsPage.${key} should be localized`).not.toBe(en[key]);

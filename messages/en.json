@@ -1784,7 +1784,7 @@
     "auditLabel": "Audit record (JSON)",
     "resetLabel": "Reset sample and policy",
     "editedScoringHint": "Streamed text (edited text is scored against one full pass; values the patterns miss are not counted)",
-    "policyLabel": "GUARDS.md policy (applied live; unknown keys fail closed)",
+    "policyLabel": "GUARDS.md policy (mode, boundaries.stream_output, and pii_redaction settings apply live to this stream; unknown or duplicate keys fail closed)",
     "recordedPrefix": "Recorded trace:",
     "matchedHeading": "What is matched, and what is left alone",
     "matchedLead": "The baseline specification covers 35 structured pattern categories locally with no model calls or external API hops.",

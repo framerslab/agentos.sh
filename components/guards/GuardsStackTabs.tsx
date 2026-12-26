@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import {
   parseInteractiveHashParam,
   replaceInteractiveHashParam,
@@ -35,49 +35,84 @@ const WORKED_EXAMPLES: readonly WorkedExample[] = [
     title: 'Redact a reply while it streams',
     subtitle: 'AgentOS (reference implementation)',
     filename: 'stream-guard.ts',
-    dependsOn: 'Depends on: @framers/agentos (Node, Edge, or browser)',
+    dependsOn: 'Depends on: @framers/agentos (Node, Edge, or browser; load GUARDS.md text in caller)',
     code: `import { createGuardPipeline, parseGuardsPolicy } from '@framers/agentos/safety/guardrails';
-import { readFileSync } from 'node:fs';
 
-const pipeline = createGuardPipeline({
-  policy: parseGuardsPolicy(readFileSync('./GUARDS.md', 'utf8')),
-});
+// Pass GUARDS.md text loaded from disk in Node, bundled at build time on Edge, or fetched in a browser
+export function createStreamGuard(guardsMdText: string) {
+  const pipeline = createGuardPipeline({
+    policy: parseGuardsPolicy(guardsMdText),
+  });
 
-// Works over any AsyncIterable<string> or Web ReadableStream<string>
-export async function streamGuardedReply(
-  deltas: AsyncIterable<string>,
-  write: (chunk: string) => void,
-) {
-  for await (const safeChunk of pipeline.guardStream(deltas)) {
-    write(safeChunk);
-  }
+  // Works over any AsyncIterable<string> or Web ReadableStream<string>
+  return async function streamGuardedReply(
+    deltas: AsyncIterable<string>,
+    write: (chunk: string) => void,
+  ) {
+    for await (const safeChunk of pipeline.guardStream(deltas)) {
+      write(safeChunk);
+    }
+  };
 }`,
     note: 'Holds back 256 characters so credentials split across arbitrary chunk boundaries redact identically to a full-text pass, while leaving commit hashes and UUIDs untouched.',
   },
   {
     id: 'claude-hook',
     title: 'Stop a coding agent reading .env',
-    subtitle: 'Claude Code hook (no AgentOS required)',
+    subtitle: 'Claude Code file-tool hook (no AgentOS required)',
     filename: '.claude/hooks/guards-deny-paths.mjs',
     dependsOn: 'Depends on: Claude Code, Node 18+ (zero external packages)',
-    code: `// Wire under "PreToolUse" in .claude/settings.json:
-// { "matcher": "Read|Bash", "hooks": [{ "type": "command", "command": "node .claude/hooks/guards-deny-paths.mjs" }] }
+    code: `// Wire under "PreToolUse" in .claude/settings.json for file tools:
+// { "matcher": "Read|Edit|Write", "hooks": [{ "type": "command", "command": "node .claude/hooks/guards-deny-paths.mjs" }] }
+// Note: enforce shell/Bash file restrictions with an OS or container sandbox, not regex on command strings.
 import { readFileSync } from 'node:fs';
 
-const guardsMd = readFileSync('./GUARDS.md', 'utf8');
-const denyPaths = [...guardsMd.matchAll(/^\\s*-\\s*"([^"]+)"/gm)].map((m) => m[1]);
+function parseDenyPaths(md) {
+  const fm = /^---\\r?\\n([\\s\\S]*?)\\r?\\n---/.exec(md.trim());
+  if (!fm) throw new Error('Missing YAML frontmatter in GUARDS.md');
+  const lines = fm[1].split(/\\r?\\n/);
+  const idx = lines.findIndex((l) => /^\\s*deny_paths\\s*:/.test(l));
+  if (idx === -1) throw new Error('Missing deny_paths in GUARDS.md');
+  const rest = lines[idx].split(':').slice(1).join(':').trim();
+  if (rest.startsWith('[') && rest.endsWith(']')) {
+    const items = rest.slice(1, -1).split(',').map((s) => s.trim().replace(/^["']|["']$/g, '')).filter(Boolean);
+    if (!items.length) throw new Error('Empty flow list in deny_paths');
+    return items;
+  }
+  if (rest !== '') throw new Error('Unsupported deny_paths syntax');
+  const baseIndent = lines[idx].length - lines[idx].trimStart().length;
+  const out = [];
+  for (let i = idx + 1; i < lines.length; i += 1) {
+    const line = lines[i].replace(/#.*$/, '').trimEnd();
+    if (!line.trim()) continue;
+    const indent = line.length - line.trimStart().length;
+    if (indent <= baseIndent) break;
+    const item = /^\\s*-\\s*(.+)$/.exec(line);
+    if (!item) throw new Error(\`Invalid deny_paths list entry at line \${i + 2}\`);
+    out.push(item[1].trim().replace(/^["']|["']$/g, ''));
+  }
+  if (!out.length) throw new Error('Empty deny_paths list');
+  return out;
+}
 
-const event = JSON.parse(readFileSync(0, 'utf8'));
-const target = String(event.tool_input?.file_path ?? event.tool_input?.command ?? '');
+const toRegex = (glob) => {
+  const body = glob.replace(/[.+^$()|[\\]\\\\]/g, '\\\\$&').replace(/\\*\\*\\//g, '(?:.*/)?').replace(/\\*/g, '[^/]*');
+  return new RegExp(\`^\${body}$\`, 'i');
+};
 
-const toRegex = (glob) =>
-  new RegExp(glob.replace(/[.+^$()|[\\]\\\\]/g, '\\\\$&').replace(/\\*\\*\\//g, '(?:.*/)?').replace(/\\*/g, '[^/]*'), 'i');
-
-if (denyPaths.some((glob) => toRegex(glob).test(target))) {
-  process.stderr.write(\`Blocked by GUARDS.md deny_paths: \${target}\\n\`);
+try {
+  const denyPaths = parseDenyPaths(readFileSync('./GUARDS.md', 'utf8'));
+  const event = JSON.parse(readFileSync(0, 'utf8'));
+  const rawPath = String(event.tool_input?.file_path ?? '').replace(/\\\\/g, '/').replace(/^\\.\\//, '');
+  if (rawPath && denyPaths.some((glob) => toRegex(glob).test(rawPath))) {
+    process.stderr.write(\`Blocked by GUARDS.md deny_paths: \${rawPath}\\n\`);
+    process.exit(2);
+  }
+} catch (err) {
+  process.stderr.write(\`GUARDS.md hook failed closed: \${err.message}\\n\`);
   process.exit(2);
 }`,
-    note: 'Reads deny_paths directly from your repository GUARDS.md without installing any package. Exit code 2 refuses the tool call before execution.',
+    note: 'Parses both block-list and flow-list deny_paths from GUARDS.md, anchors full file paths so *.key never blocks schema.keywords.md, and fails closed with exit code 2. Pair with an OS/container sandbox for Bash commands.',
   },
   {
     id: 'agentos-memory',
@@ -113,10 +148,11 @@ export async function handleTurn(userMessage: string, retrievedNotes: string[]) 
     title: 'Redact in Python',
     subtitle: 'FastAPI and Presidio (no AgentOS required)',
     filename: 'guards_middleware.py',
-    dependsOn: 'Depends on: fastapi, pyyaml, presidio-analyzer, presidio-anonymizer',
+    dependsOn: 'Depends on: fastapi, pydantic, pyyaml, presidio-analyzer, presidio-anonymizer',
     code: `from pathlib import Path
 import yaml
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
 from presidio_analyzer import AnalyzerEngine
 from presidio_anonymizer import AnonymizerEngine
 
@@ -128,14 +164,25 @@ analyzer = AnalyzerEngine()
 anonymizer = AnonymizerEngine()
 app = FastAPI()
 
+class ChatRequest(BaseModel):
+    prompt: str
+
 def guard_input(text: str) -> str:
     if input_action not in ("redact", "block"):
         return text
     findings = analyzer.analyze(text=text, language="en")
     if input_action == "block" and findings:
         raise ValueError("Blocked by GUARDS.md boundaries.input")
-    return anonymizer.anonymize(text=text, analyzer_results=findings).text`,
-    note: 'Reads the same GUARDS.md frontmatter in Python and applies Presidio on inbound requests with no Node or TypeScript dependency.',
+    return anonymizer.anonymize(text=text, analyzer_results=findings).text
+
+@app.post("/chat")
+async def chat(req: ChatRequest):
+    try:
+        clean_prompt = guard_input(req.prompt)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return {"guarded_prompt": clean_prompt}`,
+    note: 'Reads the same GUARDS.md frontmatter in Python, connects Presidio directly to the FastAPI /chat handler, and returns HTTP 422 when boundaries.input is set to block.',
   },
   {
     id: 'agentos-gmi',
@@ -321,27 +368,68 @@ export interface GuardsStackTabsProps {
   labels: GuardsStackTabsLabels;
 }
 
+const LEGACY_STACK_TO_EXAMPLE: Readonly<Record<string, GuardsExampleId>> = {
+  openai: 'openai-sdk',
+  anthropic: 'anthropic-sdk',
+  vercel: 'vercel-ai',
+  langgraph: 'memory-stores',
+  mastra: 'memory-stores',
+  mem0: 'memory-stores',
+  elizaos: 'memory-stores',
+  mcp: 'mcp-server',
+  gmi: 'agentos-gmi',
+};
+
 export function GuardsStackTabs({ labels }: GuardsStackTabsProps) {
   const [selectedId, setSelectedId] = useState<GuardsExampleId>('agentos-stream');
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState(false);
+  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   useEffect(() => {
     const raw = parseInteractiveHashParam(window.location.hash, 'example');
     if (raw && WORKED_EXAMPLES.some((e) => e.id === raw)) {
       setSelectedId(raw as GuardsExampleId);
+      return;
+    }
+    const legacy = parseInteractiveHashParam(window.location.hash, 'stack');
+    if (legacy && legacy in LEGACY_STACK_TO_EXAMPLE) {
+      setSelectedId(LEGACY_STACK_TO_EXAMPLE[legacy]!);
     }
   }, []);
 
   const active = WORKED_EXAMPLES.find((e) => e.id === selectedId) ?? WORKED_EXAMPLES[0]!;
 
-  const selectExample = useCallback((id: GuardsExampleId) => {
+  const selectExample = useCallback((id: GuardsExampleId, focusTab = false) => {
     setSelectedId(id);
     setCopied(false);
     setCopyError(false);
     replaceInteractiveHashParam('example', id);
     trackGuardsEvent('guards_stack_tab_selected', { stack: id });
+    if (focusTab) {
+      tabRefs.current[id]?.focus();
+    }
   }, []);
+
+  const handleTabKeyDown = useCallback(
+    (e: KeyboardEvent<HTMLButtonElement>, idx: number) => {
+      let nextIdx = -1;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+        nextIdx = (idx + 1) % WORKED_EXAMPLES.length;
+      } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+        nextIdx = (idx - 1 + WORKED_EXAMPLES.length) % WORKED_EXAMPLES.length;
+      } else if (e.key === 'Home') {
+        nextIdx = 0;
+      } else if (e.key === 'End') {
+        nextIdx = WORKED_EXAMPLES.length - 1;
+      }
+      if (nextIdx !== -1) {
+        e.preventDefault();
+        selectExample(WORKED_EXAMPLES[nextIdx]!.id, true);
+      }
+    },
+    [selectExample],
+  );
 
   const handleCopy = () => {
     if (typeof navigator === 'undefined' || !navigator.clipboard?.writeText) {
@@ -368,18 +456,26 @@ export function GuardsStackTabs({ labels }: GuardsStackTabsProps) {
     <div className="grid gap-8 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)] lg:items-start">
       <div
         role="tablist"
+        aria-orientation="vertical"
         aria-label={labels.tablistAriaLabel}
         className="flex flex-col border-t border-[var(--color-border-primary)]"
       >
-        {WORKED_EXAMPLES.map((ex) => {
+        {WORKED_EXAMPLES.map((ex, idx) => {
           const selected = ex.id === active.id;
           return (
             <button
               key={ex.id}
+              ref={(el) => {
+                tabRefs.current[ex.id] = el;
+              }}
+              id={`guards-example-tab-${ex.id}`}
               type="button"
               role="tab"
               aria-selected={selected}
+              aria-controls="guards-example-panel"
+              tabIndex={selected ? 0 : -1}
               onClick={() => selectExample(ex.id)}
+              onKeyDown={(e) => handleTabKeyDown(e, idx)}
               className={`min-h-[48px] border-b border-[var(--color-border-primary)] border-l-[3px] px-3.5 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-text-primary)] ${
                 selected
                   ? 'border-l-[var(--color-text-primary)] bg-[var(--color-background-secondary)] text-[var(--color-text-primary)]'
@@ -396,7 +492,9 @@ export function GuardsStackTabs({ labels }: GuardsStackTabsProps) {
       </div>
 
       <div
+        id="guards-example-panel"
         role="tabpanel"
+        aria-labelledby={`guards-example-tab-${active.id}`}
         className="min-w-0 overflow-hidden rounded-[4px] border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)]"
       >
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-border-primary)] px-4 py-3">

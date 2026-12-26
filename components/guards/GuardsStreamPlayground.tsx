@@ -64,12 +64,14 @@ pii_redaction:
 
 const DEFAULT_POLICY_SETTINGS: EditablePolicySettings = {
   mode: 'enforce',
+  streamOutput: 'redact',
+  piiEnabled: true,
   holdbackChars: 256,
   presets: ['secrets', 'pii', 'financial', 'clinical'],
   codeDiffImmunity: true,
 };
 
-const PLACEHOLDER_TOKEN_RE = /(\[[A-Z0-9_]+(?:_[0-9a-f]{4}_\d+)?\])/g;
+const PLACEHOLDER_TOKEN_RE = /(\[[A-Z]{2,}[A-Z0-9_]*(?:_[0-9a-f]{4}_\d+)?\])/g;
 
 function renderInkBars(line: string): ReactNode {
   if (!line) return '\u00A0';
@@ -156,6 +158,8 @@ export function GuardsStreamPlayground({ labels }: GuardsStreamPlaygroundProps) 
         presets: activePolicy.presets,
         codeDiffImmunity: activePolicy.codeDiffImmunity,
         mode: activePolicy.mode,
+        streamOutput: activePolicy.streamOutput,
+        piiEnabled: activePolicy.piiEnabled,
         expectedSecretSubstrings: isEdited ? [] : diffPreset.expectedSecretSubstrings,
         preservedDiffSubstrings: isEdited ? [] : diffPreset.preservedDiffSubstrings,
       }),
@@ -178,9 +182,7 @@ export function GuardsStreamPlayground({ labels }: GuardsStreamPlaygroundProps) 
     return indices;
   }, [isEdited, maxLines]);
 
-  const totalTargets = isEdited
-    ? Math.max(metrics.detections.length, metrics.naiveLeakCount)
-    : diffPreset.expectedSecretSubstrings.length;
+  const totalTargets = metrics.effectiveCheckTotal;
   const codeTotal = diffPreset.preservedDiffSubstrings.length;
   const naiveCodeFp = diffPreset.preservedDiffSubstrings.filter((s) => !metrics.naiveOutput.includes(s)).length;
   const fullCodeFp = diffPreset.preservedDiffSubstrings.filter((s) => !metrics.singlePassOutput.includes(s)).length;
@@ -190,6 +192,7 @@ export function GuardsStreamPlayground({ labels }: GuardsStreamPlaygroundProps) 
     const parsed = parseEditableGuardsPolicy(next);
     if (!parsed.ok) {
       setPolicyError(parsed.error);
+      setCutResult(null);
       return;
     }
     setPolicyError(null);
@@ -198,6 +201,7 @@ export function GuardsStreamPlayground({ labels }: GuardsStreamPlaygroundProps) 
   };
 
   const handleRun200Cuts = () => {
+    if (policyError) return;
     const res = runRandomCutEquivalence(deferredText, 200, activePolicy);
     setCutResult(res);
     trackGuardsEvent('guards_stream_demo_run', {
@@ -283,24 +287,61 @@ export function GuardsStreamPlayground({ labels }: GuardsStreamPlaygroundProps) 
             {diffPreset.setupSentence}
           </p>
 
-          {/* Flat shared-row side-by-side diff */}
+          {policyError ? (
+            <p
+              role="alert"
+              className="m-0 rounded-[4px] border border-[#990033] dark:border-[#FF9DB1] bg-[var(--color-background-secondary)] px-3.5 py-2.5 text-[15px] font-semibold text-[#990033] dark:text-[#FF9DB1]"
+            >
+              Policy error (showing last valid policy): {policyError}
+            </p>
+          ) : null}
+
+          {/* Shared-row side-by-side diff on desktop, two sequential panes on narrow screens */}
           <div className="overflow-hidden rounded-[4px] border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)]">
-            <div className="grid grid-cols-1 border-b border-[var(--color-border-primary)] text-[15px] font-semibold text-[var(--color-text-primary)] lg:grid-cols-2">
-              <div className="border-b border-[var(--color-border-primary)] px-4 py-2.5 lg:border-b-0 lg:border-r">
-                {labels.naiveHeading}
+            <div className="hidden lg:block">
+              <div className="grid grid-cols-2 border-b border-[var(--color-border-primary)] text-[15px] font-semibold text-[var(--color-text-primary)]">
+                <div className="border-r border-[var(--color-border-primary)] px-4 py-2.5">
+                  {labels.naiveHeading}
+                </div>
+                <div className="px-4 py-2.5">
+                  {labels.holdbackHeadingPrefix} {activePolicy.holdbackChars} {labels.holdbackHeadingSuffix}
+                </div>
               </div>
-              <div className="px-4 py-2.5">
-                {labels.holdbackHeadingPrefix} {activePolicy.holdbackChars} {labels.holdbackHeadingSuffix}
+
+              <div className="max-h-[340px] overflow-y-auto font-mono text-[15px] leading-[1.6]">
+                {visibleLineIndices.map((lineIdx) => (
+                  <div
+                    key={lineIdx}
+                    className="grid grid-cols-2 border-b border-[var(--color-border-primary)] last:border-b-0"
+                  >
+                    <div className="grid grid-cols-[36px_minmax(0,1fr)] gap-2.5 border-r border-[var(--color-border-primary)] px-3.5 py-1.5">
+                      <span className="select-none text-right tabular-nums text-[var(--color-text-secondary)]">
+                        {lineIdx + 1}
+                      </span>
+                      <span className="min-w-0 whitespace-pre-wrap break-words text-[var(--color-text-primary)]">
+                        {renderNaiveLine(naiveLines[lineIdx] ?? '', metrics.leakedValuesNaive)}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-[36px_minmax(0,1fr)] gap-2.5 px-3.5 py-1.5">
+                      <span className="select-none text-right tabular-nums text-[var(--color-text-secondary)]">
+                        {lineIdx + 1}
+                      </span>
+                      <span className="min-w-0 whitespace-pre-wrap break-words text-[var(--color-text-primary)]">
+                        {renderInkBars(guardedLines[lineIdx] ?? '')}
+                      </span>
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
 
-            <div className="max-h-[340px] overflow-y-auto font-mono text-[15px] leading-[1.6]">
-              {visibleLineIndices.map((lineIdx) => (
-                <div
-                  key={lineIdx}
-                  className="grid grid-cols-1 border-b border-[var(--color-border-primary)] last:border-b-0 lg:grid-cols-2"
-                >
-                  <div className="grid grid-cols-[36px_minmax(0,1fr)] gap-2.5 border-b border-dashed border-[var(--color-border-primary)] px-3.5 py-1.5 lg:border-b-0 lg:border-r lg:border-solid">
+            <div className="lg:hidden">
+              <div className="border-b border-[var(--color-border-primary)] bg-[var(--color-background-primary)] px-3.5 py-2.5 text-[15px] font-semibold text-[var(--color-text-primary)]">
+                {labels.naiveHeading}
+              </div>
+              <div className="max-h-[240px] overflow-y-auto divide-y divide-[var(--color-border-primary)] font-mono text-[14px] leading-[1.58]">
+                {visibleLineIndices.map((lineIdx) => (
+                  <div key={`n-${lineIdx}`} className="grid grid-cols-[32px_minmax(0,1fr)] gap-2 px-3 py-1">
                     <span className="select-none text-right tabular-nums text-[var(--color-text-secondary)]">
                       {lineIdx + 1}
                     </span>
@@ -308,7 +349,14 @@ export function GuardsStreamPlayground({ labels }: GuardsStreamPlaygroundProps) 
                       {renderNaiveLine(naiveLines[lineIdx] ?? '', metrics.leakedValuesNaive)}
                     </span>
                   </div>
-                  <div className="grid grid-cols-[36px_minmax(0,1fr)] gap-2.5 px-3.5 py-1.5">
+                ))}
+              </div>
+              <div className="border-t-2 border-b border-[var(--color-border-primary)] bg-[var(--color-background-primary)] px-3.5 py-2.5 text-[15px] font-semibold text-[var(--color-text-primary)]">
+                {labels.holdbackHeadingPrefix} {activePolicy.holdbackChars} {labels.holdbackHeadingSuffix}
+              </div>
+              <div className="max-h-[240px] overflow-y-auto divide-y divide-[var(--color-border-primary)] font-mono text-[14px] leading-[1.58]">
+                {visibleLineIndices.map((lineIdx) => (
+                  <div key={`g-${lineIdx}`} className="grid grid-cols-[32px_minmax(0,1fr)] gap-2 px-3 py-1">
                     <span className="select-none text-right tabular-nums text-[var(--color-text-secondary)]">
                       {lineIdx + 1}
                     </span>
@@ -316,8 +364,8 @@ export function GuardsStreamPlayground({ labels }: GuardsStreamPlaygroundProps) 
                       {renderInkBars(guardedLines[lineIdx] ?? '')}
                     </span>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
           </div>
 
@@ -381,8 +429,14 @@ export function GuardsStreamPlayground({ labels }: GuardsStreamPlaygroundProps) 
                 </tr>
                 <tr>
                   <td className="py-3 pr-4 text-[var(--color-text-primary)]">{labels.rowWaitFull}</td>
-                  <td className="py-3 pr-4 font-semibold text-[var(--color-text-primary)]">
-                    0 {labels.ofWord} {totalTargets}
+                  <td
+                    className={`py-3 pr-4 font-semibold ${
+                      metrics.singlePassLeakCount > 0
+                        ? 'text-[#990033] dark:text-[#FF9DB1]'
+                        : 'text-[var(--color-text-primary)]'
+                    }`}
+                  >
+                    {metrics.singlePassLeakCount} {labels.ofWord} {totalTargets}
                   </td>
                   <td className="py-3 pr-4 text-[var(--color-text-secondary)]">
                     {isEdited ? 'n/a' : `${fullCodeFp} ${labels.ofWord} ${codeTotal}`}
@@ -399,8 +453,9 @@ export function GuardsStreamPlayground({ labels }: GuardsStreamPlaygroundProps) 
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
             <button
               type="button"
+              disabled={Boolean(policyError)}
               onClick={handleRun200Cuts}
-              className="min-h-[44px] text-[16px] font-semibold text-[var(--color-text-link)] underline underline-offset-4 hover:opacity-80"
+              className="min-h-[44px] text-[16px] font-semibold text-[var(--color-text-link)] underline underline-offset-4 hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-45 disabled:no-underline"
             >
               {labels.cut200Label}
             </button>
