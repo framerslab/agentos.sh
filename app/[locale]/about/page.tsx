@@ -70,7 +70,6 @@ export async function generateMetadata({ params: { locale } }: Props) {
 export default async function AboutPage({ params: { locale } }: Props) {
   const t = await getTranslations({ locale: locale as Locale, namespace: 'about' });
   const tFooter = await getTranslations({ locale: locale as Locale, namespace: 'footer' });
-  const tFooter = await getTranslations({ locale: locale as Locale, namespace: 'footer' });
   const homeHref = `/${locale}`;
   const evalsHref = locale === 'en' ? '/evals/' : `/${locale}/evals/`;
 
