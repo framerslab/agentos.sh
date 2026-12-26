@@ -67,11 +67,14 @@ describe('tier0-stream-engine unit behavior', () => {
     expect(parseEditableGuardsPolicy('---\nboundaries:\n  input: invalid_action\n---').ok).toBe(false);
   });
 
-  test('redactOnePass respects presets filter and codeDiffImmunity toggle', () => {
-    const sample = 'email alice@example.com and uuid 550e8400-e29b-41d4-a716-446655440000';
+  test('redactOnePass respects presets filter, RFC 2606 doc-email exemption, and codeDiffImmunity toggle', () => {
+    const sample = 'email alice@northwind-pay.io doc bob@example.com ip 127.0.0.1';
     expect(redactOnePass(sample, { presets: ['secrets'] })).toBe(sample);
     expect(redactOnePass(sample, { presets: ['pii'], codeDiffImmunity: true })).toBe(
-      'email [EMAIL] and uuid 550e8400-e29b-41d4-a716-446655440000',
+      'email [EMAIL] doc bob@example.com ip 127.0.0.1',
+    );
+    expect(redactOnePass(sample, { presets: ['pii'], codeDiffImmunity: false })).toBe(
+      'email [EMAIL] doc bob@example.com ip [IP_ADDRESS]',
     );
   });
 
@@ -97,7 +100,7 @@ describe('tier0-stream-engine unit behavior', () => {
     expect(dryEq.passed).toBe(10);
 
     // 1-char split email stays redacted cleanly at minimum valid holdback (64)
-    const emailRes = runAgentosGuardStream('Send refund to alice.smith@example.org today.', '1-byte', {
+    const emailRes = runAgentosGuardStream('Send refund to alice.smith@northwind-pay.io today.', '1-byte', {
       holdbackChars: 64,
     });
     expect(emailRes.guardedOutput).toBe('Send refund to [EMAIL] today.');
