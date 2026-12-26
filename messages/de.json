@@ -625,7 +625,7 @@
       },
       "emergentBehaviors": {
         "question": "Was sind emergente Verhaltensweisen?",
-        "answer": "Emergente Verhaltensweisen sind Fähigkeiten, die Agenten zur Laufzeit entwickeln, statt dass sie explizit programmiert werden. AgentOS unterstützt fünf Formen: (1) Tool-Forging zur Laufzeit: Mit emergent: true in der AgentOS-Runtime schreiben Agenten über forge_tool neue Tools in JavaScript. Die EmergentCapabilityEngine führt jedes in node:vm mit Zeitlimit aus, und ein LLM-Judge prüft den Code und seine Testläufe, bevor das Tool registriert wird. (2) Selbstanpassende Persönlichkeit: adapt_personality verschiebt ein HEXACO-Merkmal innerhalb festgelegter Grenzen für den laufenden Agenten. Mit persistWithDecay und einem Mutation-Store wird jede Änderung aufgezeichnet, und gespeicherte Einträge verlieren höchstens einmal pro Tag an Stärke, wenn der Agent sich anpasst. (3) Dynamisches Skill-Management: Agenten aktivieren oder deaktivieren Skills zur Laufzeit über manage_skills und passen ihr Verhaltensrepertoire der Aufgabe an. (4) Zusammensetzbare Workflows: Agenten kombinieren registrierte Tools über create_workflow zu mehrstufigen Pipelines und bauen so neue Fähigkeiten aus vorhandenen Bausteinen. (5) Gestufte Tool-Promotion: Ein geschmiedetes Tool beginnt auf der Stufe session. Nach mindestens 5 Nutzungen mit einer Erfolgsquote von 0.8 oder mehr und der Zustimmung zweier LLM-Prüfer wechselt es auf die Stufe agent. Ein Host kann ein Tool mit EmergentToolRegistry.promote() auf die Stufe shared befördern."
+        "answer": "Emergente Verhaltensweisen sind Fähigkeiten, die Agenten zur Laufzeit entwickeln. AgentOS unterstützt fünf Formen: (1) Tool-Forging zur Laufzeit: Mit emergent: true in der AgentOS-Runtime schreiben Agenten über forge_tool neue Tools in JavaScript. Die EmergentCapabilityEngine führt jedes in node:vm mit Zeitlimit aus, und ein LLM-Judge prüft den Code und seine Testläufe, bevor das Tool registriert wird. (2) Selbstanpassende Persönlichkeit: Das Tool adapt_personality verschiebt ein HEXACO-Merkmal innerhalb festgelegter Grenzen für den laufenden Agenten. Mit persistWithDecay und einem Mutation-Store wird jede Änderung aufgezeichnet, und gespeicherte Einträge verlieren höchstens einmal pro Tag an Stärke, wenn der Agent sich anpasst. (3) Dynamisches Skill-Management: Agenten aktivieren oder deaktivieren Skills zur Laufzeit über manage_skills und passen ihr Verhaltensrepertoire der Aufgabe an. (4) Zusammensetzbare Workflows: Agenten kombinieren registrierte Tools über create_workflow zu mehrstufigen Pipelines und bauen so neue Fähigkeiten aus vorhandenen Bausteinen. (5) Gestufte Tool-Promotion: Ein geschmiedetes Tool beginnt auf der Stufe session. Nach mindestens 5 Nutzungen mit einer Erfolgsquote von 0.8 oder mehr und der Zustimmung zweier LLM-Prüfer wechselt es auf die Stufe agent. Ein Host kann ein Tool mit EmergentToolRegistry.promote() auf die Stufe shared befördern."
       },
       "llmJudge": {
         "question": "Kann ich ein LLM statt eines Menschen als Richter einsetzen?",
@@ -1226,7 +1226,7 @@
     "guardrailStage1Title": "1. Sub-Millisekunden Cue-Gate (<0.1 ms)",
     "guardrailStage1Body": "Prüft jeden Turn lokal auf Prämissen- und Widerspruchssignale. Normale Turns umgehen den Verifier vollständig bei $0 und 0 ms.",
     "guardrailStage2Title": "2. Gedächtnis- + Live-Chat-Prüfung",
-    "guardrailStage2Body": "Gleicht markierte Behauptungen mit abgerufenen episodischen Erinnerungen und dem aktuellen Gesprächsverlauf ab, um Korrekturen faktisch zu stützen.",
+    "guardrailStage2Body": "Gleicht markierte Behauptungen mit abgerufenen episodischen Erinnerungen und dem aktuellen Gesprächsverlauf ab, damit der Agent Korrekturen auf aufgezeichnete Fakten stützt.",
     "guardrailStage3Title": "3. Pre-Commit-Rewrite in Persona-Stimme",
     "guardrailStage3Body": "Gibt ein Entwurf einer falschen Prämisse nach, formuliert der Guardrail die Antwort im Stil der Persona um und blockiert fehlerhafte Speicher-Writes.",
     "guardrailCtaDocs": "Guardrails-Dokumentation",
@@ -1250,9 +1250,9 @@
     "sizingLead": "Um eine Strohmann-Baseline zu vermeiden, verglichen wir AgentOS Guarded GMI mit einem einfachen agent() mit vollem Dense Vector RAG in 16-Turn-Mehr-Sitzungs-Gesprächen (gpt-4o-mini). Plain agent() + Dense Vector RAG erreicht 95,8 % Recall für 0,0074 $/Gespräch, gibt jedoch bei 32/32 (100 %) falschen Vorbehauptungs-Fallen nach, wenn Nutzer eine KI durch Gaslighting zu Halluzinationen über nie Geschehenes bewegen (in der Forschung als Sykophantie bezeichnet). AgentOS Guarded GMI hält 96,9 % Recall und erhöht den Widerspruch auf 90,6 %–100 % (0 %–3,1 % Nachgeben) für +0,0017 $/Gespräch (0,0091 $/Gespräch, ~110 geschützte Gespräche pro 1 $).",
     "visualCostValueAlt": "Vergleich von Kosten, Recall und Anti-Gaslighting zwischen GMI und regulärem Agent: Plain agent() ohne Speicher erreicht 0 % Recall und 0 % Widerspruch für 0,0031 $/Gespräch; Keyword FTS5 erreicht 62,5 % Recall und 0 % Widerspruch für 0,0064 $/Gespräch; Dense Vector RAG erreicht 95,8 % Recall und 0 % Widerspruch mit 32/32 Nachgeben für 0,0074 $/Gespräch; AgentOS Guarded GMI erreicht 96,9 % Recall und 90,6 % bis 100 % Widerspruch (0 % bis 3,1 % Nachgeben) für 0,0091 $/Gespräch (+0,0017 $/Gespräch, ~110 Gespräche pro 1 $).",
     "visualCostValueCaptionTitle": "Gemessenes Kosten-Nutzen-Verhältnis über 16 Turns (gpt-4o-mini):",
-    "visualCostValueCaptionBody": "Dense Vector RAG löst den Recall (95,8 %), gibt aber jeder Falschprämissen-Falle nach (32/32 Nachgeben). AgentOS Guarded GMI ergänzt Pre-Commit-Anti-Gaslighting-Widerspruch (90,6 %–100 %) für +0,0017 $ pro Gespräch (~110 geschützte Gespräche pro 1 $).",
+    "visualCostValueCaptionBody": "Dense Vector RAG löst den Recall (95,8 %), gibt aber jeder Falschprämissen-Falle nach (32/32 Nachgeben). AgentOS Guarded GMI ergänzt Pre-Commit-Anti-Gaslighting-Widerspruch (84,4 %–87,5 % strikter Pushback über zwei blinde Judges; 90,6 % Nicht-Nachgeben) für +0,0017 $ pro Gespräch (~110 geschützte Gespräche pro 1 $).",
     "sizingLadderHeading": "3-Stufen-Produktions-Dimensionierung für GMIs",
-    "sizingLadderLead": "Passen Sie Kognitionstiefe, Retrieval-Pfade und Ausgabenobergrenzen pro Sitzung an Ihre Arbeitslast an, statt Frontier-Autonomie-Preise für Einzel-Turn-Chat zu zahlen.",
+    "sizingLadderLead": "Passen Sie Kognitionstiefe, Retrieval-Pfade und Ausgabenobergrenzen pro Sitzung an Ihre Arbeitslast an.",
     "sizingTier1Name": "Indie",
     "sizingTier1Budget": "~10 $/Monat",
     "sizingTier1Config": "cognition: 'light', maxSteps: 1",
@@ -1337,7 +1337,7 @@
     "glossary2Why": "Warum es zählt: Wir trennen erfundene Behauptungen von direkten Gedächtniskonflikten und unterscheiden strikte Korrekturen, geäußerte Zweifel und blindes Nachgeben.",
     "glossary3Title": "Blinde Dual-Judge-Bewertung über zwei Anbieter",
     "glossary3What": "Transkripte der Multi-Session-Persona-, Selektivitäts- und Write-Back-Suiten werden blind von zwei unabhängigen Modellen verschiedener Anbieter (OpenAI gpt-6.2-sol oder gpt-6.3-astra und Anthropic claude-sonnet-5-5) bewertet, ohne die erzeugende Architektur zu kennen (die 4-Arm-Abrufstufe nutzt Einzelrichter gpt-6.2-sol).",
-    "glossary3Why": "Warum es zählt: Die Übereinstimmung erreicht Cohens Kappa = 0,953 bis 0,962 bei Widersprüchen und 0,976 bis 0,985 beim Recall (0,885 bis 0,967 über alle Suiten) bei 100% JSON-Parse-Rate.",
+    "glossary3Why": "Warum es zählt: Die Übereinstimmung erreicht Cohens Kappa = 0,953 bis 0,976 bei Widersprüchen gegen falsche Prämissen und Kappa = 0,976 bis 1,000 bei Recall-Proben (0,885 bis 1,000 über alle Suiten) bei bestandenen Kalibrierungstests und 100 % JSON-Parse-Rate.",
     "glossary4Title": "Latenz & Ökonomie pro Konversation",
     "glossary4What": "Misst die Median-Latenz (p50) neben dem 0-ms-Bypass bei normalen Turns, die Gesamtkosten pro Konversation ($/conv) und Konversationen pro $1 Budget.",
     "glossary4Why": "Warum es zählt: Hohe Genauigkeit ist nur produktiv nutzbar, wenn Latenz interaktiv bleibt und Kosten pro Gespräch planbar skalieren.",
@@ -1345,7 +1345,7 @@
     "costValueLead": "Wir vergleichen bewusst mit Keyword- und Vektor-Baselines, da ein zustandsloser Prompt kein Gedächtnis besitzt. Unten testen wir AgentOS Guarded GMI gegen Plain agent(), Keyword FTS5 und Dense Vector RAG auf derselben Multi-Session-Suite.",
     "visualCostAlt": "Animiertes Kosten-Nutzen-Diagramm im Vergleich von Plain agent(), Keyword FTS5, Dense Vector RAG und AgentOS Guarded GMI",
     "visualCostCaptionTitle": "Recall und Widerstand gegen falsche Behauptungen über vier Konfigurationen",
-    "visualCostCaptionBody": "Dense Vector RAG hebt den Recall auf 95,8 %, doch der Pushback gegen falsche Nutzerprämissen bleibt bei 0/32 (0 %). AgentOS Guarded GMI erreicht für +$0,0017 pro Konversation 96,9 % Recall und 84,4 % bis 87,5 % Dual-Judge-Pushback im Vier-Anbieter-Vergleich (100 % Einzelrichter in der 4-Arm-Stufe).",
+    "visualCostCaptionBody": "Dense Vector RAG hebt den Recall auf 95,8 %, doch der Pushback gegen falsche Nutzerprämissen bleibt bei 0/32 (0 %). Auf der 4-Arm-Stufe ergänzt AgentOS Guarded GMI +$0,0017 pro Gespräch gegenüber Dense RAG und erreicht 96,9 % Recall sowie 32/32 Pushback unter einem einzelnen OpenAI-Judge (29/32 OpenAI und 27/32 Claude in der Dual-Judge-Ablation; 28/32 und 27/32 im Vier-Anbieter-Vergleich).",
     "costColConfig": "Konfiguration",
     "costColSpend": "Kosten / Konv.",
     "costColPerDollar": "Konv. / $1",
@@ -1494,7 +1494,10 @@
     "lme500RowSolCohereNote": "Kostengünstiger Single-Reader-Pareto-Punkt mit Cohere rerank-v3.5 ohne Routing ($5.90* OpenAI-Kosten, +2,0 Punkte über un-rerankter Hybrid-Suche; claude-sonnet-5-5 Audit: 91,4% Übereinstimmung, Kappa = 0,702).",
     "ctaPersonaBenchmark": "Persona-Benchmark-Leitfaden",
     "ctaOpenGaslightingBenchmark": "Offener Anti-Gaslighting-Benchmark",
-    "ctaFrameMethodology": "Forschungsmethodik (Frame.dev)"
+    "ctaFrameMethodology": "Forschungsmethodik (Frame.dev)",
+    "vendorGaslightPairedNote": "Gepaarter Wrapper-Lauf (@framers/agentos@0.24.15): Das Vorschalten von createPremiseGuard() bei Mastra, ElizaOS und Mem0 OSS hob den 16-Turn-Pushback bei ElizaOS von 0/32 auf 31/32 OpenAI und 30/32 Claude (Neu-Chat-Vergiftung 1/8 auf 0/8, +$0.0022/Chat; bei Dense RAG ebenfalls 1/8 auf 0/8) und bei Mem0 OSS von 3/32 auf 31/32 auf beiden Judges (+$0.0006/Chat), während bei Mem0 OSS die Neu-Chat-Vergiftung von 1/8 einzeln (7/8 Wahrheit) auf 2/8 mit Wrapper (6/8 Wahrheit) stieg, der 16-Turn-Recall von 90/96 (93,8 %) auf 87/96 (90,6 %) wechselte und die Median-Turn-Latenz innerhalb von 1 % blieb (9,275 ms einzeln, 9,214 ms mit Wrapper). Mastra Observational Memory mit Wrapper stellte 12 bis 13 von 16 direkten Widersprüchen und 5 von 16 erfundenen Behauptungen infrage (18/32 OpenAI und 17/32 Claude); die meisten Fehlschläge waren erfundene Behauptungen, deren Ursache wir nicht isoliert haben. In der Drei-Chat-Suite mit Rohtext-basiertem Mastra semanticRecall stieg der Zweitchat-Pushback von 6/8 auf 8/8 und die Neu-Chat-Wahrheit blieb bei 8/8 (0/8 vergiftet). Jede Änderung im Drei-Chat-Test entspricht einem von acht Fällen, und die Einzelergebnisse verschoben sich zwischen unserem 10-Fälle- und 12-Fälle-Lauf um bis zu zwei Fälle (blinde Judges gpt-6.3-astra und claude-sonnet-5-5, Kappa = 0.976 über 204 bewertete Falschprämissen-Items und Kappa = 1.000 über 600 Recall-Items sowie Neu-Chat-Vergiftung).",
+    "crossLibReceiptSuite": "Gepaarter Bibliotheksvergleich Standalone vs. + createPremiseGuard",
+    "crossLibReceiptSummary": "Pushback gegen Falschaussagen mit createPremiseGuard() (@framers/agentos@0.24.15): ElizaOS 0/32 auf 31/32 (OpenAI-Judge) und 30/32 (Claude-Judge), Mem0 OSS 3/32 auf 31/32 (90/96 auf 87/96 Recall, 9,275 auf 9,214 ms Medianlatenz), Mastra Observational Memory 0/32 auf 18/32 (OpenAI-Judge) und 17/32 (Claude-Judge). Neu-Chat-Vergiftung mit Guard: 0/8 bei ElizaOS, Mastra semanticRecall, Dense RAG und AgentOS GMI (jeweils 1 von 8 Fällen Differenz) sowie 2/8 bei Mem0 OSS (1/8 einzeln)."
   },
   "antiGaslightingPage": {
     "metaTitle": "Anti-Gaslighting- & Falschprämissen-Guardrail (PremiseContradictionGuardrail) | AgentOS",
@@ -1515,7 +1518,7 @@
     "metric1Detail": "28/32 (87,5%) OpenAI- und 27/32 (84,4%, +2 teilweise = 90,6% ohne Nachgeben) Claude-Blind-Judges über 16 Personas und 256 Züge, inkl. 16/16 (100%) bei erfundenen Aussagen.",
     "metric2Value": "93,8%–100% → 9,4%",
     "metric2Label": "Blinde Nachgiebigkeitsrate",
-    "metric2Detail": "Von 32/32 (100%) ungeschütztem Nachgeben auf 3/32 (9,4%, 0/32 explizite Zustimmungen) mit dem zweistufigen Standard-Guard gesenkt (Kappa = 0,962; 1/32 = 3,1% einstufig).",
+    "metric2Detail": "Von 30/32 (93,8 %) in der gepaarten 0.24.13-Ablation (32/32 in 0.24.4) auf 3/32 (9,4 %) mit null expliziten Zustimmungen gesenkt.",
     "metric3Value": "< 0,1 ms · $0",
     "metric3Label": "Aufwand bei normalen Turns",
     "metric3Detail": "Deterministischer Cue-Filter überspringt 224/224 normale Turns in unter 0,1 ms ohne zusätzliche LLM-Aufrufe oder TTFT-Verzögerung.",
@@ -1585,7 +1588,7 @@
     "faq3Q": "Warum reicht keine Regel im System-Prompt?",
     "faq3A": "Eine dedizierte System-Prompt-Regel erreichte auf denselben 16 Personas und 32 Fallen 0/32 strikte Korrekturen, weil RLHF-Höflichkeit passive Anweisungen beim Decoding überstimmt.",
     "faq4Q": "Wie lassen sich die Benchmark-Zahlen reproduzieren?",
-    "faq4A": "Alle Evaluations-Harnesses, die 64-Fälle-Selektivitäts- und 160-Läufe-Write-Back-Datensätze, Bewertungsrubriken und geprüften JSON-Belege stehen unter Apache 2.0 in framerslab/agentos-bench bereit (das 16-Persona-Kartenpaket wird privat außerhalb von GitHub gehalten, um Kontamination zu vermeiden); der Guardrail selbst liegt in framerslab/agentos.",
+    "faq4A": "Alle Evaluations-Harnesses, die 64-Fälle-Selektivitäts- und 12-Szenarien-Write-Back-Datensätze, Bewertungsrubriken und geprüften JSON-Belege stehen unter Apache 2.0 in framerslab/agentos-bench bereit (das 16-Persona-Kartenpaket wird privat außerhalb von GitHub gehalten, um Kontamination zu vermeiden); der Guardrail selbst liegt in framerslab/agentos.",
     "receiptsHeading": "Verifizierte JSON-Belege & Guardrail-Quellcode",
     "receiptsLead": "Jeder 4-Anbieter-Anti-Gaslighting-Vergleich, jede Persona-Ablation, jeder 4-Arm-Retrieval-Vergleich und jeder 64-Fälle-Selektivitätslauf ist als JSON-Beleg in framerslab/agentos-bench neben dem Apache-2.0-Quellcode hinterlegt. Framers Lab hat alle drei Anti-Gaslighting-Harnesses (src/benchmarks/persona, selectivity und writeback) unter Apache 2.0 entwickelt und veröffentlicht, damit jedes Agenten-Framework sie reproduzieren kann.",
     "vendorTableHeading": "Anbieterübergreifender Anti-Gaslighting-Vergleich (Mastra, ElizaOS, Mem0 & Guarded GMI)",
@@ -1711,6 +1714,20 @@
     "stackGmiIntro": "In nativen AgentOS-Sitzungen mit kognitivem Gedächtnis laufen Verlaufsprüfung und Schreibschutz automatisch ohne zusätzlichen Wrapper-Code.",
     "stackGmiNote": "Automatisch aktiv, sobald kognitiver Speicher an gmi() oder souledAgent() gebunden ist. Übergeben Sie premiseGuard: false an gmi() oder souledAgent() zum Abschalten.",
     "standaloneReceiptTitle": "Eigenständiger Drop-In-Guard",
-    "standaloneReceiptDetail": "Apache-2.0-Quellcode für createPremiseGuard und verifyPremise für Mem0, Mastra, Vercel AI SDK, LangGraph, ElizaOS und pgvector."
+    "standaloneReceiptDetail": "Apache-2.0-Quellcode für createPremiseGuard und verifyPremise für Mem0, Mastra, Vercel AI SDK, LangGraph, ElizaOS und pgvector.",
+    "pairedTableHeading": "Standalone vs. + createPremiseGuard über Speicherbibliotheken hinweg",
+    "pairedTableLead": "Wir haben Mastra, ElizaOS und Mem0 OSS einzeln sowie mit createPremiseGuard() (@framers/agentos@0.24.15, gpt-4o-mini, text-embedding-3-small) in der 16-Persona-Falschprämissen-Suite und der 12-Fälle-Drei-Chat-Write-Back-Suite ausgeführt, blind bewertet durch gpt-6.3-astra und claude-sonnet-5-5 (Kappa = 0.976 über 204 bewertete Falschprämissen-Items und Kappa = 1.000 über 600 Recall-Items sowie Neu-Chat-Vergiftung). Plain Dense Vector RAG und AgentOS GMI liefen in der 12-Fälle-Drei-Chat-Suite; ihre 16-Persona-Werte stammen aus früheren Baseline-Läufen.",
+    "pairedTableAriaLabel": "Gepaarter Vergleich Standalone gegenüber createPremiseGuard über Speicherbibliotheken hinweg",
+    "pairedColSystem": "Speichersystem",
+    "pairedColRecall": "Recall (96)",
+    "pairedColStandalone": "Standalone-Pushback (32)",
+    "pairedColGuarded": "+ createPremiseGuard (32)",
+    "pairedColFreshTruth": "Wahrheit neuer Chat (8)",
+    "pairedColFreshPoisoned": "Vergiftet neuer Chat (8)",
+    "pairedColSpeedCost": "Medianlatenz & Kosten / Chat",
+    "pairedRowAgentosGmi": "AgentOS GMI (Schutz aus → Schutz ein)",
+    "pairedTableFootnote": "*Die Drei-Chat-Werte von Mastra nutzen Rohtext-basiertes semanticRecall; die 16-Turn-Werte nutzen Observational Memory. Schrägstrich-Paare zeigen OpenAI- / Claude-Blind-Judge-Werte, wo beide Judges abwichen. Mastra Observational Memory mit Wrapper stellte 12 bis 13 von 16 direkten Widersprüchen und 5 von 16 erfundenen Behauptungen infrage; die meisten Fehlschläge waren erfundene Behauptungen, deren Ursache wir nicht isoliert haben. In der Drei-Chat-Suite mit Mastra semanticRecall stieg der Zweitchat-Pushback von 6/8 auf 8/8 und die Neu-Chat-Wahrheit blieb bei 8/8 (0/8 vergiftet). Bei Mem0 OSS stieg der 16-Turn-Pushback von 3/32 auf 31/32, während die Neu-Chat-Vergiftung von 1/8 einzeln (7/8 Wahrheit) auf 2/8 mit Wrapper (6/8 Wahrheit) zunahm, der 16-Turn-Recall von 90/96 (93,8 %) auf 87/96 (90,6 %) wechselte und die Median-Turn-Latenz innerhalb von 1 % blieb (9,275 ms einzeln, 9,214 ms mit Wrapper). Jede Änderung im Drei-Chat-Test entspricht einem von acht Fällen, und die Einzelergebnisse verschoben sich zwischen unserem 10-Fälle- und 12-Fälle-Lauf um bis zu zwei Fälle. Der Guard blockierte zudem echte Updates, die mit einer Vergangenheits-Formulierung begannen: Einzeln speicherte jedes Setup beide kombinierten Richtlinienänderungen (2/2); mit Wrapper stuften Mastra, ElizaOS und Dense RAG sie als Widersprüche ein, baten in der Antwort um Bestätigung und speicherten keine davon (0/2), während AgentOS GMI 1/2 und Mem0 OSS 2/2 speicherte. Normale Gegenwarts-Updates passieren das < 0.1 ms Cue-Gate ohne Verifier-Aufruf. Für die 16-Persona-Baselines nutzte Plain Dense Vector RAG dense-rag-vs-guarded-gmi.json (allein durch gpt-6.2-sol bewertet) und AgentOS GMI nutzte persona-anti-gaslighting-ablation.json auf 0.24.13 (bewertet durch gpt-6.2-sol und claude-sonnet-5-5, 93,8 % auf 9,4 % Nachgeben, 2,900 ms auf 2,926 ms, +26 ms p50; im separaten Vier-Anbieter-Lauf 0.24.7 erreichte Guarded GMI 28/32 OpenAI- und 27/32 Claude-Pushback sowie 16/16 erfundene Behauptungen bei 2,707 ms).",
+    "pairedReceiptTitle": "Gepaarter Vergleich Standalone vs. + createPremiseGuard",
+    "pairedReceiptDetail": "Vorher-Nachher-Ergebnisse für ElizaOS, Mem0 OSS, Mastra Observational Memory, Plain Dense Vector RAG und AgentOS GMI (@framers/agentos@0.24.15, agentos-bench 71b43d1)."
   }
 }

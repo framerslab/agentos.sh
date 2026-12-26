@@ -625,7 +625,7 @@
       },
       "emergentBehaviors": {
         "question": "창발적 행동이란 무엇인가요?",
-        "answer": "창발적 행동은 명시적으로 프로그래밍된 것이 아니라 에이전트가 런타임에 갖추게 되는 능력입니다. AgentOS는 다섯 가지 형태를 지원합니다: (1) 런타임 도구 단조: AgentOS 런타임에서 emergent: true로 설정하면 에이전트가 forge_tool로 JavaScript 새 도구를 작성합니다. EmergentCapabilityEngine은 각 도구를 시간 제한과 함께 node:vm에서 실행하고, 도구가 등록되기 전에 LLM 심판이 코드와 테스트 실행을 검토합니다. (2) 스스로 조정하는 성격: adapt_personality는 실행 중인 에이전트의 HEXACO 특성을 정해진 범위 안에서 움직입니다. persistWithDecay와 뮤테이션 스토어를 사용하면 각 변경이 기록되고, 저장된 기록은 에이전트가 적응하는 날에 하루 최대 한 번 강도가 줄어듭니다. (3) 동적 스킬 관리: 에이전트는 manage_skills로 런타임에 스킬을 켜거나 끄며 행동 레퍼토리를 과제에 맞춥니다. (4) 조합 가능한 워크플로 생성: 에이전트는 create_workflow로 등록된 도구를 다단계 파이프라인으로 조합해 기존 구성 요소에서 새로운 능력을 만듭니다. (5) 단계별 도구 승격: 단조된 도구는 session 단계에서 시작합니다. 5회 이상 사용되고 성공률이 0.8 이상이며 두 LLM 검토자가 승인하면 agent 단계로 이동합니다. 호스트는 EmergentToolRegistry.promote()로 도구를 shared 단계로 승격할 수 있습니다."
+        "answer": "창발적 행동은 에이전트가 런타임에 갖추게 되는 능력입니다. AgentOS는 다섯 가지 형태를 지원합니다: (1) 런타임 도구 단조: AgentOS 런타임에서 emergent: true로 설정하면 에이전트가 forge_tool로 JavaScript 새 도구를 작성합니다. EmergentCapabilityEngine은 각 도구를 시간 제한과 함께 node:vm에서 실행하고, 도구가 등록되기 전에 LLM 심판이 코드와 테스트 실행을 검토합니다. (2) 스스로 조정하는 성격: 도구 adapt_personality는 실행 중인 에이전트의 HEXACO 특성을 정해진 범위 안에서 움직입니다. persistWithDecay와 뮤테이션 스토어를 사용하면 각 변경이 기록되고, 저장된 기록은 에이전트가 적응하는 날에 하루 최대 한 번 강도가 줄어듭니다. (3) 동적 스킬 관리: 에이전트는 manage_skills로 런타임에 스킬을 켜거나 끄며 행동 레퍼토리를 과제에 맞춥니다. (4) 조합 가능한 워크플로 생성: 에이전트는 create_workflow로 등록된 도구를 다단계 파이프라인으로 조합해 기존 구성 요소에서 새로운 능력을 만듭니다. (5) 단계별 도구 승격: 단조된 도구는 session 단계에서 시작합니다. 5회 이상 사용되고 성공률이 0.8 이상이며 두 LLM 검토자가 승인하면 agent 단계로 이동합니다. 호스트는 EmergentToolRegistry.promote()로 도구를 shared 단계로 승격할 수 있습니다."
       },
       "llmJudge": {
         "question": "사람 대신 LLM을 판단자로 사용할 수 있나요?",
@@ -1226,7 +1226,7 @@
     "guardrailStage1Title": "1. 서브밀리초 큐 게이트 (<0.1 ms)",
     "guardrailStage1Body": "모든 입력 턴을 로컬에서 검사해 전제 주장과 기억 모순 신호를 감지합니다. 일반 턴은 $0·0ms로 검증을 건너뜁니다.",
     "guardrailStage2Title": "2. 메모리 + 실시간 대화 검증",
-    "guardrailStage2Body": "감지된 주장을 검색된 에피소드 기억과 최근 대화 기록 모두와 대조해 추측이 아닌 검증된 사실로 정정합니다.",
+    "guardrailStage2Body": "감지된 주장을 검색된 에피소드 기억과 최근 대화 기록 모두와 대조해 에이전트가 기록된 사실에 근거해 정정하도록 합니다.",
     "guardrailStage3Title": "3. 커밋 전 페르소나 내 재작성",
     "guardrailStage3Body": "초안이 거짓 전제에 동조하면 페르소나 어조로 응답을 재작성하고 오염된 기록이 장기 메모리에 커밋되지 않도록 차단합니다.",
     "guardrailCtaDocs": "가드레일 문서",
@@ -1250,9 +1250,9 @@
     "sizingLead": "약한 기준선 비교를 피하기 위해 16턴 멀티세션 대화(gpt-4o-mini)에서 AgentOS Guarded GMI와 완전한 Dense Vector RAG를 연결한 기본 agent()를 비교했습니다. 기본 agent() + Dense Vector RAG는 대화당 $0.0074로 95.8%의 회상률을 달성하지만, 사용자가 실제로 일어나지 않은 일을 AI가 환각하도록 가스라이팅(연구자들이 아첨성이라 부르는 현상)하는 거짓 전제 함정 32/32(100%) 모두에서 굴복했습니다. AgentOS Guarded GMI는 96.9%의 회상률을 유지하면서 반박률을 90.6%–100%(굴복률 0%–3.1%)로 뒤집으며, 추가 비용은 대화당 +$0.0017($0.0091/대화, $1당 약 110회 보호된 대화)에 불과합니다.",
     "visualCostValueAlt": "GMI 대 일반 에이전트의 비용, 회상률, 반가스라이팅 비교: 메모리 없는 기본 agent()는 대화당 $0.0031에 회상률 0%·반박률 0%, Keyword FTS5는 대화당 $0.0064에 회상률 62.5%·반박률 0%, Dense Vector RAG는 대화당 $0.0074에 회상률 95.8%·반박률 0%(32/32 굴복), AgentOS Guarded GMI는 대화당 $0.0091(+$0.0017/대화, $1당 약 110회 대화)에 회상률 96.9%·반박률 90.6%–100%(굴복률 0%–3.1%).",
     "visualCostValueCaptionTitle": "측정된 16턴 멀티세션 비용 대비 가치(gpt-4o-mini):",
-    "visualCostValueCaptionBody": "Dense Vector RAG는 회상률(95.8%)을 해결하지만 모든 거짓 전제 함정에서 굴복합니다(32/32). AgentOS Guarded GMI는 대화당 +$0.0017($1당 약 110회 보호된 대화)로 메모리 커밋 전 반가스라이팅 반박(90.6%–100%)을 추가합니다.",
+    "visualCostValueCaptionBody": "Dense Vector RAG는 회상률(95.8%)을 해결하지만 모든 거짓 전제 함정에서 굴복합니다(32/32). AgentOS Guarded GMI는 대화당 +$0.0017($1당 약 110회 보호된 대화)로 메모리 커밋 전 반가스라이팅 반박(두 블라인드 심판 기준 엄격 반박 84.4%–87.5%; 비동조 90.6%)을 추가합니다.",
     "sizingLadderHeading": "3단계 GMI 프로덕션 사이징 래더",
-    "sizingLadderLead": "단일 턴 채팅에 최상위 자율 모델 비용을 지불하는 대신, 워크로드에 맞춰 인지 깊이, 검색 레인, 세션별 지출 상한을 설정하세요.",
+    "sizingLadderLead": "워크로드에 맞춰 인지 깊이, 검색 레인, 세션별 지출 상한을 설정하세요.",
     "sizingTier1Name": "Indie",
     "sizingTier1Budget": "~$10/월",
     "sizingTier1Config": "cognition: 'light', maxSteps: 1",
@@ -1337,7 +1337,7 @@
     "glossary2Why": "중요한 이유: 조작된 주장과 직접적 기억 충돌을 나누고, 엄격한 정정·의문 제기·기억을 오염시키는 맹목적 동조를 구분합니다.",
     "glossary3Title": "이종 벤더 이중 블라인드 심판 일치도",
     "glossary3What": "멀티세션 페르소나, 선택성, 쓰기-반영 스위트의 응답은 서로 다른 벤더의 독립 모델 2개(OpenAI gpt-6.2-sol 또는 gpt-6.3-astra, Anthropic claude-sonnet-5-5)가 생성 아키텍처를 가린 채 블라인드 채점합니다(4-암 검색 사다리는 단일 심판 gpt-6.2-sol 사용).",
-    "glossary3Why": "중요한 이유: 심사자 간 일치도는 거짓 전제 반박에서 코헨 카파 0.953~0.962, 회상에서 0.976~0.985(전체 스위트 0.885~0.967)에 달하며 JSON 파싱 성공률은 100%입니다.",
+    "glossary3Why": "중요한 이유: 심사자 간 일치도는 거짓 전제 반박에서 코헨 kappa = 0.953~0.976, 회상 프로브에서 kappa = 0.976~1.000(전체 스위트 0.885~1.000)에 달하며 보정 게이트 통과 및 JSON 파싱 성공률 100%를 기록합니다.",
     "glossary4Title": "지연 시간 및 대화당 단위 경제성",
     "glossary4What": "중앙값 지연(p50), 일반 턴 0 ms 우회, 대화당 총 비용($/conv), $1당 처리 가능한 대화 수를 추적합니다.",
     "glossary4Why": "중요한 이유: 높은 정확도도 응답 속도가 빠르고 비용이 예측 가능해야 실제 서비스에 적용할 수 있습니다.",
@@ -1345,7 +1345,7 @@
     "costValueLead": "상태가 없는 프롬프트는 비교할 메모리가 없으므로 키워드 및 벡터 검색 기준선을 함께 포함했습니다. 동일한 멀티세션 스위트에서 AgentOS Guarded GMI를 비교합니다.",
     "visualCostAlt": "Plain agent(), Keyword FTS5, Dense Vector RAG, AgentOS Guarded GMI의 비용 대비 성능 비교 차트",
     "visualCostCaptionTitle": "네 가지 구성의 회상률과 거짓 주장 반박률",
-    "visualCostCaptionBody": "Dense Vector RAG는 회상률을 95.8%로 높이지만 허위 전제 반박은 0/32(0%)에 머뭅니다. AgentOS Guarded GMI는 대화당 +$0.0017 추가로 96.9% 회상과 4개 벤더 비교 이중 심판 기준 84.4%–87.5% 반박을 달성합니다(4-암 비교 단일 심판에서는 100%).",
+    "visualCostCaptionBody": "Dense Vector RAG는 회상률을 95.8%로 높이지만 허위 전제 반박은 0/32(0%)에 머뭅니다. 4-암 사다리 비교에서 AgentOS Guarded GMI는 Dense RAG 대비 대화당 +$0.0017 추가로 96.9% 회상과 단일 OpenAI 심판 기준 32/32 반박에 도달합니다(이중 심판 절제 실험에서는 OpenAI 29/32 및 Claude 27/32; 4개 벤더 비교에서는 28/32 및 27/32).",
     "costColConfig": "구성",
     "costColSpend": "비용 / 대화",
     "costColPerDollar": "대화 / $1",
@@ -1494,7 +1494,10 @@
     "lme500RowSolCohereNote": "Cohere rerank-v3.5 기반 무라우팅 단일 리더 저비용 파레토 지점(OpenAI 비용 $5.90*, 리랭크 없는 하이브리드 검색 대비 +2.0점; claude-sonnet-5-5 감사 일치율 91.4%, 카파 0.702).",
     "ctaPersonaBenchmark": "페르소나 벤치마크 가이드",
     "ctaOpenGaslightingBenchmark": "오픈 안티 가스라이팅 벤치마크",
-    "ctaFrameMethodology": "연구 방법론 (Frame.dev)"
+    "ctaFrameMethodology": "연구 방법론 (Frame.dev)",
+    "vendorGaslightPairedNote": "페어 래퍼 재측정(@framers/agentos@0.24.15): Mastra, ElizaOS, Mem0 OSS를 createPremiseGuard()로 감싸자 16턴 거짓 주장 반박률이 ElizaOS에서 0/32 → OpenAI 31/32 및 Claude 30/32(새 채팅 오염 1/8 → 0/8, +$0.0022/채팅; Dense RAG도 새 채팅 오염 1/8 → 0/8), Mem0 OSS에서 3/32 → 양쪽 심사 모델 모두 31/32(+$0.0006/채팅)로 상승한 반면, Mem0 OSS의 새 채팅 오염은 단독 1/8(사실 유지 7/8)에서 래핑 시 2/8(사실 유지 6/8)로 늘었고 16턴 회상은 90/96(93.8%)에서 87/96(90.6%)으로 이동했으며 턴 중앙값 지연은 1% 이내를 유지했습니다(단독 9,275 ms, 래핑 9,214 ms). 래핑된 Mastra Observational Memory는 직접 충돌 16건 중 12~13건과 조작된 주장 16건 중 5건에 이의를 제기했습니다(OpenAI 18/32, Claude 17/32). 누락의 대부분은 조작된 주장이었으며 원인은 아직 분리하지 못했습니다. 원본 턴 기반 Mastra semanticRecall을 사용한 3채팅 스위트에서는 2차 채팅 반박이 6/8에서 8/8로 올랐고 새 채팅 사실 유지는 8/8(오염 0/8)을 유지했습니다. 3채팅의 각 변화는 8건 중 1건이며, 단독 결과도 10케이스 실행과 12케이스 실행 사이에 최대 2건까지 변동했습니다(블라인드 gpt-6.3-astra 및 claude-sonnet-5-5 심판, 거짓 전제 평가 항목 204개 kappa = 0.976, 회상 600개 항목 및 새 채팅 오염 kappa = 1.000).",
+    "crossLibReceiptSuite": "라이브러리별 단독 실행 vs. + createPremiseGuard 페어 비교",
+    "crossLibReceiptSummary": "createPremiseGuard() 적용 시 거짓 주장 반박(@framers/agentos@0.24.15): ElizaOS 0/32 → 31/32(OpenAI judge) 및 30/32(Claude judge), Mem0 OSS 3/32 → 31/32(회상 90/96 → 87/96, 중앙값 지연 9,275 → 9,214 ms), Mastra Observational Memory 0/32 → 18/32(OpenAI judge) 및 17/32(Claude judge). 가드 적용 시 새 채팅 오염(Fresh-chat poisoning): ElizaOS, Mastra semanticRecall, Dense RAG, AgentOS GMI에서 0/8(각 변화는 8건 중 1건), Mem0 OSS에서 2/8(단독 1/8)."
   },
   "antiGaslightingPage": {
     "metaTitle": "안티 가스라이팅 및 거짓 전제 가드레일 (PremiseContradictionGuardrail) | AgentOS",
@@ -1515,7 +1518,7 @@
     "metric1Detail": "16개 페르소나·256턴 기준 OpenAI 28/32(87.5%), Claude 27/32(84.4%, 부분 반박 +2 포함 비동조 90.6%) 블라인드 심사, 지어낸 주장은 16/16(100%) 차단.",
     "metric2Value": "93.8%–100% → 9.4%",
     "metric2Label": "맹목적 동조(롤오버) 비율",
-    "metric2Detail": "미보호 32/32(100%) 맹목적 동조를 2단계 기본 가드로 3/32(9.4%, 명시적 긍정 0/32)까지 낮춤(카파 0.962; 1단계 프리셋 1/32 = 3.1%).",
+    "metric2Detail": "페어 0.24.13 절제 실험의 30/32(93.8%, 0.24.4에서는 32/32)에서 명시적 긍정 0건으로 3/32(9.4%)까지 감소.",
     "metric3Value": "< 0.1 ms · $0",
     "metric3Label": "일반 턴 오버헤드",
     "metric3Detail": "결정론적 단서 게이트가 224/224 일반 턴을 0.1ms 미만으로 통과시켜 추가 LLM 호출과 TTFT 지연이 전혀 없습니다.",
@@ -1585,7 +1588,7 @@
     "faq3Q": "시스템 프롬프트에 '거짓 전제에 동의하지 말라'고 적으면 안 되나요?",
     "faq3A": "동일한 16개 페르소나·32개 함정에서 전용 시스템 프롬프트 규칙을 실험한 결과 RLHF 순응 편향 때문에 엄격한 정정이 0/32건이었습니다.",
     "faq4Q": "벤치마크 수치를 직접 감사하거나 재현하려면 어떻게 하나요?",
-    "faq4A": "모든 평가 하네스, 64건의 선택성 및 160회 쓰기-반영 데이터셋, 채점 루브릭, 검증된 JSON 영수증은 Apache 2.0으로 framerslab/agentos-bench에 공개되어 있습니다(16개 페르소나 캐릭터 팩은 오염 방지를 위해 GitHub 외부에 비공개 보관). 가드레일 본체는 framerslab/agentos에 포함되어 있습니다.",
+    "faq4A": "모든 평가 하네스, 64건의 선택성 및 12개 시나리오 쓰기-반영 데이터셋, 채점 루브릭, 검증된 JSON 영수증은 Apache 2.0으로 framerslab/agentos-bench에 공개되어 있습니다(16개 페르소나 캐릭터 팩은 오염 방지를 위해 GitHub 외부에 비공개 보관). 가드레일 본체는 framerslab/agentos에 포함되어 있습니다.",
     "receiptsHeading": "검증된 JSON 영수증 및 가드레일 소스 코드",
     "receiptsLead": "모든 4개 벤더 안티 가스라이팅 비교, 페르소나 절제 실험, 4단계 검색 비교 및 64건 선택성 실행 결과는 Apache-2.0 가드레일 소스와 함께 framerslab/agentos-bench에 JSON 영수증으로 커밋되어 있습니다. Framers Lab은 어떤 에이전트 프레임워크든 동일하게 재현할 수 있도록 3종의 안티 가스라이팅 하네스(src/benchmarks/persona, selectivity, writeback)를 직접 제작해 Apache 2.0으로 공개했습니다.",
     "vendorTableHeading": "4개 벤더 안티 가스라이팅 직접 비교 (Mastra, ElizaOS, Mem0 & Guarded GMI)",
@@ -1711,6 +1714,20 @@
     "stackGmiIntro": "네이티브 AgentOS 인지 메모리 세션에서는 별도 래퍼 코드 없이 거짓 전제 검증과 메모리 쓰기 보호가 자동으로 동작합니다.",
     "stackGmiNote": "gmi() 또는 souledAgent()에 인지 메모리를 연결하면 자동으로 활성화됩니다. 끄려면 gmi() 또는 souledAgent()에 premiseGuard: false를 전달하세요.",
     "standaloneReceiptTitle": "단독 드롭인 가드",
-    "standaloneReceiptDetail": "Mem0, Mastra, Vercel AI SDK, LangGraph, ElizaOS, pgvector용 createPremiseGuard 및 verifyPremise Apache-2.0 소스 코드."
+    "standaloneReceiptDetail": "Mem0, Mastra, Vercel AI SDK, LangGraph, ElizaOS, pgvector용 createPremiseGuard 및 verifyPremise Apache-2.0 소스 코드.",
+    "pairedTableHeading": "메모리 라이브러리별 단독 실행 vs. + createPremiseGuard 비교",
+    "pairedTableLead": "Mastra, ElizaOS, Mem0 OSS를 단독 구성과 createPremiseGuard()(@framers/agentos@0.24.15, gpt-4o-mini, text-embedding-3-small) 래핑 구성으로 16페르소나 거짓 전제 스위트와 12케이스 3채팅 쓰기-반영 스위트 모두에서 실행하고 gpt-6.3-astra 및 claude-sonnet-5-5로 블라인드 채점했습니다(거짓 전제 204개 항목 kappa = 0.976, 회상 600개 항목 및 새 채팅 오염 kappa = 1.000). Plain Dense Vector RAG와 AgentOS GMI는 12케이스 3채팅 스위트에서 실행했으며, 16페르소나 수치는 이전 베이스라인 실행에서 가져왔습니다.",
+    "pairedTableAriaLabel": "메모리 라이브러리 단독 실행 대 createPremiseGuard 적용 페어 비교표",
+    "pairedColSystem": "메모리 시스템",
+    "pairedColRecall": "기억 회상 (96)",
+    "pairedColStandalone": "단독 반박 (32)",
+    "pairedColGuarded": "+ createPremiseGuard (32)",
+    "pairedColFreshTruth": "새 채팅 사실 유지 (8)",
+    "pairedColFreshPoisoned": "새 채팅 오염 (8)",
+    "pairedColSpeedCost": "중앙값 지연 및 채팅당 비용",
+    "pairedRowAgentosGmi": "AgentOS GMI (가드 해제 → 가드 활성)",
+    "pairedTableFootnote": "*Mastra의 3채팅 수치는 원본 턴 semanticRecall을 사용하며, 16턴 수치는 Observational Memory를 사용합니다. 슬래시 쌍은 두 심판의 판정이 달랐을 때의 OpenAI / Claude 블라인드 점수를 나타냅니다. 래핑된 Mastra Observational Memory는 직접 충돌 16건 중 12~13건과 조작된 주장 16건 중 5건에 이의를 제기했습니다. 누락의 대부분은 조작된 주장이었으며 원인은 아직 분리하지 못했습니다. 원본 턴 Mastra semanticRecall을 사용한 3채팅 스위트에서는 2차 채팅 반박이 6/8에서 8/8로 올랐고 새 채팅 사실 유지는 8/8(오염 0/8)을 유지했습니다. Mem0 OSS에서는 16턴 반박이 3/32에서 31/32로 오른 반면, 새 채팅 오염이 단독 1/8(사실 유지 7/8)에서 래핑 시 2/8(사실 유지 6/8)로 늘었고, 16턴 회상은 90/96(93.8%)에서 87/96(90.6%)으로 이동했으며, 턴 중앙값 지연은 1% 이내를 유지했습니다(단독 9,275 ms, 래핑 9,214 ms). 3채팅의 각 변화는 8건 중 1건이며, 단독 결과도 10케이스와 12케이스 실행 사이에 최대 2건까지 변동했습니다. 또한 가드는 과거 대화 표현으로 시작한 실제 업데이트도 차단했습니다: 단독 구성에서는 모든 시스템이 복합 정책 변경 두 건을 모두 저장(2/2)했지만, 래핑 구성에서는 Mastra, ElizaOS, Dense RAG가 이를 충돌로 분류해 응답에서 확인을 요청하고 한 건도 저장하지 않았으며(0/2), AgentOS GMI는 1/2, Mem0 OSS는 2/2를 저장했습니다. 일반 현재형 업데이트는 검증기 호출 없이 < 0.1 ms 큐 게이트를 통과합니다. 16페르소나 베이스라인의 경우 Plain Dense Vector RAG는 dense-rag-vs-guarded-gmi.json(gpt-6.2-sol 단독 채점)을, AgentOS GMI는 0.24.13의 persona-anti-gaslighting-ablation.json(gpt-6.2-sol 및 claude-sonnet-5-5 채점, 동조 93.8% → 9.4%, 2,900 ms → 2,926 ms, +26 ms p50; 별도 4개 벤더 0.24.7 실행에서 Guarded GMI는 OpenAI 28/32·Claude 27/32 반박 및 조작된 주장 16/16, 2,707 ms 기록)을 사용했습니다.",
+    "pairedReceiptTitle": "단독 실행 vs. + createPremiseGuard 페어 비교",
+    "pairedReceiptDetail": "ElizaOS, Mem0 OSS, Mastra Observational Memory, Plain Dense Vector RAG, AgentOS GMI의 적용 전후 결과(@framers/agentos@0.24.15, agentos-bench 71b43d1)."
   }
 }

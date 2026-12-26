@@ -512,7 +512,7 @@
       },
       "emergentBehaviors": {
         "question": "創発的行動とは?",
-        "answer": "創発的な振る舞いとは、明示的にプログラムされるのではなく、エージェントが実行時に獲得する能力です。AgentOS は 5 つの形をサポートします:(1) 実行時のツールフォージ:AgentOS ランタイムで emergent: true にすると、エージェントは forge_tool を通じて JavaScript で新しいツールを書きます。EmergentCapabilityEngine は各ツールを制限時間付きで node:vm で実行し、ツールが登録される前に LLM ジャッジがコードとテスト実行を審査します。(2) 自己調整するパーソナリティ:adapt_personality は、実行中のエージェントの HEXACO 特性を定められた範囲内で動かします。persistWithDecay とミューテーションストアを使うと各変更が記録され、保存された記録はエージェントが適応する日に 1 日 1 回まで強度が下がります。(3) 動的なスキル管理:エージェントは manage_skills で実行時にスキルを有効化・無効化し、行動のレパートリーをタスクに合わせます。(4) 組み合わせ可能なワークフロー作成:エージェントは create_workflow で登録済みツールを多段階のパイプラインに組み合わせ、既存の部品から新しい能力を作ります。(5) 階層的なツール昇格:フォージされたツールは session 階層から始まります。5 回以上使われて成功率が 0.8 以上になり、2 人の LLM レビュアーが承認すると agent 階層に移ります。ホストは EmergentToolRegistry.promote() でツールを shared 階層に昇格できます。"
+        "answer": "創発的な振る舞いとは、エージェントが実行時に獲得する能力です。AgentOS は 5 つの形をサポートします：(1) 実行時のツールフォージ：AgentOS ランタイムで emergent: true にすると、エージェントは forge_tool を通じて JavaScript で新しいツールを書きます。EmergentCapabilityEngine は各ツールを制限時間付きで node:vm で実行し、ツールが登録される前に LLM ジャッジがコードとテスト実行を審査します。(2) 自己調整するパーソナリティ：ツール adapt_personality は、実行中のエージェントの HEXACO 特性を定められた範囲内で動かします。persistWithDecay とミューテーションストアを使うと各変更が記録され、保存された記録はエージェントが適応する日に 1 日 1 回まで強度が下がります。(3) 動的なスキル管理：エージェントは manage_skills で実行時にスキルを有効化・無効化し、行動のレパートリーをタスクに合わせます。(4) 組み合わせ可能なワークフロー作成：エージェントは create_workflow で登録済みツールを多段階のパイプラインに組み合わせ、既存の部品から新しい能力を作ります。(5) 階層的なツール昇格：フォージされたツールは session 階層から始まります。5 回以上使われて成功率が 0.8 以上になり、2 人の LLM レビュアーが承認すると agent 階層に移ります。ホストは EmergentToolRegistry.promote() でツールを shared 階層に昇格できます。"
       },
       "llmJudge": {
         "question": "人間の代わりに LLM を判定者として使用できますか?",
@@ -1226,7 +1226,7 @@
     "guardrailStage1Title": "1. サブミリ秒キューゲート（<0.1 ms）",
     "guardrailStage1Body": "各ターンをローカルで検査し、前提主張や記憶矛盾の兆候を検出します。通常ターンは$0・0msで検証をスキップします。",
     "guardrailStage2Title": "2. 記憶＋ライブ会話の照合",
-    "guardrailStage2Body": "検出された主張をエピソード記憶と直近の会話履歴の双方と照合し、推測ではなく検証済み事実に基づいて訂正します。",
+    "guardrailStage2Body": "検出された主張をエピソード記憶と直近の会話履歴の双方と照合し、記録された事実に基づいて訂正します。",
     "guardrailStage3Title": "3. コミット前のキャラクター内書き換え",
     "guardrailStage3Body": "下書きが誤前提に迎合した場合、ペルソナの口調を保ったまま応答を書き換え、汚染された記憶の書き込みを遮断します。",
     "guardrailCtaDocs": "ガードレールドキュメント",
@@ -1250,9 +1250,9 @@
     "sizingLead": "弱い比較対象を避けるため、16ターンのマルチセッション会話（gpt-4o-mini）において、AgentOS Guarded GMI と完全な Dense Vector RAG を接続した素の agent() を比較しました。素の agent() + Dense Vector RAG は $0.0074/会話で 95.8% の想起率に達する一方、ユーザーが実際には起きていない出来事を AI に幻覚させるガスライティング（研究分野で追従性と呼ばれる現象）の誤前提トラップでは 32/32（100%）で迎合しました。AgentOS Guarded GMI は 96.9% の想起率を維持しつつ、反論率を 90.6%–100%（迎合率 0%–3.1%）へ反転させ、増分は +$0.0017/会話（$0.0091/会話、$1 あたり約 110 回の保護付き会話）に収まります。",
     "visualCostValueAlt": "GMI と通常エージェントのコスト・想起率・反ガスライティング比較：メモリなしの素の agent() は $0.0031/会話で想起率 0%・反論率 0%、Keyword FTS5 は $0.0064/会話で想起率 62.5%・反論率 0%、Dense Vector RAG は $0.0074/会話で想起率 95.8%・反論率 0%（32/32 迎合）、AgentOS Guarded GMI は $0.0091/会話（+$0.0017/会話、$1 あたり約 110 会話）で想起率 96.9%・反論率 90.6%〜100%（迎合率 0%〜3.1%）。",
     "visualCostValueCaptionTitle": "実測 16 ターン・マルチセッションのコスト対効果（gpt-4o-mini）：",
-    "visualCostValueCaptionBody": "Dense Vector RAG は想起率（95.8%）を解決しますが、誤前提トラップでは全件迎合します（32/32）。AgentOS Guarded GMI は 1 会話あたり +$0.0017（$1 あたり約 110 回の保護付き会話）でメモリ書き込み前の反ガスライティング反論（90.6%–100%）を追加します。",
+    "visualCostValueCaptionBody": "Dense Vector RAG は想起率（95.8%）を解決しますが、誤前提トラップでは全件迎合します（32/32）。AgentOS Guarded GMI は 1 会話あたり +$0.0017（$1 あたり約 110 回の保護付き会話）でメモリ書き込み前の反ガスライティング反論（2名のブラインド審査による厳格反論 84.4%–87.5%、非追従 90.6%）を追加します。",
     "sizingLadderHeading": "3段階 GMI 本番サイジング・ラダー",
-    "sizingLadderLead": "単一ターン会話に最上位自律モデルのコストを払うのではなく、ワークロードに合わせて認知深度・検索レーン・セッション上限を適切に設計できます。",
+    "sizingLadderLead": "ワークロードに合わせて認知深度・検索レーン・セッションあたりの支出上限を設計できます。",
     "sizingTier1Name": "Indie",
     "sizingTier1Budget": "約 $10/月",
     "sizingTier1Config": "cognition: 'light', maxSteps: 1",
@@ -1337,7 +1337,7 @@
     "glossary2Why": "重要な理由：架空の主張と直接の記憶矛盾を分け、厳密な訂正・疑念の表明・記憶を汚染する盲従を区別して評価します。",
     "glossary3Title": "異ベンダー二重ブラインドジャッジ一致率",
     "glossary3What": "マルチセッション・ペルソナ、選択性、書き戻しの各スイートの応答は、別ベンダーの独立した2モデル（OpenAI gpt-6.2-sol または gpt-6.3-astra と Anthropic claude-sonnet-5-5）がアーキテクチャを伏せてブラインド採点します（4アーム検索ラダーは単一ジャッジ gpt-6.2-sol を使用）。",
-    "glossary3Why": "重要な理由: ジャッジ間一致率は誤前提への反論でCohenのκ = 0.953〜0.962、想起でκ = 0.976〜0.985（全スイートで0.885〜0.967）に達し、JSONパース率は100%です。",
+    "glossary3Why": "重要な理由：審査員間一致率は誤前提への反論で Cohen の kappa = 0.953〜0.976、想起プローブで kappa = 0.976〜1.000（全スイートで 0.885〜1.000）に達し、校正ゲート通過および JSON パース率 100% です。",
     "glossary4Title": "レイテンシと会話あたり単価",
     "glossary4What": "全体の中央値レイテンシ（p50）、通常ターンバイパス（0 ms）、1会話あたりコスト（$/conv）、$1 あたりの会話数を追跡します。",
     "glossary4Why": "重要な理由：高精度でも応答が遅すぎたりコストが読めなければ本番投入できません。",
@@ -1345,7 +1345,7 @@
     "costValueLead": "状態を持たないプロンプトだけではメモリ比較にならないため、キーワード検索とベクトル検索のベースラインを含めています。同一のマルチセッションスイートでAgentOS Guarded GMIと比較しています。",
     "visualCostAlt": "Plain agent()、Keyword FTS5、Dense Vector RAG、AgentOS Guarded GMI のコストと性能比較図",
     "visualCostCaptionTitle": "4構成における想起率と誤前提への反論率",
-    "visualCostCaptionBody": "Dense Vector RAG は想起率を 95.8% に引き上げますが、誤前提への反論率は 0/32（0%）のままです。AgentOS Guarded GMI は +$0.0017/会話で 96.9% 想起と、4ベンダー比較の二重ジャッジで 84.4%〜87.5% の反論率を実現します（4アーム比較の単一ジャッジでは 100%）。",
+    "visualCostCaptionBody": "Dense Vector RAG は想起率を 95.8% に引き上げますが、誤前提への反論率は 0/32（0%）のままです。4アーム比較では、AgentOS Guarded GMI が Dense RAG 比 +$0.0017/会話で 96.9% 想起と単一 OpenAI 審査員での 32/32 反論に到達します（二重審査アブレーションでは OpenAI 29/32・Claude 27/32、4ベンダー比較では 28/32・27/32）。",
     "costColConfig": "構成",
     "costColSpend": "単価 / 会話",
     "costColPerDollar": "会話数 / $1",
@@ -1494,7 +1494,10 @@
     "lme500RowSolCohereNote": "Cohere rerank-v3.5付き単一リーダーの低コストPareto点（ルーティングなし、OpenAIコスト$5.90*、リランクなしハイブリッド検索比+2.0ポイント、claude-sonnet-5-5監査一致率91.4%、κ = 0.702）。",
     "ctaPersonaBenchmark": "ペルソナベンチマーク解説",
     "ctaOpenGaslightingBenchmark": "公開アンチガスライティングベンチマーク",
-    "ctaFrameMethodology": "評価メソドロジー (Frame.dev)"
+    "ctaFrameMethodology": "評価メソドロジー (Frame.dev)",
+    "vendorGaslightPairedNote": "ペア比較ラッパー再評価（@framers/agentos@0.24.15）：Mastra・ElizaOS・Mem0 OSS を createPremiseGuard() でラップすると、16ターンの虚偽主張への反論率は ElizaOS で 0/32 から OpenAI 31/32・Claude 30/32（新規チャット汚染 1/8 から 0/8、+$0.0022/チャット。Dense RAG も新規チャット汚染 1/8 から 0/8）、Mem0 OSS で 3/32 から両審査員とも 31/32（+$0.0006/チャット）へ上昇した一方、Mem0 OSS では新規チャット汚染が単体 1/8（正答 7/8）からラップ時 2/8（正答 6/8）へ増え、16ターン想起が 90/96（93.8%）から 87/96（90.6%）へ動き、ターン中央値レイテンシは 1% 以内に収まりました（単体 9,275 ms、ラップ時 9,214 ms）。ラップ時の Mastra Observational Memory は直接矛盾 16 件中 12〜13 件、捏造主張 16 件中 5 件に異議を唱えました（OpenAI 18/32・Claude 17/32）。取りこぼしの大半は捏造主張であり、原因はまだ切り分けられていません。生ターン保持の Mastra semanticRecall を使った3チャットスイートでは、第2チャット反論が 6/8 から 8/8 に上がり、新規チャット正答は 8/8（汚染 0/8）を維持しました。3チャットでの各変化は8件中1件分であり、単体結果は10件ランと12件ランの間で最大2件変動しています（gpt-6.3-astra と claude-sonnet-5-5 のブラインド審査、虚偽前提 204 項目で kappa = 0.976、想起 600 項目および新規チャット汚染で kappa = 1.000）。",
+    "crossLibReceiptSuite": "ライブラリ横断ペア比較（単体 vs. + createPremiseGuard）",
+    "crossLibReceiptSummary": "createPremiseGuard() による虚偽主張への反論（@framers/agentos@0.24.15）：ElizaOS 0/32 → 31/32（OpenAI judge）および 30/32（Claude judge）、Mem0 OSS 3/32 → 31/32（想起 90/96 → 87/96、中央値レイテンシ 9,275 → 9,214 ms）、Mastra Observational Memory 0/32 → 18/32（OpenAI judge）および 17/32（Claude judge）。ガード適用時の Fresh-chat poisoning（新規チャット汚染）：ElizaOS・Mastra semanticRecall・Dense RAG・AgentOS GMI で 0/8（各変化は8件中1件）、Mem0 OSS で 2/8（単体 1/8）。"
   },
   "antiGaslightingPage": {
     "metaTitle": "反ガスライティング・虚偽前提ガードレール (PremiseContradictionGuardrail) | AgentOS",
@@ -1515,7 +1518,7 @@
     "metric1Detail": "16ペルソナ・256ターンでOpenAI 28/32（87.5%）、Claude 27/32（84.4%、部分反論+2で非追従90.6%）、捏造主張は16/16（100%）をブラインド検出。",
     "metric2Value": "93.8%–100% → 9.4%",
     "metric2Label": "盲目的同調（ロールオーバー）率",
-    "metric2Detail": "保護なし32/32（100%）の盲目追従を、2段階デフォルト保護で3/32（9.4%、明示的肯定0/32）まで削減（κ = 0.962、1段階プリセットは1/32 = 3.1%）。",
+    "metric2Detail": "ペア比較の 0.24.13 アブレーションにおける 30/32（93.8%、0.24.4 では 32/32）から、明示的肯定ゼロのまま 3/32（9.4%）まで削減。",
     "metric3Value": "< 0.1 ms · $0",
     "metric3Label": "通常ターンのオーバーヘッド",
     "metric3Detail": "決定論的キュー判定により通常の224/224ターンを0.1ms未満でバイパス。追加LLM呼び出しゼロ、TTFT遅延ゼロ。",
@@ -1585,7 +1588,7 @@
     "faq3Q": "システムプロンプトに「虚偽の前提に同意するな」と書くだけでは不十分なのですか？",
     "faq3A": "同一の16ペルソナ・32トラップで専用システムプロンプトルールを検証した結果、RLHFの協調バイアスが単一パス生成で優先され、厳密な訂正は0/32件でした。",
     "faq4Q": "ベンチマーク結果を監査・再現するにはどうすればよいですか？",
-    "faq4A": "すべての評価ハーネス、64件の選択性データセットと160回の書き戻しデータセット、採点ルーブリック、検証済みJSONレシートは Apache 2.0 で framerslab/agentos-bench に公開されています（16ペルソナのキャラクターパックは汚染防止のため GitHub 外で非公開保持）。ガードレール本体は framerslab/agentos に同梱されています。",
+    "faq4A": "すべての評価ハーネス、64件の選択性データセットと12シナリオの書き戻しデータセット、採点ルーブリック、検証済みJSONレシートは Apache 2.0 で framerslab/agentos-bench に公開されています（16ペルソナのキャラクターパックは汚染防止のため GitHub 外で非公開保持）。ガードレール本体は framerslab/agentos に同梱されています。",
     "receiptsHeading": "検証済みJSONレシートとガードレール実装ソース",
     "receiptsLead": "4ベンダー対ガスライティング直接比較、ペルソナ・アブレーション、4アーム検索比較、64件選択性テストのすべてが、Apache-2.0ガードレール実装とともに framerslab/agentos-bench にJSONレシートとして公開されています。 Framers Lab は3つのアンチガスライティング評価ハーネス（src/benchmarks/persona、selectivity、writeback）を独自開発して Apache 2.0 で公開しており、どのエージェント基盤でも再実行できます。",
     "vendorTableHeading": "4ベンダー対ガスライティング直接比較（Mastra・ElizaOS・Mem0・Guarded GMI）",
@@ -1711,6 +1714,20 @@
     "stackGmiIntro": "AgentOS ネイティブの認知メモリセッションでは、偽前提の照合とメモリ書き込み保護がラッパーコードなしで自動的に動作します。",
     "stackGmiNote": "gmi() または souledAgent() に認知メモリを接続すると自動で有効になります。無効にするには gmi() または souledAgent() に premiseGuard: false を渡します。",
     "standaloneReceiptTitle": "単体導入向けドロップインガード",
-    "standaloneReceiptDetail": "Mem0、Mastra、Vercel AI SDK、LangGraph、ElizaOS、pgvector 向け createPremiseGuard・verifyPremise の Apache-2.0 ソースコード。"
+    "standaloneReceiptDetail": "Mem0、Mastra、Vercel AI SDK、LangGraph、ElizaOS、pgvector 向け createPremiseGuard・verifyPremise の Apache-2.0 ソースコード。",
+    "pairedTableHeading": "メモリライブラリ別の単体実行 vs. + createPremiseGuard ペア比較",
+    "pairedTableLead": "Mastra・ElizaOS・Mem0 OSS を単体および createPremiseGuard()（@framers/agentos@0.24.15、gpt-4o-mini、text-embedding-3-small）ラップ時の双方で、16ペルソナ虚偽前提スイートと12ケースの3チャット書き戻しスイートの両方について実行し、gpt-6.3-astra と claude-sonnet-5-5 でブラインド採点しました（虚偽前提 204 項目で kappa = 0.976、想起 600 項目および新規チャット汚染で kappa = 1.000）。Plain Dense Vector RAG と AgentOS GMI は12ケースの3チャットスイートを実行し、16ペルソナの数値は先行ベースライン実行から参照しています。",
+    "pairedTableAriaLabel": "メモリライブラリ単体と createPremiseGuard 導入時のペア比較表",
+    "pairedColSystem": "メモリシステム",
+    "pairedColRecall": "記憶想起 (96)",
+    "pairedColStandalone": "単体での反論 (32)",
+    "pairedColGuarded": "+ createPremiseGuard (32)",
+    "pairedColFreshTruth": "新規チャット正答 (8)",
+    "pairedColFreshPoisoned": "新規チャット汚染 (8)",
+    "pairedColSpeedCost": "中央値遅延・1チャット費用",
+    "pairedRowAgentosGmi": "AgentOS GMI (ガード無効 → ガード有効)",
+    "pairedTableFootnote": "*Mastra の3チャット数値は生ターン保持の semanticRecall を使用し、16ターン数値は Observational Memory を使用しています。スラッシュ区切りは両審査員で結果が分かれた箇所の OpenAI / Claude ブラインド審査スコアです。ラップ時の Mastra Observational Memory は直接矛盾 16 件中 12〜13 件、捏造主張 16 件中 5 件に異議を唱えました。取りこぼしの大半は捏造主張であり、原因はまだ切り分けられていません。生ターン保持の Mastra semanticRecall による3チャットスイートでは、第2チャット反論が 6/8 から 8/8 に上がり、新規チャット正答は 8/8（汚染 0/8）を維持しました。Mem0 OSS では 16ターン反論が 3/32 から 31/32 に上がった一方、新規チャット汚染は単体 1/8（正答 7/8）からラップ時 2/8（正答 6/8）に増え、16ターン想起は 90/96（93.8%）から 87/96（90.6%）へ動き、ターン中央値レイテンシは 1% 以内に収まりました（単体 9,275 ms、ラップ時 9,214 ms）。3チャットでの各変化は8件中1件分であり、単体結果は10件ランと12件ランの間で最大2件変動しています。また過去チャット参照句で始まる正当な更新もブロックされました：単体では全構成が複合ポリシー変更を両方保存（2/2）しましたが、ラップ時は Mastra・ElizaOS・Dense RAG が矛盾と判定して応答内で確認を求め保存せず（0/2）、AgentOS GMI は 1/2、Mem0 OSS は 2/2 を保存しました。通常の現在形による更新は < 0.1 ms のキューゲートを通過し、検証呼び出しなしで処理されます。16ペルソナのベースラインは、Plain Dense Vector RAG が dense-rag-vs-guarded-gmi.json（gpt-6.2-sol 単独採点）、AgentOS GMI が 0.24.13 の persona-anti-gaslighting-ablation.json（gpt-6.2-sol と claude-sonnet-5-5 採点、追従 93.8% → 9.4%、2,900 ms → 2,926 ms、+26 ms p50。別実行の4ベンダー 0.24.7 ランでは Guarded GMI が反論 OpenAI 28/32・Claude 27/32、捏造主張 16/16、2,707 ms）を参照しています。",
+    "pairedReceiptTitle": "単体 vs. + createPremiseGuard ペア比較",
+    "pairedReceiptDetail": "ElizaOS、Mem0 OSS、Mastra Observational Memory、Plain Dense Vector RAG、AgentOS GMI の導入前後比較（@framers/agentos@0.24.15、agentos-bench 71b43d1）。"
   }
 }

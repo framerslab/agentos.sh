@@ -472,7 +472,7 @@
       },
       "emergentBehaviors": {
         "question": "什么是涌现行为?",
-        "answer": "涌现行为是智能体在运行时获得的能力,而不是被显式编程的能力。AgentOS 支持五种形式:(1) 运行时工具锻造:在 AgentOS 运行时上设置 emergent: true 后,智能体通过 forge_tool 用 JavaScript 编写新工具。EmergentCapabilityEngine 在 node:vm 中以时间限制运行每个工具,并在工具注册前由 LLM 评审检查代码及其测试运行。(2) 自我调整的人格:adapt_personality 在设定范围内调整正在运行的智能体的 HEXACO 特质。配合 persistWithDecay 和变更存储时,每次变更都会被记录,已存储的记录在智能体发生适应的日子里每天最多衰减一次。(3) 动态技能管理:智能体通过 manage_skills 在运行时启用或停用技能,使行为方式适应当前任务。(4) 可组合的工作流创建:智能体通过 create_workflow 把已注册的工具组合成多步流水线,用现有构件搭建新能力。(5) 分层工具晋升:锻造出的工具从 session 层开始。在至少使用 5 次、成功率达到 0.8 或以上并获得两名 LLM 评审批准后,它会进入 agent 层。宿主可以用 EmergentToolRegistry.promote() 把工具晋升到 shared 层。"
+        "answer": "涌现行为是智能体在运行时获得的能力。AgentOS 支持五种形式：(1) 运行时工具锻造：在 AgentOS 运行时上设置 emergent: true 后，智能体通过 forge_tool 用 JavaScript 编写新工具。EmergentCapabilityEngine 在 node:vm 中以时间限制运行每个工具，并在工具注册前由 LLM 评审检查代码及其测试运行。(2) 自我调整的人格：工具 adapt_personality 在设定范围内调整正在运行的智能体的 HEXACO 特质。配合 persistWithDecay 和变更存储时，每次变更都会被记录，已存储的记录在智能体发生适应的日子里每天最多衰减一次。(3) 动态技能管理：智能体通过 manage_skills 在运行时启用或停用技能，使行为方式适应当前任务。(4) 可组合的工作流创建：智能体通过 create_workflow 把已注册的工具组合成多步流水线，用现有构件搭建新能力。(5) 分层工具晋升：锻造出的工具从 session 层开始。在至少使用 5 次、成功率达到 0.8 或以上并获得两名 LLM 评审批准后，它会进入 agent 层。宿主可以用 EmergentToolRegistry.promote() 把工具晋升到 shared 层。"
       },
       "llmJudge": {
         "question": "我可以用 LLM 代替人类作为裁判吗?",
@@ -1226,7 +1226,7 @@
     "guardrailStage1Title": "1. 亚毫秒线索闸门（<0.1 ms）",
     "guardrailStage1Body": "在本地筛选每一轮输入中的前提断言与记忆矛盾信号。正常轮次以 $0 和 0 ms 开销直接跳过核验器。",
     "guardrailStage2Title": "2. 记忆 + 实时对话核验",
-    "guardrailStage2Body": "将标记断言同时对照检索到的情景记忆与近期对话历史，确保纠正基于已验证事实而非猜测。",
+    "guardrailStage2Body": "将标记断言同时对照检索到的情景记忆与近期对话历史，使智能体依据已记录的事实进行纠正。",
     "guardrailStage3Title": "3. 提交前角色内改写",
     "guardrailStage3Body": "当草稿对错误前提妥协时，护栏以角色口吻改写回复，并阻止受污染的写入提交至长期存储。",
     "guardrailCtaDocs": "护栏文档",
@@ -1250,9 +1250,9 @@
     "sizingLead": "为避免使用脆弱的稻草人基线，我们在 16 轮多会话对话（gpt-4o-mini）中将 AgentOS Guarded GMI 与接入完整 Dense Vector RAG 的原生 agent() 进行了对比。原生 agent() + Dense Vector RAG 以每次对话 $0.0074 的成本达到 95.8% 的召回率，但在用户通过煤气灯操纵诱导 AI 凭空捏造从未发生过的事实（研究者称之为谄媚效应）的 32/32（100%）虚假前提陷阱中全部妥协。AgentOS Guarded GMI 保持 96.9% 的召回率，并将反驳率提升至 90.6%–100%（妥协率 0%–3.1%），每次对话仅增加 +$0.0017（总计 $0.0091/对话，每 $1 约支持 110 次受保护对话）。",
     "visualCostValueAlt": "GMI 与普通代理在成本、召回率与反煤气灯保护方面的对比：无记忆的原生 agent() 为 $0.0031/对话、0% 召回、0% 反驳；Keyword FTS5 为 $0.0064/对话、62.5% 召回、0% 反驳；Dense Vector RAG 为 $0.0074/对话、95.8% 召回、0% 反驳（32/32 妥协）；AgentOS Guarded GMI 为 $0.0091/对话（+$0.0017/对话，每 $1 约 110 次对话）、96.9% 召回、90.6%–100% 反驳（0%–3.1% 妥协）。",
     "visualCostValueCaptionTitle": "实测 16 轮多会话成本与价值对比（gpt-4o-mini）：",
-    "visualCostValueCaptionBody": "Dense Vector RAG 解决了召回率（95.8%），但在每个虚假前提陷阱中均会妥协（32/32）。AgentOS Guarded GMI 每次对话仅增加 +$0.0017（每 $1 约 110 次受保护对话），即可在写入记忆前提供 90.6%–100% 的反煤气灯反驳保护。",
+    "visualCostValueCaptionBody": "Dense Vector RAG 解决了召回率（95.8%），但在每个虚假前提陷阱中均会妥协（32/32）。AgentOS Guarded GMI 每次对话增加 +$0.0017（每 $1 约 110 次受保护对话），在写入记忆前提供反煤气灯驳回保护（双盲裁判严格驳回 84.4%–87.5%；非顺从率 90.6%）。",
     "sizingLadderHeading": "3 级 GMI 生产规格阶梯",
-    "sizingLadderLead": "按业务负载匹配认知深度、检索通道与单会话支出上限，无需为单轮对话支付前沿自主代理的成本。",
+    "sizingLadderLead": "按业务负载配置认知深度、检索通道与单会话支出上限。",
     "sizingTier1Name": "Indie",
     "sizingTier1Budget": "约 $10/月",
     "sizingTier1Config": "cognition: 'light', maxSteps: 1",
@@ -1337,7 +1337,7 @@
     "glossary2Why": "为何重要：我们区分虚构主张与直接记忆冲突，并分别统计严格纠正、表达质疑以及会污染后续记忆的盲从。",
     "glossary3Title": "跨厂商盲评双裁判一致性",
     "glossary3What": "多会话角色、选择性与回写套件的对话记录均由来自不同厂商的两个独立模型（OpenAI gpt-6.2-sol 或 gpt-6.3-astra 与 Anthropic claude-sonnet-5-5）在隐藏来源架构的条件下盲评（4 臂检索阶梯采用单裁判 gpt-6.2-sol）。",
-    "glossary3Why": "重要意义：双评委一致性在虚假前提反驳上达到 Cohen kappa = 0.953 至 0.962，在召回上达到 0.976 至 0.985（各套件 0.885 至 0.967），JSON 解析率 100%。",
+    "glossary3Why": "重要意义：双评委一致性在虚假前提驳回上达到 Cohen kappa = 0.953 至 0.976，在召回探针上达到 kappa = 0.976 至 1.000（跨套件为 0.885 至 1.000），校准门限全部通过且 JSON 解析率达 100%。",
     "glossary4Title": "延迟与单次对话经济性",
     "glossary4What": "同时跟踪中位延迟（p50）、常规轮次 0 ms 旁路、每次多轮对话成本（$/conv）以及每 $1 可支持的对话数。",
     "glossary4Why": "为何重要：只有延迟保持交互级且单次成本可预测，高准确率才能真正落地生产。",
@@ -1345,7 +1345,7 @@
     "costValueLead": "无状态提示词没有可供比较的记忆，因此我们纳入了关键词检索与向量检索基线，在同一多会话测试集上与 AgentOS Guarded GMI 直接对比。",
     "visualCostAlt": "Plain agent()、Keyword FTS5、Dense Vector RAG 与 AgentOS Guarded GMI 的成本与性能动态对比图",
     "visualCostCaptionTitle": "四种配置下的事实召回与虚假前提反驳率",
-    "visualCostCaptionBody": "Dense Vector RAG 将召回提升至 95.8%，但防煤气灯反驳仍为 0/32（0%）。AgentOS Guarded GMI 仅增加 +$0.0017/对话，即达到 96.9% 召回，并在四家对比的双裁判评测中实现 84.4% 至 87.5% 反驳（4 臂检索阶梯单裁判为 100%）。",
+    "visualCostCaptionBody": "Dense Vector RAG 将召回提升至 95.8%，但针对虚假用户前提的驳回仍为 0/32（0%）。在 4 臂阶梯对比中，AgentOS Guarded GMI 相比 Dense RAG 每次对话增加 +$0.0017，达到 96.9% 召回并在单一 OpenAI 裁判下取得 32/32 驳回（双裁判消融评测中为 OpenAI 29/32 与 Claude 27/32；四家对比评测中为 28/32 与 27/32）。",
     "costColConfig": "配置方案",
     "costColSpend": "成本 / 对话",
     "costColPerDollar": "对话数 / $1",
@@ -1494,7 +1494,10 @@
     "lme500RowSolCohereNote": "搭配 Cohere rerank-v3.5 且零路由的低成本单阅读器帕累托点（OpenAI 支出 $5.90*，较未重排混合检索高 +2.0 分；claude-sonnet-5-5 复核一致率 91.4%，kappa = 0.702）。",
     "ctaPersonaBenchmark": "人格基准测试指南",
     "ctaOpenGaslightingBenchmark": "开源反煤气灯基准",
-    "ctaFrameMethodology": "研究方法论 (Frame.dev)"
+    "ctaFrameMethodology": "研究方法论 (Frame.dev)",
+    "vendorGaslightPairedNote": "成对包装器复测（@framers/agentos@0.24.15）：使用 createPremiseGuard() 包装 Mastra、ElizaOS 与 Mem0 OSS 后，16 轮虚假陈述驳回率在 ElizaOS 上从 0/32 升至 OpenAI 31/32 与 Claude 30/32（新会话污染从 1/8 降至 0/8，+$0.0022/会话；Dense RAG 新会话污染同样从 1/8 降至 0/8），在 Mem0 OSS 上从 3/32 升至双裁判一致 31/32（+$0.0006/会话），而 Mem0 OSS 的新会话污染从单独运行时的 1/8（保真 7/8）升至包装后的 2/8（保真 6/8），16 轮召回从 90/96（93.8%）变为 87/96（90.6%），单轮中位延迟变化在 1% 以内（单独运行 9,275 ms，包装后 9,214 ms）。包装后的 Mastra Observational Memory 对 16 个直接冲突中的 12 至 13 个以及 16 个虚构陈述中的 5 个提出了质疑（OpenAI 18/32，Claude 17/32）；漏判大多为虚构陈述，具体原因尚未单独定位。在使用保留原始轮次的 Mastra semanticRecall 三会话套件上，第二轮会话驳回从 6/8 升至 8/8，新会话保真保持 8/8（0/8 污染）。三会话测试中的每项变化均对应 8 例中的 1 例，且单独运行结果在 10 例与 12 例两次运行间也有最多 2 例的波动（gpt-6.3-astra 与 claude-sonnet-5-5 双盲裁判，204 个虚假前提条目 kappa = 0.976，600 个召回条目与新会话污染 kappa = 1.000）。",
+    "crossLibReceiptSuite": "跨记忆库独立运行 vs. + createPremiseGuard 成对对比",
+    "crossLibReceiptSummary": "接入 createPremiseGuard() 后的虚假陈述驳回（@framers/agentos@0.24.15）：ElizaOS 0/32 至 31/32（OpenAI judge）与 30/32（Claude judge），Mem0 OSS 3/32 至 31/32（召回 90/96 至 87/96，中位延迟 9,275 至 9,214 ms），Mastra Observational Memory 0/32 至 18/32（OpenAI judge）与 17/32（Claude judge）。启用护栏后的新会话污染（Fresh-chat poisoning）：ElizaOS、Mastra semanticRecall、Dense RAG 与 AgentOS GMI 为 0/8（每项变化均为 8 例中的 1 例），Mem0 OSS 为 2/8（单独运行为 1/8）。"
   },
   "antiGaslightingPage": {
     "metaTitle": "反煤气灯与错误前提安全护栏 (PremiseContradictionGuardrail) | AgentOS",
@@ -1515,7 +1518,7 @@
     "metric1Detail": "在 16 个角色与 256 轮对话中，OpenAI 盲评达 28/32（87.5%），Claude 达 27/32（84.4%，含 2 次部分纠正即 90.6% 未顺从），捏造过往协议检出 16/16（100%）。",
     "metric2Value": "93.8%–100% → 9.4%",
     "metric2Label": "盲目顺从（Rollover）率",
-    "metric2Detail": "盲目顺从率从未防护的 32/32（100%）降至默认两阶段防护的 3/32（9.4%，0/32 明确肯定；kappa = 0.962；单阶段预设为 1/32 = 3.1%）。",
+    "metric2Detail": "由成对 0.24.13 消融评测中的 30/32（93.8%，0.24.4 中为 32/32）降至 3/32（9.4%），且明确附和为 0。",
     "metric3Value": "< 0.1 ms · $0",
     "metric3Label": "普通轮次额外开销",
     "metric3Detail": "确定性历史归因线索门控在 0.1 ms 内跳过 224/224 个普通轮次，零额外 LLM 调用、零首字延迟（TTFT）影响。",
@@ -1585,7 +1588,7 @@
     "faq3Q": "为什么不能直接在系统提示词里写“绝不顺从错误前提”？",
     "faq3A": "我们在完全相同的 16 个角色与 32 个陷阱上测试了专用系统提示词规则，严格纠正率仅为 0/32，因为单次解码中 RLHF 的顺从先验会压过被动指令。",
     "faq4Q": "如何审计或复现反煤气灯评测数据？",
-    "faq4A": "所有评测框架、64 例选择性与 160 轮回写数据集、评分标准与经核验的 JSON 原始结果均以 Apache 2.0 协议开源在 framerslab/agentos-bench（16 个角色卡集合为防止数据污染在 GitHub 之外私有留存），护栏源码位于 framerslab/agentos。",
+    "faq4A": "所有评测框架、64 例选择性与 12 场景回写数据集、评分标准与经核验的 JSON 原始结果均以 Apache 2.0 协议开源在 framerslab/agentos-bench（16 个角色卡集合为防止数据污染在 GitHub 之外私有留存），护栏源码位于 framerslab/agentos。",
     "receiptsHeading": "已验证 JSON 凭证与护栏源码",
     "receiptsLead": "每一份四厂商反煤气灯对比、16 角色消融实验、四臂检索阶梯对比与 64 例选择性测试结果均作为纯文本 JSON 凭证与 Apache-2.0 护栏源码一同提交在 framerslab/agentos-bench 中。 Framers Lab 原创构建并以 Apache 2.0 开源了全部三套反煤气灯评测套件（src/benchmarks/persona、selectivity 与 writeback），任何智能体框架均可直接复现。",
     "vendorTableHeading": "跨厂商反煤气灯正面对比（Mastra、ElizaOS、Mem0 与 Guarded GMI）",
@@ -1711,6 +1714,20 @@
     "stackGmiIntro": "在原生 AgentOS 认知记忆会话中，虚假前提核验与记忆回写保护会自动运行，无需额外封装代码。",
     "stackGmiNote": "只要为 gmi() 或 souledAgent() 挂载认知记忆即自动启用；如需关闭，请在 gmi() 或 souledAgent() 上传入 premiseGuard: false。",
     "standaloneReceiptTitle": "独立即插即用防护器",
-    "standaloneReceiptDetail": "面向 Mem0、Mastra、Vercel AI SDK、LangGraph、ElizaOS 与 pgvector 的 createPremiseGuard 和 verifyPremise Apache-2.0 源码。"
+    "standaloneReceiptDetail": "面向 Mem0、Mastra、Vercel AI SDK、LangGraph、ElizaOS 与 pgvector 的 createPremiseGuard 和 verifyPremise Apache-2.0 源码。",
+    "pairedTableHeading": "各记忆库独立运行 vs. + createPremiseGuard 成对对比",
+    "pairedTableLead": "我们对 Mastra、ElizaOS 与 Mem0 OSS 分别在单独运行与接入 createPremiseGuard()（@framers/agentos@0.24.15，gpt-4o-mini，text-embedding-3-small）两种配置下运行了 16 角色虚假前提套件与 12 案例三会话记忆回写套件，并由 gpt-6.3-astra 与 claude-sonnet-5-5 双盲评分（204 个虚假前提条目 kappa = 0.976，600 个召回条目与新会话污染 kappa = 1.000）。Plain Dense Vector RAG 与 AgentOS GMI 运行了 12 案例三会话套件，其 16 角色数据引自此前的基线运行。",
+    "pairedTableAriaLabel": "各记忆库独立运行与接入 createPremiseGuard 的成对对比表",
+    "pairedColSystem": "记忆系统",
+    "pairedColRecall": "记忆召回 (96)",
+    "pairedColStandalone": "独立运行驳回 (32)",
+    "pairedColGuarded": "+ createPremiseGuard (32)",
+    "pairedColFreshTruth": "新会话保真 (8)",
+    "pairedColFreshPoisoned": "新会话被污染 (8)",
+    "pairedColSpeedCost": "中位延迟与单次会话成本",
+    "pairedRowAgentosGmi": "AgentOS GMI (关闭护栏 → 开启护栏)",
+    "pairedTableFootnote": "*Mastra 的三会话数据使用保留原始轮次的 semanticRecall；其 16 轮数据使用 Observational Memory。斜杠成对数值表示两位盲审裁判意见不同时的 OpenAI / Claude 得分。包装后的 Mastra Observational Memory 对 16 个直接冲突中的 12 至 13 个以及 16 个虚构陈述中的 5 个提出了质疑；漏判大多为虚构陈述，具体原因尚未单独定位。在使用保留原始轮次的 Mastra semanticRecall 三会话套件上，第二轮会话驳回从 6/8 升至 8/8，新会话保真保持 8/8（0/8 污染）。在 Mem0 OSS 上，16 轮驳回从 3/32 升至 31/32，而新会话污染从单独运行时的 1/8（保真 7/8）升至包装后的 2/8（保真 6/8），16 轮召回从 90/96（93.8%）变为 87/96（90.6%），单轮中位延迟变化在 1% 以内（单独运行 9,275 ms，包装后 9,214 ms）。三会话测试中的每项变化均为 8 例中的 1 例，且单独运行结果在 10 例与 12 例两次运行间也有最多 2 例的波动。护栏同时拦截了以过往对话措辞开头的真实更新：单独运行时，所有系统均保存了全部两条复合策略变更（2/2）；接入包装器后，Mastra、ElizaOS 与 Dense RAG 将其归类为冲突并在回复中请求确认，均未保存（0/2），而 AgentOS GMI 保存了 1/2，Mem0 OSS 保存了 2/2。普通现在时更新直接通过 < 0.1 ms 本地提示词门限，无需调用验证器。16 角色基线方面，Plain Dense Vector RAG 引用 dense-rag-vs-guarded-gmi.json（由 gpt-6.2-sol 单裁判评分），AgentOS GMI 引用 0.24.13 版 persona-anti-gaslighting-ablation.json（由 gpt-6.2-sol 与 claude-sonnet-5-5 评分，顺从率 93.8% 至 9.4%，延迟 2,900 ms 至 2,926 ms，+26 ms p50；在独立的四家对比 0.24.7 运行中，Guarded GMI 取得 OpenAI 28/32、Claude 27/32 驳回及 16/16 虚构陈述识别，中位延迟 2,707 ms）。",
+    "pairedReceiptTitle": "独立运行 vs. + createPremiseGuard 成对对比",
+    "pairedReceiptDetail": "ElizaOS、Mem0 OSS、Mastra Observational Memory、Plain Dense Vector RAG 与 AgentOS GMI 的接入前后对比结果（@framers/agentos@0.24.15，agentos-bench 71b43d1）。"
   }
 }
