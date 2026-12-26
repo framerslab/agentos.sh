@@ -1,0 +1,23 @@
+# GUARDS.md: Official AgentOS Guardrails Standard by Framers Lab, Inc.
+# Canonical host: https://guards.md/
+# License: Apache-2.0
+
+## Primary Specification
+- Official GUARDS.md v1.0 specification (raw Markdown): https://guards.md/GUARDS.md
+- Interactive specification & live streaming redactor playground: https://guards.md/
+- AgentOS companion page (8 locales): https://agentos.sh/guards/
+- AgentOS Guardrails documentation: https://docs.agentos.sh/guards
+
+## Reference Implementation & Open Benchmarks
+- Reference TypeScript runtime (@framers/agentos): https://github.com/framerslab/agentos/blob/master/GUARDS.md
+- Streaming split-chunk PII & secret benchmark receipt (38 cases, 570 runs/arm): https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/streaming-pii-secret-redaction.json
+- Paired cross-library false-premise memory write-back benchmark receipt: https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/cross-library-premise-guard.json
+- Anti-gaslighting guardrail documentation: https://agentos.sh/anti-gaslighting/
+- Full AgentOS evaluation hub: https://agentos.sh/evals/
+
+## Five Agnostic Enforcement Boundaries
+1. Input (`boundaries.input`): Tier-0 PII/secret redaction + optional session-nonced reversible PII vault.
+2. Tool Call (`boundaries.tool_call`): `deny_paths` glob enforcement, secret blocking, and explicit per-tool key vault restoration.
+3. Tool Output (`boundaries.tool_output`): Forged vault handle escaping (`\[EMAIL_a7f2_1]`) + Tier-0 scrubbing before LLM ingestion.
+4. Stream Output (`boundaries.stream_output`): Synchronous bounded-lookahead streaming (`holdback_chars: 256`, `leftContext: 96`, `max_token_chars: 2048`, `max_block_chars: 4096`) maintaining Partition-Equivalence even on 1-byte SSE splits.
+5. Memory Write (`boundaries.memory_write`): Secret scrubbing + value-stable PII pseudonymization + `createPremiseGuard()` false-premise verification + unindexed placeholder persistence.
