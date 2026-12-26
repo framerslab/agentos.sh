@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GUARDS.md: Official AgentOS Guardrails Standard by Framers Lab, Inc.</title>
+  <meta name="description" content="Official Framers Lab, Inc. open standard for AI agent guardrails: 35 deterministic Tier-0 PII and secret recognizers, 1-byte streaming redaction with code-diff immunity, reversible tool-scoped PII vaulting, and false-premise memory gating across any SDK." />
+  <link rel="canonical" href="https://guards.md/" />
+  <meta property="og:title" content="GUARDS.md: Official AgentOS Guardrails Standard by Framers Lab, Inc." />
+  <meta property="og:description" content="Framework-agnostic streaming PII/secret redaction, five-boundary enforcement, and false-premise memory write-back gating for coding and enterprise AI agents." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://guards.md/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "GUARDS.md: Official AgentOS Guardrails Standard",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Framers Lab, Inc.",
+      "url": "https://frame.dev"
+    },
+    "license": "https://www.apache.org/licenses/LICENSE-2.0",
+    "url": "https://guards.md/",
+    "datePublished": "2026-12-26",
+    "dateModified": "2026-12-26"
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true">G</span>
+        <span class="brand-name">GUARDS.md</span>
+        <span class="brand-badge">Official · Framers Lab, Inc.</span>
+      </a>
+      <div class="nav-wrap">
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="#playground">Live Playground</a>
+          <a href="#boundaries">5 Boundaries</a>
+          <a href="#compare">Compare</a>
+          <a href="#integrations">Integrations</a>
+          <a href="#categories">35 Categories</a>
+          <a href="/GUARDS.md">Raw GUARDS.md</a>
+        </nav>
+        <button id="theme-toggle" type="button" class="theme-btn" aria-label="Toggle color theme">Light mode</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="provenance-row">
+          <span class="pill pill-official">Official Approved Standard · AgentOS / Framers Lab, Inc.</span>
+          <span class="pill pill-spec">guards_spec: "1.0" · Apache-2.0</span>
+          <span class="pill">Zero external API hops · Pure TypeScript</span>
+        </div>
+
+        <h1>GUARDS.md: Open Guardrails Standard for AI Agents</h1>
+        <p class="hero-lead">
+          We published <code>GUARDS.md</code> as one portable repository policy file and five-boundary runtime contract for coding agents, support assistants, and multi-turn memory systems. Drop it into any stack using OpenAI, Anthropic, Vercel AI SDK, LangGraph, Mastra, Mem0, ElizaOS, MCP, or AgentOS GMI to scrub split streaming secrets, redact financial and clinical PII without corrupting git diffs, and stop false premises from poisoning long-term memory.
+        </p>
+
+        <div class="cta-row">
+          <button id="copy-guards-md-btn" type="button" class="btn btn-primary">Copy GUARDS.md</button>
+          <a href="/GUARDS.md" class="btn">Open raw /GUARDS.md</a>
+          <a href="https://agentos.sh/guards/" class="btn">AgentOS Page (8 locales)</a>
+          <a href="https://docs.agentos.sh/guards" class="btn">API Docs</a>
+          <a href="https://github.com/framerslab/agentos/blob/master/GUARDS.md" class="btn" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        </div>
+
+        <div class="metrics-grid" aria-label="CI-measured benchmark proof">
+          <div class="metric-card">
+            <div class="metric-val">17 / 17</div>
+            <div class="metric-label">Split Secrets Redacted</div>
+            <div class="metric-sub">Per-chunk regex caught 0 / 17 across 1-byte SSE splits</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-val">9 / 9</div>
+            <div class="metric-label">Split PII &amp; Clinical Caught</div>
+            <div class="metric-sub">Checksum-validated Luhn, IBAN, ABA, NPI, SSN, and phone</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-val">0 / 12</div>
+            <div class="metric-label">Code-Diff False Alarms</div>
+            <div class="metric-sub">UUIDs, git SHAs, SRI hashes, semver, and RFC 5737 IPs preserved</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-val">0.095 ms</div>
+            <div class="metric-label">Median Stream Latency</div>
+            <div class="metric-sub">570 CI runs per arm · <a href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/streaming-pii-secret-redaction.json" target="_blank" rel="noopener noreferrer">JSON receipt ↗</a></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="personas-heading">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="personas-heading">Pick Your Team View</h2>
+          <p>Different engineering teams adopt <code>GUARDS.md</code> for different failure modes. Select your role to jump straight to the matching live streaming scenario below.</p>
+        </div>
+        <div class="persona-grid">
+          <button type="button" class="persona-card" data-target-preset="sse-secret-diff" aria-pressed="true">
+            <div class="persona-role">Coding Agent &amp; CLI Engineer</div>
+            <p class="persona-pain">Streaming model responses and tool logs leak API keys, PEM blocks, and database URIs split across SSE chunks while naive regexes mangle commit SHAs and UUIDs.</p>
+            <div class="persona-action">Load 1-Char SSE + Git Diff demo →</div>
+          </button>
+          <button type="button" class="persona-card" data-target-preset="billing-vault" aria-pressed="false">
+            <div class="persona-role">Support, FinTech &amp; Clinical Builder</div>
+            <p class="persona-pain">Your assistant needs a customer email or identifier to invoke an internal billing tool without exposing raw PII to the LLM or allowing prompt-injected webhooks to steal handles.</p>
+            <div class="persona-action">Load Session Vault vs. Injection demo →</div>
+          </button>
+          <button type="button" class="persona-card" data-target-preset="false-premise-gate" aria-pressed="false">
+            <div class="persona-role">Memory &amp; Platform Architect</div>
+            <p class="persona-pain">Users assert fabricated past agreements that overwrite vector stores or graph memories across turns while leaking credentials into verification prompts.</p>
+            <div class="persona-action">Load False-Premise Memory Gate demo →</div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="playground" class="section" aria-labelledby="playground-heading">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="playground-heading">Live Streaming Redactor &amp; Boundary Playground</h2>
+          <p>Runs locally in your browser using the exact 35-category Tier-0 recognizer engine and 256-character bounded lookahead buffer specified in <code>GUARDS.md</code>. Nothing pasted here leaves your device.</p>
+        </div>
+
+        <div class="playground-card">
+          <div class="carousel-shell" data-carousel>
+            <button type="button" class="carousel-arrow" data-carousel-prev aria-label="Scroll presets left">‹</button>
+            <div id="preset-track" class="carousel-track" data-carousel-track role="tablist" aria-label="Scenario presets"></div>
+            <button type="button" class="carousel-arrow" data-carousel-next aria-label="Scroll presets right">›</button>
+          </div>
+
+          <p id="scenario-intro" class="scenario-intro"></p>
+
+          <div class="controls-bar">
+            <div class="split-group" role="group" aria-label="Chunk split size">
+              <span class="muted" style="font-size:0.9rem;font-weight:600">Chunk split:</span>
+              <button type="button" class="split-btn active" data-split="1-byte">1-char</button>
+              <button type="button" class="split-btn" data-split="3-byte">3-char</button>
+              <button type="button" class="split-btn" data-split="16-byte">16-char</button>
+              <button type="button" class="split-btn" data-split="random">Random</button>
+            </div>
+            <button id="reset-preset-btn" type="button" class="split-btn">Reset preset</button>
+          </div>
+
+          <label for="playground-input" class="muted" style="display:block;font-size:0.875rem;margin-bottom:6px">Simulated upstream stream payload (editable, up to 4,000 characters):</label>
+          <textarea id="playground-input" class="input-box" maxlength="4000" spellcheck="false"></textarea>
+
+          <div class="split-outputs">
+            <div class="output-pane bad">
+              <div class="pane-head">
+                <span>Naive Per-Chunk Regex</span>
+                <span id="naive-badge" class="badge-bad"></span>
+              </div>
+              <pre id="naive-output" class="pane-pre"></pre>
+            </div>
+            <div class="output-pane good">
+              <div class="pane-head">
+                <span>AgentOS guardStream() (256-char lookahead)</span>
+                <span id="guarded-badge" class="badge-good"></span>
+              </div>
+              <pre id="guarded-output" class="pane-pre"></pre>
+            </div>
+          </div>
+
+          <div id="playground-stats" class="stats-strip"></div>
+
+          <details class="receipt-details">
+            <summary>Inspect non-sensitive JSON audit receipt (0 raw secrets or PII logged)</summary>
+            <pre id="receipt-json"></pre>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section id="boundaries" class="section" aria-labelledby="boundaries-heading">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="boundaries-heading">Five Agnostic Enforcement Boundaries</h2>
+          <p><code>GUARDS.md</code> defines one consistent policy schema across every point where text crosses a trust boundary. Subdirectory <code>GUARDS.md</code> files tighten monotonically by default so child packages can add stricter paths or categories without weakening root rules.</p>
+        </div>
+
+        <div class="boundaries-grid">
+          <article class="boundary-card">
+            <div class="boundary-num">01 · INPUT</div>
+            <h3>User Prompt Scrub</h3>
+            <p>Runs 35 deterministic Tier-0 recognizers before text leaves your process. Secrets redact one-way; PII optionally maps to random session-nonced vault handles.</p>
+          </article>
+          <article class="boundary-card">
+            <div class="boundary-num">02 · TOOL CALL</div>
+            <h3>Path &amp; Vault Gate</h3>
+            <p>Blocks <code>deny_paths</code> globs (<code>.env</code>, <code>.pem</code>, <code>id_rsa</code>) across arguments and shell strings, blocks raw secrets, and restores PII handles only on explicit tool-key allowlists.</p>
+          </article>
+          <article class="boundary-card">
+            <div class="boundary-num">03 · TOOL OUTPUT</div>
+            <h3>Untrusted Escape</h3>
+            <p>Escapes forged placeholder handles arriving from files, SQL rows, or webhooks before scrubbing credentials and PII so prompt injection cannot echo active handles.</p>
+          </article>
+          <article class="boundary-card">
+            <div class="boundary-num">04 · STREAM OUTPUT</div>
+            <h3>1-Byte Lookahead</h3>
+            <p>Wraps <code>AsyncIterable&lt;string&gt;</code> and Web <code>TransformStream</code> with 256-char holdback and 96-char left context, maintaining Partition-Equivalence even on 1-byte SSE splits.</p>
+          </article>
+          <article class="boundary-card">
+            <div class="boundary-num">05 · MEMORY WRITE</div>
+            <h3>Premise &amp; Scrub Gate</h3>
+            <p>Scrubs secrets and applies value-stable PII pseudonyms before calling <code>createPremiseGuard()</code>, blocks unverified overrides, and persists unindexed placeholders only.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="compare" class="section" aria-labelledby="compare-heading">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="compare-heading">How GUARDS.md Compares</h2>
+          <p>Click any column header to sort by capability, runtime model, or streaming behavior. Every third-party row links directly to its primary vendor documentation.</p>
+        </div>
+
+        <div class="carousel-shell" data-carousel>
+          <button type="button" class="carousel-arrow" data-carousel-prev aria-label="Scroll comparison table left">‹</button>
+          <div class="table-scroll-wrap" style="flex:1;min-width:0">
+            <div class="table-scroll" data-carousel-track tabindex="0" aria-label="Guardrail tools comparison table">
+              <table>
+                <thead>
+                  <tr>
+                    <th data-sort-col="system" aria-sort="none"><button type="button" class="sort-btn" data-sort="system">System <span class="sort-ind">↕</span></button></th>
+                    <th data-sort-col="runtime" aria-sort="none"><button type="button" class="sort-btn" data-sort="runtime">Runtime <span class="sort-ind">↕</span></button></th>
+                    <th data-sort-col="streaming" aria-sort="ascending"><button type="button" class="sort-btn" data-sort="streaming">Streaming Redaction <span class="sort-ind">↑</span></button></th>
+                    <th data-sort-col="diffImmunity" aria-sort="none"><button type="button" class="sort-btn" data-sort="diffImmunity">Code-Diff Immunity <span class="sort-ind">↕</span></button></th>
+                    <th data-sort-col="memoryGate" aria-sort="none"><button type="button" class="sort-btn" data-sort="memoryGate">Memory Write Gate <span class="sort-ind">↕</span></button></th>
+                    <th data-sort-col="tier0Cost" aria-sort="none"><button type="button" class="sort-btn" data-sort="tier0Cost">Tier-0 Cost <span class="sort-ind">↕</span></button></th>
+                    <th>Primary Source</th>
+                  </tr>
+                </thead>
+                <tbody id="compare-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+          <button type="button" class="carousel-arrow" data-carousel-next aria-label="Scroll comparison table right">›</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="integrations" class="section" aria-labelledby="integrations-heading">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="integrations-heading">Drop Into Any Stack (10 Recipes)</h2>
+          <p>Use the same <code>GUARDS.md</code> file and <code>@framers/agentos/safety/guardrails</code> primitives alongside OpenAI, Anthropic, Vercel AI SDK, MCP servers, Mem0, Mastra, LangGraph, ElizaOS, or AgentOS GMI.</p>
+        </div>
+
+        <div class="carousel-shell" data-carousel>
+          <button type="button" class="carousel-arrow" data-carousel-prev aria-label="Scroll integration tabs left">‹</button>
+          <div id="stack-track" class="carousel-track" data-carousel-track role="tablist" aria-label="Framework integration recipes"></div>
+          <button type="button" class="carousel-arrow" data-carousel-next aria-label="Scroll integration tabs right">›</button>
+        </div>
+
+        <p id="stack-intro" class="scenario-intro"></p>
+
+        <div class="code-panel">
+          <div class="code-panel-head">
+            <div class="code-meta">
+              <strong id="stack-filename">GUARDS.md</strong>
+              <span id="stack-pkg" class="muted"></span>
+            </div>
+            <button id="copy-stack-btn" type="button" class="split-btn">Copy snippet</button>
+          </div>
+          <pre class="code-pre"><code id="stack-code"></code></pre>
+          <div id="stack-note" class="code-note"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="categories" class="section" aria-labelledby="categories-heading">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="categories-heading">35 Built-In Tier-0 Categories</h2>
+          <p>Stage 1 secrets execute before code-diff immunity and can never enter the reversible vault. Stage 3 financial, clinical, and structured PII recognizers run after coding artifacts (UUIDs, SHAs, SRI hashes, 3-part semver, RFC 5737 IPs) are masked.</p>
+        </div>
+
+        <div class="split-group" style="margin-bottom:14px" role="group" aria-label="Filter categories by group">
+          <button type="button" class="split-btn active" data-cat-group="all">All (35)</button>
+          <button type="button" class="split-btn" data-cat-group="secrets">Secrets (18)</button>
+          <button type="button" class="split-btn" data-cat-group="financial">Financial (4)</button>
+          <button type="button" class="split-btn" data-cat-group="clinical">Clinical (2)</button>
+          <button type="button" class="split-btn" data-cat-group="pii">Structured PII (11)</button>
+        </div>
+
+        <div class="carousel-shell" data-carousel>
+          <button type="button" class="carousel-arrow" data-carousel-prev aria-label="Scroll categories table left">‹</button>
+          <div class="table-scroll-wrap" style="flex:1;min-width:0">
+            <div class="table-scroll" data-carousel-track tabindex="0" aria-label="35 built-in Tier-0 categories">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Category</th>
+                    <th>Group</th>
+                    <th>Deterministic Validation</th>
+                    <th>Default Placeholder</th>
+                    <th>Vaultable</th>
+                  </tr>
+                </thead>
+                <tbody id="categories-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+          <button type="button" class="carousel-arrow" data-carousel-next aria-label="Scroll categories table right">›</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Official GUARDS.md Standard · Published by <strong>Framers Lab, Inc.</strong> · Apache-2.0</span>
+      <div class="footer-links">
+        <a href="/GUARDS.md">GUARDS.md</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="https://agentos.sh/guards/">AgentOS.sh</a>
+        <a href="https://docs.agentos.sh/guards">Docs</a>
+        <a href="https://agentos.sh/anti-gaslighting/">Anti-Gaslighting</a>
+        <a href="https://agentos.sh/evals/">Evals</a>
+        <a href="/privacy/">Privacy</a>
+        <a href="/terms/">Terms</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
