@@ -14,8 +14,8 @@ export interface HorizontalScrollStripProps {
 
 /**
  * Horizontally scrollable strip with clickable Left/Right carousel arrows
- * whenever content overflows horizontally, plus keyboard ArrowLeft/ArrowRight
- * stepping when the region is focused.
+ * placed in dedicated non-overlapping side columns whenever content overflows
+ * horizontally, plus keyboard ArrowLeft/ArrowRight stepping when focused.
  */
 export function HorizontalScrollStrip({
   children,
@@ -86,14 +86,17 @@ export function HorizontalScrollStrip({
     [scrollByDirection],
   );
 
+  const hasOverflow = canScrollLeft || canScrollRight;
+
   return (
-    <div className={`relative ${className}`}>
-      {canScrollLeft && (
+    <div className={`flex items-center gap-1.5 ${className}`}>
+      {hasOverflow && (
         <button
           type="button"
           onClick={() => scrollByDirection(-1)}
+          disabled={!canScrollLeft}
           aria-label={`Scroll ${ariaLabel} left`}
-          className="absolute left-1 top-1/2 z-20 inline-flex h-11 w-11 min-h-[44px] min-w-[44px] -translate-y-1/2 items-center justify-center rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-background-card)]/95 text-[var(--color-text-primary)] shadow-md backdrop-blur-sm transition-colors hover:border-[var(--color-accent-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
+          className="inline-flex h-11 w-10 min-h-[44px] shrink-0 items-center justify-center rounded-md border border-[var(--color-border-primary)] bg-[var(--color-background-primary)] text-[var(--color-text-primary)] transition-colors hover:border-[var(--color-text-primary)] disabled:opacity-35 disabled:cursor-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-text-primary)]"
         >
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -105,17 +108,18 @@ export function HorizontalScrollStrip({
         role="region"
         aria-label={ariaLabel}
         onKeyDown={handleKeyDown}
-        className={`overflow-x-auto ${hideScrollbar && hydrated ? '[scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden ' : ''}focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)] ${scrollClassName}`}
+        className={`min-w-0 flex-1 overflow-x-auto ${hideScrollbar && hydrated ? '[scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden ' : ''}focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-text-primary)] ${scrollClassName}`}
       >
         {children}
       </div>
 
-      {canScrollRight && (
+      {hasOverflow && (
         <button
           type="button"
           onClick={() => scrollByDirection(1)}
+          disabled={!canScrollRight}
           aria-label={`Scroll ${ariaLabel} right`}
-          className="absolute right-1 top-1/2 z-20 inline-flex h-11 w-11 min-h-[44px] min-w-[44px] -translate-y-1/2 items-center justify-center rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-background-card)]/95 text-[var(--color-text-primary)] shadow-md backdrop-blur-sm transition-colors hover:border-[var(--color-accent-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
+          className="inline-flex h-11 w-10 min-h-[44px] shrink-0 items-center justify-center rounded-md border border-[var(--color-border-primary)] bg-[var(--color-background-primary)] text-[var(--color-text-primary)] transition-colors hover:border-[var(--color-text-primary)] disabled:opacity-35 disabled:cursor-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-text-primary)]"
         >
           <ChevronRight className="h-4 w-4" aria-hidden="true" />
         </button>

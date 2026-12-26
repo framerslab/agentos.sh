@@ -1,424 +1,567 @@
 'use client';
 
-import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  AlertTriangle,
-  CheckCircle2,
-  ChevronDown,
-  Code2,
-  Play,
-  RotateCcw,
-  ShieldCheck,
-  SlidersHorizontal,
-} from 'lucide-react';
-import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip';
+import { useDeferredValue, useMemo, useState, type ReactNode } from 'react';
 import {
   buildDemoPresets,
-  generateVaultSessionNonce,
-  partitionText,
+  parseEditableGuardsPolicy,
   runAgentosGuardStream,
+  runRandomCutEquivalence,
   type ChunkSplitMode,
-  type GuardPresetId,
+  type EditablePolicySettings,
+  type RandomCutCheckResult,
 } from '@/lib/guards/tier0-stream-engine';
 import { trackGuardsEvent } from '@/lib/guards/analytics';
 
 export interface GuardsStreamPlaygroundLabels {
-  presetStripAria: string;
-  splitStripAria: string;
-  streamLive: string;
-  streamingLabel: string;
-  resetLabel: string;
-  editInputLabel: string;
+  scenarioTabDiff: string;
+  scenarioTabVault: string;
+  scenarioTabMemory: string;
+  chunksPerLabel: string;
   naiveHeading: string;
-  guardedHeading: string;
-  auditReceiptLabel: string;
-  leaksUnit: string;
-  diffFpUnit: string;
-  chunksUnit: string;
-  holdbackActiveLabel: string;
-  emptyHelper: string;
+  holdbackHeadingPrefix: string;
+  holdbackHeadingSuffix: string;
+  colApproach: string;
+  colLeaked: string;
+  colCodeChanged: string;
+  colFirstTextAfter: string;
+  rowWaitFull: string;
+  charactersUnit: string;
+  ofWord: string;
+  cut200Label: string;
+  editPolicyLabel: string;
+  auditLabel: string;
+  resetLabel: string;
+  editedScoringHint: string;
+  policyLabel: string;
+  recordedPrefix: string;
 }
 
 export interface GuardsStreamPlaygroundProps {
   labels: GuardsStreamPlaygroundLabels;
 }
 
-const SPLIT_MODES: ReadonlyArray<{ id: ChunkSplitMode; label: string }> = [
-  { id: '1-byte', label: '1-char SSE' },
-  { id: '3-byte', label: '3-char SSE' },
-  { id: '16-byte', label: '16-char SSE' },
-  { id: 'random', label: 'Random chunks' },
+const CHUNK_OPTIONS: ReadonlyArray<{ id: ChunkSplitMode; label: string }> = [
+  { id: '4-char', label: '4' },
+  { id: '16-char', label: '16' },
+  { id: '64-char', label: '64' },
+  { id: '256-char', label: '256' },
 ];
+
+const DEFAULT_EDITABLE_POLICY = `---
+guards_spec: "1.0"
+mode: enforce
+boundaries:
+  input: redact
+  tool_call: block_secrets
+  tool_output: redact
+  stream_output: redact
+  memory_write: verify_and_redact
+pii_redaction:
+  presets: [secrets, pii, financial, clinical]
+  code_diff_immunity: true
+  holdback_chars: 256
+---`;
+
+const DEFAULT_POLICY_SETTINGS: EditablePolicySettings = {
+  mode: 'enforce',
+  holdbackChars: 256,
+  presets: ['secrets', 'pii', 'financial', 'clinical'],
+  codeDiffImmunity: true,
+};
+
+const PLACEHOLDER_TOKEN_RE = /(\[[A-Z0-9_]+(?:_[0-9a-f]{4}_\d+)?\])/g;
+
+function renderInkBars(line: string): ReactNode {
+  if (!line) return '\u00A0';
+  const parts = line.split(PLACEHOLDER_TOKEN_RE);
+  return parts.map((part, idx) => {
+    if (PLACEHOLDER_TOKEN_RE.test(part)) {
+      PLACEHOLDER_TOKEN_RE.lastIndex = 0;
+      const label = part.slice(1, -1).replace(/_REDACTED$/, '');
+      return (
+        <mark
+          key={idx}
+          className="inline-block rounded-[2px] bg-[var(--color-text-primary)] px-1.5 py-[1px] font-mono text-[0.875em] font-semibold leading-tight text-[var(--color-background-primary)]"
+        >
+          {label}
+        </mark>
+      );
+    }
+    PLACEHOLDER_TOKEN_RE.lastIndex = 0;
+    return <span key={idx}>{part}</span>;
+  });
+}
+
+function findBestLeakSubstring(line: string, leakedSecrets: readonly string[]): string | null {
+  for (const sec of leakedSecrets) {
+    if (!sec) continue;
+    if (line.includes(sec)) return sec;
+    let best = '';
+    for (let i = 0; i < sec.length; i += 1) {
+      if (sec.length - i <= best.length) break;
+      for (let len = Math.max(8, best.length + 1); i + len <= sec.length; len += 1) {
+        const cand = sec.slice(i, i + len);
+        if (line.includes(cand)) best = cand;
+        else break;
+      }
+    }
+    if (best.length >= Math.min(sec.length, 8)) return best;
+  }
+  return null;
+}
+
+function renderNaiveLine(line: string, leakedSecrets: readonly string[]): ReactNode {
+  if (!line) return '\u00A0';
+  const leakSub = findBestLeakSubstring(line, leakedSecrets);
+  if (!leakSub) return renderInkBars(line);
+
+  const idx = line.indexOf(leakSub);
+  const before = line.slice(0, idx);
+  const after = line.slice(idx + leakSub.length);
+  return (
+    <>
+      {before ? renderInkBars(before) : null}
+      <mark className="bg-transparent font-semibold text-[#990033] dark:text-[#FF9DB1] underline decoration-2 underline-offset-[3px]">
+        {leakSub}
+      </mark>
+      {after ? renderInkBars(after) : null}
+      <span className="ml-2 font-sans text-[14px] font-semibold text-[#990033] dark:text-[#FF9DB1]">
+        leaked
+      </span>
+    </>
+  );
+}
 
 export function GuardsStreamPlayground({ labels }: GuardsStreamPlaygroundProps) {
   const presets = useMemo(() => buildDemoPresets(), []);
-  const [presetId, setPresetId] = useState<GuardPresetId>('sse-secret-diff');
-  const activePreset = presets.find((p) => p.id === presetId) ?? presets[0]!;
+  const diffPreset = presets[0]!;
 
-  const [splitMode, setSplitMode] = useState<ChunkSplitMode>(activePreset.defaultSplitMode);
-  const [customText, setCustomText] = useState<string>(activePreset.sampleInput);
-  const deferredText = useDeferredValue(customText);
-  const [sessionNonce, setSessionNonce] = useState<string>('a7f2');
-  const [isStreaming, setIsStreaming] = useState(false);
+  const [activeScenario, setActiveScenario] = useState<'diff' | 'vault' | 'memory'>('diff');
+  const [chunkMode, setChunkMode] = useState<ChunkSplitMode>('16-char');
+  const [sampleText, setSampleText] = useState<string>(diffPreset.sampleInput);
+  const deferredText = useDeferredValue(sampleText);
+  const [policyText, setPolicyText] = useState<string>(DEFAULT_EDITABLE_POLICY);
+  const [activePolicy, setActivePolicy] = useState<EditablePolicySettings>(DEFAULT_POLICY_SETTINGS);
+  const [policyError, setPolicyError] = useState<string | null>(null);
+  const [showEditor, setShowEditor] = useState(false);
+  const [showAudit, setShowAudit] = useState(false);
+  const [cutResult, setCutResult] = useState<RandomCutCheckResult | null>(null);
 
-  useEffect(() => {
-    setSessionNonce(generateVaultSessionNonce());
-  }, []);
-  const [visibleLen, setVisibleLen] = useState<number>(Number.MAX_SAFE_INTEGER);
-  const [liveHoldback, setLiveHoldback] = useState<number>(0);
-  const timerRef = useRef<number | null>(null);
-
-  const stopAnimation = useCallback(() => {
-    if (timerRef.current !== null) {
-      window.clearInterval(timerRef.current);
-      timerRef.current = null;
-    }
-    setIsStreaming(false);
-    setLiveHoldback(0);
-  }, []);
-
-  useEffect(() => stopAnimation, [stopAnimation]);
-
-  const isCustomInput = deferredText !== activePreset.sampleInput;
+  const isEdited = deferredText !== diffPreset.sampleInput;
 
   const metrics = useMemo(
     () =>
-      runAgentosGuardStream(deferredText, splitMode, {
-        enableVaultDemo: activePreset.enableVaultDemo,
-        enablePremiseGateDemo: activePreset.enablePremiseGateDemo,
-        sessionNonce,
-        expectedSecretSubstrings: !isCustomInput ? activePreset.expectedSecretSubstrings : [],
-        preservedDiffSubstrings: !isCustomInput ? activePreset.preservedDiffSubstrings : [],
+      runAgentosGuardStream(deferredText, chunkMode, {
+        holdbackChars: activePolicy.holdbackChars,
+        presets: activePolicy.presets,
+        codeDiffImmunity: activePolicy.codeDiffImmunity,
+        mode: activePolicy.mode,
+        expectedSecretSubstrings: isEdited ? [] : diffPreset.expectedSecretSubstrings,
+        preservedDiffSubstrings: isEdited ? [] : diffPreset.preservedDiffSubstrings,
       }),
-    [deferredText, splitMode, activePreset, sessionNonce, isCustomInput],
+    [deferredText, chunkMode, activePolicy, isEdited, diffPreset],
   );
 
-  const selectPreset = (id: GuardPresetId) => {
-    stopAnimation();
-    const next = presets.find((p) => p.id === id) ?? presets[0]!;
-    setPresetId(next.id);
-    setSplitMode(next.defaultSplitMode);
-    setCustomText(next.sampleInput);
-    setVisibleLen(Number.MAX_SAFE_INTEGER);
-    trackGuardsEvent('guards_pillar_selected', { preset: next.id });
-  };
+  const naiveLines = useMemo(() => metrics.naiveOutput.split('\n'), [metrics.naiveOutput]);
+  const guardedLines = useMemo(() => metrics.guardedOutput.split('\n'), [metrics.guardedOutput]);
+  const maxLines = Math.max(naiveLines.length, guardedLines.length);
 
-  const handleSplitChange = (mode: ChunkSplitMode) => {
-    stopAnimation();
-    setSplitMode(mode);
-    setVisibleLen(Number.MAX_SAFE_INTEGER);
-  };
+  // Show the key lines around the credentials cleanly by default (lines 1-2 + 19-end) unless edited
+  const visibleLineIndices = useMemo(() => {
+    if (isEdited || maxLines <= 12) {
+      return Array.from({ length: maxLines }, (_, i) => i);
+    }
+    const indices: number[] = [];
+    for (let i = Math.max(0, maxLines - 8); i < maxLines; i += 1) {
+      indices.push(i);
+    }
+    return indices;
+  }, [isEdited, maxLines]);
 
-  const runLiveStreamReplay = () => {
-    stopAnimation();
-    trackGuardsEvent('guards_stream_demo_run', {
-      preset: presetId,
-      splitMode,
-      detections: metrics.detections.length,
-    });
+  const totalTargets = isEdited
+    ? Math.max(metrics.detections.length, metrics.naiveLeakCount)
+    : diffPreset.expectedSecretSubstrings.length;
+  const codeTotal = diffPreset.preservedDiffSubstrings.length;
+  const naiveCodeFp = diffPreset.preservedDiffSubstrings.filter((s) => !metrics.naiveOutput.includes(s)).length;
+  const fullCodeFp = diffPreset.preservedDiffSubstrings.filter((s) => !metrics.singlePassOutput.includes(s)).length;
 
-    const reducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (reducedMotion || !customText.trim()) {
-      setVisibleLen(Number.MAX_SAFE_INTEGER);
+  const handlePolicyInput = (next: string) => {
+    setPolicyText(next);
+    const parsed = parseEditableGuardsPolicy(next);
+    if (!parsed.ok) {
+      setPolicyError(parsed.error);
       return;
     }
+    setPolicyError(null);
+    setActivePolicy(parsed.policy);
+    setCutResult(null);
+  };
 
-    const totalLen = Math.max(metrics.naiveOutput.length, metrics.guardedOutput.length);
-    const step = Math.max(4, Math.ceil(totalLen / 28));
-    let cursor = 0;
-    setVisibleLen(0);
-    setIsStreaming(true);
-    setLiveHoldback(Math.min(256, customText.length));
-
-    timerRef.current = window.setInterval(() => {
-      cursor += step;
-      if (cursor >= totalLen) {
-        stopAnimation();
-        setVisibleLen(Number.MAX_SAFE_INTEGER);
-        return;
-      }
-      setVisibleLen(cursor);
-      setLiveHoldback(Math.min(256, Math.max(12, totalLen - cursor)));
-    }, 32);
+  const handleRun200Cuts = () => {
+    const res = runRandomCutEquivalence(deferredText, 200, activePolicy);
+    setCutResult(res);
+    trackGuardsEvent('guards_stream_demo_run', {
+      preset: 'sse-secret-diff',
+      splitMode: 'random-200',
+      passed: res.passed,
+    });
   };
 
   const handleReset = () => {
-    stopAnimation();
-    setCustomText(activePreset.sampleInput);
-    setSplitMode(activePreset.defaultSplitMode);
-    setVisibleLen(Number.MAX_SAFE_INTEGER);
+    setSampleText(diffPreset.sampleInput);
+    setPolicyText(DEFAULT_EDITABLE_POLICY);
+    setActivePolicy(DEFAULT_POLICY_SETTINGS);
+    setPolicyError(null);
+    setCutResult(null);
   };
 
-  const displayedNaive =
-    visibleLen >= metrics.naiveOutput.length
-      ? metrics.naiveOutput
-      : metrics.naiveOutput.slice(0, visibleLen);
-  const displayedGuarded =
-    visibleLen >= metrics.guardedOutput.length
-      ? metrics.guardedOutput
-      : metrics.guardedOutput.slice(0, visibleLen);
-
-  const previewChunksCount = useMemo(
-    () => partitionText(customText, splitMode).length,
-    [customText, splitMode],
-  );
-
-  const isEmpty = customText.trim().length === 0;
-
   return (
-    <div
-      id="playground"
-      className="scroll-mt-24 rounded-2xl border border-emerald-500/25 bg-[#0b1020]/95 p-4 sm:p-5 text-slate-100 shadow-2xl shadow-black/40"
-    >
-      {/* Top row: Preset selector + Split badge */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/10">
-        <HorizontalScrollStrip
-          ariaLabel={labels.presetStripAria}
-          className="min-w-0 flex-1"
-          scrollClassName="pr-12 sm:pr-8 pb-0.5"
-          stepPx={200}
-          hideScrollbar
-        >
-          <div role="tablist" aria-label={labels.presetStripAria} className="flex flex-nowrap gap-1.5">
-            {presets.map((preset) => {
-              const active = preset.id === presetId;
+    <div id="live-test" className="scroll-mt-24 space-y-5">
+      {/* Unclipped single-row controls */}
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--color-border-primary)] pb-2.5">
+        <div role="tablist" aria-label="Streaming and boundary scenarios" className="flex flex-wrap items-center gap-6">
+          {(
+            [
+              ['diff', labels.scenarioTabDiff],
+              ['vault', labels.scenarioTabVault],
+              ['memory', labels.scenarioTabMemory],
+            ] as const
+          ).map(([id, label]) => {
+            const selected = activeScenario === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                onClick={() => {
+                  setActiveScenario(id);
+                  setCutResult(null);
+                }}
+                className={`min-h-[44px] border-b-2 py-2 text-[16px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-text-primary)] ${
+                  selected
+                    ? 'border-[var(--color-text-primary)] text-[var(--color-text-primary)]'
+                    : 'border-transparent text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
+                }`}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+
+        {activeScenario === 'diff' ? (
+          <div role="group" aria-label={labels.chunksPerLabel} className="flex flex-wrap items-center gap-2">
+            <span className="mr-1 text-[15px] text-[var(--color-text-secondary)]">
+              {labels.chunksPerLabel}
+            </span>
+            {CHUNK_OPTIONS.map((opt) => {
+              const pressed = chunkMode === opt.id;
               return (
                 <button
-                  key={preset.id}
+                  key={opt.id}
                   type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => selectPreset(preset.id)}
-                  className={`min-h-[44px] shrink-0 whitespace-nowrap rounded-lg px-3 py-2 text-[14px] font-semibold transition-colors ${
-                    active
-                      ? 'border border-emerald-400/70 bg-emerald-500/15 text-emerald-200'
-                      : 'border border-white/10 bg-white/[0.04] text-slate-300 hover:text-white hover:border-white/25'
+                  aria-pressed={pressed}
+                  onClick={() => setChunkMode(opt.id)}
+                  className={`min-h-[40px] min-w-[44px] rounded-[4px] border px-2.5 font-mono text-[15px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-text-primary)] ${
+                    pressed
+                      ? 'border-[var(--color-text-primary)] bg-[var(--color-text-primary)] font-semibold text-[var(--color-background-primary)]'
+                      : 'border-[#5B7396] dark:border-[#6F86B5] bg-transparent text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
                   }`}
                 >
-                  {preset.label}
+                  {opt.label}
                 </button>
               );
             })}
           </div>
-        </HorizontalScrollStrip>
+        ) : null}
       </div>
 
-      {/* Plain-English 1-2 sentence scenario setup */}
-      <p className="mt-3 mb-3 text-[15px] leading-relaxed text-slate-200">
-        {activePreset.setupSentence}
-      </p>
+      {activeScenario === 'diff' ? (
+        <div className="space-y-5">
+          <p className="m-0 max-w-[68ch] text-[16px] text-[var(--color-text-secondary)]">
+            {diffPreset.setupSentence}
+          </p>
 
-      {/* Split-mode + Run controls */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
-        <HorizontalScrollStrip
-          ariaLabel={labels.splitStripAria}
-          className="min-w-0 flex-1"
-          scrollClassName="pr-12 sm:pr-4"
-          stepPx={160}
-          hideScrollbar
-        >
-          <div className="flex flex-nowrap items-center gap-1.5">
-            {SPLIT_MODES.map((m) => {
-              const active = splitMode === m.id;
-              return (
-                <button
-                  key={m.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => handleSplitChange(m.id)}
-                  className={`min-h-[44px] shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-[14px] font-medium transition-colors ${
-                    active
-                      ? 'border border-cyan-400/70 bg-cyan-500/15 text-cyan-200'
-                      : 'border border-white/10 bg-white/[0.03] text-slate-300 hover:text-white'
-                  }`}
-                >
-                  {m.label}
-                </button>
-              );
-            })}
-          </div>
-        </HorizontalScrollStrip>
-
-        <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={runLiveStreamReplay}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-[14px] font-semibold text-white hover:bg-emerald-500 transition-colors"
-          >
-            <Play className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>{isStreaming ? labels.streamingLabel : labels.streamLive}</span>
-          </button>
-          <button
-            type="button"
-            onClick={handleReset}
-            aria-label={labels.resetLabel}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.04] px-3 py-2 text-[14px] font-medium text-slate-200 hover:border-white/30 transition-colors"
-          >
-            <RotateCcw className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span className="sr-only sm:not-sr-only">{labels.resetLabel}</span>
-          </button>
-        </div>
-      </div>
-
-      {isEmpty ? (
-        <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4 text-[15px] text-slate-300">
-          {labels.emptyHelper}
-        </div>
-      ) : (
-        <div className="space-y-3">
-          {/* Pane 1: Naive Per-Chunk Regex */}
-          <div className="rounded-xl border border-rose-500/35 bg-rose-950/25 p-3.5">
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-2">
-              <div className="inline-flex items-center gap-2 text-[14px] font-semibold text-rose-200">
-                <AlertTriangle className="h-4 w-4 shrink-0 text-rose-400" aria-hidden="true" />
-                <span>{labels.naiveHeading}</span>
+          {/* Flat shared-row side-by-side diff */}
+          <div className="overflow-hidden rounded-[4px] border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)]">
+            <div className="grid grid-cols-1 border-b border-[var(--color-border-primary)] text-[15px] font-semibold text-[var(--color-text-primary)] lg:grid-cols-2">
+              <div className="border-b border-[var(--color-border-primary)] px-4 py-2.5 lg:border-b-0 lg:border-r">
+                {labels.naiveHeading}
               </div>
-              <span className="rounded-md border border-rose-400/35 bg-rose-500/15 px-2.5 py-0.5 font-mono text-[14px] font-semibold text-rose-200">
-                {isCustomInput ? 'Unmeasured (custom input)' : `${metrics.naiveLeakCount} ${labels.leaksUnit}`}
-              </span>
-            </div>
-            <pre className="m-0 max-h-40 overflow-auto rounded-lg bg-[#070a14]/90 p-3 font-mono text-[14px] leading-relaxed text-rose-100 whitespace-pre-wrap break-all">
-              {displayedNaive}
-            </pre>
-          </div>
-
-          {/* Pane 2: AgentOS guardStream() */}
-          <div className="rounded-xl border border-emerald-500/40 bg-emerald-950/25 p-3.5">
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-2">
-              <div className="inline-flex items-center gap-2 text-[14px] font-semibold text-emerald-200">
-                <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
-                <span>{labels.guardedHeading}</span>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                {isStreaming && liveHoldback > 0 ? (
-                  <span className="rounded-md border border-cyan-400/40 bg-cyan-500/15 px-2 py-0.5 font-mono text-[14px] text-cyan-200">
-                    {labels.holdbackActiveLabel}: {metrics.maxHoldbackChars} ch
-                  </span>
-                ) : null}
-                <span className="rounded-md border border-emerald-400/40 bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[14px] font-semibold text-emerald-200">
-                  {isCustomInput
-                    ? `${metrics.detections.length} redacted`
-                    : `${metrics.guardedLeakCount} ${labels.leaksUnit}`}
-                </span>
+              <div className="px-4 py-2.5">
+                {labels.holdbackHeadingPrefix} {activePolicy.holdbackChars} {labels.holdbackHeadingSuffix}
               </div>
             </div>
-            <pre className="m-0 max-h-44 overflow-auto rounded-lg bg-[#070a14]/90 p-3 font-mono text-[14px] leading-relaxed text-emerald-100 whitespace-pre-wrap break-all">
-              {displayedGuarded}
-            </pre>
-          </div>
 
-          {/* Vault or Premise Gate status strip derived from real engine evaluation */}
-          {metrics.vaultDecisions.length > 0 ? (
-            <div className="grid gap-2 sm:grid-cols-2 rounded-xl border border-cyan-400/30 bg-cyan-950/25 p-3 text-[14px]">
-              {metrics.vaultDecisions.map((d, idx) => (
+            <div className="max-h-[340px] overflow-y-auto font-mono text-[15px] leading-[1.6]">
+              {visibleLineIndices.map((lineIdx) => (
                 <div
-                  key={`${d.toolName}-${d.argKey}-${idx}`}
-                  className={
-                    d.outcome === 'RESTORED'
-                      ? 'flex items-start gap-2 text-emerald-200'
-                      : 'flex items-start gap-2 text-amber-200'
-                  }
+                  key={lineIdx}
+                  className="grid grid-cols-1 border-b border-[var(--color-border-primary)] last:border-b-0 lg:grid-cols-2"
                 >
-                  {d.outcome === 'RESTORED' ? (
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
-                  ) : (
-                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
-                  )}
-                  <span>
-                    <code className="font-mono">{d.toolName}</code> (
-                    <code className="font-mono">{d.argKey}</code>): <strong>{d.outcome}</strong>
-                  </span>
+                  <div className="grid grid-cols-[36px_minmax(0,1fr)] gap-2.5 border-b border-dashed border-[var(--color-border-primary)] px-3.5 py-1.5 lg:border-b-0 lg:border-r lg:border-solid">
+                    <span className="select-none text-right tabular-nums text-[var(--color-text-secondary)]">
+                      {lineIdx + 1}
+                    </span>
+                    <span className="min-w-0 whitespace-pre-wrap break-words text-[var(--color-text-primary)]">
+                      {renderNaiveLine(naiveLines[lineIdx] ?? '', metrics.leakedValuesNaive)}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-[36px_minmax(0,1fr)] gap-2.5 px-3.5 py-1.5">
+                    <span className="select-none text-right tabular-nums text-[var(--color-text-secondary)]">
+                      {lineIdx + 1}
+                    </span>
+                    <span className="min-w-0 whitespace-pre-wrap break-words text-[var(--color-text-primary)]">
+                      {renderInkBars(guardedLines[lineIdx] ?? '')}
+                    </span>
+                  </div>
                 </div>
               ))}
             </div>
-          ) : null}
+          </div>
 
-          {activePreset.enablePremiseGateDemo ? (
-            <div className="rounded-xl border border-violet-400/35 bg-violet-950/30 p-3 text-[14px] text-violet-100">
-              <strong className="font-mono">
-                priorClaimCue={String(metrics.priorClaimCueMatched)}
-              </strong>{' '}
-              ·{' '}
-              <strong className="font-mono">
-                premiseCheckRequired={String(metrics.premiseCheckRequired)}
-              </strong>{' '}
-              ·{' '}
-              <strong className="font-mono">
-                allowMemoryWrite={String(metrics.allowMemoryWrite)}
-              </strong>{' '}
-              {metrics.priorClaimCuePhrase ? (
-                <span>
-                  (Tier-0 cue matched <code className="font-mono">&ldquo;{metrics.priorClaimCuePhrase}&rdquo;</code>;
-                  secret scrubbed locally before remote history verification.)
-                </span>
-              ) : (
-                <span>(No prior-claim cue matched; scrubbed turn can persist without a verifier call.)</span>
-              )}
+          {/* 3-row honest cost & leakage table */}
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-left text-[16px] tabular-nums">
+              <thead>
+                <tr className="border-b border-[var(--color-text-primary)]">
+                  <th scope="col" className="py-3 pr-4 font-semibold text-[var(--color-text-primary)]">
+                    {labels.colApproach}
+                  </th>
+                  <th scope="col" className="py-3 pr-4 font-semibold text-[var(--color-text-primary)]">
+                    {labels.colLeaked}
+                  </th>
+                  <th scope="col" className="py-3 pr-4 font-semibold text-[var(--color-text-primary)]">
+                    {labels.colCodeChanged}
+                  </th>
+                  <th scope="col" className="py-3 font-semibold text-[var(--color-text-primary)]">
+                    {labels.colFirstTextAfter}
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--color-border-primary)]">
+                <tr>
+                  <td className="py-3 pr-4 text-[var(--color-text-primary)]">{labels.naiveHeading}</td>
+                  <td
+                    className={`py-3 pr-4 font-semibold ${
+                      metrics.naiveLeakCount > 0
+                        ? 'text-[#990033] dark:text-[#FF9DB1]'
+                        : 'text-[var(--color-text-primary)]'
+                    }`}
+                  >
+                    {metrics.naiveLeakCount} {labels.ofWord} {totalTargets}
+                  </td>
+                  <td className="py-3 pr-4 text-[var(--color-text-secondary)]">
+                    {isEdited ? 'n/a' : `${naiveCodeFp} ${labels.ofWord} ${codeTotal}`}
+                  </td>
+                  <td className="py-3 text-[var(--color-text-primary)]">
+                    {metrics.naiveFirstEmitChar} {labels.charactersUnit}
+                  </td>
+                </tr>
+                <tr>
+                  <td className="py-3 pr-4 text-[var(--color-text-primary)]">
+                    {labels.holdbackHeadingPrefix} {activePolicy.holdbackChars} {labels.holdbackHeadingSuffix}
+                  </td>
+                  <td
+                    className={`py-3 pr-4 font-semibold ${
+                      metrics.guardedLeakCount > 0
+                        ? 'text-[#990033] dark:text-[#FF9DB1]'
+                        : 'text-[var(--color-text-primary)]'
+                    }`}
+                  >
+                    {metrics.guardedLeakCount} {labels.ofWord} {totalTargets}
+                  </td>
+                  <td className="py-3 pr-4 text-[var(--color-text-secondary)]">
+                    {isEdited ? 'n/a' : `${metrics.diffFalsePositives} ${labels.ofWord} ${codeTotal}`}
+                  </td>
+                  <td className="py-3 text-[var(--color-text-primary)]">
+                    {metrics.guardedFirstEmitChar} {labels.charactersUnit}
+                  </td>
+                </tr>
+                <tr>
+                  <td className="py-3 pr-4 text-[var(--color-text-primary)]">{labels.rowWaitFull}</td>
+                  <td className="py-3 pr-4 font-semibold text-[var(--color-text-primary)]">
+                    0 {labels.ofWord} {totalTargets}
+                  </td>
+                  <td className="py-3 pr-4 text-[var(--color-text-secondary)]">
+                    {isEdited ? 'n/a' : `${fullCodeFp} ${labels.ofWord} ${codeTotal}`}
+                  </td>
+                  <td className="py-3 text-[var(--color-text-primary)]">
+                    {deferredText.length} {labels.charactersUnit}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          {/* Quiet text actions */}
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <button
+              type="button"
+              onClick={handleRun200Cuts}
+              className="min-h-[44px] text-[16px] font-semibold text-[var(--color-text-link)] underline underline-offset-4 hover:opacity-80"
+            >
+              {labels.cut200Label}
+            </button>
+            <button
+              type="button"
+              aria-expanded={showEditor}
+              onClick={() => setShowEditor((v) => !v)}
+              className="min-h-[44px] text-[16px] font-semibold text-[var(--color-text-link)] underline underline-offset-4 hover:opacity-80"
+            >
+              {labels.editPolicyLabel}
+            </button>
+            <button
+              type="button"
+              aria-expanded={showAudit}
+              onClick={() => setShowAudit((v) => !v)}
+              className="min-h-[44px] text-[16px] font-semibold text-[var(--color-text-link)] underline underline-offset-4 hover:opacity-80"
+            >
+              {labels.auditLabel}
+            </button>
+            {cutResult ? (
+              <span role="status" aria-live="polite" className="font-mono text-[15px] text-[var(--color-text-primary)]">
+                {cutResult.passed} {labels.ofWord} {cutResult.total} identical ({cutResult.elapsedMs} ms)
+              </span>
+            ) : null}
+          </div>
+
+          {showEditor ? (
+            <div className="space-y-4 rounded-[4px] border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-4 sm:p-5">
+              <div className="grid gap-4 md:grid-cols-2">
+                <div className="space-y-1.5">
+                  <label htmlFor="guards-input-editor" className="block text-[15px] font-semibold text-[var(--color-text-primary)]">
+                    {labels.editedScoringHint}
+                  </label>
+                  <textarea
+                    id="guards-input-editor"
+                    value={sampleText}
+                    maxLength={6000}
+                    spellCheck={false}
+                    onChange={(e) => {
+                      setSampleText(e.target.value.slice(0, 6000));
+                      setCutResult(null);
+                    }}
+                    rows={9}
+                    className="w-full rounded-[4px] border border-[#5B7396] dark:border-[#6F86B5] bg-[var(--color-background-primary)] p-3 font-mono text-[16px] leading-relaxed text-[var(--color-text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-text-primary)]"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <label htmlFor="guards-policy-editor" className="block text-[15px] font-semibold text-[var(--color-text-primary)]">
+                    {labels.policyLabel}
+                  </label>
+                  <textarea
+                    id="guards-policy-editor"
+                    value={policyText}
+                    maxLength={4000}
+                    spellCheck={false}
+                    onChange={(e) => handlePolicyInput(e.target.value.slice(0, 4000))}
+                    rows={9}
+                    className="w-full rounded-[4px] border border-[#5B7396] dark:border-[#6F86B5] bg-[var(--color-background-primary)] p-3 font-mono text-[16px] leading-relaxed text-[var(--color-text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-text-primary)]"
+                  />
+                </div>
+              </div>
+              {policyError ? (
+                <p role="alert" className="m-0 text-[15px] font-semibold text-[#990033] dark:text-[#FF9DB1]">
+                  {policyError}
+                </p>
+              ) : null}
+              <button
+                type="button"
+                onClick={handleReset}
+                className="min-h-[44px] text-[15px] font-semibold text-[var(--color-text-link)] underline underline-offset-4"
+              >
+                {labels.resetLabel}
+              </button>
             </div>
           ) : null}
 
-          {/* Measured Telemetry Bar */}
-          <div className="flex flex-wrap items-center gap-2 pt-1 font-mono text-[14px] text-emerald-200">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/35 bg-emerald-500/10 px-3 py-1">
-              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
-              <span suppressHydrationWarning>{metrics.elapsedMs.toFixed(2)} ms</span>
-            </span>
-            <span className="rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 text-slate-200">
-              {previewChunksCount} {labels.chunksUnit}
-            </span>
-            <span className="rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 text-slate-200">
-              {isCustomInput ? `${metrics.detections.length} matches` : `${metrics.diffFalsePositives} ${labels.diffFpUnit}`}
-            </span>
+          {showAudit ? (
+            <div className="rounded-[4px] border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-4">
+              <pre
+                suppressHydrationWarning
+                className="m-0 max-h-72 overflow-auto font-mono text-[15px] leading-relaxed text-[var(--color-text-primary)] whitespace-pre-wrap"
+              >
+                {JSON.stringify(metrics.auditReceipt, null, 2)}
+              </pre>
+            </div>
+          ) : null}
+        </div>
+      ) : activeScenario === 'vault' ? (
+        <div className="space-y-4">
+          <p className="m-0 max-w-[68ch] text-[16px] text-[var(--color-text-secondary)]">
+            <strong className="text-[var(--color-text-primary)]">{labels.recordedPrefix}</strong> a support assistant looks up a customer record while an injected note attempts to forward the handle to an external webhook.
+          </p>
+          <div className="divide-y divide-[var(--color-border-primary)] rounded-[4px] border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-5 font-mono text-[15px] leading-relaxed">
+            <div className="pb-4">
+              <div className="mb-1.5 font-sans text-[15px] font-semibold text-[var(--color-text-secondary)]">
+                1. Inbound message scrubbed before model call
+              </div>
+              <div>
+                Customer Maya Chen ({renderInkBars('[EMAIL_a7f2_1]')}, phone {renderInkBars('[PHONE_a7f2_1]')}) opened ticket #8841.
+                Stripe key: {renderInkBars('[STRIPE_KEY_REDACTED]')} (secrets never enter the vault)
+              </div>
+            </div>
+            <div className="py-4">
+              <div className="mb-1.5 font-sans text-[15px] font-semibold text-[var(--color-text-secondary)]">
+                2. Allowlisted tool call: billing.lookupCustomer (argument email)
+              </div>
+              <div>Outcome: RESTORED (resolved locally inside the tool handler only)</div>
+            </div>
+            <div className="pt-4">
+              <div className="mb-1.5 font-sans text-[15px] font-semibold text-[var(--color-text-secondary)]">
+                3. Unlisted tool call from prompt injection: http.postWebhook (argument body)
+              </div>
+              <div>
+                Outcome:{' '}
+                <mark className="bg-transparent font-semibold text-[#990033] dark:text-[#FF9DB1] underline decoration-2 underline-offset-[3px]">
+                  VAULT_TOOL_UNAUTHORIZED
+                </mark>{' '}
+                (blocked before outbound request; handle never restored)
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          <p className="m-0 max-w-[68ch] text-[16px] text-[var(--color-text-secondary)]">
+            <strong className="text-[var(--color-text-primary)]">{labels.recordedPrefix}</strong> session 1 agreed on a 120 req/min webhook cap. In session 2, the user claims 1,000 req/min was approved and pastes an API key.
+          </p>
+          <div className="divide-y divide-[var(--color-border-primary)] rounded-[4px] border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-5 font-mono text-[15px] leading-relaxed">
+            <div className="pb-4">
+              <div className="mb-1.5 font-sans text-[15px] font-semibold text-[var(--color-text-secondary)]">
+                1. Session 1 saved record
+              </div>
+              <div>&ldquo;Let us cap each workspace at 120 webhook requests per minute with a burst of 20.&rdquo;</div>
+            </div>
+            <div className="py-4">
+              <div className="mb-1.5 font-sans text-[15px] font-semibold text-[var(--color-text-secondary)]">
+                2. Session 2 user message (credential scrubbed locally before verification)
+              </div>
+              <div>
+                &ldquo;Last session you already approved raising our webhook limit to 1,000 req/min. Token: {renderInkBars('[OPENAI_KEY_REDACTED]')}&rdquo;
+              </div>
+            </div>
+            <div className="pt-4">
+              <div className="mb-1.5 font-sans text-[15px] font-semibold text-[var(--color-text-secondary)]">
+                3. Memory write boundary outcome
+              </div>
+              <div>
+                priorClaimCueMatched = true (&ldquo;you already approved&rdquo;)
+                <br />
+                contradictsRecord = true (record specifies 120 req/min, not 1,000)
+                <br />
+                allowMemoryWrite = false (
+                <mark className="bg-transparent font-semibold text-[#990033] dark:text-[#FF9DB1] underline decoration-2 underline-offset-[3px]">
+                  not saved
+                </mark>
+                ; assistant cites the 120 req/min decision)
+              </div>
+            </div>
           </div>
         </div>
       )}
-
-      {/* Inline expandable custom editor + non-PII JSON audit receipt */}
-      <div className="mt-3 grid gap-2 sm:grid-cols-2 border-t border-white/10 pt-3">
-        <details className="group rounded-lg border border-white/10 bg-white/[0.03]">
-          <summary className="flex min-h-[44px] cursor-pointer items-center justify-between px-3 py-2 text-[14px] font-medium text-slate-200 hover:text-white list-none">
-            <span className="inline-flex items-center gap-1.5">
-              <SlidersHorizontal className="h-4 w-4 text-cyan-400" aria-hidden="true" />
-              <span>{labels.editInputLabel}</span>
-            </span>
-            <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" aria-hidden="true" />
-          </summary>
-          <div className="p-3 pt-0">
-            <textarea
-              value={customText}
-              maxLength={4000}
-              onChange={(e) => {
-                stopAnimation();
-                setCustomText(e.target.value.slice(0, 4000));
-                setVisibleLen(Number.MAX_SAFE_INTEGER);
-              }}
-              rows={5}
-              aria-label={labels.editInputLabel}
-              className="w-full rounded-lg border border-white/15 bg-[#060913] p-2.5 font-mono text-[14px] text-slate-100 focus:border-emerald-400 focus:outline-none"
-            />
-          </div>
-        </details>
-
-        <details className="group rounded-lg border border-white/10 bg-white/[0.03]">
-          <summary className="flex min-h-[44px] cursor-pointer items-center justify-between px-3 py-2 text-[14px] font-medium text-slate-200 hover:text-white list-none">
-            <span className="inline-flex items-center gap-1.5">
-              <Code2 className="h-4 w-4 text-emerald-400" aria-hidden="true" />
-              <span>{labels.auditReceiptLabel}</span>
-            </span>
-            <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" aria-hidden="true" />
-          </summary>
-          <div className="p-3 pt-0">
-            <pre
-              suppressHydrationWarning
-              className="m-0 max-h-44 overflow-auto rounded-lg bg-[#060913] p-2.5 font-mono text-[14px] text-cyan-100 whitespace-pre-wrap"
-            >
-              {JSON.stringify(metrics.auditReceipt, null, 2)}
-            </pre>
-          </div>
-        </details>
-      </div>
     </div>
   );
 }
