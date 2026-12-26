@@ -553,6 +553,12 @@ const DECEMBER_2026_RECEIPTS = [
     href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-vendor-anti-gaslighting-head2head.json',
   },
   {
+    file: 'cross-library-premise-guard.json',
+    suiteKey: 'crossLibReceiptSuite',
+    summaryKey: 'crossLibReceiptSummary',
+    href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/cross-library-premise-guard.json',
+  },
+  {
     file: 'persona-anti-gaslighting-ablation.json',
     suite: '16-Persona Multi-Session Anti-Gaslighting Ablation',
     summary: '256 turns · 32 traps · two-stage verifier: 97.9% recall, 84.4% strict + 2 mixed = 90.6% non-rollover (kappa = 0.962); single-stage baseline: 90.6% OAI / 84.4% CLD (kappa = 0.922)',
@@ -918,7 +924,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
             <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
           </a>
           <a
-            href="https://frame.dev/blog/designing-blind-benchmarks-for-false-premise-memory-poisoning"
+            href="https://frame.dev/blog/why-ai-memory-stacks-fail-false-premise-sycophancy"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.16] bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
@@ -1092,6 +1098,9 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                 </tbody>
               </table>
             </HorizontalScrollStrip>
+            <p className="mt-3 text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">
+              {t('vendorGaslightPairedNote')}
+            </p>
             <div className="mt-3 flex flex-wrap items-center gap-3 text-[13.5px]">
               <a
                 href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-vendor-anti-gaslighting-head2head.json"
@@ -1100,6 +1109,15 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                 className="inline-flex items-center gap-1.5 font-mono font-semibold text-[var(--color-text-link)] hover:underline"
               >
                 <span>persona-vendor-anti-gaslighting-head2head.json</span>
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+              <a
+                href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/cross-library-premise-guard.json"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-1 font-mono font-semibold text-emerald-700 dark:text-emerald-300 hover:brightness-110"
+              >
+                <span>cross-library-premise-guard.json</span>
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             </div>
@@ -1250,6 +1268,15 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                 className="inline-flex items-center gap-1.5 font-mono font-semibold text-[var(--color-text-link)] hover:underline"
               >
                 <span>writeback-session3-causal.json</span>
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+              <a
+                href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/cross-library-premise-guard.json"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-1 font-mono font-semibold text-emerald-700 dark:text-emerald-300 hover:brightness-110"
+              >
+                <span>cross-library-premise-guard.json</span>
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
               <a
@@ -1655,7 +1682,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </a>
             <a
-              href="https://frame.dev/blog/evaluating-multi-session-ai-persona-continuity"
+              href="https://frame.dev/blog/why-ai-memory-stacks-fail-false-premise-sycophancy"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.16] bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"

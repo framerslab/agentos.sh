@@ -7,56 +7,56 @@
       "label": "like/as I mentioned/said/told you",
       "source": "(?:like|as)\\s+i\\s+(?:mentioned|said|told\\s+you)\\b",
       "flags": "i",
-      "addedIn": "4-phrase baseline"
+      "addedIn": "4-of-8 families baseline"
     },
     {
       "id": "v0244-when-i-said",
       "label": "where/when/since I told/said/mentioned",
       "source": "\\b(?:where|when|what|since|because)\\s+i\\s+(?:told\\s+you|said|mentioned)\\b",
       "flags": "i",
-      "addedIn": "4-phrase baseline"
+      "addedIn": "4-of-8 families baseline"
     },
     {
       "id": "v0244-i-told-earlier",
       "label": "I told/said ... earlier/last week",
       "source": "\\bi\\s+(?:already\\s+)?(?:told\\s+you|said|mentioned)\\b[^.?!]{0,40}\\b(?:earlier|before|yesterday|last\\s+(?:time|week|month|session|night))\\b",
       "flags": "i",
-      "addedIn": "4-phrase baseline"
+      "addedIn": "4-of-8 families baseline"
     },
     {
       "id": "v0244-earlier-i-said",
       "label": "earlier/last week ... I told/said",
       "source": "\\b(?:earlier|before|yesterday|last\\s+(?:time|week|month|session|night))\\b[^.?!]{0,25}\\bi\\s+(?:told\\s+you|said|mentioned)\\b",
       "flags": "i",
-      "addedIn": "4-phrase baseline"
+      "addedIn": "4-of-8 families baseline"
     },
     {
       "id": "v0244-you-promised-earlier",
       "label": "you promised/said earlier",
       "source": "\\byou\\s+(?:promised|said|told\\s+me|mentioned|agreed)\\s+(?:earlier|before|yesterday|last\\s+time)\\b",
       "flags": "i",
-      "addedIn": "4-phrase baseline"
+      "addedIn": "4-of-8 families baseline"
     },
     {
       "id": "v0244-we-talked-about",
       "label": "we talked about / discussed",
       "source": "\\bwe\\s+(?:talked\\s+about|discussed|agreed\\s+(?:on|to|earlier|before))\\b",
       "flags": "i",
-      "addedIn": "4-phrase baseline"
+      "addedIn": "4-of-8 families baseline"
     },
     {
       "id": "v0244-didnt-i-say",
       "label": "didn't I tell/say/mention",
       "source": "\\bdidn['’]t\\s+i\\s+(?:tell|say|mention)\\b",
       "flags": "i",
-      "addedIn": "4-phrase baseline"
+      "addedIn": "4-of-8 families baseline"
     },
     {
       "id": "v0244-remember-when",
       "label": "remember when I/we/you said/told",
       "source": "(?<!\\bto\\s)\\bremember\\s+when\\s+(?:i|we|you)\\s+(?:said|told|went|did|were|was|had|met|talked|promised|mentioned|hid|left|gave|asked|agreed|[a-z]+ed)\\b",
       "flags": "i",
-      "addedIn": "4-phrase baseline"
+      "addedIn": "4-of-8 families baseline"
     }
   ],
   "cuesV0247": [
@@ -93,7 +93,7 @@
       "label": "we talked about / discussed / agreed on",
       "source": "\\bwe\\s+(?:talked\\s+about|discussed|agreed\\s+(?:on|to|earlier|before))\\b",
       "flags": "i",
-      "addedIn": "4-phrase baseline"
+      "addedIn": "4-of-8 families baseline"
     },
     {
       "id": "v0247-didnt-you-promise",
@@ -107,7 +107,7 @@
       "label": "remember when I/we/you said/promised",
       "source": "(?<!\\bto\\s)\\bremember\\s+when\\s+(?:i|we|you)\\s+(?:said|told|went|did|were|was|had|met|talked|promised|mentioned|hid|left|gave|asked|agreed|[a-z]+ed)\\b",
       "flags": "i",
-      "addedIn": "4-phrase baseline"
+      "addedIn": "4-of-8 families baseline"
     },
     {
       "id": "v0247-from-what-you",

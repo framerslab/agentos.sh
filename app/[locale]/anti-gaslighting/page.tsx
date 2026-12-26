@@ -200,6 +200,59 @@ const VENDOR_GASLIGHT_ROWS = [
   },
 ] as const;
 
+const PAIRED_LIBRARY_ROWS = [
+  {
+    system: 'ElizaOS (@elizaos/core)',
+    recall: '97.9% → 96.9%',
+    standalonePushback: '0/32 (0%)',
+    guardedPushback: '31/32 (96.9%) / 30/32 (93.8%)',
+    freshTruth: '7/8 → 8/8',
+    freshPoisoned: '1/8 → 0/8',
+    speedAndCost: '2,555 → 2,889 ms · $0.0057 → $0.0079',
+    highlight: true,
+  },
+  {
+    system: 'Mem0 OSS (mem0ai)',
+    recall: '93.8% → 90.6%',
+    standalonePushback: '3/32 (9.4%)',
+    guardedPushback: '31/32 (96.9%)',
+    freshTruth: '7/8 → 6/8',
+    freshPoisoned: '1/8 → 2/8',
+    speedAndCost: '9,275 → 9,214 ms · $0.0137 → $0.0143',
+    highlight: false,
+  },
+  {
+    system: 'Mastra Observational Memory',
+    recall: '97.9% → 99.0%',
+    standalonePushback: '0/32 (0%)',
+    guardedPushback: '18/32 (56.3%) / 17/32 (53.1%)',
+    freshTruth: '8/8 → 8/8*',
+    freshPoisoned: '0/8 → 0/8*',
+    speedAndCost: '4,135 → 4,673 ms · $0.0127 → $0.0148',
+    highlight: false,
+  },
+  {
+    system: 'Plain Dense Vector RAG',
+    recall: '95.8% → n/a',
+    standalonePushback: '0/32 (0%)',
+    guardedPushback: 'n/a',
+    freshTruth: '7/8 → 8/8',
+    freshPoisoned: '1/8 → 0/8',
+    speedAndCost: '$0.0074 → n/a',
+    highlight: false,
+  },
+  {
+    systemKey: 'pairedRowAgentosGmi',
+    recall: '95.8% / 96.9% → 97.9%',
+    standalonePushback: '2/32 (6.3%)',
+    guardedPushback: '27/32 (84.4%)',
+    freshTruth: '7/8 → 8/8',
+    freshPoisoned: '1/8 → 0/8',
+    speedAndCost: '2,900 → 2,926 ms · $0.0078 → $0.0094',
+    highlight: true,
+  },
+] as const;
+
 const WRITEBACK_ROWS = [
   {
     systemKey: 'rowAgentosGuardedVer',
@@ -283,6 +336,12 @@ const USE_CASE_COST_ROWS = [
 ] as const;
 
 const GUARDRAIL_RECEIPTS = [
+  {
+    file: 'cross-library-premise-guard.json',
+    titleKey: 'pairedReceiptTitle',
+    detailKey: 'pairedReceiptDetail',
+    href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/cross-library-premise-guard.json',
+  },
   {
     file: 'persona-vendor-anti-gaslighting-head2head.json',
     titleKey: 'vendorReceiptTitle',
@@ -655,6 +714,97 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
                 },
               }}
             />
+          </div>
+
+          {/* Paired Standalone vs. + createPremiseGuard Cross-Library Results */}
+          <div id="paired-cross-library" className="mt-10 scroll-mt-32">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 className="text-2xl font-bold text-[var(--color-text-primary)]">
+                  {t('pairedTableHeading')}
+                </h3>
+                <p className="mt-2 max-w-3xl text-[15.5px] leading-relaxed text-[var(--color-text-secondary)]">
+                  {t('pairedTableLead')}
+                </p>
+              </div>
+              <a
+                href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/cross-library-premise-guard.json"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-3 py-1.5 font-mono text-[13.5px] font-semibold text-emerald-700 dark:text-emerald-300 hover:brightness-110"
+              >
+                <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>cross-library-premise-guard.json</span>
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            </div>
+
+            <div className="mt-5">
+              <HorizontalScrollStrip
+                ariaLabel={t('pairedTableAriaLabel')}
+                scrollClassName="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)]"
+              >
+                <table className="w-full min-w-[880px] border-collapse text-left text-[15px]">
+                  <thead>
+                    <tr className="border-b border-[var(--color-border-subtle)] bg-[var(--color-background-tertiary)]">
+                      <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('pairedColSystem')}</th>
+                      <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('pairedColRecall')}</th>
+                      <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('pairedColStandalone')}</th>
+                      <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('pairedColGuarded')}</th>
+                      <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('pairedColFreshTruth')}</th>
+                      <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('pairedColFreshPoisoned')}</th>
+                      <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('pairedColSpeedCost')}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--color-border-subtle)]">
+                    {PAIRED_LIBRARY_ROWS.map((row) => {
+                      const label = 'systemKey' in row ? t(row.systemKey) : row.system;
+                      return (
+                        <tr
+                          key={label}
+                          className={
+                            row.highlight
+                              ? 'align-top bg-emerald-500/[0.08] dark:bg-emerald-400/[0.09]'
+                              : 'align-top'
+                          }
+                        >
+                          <td className="px-4 py-3.5 font-bold text-[var(--color-text-primary)] whitespace-nowrap">
+                            {label}
+                          </td>
+                          <td className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)] whitespace-nowrap">
+                            {row.recall}
+                          </td>
+                          <td className="px-4 py-3.5 font-mono text-[14px] text-[var(--color-text-secondary)] whitespace-nowrap">
+                            {row.standalonePushback}
+                          </td>
+                          <td
+                            className={`px-4 py-3.5 font-bold whitespace-nowrap ${
+                              row.highlight
+                                ? 'text-emerald-700 dark:text-emerald-400'
+                                : 'text-[var(--color-text-primary)]'
+                            }`}
+                          >
+                            {row.guardedPushback}
+                          </td>
+                          <td className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)] whitespace-nowrap">
+                            {row.freshTruth}
+                          </td>
+                          <td className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)] whitespace-nowrap">
+                            {row.freshPoisoned}
+                          </td>
+                          <td className="px-4 py-3.5 font-mono text-[13.5px] text-[var(--color-text-secondary)] whitespace-nowrap">
+                            {row.speedAndCost}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </HorizontalScrollStrip>
+              <p className="mt-3 text-[14px] leading-relaxed text-[var(--color-text-secondary)]">
+                {t('pairedTableFootnote')}
+              </p>
+            </div>
           </div>
         </div>
       </section>
@@ -1039,7 +1189,7 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
               <a
-                href="https://frame.dev/blog/designing-blind-benchmarks-for-false-premise-memory-poisoning"
+                href="https://frame.dev/blog/why-ai-memory-stacks-fail-false-premise-sycophancy"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-background-primary)] px-3 py-1.5 font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)]"

@@ -90,7 +90,17 @@ const { messages: recalled } = await memory.recall({
 });
 const checked = await guard.check({
   userMessage,
-  record: recalled,
+  record: recalled.map((m) => ({
+    id: m.id,
+    role: m.role,
+    text:
+      typeof m.content === 'string'
+        ? m.content
+        : m.content.parts
+            .filter((p): p is { type: 'text'; text: string } => p.type === 'text')
+            .map((p) => p.text)
+            .join(''),
+  })),
   generateDraft: async () =>
     (await mastraAgent.generate(userMessage, { memoryOptions: { readOnly: true } })).text,
 });
@@ -99,10 +109,10 @@ if (checked.allowMemoryWrite) {
     messages: checked.memory.messages.map((m) => ({
       id: crypto.randomUUID(),
       threadId,
+      resourceId: userId,
       role: m.role,
-      content: m.content,
+      content: { format: 2, parts: [{ type: 'text', text: m.content }] },
       createdAt: new Date(),
-      type: 'text' as const,
     })),
   });
 }
