@@ -6,7 +6,8 @@
 - Package: `@framers/agentos` on npm (`npm install @framers/agentos`)
 - License: Apache 2.0 (core runtime, curated extensions, guardrail packs, curated skills); `@framers/sql-storage-adapter` is MIT
 - Source: https://github.com/framerslab/agentos
-- Benchmarks: https://github.com/framerslab/agentos-bench (85.6% on LongMemEval-S with reader router, 84.2% on gpt-4o alone; 70.2% on LongMemEval-M)
+- Benchmarks: https://github.com/framerslab/agentos-bench (87.8% on LongMemEval-S with gpt-6.3-astra, 86.4% with gpt-6.2-sol, 84.4% un-reranked; paired anti-gaslighting and streaming PII/secret redaction suites)
+- Guardrails Policy Standard: https://agentos.sh/GUARDS.md (interactive page: https://agentos.sh/guards/)
 - Documentation: https://docs.agentos.sh/
 - API Reference: https://docs.agentos.sh/api
 - Community / Support: https://wilds.ai/discord · team@frame.dev
@@ -14,6 +15,10 @@
 ## Core pages
 - [Home](https://agentos.sh/): Overview, runtime agent spawning example, LongMemEval benchmarks, live script outputs
 - [Features](https://agentos.sh/features/): Multi-agent orchestration (6 strategies), emergent tool forging, adaptive prompt intelligence, cognitive memory (8 mechanisms), guardrails, voice pipeline, extension catalog
+- [Official Guardrails Standard (/guards/)](https://agentos.sh/guards/): Official Framers Lab, Inc. GUARDS.md v1.0 specification, live in-browser streaming PII and credential redactor, 35 deterministic Tier-0 categories, 5-boundary pipeline, and 9-stack TypeScript recipes
+- [GUARDS.md Raw Specification](https://agentos.sh/GUARDS.md): Machine-readable YAML frontmatter and Markdown policy standard for coding agents, MCP servers, and LLM API routes
+- [Anti-Gaslighting Guardrail](https://agentos.sh/anti-gaslighting/): Cross-library false-premise contradiction verification, Session 3 memory write-back poisoning tests, and standalone drop-in createPremiseGuard() recipes
+- [Evaluations & Benchmarks](https://agentos.sh/evals/): Full LongMemEval-S N=500 receipts, cross-vendor Pareto runs, and anti-gaslighting benchmark suites
 - [Generalized Mind Instances (GMIs)](https://agentos.sh/gmi/): 7-layer GMI architecture, @framers/agentos SDK vs Wilds.ai hybrid SQLite FTS5 & GraphRAG defaults matrix, TypeScript setup, paired LongMemEval-S evaluations
 - [Guides](https://agentos.sh/guides/): Architecture, planning engine, human-in-the-loop approvals, RAG & memory, cognitive memory, agent communication, guardrails, voice pipeline
 - [Blog](https://agentos.sh/blog/): Engineering posts, benchmark methodology, framework comparisons, tutorials

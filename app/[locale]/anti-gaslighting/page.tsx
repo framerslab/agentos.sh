@@ -502,6 +502,14 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </a>
                 <a
+                  href={`${prefix}/guards/`}
+                  className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-cyan-500/35 bg-cyan-500/10 px-4 py-2 text-[15px] font-semibold text-cyan-700 dark:text-cyan-300 hover:brightness-110 transition-all"
+                >
+                  <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                  <span>GUARDS.md standard</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+                <a
                   href="#cost"
                   className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-4 py-2 text-[15px] font-semibold text-emerald-700 dark:text-emerald-300 hover:brightness-110 transition-all"
                 >

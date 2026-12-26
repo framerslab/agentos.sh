@@ -94,6 +94,7 @@ export default async function FeaturesPage({ params: { locale } }: Props) {
   const tGmi = await getTranslations({ locale: locale as Locale, namespace: 'gmiPage' });
   const spot = (key: string) => tGmi(`featuresSpotlight.${key}`);
   const gmiHref = locale === 'en' ? '/gmi/' : `/${locale}/gmi/`;
+  const guardsStandardHref = locale === 'en' ? '/guards/' : `/${locale}/guards/`;
   const guardrailHref = locale === 'en' ? '/anti-gaslighting/' : `/${locale}/anti-gaslighting/`;
   const evalsHref = locale === 'en' ? '/evals/' : `/${locale}/evals/`;
   return (
@@ -150,6 +151,11 @@ export default async function FeaturesPage({ params: { locale } }: Props) {
             <div className="mt-4 grid min-w-0 grid-cols-1 gap-2 min-[380px]:grid-cols-[minmax(0,2.75fr)_minmax(0,1fr)] sm:mt-5 sm:flex sm:flex-wrap sm:gap-3 lg:gap-4">
               <a href={gmiHref} className={`${SPOT_LINK} ${SPOT_PRIMARY}`}>
                 <span className="min-w-0">{spot('overview')}</span>
+                <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+              </a>
+              <a href={guardsStandardHref} className={`${SPOT_LINK} ${SPOT_SECONDARY}`}>
+                <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span className="min-w-0">GUARDS.md standard</span>
                 <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
               </a>
               <a href={guardrailHref} className={`${SPOT_LINK} ${SPOT_SECONDARY}`}>
