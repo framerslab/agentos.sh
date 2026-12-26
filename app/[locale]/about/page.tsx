@@ -196,6 +196,13 @@ export default async function AboutPage({ params: { locale } }: Props) {
           </p>
           <div className="flex flex-wrap gap-3 pt-1">
             <a
+              href={locale === 'en' ? '/guards/' : `/${locale}/guards/`}
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-emerald-500/50 bg-emerald-500/10 px-5 py-2.5 text-sm font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20 transition-colors"
+            >
+              {tFooter('guardsStandard')}
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </a>
+            <a
               href={locale === 'en' ? '/blog/active-false-premise-contradiction-guardrail-agentos/' : `/${locale}/blog/active-false-premise-contradiction-guardrail-agentos/`}
               className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[var(--color-accent-primary)] bg-violet-500/10 px-5 py-2.5 text-sm font-semibold text-[var(--color-text-link)] hover:bg-violet-500/20 transition-colors"
             >

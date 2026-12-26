@@ -369,6 +369,7 @@ export default async function LocaleLayout({
                   <li><a href="https://docs.agentos.sh" target="_blank" rel="noopener noreferrer" className="text-text-secondary hover:text-accent-primary transition-colors">{tFooter('docsGuides')}</a></li>
                   <li><a href="https://docs.agentos.sh/api" target="_blank" rel="noopener noreferrer" className="text-text-secondary hover:text-accent-primary transition-colors">{tFooter('apiReferenceTSDoc')}</a></li>
                   <li><a href={locale === 'en' ? '/gmi/' : `/${locale}/gmi/`} className="text-text-secondary hover:text-accent-primary transition-colors">{tNav('gmis')}</a></li>
+                  <li><a href={locale === 'en' ? '/guards/' : `/${locale}/guards/`} className="text-text-secondary hover:text-accent-primary transition-colors">{tFooter('guardsStandard')}</a></li>
                   <li><a href={locale === 'en' ? '/anti-gaslighting/' : `/${locale}/anti-gaslighting/`} className="text-text-secondary hover:text-accent-primary transition-colors">{tFooter('antiGaslighting')}</a></li>
                   <li><a href={locale === 'en' ? '/evals/' : `/${locale}/evals/`} className="text-text-secondary hover:text-accent-primary transition-colors">{tFooter('evals')}</a></li>
                   <li><a href="https://docs.agentos.sh/benchmarks/gmi-vs-agent" target="_blank" rel="noopener noreferrer" className="text-text-secondary hover:text-accent-primary transition-colors">{tFooter('gmiVsAgentStudy')}</a></li>

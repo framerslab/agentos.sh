@@ -119,6 +119,22 @@ export default function GuidesPage({ params }: Props) {
         {guides.length === 0 && (
           <section className="mb-12" aria-label="AgentOS guides">
             <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+              <Link
+                href={params.locale === 'en' ? '/guards/' : `/${params.locale}/guards/`}
+                className="group holographic-card flex flex-col p-6 transition-all hover:-translate-y-0.5 hover:shadow-lg"
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <div className="flex-1 min-w-0">
+                    <h2 className="text-lg font-bold text-[var(--color-text-primary)] group-hover:text-[var(--color-text-link)] transition-colors mb-2">
+                      GUARDS.md Standard
+                    </h2>
+                    <p className="text-sm leading-relaxed text-[var(--color-text-secondary)]">
+                      Framers Lab, Inc. streaming PII redaction, credential scrubbing, and memory write-check policy standard.
+                    </p>
+                  </div>
+                  <ChevronRight className="w-5 h-5 text-[var(--color-text-muted)] group-hover:text-[var(--color-text-link)] group-hover:translate-x-1 transition-all flex-shrink-0 mt-0.5" aria-hidden="true" />
+                </div>
+              </Link>
               {DOCS_SITE_GUIDES.map(guide => (
                 <a
                   key={guide.href}
