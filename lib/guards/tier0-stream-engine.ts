@@ -75,6 +75,7 @@ export interface StreamRunMetrics {
   naiveLeakCount: number;
   guardedLeakCount: number;
   singlePassLeakCount: number;
+  effectiveCheckTotal: number;
   naiveFirstEmitChar: number;
   guardedFirstEmitChar: number;
   singlePassOutput: string;
@@ -1308,6 +1309,7 @@ export function runAgentosGuardStream(
     naiveLeakCount,
     guardedLeakCount,
     singlePassLeakCount,
+    effectiveCheckTotal: effectiveCheckList.length,
     naiveFirstEmitChar,
     guardedFirstEmitChar: guardedFirstEmitChar ?? rawText.length,
     singlePassOutput,

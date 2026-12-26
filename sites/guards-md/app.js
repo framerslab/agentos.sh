@@ -701,6 +701,15 @@ function initLiveTool() {
     }
   }
 
+  function scrollDiffToEnd() {
+    diffRows.scrollTop = diffRows.scrollHeight;
+    if (diffMobilePanes) {
+      diffMobilePanes.querySelectorAll('.diff-pane-rows').forEach((el) => {
+        el.scrollTop = el.scrollHeight;
+      });
+    }
+  }
+
   function renderDiff() {
     if (activeScenario !== 'diff') {
       liveView.hidden = true;
@@ -763,12 +772,7 @@ function initLiveTool() {
       `;
     }
     if (!isEdited) {
-      diffRows.scrollTop = diffRows.scrollHeight;
-      if (diffMobilePanes) {
-        diffMobilePanes.querySelectorAll('.diff-pane-rows').forEach((el) => {
-          el.scrollTop = el.scrollHeight;
-        });
-      }
+      scrollDiffToEnd();
     }
 
     const totalTargets = res.effectiveCheckTotal;
@@ -892,6 +896,13 @@ function initLiveTool() {
     cutBtn.disabled = false;
     cutResult.textContent = '';
     renderDiff();
+  });
+
+  const mobileMq = window.matchMedia('(max-width: 960px)');
+  mobileMq.addEventListener('change', () => {
+    if (activeScenario === 'diff' && sampleText === preset.sampleInput) {
+      window.requestAnimationFrame(scrollDiffToEnd);
+    }
   });
 
   renderDiff();
