@@ -1,148 +1,151 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { ArrowDown, ArrowUp, ArrowUpDown, ExternalLink } from 'lucide-react';
-import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip';
 
-type SortKey = 'system' | 'runtime' | 'streaming' | 'diffImmunity' | 'memoryGate' | 'tier0Cost';
+type SortKey = 'name' | 'input' | 'toolCall' | 'toolOutput' | 'stream' | 'memory';
 type SortDir = 'asc' | 'desc';
 
-interface ComparisonRow {
-  id: string;
-  system: string;
-  licenseOrModel: string;
-  runtime: string;
-  runtimeRank: number;
-  streaming: string;
-  streamingRank: number;
-  diffImmunity: string;
-  diffRank: number;
-  memoryGate: string;
-  memoryRank: number;
-  tier0Cost: string;
-  costRank: number;
-  sourceLabel: string;
-  sourceHref: string;
-  highlight?: boolean;
+interface ImplementationRow {
+  name: string;
+  href: string;
+  meta: string;
+  input: string;
+  toolCall: string;
+  toolOutput: string;
+  stream: string;
+  memory: string;
 }
 
-const COMPARISON_ROWS: readonly ComparisonRow[] = [
+const IMPLEMENTATIONS: readonly ImplementationRow[] = [
   {
-    id: 'agentos',
-    system: 'AgentOS GUARDS.md Pipeline',
-    licenseOrModel: 'Apache-2.0 · Framers Lab, Inc.',
-    runtime: 'Pure TypeScript (Node, Edge, Browser)',
-    runtimeRank: 1,
-    streaming: 'Synchronous 256-char holdback (1-byte exact)',
-    streamingRank: 1,
-    diffImmunity: 'Built in (0/12 diff false alarms)',
-    diffRank: 1,
-    memoryGate: 'Built in (createPremiseGuard, 0/8 poisoning)',
-    memoryRank: 1,
-    tier0Cost: '$0 local (0.095 ms median)',
-    costRank: 1,
-    sourceLabel: 'Open benchmark receipt',
-    sourceHref:
-      'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/streaming-pii-secret-redaction.json',
-    highlight: true,
+    name: 'AgentOS',
+    href: 'https://docs.agentos.sh/guards',
+    meta: 'TypeScript · Apache-2.0',
+    input: 'Blocks or redacts',
+    toolCall: 'Blocks denied paths and secrets; tool-key vault restore',
+    toolOutput: 'Escapes forged handles and redacts',
+    stream: 'Blocks or redacts after ~300 chars (256-char holdback)',
+    memory: 'Checks disputed claims, then redacts',
   },
   {
-    id: 'presidio',
-    system: 'Microsoft Presidio',
-    licenseOrModel: 'MIT · Open source',
-    runtime: 'Python / Docker (spaCy or Transformers)',
-    runtimeRank: 2,
-    streaming: 'Request/response batch (no built-in SSE buffer)',
-    streamingRank: 4,
-    diffImmunity: 'Custom recognizers required',
-    diffRank: 4,
-    memoryGate: 'None built in',
-    memoryRank: 4,
-    tier0Cost: '$0 self-hosted (Python service)',
-    costRank: 2,
-    sourceLabel: 'Presidio docs',
-    sourceHref: 'https://data-privacy-stack.github.io/presidio/',
+    name: 'AWS Bedrock Guardrails',
+    href: 'https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-streaming.html',
+    meta: 'Managed AWS API',
+    input: 'Blocks or masks',
+    toolCall: 'Manual ApplyGuardrail call',
+    toolOutput: 'Manual ApplyGuardrail call',
+    stream: 'Sync buffers before emit; async emits before check',
+    memory: 'Grounding check only (no write gate)',
   },
   {
-    id: 'bedrock',
-    system: 'AWS Bedrock Guardrails',
-    licenseOrModel: 'Managed AWS API',
-    runtime: 'AWS cloud API (sync/async streaming)',
-    runtimeRank: 4,
-    streaming: 'Sync buffers until check; async risks partial leak',
-    streamingRank: 2,
-    diffImmunity: 'Regex rules manual; cloud PII oriented',
-    diffRank: 3,
-    memoryGate: 'Grounding check only (no memory write gate)',
-    memoryRank: 2,
-    tier0Cost: 'Metered per 1,000 text units',
-    costRank: 5,
-    sourceLabel: 'AWS streaming docs',
-    sourceHref: 'https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-streaming.html',
+    name: 'Claude Code (by hook)',
+    href: 'https://code.claude.com/docs/en/hooks',
+    meta: 'Lifecycle hooks',
+    input: 'Blocks (UserPromptSubmit)',
+    toolCall: 'Blocks or rewrites (PreToolUse)',
+    toolOutput: 'Rewrites (PostToolUse)',
+    stream: 'No (terminal display only)',
+    memory: 'By hook on file or MCP memory writes',
   },
   {
-    id: 'llamafirewall',
-    system: 'Meta LlamaFirewall',
-    licenseOrModel: 'MIT · Open source',
-    runtime: 'Python (PromptGuard2, AlignmentCheck, CodeShield)',
-    runtimeRank: 3,
-    streaming: 'Turn and trace scanning (not 1-byte SSE)',
-    streamingRank: 3,
-    diffImmunity: 'CodeShield scans code; not a PII/diff filter',
-    diffRank: 2,
-    memoryGate: 'Trace alignment only (no write-back gate)',
-    memoryRank: 3,
-    tier0Cost: '$0 self-hosted (GPU / ML weights)',
-    costRank: 3,
-    sourceLabel: 'LlamaFirewall docs',
-    sourceHref: 'https://meta-llama.github.io/PurpleLlama/LlamaFirewall/',
+    name: 'Cloudflare AI Gateway DLP',
+    href: 'https://developers.cloudflare.com/ai-gateway/features/dlp/',
+    meta: 'Edge HTTP proxy',
+    input: 'Blocks or logs',
+    toolCall: 'Blocks on routed requests',
+    toolOutput: 'Blocks on routed responses',
+    stream: 'Buffers full reply before checking',
+    memory: 'No (HTTP proxy layer only)',
   },
   {
-    id: 'cloudflare',
-    system: 'Cloudflare AI Gateway DLP',
-    licenseOrModel: 'Managed gateway add-on',
-    runtime: 'Edge HTTP proxy',
-    runtimeRank: 5,
-    streaming: 'Proxy inspection on routed traffic',
-    streamingRank: 3,
-    diffImmunity: 'Enterprise DLP profiles',
-    diffRank: 3,
-    memoryGate: 'None built in',
-    memoryRank: 4,
-    tier0Cost: 'Cloudflare plan + Zero Trust DLP',
-    costRank: 4,
-    sourceLabel: 'Cloudflare docs',
-    sourceHref: 'https://developers.cloudflare.com/ai-gateway/features/guardrails/',
+    name: 'Codex (by hook)',
+    href: 'https://learn.chatgpt.com/docs/hooks',
+    meta: 'Lifecycle hooks',
+    input: 'Blocks (UserPromptSubmit)',
+    toolCall: 'Blocks or rewrites (PreToolUse)',
+    toolOutput: 'Replaces output message (PostToolUse)',
+    stream: 'No',
+    memory: 'No built-in gate (custom hooks only)',
   },
   {
-    id: 'lakera',
-    system: 'Check Point / Lakera Guard',
-    licenseOrModel: 'Managed REST API',
-    runtime: 'Hosted REST API (non-streaming endpoint)',
-    runtimeRank: 6,
-    streaming: 'Whole-message REST check',
-    streamingRank: 5,
-    diffImmunity: 'API policy profiles',
-    diffRank: 4,
-    memoryGate: 'None built in',
-    memoryRank: 4,
-    tier0Cost: 'SaaS subscription / metered API',
-    costRank: 6,
-    sourceLabel: 'Lakera API docs',
-    sourceHref: 'https://docs.lakera.ai/docs/api/guard.md',
+    name: 'Grok Build (formerly Cursor, by hook)',
+    href: 'https://docs.grok.com/build/agents-window/hooks',
+    meta: 'Lifecycle hooks',
+    input: 'Blocks (beforeSubmitPrompt)',
+    toolCall: 'Blocks or rewrites (beforeShell/MCP/ReadFile)',
+    toolOutput: 'MCP tool results only (afterMCPExecution)',
+    stream: 'No',
+    memory: 'No built-in gate',
+  },
+  {
+    name: 'LangChain / LangGraph',
+    href: 'https://docs.langchain.com/oss/python/langchain/guardrails',
+    meta: 'Python / TypeScript · MIT',
+    input: 'Blocks or redacts (PIIMiddleware)',
+    toolCall: 'Blocks or redacts (wrap_tool_call)',
+    toolOutput: 'Redacts (wrap_tool_call post-step)',
+    stream: 'Post-generation (no 256-char SSE lookahead)',
+    memory: 'Custom graph node only',
+  },
+  {
+    name: 'LlamaFirewall',
+    href: 'https://meta-llama.github.io/PurpleLlama/LlamaFirewall/',
+    meta: 'Python · MIT',
+    input: 'Blocks (PromptGuard 2 / regex)',
+    toolCall: 'Blocks (AlignmentCheck / CodeShield)',
+    toolOutput: 'Scans tool results',
+    stream: 'Turn and trace scanning (not SSE lookahead)',
+    memory: 'No built-in write gate',
+  },
+  {
+    name: 'Mastra Processors',
+    href: 'https://mastra.ai/docs/agents/processors',
+    meta: 'TypeScript · Apache-2.0',
+    input: 'Blocks or redacts (PIIDetector)',
+    toolCall: 'Custom tool wrapper',
+    toolOutput: 'Custom tool wrapper',
+    stream: 'Output stream processor hook',
+    memory: 'Read-only flag; no claim verifier built in',
+  },
+  {
+    name: 'NeMo Guardrails',
+    href: 'https://docs.nvidia.com/nemo/guardrails/configure-guardrails/yaml-schema/streaming/output-rail-streaming',
+    meta: 'Python · Apache-2.0',
+    input: 'Blocks or rewrites (input rails)',
+    toolCall: 'Blocks (execution rails)',
+    toolOutput: 'Blocks or rewrites (retrieval rails)',
+    stream: 'Chunked output rails (shows text first by default)',
+    memory: 'No built-in write gate',
+  },
+  {
+    name: 'OpenAI Agents SDK',
+    href: 'https://openai.github.io/openai-agents-python/guardrails/',
+    meta: 'Python / TypeScript · MIT',
+    input: 'Blocks via tripwire (InputGuardrail)',
+    toolCall: 'Blocks (ToolInputGuardrail)',
+    toolOutput: 'Blocks (ToolOutputGuardrail)',
+    stream: 'Runs on completed output (OutputGuardrail)',
+    memory: 'No built-in write gate',
+  },
+  {
+    name: 'Presidio (Data Privacy Stack)',
+    href: 'https://github.com/data-privacy-stack/presidio',
+    meta: 'Python / Docker · MIT',
+    input: 'Redacts or anonymizes',
+    toolCall: 'Custom wrapper around Analyzer/Anonymizer',
+    toolOutput: 'Custom wrapper around Analyzer/Anonymizer',
+    stream: 'Request/response batch (no SSE holdback)',
+    memory: 'No built-in write gate',
   },
 ];
 
 export interface GuardsComparisonTableLabels {
-  stripAriaLabel: string;
   colSystem: string;
-  colRuntime: string;
-  colStreaming: string;
-  colDiffImmunity: string;
-  colMemoryGate: string;
-  colTier0Cost: string;
-  colSource: string;
-  sortHint: string;
+  colInput: string;
+  colToolCall: string;
+  colToolOutput: string;
+  colStream: string;
+  colMemory: string;
 }
 
 export interface GuardsComparisonTableProps {
@@ -150,7 +153,7 @@ export interface GuardsComparisonTableProps {
 }
 
 export function GuardsComparisonTable({ labels }: GuardsComparisonTableProps) {
-  const [sortKey, setSortKey] = useState<SortKey>('streaming');
+  const [sortKey, setSortKey] = useState<SortKey>('name');
   const [sortDir, setSortDir] = useState<SortDir>('asc');
 
   const toggleSort = (key: SortKey) => {
@@ -164,134 +167,147 @@ export function GuardsComparisonTable({ labels }: GuardsComparisonTableProps) {
 
   const sortedRows = useMemo(() => {
     const dir = sortDir === 'asc' ? 1 : -1;
-    return [...COMPARISON_ROWS].sort((a, b) => {
-      switch (sortKey) {
-        case 'system':
-          return a.system.localeCompare(b.system) * dir;
-        case 'runtime':
-          return (a.runtimeRank - b.runtimeRank) * dir;
-        case 'streaming':
-          return (a.streamingRank - b.streamingRank) * dir;
-        case 'diffImmunity':
-          return (a.diffRank - b.diffRank) * dir;
-        case 'memoryGate':
-          return (a.memoryRank - b.memoryRank) * dir;
-        case 'tier0Cost':
-          return (a.costRank - b.costRank) * dir;
-        default:
-          return 0;
-      }
-    });
+    return [...IMPLEMENTATIONS].sort((a, b) => a[sortKey].localeCompare(b[sortKey]) * dir);
   }, [sortKey, sortDir]);
 
-  const renderSortIcon = (key: SortKey) => {
-    if (sortKey !== key) {
-      return <ArrowUpDown className="h-3.5 w-3.5 shrink-0 opacity-60" aria-hidden="true" />;
-    }
-    return sortDir === 'asc' ? (
-      <ArrowUp className="h-3.5 w-3.5 shrink-0 text-emerald-500 dark:text-emerald-400" aria-hidden="true" />
-    ) : (
-      <ArrowDown className="h-3.5 w-3.5 shrink-0 text-emerald-500 dark:text-emerald-400" aria-hidden="true" />
-    );
-  };
-
-  const ariaSortFor = (key: SortKey): 'ascending' | 'descending' | 'none' => {
-    if (sortKey !== key) return 'none';
-    return sortDir === 'asc' ? 'ascending' : 'descending';
-  };
-
   const columns: ReadonlyArray<{ key: SortKey; label: string }> = [
-    { key: 'system', label: labels.colSystem },
-    { key: 'runtime', label: labels.colRuntime },
-    { key: 'streaming', label: labels.colStreaming },
-    { key: 'diffImmunity', label: labels.colDiffImmunity },
-    { key: 'memoryGate', label: labels.colMemoryGate },
-    { key: 'tier0Cost', label: labels.colTier0Cost },
+    { key: 'name', label: labels.colSystem },
+    { key: 'input', label: labels.colInput },
+    { key: 'toolCall', label: labels.colToolCall },
+    { key: 'toolOutput', label: labels.colToolOutput },
+    { key: 'stream', label: labels.colStream },
+    { key: 'memory', label: labels.colMemory },
   ];
 
+  const indicator = (key: SortKey) => {
+    if (sortKey !== key) return '↕';
+    return sortDir === 'asc' ? '↑' : '↓';
+  };
+
   return (
-    <div className="space-y-2.5">
-      <p className="m-0 text-sm text-[var(--color-text-secondary)]">{labels.sortHint}</p>
-      <HorizontalScrollStrip
-        ariaLabel={labels.stripAriaLabel}
-        className="rounded-2xl border border-[var(--color-border-primary)] bg-[var(--color-background-card)] shadow-lg"
-        scrollClassName="rounded-2xl"
-        stepPx={320}
-      >
-        <table className="w-full min-w-[920px] border-collapse text-left">
+    <div>
+      {/* Desktop hairline table */}
+      <div className="hidden overflow-x-auto lg:block">
+        <table className="w-full border-collapse text-left text-[16px]">
           <thead>
-            <tr className="border-b border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)]">
+            <tr className="border-b border-[var(--color-text-primary)]">
               {columns.map((col) => (
                 <th
                   key={col.key}
                   scope="col"
-                  aria-sort={ariaSortFor(col.key)}
-                  className="p-0 align-middle"
+                  aria-sort={sortKey !== col.key ? 'none' : sortDir === 'asc' ? 'ascending' : 'descending'}
+                  className="p-0 pr-4 align-bottom last:pr-0"
                 >
                   <button
                     type="button"
                     onClick={() => toggleSort(col.key)}
-                    className="flex min-h-[48px] w-full items-center gap-1.5 px-4 py-3 text-left text-[14px] font-bold tracking-tight text-[var(--color-text-primary)] hover:text-[var(--color-text-link)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-accent-primary)]"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 py-2.5 text-left font-semibold text-[var(--color-text-primary)] hover:underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-text-primary)]"
                   >
                     <span>{col.label}</span>
-                    {renderSortIcon(col.key)}
+                    <span className="text-[14px] text-[var(--color-text-secondary)]" aria-hidden="true">
+                      {indicator(col.key)}
+                    </span>
                   </button>
                 </th>
               ))}
-              <th scope="col" className="px-4 py-3 text-[14px] font-bold text-[var(--color-text-primary)]">
-                {labels.colSource}
-              </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[var(--color-border-subtle)]">
+          <tbody className="divide-y divide-[var(--color-border-primary)]">
             {sortedRows.map((row) => (
-              <tr
-                key={row.id}
-                className={
-                  row.highlight
-                    ? 'bg-emerald-500/[0.07] dark:bg-emerald-400/[0.08]'
-                    : 'hover:bg-[var(--color-background-secondary)]/60 transition-colors'
-                }
-              >
-                <td className="px-4 py-3.5 align-top">
-                  <div className="text-[15px] font-bold text-[var(--color-text-primary)]">
-                    {row.system}
-                  </div>
-                  <div className="mt-0.5 text-[14px] text-[var(--color-text-secondary)]">
-                    {row.licenseOrModel}
-                  </div>
-                </td>
-                <td className="px-4 py-3.5 align-top text-[15px] text-[var(--color-text-primary)]">
-                  {row.runtime}
-                </td>
-                <td className="px-4 py-3.5 align-top text-[15px] font-medium text-[var(--color-text-primary)]">
-                  {row.streaming}
-                </td>
-                <td className="px-4 py-3.5 align-top text-[15px] text-[var(--color-text-primary)]">
-                  {row.diffImmunity}
-                </td>
-                <td className="px-4 py-3.5 align-top text-[15px] text-[var(--color-text-primary)]">
-                  {row.memoryGate}
-                </td>
-                <td className="px-4 py-3.5 align-top text-[15px] text-[var(--color-text-primary)]">
-                  {row.tier0Cost}
-                </td>
-                <td className="px-4 py-3.5 align-top whitespace-nowrap">
+              <tr key={row.name}>
+                <td className="py-3.5 pr-4 align-top">
                   <a
-                    href={row.sourceHref}
+                    href={row.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[44px] items-center gap-1.5 text-[14px] font-semibold text-[var(--color-text-link)] hover:underline"
+                    className="font-semibold text-[var(--color-text-link)] underline underline-offset-4 hover:opacity-80"
                   >
-                    <span>{row.sourceLabel}</span>
-                    <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    {row.name}
                   </a>
+                  <div className="mt-0.5 text-[15px] text-[var(--color-text-secondary)]">
+                    {row.meta}
+                  </div>
                 </td>
+                <td className="py-3.5 pr-4 align-top text-[var(--color-text-primary)]">{row.input}</td>
+                <td className="py-3.5 pr-4 align-top text-[var(--color-text-primary)]">{row.toolCall}</td>
+                <td className="py-3.5 pr-4 align-top text-[var(--color-text-primary)]">{row.toolOutput}</td>
+                <td className="py-3.5 pr-4 align-top text-[var(--color-text-primary)]">{row.stream}</td>
+                <td className="py-3.5 align-top text-[var(--color-text-primary)]">{row.memory}</td>
               </tr>
             ))}
           </tbody>
         </table>
-      </HorizontalScrollStrip>
+      </div>
+
+      {/* Narrow-screen sort controls + stacked blocks (< 1024px) */}
+      <div className="mb-3.5 flex flex-wrap items-center gap-2.5 lg:hidden">
+        <label htmlFor="guards-impl-sort-select" className="text-[15px] font-semibold text-[var(--color-text-secondary)]">
+          Sort by
+        </label>
+        <select
+          id="guards-impl-sort-select"
+          value={sortKey}
+          onChange={(e) => {
+            setSortKey(e.target.value as SortKey);
+            setSortDir('asc');
+          }}
+          className="min-h-[44px] rounded-[4px] border border-[#5B7396] dark:border-[#6F86B5] bg-[var(--color-background-primary)] px-3 text-[16px] font-semibold text-[var(--color-text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--color-text-primary)]"
+        >
+          {columns.map((col) => (
+            <option key={col.key} value={col.key}>
+              {col.label}
+            </option>
+          ))}
+        </select>
+        <button
+          type="button"
+          onClick={() => setSortDir((prev) => (prev === 'asc' ? 'desc' : 'asc'))}
+          aria-label="Toggle sort direction"
+          className="min-h-[44px] rounded-[4px] border border-[#5B7396] dark:border-[#6F86B5] bg-[var(--color-background-primary)] px-3 text-[15px] font-semibold text-[var(--color-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-text-primary)]"
+        >
+          {sortDir === 'asc' ? 'Ascending ↑' : 'Descending ↓'}
+        </button>
+      </div>
+
+      <div className="divide-y divide-[var(--color-border-primary)] border-t border-b border-[var(--color-border-primary)] lg:hidden">
+        {sortedRows.map((row) => (
+          <article key={row.name} className="py-4 space-y-2.5">
+            <div>
+              <a
+                href={row.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[18px] font-semibold text-[var(--color-text-link)] underline underline-offset-4"
+              >
+                {row.name}
+              </a>
+              <div className="text-[15px] text-[var(--color-text-secondary)]">{row.meta}</div>
+            </div>
+            <dl className="m-0 grid gap-2 text-[15px]">
+              <div>
+                <dt className="font-semibold text-[var(--color-text-secondary)]">{labels.colInput}</dt>
+                <dd className="m-0 text-[var(--color-text-primary)]">{row.input}</dd>
+              </div>
+              <div>
+                <dt className="font-semibold text-[var(--color-text-secondary)]">{labels.colToolCall}</dt>
+                <dd className="m-0 text-[var(--color-text-primary)]">{row.toolCall}</dd>
+              </div>
+              <div>
+                <dt className="font-semibold text-[var(--color-text-secondary)]">{labels.colToolOutput}</dt>
+                <dd className="m-0 text-[var(--color-text-primary)]">{row.toolOutput}</dd>
+              </div>
+              <div>
+                <dt className="font-semibold text-[var(--color-text-secondary)]">{labels.colStream}</dt>
+                <dd className="m-0 text-[var(--color-text-primary)]">{row.stream}</dd>
+              </div>
+              <div>
+                <dt className="font-semibold text-[var(--color-text-secondary)]">{labels.colMemory}</dt>
+                <dd className="m-0 text-[var(--color-text-primary)]">{row.memory}</dd>
+              </div>
+            </dl>
+          </article>
+        ))}
+      </div>
     </div>
   );
 }

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GUARDS.md 1.0 Specification</title>
+  <meta name="description" content="Complete GUARDS.md 1.0 file format specification: YAML frontmatter schema, five runtime boundaries, monotonic inheritance, streaming lookahead contract, and session vault invariants." />
+  <link rel="canonical" href="https://guards.md/spec/" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="frame header-inner">
+      <a class="wordmark" href="/">GUARDS.md</a>
+      <div class="header-nav-group">
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="/">Overview</a>
+          <a href="/GUARDS.md">Raw template</a>
+          <a href="https://agentos.sh/guards/">AgentOS reference</a>
+          <a href="https://docs.agentos.sh/guards">API docs</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero-section">
+      <div class="frame">
+        <h1>GUARDS.md 1.0 Specification</h1>
+        <p class="prose">
+          <code>GUARDS.md</code> is an open, runtime-agnostic policy file committed at the root of
+          a repository alongside <code>AGENTS.md</code> and <code>llms.txt</code>. Parsers and
+          middleware enforce the YAML frontmatter between the opening and closing <code>---</code>
+          delimiters. Any Markdown below the frontmatter is human and agent guidance.
+        </p>
+        <div class="hero-actions">
+          <a href="/GUARDS.md" class="btn btn-solid">Download raw GUARDS.md</a>
+          <a href="/" class="btn btn-quiet">Back to overview</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="spec-section">
+      <div class="frame">
+        <h2>1. File layout and strict parsing</h2>
+        <p class="prose">
+          A conformant parser reads UTF-8 YAML frontmatter enclosed by <code>---</code> lines at
+          the start of the file. Unknown keys in top-level or nested sections must produce a parse
+          error rather than silently falling back to weaker defaults (for example, a typo such as
+          <code>toolcall: block</code> must fail closed instead of leaving <code>block_secrets</code> active).
+        </p>
+        <ul class="plain-list">
+          <li><code>guards_spec</code> (required string): specification version, currently <code>"1.0"</code>.</li>
+          <li><code>mode</code> (optional string): <code>"enforce"</code> (default) or <code>"dry-run"</code>.</li>
+          <li><code>allow_subdir_relax</code> (optional boolean): default <code>false</code>.</li>
+          <li><code>boundaries</code> (object): actions for <code>input</code>, <code>tool_call</code>, <code>tool_output</code>, <code>stream_output</code>, and <code>memory_write</code>.</li>
+          <li><code>pii_redaction</code> (object): <code>enabled</code>, <code>presets</code> (<code>secrets</code>, <code>pii</code>, <code>financial</code>, <code>clinical</code>), <code>style</code> (<code>placeholder</code>, <code>indexed-placeholder</code>, <code>mask</code>, <code>hash</code>), <code>code_diff_immunity</code>, <code>holdback_chars</code>, <code>max_token_chars</code>, <code>max_block_chars</code>, <code>vault_enabled</code>, <code>vault_allow_tools</code>, <code>deny_paths</code>, <code>allowlist</code>, and <code>denylist</code>.</li>
+          <li><code>premise_guard</code> (object): <code>enabled</code>, <code>cue_gate</code>, <code>min_confidence</code>, <code>revisions</code>, and <code>fail_open</code>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="spec-section">
+      <div class="frame">
+        <h2>2. Boundary action orders and inheritance</h2>
+        <p class="prose">
+          Subdirectory files (such as <code>packages/payments/GUARDS.md</code>) merge with ancestor
+          files. When <code>allow_subdir_relax</code> is <code>false</code> (the default), merging
+          is strictly tightening:
+        </p>
+        <ul class="plain-list">
+          <li><code>mode</code>: <code>dry-run</code> may tighten to <code>enforce</code>; <code>enforce</code> never relaxes to <code>dry-run</code>.</li>
+          <li><code>input</code>, <code>tool_output</code>, and <code>stream_output</code>: <code>off &lt; flag &lt; redact &lt; block</code>.</li>
+          <li><code>tool_call</code>: <code>off &lt; flag &lt; block_secrets &lt; redact &lt; block</code>.</li>
+          <li><code>memory_write</code>: <code>off &lt; flag &lt; redact &lt; verify_and_redact &lt; block</code>.</li>
+          <li><code>deny_paths</code>, <code>denylist</code>, and <code>presets</code>: union of parent and child.</li>
+          <li><code>allowlist</code> and <code>vault_allow_tools</code>: intersection of parent and child (an empty parent map denies all vault restoration).</li>
+          <li><code>holdback_chars</code>, <code>max_token_chars</code>, and <code>max_block_chars</code>: maximum of parent and child.</li>
+          <li><code>allow_subdir_relax</code>: logical AND of parent and child so a child cannot authorize grandchildren to relax rules.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="spec-section">
+      <div class="frame">
+        <h2>3. Streaming equivalence contract</h2>
+        <p class="prose">
+          A conformant streaming redactor wrapping arbitrary character chunks must emit the same
+          redacted output as scanning the full reply in one pass:
+        </p>
+        <ul class="plain-list">
+          <li>Retain at least 96 characters of already-emitted left context for cue-gated patterns without re-emitting flushed text.</li>
+          <li>Hold back <code>holdback_chars</code> (default 256) of trailing characters, extending greedily up to <code>max_token_chars</code> (default 2048) when a token or multi-part secret anchor touches the right edge.</li>
+          <li>Drain oversized unclosed PEM blocks fail-closed once they reach <code>max_block_chars</code> (default 4096), emitting <code>[PEM_PRIVATE_KEY_REDACTED]</code> immediately and discarding bytes until the closing <code>-----END ... PRIVATE KEY-----</code> marker or EOF.</li>
+          <li>Never split a UTF-16 surrogate pair across an emit cut.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="spec-section">
+      <div class="frame">
+        <h2>4. Session vault and memory invariants</h2>
+        <ul class="plain-list">
+          <li><strong>Secrets are never vaulted:</strong> all 18 credential categories always emit one-way <code>[&lt;CATEGORY&gt;_REDACTED]</code>.</li>
+          <li><strong>Per-session handles:</strong> vaulted PII uses random per-session hex nonces (for example <code>[EMAIL_a7f2_1]</code>) and restores only on explicit tool-name and argument-path allowlists. Unlisted calls fail closed.</li>
+          <li><strong>Untrusted handle escaping:</strong> literal handle strings arriving in user input or tool output are escaped before scanning so prompt injection cannot echo active handles.</li>
+          <li><strong>Unindexed persistence:</strong> before saving turns to long-term memory, secrets are scrubbed and session handles normalize to unindexed placeholders such as <code>[EMAIL]</code> and <code>[PHONE]</code>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="spec-section">
+      <div class="frame">
+        <h2>5. Related conventions and maintenance</h2>
+        <p class="prose">
+          <code>GUARDRAILS.md</code> (<a href="https://guardrails.md/" target="_blank" rel="noopener noreferrer">guardrails.md</a>)
+          also targets coding agents via hook adapters to block sensitive file reads and shell
+          actions. <code>GUARDS.md</code> covers those file-path blocks and adds portable rules for
+          text redaction across inputs, tool outputs, streamed replies, and memory writes.
+        </p>
+        <p class="steward-line">
+          Framers Lab, Inc. wrote <code>GUARDS.md</code> 1.0 and maintains it under the Apache-2.0 license.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="frame footer-inner">
+      <span>GUARDS.md 1.0 (Apache-2.0)</span>
+      <div class="footer-links">
+        <a href="/">Overview</a>
+        <a href="/GUARDS.md">GUARDS.md</a>
+        <a href="https://agentos.sh/guards/">AgentOS</a>
+        <a href="/privacy/">Privacy</a>
+        <a href="/terms/">Terms</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

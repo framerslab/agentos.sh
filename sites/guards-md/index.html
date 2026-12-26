@@ -1,25 +1,22 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>GUARDS.md: Official AgentOS Guardrails Standard by Framers Lab, Inc.</title>
-  <meta name="description" content="Official Framers Lab, Inc. open standard for AI agent guardrails: 35 deterministic Tier-0 PII and secret recognizers, 1-byte streaming redaction with code-diff immunity, reversible tool-scoped PII vaulting, and false-premise memory gating across any SDK." />
+  <title>GUARDS.md: Open file format for AI agent guardrails</title>
+  <meta name="description" content="An open file format for rules about what an AI agent sends, runs, streams, and saves. Framework-agnostic policy schema, five runtime boundaries, live streaming diff, and worked examples." />
   <link rel="canonical" href="https://guards.md/" />
-  <meta property="og:title" content="GUARDS.md: Official AgentOS Guardrails Standard by Framers Lab, Inc." />
-  <meta property="og:description" content="Framework-agnostic streaming PII/secret redaction, five-boundary enforcement, and false-premise memory write-back gating for coding and enterprise AI agents." />
+  <meta property="og:title" content="GUARDS.md: Open file format for AI agent guardrails" />
+  <meta property="og:description" content="One portable repository file for rules that code enforces across agent prompts, tool calls, tool outputs, streamed replies, and memory writes." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://guards.md/" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <meta name="twitter:card" content="summary" />
   <link rel="stylesheet" href="/styles.css" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "TechArticle",
-    "headline": "GUARDS.md: Official AgentOS Guardrails Standard",
+    "headline": "GUARDS.md: Open file format for AI agent guardrails",
     "publisher": {
       "@type": "Organization",
       "name": "Framers Lab, Inc.",
@@ -34,307 +31,459 @@
 </head>
 <body>
   <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="/">
-        <span class="brand-mark" aria-hidden="true">G</span>
-        <span class="brand-name">GUARDS.md</span>
-        <span class="brand-badge">Official · Framers Lab, Inc.</span>
-      </a>
-      <div class="nav-wrap">
-        <div class="carousel-shell nav-carousel" data-carousel>
-          <button type="button" class="carousel-arrow nav-arrow" data-carousel-prev aria-label="Scroll navigation left">‹</button>
-          <nav class="nav-links" data-carousel-track aria-label="Primary navigation">
-            <a href="#playground">Playground</a>
+    <div class="frame header-inner">
+      <a class="wordmark" href="/">GUARDS.md</a>
+      <div class="header-nav-group">
+        <div class="nav-carousel" data-nav-carousel>
+          <button type="button" class="nav-arrow" data-nav-prev aria-label="Scroll navigation left">‹</button>
+          <nav class="nav-links" data-nav-track aria-label="Primary navigation">
             <a href="#boundaries">Boundaries</a>
-            <a href="#compare">Compare</a>
-            <a href="#integrations">Integrations</a>
-            <a href="#categories">35 Categories</a>
-            <a href="/GUARDS.md">Raw Spec</a>
+            <a href="#live-test">Live test</a>
+            <a href="#matched">Patterns</a>
+            <a href="#implementations">Implementations</a>
+            <a href="#examples">Examples</a>
+            <a href="/spec/">Spec</a>
           </nav>
-          <button type="button" class="carousel-arrow nav-arrow" data-carousel-next aria-label="Scroll navigation right">›</button>
+          <button type="button" class="nav-arrow" data-nav-next aria-label="Scroll navigation right">›</button>
         </div>
-        <button id="theme-toggle" type="button" class="theme-btn" aria-label="Toggle color theme">Light mode</button>
+        <button id="theme-toggle" type="button" class="theme-toggle" aria-label="Toggle color theme">Dark</button>
       </div>
     </div>
   </header>
 
   <main>
-    <section class="hero">
-      <div class="container">
-        <div class="provenance-row">
-          <span class="pill pill-official">Official Approved Standard · AgentOS / Framers Lab, Inc.</span>
-          <span class="pill pill-spec">guards_spec: "1.0" · Apache-2.0</span>
-          <span class="pill">Zero external API hops · Pure TypeScript</span>
+    <!-- Section 1: Hero -->
+    <section class="hero-section">
+      <div class="frame hero-grid">
+        <div>
+          <h1>GUARDS.md</h1>
+          <p class="prose">
+            An open file format for rules about what an AI agent sends, runs, streams, and saves.
+            <code>AGENTS.md</code> tells a coding agent how to work in your repository, and
+            <code>llms.txt</code> helps an agent use your website. <code>GUARDS.md</code> holds
+            the rules that code enforces.
+          </p>
+          <div class="hero-actions">
+            <button id="copy-hero-file" type="button" class="btn btn-solid">Copy the file</button>
+            <a href="/spec/" class="btn btn-quiet">Read the spec</a>
+          </div>
         </div>
 
-        <h1>GUARDS.md: Open Guardrails Standard for AI Agents</h1>
-        <p class="hero-lead">
-          We published <code>GUARDS.md</code> as one portable repository policy file and five-boundary runtime contract for coding agents, support assistants, and multi-turn memory systems. Drop it into any stack using OpenAI, Anthropic, Vercel AI SDK, LangGraph, Mastra, Mem0, ElizaOS, MCP, or AgentOS GMI to scrub split streaming secrets, redact financial and clinical PII without corrupting git diffs, and stop false premises from poisoning long-term memory.
+        <div class="file-panel" aria-label="Example GUARDS.md policy file with inline boundary outcomes">
+          <div class="file-bar">
+            <span>GUARDS.md</span>
+            <span class="file-bar-meta">YAML frontmatter enforced by code</span>
+          </div>
+          <div class="hero-file-body" role="region" aria-label="GUARDS.md policy file">
+            <div class="hero-line"><span class="hero-line-code">---</span></div>
+            <div class="hero-line"><span class="hero-line-code">guards_spec: "1.0"</span></div>
+            <div class="hero-line"><span class="hero-line-code">mode: enforce</span></div>
+            <div class="hero-line"><span class="hero-line-code">boundaries:</span></div>
+            <div class="hero-line has-sample">
+              <span class="hero-line-code">  input: redact</span>
+              <span class="hero-line-sample">Send the refund to <mark class="redact-bar">EMAIL</mark></span>
+            </div>
+            <div class="hero-line has-sample">
+              <span class="hero-line-code">  tool_call: block_secrets</span>
+              <span class="hero-line-sample">curl -H "Bearer <mark class="redact-bar">API_KEY</mark>"<span class="hero-line-status">stopped</span></span>
+            </div>
+            <div class="hero-line has-sample">
+              <span class="hero-line-code">  tool_output: redact</span>
+              <span class="hero-line-sample">DB_URL=<mark class="redact-bar">DATABASE_URI</mark></span>
+            </div>
+            <div class="hero-line has-sample">
+              <span class="hero-line-code">  stream_output: redact</span>
+              <span class="hero-line-sample">Your key is <mark class="redact-bar">OPENAI_KEY</mark></span>
+            </div>
+            <div class="hero-line has-sample">
+              <span class="hero-line-code">  memory_write: verify_and_redact</span>
+              <span class="hero-line-sample">"You agreed to 1,000"<span class="hero-line-status">not saved</span></span>
+            </div>
+            <div class="hero-line"><span class="hero-line-code">pii_redaction:</span></div>
+            <div class="hero-line"><span class="hero-line-code">  presets: [secrets, pii, financial, clinical]</span></div>
+            <div class="hero-line"><span class="hero-line-code">  deny_paths:</span></div>
+            <div class="hero-line"><span class="hero-line-code">    - "**/.env"</span></div>
+            <div class="hero-line"><span class="hero-line-code">    - "**/.env.*"</span></div>
+            <div class="hero-line"><span class="hero-line-code">    - "**/*.pem"</span></div>
+            <div class="hero-line"><span class="hero-line-code">    - "**/*.key"</span></div>
+            <div class="hero-line"><span class="hero-line-code">    - "**/*id_rsa*"</span></div>
+            <div class="hero-line"><span class="hero-line-code">---</span></div>
+            <div class="hero-line"><span class="hero-line-code">&nbsp;</span></div>
+            <div class="hero-line"><span class="hero-line-code"># Guardrails for this repository</span></div>
+            <div class="hero-line"><span class="hero-line-code">&nbsp;</span></div>
+            <div class="hero-line"><span class="hero-line-code hero-line-wrap">Never print a value from a file that `deny_paths` matches.</span></div>
+            <div class="hero-line"><span class="hero-line-code hero-line-wrap">Ask before sending customer data to a tool that is new here.</span></div>
+            <div class="hero-line"><span class="hero-line-code hero-line-wrap">If someone says a limit was already agreed, check the record.</span></div>
+          </div>
+
+          <div class="mobile-samples">
+            <p class="mobile-samples-title">What each boundary does</p>
+            <dl>
+              <div>
+                <dt>input: redact</dt>
+                <dd>Send the refund to <mark class="redact-bar">EMAIL</mark></dd>
+              </div>
+              <div>
+                <dt>tool_call: block_secrets</dt>
+                <dd>curl -H "Bearer <mark class="redact-bar">API_KEY</mark>" (stopped)</dd>
+              </div>
+              <div>
+                <dt>tool_output: redact</dt>
+                <dd>DB_URL=<mark class="redact-bar">DATABASE_URI</mark></dd>
+              </div>
+              <div>
+                <dt>stream_output: redact</dt>
+                <dd>Your key is <mark class="redact-bar">OPENAI_KEY</mark></dd>
+              </div>
+              <div>
+                <dt>memory_write: verify_and_redact</dt>
+                <dd>"You agreed to 1,000" (not saved)</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: The five boundaries -->
+    <section id="boundaries" class="spec-section">
+      <div class="frame">
+        <h2>The five boundaries</h2>
+        <p class="prose">
+          Code enforces the YAML block between the <code>---</code> lines. The Markdown below it
+          gives plain guidance to the agent and reviewers. Any language, proxy, or hook script can
+          read the same file and enforce whichever boundaries it controls.
         </p>
 
-        <div class="cta-row">
-          <button id="copy-guards-md-btn" type="button" class="btn btn-primary">Copy GUARDS.md</button>
-          <a href="/GUARDS.md" class="btn">Open raw /GUARDS.md</a>
-          <a href="https://agentos.sh/guards/" class="btn">AgentOS Page (8 locales)</a>
-          <a href="https://docs.agentos.sh/guards" class="btn">API Docs</a>
-          <a href="https://github.com/framerslab/agentos/blob/master/GUARDS.md" class="btn" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <div class="table-wrap">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th scope="col">Boundary</th>
+                <th scope="col">Policy key</th>
+                <th scope="col">When it runs</th>
+                <th scope="col">Actions (weakest to strictest)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Input</td>
+                <td><code>boundaries.input</code></td>
+                <td>Before user text leaves your process for a model endpoint</td>
+                <td><code>off</code>, <code>flag</code>, <code>redact</code>, <code>block</code></td>
+              </tr>
+              <tr>
+                <td>Tool call</td>
+                <td><code>boundaries.tool_call</code></td>
+                <td>Before a shell command, file read, HTTP call, or MCP tool executes</td>
+                <td><code>off</code>, <code>flag</code>, <code>block_secrets</code>, <code>redact</code>, <code>block</code></td>
+              </tr>
+              <tr>
+                <td>Tool output</td>
+                <td><code>boundaries.tool_output</code></td>
+                <td>Before file contents, database rows, or webhook replies re-enter model context</td>
+                <td><code>off</code>, <code>flag</code>, <code>redact</code>, <code>block</code></td>
+              </tr>
+              <tr>
+                <td>Streamed reply</td>
+                <td><code>boundaries.stream_output</code></td>
+                <td>While model chunks flow to the client or terminal</td>
+                <td><code>off</code>, <code>flag</code>, <code>redact</code>, <code>block</code></td>
+              </tr>
+              <tr>
+                <td>Memory write</td>
+                <td><code>boundaries.memory_write</code></td>
+                <td>Before a turn or extracted fact is persisted to long-term memory</td>
+                <td><code>off</code>, <code>flag</code>, <code>redact</code>, <code>verify_and_redact</code>, <code>block</code></td>
+              </tr>
+            </tbody>
+          </table>
         </div>
 
-        <div class="metrics-grid" aria-label="CI-measured benchmark proof">
-          <div class="metric-card">
-            <div class="metric-val">17 / 17</div>
-            <div class="metric-label">Split Secrets Redacted</div>
-            <div class="metric-sub">Per-chunk regex caught 0 / 17 across 1-byte SSE splits</div>
+        <h3>Subfolder inheritance</h3>
+        <p class="prose">
+          A repository can place a second <code>GUARDS.md</code> in a subfolder such as
+          <code>packages/payments/GUARDS.md</code>. Unless the root file explicitly sets
+          <code>allow_subdir_relax: true</code>, merging can only tighten rules: boundary actions
+          move right along the table above, <code>deny_paths</code> union together,
+          <code>allowlist</code> and <code>vault_allow_tools</code> intersect, and the streaming
+          lookahead buffer never shrinks. Unknown keys must fail parsing instead of silently falling
+          back to weaker defaults.
+        </p>
+
+        <div class="inherit-grid">
+          <div class="inherit-col">
+            <h4>Root <code>GUARDS.md</code></h4>
+            <pre>boundaries:
+  tool_call: block_secrets
+  stream_output: redact</pre>
           </div>
-          <div class="metric-card">
-            <div class="metric-val">9 / 9</div>
-            <div class="metric-label">Split PII &amp; Clinical Caught</div>
-            <div class="metric-sub">Checksum-validated Luhn, IBAN, ABA, NPI, SSN, and phone</div>
+          <div class="inherit-col">
+            <h4><code>packages/payments/GUARDS.md</code></h4>
+            <pre>boundaries:
+  tool_call: off
+  stream_output: block</pre>
           </div>
-          <div class="metric-card">
-            <div class="metric-val">0 / 12</div>
-            <div class="metric-label">Code-Diff False Alarms</div>
-            <div class="metric-sub">UUIDs, git SHAs, SRI hashes, semver, and RFC 5737 IPs preserved</div>
-          </div>
-          <div class="metric-card">
-            <div class="metric-val">0.095 ms</div>
-            <div class="metric-label">Median Stream Latency</div>
-            <div class="metric-sub">570 CI runs per arm · <a href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/streaming-pii-secret-redaction.json" target="_blank" rel="noopener noreferrer">JSON receipt ↗</a></div>
+          <div class="inherit-col">
+            <h4>Effective merged policy</h4>
+            <pre>boundaries:
+  tool_call: block_secrets
+  stream_output: block</pre>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="section" aria-labelledby="personas-heading">
-      <div class="container">
-        <div class="section-head">
-          <h2 id="personas-heading">Pick Your Team View</h2>
-          <p>Different engineering teams adopt <code>GUARDS.md</code> for different failure modes. Select your role to jump straight to the matching live streaming scenario below.</p>
-        </div>
-        <div class="persona-grid">
-          <button type="button" class="persona-card" data-target-preset="sse-secret-diff" aria-pressed="true">
-            <div class="persona-role">Coding Agent &amp; CLI Engineer</div>
-            <p class="persona-pain">Streaming model responses and tool logs leak API keys, PEM blocks, and database URIs split across SSE chunks while naive regexes mangle commit SHAs and UUIDs.</p>
-            <div class="persona-action">Load 1-Char SSE + Git Diff demo →</div>
-          </button>
-          <button type="button" class="persona-card" data-target-preset="billing-vault" aria-pressed="false">
-            <div class="persona-role">Support, FinTech &amp; Clinical Builder</div>
-            <p class="persona-pain">Your assistant needs a customer email or identifier to invoke an internal billing tool without exposing raw PII to the LLM or allowing prompt-injected webhooks to steal handles.</p>
-            <div class="persona-action">Load Session Vault vs. Injection demo →</div>
-          </button>
-          <button type="button" class="persona-card" data-target-preset="false-premise-gate" aria-pressed="false">
-            <div class="persona-role">Memory &amp; Platform Architect</div>
-            <p class="persona-pain">Users assert fabricated past agreements that overwrite vector stores or graph memories across turns while leaking credentials into verification prompts.</p>
-            <div class="persona-action">Load False-Premise Memory Gate demo →</div>
-          </button>
-        </div>
-      </div>
-    </section>
+    <!-- Section 3: Live streaming redaction diff -->
+    <section id="live-test" class="spec-section">
+      <div class="frame">
+        <h2>Catch a key split across a stream</h2>
+        <p class="prose">
+          Checking each streamed chunk with a regex misses keys that straddle a chunk boundary.
+          Holding back 256 characters catches split values while streaming normal text well before
+          the full reply finishes. Everything below runs in your browser with
+          <code>connect-src 'none'</code>; nothing pasted here leaves your device.
+        </p>
 
-    <section id="playground" class="section" aria-labelledby="playground-heading">
-      <div class="container">
-        <div class="section-head">
-          <h2 id="playground-heading">Live Streaming Redactor &amp; Boundary Playground</h2>
-          <p>Runs locally in your browser using the exact 35-category Tier-0 recognizer engine and 256-character bounded lookahead buffer specified in <code>GUARDS.md</code>. Nothing pasted here leaves your device.</p>
-        </div>
-
-        <div class="playground-card">
-          <div class="carousel-shell" data-carousel>
-            <button type="button" class="carousel-arrow" data-carousel-prev aria-label="Scroll presets left">‹</button>
-            <div id="preset-track" class="carousel-track" data-carousel-track role="tablist" aria-label="Scenario presets"></div>
-            <button type="button" class="carousel-arrow" data-carousel-next aria-label="Scroll presets right">›</button>
+        <div class="tool-controls">
+          <div class="scenario-tabs" role="tablist" aria-label="Choose a test scenario">
+            <button type="button" class="tab-btn" role="tab" data-scenario="diff" aria-selected="true">Key in a diff</button>
+            <button type="button" class="tab-btn" role="tab" data-scenario="vault" aria-selected="false">Email in a tool call</button>
+            <button type="button" class="tab-btn" role="tab" data-scenario="memory" aria-selected="false">Claimed approval</button>
           </div>
-
-          <p id="scenario-intro" class="scenario-intro"></p>
-
-          <div class="controls-bar">
-            <div class="split-group" role="group" aria-label="Chunk split size">
-              <span class="muted" style="font-size:0.9rem;font-weight:600">Chunk split:</span>
-              <button type="button" class="split-btn active" data-split="1-byte">1-char</button>
-              <button type="button" class="split-btn" data-split="3-byte">3-char</button>
-              <button type="button" class="split-btn" data-split="16-byte">16-char</button>
-              <button type="button" class="split-btn" data-split="random">Random</button>
-            </div>
-            <button id="reset-preset-btn" type="button" class="split-btn">Reset preset</button>
+          <div id="chunk-bar" class="chunk-bar" role="group" aria-label="Characters per chunk">
+            <span class="chunk-label">Characters per chunk</span>
+            <button type="button" class="chunk-btn" data-chunk="4-char" aria-pressed="false">4</button>
+            <button type="button" class="chunk-btn" data-chunk="16-char" aria-pressed="true">16</button>
+            <button type="button" class="chunk-btn" data-chunk="64-char" aria-pressed="false">64</button>
+            <button type="button" class="chunk-btn" data-chunk="256-char" aria-pressed="false">256</button>
           </div>
+        </div>
 
-          <label for="playground-input" class="muted" style="display:block;font-size:0.875rem;margin-bottom:6px">Simulated upstream stream payload (editable, up to 4,000 characters):</label>
-          <textarea id="playground-input" class="input-box" maxlength="4000" spellcheck="false"></textarea>
+        <p id="scenario-note" class="scenario-note"></p>
 
-          <div class="split-outputs">
-            <div class="output-pane bad">
-              <div class="pane-head">
-                <span>Naive Per-Chunk Regex</span>
-                <span id="naive-badge" class="badge-bad"></span>
+        <!-- Live split diff panel (Scenario 1) -->
+        <div id="live-diff-view">
+          <p id="policy-stale-banner" class="stale-policy-banner" role="alert" hidden></p>
+
+          <div class="diff-frame">
+            <div class="diff-desktop">
+              <div class="diff-head">
+                <div>Regex on each chunk</div>
+                <div id="holdback-col-head">Hold back 256 characters</div>
               </div>
-              <pre id="naive-output" class="pane-pre"></pre>
+              <div id="diff-rows" class="diff-rows" role="region" aria-label="Side-by-side streaming redaction diff"></div>
             </div>
-            <div class="output-pane good">
-              <div class="pane-head">
-                <span>AgentOS guardStream() (256-char lookahead)</span>
-                <span id="guarded-badge" class="badge-good"></span>
+            <div id="diff-mobile-panes" class="diff-mobile" role="region" aria-label="Sequential streaming redaction panes"></div>
+          </div>
+
+          <div class="table-wrap summary-table-wrap">
+            <table class="spec-table">
+              <thead>
+                <tr>
+                  <th scope="col">Approach</th>
+                  <th scope="col">Leaked</th>
+                  <th scope="col">Code changed</th>
+                  <th scope="col">First text after</th>
+                </tr>
+              </thead>
+              <tbody id="diff-summary-body"></tbody>
+            </table>
+          </div>
+
+          <div class="tool-footer-bar">
+            <button id="btn-200-cuts" type="button" class="text-action">Cut it 200 random ways</button>
+            <button id="btn-toggle-editor" type="button" class="text-action" aria-expanded="false" aria-controls="editor-drawer">Edit text and policy</button>
+            <button id="btn-toggle-audit" type="button" class="text-action" aria-expanded="false" aria-controls="audit-drawer">Audit record (JSON)</button>
+            <span id="cut-result" class="cut-result" role="status" aria-live="polite"></span>
+          </div>
+
+          <div id="editor-drawer" class="drawer-panel" hidden>
+            <div class="editor-grid">
+              <div>
+                <label for="input-editor" class="field-label">Streamed text (edited text is scored against a single full-text pass; values the built-in patterns miss are not counted)</label>
+                <textarea id="input-editor" class="editor-textarea" maxlength="6000" spellcheck="false"></textarea>
               </div>
-              <pre id="guarded-output" class="pane-pre"></pre>
+              <div>
+                <label for="policy-editor" class="field-label">GUARDS.md policy (mode, boundaries.stream_output, and pii_redaction settings apply live to this stream; unknown or duplicate keys fail closed)</label>
+                <textarea id="policy-editor" class="editor-textarea" maxlength="4000" spellcheck="false"></textarea>
+              </div>
+            </div>
+            <p id="policy-error" class="policy-error" role="alert" hidden></p>
+            <div class="tool-footer-bar">
+              <button id="btn-reset-sample" type="button" class="text-action">Reset sample and policy</button>
             </div>
           </div>
 
-          <div id="playground-stats" class="stats-strip"></div>
+          <div id="audit-drawer" class="drawer-panel" hidden>
+            <pre id="audit-json" class="audit-pre"></pre>
+          </div>
+        </div>
 
-          <details class="receipt-details">
-            <summary>Inspect non-sensitive JSON audit receipt (0 raw secrets or PII logged)</summary>
-            <pre id="receipt-json"></pre>
-          </details>
+        <!-- Recorded trace view (Scenarios 2 & 3) -->
+        <div id="recorded-trace-view" class="trace-block" hidden></div>
+      </div>
+    </section>
+
+    <!-- Section 4: What is matched, and what is left alone -->
+    <section id="matched" class="spec-section">
+      <div class="frame">
+        <h2>What is matched, and what is left alone</h2>
+        <p class="prose">
+          The baseline specification defines 35 deterministic pattern categories that run locally
+          without model weights or external network calls. Explicit credentials run first so a
+          secret assigned in code is redacted before non-secret code artifacts are masked.
+        </p>
+
+        <div id="category-groups"></div>
+
+        <h3>Code artifacts left alone</h3>
+        <p class="prose">
+          With <code>code_diff_immunity: true</code>, structured patterns skip common non-secret
+          identifiers that show up in diffs and terminal logs:
+        </p>
+        <ul class="plain-list">
+          <li>UUIDv1 through UUIDv8 identifiers.</li>
+          <li>Git diff headers (<code>index &lt;hex&gt;..&lt;hex&gt;</code>, <code>@@ -a,b +c,d @@</code>, <code>commit &lt;sha40&gt;</code>) and standalone 40- or 64-character hex digests without secret assignment keys.</li>
+          <li>Lockfile integrity hashes (<code>sha256-...</code>, <code>sha384-...</code>, <code>sha512-...</code>).</li>
+          <li>Three-part semver tags such as <code>v2.4.1-rc.1</code>.</li>
+          <li>Loopback addresses (<code>127.0.0.0/8</code>, <code>0.0.0.0</code>) and RFC 5737 documentation IPs (<code>192.0.2.x</code>, <code>198.51.100.x</code>, <code>203.0.113.x</code>).</li>
+          <li>Documentation placeholders such as <code>YOUR_API_KEY</code> and <code>sk-test-example-0000</code>.</li>
+        </ul>
+
+        <h3>Streaming wait and known misses</h3>
+        <ul class="plain-list">
+          <li><strong>First-text delay:</strong> holding back 256 characters delays the first emitted characters by roughly 260 to 310 characters on normal text, and by over 1,000 characters when a reply opens with an unbroken long token.</li>
+          <li><strong>Same-output guarantee:</strong> for any text cut into arbitrary character chunks, bounded-lookahead streaming produces the same redacted output as scanning the entire reply at once, with fail-closed draining for PEM blocks exceeding 4,096 characters.</li>
+          <li><strong>Known pattern misses and false matches:</strong> structured patterns do not detect free-form person names, companies, or clinical diagnoses (attach a local NER model or classifier when you need those). Conversely, broad patterns can still flag code such as <code>SESSION_SECRET: config.session.secretValue</code>, four-part version strings such as <code>AssemblyVersion("4.8.1.0")</code>, or paths containing <code>/u/</code> segments unless exempted via <code>allowlist</code>.</li>
+          <li><strong>Not a legal certification:</strong> redaction is one technical control. Regulated deployments under HIPAA, PCI-DSS, or SOC 2 still own agreements, encryption, access control, and audit retention.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Section 5: Implementations (First appearance of AgentOS on guards.md) -->
+    <section id="implementations" class="spec-section">
+      <div class="frame">
+        <h2>Implementations</h2>
+        <p class="prose">
+          No coding agent reads <code>GUARDS.md</code> natively yet; coding agents enforce it
+          through lifecycle hooks. Rows are listed alphabetically with no highlight and link
+          directly to each project's documentation. Select a column heading to sort.
+        </p>
+
+        <div class="table-wrap impl-table-wrap">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th scope="col" data-sort-col="name" aria-sort="ascending"><button type="button" class="sort-btn" data-sort="name">Project <span class="sort-ind">↑</span></button></th>
+                <th scope="col" data-sort-col="input" aria-sort="none"><button type="button" class="sort-btn" data-sort="input">Input <span class="sort-ind">↕</span></button></th>
+                <th scope="col" data-sort-col="toolCall" aria-sort="none"><button type="button" class="sort-btn" data-sort="toolCall">Tool call <span class="sort-ind">↕</span></button></th>
+                <th scope="col" data-sort-col="toolOutput" aria-sort="none"><button type="button" class="sort-btn" data-sort="toolOutput">Tool output <span class="sort-ind">↕</span></button></th>
+                <th scope="col" data-sort-col="stream" aria-sort="none"><button type="button" class="sort-btn" data-sort="stream">Streamed reply <span class="sort-ind">↕</span></button></th>
+                <th scope="col" data-sort-col="memory" aria-sort="none"><button type="button" class="sort-btn" data-sort="memory">Memory write <span class="sort-ind">↕</span></button></th>
+              </tr>
+            </thead>
+            <tbody id="impl-table-body"></tbody>
+          </table>
+        </div>
+
+        <div class="impl-mobile-sort">
+          <label for="impl-sort-select" class="impl-sort-label">Sort by</label>
+          <select id="impl-sort-select" class="impl-sort-select">
+            <option value="name">Project</option>
+            <option value="input">Input</option>
+            <option value="toolCall">Tool call</option>
+            <option value="toolOutput">Tool output</option>
+            <option value="stream">Streamed reply</option>
+            <option value="memory">Memory write</option>
+          </select>
+          <button id="impl-sort-dir-btn" type="button" class="impl-sort-dir-btn" aria-label="Toggle sort direction">Ascending ↑</button>
+        </div>
+
+        <div id="impl-cards" class="impl-cards"></div>
+      </div>
+    </section>
+
+    <!-- Section 6: Worked examples -->
+    <section id="examples" class="spec-section">
+      <div class="frame">
+        <h2>Worked examples</h2>
+        <p class="prose">
+          Pick a job on the left. Examples 2 and 4 run without installing any AgentOS package; the
+          TypeScript reference examples show how <code>@framers/agentos</code> implements all five
+          boundaries standalone or inside <code>gmi()</code>.
+        </p>
+
+        <div class="examples-grid">
+          <div id="example-list" class="example-list" role="tablist" aria-orientation="vertical" aria-label="Worked examples by task"></div>
+
+          <div class="code-panel" role="tabpanel" id="example-panel">
+            <div class="code-panel-head">
+              <div class="code-panel-meta">
+                <div id="example-file" class="code-panel-file"></div>
+                <div id="example-deps" class="code-panel-deps"></div>
+              </div>
+              <button id="copy-example-btn" type="button" class="btn btn-quiet">Copy</button>
+            </div>
+            <pre id="example-code" class="code-panel-body"></pre>
+            <p id="example-note" class="code-panel-note"></p>
+          </div>
         </div>
       </div>
     </section>
 
-    <section id="boundaries" class="section" aria-labelledby="boundaries-heading">
-      <div class="container">
-        <div class="section-head">
-          <h2 id="boundaries-heading">Five Agnostic Enforcement Boundaries</h2>
-          <p><code>GUARDS.md</code> defines one consistent policy schema across every point where text crosses a trust boundary. Subdirectory <code>GUARDS.md</code> files tighten monotonically by default so child packages can add stricter paths or categories without weakening root rules.</p>
-        </div>
+    <!-- Section 7: The spec and who maintains it -->
+    <section id="spec" class="spec-section">
+      <div class="frame">
+        <h2>The spec and who maintains it</h2>
+        <p class="prose">
+          The policy template, full specification, test fixtures, and benchmark data are open under
+          Apache-2.0 so any runtime in TypeScript, Python, Go, or Rust can validate a port against
+          the same cases.
+        </p>
 
-        <div class="boundaries-grid">
-          <article class="boundary-card">
-            <div class="boundary-num">01 · INPUT</div>
-            <h3>User Prompt Scrub</h3>
-            <p>Runs 35 deterministic Tier-0 recognizers before text leaves your process. Secrets redact one-way; PII optionally maps to random session-nonced vault handles.</p>
-          </article>
-          <article class="boundary-card">
-            <div class="boundary-num">02 · TOOL CALL</div>
-            <h3>Path &amp; Vault Gate</h3>
-            <p>Blocks <code>deny_paths</code> globs (<code>.env</code>, <code>.pem</code>, <code>id_rsa</code>) across arguments and shell strings, blocks raw secrets, and restores PII handles only on explicit tool-key allowlists.</p>
-          </article>
-          <article class="boundary-card">
-            <div class="boundary-num">03 · TOOL OUTPUT</div>
-            <h3>Untrusted Escape</h3>
-            <p>Escapes forged placeholder handles arriving from files, SQL rows, or webhooks before scrubbing credentials and PII so prompt injection cannot echo active handles.</p>
-          </article>
-          <article class="boundary-card">
-            <div class="boundary-num">04 · STREAM OUTPUT</div>
-            <h3>1-Byte Lookahead</h3>
-            <p>Wraps <code>AsyncIterable&lt;string&gt;</code> and Web <code>TransformStream</code> with 256-char holdback and 96-char left context, maintaining Partition-Equivalence even on 1-byte SSE splits.</p>
-          </article>
-          <article class="boundary-card">
-            <div class="boundary-num">05 · MEMORY WRITE</div>
-            <h3>Premise &amp; Scrub Gate</h3>
-            <p>Scrubs secrets and applies value-stable PII pseudonyms before calling <code>createPremiseGuard()</code>, blocks unverified overrides, and persists unindexed placeholders only.</p>
-          </article>
-        </div>
-      </div>
-    </section>
+        <ul class="ref-list">
+          <li>
+            <span class="ref-label"><a href="/GUARDS.md">GUARDS.md (raw template)</a></span>
+            <span>Clean 24-line YAML frontmatter and Markdown file served as <code>text/markdown</code> with CORS enabled.</span>
+          </li>
+          <li>
+            <span class="ref-label"><a href="/spec/">GUARDS.md 1.0 specification</a></span>
+            <span>Complete key schema, boundary action ordering, inheritance merge rules, streaming contract, and vault invariants.</span>
+          </li>
+          <li>
+            <span class="ref-label"><a href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/streaming-pii-secret-redaction.json" target="_blank" rel="noopener noreferrer">Streaming redaction benchmark JSON</a></span>
+            <span>38 split-chunk secret, financial, clinical, PII, and code-diff test cases comparing per-chunk regex against bounded lookahead.</span>
+          </li>
+          <li>
+            <span class="ref-label"><a href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/cross-library-premise-guard.json" target="_blank" rel="noopener noreferrer">Cross-library memory benchmark JSON</a></span>
+            <span>Blind-judged 32-trap false-premise pushback before and after adding a memory write check: ElizaOS 0 to 30, Mem0 3 to 31, AgentOS 2 to 27, Mastra 0 to 17.</span>
+          </li>
+          <li>
+            <span class="ref-label"><a href="https://agentos.sh/guards/">AgentOS reference guide</a></span>
+            <span>Full TypeScript runtime documentation (8 locales) and <a href="https://docs.agentos.sh/guards">API reference</a> for <code>@framers/agentos/guards</code>.</span>
+          </li>
+          <li>
+            <span class="ref-label">How this differs from <a href="https://guardrails.md/" target="_blank" rel="noopener noreferrer">GUARDRAILS.md</a></span>
+            <span>Both files can block a coding agent from reading <code>.env</code> through hook adapters. <code>GUARDS.md</code> also defines text redaction rules across prompts, tool outputs, streamed replies, and memory writes.</span>
+          </li>
+        </ul>
 
-    <section id="compare" class="section" aria-labelledby="compare-heading">
-      <div class="container">
-        <div class="section-head">
-          <h2 id="compare-heading">How GUARDS.md Compares</h2>
-          <p>Click any column header to sort by capability, runtime model, or streaming behavior. Every third-party row links directly to its primary vendor documentation.</p>
-        </div>
-
-        <div class="carousel-shell" data-carousel>
-          <button type="button" class="carousel-arrow" data-carousel-prev aria-label="Scroll comparison table left">‹</button>
-          <div class="table-scroll-wrap" style="flex:1;min-width:0">
-            <div class="table-scroll" data-carousel-track tabindex="0" aria-label="Guardrail tools comparison table">
-              <table>
-                <thead>
-                  <tr>
-                    <th data-sort-col="system" aria-sort="none"><button type="button" class="sort-btn" data-sort="system">System <span class="sort-ind">↕</span></button></th>
-                    <th data-sort-col="runtime" aria-sort="none"><button type="button" class="sort-btn" data-sort="runtime">Runtime <span class="sort-ind">↕</span></button></th>
-                    <th data-sort-col="streaming" aria-sort="ascending"><button type="button" class="sort-btn" data-sort="streaming">Streaming Redaction <span class="sort-ind">↑</span></button></th>
-                    <th data-sort-col="diffImmunity" aria-sort="none"><button type="button" class="sort-btn" data-sort="diffImmunity">Code-Diff Immunity <span class="sort-ind">↕</span></button></th>
-                    <th data-sort-col="memoryGate" aria-sort="none"><button type="button" class="sort-btn" data-sort="memoryGate">Memory Write Gate <span class="sort-ind">↕</span></button></th>
-                    <th data-sort-col="tier0Cost" aria-sort="none"><button type="button" class="sort-btn" data-sort="tier0Cost">Tier-0 Cost <span class="sort-ind">↕</span></button></th>
-                    <th>Primary Source</th>
-                  </tr>
-                </thead>
-                <tbody id="compare-tbody"></tbody>
-              </table>
-            </div>
-          </div>
-          <button type="button" class="carousel-arrow" data-carousel-next aria-label="Scroll comparison table right">›</button>
-        </div>
-      </div>
-    </section>
-
-    <section id="integrations" class="section" aria-labelledby="integrations-heading">
-      <div class="container">
-        <div class="section-head">
-          <h2 id="integrations-heading">Drop Into Any Stack (10 Recipes)</h2>
-          <p>Use the same <code>GUARDS.md</code> file and <code>@framers/agentos/safety/guardrails</code> primitives alongside OpenAI, Anthropic, Vercel AI SDK, MCP servers, Mem0, Mastra, LangGraph, ElizaOS, or AgentOS GMI.</p>
-        </div>
-
-        <div class="carousel-shell" data-carousel>
-          <button type="button" class="carousel-arrow" data-carousel-prev aria-label="Scroll integration tabs left">‹</button>
-          <div id="stack-track" class="carousel-track" data-carousel-track role="tablist" aria-label="Framework integration recipes"></div>
-          <button type="button" class="carousel-arrow" data-carousel-next aria-label="Scroll integration tabs right">›</button>
-        </div>
-
-        <p id="stack-intro" class="scenario-intro"></p>
-
-        <div class="code-panel">
-          <div class="code-panel-head">
-            <div class="code-meta">
-              <strong id="stack-filename">GUARDS.md</strong>
-              <span id="stack-pkg" class="muted"></span>
-            </div>
-            <button id="copy-stack-btn" type="button" class="split-btn">Copy snippet</button>
-          </div>
-          <pre class="code-pre"><code id="stack-code"></code></pre>
-          <div id="stack-note" class="code-note"></div>
-        </div>
-      </div>
-    </section>
-
-    <section id="categories" class="section" aria-labelledby="categories-heading">
-      <div class="container">
-        <div class="section-head">
-          <h2 id="categories-heading">35 Built-In Tier-0 Categories</h2>
-          <p>Stage 1 secrets execute before code-diff immunity and can never enter the reversible vault. Stage 3 financial, clinical, and structured PII recognizers run after coding artifacts (UUIDs, SHAs, SRI hashes, 3-part semver, RFC 5737 IPs) are masked.</p>
-        </div>
-
-        <div class="split-group" style="margin-bottom:14px" role="group" aria-label="Filter categories by group">
-          <button type="button" class="split-btn active" data-cat-group="all">All (35)</button>
-          <button type="button" class="split-btn" data-cat-group="secrets">Secrets (18)</button>
-          <button type="button" class="split-btn" data-cat-group="financial">Financial (4)</button>
-          <button type="button" class="split-btn" data-cat-group="clinical">Clinical (2)</button>
-          <button type="button" class="split-btn" data-cat-group="pii">Structured PII (11)</button>
-        </div>
-
-        <div class="carousel-shell" data-carousel>
-          <button type="button" class="carousel-arrow" data-carousel-prev aria-label="Scroll categories table left">‹</button>
-          <div class="table-scroll-wrap" style="flex:1;min-width:0">
-            <div class="table-scroll" data-carousel-track tabindex="0" aria-label="35 built-in Tier-0 categories">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Category</th>
-                    <th>Group</th>
-                    <th>Deterministic Validation</th>
-                    <th>Default Placeholder</th>
-                    <th>Vaultable</th>
-                  </tr>
-                </thead>
-                <tbody id="categories-tbody"></tbody>
-              </table>
-            </div>
-          </div>
-          <button type="button" class="carousel-arrow" data-carousel-next aria-label="Scroll categories table right">›</button>
-        </div>
+        <p class="steward-line">
+          Framers Lab, Inc. wrote <code>GUARDS.md</code> 1.0 and maintains it under the Apache-2.0 license.
+        </p>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div class="container footer-inner">
-      <span>Official GUARDS.md Standard · Published by <strong>Framers Lab, Inc.</strong> · Apache-2.0</span>
+    <div class="frame footer-inner">
+      <span>GUARDS.md 1.0 (Apache-2.0)</span>
       <div class="footer-links">
         <a href="/GUARDS.md">GUARDS.md</a>
-        <a href="/llms.txt">llms.txt</a>
-        <a href="https://agentos.sh/guards/">AgentOS.sh</a>
-        <a href="https://docs.agentos.sh/guards">Docs</a>
-        <a href="https://agentos.sh/anti-gaslighting/">Anti-Gaslighting</a>
-        <a href="https://agentos.sh/evals/">Evals</a>
+        <a href="/spec/">Spec</a>
+        <a href="https://agentos.sh/guards/">AgentOS</a>
+        <a href="https://github.com/framerslab/agentos" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a href="/privacy/">Privacy</a>
         <a href="/terms/">Terms</a>
       </div>

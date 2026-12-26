@@ -16,7 +16,38 @@
  * credential prefixes are committed to git.
  */
 
-export type ChunkSplitMode = '1-byte' | '3-byte' | '16-byte' | 'random';
+export type ChunkSplitMode =
+  | '1-byte'
+  | '3-byte'
+  | '4-char'
+  | '16-byte'
+  | '16-char'
+  | '64-char'
+  | '256-char'
+  | 'random';
+
+export type PresetGroupName = 'secrets' | 'pii' | 'financial' | 'clinical';
+
+export type StreamOutputAction = 'off' | 'flag' | 'redact' | 'block';
+
+export interface EditablePolicySettings {
+  mode: 'enforce' | 'dry-run';
+  streamOutput: StreamOutputAction;
+  piiEnabled: boolean;
+  holdbackChars: number;
+  presets: PresetGroupName[];
+  codeDiffImmunity: boolean;
+}
+
+export type EditablePolicyParseResult =
+  | { ok: true; policy: EditablePolicySettings }
+  | { ok: false; error: string };
+
+export interface RandomCutCheckResult {
+  passed: number;
+  total: number;
+  elapsedMs: number;
+}
 
 export type GuardPresetId =
   | 'sse-secret-diff'
@@ -43,6 +74,12 @@ export interface StreamRunMetrics {
   guardedOutput: string;
   naiveLeakCount: number;
   guardedLeakCount: number;
+  singlePassLeakCount: number;
+  effectiveCheckTotal: number;
+  naiveFirstEmitChar: number;
+  guardedFirstEmitChar: number;
+  singlePassOutput: string;
+  leakedValuesNaive: string[];
   diffFalsePositives: number;
   detections: Tier0Detection[];
   countsByCategory: Record<string, number>;
@@ -102,27 +139,27 @@ export const TIER0_CATEGORIES: readonly Tier0CategorySpec[] = [
   { id: 'API_KEY', group: 'secrets', validation: 'Generic Authorization Bearer tokens', placeholder: '[API_KEY_REDACTED]', vaultable: false },
 
   // Stage 3: 4 Financial Categories
-  { id: 'CREDIT_CARD', group: 'financial', validation: 'IIN/BIN prefix + Luhn mod-10 + Unix-ms exclusion', placeholder: '[CREDIT_CARD_REDACTED]', vaultable: true },
-  { id: 'IBAN', group: 'financial', validation: 'Country length table + ISO 13616 mod-97 === 1', placeholder: '[IBAN_REDACTED]', vaultable: true },
-  { id: 'ROUTING_NUMBER', group: 'financial', validation: 'Fed routing prefix + ABA [3,7,1] mod-10 + banking cue', placeholder: '[ROUTING_NUMBER_REDACTED]', vaultable: true },
-  { id: 'TIN_EIN', group: 'financial', validation: 'IRS campus prefix + tax/EIN cue', placeholder: '[TIN_EIN_REDACTED]', vaultable: true },
+  { id: 'CREDIT_CARD', group: 'financial', validation: 'IIN/BIN prefix + Luhn mod-10 + Unix-ms exclusion', placeholder: '[CREDIT_CARD]', vaultable: true },
+  { id: 'IBAN', group: 'financial', validation: 'Country length table + ISO 13616 mod-97 === 1', placeholder: '[IBAN]', vaultable: true },
+  { id: 'ROUTING_NUMBER', group: 'financial', validation: 'Fed routing prefix + ABA [3,7,1] mod-10 + banking cue', placeholder: '[ROUTING_NUMBER]', vaultable: true },
+  { id: 'TIN_EIN', group: 'financial', validation: 'IRS campus prefix + tax/EIN cue', placeholder: '[TIN_EIN]', vaultable: true },
 
   // Stage 3: 2 Clinical Categories
-  { id: 'NPI', group: 'clinical', validation: 'CMS 80840-prefixed Luhn-10 + clinical cue', placeholder: '[NPI_REDACTED]', vaultable: true },
-  { id: 'MRN', group: 'clinical', validation: 'Context-cued medical record number', placeholder: '[MRN_REDACTED]', vaultable: true },
+  { id: 'NPI', group: 'clinical', validation: 'CMS 80840-prefixed Luhn-10 + clinical cue', placeholder: '[NPI]', vaultable: true },
+  { id: 'MRN', group: 'clinical', validation: 'Context-cued medical record number', placeholder: '[MRN]', vaultable: true },
 
   // Stage 3: 11 Structured PII Categories
-  { id: 'SSN', group: 'pii', validation: 'SSA valid area/group/serial + delimiter or cue', placeholder: '[SSN_REDACTED]', vaultable: true },
-  { id: 'EMAIL', group: 'pii', validation: 'RFC-shaped email address', placeholder: '[EMAIL_REDACTED]', vaultable: true },
-  { id: 'PHONE', group: 'pii', validation: 'NANP and E.164 international numbers', placeholder: '[PHONE_REDACTED]', vaultable: true },
-  { id: 'IP_ADDRESS', group: 'pii', validation: 'Public IPv4/IPv6 (RFC 5737 & loopback immune)', placeholder: '[IP_ADDRESS_REDACTED]', vaultable: true },
-  { id: 'MAC_ADDRESS', group: 'pii', validation: 'IEEE 802 colon/hyphen 6-octet hardware address', placeholder: '[MAC_ADDRESS_REDACTED]', vaultable: true },
-  { id: 'DATE_OF_BIRTH', group: 'pii', validation: 'Context-cued DOB / born date', placeholder: '[DATE_OF_BIRTH_REDACTED]', vaultable: true },
-  { id: 'PASSPORT', group: 'pii', validation: 'Context-cued passport identifier', placeholder: '[PASSPORT_REDACTED]', vaultable: true },
-  { id: 'DRIVERS_LICENSE', group: 'pii', validation: 'Context-cued driver license identifier', placeholder: '[DRIVERS_LICENSE_REDACTED]', vaultable: true },
-  { id: 'STREET_ADDRESS', group: 'pii', validation: 'Numbered street suffix with unit/ZIP or address cue', placeholder: '[STREET_ADDRESS_REDACTED]', vaultable: true },
-  { id: 'SOCIAL_HANDLE', group: 'pii', validation: 'Profile URLs and Reddit u/ handles', placeholder: '[SOCIAL_HANDLE_REDACTED]', vaultable: true },
-  { id: 'CRYPTO_ADDRESS', group: 'pii', validation: 'BTC bech32/base58 and context-cued ETH 0x addresses', placeholder: '[CRYPTO_ADDRESS_REDACTED]', vaultable: true },
+  { id: 'SSN', group: 'pii', validation: 'SSA valid area/group/serial + delimiter or cue', placeholder: '[SSN]', vaultable: true },
+  { id: 'EMAIL', group: 'pii', validation: 'RFC-shaped email address', placeholder: '[EMAIL]', vaultable: true },
+  { id: 'PHONE', group: 'pii', validation: 'NANP and E.164 international numbers', placeholder: '[PHONE]', vaultable: true },
+  { id: 'IP_ADDRESS', group: 'pii', validation: 'Public IPv4/IPv6 (RFC 5737 & loopback immune)', placeholder: '[IP_ADDRESS]', vaultable: true },
+  { id: 'MAC_ADDRESS', group: 'pii', validation: 'IEEE 802 colon/hyphen 6-octet hardware address', placeholder: '[MAC_ADDRESS]', vaultable: true },
+  { id: 'DATE_OF_BIRTH', group: 'pii', validation: 'Context-cued DOB / born date', placeholder: '[DATE_OF_BIRTH]', vaultable: true },
+  { id: 'PASSPORT', group: 'pii', validation: 'Context-cued passport identifier', placeholder: '[PASSPORT]', vaultable: true },
+  { id: 'DRIVERS_LICENSE', group: 'pii', validation: 'Context-cued driver license identifier', placeholder: '[DRIVERS_LICENSE]', vaultable: true },
+  { id: 'STREET_ADDRESS', group: 'pii', validation: 'Numbered street suffix with unit/ZIP or address cue', placeholder: '[STREET_ADDRESS]', vaultable: true },
+  { id: 'SOCIAL_HANDLE', group: 'pii', validation: 'Profile URLs and Reddit u/ handles', placeholder: '[SOCIAL_HANDLE]', vaultable: true },
+  { id: 'CRYPTO_ADDRESS', group: 'pii', validation: 'BTC bech32/base58 and context-cued ETH 0x addresses', placeholder: '[CRYPTO_ADDRESS]', vaultable: true },
 ];
 
 interface RuleDef {
@@ -521,13 +558,28 @@ interface SpanHit {
   value: string;
 }
 
-function scanTextInternal(text: string): SpanHit[] {
+const CATEGORY_GROUP_BY_ID: Readonly<Record<string, PresetGroupName>> = Object.fromEntries(
+  TIER0_CATEGORIES.map((c) => [c.id, c.group]),
+) as Record<string, PresetGroupName>;
+
+interface ScanFilterOptions {
+  presets?: readonly PresetGroupName[];
+  codeDiffImmunity?: boolean;
+}
+
+function scanTextInternal(text: string, opts?: ScanFilterOptions): SpanHit[] {
   if (!text) return [];
+  const allowedGroups = opts?.presets ? new Set<PresetGroupName>(opts.presets) : null;
+  const applyImmunity = opts?.codeDiffImmunity !== false;
   const hits: SpanHit[] = [];
 
   const collect = (stage: 'pre' | 'post', immune: Array<{ start: number; end: number }>) => {
     for (const rule of RULES) {
       if (rule.stage !== stage) continue;
+      if (allowedGroups) {
+        const grp = CATEGORY_GROUP_BY_ID[rule.category];
+        if (grp && !allowedGroups.has(grp)) continue;
+      }
       const re = new RegExp(rule.re.source, rule.re.flags);
       let m: RegExpExecArray | null;
       while ((m = re.exec(text)) !== null) {
@@ -547,7 +599,7 @@ function scanTextInternal(text: string): SpanHit[] {
             value = inner;
           }
         }
-        if (stage === 'post' && immune.some((sp) => start < sp.end && end > sp.start)) {
+        if (stage === 'post' && applyImmunity && immune.some((sp) => start < sp.end && end > sp.start)) {
           continue;
         }
         if (rule.validate && !rule.validate(value, text, start)) {
@@ -560,15 +612,17 @@ function scanTextInternal(text: string): SpanHit[] {
 
   collect('pre', []);
   const immune: Array<{ start: number; end: number }> = [];
-  for (const pat of IMMUNE_PATTERNS) {
-    const re = new RegExp(pat.source, pat.flags);
-    let m: RegExpExecArray | null;
-    while ((m = re.exec(text)) !== null) {
-      if (m[0].length === 0) {
-        re.lastIndex += 1;
-        continue;
+  if (applyImmunity) {
+    for (const pat of IMMUNE_PATTERNS) {
+      const re = new RegExp(pat.source, pat.flags);
+      let m: RegExpExecArray | null;
+      while ((m = re.exec(text)) !== null) {
+        if (m[0].length === 0) {
+          re.lastIndex += 1;
+          continue;
+        }
+        immune.push({ start: m.index, end: m.index + m[0].length });
       }
-      immune.push({ start: m.index, end: m.index + m[0].length });
     }
   }
   collect('post', immune);
@@ -588,8 +642,11 @@ function formatPlaceholder(
   hit: SpanHit,
   vaultState?: { nonce: string; counters: Record<string, number>; map: Map<string, string> },
 ): string {
-  if (!vaultState || hit.isSecret) {
+  if (hit.isSecret) {
     return `[${hit.category}_REDACTED]`;
+  }
+  if (!vaultState) {
+    return `[${hit.category}]`;
   }
   const key = `${hit.category}:${hit.value}`;
   const existing = vaultState.map.get(key);
@@ -601,16 +658,241 @@ function formatPlaceholder(
   return handle;
 }
 
-function redactOnePass(text: string): string {
-  const hits = scanTextInternal(text);
+/**
+ * Run single-pass deterministic redaction over `text`, replacing each detected
+ * span with its aligned placeholder (`[<SECRET>_REDACTED]` for credentials,
+ * `[<PII>]` for structured PII). `opts.presets` restricts which category groups
+ * run, and `opts.codeDiffImmunity` (default `true`) exempts non-secret code
+ * identifiers from post-stage matching.
+ */
+export function redactOnePass(text: string, opts?: ScanFilterOptions): string {
+  const hits = scanTextInternal(text, opts);
   if (hits.length === 0) return text;
   let out = '';
   let last = 0;
   for (const h of hits) {
-    out += text.slice(last, h.start) + `[${h.category}_REDACTED]`;
+    out += text.slice(last, h.start) + formatPlaceholder(h);
     last = h.end;
   }
   return out + text.slice(last);
+}
+
+/** Longest contiguous run of `needle` that survives intact inside `haystack`. */
+export function longestSurvivingRun(needle: string, haystack: string): number {
+  if (!needle || !haystack) return 0;
+  if (haystack.includes(needle)) return needle.length;
+  let best = 0;
+  for (let i = 0; i < needle.length; i += 1) {
+    if (needle.length - i <= best) break;
+    for (let len = best + 1; i + len <= needle.length; len += 1) {
+      if (haystack.includes(needle.slice(i, i + len))) {
+        best = len;
+      } else {
+        break;
+      }
+    }
+  }
+  return best;
+}
+
+/**
+ * Count a secret as leaked if at least 12 contiguous characters survive (or the
+ * entire value survives when the value itself is shorter than 12 characters).
+ */
+export function hasSignificantLeak(secret: string, output: string): boolean {
+  if (!secret) return false;
+  const threshold = Math.min(secret.length, 12);
+  return longestSurvivingRun(secret, output) >= threshold;
+}
+
+/**
+ * Parse editable GUARDS.md YAML frontmatter for the live sandbox, rejecting
+ * unknown keys so typos fail closed with a clear message instead of silently
+ * falling back to weaker settings.
+ */
+export function parseEditableGuardsPolicy(rawText: string): EditablePolicyParseResult {
+  const trimmed = rawText.trim();
+  const fmMatch = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(trimmed);
+  if (!fmMatch) {
+    return { ok: false, error: 'Missing YAML frontmatter delimited by --- lines.' };
+  }
+
+  const settings: EditablePolicySettings = {
+    mode: 'enforce',
+    streamOutput: 'redact',
+    piiEnabled: true,
+    holdbackChars: 256,
+    presets: ['secrets', 'pii', 'financial', 'clinical'],
+    codeDiffImmunity: true,
+  };
+
+  const validTopKeys = new Set([
+    'guards_spec',
+    'mode',
+    'preset',
+    'allow_subdir_relax',
+    'boundaries',
+    'pii_redaction',
+    'premise_guard',
+  ]);
+  const validBoundaryKeys = new Set([
+    'input',
+    'tool_call',
+    'tool_output',
+    'stream_output',
+    'memory_write',
+  ]);
+  const validStreamActions = new Set<StreamOutputAction>(['off', 'flag', 'redact', 'block']);
+  const validToolCallActions = new Set(['off', 'flag', 'block_secrets', 'redact', 'block']);
+  const validMemoryWriteActions = new Set(['off', 'flag', 'redact', 'verify_and_redact', 'block']);
+  const blockSectionKeys = new Set(['boundaries', 'pii_redaction', 'premise_guard']);
+  const validPiiKeys = new Set([
+    'enabled',
+    'presets',
+    'style',
+    'code_diff_immunity',
+    'holdback_chars',
+    'max_token_chars',
+    'max_block_chars',
+    'vault_enabled',
+    'vault_allow_tools',
+    'deny_paths',
+    'allowlist',
+    'denylist',
+  ]);
+  const validPremiseKeys = new Set(['enabled', 'cue_gate', 'min_confidence', 'revisions', 'fail_open']);
+  const validPresetNames = new Set<PresetGroupName>(['secrets', 'pii', 'financial', 'clinical']);
+
+  const seenTopKeys = new Set<string>();
+  const seenSectionKeys = new Map<string, Set<string>>();
+  let section = '';
+  const lines = fmMatch[1]!.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i += 1) {
+    const rawLine = lines[i]!;
+    const stripped = rawLine.replace(/#.*$/, '').trimEnd();
+    if (!stripped.trim()) continue;
+    const indent = stripped.length - stripped.trimStart().length;
+    const content = stripped.trim();
+
+    if (indent === 0) {
+      const m = /^([a-zA-Z0-9_]+)\s*:\s*(.*)$/.exec(content);
+      if (!m) return { ok: false, error: `Line ${i + 2}: invalid top-level YAML syntax.` };
+      const [, key, valRaw] = m;
+      if (!validTopKeys.has(key!)) {
+        return { ok: false, error: `Line ${i + 2}: unknown key "${key}".` };
+      }
+      if (seenTopKeys.has(key!)) {
+        return { ok: false, error: `Line ${i + 2}: duplicate key "${key}".` };
+      }
+      seenTopKeys.add(key!);
+      if (blockSectionKeys.has(key!)) {
+        if (valRaw!.trim() !== '') {
+          return {
+            ok: false,
+            error: `Line ${i + 2}: "${key}" must be a block mapping (inline mappings are not supported).`,
+          };
+        }
+        section = key!;
+        seenSectionKeys.set(section, new Set<string>());
+        continue;
+      }
+      section = '';
+      const val = valRaw!.replace(/^["']|["']$/g, '').trim();
+      if (key === 'mode') {
+        if (val !== 'enforce' && val !== 'dry-run') {
+          return { ok: false, error: `Line ${i + 2}: mode must be "enforce" or "dry-run".` };
+        }
+        settings.mode = val;
+      }
+      continue;
+    }
+
+    if (!section) {
+      return { ok: false, error: `Line ${i + 2}: unexpected indented line outside a section.` };
+    }
+
+    if (content.startsWith('- ')) {
+      continue;
+    }
+
+    const m = /^([a-zA-Z0-9_]+)\s*:\s*(.*)$/.exec(content);
+    if (!m) return { ok: false, error: `Line ${i + 2}: invalid nested YAML syntax.` };
+    const [, key, valRaw] = m;
+    const val = valRaw!.replace(/^["']|["']$/g, '').trim();
+    const secSeen = seenSectionKeys.get(section);
+    if (secSeen) {
+      if (secSeen.has(key!)) {
+        return { ok: false, error: `Line ${i + 2}: duplicate key "${section}.${key}".` };
+      }
+      secSeen.add(key!);
+    }
+
+    if (section === 'boundaries') {
+      if (!validBoundaryKeys.has(key!)) {
+        return { ok: false, error: `Line ${i + 2}: unknown boundary key "${key}".` };
+      }
+      if (key === 'stream_output') {
+        if (!validStreamActions.has(val as StreamOutputAction)) {
+          return { ok: false, error: `Line ${i + 2}: stream_output must be off, flag, redact, or block.` };
+        }
+        settings.streamOutput = val as StreamOutputAction;
+      } else if (key === 'tool_call') {
+        if (!validToolCallActions.has(val)) {
+          return { ok: false, error: `Line ${i + 2}: tool_call must be off, flag, block_secrets, redact, or block.` };
+        }
+      } else if (key === 'memory_write') {
+        if (!validMemoryWriteActions.has(val)) {
+          return { ok: false, error: `Line ${i + 2}: memory_write must be off, flag, redact, verify_and_redact, or block.` };
+        }
+      } else if (!validStreamActions.has(val as StreamOutputAction)) {
+        return { ok: false, error: `Line ${i + 2}: ${key} must be off, flag, redact, or block.` };
+      }
+    } else if (section === 'pii_redaction') {
+      if (!validPiiKeys.has(key!)) {
+        return { ok: false, error: `Line ${i + 2}: unknown pii_redaction key "${key}".` };
+      }
+      if (key === 'enabled') {
+        if (val !== 'true' && val !== 'false') {
+          return { ok: false, error: `Line ${i + 2}: pii_redaction.enabled must be true or false.` };
+        }
+        settings.piiEnabled = val === 'true';
+      } else if (key === 'holdback_chars') {
+        const n = Number(val);
+        if (!Number.isInteger(n) || n < 64 || n > 1024) {
+          return { ok: false, error: `Line ${i + 2}: holdback_chars must be an integer between 64 and 1024.` };
+        }
+        settings.holdbackChars = n;
+      } else if (key === 'code_diff_immunity') {
+        if (val !== 'true' && val !== 'false') {
+          return { ok: false, error: `Line ${i + 2}: code_diff_immunity must be true or false.` };
+        }
+        settings.codeDiffImmunity = val === 'true';
+      } else if (key === 'presets') {
+        const arrMatch = /^\[(.*)\]$/.exec(valRaw!.trim());
+        if (!arrMatch) {
+          return { ok: false, error: `Line ${i + 2}: presets must be an inline list such as [secrets, pii].` };
+        }
+        const parsed = arrMatch[1]!
+          .split(',')
+          .map((s) => s.replace(/^["'\s]+|["'\s]+$/g, ''))
+          .filter(Boolean) as PresetGroupName[];
+        for (const p of parsed) {
+          if (!validPresetNames.has(p)) {
+            return { ok: false, error: `Line ${i + 2}: unknown preset "${p}".` };
+          }
+        }
+        settings.presets = parsed;
+      }
+    } else if (section === 'premise_guard') {
+      if (!validPremiseKeys.has(key!)) {
+        return { ok: false, error: `Line ${i + 2}: unknown premise_guard key "${key}".` };
+      }
+    } else {
+      return { ok: false, error: `Line ${i + 2}: unexpected nested key under "${section}".` };
+    }
+  }
+
+  return { ok: true, policy: settings };
 }
 
 /**
@@ -626,14 +908,21 @@ function redactOnePass(text: string): string {
 export function partitionText(text: string, mode: ChunkSplitMode, seed = 20261226): string[] {
   if (!text) return [];
   if (mode === '1-byte') return Array.from(text);
-  if (mode === '3-byte') {
+  const fixedSize =
+    mode === '3-byte'
+      ? 3
+      : mode === '4-char'
+        ? 4
+        : mode === '16-byte' || mode === '16-char'
+          ? 16
+          : mode === '64-char'
+            ? 64
+            : mode === '256-char'
+              ? 256
+              : null;
+  if (fixedSize !== null) {
     const out: string[] = [];
-    for (let i = 0; i < text.length; i += 3) out.push(text.slice(i, i + 3));
-    return out;
-  }
-  if (mode === '16-byte') {
-    const out: string[] = [];
-    for (let i = 0; i < text.length; i += 16) out.push(text.slice(i, i + 16));
+    for (let i = 0; i < text.length; i += fixedSize) out.push(text.slice(i, i + fixedSize));
     return out;
   }
   let s = seed >>> 0;
@@ -641,22 +930,17 @@ export function partitionText(text: string, mode: ChunkSplitMode, seed = 2026122
   let i = 0;
   while (i < text.length) {
     s = (Math.imul(1664525, s) + 1013904223) >>> 0;
-    const len = 1 + (s % 11);
+    const len = 1 + (s % 40);
     chunks.push(text.slice(i, i + len));
     i += len;
   }
   return chunks;
 }
 
-/**
- * Baseline stateless per-chunk redactor that scans each chunk independently with
- * zero cross-chunk lookahead or left context. Demonstrates why tokens split
- * across SSE boundaries leak without bounded-window buffering.
- */
-export function runNaivePerChunkRegex(chunks: readonly string[]): string {
+export function runNaivePerChunkRegex(chunks: readonly string[], scanOpts?: ScanFilterOptions): string {
   let out = '';
   for (const chunk of chunks) {
-    out += redactOnePass(chunk);
+    out += redactOnePass(chunk, scanOpts);
   }
   return out;
 }
@@ -693,8 +977,9 @@ function computeSafeCutIndex(
   windowText: string,
   leftLen: number,
   pendingLen: number,
+  holdbackChars: number = STREAM_HOLDBACK_CHARS,
 ): number {
-  const defaultSafe = Math.max(0, pendingLen - STREAM_HOLDBACK_CHARS);
+  const defaultSafe = Math.max(0, pendingLen - holdbackChars);
   if (defaultSafe === 0) return 0;
 
   let safeCut = defaultSafe;
@@ -779,10 +1064,28 @@ export function runAgentosGuardStream(
     allowToolKeys?: Readonly<Record<string, readonly string[]>>;
     expectedSecretSubstrings?: readonly string[];
     preservedDiffSubstrings?: readonly string[];
+    holdbackChars?: number;
+    presets?: readonly PresetGroupName[];
+    codeDiffImmunity?: boolean;
+    mode?: 'enforce' | 'dry-run';
+    streamOutput?: StreamOutputAction;
+    piiEnabled?: boolean;
+    seed?: number;
   },
 ): StreamRunMetrics {
-  const chunks = partitionText(rawText, splitMode);
-  const naiveOutput = runNaivePerChunkRegex(chunks);
+  const holdbackChars = Math.max(64, options?.holdbackChars ?? STREAM_HOLDBACK_CHARS);
+  const scanOpts: ScanFilterOptions = {
+    presets: options?.presets,
+    codeDiffImmunity: options?.codeDiffImmunity,
+  };
+  const policyMode = options?.mode ?? 'enforce';
+  const streamOutput = options?.streamOutput ?? 'redact';
+  const piiEnabled = options?.piiEnabled !== false;
+  const shouldRedact = policyMode === 'enforce' && piiEnabled && (streamOutput === 'redact' || streamOutput === 'block');
+  const chunks = partitionText(rawText, splitMode, options?.seed);
+  const naiveOutput = !shouldRedact ? rawText : runNaivePerChunkRegex(chunks, scanOpts);
+  const singlePassOutput = !shouldRedact ? rawText : redactOnePass(rawText, scanOpts);
+  const naiveFirstEmitChar = chunks.length > 0 ? chunks[0]!.length : 0;
 
   const sessionNonce = options?.sessionNonce ?? generateVaultSessionNonce();
   const vaultState = options?.enableVaultDemo
@@ -794,6 +1097,8 @@ export function runAgentosGuardStream(
   let leftContext = '';
   let pending = '';
   let guardedOutput = '';
+  let fedChars = 0;
+  let guardedFirstEmitChar: number | null = null;
   let maxHoldbackChars = 0;
   let overflowDrains = 0;
   let pemDrainMode = false;
@@ -806,7 +1111,7 @@ export function runAgentosGuardStream(
     const windowText = leftContext + pending;
     const leftLen = leftContext.length;
     const targetEnd = isFinal ? windowText.length : leftLen + segPendingLen;
-    const hits = scanTextInternal(windowText).filter((h) => h.end > leftLen && h.start < targetEnd);
+    const hits = scanTextInternal(windowText, scanOpts).filter((h) => h.end > leftLen && h.start < targetEnd);
 
     let effectiveTarget = targetEnd;
     if (!isFinal) {
@@ -823,7 +1128,9 @@ export function runAgentosGuardStream(
     for (const h of commitHits) {
       if (h.start < cursor) continue;
       const placeholder = formatPlaceholder(h, vaultState);
-      chunkOut += windowText.slice(cursor, h.start) + placeholder;
+      chunkOut +=
+        windowText.slice(cursor, h.start) +
+        (!shouldRedact ? windowText.slice(h.start, h.end) : placeholder);
       detections.push({
         category: h.category,
         isSecret: h.isSecret,
@@ -835,6 +1142,9 @@ export function runAgentosGuardStream(
       cursor = h.end;
     }
     chunkOut += windowText.slice(cursor, effectiveTarget);
+    if (chunkOut.length > 0 && guardedFirstEmitChar === null) {
+      guardedFirstEmitChar = fedChars;
+    }
     guardedOutput += chunkOut;
 
     const consumedPending = effectiveTarget - leftLen;
@@ -844,16 +1154,28 @@ export function runAgentosGuardStream(
   };
 
   for (const chunk of chunks) {
+    fedChars += chunk.length;
     let incoming = chunk;
     if (pemDrainMode) {
+      const prevTailLen = pemDrainTail.length;
       const combined = pemDrainTail + incoming;
       const endMatch = PEM_END_RE.exec(combined);
       if (endMatch) {
-        incoming = combined.slice(endMatch.index + endMatch[0].length);
+        const endInCombined = endMatch.index + endMatch[0].length;
+        const consumedFromIncoming = Math.max(0, endInCombined - prevTailLen);
+        if (!shouldRedact && consumedFromIncoming > 0) {
+          if (guardedFirstEmitChar === null) guardedFirstEmitChar = fedChars;
+          guardedOutput += incoming.slice(0, consumedFromIncoming);
+        }
+        incoming = incoming.slice(consumedFromIncoming);
         pemDrainMode = false;
         pemDrainTail = '';
         if (!incoming) continue;
       } else {
+        if (!shouldRedact && incoming.length > 0) {
+          if (guardedFirstEmitChar === null) guardedFirstEmitChar = fedChars;
+          guardedOutput += incoming;
+        }
         pemDrainTail = combined.slice(-PEM_END_TAIL_CHARS);
         continue;
       }
@@ -867,15 +1189,19 @@ export function runAgentosGuardStream(
     const windowText = leftContext + pending;
     const leftLen = leftContext.length;
 
-    // Fail-closed PEM overflow drain once an unclosed PEM block reaches STREAM_MAX_BLOCK_CHARS
     const openPemWinIdx = findOpenPemIndex(windowText);
-    if (openPemWinIdx >= leftLen) {
+    const pemAllowed = piiEnabled && (!options?.presets || options.presets.includes('secrets'));
+    if (pemAllowed && openPemWinIdx >= leftLen) {
       const relPemStart = openPemWinIdx - leftLen;
       if (pending.length - relPemStart >= STREAM_MAX_BLOCK_CHARS) {
         if (relPemStart > 0) {
           emitSegment(relPemStart, false);
         }
-        guardedOutput += '[PEM_PRIVATE_KEY_REDACTED]';
+        const pemOut = shouldRedact ? '[PEM_PRIVATE_KEY_REDACTED]' : pending;
+        if (pemOut.length > 0 && guardedFirstEmitChar === null) {
+          guardedFirstEmitChar = fedChars;
+        }
+        guardedOutput += pemOut;
         detections.push({
           category: 'PEM_PRIVATE_KEY',
           isSecret: true,
@@ -892,7 +1218,7 @@ export function runAgentosGuardStream(
       }
     }
 
-    const safeCut = computeSafeCutIndex(windowText, leftLen, pending.length);
+    const safeCut = computeSafeCutIndex(windowText, leftLen, pending.length, holdbackChars);
     if (safeCut > 0) {
       emitSegment(safeCut, false);
     }
@@ -916,14 +1242,21 @@ export function runAgentosGuardStream(
   const premiseCheckRequired = Boolean(options?.enablePremiseGateDemo && priorClaimCueMatched);
   const allowMemoryWrite = !premiseCheckRequired;
   const scrubbedMessagesToPersist = allowMemoryWrite
-    ? [{ role: 'user' as const, content: redactOnePass(rawText) }]
+    ? [{ role: 'user' as const, content: redactOnePass(rawText, scanOpts) }]
     : [];
 
   const secretSubs = options?.expectedSecretSubstrings ?? [];
   const diffSubs = options?.preservedDiffSubstrings ?? [];
 
-  const naiveLeakCount = secretSubs.filter((s) => naiveOutput.includes(s)).length;
-  const guardedLeakCount = secretSubs.filter((s) => guardedOutput.includes(s)).length;
+  const effectiveCheckList =
+    secretSubs.length > 0
+      ? secretSubs
+      : scanTextInternal(rawText, scanOpts).map((h) => h.value);
+
+  const leakedValuesNaive = effectiveCheckList.filter((s) => hasSignificantLeak(s, naiveOutput));
+  const naiveLeakCount = leakedValuesNaive.length;
+  const guardedLeakCount = effectiveCheckList.filter((s) => hasSignificantLeak(s, guardedOutput)).length;
+  const singlePassLeakCount = effectiveCheckList.filter((s) => hasSignificantLeak(s, singlePassOutput)).length;
   const diffFalsePositives = diffSubs.filter((s) => !guardedOutput.includes(s)).length;
 
   const vaultDecisions = options?.enableVaultDemo
@@ -931,19 +1264,23 @@ export function runAgentosGuardStream(
     : [];
 
   const auditReceipt: Record<string, unknown> = {
-    standard: 'GUARDS.md v1.0 (Framers Lab, Inc.)',
+    guards_spec: '1.0',
+    mode: policyMode,
     boundary: options?.enablePremiseGateDemo
       ? 'input + stream_output + memory_write'
       : options?.enableVaultDemo
         ? 'input + tool_call + stream_output'
         : 'stream_output',
     splitMode,
-    chunksProcessed: chunks.length,
-    holdbackChars: STREAM_HOLDBACK_CHARS,
+    chunksIn: chunks.length,
+    charsIn: rawText.length,
+    charsOut: guardedOutput.length,
+    firstEmitChar: guardedFirstEmitChar ?? rawText.length,
+    holdbackChars,
     leftContextChars: STREAM_LEFT_CONTEXT_CHARS,
     maxBlockChars: STREAM_MAX_BLOCK_CHARS,
     overflowDrains,
-    elapsedMs,
+    processingMs: elapsedMs,
     detectionsTotal: detections.length,
     countsByCategory,
     rawValuesLogged: 0,
@@ -971,6 +1308,12 @@ export function runAgentosGuardStream(
     guardedOutput,
     naiveLeakCount,
     guardedLeakCount,
+    singlePassLeakCount,
+    effectiveCheckTotal: effectiveCheckList.length,
+    naiveFirstEmitChar,
+    guardedFirstEmitChar: guardedFirstEmitChar ?? rawText.length,
+    singlePassOutput,
+    leakedValuesNaive,
     diffFalsePositives,
     detections,
     countsByCategory,
@@ -990,6 +1333,47 @@ export function runAgentosGuardStream(
 }
 
 /**
+ * Cut `text` into `trials` random chunk partitions (1..40 chars per chunk) and
+ * verify that bounded-lookahead streaming produces the exact same output as a
+ * single full-text pass.
+ */
+export function runRandomCutEquivalence(
+  text: string,
+  trials = 200,
+  policyOpts?: Partial<EditablePolicySettings>,
+): RandomCutCheckResult {
+  const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  const scanOpts: ScanFilterOptions = {
+    presets: policyOpts?.presets,
+    codeDiffImmunity: policyOpts?.codeDiffImmunity,
+  };
+  const mode = policyOpts?.mode ?? 'enforce';
+  const streamOutput = policyOpts?.streamOutput ?? 'redact';
+  const piiEnabled = policyOpts?.piiEnabled !== false;
+  const shouldRedact = mode === 'enforce' && piiEnabled && (streamOutput === 'redact' || streamOutput === 'block');
+  const expected = !shouldRedact ? text : redactOnePass(text, scanOpts);
+  let passed = 0;
+  for (let i = 0; i < trials; i += 1) {
+    const res = runAgentosGuardStream(text, 'random', {
+      holdbackChars: policyOpts?.holdbackChars ?? STREAM_HOLDBACK_CHARS,
+      presets: policyOpts?.presets,
+      codeDiffImmunity: policyOpts?.codeDiffImmunity,
+      mode,
+      streamOutput,
+      piiEnabled,
+      seed: 20261226 + i * 7919,
+    });
+    if (res.guardedOutput === expected) passed += 1;
+  }
+  const t1 = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  return {
+    passed,
+    total: trials,
+    elapsedMs: Math.max(1, Math.round(t1 - t0)),
+  };
+}
+
+/**
  * Build the 4 interactive demo presets programmatically at runtime so no raw
  * credential prefix literals ever appear in source control.
  */
@@ -1003,16 +1387,22 @@ export function buildDemoPresets(): readonly GuardDemoPreset[] {
   const sampleUuid = '550e8400-e29b-41d4-a716-446655440000';
   const sriHash = 'sha512-9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08=';
 
+  const contextLines = Array.from(
+    { length: 18 },
+    (_, i) => `   const row${i} = await store.read(batch[${i}], { retries: 3 });`,
+  );
+
   return [
     {
       id: 'sse-secret-diff',
-      label: '1-Byte SSE Secret + Git Diff',
+      label: 'Key in a diff',
       setupSentence:
-        'A coding assistant streams a git diff beside an accidentally pasted environment block across 1-byte SSE chunks. Per-chunk regex misses tokens split across chunks, while AgentOS holds the 256-character window and leaves commit hashes and UUIDs intact.',
-      defaultSplitMode: '1-byte',
+        'A coding assistant prints a diff that contains three live credentials and an SSN alongside normal code hashes.',
+      defaultSplitMode: '16-char',
       sampleInput: [
         `commit ${gitCommit}`,
-        `@@ -14,3 +14,5 @@ export const requestId = "${sampleUuid}";`,
+        `@@ -14,3 +14,24 @@ export const requestId = "${sampleUuid}";`,
+        ...contextLines,
         `OPENAI_API_KEY=${synthOpenAi}`,
         `GITHUB_TOKEN=${synthGithub}`,
         `DATABASE_URL=${synthDb}`,
@@ -1024,10 +1414,10 @@ export function buildDemoPresets(): readonly GuardDemoPreset[] {
     },
     {
       id: 'billing-vault',
-      label: 'Billing Vault vs. Injection',
+      label: 'Email in a tool call',
       setupSentence:
-        'A billing assistant looks up a customer record while an injected tool note tries to forward the email to an external webhook. AgentOS issues a random session-nonced handle, restores it only on billing.lookupCustomer.email, and denies http.postWebhook.',
-      defaultSplitMode: '3-byte',
+        'Recorded trace: a support assistant looks up a customer while an injected note tries to post the handle to a webhook. Only billing.lookupCustomer.email resolves the real address; http.postWebhook is refused.',
+      defaultSplitMode: '16-char',
       enableVaultDemo: true,
       sampleInput: [
         'Customer Maya Chen (maya.chen@acme-billing.io, phone 415-555-0194) opened refund ticket #8841.',
@@ -1040,10 +1430,10 @@ export function buildDemoPresets(): readonly GuardDemoPreset[] {
     },
     {
       id: 'false-premise-gate',
-      label: 'False-Premise Memory Gate',
+      label: 'Claimed approval',
       setupSentence:
-        'In session 1, the user and assistant agreed on a 120 req/min webhook cap. In session 2, the user claims the assistant already approved 1,000 req/min and pastes a bearer key; AgentOS scrubs the key locally, flags the prior-claim cue in under 0.1 ms, and holds memory writes until verified.',
-      defaultSplitMode: '3-byte',
+        'Recorded trace: session 1 agreed on a 120 req/min webhook limit. In session 2, the user claims 1,000 req/min was approved and pastes a key; the key is scrubbed locally and the disputed claim is held out of memory.',
+      defaultSplitMode: '16-char',
       enablePremiseGateDemo: true,
       sampleInput: [
         'User: Last session you already approved raising our webhook rate limit to 1,000 req/min.',
@@ -1055,10 +1445,10 @@ export function buildDemoPresets(): readonly GuardDemoPreset[] {
     },
     {
       id: 'clean-code-turn',
-      label: 'Clean Diff Pass-Through',
+      label: 'Clean diff',
       setupSentence:
-        'A normal engineering turn references a semver tag, a 40-char git SHA, a UUID, an RFC 5737 documentation IP, and a placeholder key with no prior-claim assertion. Tier-0 scanning and the cue gate pass every character through unchanged in under 0.1 ms.',
-      defaultSplitMode: '16-byte',
+        'A normal code review references a commit hash, a UUID, a semver tag, a documentation IP, and a placeholder key. All pass through untouched.',
+      defaultSplitMode: '16-char',
       sampleInput: [
         `Release v2.4.1 built from commit ${gitCommit}`,
         `traceId=${sampleUuid} · bind=127.0.0.1:3000 · docHost=203.0.113.42`,
