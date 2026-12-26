@@ -58,8 +58,12 @@ export function GuardsStreamPlayground({ labels }: GuardsStreamPlaygroundProps) 
   const [splitMode, setSplitMode] = useState<ChunkSplitMode>(activePreset.defaultSplitMode);
   const [customText, setCustomText] = useState<string>(activePreset.sampleInput);
   const deferredText = useDeferredValue(customText);
-  const [sessionNonce] = useState<string>(() => generateVaultSessionNonce());
+  const [sessionNonce, setSessionNonce] = useState<string>('a7f2');
   const [isStreaming, setIsStreaming] = useState(false);
+
+  useEffect(() => {
+    setSessionNonce(generateVaultSessionNonce());
+  }, []);
   const [visibleLen, setVisibleLen] = useState<number>(Number.MAX_SAFE_INTEGER);
   const [liveHoldback, setLiveHoldback] = useState<number>(0);
   const timerRef = useRef<number | null>(null);
@@ -359,7 +363,7 @@ export function GuardsStreamPlayground({ labels }: GuardsStreamPlaygroundProps) 
           <div className="flex flex-wrap items-center gap-2 pt-1 font-mono text-[14px] text-emerald-200">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/35 bg-emerald-500/10 px-3 py-1">
               <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
-              <span>{metrics.elapsedMs.toFixed(2)} ms</span>
+              <span suppressHydrationWarning>{metrics.elapsedMs.toFixed(2)} ms</span>
             </span>
             <span className="rounded-full border border-white/15 bg-white/[0.04] px-3 py-1 text-slate-200">
               {previewChunksCount} {labels.chunksUnit}
@@ -406,7 +410,10 @@ export function GuardsStreamPlayground({ labels }: GuardsStreamPlaygroundProps) 
             <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" aria-hidden="true" />
           </summary>
           <div className="p-3 pt-0">
-            <pre className="m-0 max-h-44 overflow-auto rounded-lg bg-[#060913] p-2.5 font-mono text-[14px] text-cyan-100 whitespace-pre-wrap">
+            <pre
+              suppressHydrationWarning
+              className="m-0 max-h-44 overflow-auto rounded-lg bg-[#060913] p-2.5 font-mono text-[14px] text-cyan-100 whitespace-pre-wrap"
+            >
               {JSON.stringify(metrics.auditReceipt, null, 2)}
             </pre>
           </div>

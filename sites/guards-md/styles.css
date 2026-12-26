@@ -83,6 +83,11 @@ code, pre {
   font-family: var(--font-mono);
 }
 
+p code, li code {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
 .container {
   width: 100%;
   max-width: 1200px;
@@ -163,13 +168,27 @@ code, pre {
   justify-content: flex-end;
 }
 
+.nav-carousel {
+  min-width: 0;
+  max-width: 100%;
+  flex: 0 1 auto;
+  gap: 4px;
+}
+
+.nav-arrow {
+  width: 28px;
+  height: 28px;
+  font-size: 1rem;
+}
+
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
   overflow-x: auto;
   scrollbar-width: none;
   white-space: nowrap;
+  min-width: 0;
 }
 
 .nav-links::-webkit-scrollbar {
@@ -178,10 +197,11 @@ code, pre {
 
 .nav-links a {
   color: var(--text-secondary);
-  font-size: 0.9375rem;
+  font-size: 0.9rem;
   font-weight: 500;
-  padding: 6px 10px;
+  padding: 6px 9px;
   border-radius: 8px;
+  flex-shrink: 0;
   transition: background 0.15s ease, color 0.15s ease;
 }
 
@@ -857,6 +877,22 @@ tr:last-child td {
 @media (max-width: 640px) {
   .brand-badge {
     display: none;
+  }
+  .header-inner {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .nav-wrap {
+    display: contents;
+  }
+  .theme-btn {
+    order: 2;
+    margin-left: auto;
+  }
+  .nav-carousel {
+    order: 3;
+    flex: 1 0 100%;
+    width: 100%;
   }
   .metrics-grid,
   .boundaries-grid {
