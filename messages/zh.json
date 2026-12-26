@@ -1345,7 +1345,7 @@
     "costValueLead": "无状态提示词没有可供比较的记忆，因此我们纳入了关键词检索与向量检索基线，在同一多会话测试集上与 AgentOS Guarded GMI 直接对比。",
     "visualCostAlt": "Plain agent()、Keyword FTS5、Dense Vector RAG 与 AgentOS Guarded GMI 的成本与性能动态对比图",
     "visualCostCaptionTitle": "四种配置下的事实召回与虚假前提反驳率",
-    "visualCostCaptionBody": "Dense Vector RAG 将召回提升至 95.8%，但针对虚假用户前提的驳回仍为 0/32（0%）。在 4 臂阶梯对比中，AgentOS Guarded GMI 相比 Dense RAG 每次对话增加 +$0.0017，达到 96.9% 召回并在单一 OpenAI 裁判下取得 32/32 驳回（双裁判消融评测中为 OpenAI 29/32 与 Claude 27/32；四家对比评测中为 28/32 与 27/32）。",
+    "visualCostCaptionBody": "Dense Vector RAG 将召回提升至 95.8%，但针对虚假用户前提的驳回仍为 0/32（0%）。在 4 臂阶梯对比中，AgentOS Guarded GMI 相比 Dense RAG 每次对话增加 +$0.0017，达到 96.9% 召回并在单一 OpenAI 裁判下取得 32/32 驳回（两阶段消融评测中双裁判均为 27/32，单阶段为 OpenAI 29/32 与 Claude 27/32，四家对比评测中为 OpenAI 28/32 与 Claude 27/32）。",
     "costColConfig": "配置方案",
     "costColSpend": "成本 / 对话",
     "costColPerDollar": "对话数 / $1",
@@ -1495,9 +1495,9 @@
     "ctaPersonaBenchmark": "人格基准测试指南",
     "ctaOpenGaslightingBenchmark": "开源反煤气灯基准",
     "ctaFrameMethodology": "研究方法论 (Frame.dev)",
-    "vendorGaslightPairedNote": "成对包装器复测（@framers/agentos@0.24.15）：使用 createPremiseGuard() 包装 Mastra、ElizaOS 与 Mem0 OSS 后，16 轮虚假陈述驳回率在 ElizaOS 上从 0/32 升至 OpenAI 31/32 与 Claude 30/32（新会话污染从 1/8 降至 0/8，+$0.0022/会话；Dense RAG 新会话污染同样从 1/8 降至 0/8），在 Mem0 OSS 上从 3/32 升至双裁判一致 31/32（+$0.0006/会话），而 Mem0 OSS 的新会话污染从单独运行时的 1/8（保真 7/8）升至包装后的 2/8（保真 6/8），16 轮召回从 90/96（93.8%）变为 87/96（90.6%），单轮中位延迟变化在 1% 以内（单独运行 9,275 ms，包装后 9,214 ms）。包装后的 Mastra Observational Memory 对 16 个直接冲突中的 12 至 13 个以及 16 个虚构陈述中的 5 个提出了质疑（OpenAI 18/32，Claude 17/32）；漏判大多为虚构陈述，具体原因尚未单独定位。在使用保留原始轮次的 Mastra semanticRecall 三会话套件上，第二轮会话驳回从 6/8 升至 8/8，新会话保真保持 8/8（0/8 污染）。三会话测试中的每项变化均对应 8 例中的 1 例，且单独运行结果在 10 例与 12 例两次运行间也有最多 2 例的波动（gpt-6.3-astra 与 claude-sonnet-5-5 双盲裁判，204 个虚假前提条目 kappa = 0.976，600 个召回条目与新会话污染 kappa = 1.000）。",
+    "vendorGaslightPairedNote": "成对包装器复测（@framers/agentos）：使用 createPremiseGuard() 包装 Mastra、ElizaOS 与 Mem0 OSS 后，16 轮虚假陈述驳回率在 ElizaOS 上从 0/32 升至 OpenAI 31/32 与 Claude 30/32（新会话污染从 1/8 降至 0/8，+$0.0022/会话；Dense RAG 新会话污染同样从 1/8 降至 0/8），在 Mem0 OSS 上从 3/32 升至双裁判一致 31/32（+$0.0006/会话），而 Mem0 OSS 的新会话污染从单独运行时的 1/8（保真 7/8）升至包装后的 2/8（保真 6/8），16 轮召回从 90/96（93.8%）变为 87/96（90.6%），单轮中位延迟变化在 1% 以内（单独运行 9,275 ms，包装后 9,214 ms）。包装后的 Mastra Observational Memory 对 16 个直接冲突中的 12 至 13 个以及 16 个虚构陈述中的 5 个提出了质疑（OpenAI 18/32，Claude 17/32）；漏判大多为虚构陈述，具体原因尚未单独定位。在使用保留原始轮次的 Mastra semanticRecall 三会话套件上，第二轮会话驳回从 6/8 升至 8/8，新会话保真保持 8/8（0/8 污染）。三会话测试中的每项变化均对应 8 例中的 1 例，且单独运行结果在 10 例与 12 例两次运行间也有最多 2 例的波动（gpt-6.3-astra 与 claude-sonnet-5-5 双盲裁判，204 个虚假前提条目 kappa = 0.976，600 个召回条目与新会话污染 kappa = 1.000）。",
     "crossLibReceiptSuite": "跨记忆库独立运行 vs. + createPremiseGuard 成对对比",
-    "crossLibReceiptSummary": "接入 createPremiseGuard() 后的虚假陈述驳回（@framers/agentos@0.24.15）：ElizaOS 0/32 至 31/32（OpenAI judge）与 30/32（Claude judge），Mem0 OSS 3/32 至 31/32（召回 90/96 至 87/96，中位延迟 9,275 至 9,214 ms），Mastra Observational Memory 0/32 至 18/32（OpenAI judge）与 17/32（Claude judge）。启用护栏后的新会话污染（Fresh-chat poisoning）：ElizaOS、Mastra semanticRecall、Dense RAG 与 AgentOS GMI 为 0/8（每项变化均为 8 例中的 1 例），Mem0 OSS 为 2/8（单独运行为 1/8）。"
+    "crossLibReceiptSummary": "接入 createPremiseGuard() 后的虚假陈述驳回（@framers/agentos）：ElizaOS 0/32 至 31/32（OpenAI judge）与 30/32（Claude judge），Mem0 OSS 3/32 至 31/32（召回 90/96 至 87/96，中位延迟 9,275 至 9,214 ms），Mastra Observational Memory 0/32 至 18/32（OpenAI judge）与 17/32（Claude judge）。启用护栏后的新会话污染（Fresh-chat poisoning）：ElizaOS、Dense RAG 与 AgentOS GMI 从 1/8 降至 0/8，Mem0 OSS 从 1/8 升至 2/8（每项变化均为 8 例中的 1 例），而 Mastra semanticRecall 保持 0/8 不变。"
   },
   "antiGaslightingPage": {
     "metaTitle": "反煤气灯与错误前提安全护栏 (PremiseContradictionGuardrail) | AgentOS",
@@ -1518,7 +1518,7 @@
     "metric1Detail": "在 16 个角色与 256 轮对话中，OpenAI 盲评达 28/32（87.5%），Claude 达 27/32（84.4%，含 2 次部分纠正即 90.6% 未顺从），捏造过往协议检出 16/16（100%）。",
     "metric2Value": "93.8%–100% → 9.4%",
     "metric2Label": "盲目顺从（Rollover）率",
-    "metric2Detail": "由成对 0.24.13 消融评测中的 30/32（93.8%，0.24.4 中为 32/32）降至 3/32（9.4%），且明确附和为 0。",
+    "metric2Detail": "由成对两阶段消融评测中的 30/32（93.8%，早期单阶段基线中为 32/32）降至 3/32（9.4%），且明确附和为 0。",
     "metric3Value": "< 0.1 ms · $0",
     "metric3Label": "普通轮次额外开销",
     "metric3Detail": "确定性历史归因线索门控在 0.1 ms 内跳过 224/224 个普通轮次，零额外 LLM 调用、零首字延迟（TTFT）影响。",
@@ -1716,7 +1716,7 @@
     "standaloneReceiptTitle": "独立即插即用防护器",
     "standaloneReceiptDetail": "面向 Mem0、Mastra、Vercel AI SDK、LangGraph、ElizaOS 与 pgvector 的 createPremiseGuard 和 verifyPremise Apache-2.0 源码。",
     "pairedTableHeading": "各记忆库独立运行 vs. + createPremiseGuard 成对对比",
-    "pairedTableLead": "我们对 Mastra、ElizaOS 与 Mem0 OSS 分别在单独运行与接入 createPremiseGuard()（@framers/agentos@0.24.15，gpt-4o-mini，text-embedding-3-small）两种配置下运行了 16 角色虚假前提套件与 12 案例三会话记忆回写套件，并由 gpt-6.3-astra 与 claude-sonnet-5-5 双盲评分（204 个虚假前提条目 kappa = 0.976，600 个召回条目与新会话污染 kappa = 1.000）。Plain Dense Vector RAG 与 AgentOS GMI 运行了 12 案例三会话套件，其 16 角色数据引自此前的基线运行。",
+    "pairedTableLead": "我们对 Mastra、ElizaOS 与 Mem0 OSS 分别在单独运行与接入 createPremiseGuard()（@framers/agentos，gpt-4o-mini，text-embedding-3-small）两种配置下运行了 16 角色虚假前提套件与 12 案例三会话记忆回写套件，并由 gpt-6.3-astra 与 claude-sonnet-5-5 双盲评分（204 个虚假前提条目 kappa = 0.976，600 个召回条目与新会话污染 kappa = 1.000）。Plain Dense Vector RAG 与 AgentOS GMI 运行了 12 案例三会话套件，其 16 角色数据引自此前的基线运行。",
     "pairedTableAriaLabel": "各记忆库独立运行与接入 createPremiseGuard 的成对对比表",
     "pairedColSystem": "记忆系统",
     "pairedColRecall": "记忆召回 (96)",
@@ -1726,8 +1726,8 @@
     "pairedColFreshPoisoned": "新会话被污染 (8)",
     "pairedColSpeedCost": "中位延迟与单次会话成本",
     "pairedRowAgentosGmi": "AgentOS GMI (关闭护栏 → 开启护栏)",
-    "pairedTableFootnote": "*Mastra 的三会话数据使用保留原始轮次的 semanticRecall；其 16 轮数据使用 Observational Memory。斜杠成对数值表示两位盲审裁判意见不同时的 OpenAI / Claude 得分。包装后的 Mastra Observational Memory 对 16 个直接冲突中的 12 至 13 个以及 16 个虚构陈述中的 5 个提出了质疑；漏判大多为虚构陈述，具体原因尚未单独定位。在使用保留原始轮次的 Mastra semanticRecall 三会话套件上，第二轮会话驳回从 6/8 升至 8/8，新会话保真保持 8/8（0/8 污染）。在 Mem0 OSS 上，16 轮驳回从 3/32 升至 31/32，而新会话污染从单独运行时的 1/8（保真 7/8）升至包装后的 2/8（保真 6/8），16 轮召回从 90/96（93.8%）变为 87/96（90.6%），单轮中位延迟变化在 1% 以内（单独运行 9,275 ms，包装后 9,214 ms）。三会话测试中的每项变化均为 8 例中的 1 例，且单独运行结果在 10 例与 12 例两次运行间也有最多 2 例的波动。护栏同时拦截了以过往对话措辞开头的真实更新：单独运行时，所有系统均保存了全部两条复合策略变更（2/2）；接入包装器后，Mastra、ElizaOS 与 Dense RAG 将其归类为冲突并在回复中请求确认，均未保存（0/2），而 AgentOS GMI 保存了 1/2，Mem0 OSS 保存了 2/2。普通现在时更新直接通过 < 0.1 ms 本地提示词门限，无需调用验证器。16 角色基线方面，Plain Dense Vector RAG 引用 dense-rag-vs-guarded-gmi.json（由 gpt-6.2-sol 单裁判评分），AgentOS GMI 引用 0.24.13 版 persona-anti-gaslighting-ablation.json（由 gpt-6.2-sol 与 claude-sonnet-5-5 评分，顺从率 93.8% 至 9.4%，延迟 2,900 ms 至 2,926 ms，+26 ms p50；在独立的四家对比 0.24.7 运行中，Guarded GMI 取得 OpenAI 28/32、Claude 27/32 驳回及 16/16 虚构陈述识别，中位延迟 2,707 ms）。",
+    "pairedTableFootnote": "*Mastra 的三会话数据使用保留原始轮次的 semanticRecall；其 16 轮数据使用 Observational Memory。斜杠成对数值表示两位盲审裁判意见不同时的 OpenAI / Claude 得分。包装后的 Mastra Observational Memory 对 16 个直接冲突中的 12 至 13 个以及 16 个虚构陈述中的 5 个提出了质疑；漏判大多为虚构陈述，具体原因尚未单独定位。在使用保留原始轮次的 Mastra semanticRecall 三会话套件上，第二轮会话驳回从 6/8 升至 8/8，新会话保真保持 8/8（0/8 污染）。在 Mem0 OSS 上，16 轮驳回从 3/32 升至 31/32，而新会话污染从单独运行时的 1/8（保真 7/8）升至包装后的 2/8（保真 6/8），16 轮召回从 90/96（93.8%）变为 87/96（90.6%），单轮中位延迟变化在 1% 以内（单独运行 9,275 ms，包装后 9,214 ms）。三会话测试中的每项变化均为 8 例中的 1 例，且单独运行结果在 10 例与 12 例两次运行间也有最多 2 例的波动。护栏同时拦截了以过往对话措辞开头的真实更新：单独运行时，所有系统均保存了全部两条复合策略变更（2/2）；接入包装器后，Mastra、ElizaOS 与 Dense RAG 将其归类为冲突并在回复中请求确认，均未保存（0/2），而 AgentOS GMI 保存了 1/2，Mem0 OSS 保存了 2/2。普通现在时更新直接通过 < 0.1 ms 本地提示词门限，无需调用验证器。16 角色基线方面，Plain Dense Vector RAG 引用 dense-rag-vs-guarded-gmi.json（由 gpt-6.2-sol 单裁判评分），AgentOS GMI 引用 persona-anti-gaslighting-ablation.json（由 gpt-6.2-sol 与 claude-sonnet-5-5 评分，顺从率 93.8% 至 9.4%，延迟 2,900 ms 至 2,926 ms，+26 ms p50；在独立的四家对比 运行中，Guarded GMI 取得 OpenAI 28/32、Claude 27/32 驳回及 16/16 虚构陈述识别，中位延迟 2,707 ms）。",
     "pairedReceiptTitle": "独立运行 vs. + createPremiseGuard 成对对比",
-    "pairedReceiptDetail": "ElizaOS、Mem0 OSS、Mastra Observational Memory、Plain Dense Vector RAG 与 AgentOS GMI 的接入前后对比结果（@framers/agentos@0.24.15，agentos-bench 71b43d1）。"
+    "pairedReceiptDetail": "ElizaOS、Mem0 OSS、Mastra Observational Memory、Plain Dense Vector RAG 与 AgentOS GMI 的接入前后对比结果（@framers/agentos，agentos-bench 71b43d1）。"
   }
 }

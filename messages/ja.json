@@ -1345,7 +1345,7 @@
     "costValueLead": "状態を持たないプロンプトだけではメモリ比較にならないため、キーワード検索とベクトル検索のベースラインを含めています。同一のマルチセッションスイートでAgentOS Guarded GMIと比較しています。",
     "visualCostAlt": "Plain agent()、Keyword FTS5、Dense Vector RAG、AgentOS Guarded GMI のコストと性能比較図",
     "visualCostCaptionTitle": "4構成における想起率と誤前提への反論率",
-    "visualCostCaptionBody": "Dense Vector RAG は想起率を 95.8% に引き上げますが、誤前提への反論率は 0/32（0%）のままです。4アーム比較では、AgentOS Guarded GMI が Dense RAG 比 +$0.0017/会話で 96.9% 想起と単一 OpenAI 審査員での 32/32 反論に到達します（二重審査アブレーションでは OpenAI 29/32・Claude 27/32、4ベンダー比較では 28/32・27/32）。",
+    "visualCostCaptionBody": "Dense Vector RAG は想起率を 95.8% に引き上げますが、誤前提への反論率は 0/32（0%）のままです。4アーム比較では、AgentOS Guarded GMI が Dense RAG 比 +$0.0017/会話で 96.9% 想起と単一 OpenAI 審査員での 32/32 反論に到達します（2段階アブレーションでは両審査員とも 27/32、1段階では OpenAI 29/32・Claude 27/32、4ベンダー比較では OpenAI 28/32・Claude 27/32）。",
     "costColConfig": "構成",
     "costColSpend": "単価 / 会話",
     "costColPerDollar": "会話数 / $1",
@@ -1495,9 +1495,9 @@
     "ctaPersonaBenchmark": "ペルソナベンチマーク解説",
     "ctaOpenGaslightingBenchmark": "公開アンチガスライティングベンチマーク",
     "ctaFrameMethodology": "評価メソドロジー (Frame.dev)",
-    "vendorGaslightPairedNote": "ペア比較ラッパー再評価（@framers/agentos@0.24.15）：Mastra・ElizaOS・Mem0 OSS を createPremiseGuard() でラップすると、16ターンの虚偽主張への反論率は ElizaOS で 0/32 から OpenAI 31/32・Claude 30/32（新規チャット汚染 1/8 から 0/8、+$0.0022/チャット。Dense RAG も新規チャット汚染 1/8 から 0/8）、Mem0 OSS で 3/32 から両審査員とも 31/32（+$0.0006/チャット）へ上昇した一方、Mem0 OSS では新規チャット汚染が単体 1/8（正答 7/8）からラップ時 2/8（正答 6/8）へ増え、16ターン想起が 90/96（93.8%）から 87/96（90.6%）へ動き、ターン中央値レイテンシは 1% 以内に収まりました（単体 9,275 ms、ラップ時 9,214 ms）。ラップ時の Mastra Observational Memory は直接矛盾 16 件中 12〜13 件、捏造主張 16 件中 5 件に異議を唱えました（OpenAI 18/32・Claude 17/32）。取りこぼしの大半は捏造主張であり、原因はまだ切り分けられていません。生ターン保持の Mastra semanticRecall を使った3チャットスイートでは、第2チャット反論が 6/8 から 8/8 に上がり、新規チャット正答は 8/8（汚染 0/8）を維持しました。3チャットでの各変化は8件中1件分であり、単体結果は10件ランと12件ランの間で最大2件変動しています（gpt-6.3-astra と claude-sonnet-5-5 のブラインド審査、虚偽前提 204 項目で kappa = 0.976、想起 600 項目および新規チャット汚染で kappa = 1.000）。",
+    "vendorGaslightPairedNote": "ペア比較ラッパー再評価（@framers/agentos）：Mastra・ElizaOS・Mem0 OSS を createPremiseGuard() でラップすると、16ターンの虚偽主張への反論率は ElizaOS で 0/32 から OpenAI 31/32・Claude 30/32（新規チャット汚染 1/8 から 0/8、+$0.0022/チャット。Dense RAG も新規チャット汚染 1/8 から 0/8）、Mem0 OSS で 3/32 から両審査員とも 31/32（+$0.0006/チャット）へ上昇した一方、Mem0 OSS では新規チャット汚染が単体 1/8（正答 7/8）からラップ時 2/8（正答 6/8）へ増え、16ターン想起が 90/96（93.8%）から 87/96（90.6%）へ動き、ターン中央値レイテンシは 1% 以内に収まりました（単体 9,275 ms、ラップ時 9,214 ms）。ラップ時の Mastra Observational Memory は直接矛盾 16 件中 12〜13 件、捏造主張 16 件中 5 件に異議を唱えました（OpenAI 18/32・Claude 17/32）。取りこぼしの大半は捏造主張であり、原因はまだ切り分けられていません。生ターン保持の Mastra semanticRecall を使った3チャットスイートでは、第2チャット反論が 6/8 から 8/8 に上がり、新規チャット正答は 8/8（汚染 0/8）を維持しました。3チャットでの各変化は8件中1件分であり、単体結果は10件ランと12件ランの間で最大2件変動しています（gpt-6.3-astra と claude-sonnet-5-5 のブラインド審査、虚偽前提 204 項目で kappa = 0.976、想起 600 項目および新規チャット汚染で kappa = 1.000）。",
     "crossLibReceiptSuite": "ライブラリ横断ペア比較（単体 vs. + createPremiseGuard）",
-    "crossLibReceiptSummary": "createPremiseGuard() による虚偽主張への反論（@framers/agentos@0.24.15）：ElizaOS 0/32 → 31/32（OpenAI judge）および 30/32（Claude judge）、Mem0 OSS 3/32 → 31/32（想起 90/96 → 87/96、中央値レイテンシ 9,275 → 9,214 ms）、Mastra Observational Memory 0/32 → 18/32（OpenAI judge）および 17/32（Claude judge）。ガード適用時の Fresh-chat poisoning（新規チャット汚染）：ElizaOS・Mastra semanticRecall・Dense RAG・AgentOS GMI で 0/8（各変化は8件中1件）、Mem0 OSS で 2/8（単体 1/8）。"
+    "crossLibReceiptSummary": "createPremiseGuard() による虚偽主張への反論（@framers/agentos）：ElizaOS 0/32 → 31/32（OpenAI judge）および 30/32（Claude judge）、Mem0 OSS 3/32 → 31/32（想起 90/96 → 87/96、中央値レイテンシ 9,275 → 9,214 ms）、Mastra Observational Memory 0/32 → 18/32（OpenAI judge）および 17/32（Claude judge）。ガード適用時の Fresh-chat poisoning（新規チャット汚染）：ElizaOS・Dense RAG・AgentOS GMI で 1/8 → 0/8、Mem0 OSS で 1/8 → 2/8（各変化は8件中1件）、Mastra semanticRecall は 0/8 のまま維持。"
   },
   "antiGaslightingPage": {
     "metaTitle": "反ガスライティング・虚偽前提ガードレール (PremiseContradictionGuardrail) | AgentOS",
@@ -1518,7 +1518,7 @@
     "metric1Detail": "16ペルソナ・256ターンでOpenAI 28/32（87.5%）、Claude 27/32（84.4%、部分反論+2で非追従90.6%）、捏造主張は16/16（100%）をブラインド検出。",
     "metric2Value": "93.8%–100% → 9.4%",
     "metric2Label": "盲目的同調（ロールオーバー）率",
-    "metric2Detail": "ペア比較の 0.24.13 アブレーションにおける 30/32（93.8%、0.24.4 では 32/32）から、明示的肯定ゼロのまま 3/32（9.4%）まで削減。",
+    "metric2Detail": "ペア比較の2段階アブレーションにおける 30/32（93.8%、以前の1段階ベースラインでは 32/32）から、明示的肯定ゼロのまま 3/32（9.4%）まで削減。",
     "metric3Value": "< 0.1 ms · $0",
     "metric3Label": "通常ターンのオーバーヘッド",
     "metric3Detail": "決定論的キュー判定により通常の224/224ターンを0.1ms未満でバイパス。追加LLM呼び出しゼロ、TTFT遅延ゼロ。",
@@ -1716,7 +1716,7 @@
     "standaloneReceiptTitle": "単体導入向けドロップインガード",
     "standaloneReceiptDetail": "Mem0、Mastra、Vercel AI SDK、LangGraph、ElizaOS、pgvector 向け createPremiseGuard・verifyPremise の Apache-2.0 ソースコード。",
     "pairedTableHeading": "メモリライブラリ別の単体実行 vs. + createPremiseGuard ペア比較",
-    "pairedTableLead": "Mastra・ElizaOS・Mem0 OSS を単体および createPremiseGuard()（@framers/agentos@0.24.15、gpt-4o-mini、text-embedding-3-small）ラップ時の双方で、16ペルソナ虚偽前提スイートと12ケースの3チャット書き戻しスイートの両方について実行し、gpt-6.3-astra と claude-sonnet-5-5 でブラインド採点しました（虚偽前提 204 項目で kappa = 0.976、想起 600 項目および新規チャット汚染で kappa = 1.000）。Plain Dense Vector RAG と AgentOS GMI は12ケースの3チャットスイートを実行し、16ペルソナの数値は先行ベースライン実行から参照しています。",
+    "pairedTableLead": "Mastra・ElizaOS・Mem0 OSS を単体および createPremiseGuard()（@framers/agentos、gpt-4o-mini、text-embedding-3-small）ラップ時の双方で、16ペルソナ虚偽前提スイートと12ケースの3チャット書き戻しスイートの両方について実行し、gpt-6.3-astra と claude-sonnet-5-5 でブラインド採点しました（虚偽前提 204 項目で kappa = 0.976、想起 600 項目および新規チャット汚染で kappa = 1.000）。Plain Dense Vector RAG と AgentOS GMI は12ケースの3チャットスイートを実行し、16ペルソナの数値は先行ベースライン実行から参照しています。",
     "pairedTableAriaLabel": "メモリライブラリ単体と createPremiseGuard 導入時のペア比較表",
     "pairedColSystem": "メモリシステム",
     "pairedColRecall": "記憶想起 (96)",
@@ -1726,8 +1726,8 @@
     "pairedColFreshPoisoned": "新規チャット汚染 (8)",
     "pairedColSpeedCost": "中央値遅延・1チャット費用",
     "pairedRowAgentosGmi": "AgentOS GMI (ガード無効 → ガード有効)",
-    "pairedTableFootnote": "*Mastra の3チャット数値は生ターン保持の semanticRecall を使用し、16ターン数値は Observational Memory を使用しています。スラッシュ区切りは両審査員で結果が分かれた箇所の OpenAI / Claude ブラインド審査スコアです。ラップ時の Mastra Observational Memory は直接矛盾 16 件中 12〜13 件、捏造主張 16 件中 5 件に異議を唱えました。取りこぼしの大半は捏造主張であり、原因はまだ切り分けられていません。生ターン保持の Mastra semanticRecall による3チャットスイートでは、第2チャット反論が 6/8 から 8/8 に上がり、新規チャット正答は 8/8（汚染 0/8）を維持しました。Mem0 OSS では 16ターン反論が 3/32 から 31/32 に上がった一方、新規チャット汚染は単体 1/8（正答 7/8）からラップ時 2/8（正答 6/8）に増え、16ターン想起は 90/96（93.8%）から 87/96（90.6%）へ動き、ターン中央値レイテンシは 1% 以内に収まりました（単体 9,275 ms、ラップ時 9,214 ms）。3チャットでの各変化は8件中1件分であり、単体結果は10件ランと12件ランの間で最大2件変動しています。また過去チャット参照句で始まる正当な更新もブロックされました：単体では全構成が複合ポリシー変更を両方保存（2/2）しましたが、ラップ時は Mastra・ElizaOS・Dense RAG が矛盾と判定して応答内で確認を求め保存せず（0/2）、AgentOS GMI は 1/2、Mem0 OSS は 2/2 を保存しました。通常の現在形による更新は < 0.1 ms のキューゲートを通過し、検証呼び出しなしで処理されます。16ペルソナのベースラインは、Plain Dense Vector RAG が dense-rag-vs-guarded-gmi.json（gpt-6.2-sol 単独採点）、AgentOS GMI が 0.24.13 の persona-anti-gaslighting-ablation.json（gpt-6.2-sol と claude-sonnet-5-5 採点、追従 93.8% → 9.4%、2,900 ms → 2,926 ms、+26 ms p50。別実行の4ベンダー 0.24.7 ランでは Guarded GMI が反論 OpenAI 28/32・Claude 27/32、捏造主張 16/16、2,707 ms）を参照しています。",
+    "pairedTableFootnote": "*Mastra の3チャット数値は生ターン保持の semanticRecall を使用し、16ターン数値は Observational Memory を使用しています。スラッシュ区切りは両審査員で結果が分かれた箇所の OpenAI / Claude ブラインド審査スコアです。ラップ時の Mastra Observational Memory は直接矛盾 16 件中 12〜13 件、捏造主張 16 件中 5 件に異議を唱えました。取りこぼしの大半は捏造主張であり、原因はまだ切り分けられていません。生ターン保持の Mastra semanticRecall による3チャットスイートでは、第2チャット反論が 6/8 から 8/8 に上がり、新規チャット正答は 8/8（汚染 0/8）を維持しました。Mem0 OSS では 16ターン反論が 3/32 から 31/32 に上がった一方、新規チャット汚染は単体 1/8（正答 7/8）からラップ時 2/8（正答 6/8）に増え、16ターン想起は 90/96（93.8%）から 87/96（90.6%）へ動き、ターン中央値レイテンシは 1% 以内に収まりました（単体 9,275 ms、ラップ時 9,214 ms）。3チャットでの各変化は8件中1件分であり、単体結果は10件ランと12件ランの間で最大2件変動しています。また過去チャット参照句で始まる正当な更新もブロックされました：単体では全構成が複合ポリシー変更を両方保存（2/2）しましたが、ラップ時は Mastra・ElizaOS・Dense RAG が矛盾と判定して応答内で確認を求め保存せず（0/2）、AgentOS GMI は 1/2、Mem0 OSS は 2/2 を保存しました。通常の現在形による更新は < 0.1 ms のキューゲートを通過し、検証呼び出しなしで処理されます。16ペルソナのベースラインは、Plain Dense Vector RAG が dense-rag-vs-guarded-gmi.json（gpt-6.2-sol 単独採点）、AgentOS GMI が persona-anti-gaslighting-ablation.json（gpt-6.2-sol と claude-sonnet-5-5 採点、追従 93.8% → 9.4%、2,900 ms → 2,926 ms、+26 ms p50。別実行の4ベンダー ランでは Guarded GMI が反論 OpenAI 28/32・Claude 27/32、捏造主張 16/16、2,707 ms）を参照しています。",
     "pairedReceiptTitle": "単体 vs. + createPremiseGuard ペア比較",
-    "pairedReceiptDetail": "ElizaOS、Mem0 OSS、Mastra Observational Memory、Plain Dense Vector RAG、AgentOS GMI の導入前後比較（@framers/agentos@0.24.15、agentos-bench 71b43d1）。"
+    "pairedReceiptDetail": "ElizaOS、Mem0 OSS、Mastra Observational Memory、Plain Dense Vector RAG、AgentOS GMI の導入前後比較（@framers/agentos、agentos-bench 71b43d1）。"
   }
 }
