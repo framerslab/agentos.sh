@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -14,6 +14,7 @@ import {
 import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip';
 import {
   buildDemoPresets,
+  generateVaultSessionNonce,
   partitionText,
   runAgentosGuardStream,
   type ChunkSplitMode,
@@ -56,6 +57,8 @@ export function GuardsStreamPlayground({ labels }: GuardsStreamPlaygroundProps) 
 
   const [splitMode, setSplitMode] = useState<ChunkSplitMode>(activePreset.defaultSplitMode);
   const [customText, setCustomText] = useState<string>(activePreset.sampleInput);
+  const deferredText = useDeferredValue(customText);
+  const [sessionNonce] = useState<string>(() => generateVaultSessionNonce());
   const [isStreaming, setIsStreaming] = useState(false);
   const [visibleLen, setVisibleLen] = useState<number>(Number.MAX_SAFE_INTEGER);
   const [liveHoldback, setLiveHoldback] = useState<number>(0);
@@ -74,15 +77,16 @@ export function GuardsStreamPlayground({ labels }: GuardsStreamPlaygroundProps) 
 
   const metrics = useMemo(
     () =>
-      runAgentosGuardStream(customText, splitMode, {
+      runAgentosGuardStream(deferredText, splitMode, {
         enableVaultDemo: activePreset.enableVaultDemo,
         enablePremiseGateDemo: activePreset.enablePremiseGateDemo,
+        sessionNonce,
         expectedSecretSubstrings:
-          customText === activePreset.sampleInput ? activePreset.expectedSecretSubstrings : [],
+          deferredText === activePreset.sampleInput ? activePreset.expectedSecretSubstrings : [],
         preservedDiffSubstrings:
-          customText === activePreset.sampleInput ? activePreset.preservedDiffSubstrings : [],
+          deferredText === activePreset.sampleInput ? activePreset.preservedDiffSubstrings : [],
       }),
-    [customText, splitMode, activePreset],
+    [deferredText, splitMode, activePreset, sessionNonce],
   );
 
   const selectPreset = (id: GuardPresetId) => {
@@ -299,24 +303,29 @@ export function GuardsStreamPlayground({ labels }: GuardsStreamPlaygroundProps) 
             </pre>
           </div>
 
-          {/* Vault or Premise Gate status strip when applicable */}
-          {metrics.vaultSummary ? (
+          {/* Vault or Premise Gate status strip derived from real engine evaluation */}
+          {metrics.vaultDecisions.length > 0 ? (
             <div className="grid gap-2 sm:grid-cols-2 rounded-xl border border-cyan-400/30 bg-cyan-950/25 p-3 text-[14px]">
-              <div className="flex items-start gap-2 text-emerald-200">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
-                <span>
-                  <code className="font-mono">{metrics.vaultSummary.authorizedTool}</code> (
-                  <code className="font-mono">{metrics.vaultSummary.authorizedKey}</code>):{' '}
-                  <strong>{metrics.vaultSummary.authorizedOutcome}</strong>
-                </span>
-              </div>
-              <div className="flex items-start gap-2 text-amber-200">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
-                <span>
-                  <code className="font-mono">{metrics.vaultSummary.unauthorizedTool}</code>:{' '}
-                  <strong>{metrics.vaultSummary.unauthorizedOutcome}</strong>
-                </span>
-              </div>
+              {metrics.vaultDecisions.map((d, idx) => (
+                <div
+                  key={`${d.toolName}-${d.argKey}-${idx}`}
+                  className={
+                    d.outcome === 'RESTORED'
+                      ? 'flex items-start gap-2 text-emerald-200'
+                      : 'flex items-start gap-2 text-amber-200'
+                  }
+                >
+                  {d.outcome === 'RESTORED' ? (
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
+                  ) : (
+                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
+                  )}
+                  <span>
+                    <code className="font-mono">{d.toolName}</code> (
+                    <code className="font-mono">{d.argKey}</code>): <strong>{d.outcome}</strong>
+                  </span>
+                </div>
+              ))}
             </div>
           ) : null}
 
@@ -327,14 +336,20 @@ export function GuardsStreamPlayground({ labels }: GuardsStreamPlaygroundProps) 
               </strong>{' '}
               ·{' '}
               <strong className="font-mono">
+                premiseCheckRequired={String(metrics.premiseCheckRequired)}
+              </strong>{' '}
+              ·{' '}
+              <strong className="font-mono">
                 allowMemoryWrite={String(metrics.allowMemoryWrite)}
               </strong>{' '}
               {metrics.priorClaimCuePhrase ? (
                 <span>
-                  (Matched phrase: <code className="font-mono">&ldquo;{metrics.priorClaimCuePhrase}&rdquo;</code>;
-                  secret scrubbed before verifier call.)
+                  (Tier-0 cue matched <code className="font-mono">&ldquo;{metrics.priorClaimCuePhrase}&rdquo;</code>;
+                  secret scrubbed locally before remote history verification.)
                 </span>
-              ) : null}
+              ) : (
+                <span>(No prior-claim cue matched; scrubbed turn can persist without a verifier call.)</span>
+              )}
             </div>
           ) : null}
 
@@ -367,9 +382,10 @@ export function GuardsStreamPlayground({ labels }: GuardsStreamPlaygroundProps) 
           <div className="p-3 pt-0">
             <textarea
               value={customText}
+              maxLength={4000}
               onChange={(e) => {
                 stopAnimation();
-                setCustomText(e.target.value);
+                setCustomText(e.target.value.slice(0, 4000));
                 setVisibleLen(Number.MAX_SAFE_INTEGER);
               }}
               rows={5}

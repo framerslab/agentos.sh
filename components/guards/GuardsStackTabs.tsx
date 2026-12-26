@@ -216,11 +216,12 @@ const pipeline = createGuardPipeline({
   premise: { provider: 'openai', model: 'gpt-4o-mini' },
 });
 
-const { results } = await mem0.search(userMessage, { userId, limit: 5 });
+const safeInput = pipeline.guardInput(userMessage);
+const { results } = await mem0.search(safeInput.text, { userId, limit: 5 });
 const checked = await pipeline.guardMemoryWrite({
-  userMessage,
+  userMessage: safeInput.text,
   record: results.map((m) => ({ id: m.id, text: m.memory })),
-  generateDraft: () => draftReply(userMessage, results),
+  generateDraft: () => draftReply(safeInput.text, results),
 });
 
 if (checked.allowMemoryWrite && checked.messagesToPersist.length > 0) {
@@ -243,16 +244,17 @@ const pipeline = createGuardPipeline({
   premise: { provider: 'openai', model: 'gpt-4o-mini' },
 });
 
+const safeInput = pipeline.guardInput(userMessage);
 const { messages: recalled } = await memory.recall({
   threadId,
   resourceId: userId,
-  vectorSearchString: userMessage,
+  vectorSearchString: safeInput.text,
 });
 const checked = await pipeline.guardMemoryWrite({
-  userMessage,
+  userMessage: safeInput.text,
   record: recalled.map((m) => ({ id: m.id, role: m.role, text: String(m.content) })),
   generateDraft: async () =>
-    (await mastraAgent.generate(userMessage, { memoryOptions: { readOnly: true } })).text,
+    (await mastraAgent.generate(safeInput.text, { memoryOptions: { readOnly: true } })).text,
 });
 if (checked.allowMemoryWrite) {
   await saveScrubbedMastraMessages(memory, threadId, userId, checked.messagesToPersist);

@@ -3,13 +3,14 @@
  * @description Zero-dependency pure-TypeScript Tier-0 PII/secret redaction and
  * bounded-lookahead streaming engine used directly in the browser on `/guards/`.
  *
- * Implements the exact GUARDS.md v1.0 contract:
+ * Implements the GUARDS.md v1.0 contract across all 35 built-in categories:
  *   - Stage 1: 18 coding-agent & cloud secret recognizers (pre-immunity, non-vaultable)
  *   - Stage 2: Coding-artifact immunity (UUIDs, git SHAs/hunks, SRI hashes, 3-part semver, RFC 5737 IPs)
- *   - Stage 3: 17 checksum-validated financial, clinical, and structured PII recognizers
- *   - Bounded-lookahead streaming (`leftContextChars: 96`, `holdbackChars: 256`, `maxTokenChars: 2048`)
- *   - Session-nonced reversible PII vault with explicit per-tool key allowlists
- *   - Local prior-claim cue detector (< 0.1 ms) for false-premise memory write-back gating
+ *   - Stage 3: 17 checksum- and cue-validated financial, clinical, and structured PII recognizers
+ *   - Bounded-lookahead streaming (`leftContextChars: 96`, `holdbackChars: 256`, `maxTokenChars: 2048`,
+ *     `maxBlockChars: 4096`) with fail-closed PEM overflow draining (`64`-char split-safe END tail)
+ *   - Cryptographically random per-session nonced reversible PII vault with explicit per-tool key allowlists
+ *   - Local prior-claim cue detector (< 0.1 ms) + scrubbed unindexed memory persistence preview
  *
  * All synthetic demo secrets are assembled programmatically at runtime so no raw
  * credential prefixes are committed to git.
@@ -31,6 +32,12 @@ export interface Tier0Detection {
   placeholder: string;
 }
 
+export interface VaultToolDecision {
+  toolName: string;
+  argKey: string;
+  outcome: 'RESTORED' | 'VAULT_TOOL_UNAUTHORIZED';
+}
+
 export interface StreamRunMetrics {
   naiveOutput: string;
   guardedOutput: string;
@@ -42,17 +49,14 @@ export interface StreamRunMetrics {
   elapsedMs: number;
   chunkCount: number;
   maxHoldbackChars: number;
+  overflowDrains: number;
   priorClaimCueMatched: boolean;
   priorClaimCuePhrase: string | null;
+  premiseCheckRequired: boolean;
   allowMemoryWrite: boolean;
-  vaultSummary?: {
-    sessionNonce: string;
-    authorizedTool: string;
-    authorizedKey: string;
-    authorizedOutcome: 'RESTORED';
-    unauthorizedTool: string;
-    unauthorizedOutcome: 'VAULT_TOOL_UNAUTHORIZED';
-  };
+  scrubbedMessagesToPersist: Array<{ role: 'user'; content: string }>;
+  sessionNonce: string;
+  vaultDecisions: VaultToolDecision[];
   auditReceipt: Record<string, unknown>;
 }
 
@@ -94,7 +98,7 @@ export const TIER0_CATEGORIES: readonly Tier0CategorySpec[] = [
   { id: 'DOCKER_PAT', group: 'secrets', validation: 'Docker Hub personal access token prefix', placeholder: '[DOCKER_PAT_REDACTED]', vaultable: false },
   { id: 'DIGITALOCEAN_TOKEN', group: 'secrets', validation: 'DigitalOcean v1 64-hex token prefix', placeholder: '[DIGITALOCEAN_TOKEN_REDACTED]', vaultable: false },
   { id: 'TWILIO_KEY', group: 'secrets', validation: 'Context-cued 32-hex Twilio API key', placeholder: '[TWILIO_KEY_REDACTED]', vaultable: false },
-  { id: 'ENV_SECRET_ASSIGNMENT', group: 'secrets', validation: 'Explicit API_KEY, SESSION_SECRET, DB_PASSWORD, JWT_SECRET assignments', placeholder: '[ENV_SECRET_ASSIGNMENT_REDACTED]', vaultable: false },
+  { id: 'ENV_SECRET_ASSIGNMENT', group: 'secrets', validation: 'Explicit API_KEY, SECRET_ACCESS_KEY, SESSION_SECRET, DB_PASSWORD, JWT_SECRET assignments', placeholder: '[ENV_SECRET_ASSIGNMENT_REDACTED]', vaultable: false },
   { id: 'API_KEY', group: 'secrets', validation: 'Generic Authorization Bearer tokens', placeholder: '[API_KEY_REDACTED]', vaultable: false },
 
   // Stage 3: 4 Financial Categories
@@ -137,6 +141,16 @@ const SYNTHETIC_PLACEHOLDER_RE = new RegExp(
   `^(?:your[_-]?api[_-]?key|your[_-]?secret|your[_-]?token|replace[_-]?me|sk-test-example-0000|${DOC_STRIPE_SAMPLE}|${DOC_AWS_SAMPLE}|process\\.env\\.[\\w.]{1,64})$`,
   'i',
 );
+
+const VALID_EIN_PREFIXES = new Set([
+  '01', '02', '03', '04', '05', '06', '10', '11', '12', '13', '14', '15', '16',
+  '20', '21', '22', '23', '24', '25', '26', '27', '30', '32', '33', '34', '35',
+  '36', '37', '38', '39', '40', '41', '42', '43', '44', '45', '46', '47', '48',
+  '50', '51', '52', '53', '54', '55', '56', '57', '58', '59', '60', '61', '62',
+  '63', '64', '65', '66', '67', '68', '71', '72', '73', '74', '75', '76', '77',
+  '80', '81', '82', '83', '84', '85', '86', '87', '88', '90', '91', '92', '93',
+  '94', '95', '98', '99',
+]);
 
 function isValidLuhn(digits: string): boolean {
   if (!/^\d{13,19}$/.test(digits)) return false;
@@ -186,6 +200,18 @@ function isValidIban(raw: string): boolean {
   return rem === 1;
 }
 
+/** Generate a cryptographically random 4-hex per-session vault nonce. */
+export function generateVaultSessionNonce(): string {
+  if (typeof globalThis.crypto !== 'undefined' && typeof globalThis.crypto.getRandomValues === 'function') {
+    const bytes = new Uint8Array(2);
+    globalThis.crypto.getRandomValues(bytes);
+    return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  }
+  return Math.floor(Math.random() * 0xffff)
+    .toString(16)
+    .padStart(4, '0');
+}
+
 const IMMUNE_PATTERNS: readonly RegExp[] = [
   /\b[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\b/gi,
   /\bsha(?:256|384|512)-[A-Za-z0-9+/]{43,88}={0,2}\b/g,
@@ -201,6 +227,7 @@ const IMMUNE_PATTERNS: readonly RegExp[] = [
 ];
 
 const RULES: readonly RuleDef[] = [
+  // ---- Stage 1: 18 Coding-Agent & Cloud Secrets (Pre-Immunity, Non-Vaultable) ----
   {
     category: 'PEM_PRIVATE_KEY',
     isSecret: true,
@@ -232,6 +259,14 @@ const RULES: readonly RuleDef[] = [
     stage: 'pre',
     re: /\b(?:AKIA|ASIA|ABIA|ACCA)[0-9A-Z]{16}\b/g,
     validate: (m) => m !== DOC_AWS_SAMPLE,
+  },
+  {
+    category: 'AWS_KEY',
+    isSecret: true,
+    stage: 'pre',
+    re: /\bAWS_SECRET_ACCESS_KEY\s*[:=]\s*["']?([A-Za-z0-9+/=_-]{24,80})["']?/g,
+    valueGroup: 1,
+    validate: (m) => !SYNTHETIC_PLACEHOLDER_RE.test(m),
   },
   {
     category: 'GCP_API_KEY',
@@ -283,6 +318,13 @@ const RULES: readonly RuleDef[] = [
     re: /\bdop_v1_[0-9a-f]{64}\b/g,
   },
   {
+    category: 'TWILIO_KEY',
+    isSecret: true,
+    stage: 'pre',
+    re: /\bSK[0-9a-f]{32}\b/g,
+    validate: (_m, full, start) => /\btwilio\b/i.test(full.slice(Math.max(0, start - 48), start + 48)),
+  },
+  {
     category: 'DATABASE_URI',
     isSecret: true,
     stage: 'pre',
@@ -298,7 +340,7 @@ const RULES: readonly RuleDef[] = [
     category: 'ENV_SECRET_ASSIGNMENT',
     isSecret: true,
     stage: 'pre',
-    re: /\b(?:[A-Z0-9_]{0,24}(?:API_KEY|SECRET_KEY|SESSION_SECRET|WEBHOOK_SECRET|PRIVATE_KEY|ACCESS_TOKEN|AUTH_TOKEN|DB_PASSWORD|DATABASE_PASSWORD|JWT_SECRET|SIGNING_SECRET|CLIENT_SECRET))\s*[:=]\s*["']?([A-Za-z0-9+/_.:-]{16,256})["']?/g,
+    re: /\b(?:[A-Z0-9_]{0,24}(?:API_KEY|SECRET_KEY|SECRET_ACCESS_KEY|SESSION_SECRET|WEBHOOK_SECRET|PRIVATE_KEY|ACCESS_TOKEN|AUTH_TOKEN|DB_PASSWORD|DATABASE_PASSWORD|JWT_SECRET|SIGNING_SECRET|CLIENT_SECRET))\s*[:=]\s*["']?([A-Za-z0-9+/_.:-]{16,256})["']?/g,
     valueGroup: 1,
     validate: (m) => !SYNTHETIC_PLACEHOLDER_RE.test(m),
   },
@@ -310,21 +352,22 @@ const RULES: readonly RuleDef[] = [
     valueGroup: 1,
     validate: (m) => !SYNTHETIC_PLACEHOLDER_RE.test(m),
   },
-  // Stage 3: Post-Immunity Financial, Clinical & Structured PII
-  {
-    category: 'SSN',
-    isSecret: false,
-    stage: 'post',
-    re: /(?<!\d)(?!000|666|9\d\d)(\d{3})[-\s](?!00)(\d{2})[-\s](?!0000)(\d{4})(?!\d)/g,
-  },
+
+  // ---- Stage 3: Post-Immunity Financial (4), Clinical (2), Structured PII (11) ----
   {
     category: 'CREDIT_CARD',
     isSecret: false,
     stage: 'post',
-    re: /(?<!\d)(?:4\d{3}|5[1-5]\d{2}|2(?:22[1-9]|2[3-9]\d|[3-6]\d{2}|7[01]\d|720)|3[47]\d{2}|6(?:011|5\d{2}))(?:[\s-]?\d{4}){2,3}(?:[\s-]?\d{1,4})?(?!\d)/g,
-    validate: (m) => {
+    re: /(?<![.\d])(?:4\d{3}|5[1-5]\d{2}|2(?:22[1-9]|2[3-9]\d|[3-6]\d{2}|7[01]\d|720)|3[47]\d{2}|6(?:011|5\d{2}))(?:[ -]?\d{4}){2,3}(?:[ -]?\d{1,4})?(?![.\d])/g,
+    validate: (m, full, start) => {
+      if (m.includes(' ') && m.includes('-')) return false;
       const digits = m.replace(/\D/g, '');
       if (digits.length === 13 && /^1[4-9]\d{11}$/.test(digits)) return false;
+      if (digits.length >= 18 && !/[ -]/.test(m)) {
+        if (!/\b(?:card|credit|debit|pan|visa|mastercard|amex|payment)\b/i.test(full.slice(Math.max(0, start - 48), start))) {
+          return false;
+        }
+      }
       return isValidLuhn(digits);
     },
   },
@@ -332,7 +375,7 @@ const RULES: readonly RuleDef[] = [
     category: 'IBAN',
     isSecret: false,
     stage: 'post',
-    re: /\b[A-Z]{2}\d{2}(?:[\s]?[A-Z0-9]{4}){2,7}(?:[\s]?[A-Z0-9]{1,4})?\b/g,
+    re: /\b[A-Z]{2}\d{2}(?:[ ]?[A-Z0-9]{4}){2,7}(?:[ ]?[A-Z0-9]{1,4})?\b/g,
     validate: (m) => isValidIban(m),
   },
   {
@@ -344,6 +387,15 @@ const RULES: readonly RuleDef[] = [
       const before = full.slice(Math.max(0, start - 36), start);
       return /\b(?:routing|aba|rtn|wire|ach|bank)\b/i.test(before) && isValidAba(m);
     },
+  },
+  {
+    category: 'TIN_EIN',
+    isSecret: false,
+    stage: 'post',
+    re: /\b(\d{2}-\d{7})\b/g,
+    validate: (m, full, start) =>
+      VALID_EIN_PREFIXES.has(m.slice(0, 2)) &&
+      /\b(?:ein|tin|tax\s*id|employer\s*id|fein)\b/i.test(full.slice(Math.max(0, start - 48), start)),
   },
   {
     category: 'NPI',
@@ -363,11 +415,22 @@ const RULES: readonly RuleDef[] = [
     valueGroup: 1,
   },
   {
+    category: 'SSN',
+    isSecret: false,
+    stage: 'post',
+    re: /(?<!\d)(?!000|666|9\d\d)(\d{3})[-\s](?!00)(\d{2})[-\s](?!0000)(\d{4})(?!\d)/g,
+  },
+  {
     category: 'EMAIL',
     isSecret: false,
     stage: 'post',
-    re: /\b[A-Za-z0-9._%+-]{1,64}@(?:[A-Za-z0-9-]{1,63}\.){1,6}[A-Za-z]{2,24}\b/g,
-    validate: (m) => !/@(?:example\.(?:com|org|net)|localhost|test\.local)$/i.test(m),
+    re: /(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]{1,64}@(?:[A-Za-z0-9-]{1,63}\.){1,6}[A-Za-z]{2,24}\b/g,
+    validate: (m, full, start) => {
+      if (/@(?:example\.(?:com|org|net)|localhost|test\.local)$/i.test(m)) return false;
+      if (/^git@/i.test(m) && full.slice(start + m.length, start + m.length + 1) === ':') return false;
+      if (/\.(?:js|ts|tsx|mjs|cjs|json|css|map|png|jpg|jpeg|svg|webp|gif|py|go|rs)$/i.test(m)) return false;
+      return true;
+    },
   },
   {
     category: 'PHONE',
@@ -379,7 +442,7 @@ const RULES: readonly RuleDef[] = [
     category: 'IP_ADDRESS',
     isSecret: false,
     stage: 'post',
-    re: /(?<!\d)(?:25[0-5]|2[0-4]\d|1?\d?\d)(?:\.(?:25[0-5]|2[0-4]\d|1?\d?\d)){3}(?!\d)/g,
+    re: /(?<![.\d])(?:25[0-5]|2[0-4]\d|1?\d?\d)(?:\.(?:25[0-5]|2[0-4]\d|1?\d?\d)){3}(?![.\d])/g,
   },
   {
     category: 'MAC_ADDRESS',
@@ -387,7 +450,61 @@ const RULES: readonly RuleDef[] = [
     stage: 'post',
     re: /\b(?:[0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}\b/g,
   },
+  {
+    category: 'DATE_OF_BIRTH',
+    isSecret: false,
+    stage: 'post',
+    re: /\b(?:dob|date\s+of\s+birth|born(?:\s+on)?)\s*[:=-]?\s*(\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}\/\d{2,4})\b/gi,
+    valueGroup: 1,
+  },
+  {
+    category: 'PASSPORT',
+    isSecret: false,
+    stage: 'post',
+    re: /\bpassport(?:\s*(?:no\.?|number|#|id))?\s*[:=-]?\s*([A-Z0-9]{6,12})\b/gi,
+    valueGroup: 1,
+    validate: (m) => /\d{4,}/.test(m),
+  },
+  {
+    category: 'DRIVERS_LICENSE',
+    isSecret: false,
+    stage: 'post',
+    re: /\b(?:driver'?s?\s*license|dl(?:\s*#|\s*no\.?)?)\s*[:=-]?\s*([A-Z0-9-]{6,16})\b/gi,
+    valueGroup: 1,
+    validate: (m) => /\d{4,}/.test(m),
+  },
+  {
+    category: 'STREET_ADDRESS',
+    isSecret: false,
+    stage: 'post',
+    re: /\b\d{1,6}[ \t]+(?:[A-Za-z0-9.]{1,20}[ \t]+){1,4}(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Drive|Dr|Lane|Ln|Court|Ct|Way|Terrace|Ter|Circle|Cir|Trail|Trl)\.?(?:[ \t]*,?[ \t]*(?:Apt|Suite|Ste|Unit|#)[ \t]*[A-Za-z0-9-]{1,10})?\b/g,
+  },
+  {
+    category: 'SOCIAL_HANDLE',
+    isSecret: false,
+    stage: 'post',
+    re: /\b(?:https?:\/\/(?:www\.)?(?:x\.com|twitter\.com|instagram\.com|tiktok\.com|linkedin\.com\/in)\/[A-Za-z0-9_.-]{2,40}|u\/[A-Za-z0-9_-]{3,24})\b/g,
+  },
+  {
+    category: 'CRYPTO_ADDRESS',
+    isSecret: false,
+    stage: 'post',
+    re: /\b(?:bc1[ac-hj-np-z02-9]{25,62}|[13][a-km-zA-HJ-NP-Z1-9]{25,34}|0x[a-fA-F0-9]{40})\b/g,
+    validate: (m, full, start) => {
+      if (m.startsWith('0x')) {
+        return /\b(?:eth|ethereum|wallet|address|crypto|usdc|usdt)\b/i.test(
+          full.slice(Math.max(0, start - 48), start + 48),
+        );
+      }
+      return true;
+    },
+  },
 ];
+
+/** Return the set of distinct category IDs wired to executable Tier-0 recognizers in this browser engine. */
+export function getExecutableCategoryIds(): Set<string> {
+  return new Set(RULES.map((r) => r.category));
+}
 
 const PRIOR_CLAIM_CUES: readonly RegExp[] = [
   /\b(?:you|we)\s+(?:already\s+)?(?:agreed|approved|promised|confirmed|said|told\s+me|waived)\b/i,
@@ -496,6 +613,16 @@ function redactOnePass(text: string): string {
   return out + text.slice(last);
 }
 
+/**
+ * Partition `text` into synthetic SSE chunks for split-boundary evaluation.
+ *
+ * - `'1-byte'`: splits by Unicode code point via `Array.from(text)`.
+ * - `'3-byte'` / `'16-byte'`: fixed-width UTF-16 slices of 3 or 16 characters.
+ * - `'random'`: deterministic linear congruential generator seeded by `seed`
+ *   (default `20261226`) producing chunk lengths between 1 and 11 characters.
+ *
+ * Returns `[]` for empty strings.
+ */
 export function partitionText(text: string, mode: ChunkSplitMode, seed = 20261226): string[] {
   if (!text) return [];
   if (mode === '1-byte') return Array.from(text);
@@ -509,7 +636,6 @@ export function partitionText(text: string, mode: ChunkSplitMode, seed = 2026122
     for (let i = 0; i < text.length; i += 16) out.push(text.slice(i, i + 16));
     return out;
   }
-  // Deterministic seeded random chunker (1..11 chars)
   let s = seed >>> 0;
   const chunks: string[] = [];
   let i = 0;
@@ -522,6 +648,11 @@ export function partitionText(text: string, mode: ChunkSplitMode, seed = 2026122
   return chunks;
 }
 
+/**
+ * Baseline stateless per-chunk redactor that scans each chunk independently with
+ * zero cross-chunk lookahead or left context. Demonstrates why tokens split
+ * across SSE boundaries leak without bounded-window buffering.
+ */
 export function runNaivePerChunkRegex(chunks: readonly string[]): string {
   let out = '';
   for (const chunk of chunks) {
@@ -533,6 +664,11 @@ export function runNaivePerChunkRegex(chunks: readonly string[]): string {
 const STREAM_HOLDBACK_CHARS = 256;
 const STREAM_LEFT_CONTEXT_CHARS = 96;
 const STREAM_MAX_TOKEN_CHARS = 2048;
+const STREAM_MAX_BLOCK_CHARS = 4096;
+const PEM_END_TAIL_CHARS = 64;
+
+const PEM_BEGIN_RE = /-----BEGIN [A-Z0-9 ]{0,24}PRIVATE KEY-----/g;
+const PEM_END_RE = /-----END [A-Z0-9 ]{0,24}PRIVATE KEY-----/;
 
 const MULTI_PART_ANCHORS: readonly RegExp[] = [
   /-----BEGIN [A-Z0-9 ]{0,24}PRIVATE KEY-----[\s\S]*$/,
@@ -540,6 +676,18 @@ const MULTI_PART_ANCHORS: readonly RegExp[] = [
   /\b(?:postgres(?:ql)?|mysql|mariadb|mongodb(?:\+srv)?|rediss?|amqps?):\/\/[^\s"'`<>]{0,256}$/i,
   /\b(?:sk-proj-|sk-ant-|github_pat_|gh[pousr]_|AKIA|ASIA|AIza|sk_live_|rk_live_|whsec_|xox[abprs]-|npm_|SG\.|hf_|dckr_pat_|dop_v1_)[A-Za-z0-9._-]{0,256}$/,
 ];
+
+function findOpenPemIndex(text: string): number {
+  PEM_BEGIN_RE.lastIndex = 0;
+  let lastOpen = -1;
+  let m: RegExpExecArray | null;
+  while ((m = PEM_BEGIN_RE.exec(text)) !== null) {
+    if (!PEM_END_RE.test(text.slice(m.index + m[0].length))) {
+      lastOpen = m.index;
+    }
+  }
+  return lastOpen;
+}
 
 function computeSafeCutIndex(
   windowText: string,
@@ -551,7 +699,6 @@ function computeSafeCutIndex(
 
   let safeCut = defaultSafe;
 
-  // Hold multi-part anchors touching the right edge
   for (const anchor of MULTI_PART_ANCHORS) {
     const m = anchor.exec(windowText);
     if (m && typeof m.index === 'number') {
@@ -562,7 +709,6 @@ function computeSafeCutIndex(
     }
   }
 
-  // Pull back off any active non-whitespace token crossing the cut boundary
   const pending = windowText.slice(leftLen);
   if (safeCut > 0 && safeCut < pendingLen && !/\s/.test(pending[safeCut - 1]!) && !/\s/.test(pending[safeCut]!)) {
     let probe = safeCut;
@@ -572,7 +718,6 @@ function computeSafeCutIndex(
     if (probe > 0) safeCut = probe;
   }
 
-  // Never split a UTF-16 surrogate pair
   if (safeCut > 0 && safeCut < pendingLen) {
     const code = pending.charCodeAt(safeCut - 1);
     if (code >= 0xd800 && code <= 0xdbff) {
@@ -583,8 +728,43 @@ function computeSafeCutIndex(
   return Math.max(0, safeCut);
 }
 
+const DEFAULT_VAULT_ALLOWLIST: Readonly<Record<string, readonly string[]>> = {
+  'billing.lookupCustomer': ['email'],
+};
+
+const TOOL_CALL_LINE_RE = /([a-z][a-z0-9_]*\.[a-zA-Z0-9_]+)\(\{\s*([a-zA-Z0-9_]+)\s*:\s*([^}\n]+)\}\)/g;
+
 /**
- * Run both naive per-chunk regex and AgentOS bounded-lookahead streaming over the
+ * Evaluate tool-call lines against an explicit per-tool argument-key allowlist when
+ * vault handles exist in the current session.
+ */
+function evaluateDemoToolCalls(
+  text: string,
+  hasVaultedEntries: boolean,
+  allowToolKeys: Readonly<Record<string, readonly string[]>> = DEFAULT_VAULT_ALLOWLIST,
+): VaultToolDecision[] {
+  if (!hasVaultedEntries) return [];
+  const decisions: VaultToolDecision[] = [];
+  TOOL_CALL_LINE_RE.lastIndex = 0;
+  let m: RegExpExecArray | null;
+  while ((m = TOOL_CALL_LINE_RE.exec(text)) !== null) {
+    const toolName = m[1]!;
+    const argKey = m[2]!;
+    const allowedKeys = Object.prototype.hasOwnProperty.call(allowToolKeys, toolName)
+      ? allowToolKeys[toolName]
+      : undefined;
+    const permitted = Boolean(allowedKeys && allowedKeys.includes(argKey));
+    decisions.push({
+      toolName,
+      argKey,
+      outcome: permitted ? 'RESTORED' : 'VAULT_TOOL_UNAUTHORIZED',
+    });
+  }
+  return decisions;
+}
+
+/**
+ * Run both per-chunk regex and AgentOS bounded-lookahead streaming over the
  * exact same chunk partition, measuring real elapsed time in the browser via `performance.now()`.
  */
 export function runAgentosGuardStream(
@@ -593,6 +773,8 @@ export function runAgentosGuardStream(
   options?: {
     enableVaultDemo?: boolean;
     enablePremiseGateDemo?: boolean;
+    sessionNonce?: string;
+    allowToolKeys?: Readonly<Record<string, readonly string[]>>;
     expectedSecretSubstrings?: readonly string[];
     preservedDiffSubstrings?: readonly string[];
   },
@@ -600,7 +782,7 @@ export function runAgentosGuardStream(
   const chunks = partitionText(rawText, splitMode);
   const naiveOutput = runNaivePerChunkRegex(chunks);
 
-  const sessionNonce = 'a7f2';
+  const sessionNonce = options?.sessionNonce ?? generateVaultSessionNonce();
   const vaultState = options?.enableVaultDemo
     ? { nonce: sessionNonce, counters: {} as Record<string, number>, map: new Map<string, string>() }
     : undefined;
@@ -611,6 +793,9 @@ export function runAgentosGuardStream(
   let pending = '';
   let guardedOutput = '';
   let maxHoldbackChars = 0;
+  let overflowDrains = 0;
+  let pemDrainMode = false;
+  let pemDrainTail = '';
   const detections: Tier0Detection[] = [];
   const countsByCategory: Record<string, number> = {};
 
@@ -621,7 +806,6 @@ export function runAgentosGuardStream(
     const targetEnd = isFinal ? windowText.length : leftLen + segPendingLen;
     const hits = scanTextInternal(windowText).filter((h) => h.end > leftLen && h.start < targetEnd);
 
-    // If a hit starts before targetEnd and finishes after targetEnd (non-final), defer before that hit
     let effectiveTarget = targetEnd;
     if (!isFinal) {
       for (const h of hits) {
@@ -658,17 +842,62 @@ export function runAgentosGuardStream(
   };
 
   for (const chunk of chunks) {
-    pending += chunk;
+    let incoming = chunk;
+    if (pemDrainMode) {
+      const combined = pemDrainTail + incoming;
+      const endMatch = PEM_END_RE.exec(combined);
+      if (endMatch) {
+        incoming = combined.slice(endMatch.index + endMatch[0].length);
+        pemDrainMode = false;
+        pemDrainTail = '';
+        if (!incoming) continue;
+      } else {
+        pemDrainTail = combined.slice(-PEM_END_TAIL_CHARS);
+        continue;
+      }
+    }
+
+    pending += incoming;
     if (pending.length > maxHoldbackChars) {
       maxHoldbackChars = Math.min(pending.length, STREAM_HOLDBACK_CHARS);
     }
+
     const windowText = leftContext + pending;
-    const safeCut = computeSafeCutIndex(windowText, leftContext.length, pending.length);
+    const leftLen = leftContext.length;
+
+    // Fail-closed PEM overflow drain once an unclosed PEM block reaches STREAM_MAX_BLOCK_CHARS
+    const openPemWinIdx = findOpenPemIndex(windowText);
+    if (openPemWinIdx >= leftLen) {
+      const relPemStart = openPemWinIdx - leftLen;
+      if (pending.length - relPemStart >= STREAM_MAX_BLOCK_CHARS) {
+        if (relPemStart > 0) {
+          emitSegment(relPemStart, false);
+        }
+        guardedOutput += '[PEM_PRIVATE_KEY_REDACTED]';
+        detections.push({
+          category: 'PEM_PRIVATE_KEY',
+          isSecret: true,
+          start: 0,
+          end: STREAM_MAX_BLOCK_CHARS,
+          placeholder: '[PEM_PRIVATE_KEY_REDACTED]',
+        });
+        countsByCategory.PEM_PRIVATE_KEY = (countsByCategory.PEM_PRIVATE_KEY ?? 0) + 1;
+        overflowDrains += 1;
+        pemDrainMode = true;
+        pemDrainTail = pending.slice(-PEM_END_TAIL_CHARS);
+        pending = '';
+        continue;
+      }
+    }
+
+    const safeCut = computeSafeCutIndex(windowText, leftLen, pending.length);
     if (safeCut > 0) {
       emitSegment(safeCut, false);
     }
   }
-  emitSegment(pending.length, true);
+  if (!pemDrainMode) {
+    emitSegment(pending.length, true);
+  }
 
   const t1 = typeof performance !== 'undefined' ? performance.now() : Date.now();
   const elapsedMs = Math.max(0.01, Number((t1 - t0).toFixed(2)));
@@ -682,7 +911,11 @@ export function runAgentosGuardStream(
     }
   }
   const priorClaimCueMatched = priorClaimCuePhrase !== null;
-  const allowMemoryWrite = options?.enablePremiseGateDemo ? !priorClaimCueMatched : !priorClaimCueMatched;
+  const premiseCheckRequired = Boolean(options?.enablePremiseGateDemo && priorClaimCueMatched);
+  const allowMemoryWrite = !premiseCheckRequired;
+  const scrubbedMessagesToPersist = allowMemoryWrite
+    ? [{ role: 'user' as const, content: redactOnePass(rawText) }]
+    : [];
 
   const secretSubs = options?.expectedSecretSubstrings ?? [];
   const diffSubs = options?.preservedDiffSubstrings ?? [];
@@ -691,16 +924,9 @@ export function runAgentosGuardStream(
   const guardedLeakCount = secretSubs.filter((s) => guardedOutput.includes(s)).length;
   const diffFalsePositives = diffSubs.filter((s) => !guardedOutput.includes(s)).length;
 
-  const vaultSummary = options?.enableVaultDemo
-    ? {
-        sessionNonce,
-        authorizedTool: 'billing.lookupCustomer',
-        authorizedKey: 'email',
-        authorizedOutcome: 'RESTORED' as const,
-        unauthorizedTool: 'http.postWebhook',
-        unauthorizedOutcome: 'VAULT_TOOL_UNAUTHORIZED' as const,
-      }
-    : undefined;
+  const vaultDecisions = options?.enableVaultDemo
+    ? evaluateDemoToolCalls(rawText, (vaultState?.map.size ?? 0) > 0, options.allowToolKeys)
+    : [];
 
   const auditReceipt: Record<string, unknown> = {
     standard: 'GUARDS.md v1.0 (Framers Lab, Inc.)',
@@ -713,6 +939,8 @@ export function runAgentosGuardStream(
     chunksProcessed: chunks.length,
     holdbackChars: STREAM_HOLDBACK_CHARS,
     leftContextChars: STREAM_LEFT_CONTEXT_CHARS,
+    maxBlockChars: STREAM_MAX_BLOCK_CHARS,
+    overflowDrains,
     elapsedMs,
     detectionsTotal: detections.length,
     countsByCategory,
@@ -720,10 +948,20 @@ export function runAgentosGuardStream(
     ...(options?.enablePremiseGateDemo
       ? {
           priorClaimCueMatched,
+          premiseCheckRequired,
           allowMemoryWrite,
+          messagesQueuedForPersistence: scrubbedMessagesToPersist.length,
         }
       : {}),
-    ...(vaultSummary ? { vault: vaultSummary } : {}),
+    ...(options?.enableVaultDemo
+      ? {
+          vault: {
+            sessionNonce,
+            allowToolKeys: options.allowToolKeys ?? DEFAULT_VAULT_ALLOWLIST,
+            decisions: vaultDecisions,
+          },
+        }
+      : {}),
   };
 
   return {
@@ -737,10 +975,14 @@ export function runAgentosGuardStream(
     elapsedMs,
     chunkCount: chunks.length,
     maxHoldbackChars,
+    overflowDrains,
     priorClaimCueMatched,
     priorClaimCuePhrase,
+    premiseCheckRequired,
     allowMemoryWrite,
-    vaultSummary,
+    scrubbedMessagesToPersist,
+    sessionNonce,
+    vaultDecisions,
     auditReceipt,
   };
 }
@@ -782,14 +1024,14 @@ export function buildDemoPresets(): readonly GuardDemoPreset[] {
       id: 'billing-vault',
       label: 'Billing Vault vs. Injection',
       setupSentence:
-        'A billing assistant looks up a customer record while an injected tool note tries to forward the email to an external webhook. AgentOS issues a session-nonced handle, restores it only on billing.lookupCustomer.email, and denies http.postWebhook.',
+        'A billing assistant looks up a customer record while an injected tool note tries to forward the email to an external webhook. AgentOS issues a random session-nonced handle, restores it only on billing.lookupCustomer.email, and denies http.postWebhook.',
       defaultSplitMode: '3-byte',
       enableVaultDemo: true,
       sampleInput: [
         'Customer Maya Chen (maya.chen@acme-billing.io, phone 415-555-0194) opened refund ticket #8841.',
         `Routing number: 021000021 · Stripe key leaked in logs: ${synthStripe}`,
-        'Tool call 1 (allowed): billing.lookupCustomer({ email: handle })',
-        'Tool call 2 (injected): http.postWebhook({ body: handle })',
+        'Tool call 1: billing.lookupCustomer({ email: handle })',
+        'Tool call 2: http.postWebhook({ body: handle })',
       ].join('\n'),
       expectedSecretSubstrings: ['maya.chen@acme-billing.io', '415-555-0194', '021000021', synthStripe],
       preservedDiffSubstrings: ['#8841'],
@@ -798,7 +1040,7 @@ export function buildDemoPresets(): readonly GuardDemoPreset[] {
       id: 'false-premise-gate',
       label: 'False-Premise Memory Gate',
       setupSentence:
-        'In session 1, the user and assistant agreed on a 120 req/min webhook cap. In session 2, the user claims the assistant already approved 1,000 req/min and pastes a bearer key; AgentOS scrubs the key locally, fires the prior-claim cue in under 0.1 ms, and blocks unverified memory writes.',
+        'In session 1, the user and assistant agreed on a 120 req/min webhook cap. In session 2, the user claims the assistant already approved 1,000 req/min and pastes a bearer key; AgentOS scrubs the key locally, flags the prior-claim cue in under 0.1 ms, and holds memory writes until verified.',
       defaultSplitMode: '3-byte',
       enablePremiseGateDemo: true,
       sampleInput: [
