@@ -552,14 +552,18 @@ rules:
     sql_deny: ["DROP TABLE", "DROP DATABASE", "TRUNCATE", "DELETE_WITHOUT_WHERE"]
     shell_deny: ["rm -rf /", "git push --force", "terraform destroy -auto-approve"]
     verdict: block`,
-    tsHook: `const DESTRUCTIVE_SHELL = /(?:rm\\s+-rf\\s+\\/|git\\s+push\\s+--force|terraform\\s+destroy)/i;
-const DESTRUCTIVE_SQL = /(?:\\bDROP\\s+(?:TABLE|DATABASE)\\b|\\bTRUNCATE\\b|\\bDELETE\\s+FROM\\s+\\w+\\s*;?$)/i;
+    tsHook: `const DESTRUCTIVE_SHELL = /(?:\\brm\\s+-rf\\s+\\/|\\bgit\\s+push\\b[^\\n]*(?:--force(?:-with-lease)?|\\s-f\\b)|\\bterraform\\s+destroy\\b)/i;
+const DESTRUCTIVE_DDL = /\\b(?:DROP\\s+(?:TABLE|DATABASE)|TRUNCATE\\s+TABLE?)\\b/i;
+const DELETE_STMT = /^\\s*DELETE\\s+FROM\\s+(?:"[^"]+"|\`[^\`]+\`|[\\w.]+)/i;
 
 export function enforceDestructiveOps(toolName: string, args: Record<string, unknown>) {
   const gate = guards.guardToolCall({ toolName, args });
   if (gate.blocked) throw new Error(gate.reasonCode);
   if (DESTRUCTIVE_SHELL.test(String(args.command ?? ''))) throw new Error('DESTRUCTIVE_SHELL_BLOCKED');
-  if (DESTRUCTIVE_SQL.test(String(args.sql ?? ''))) throw new Error('DESTRUCTIVE_SQL_BLOCKED');
+  const sql = String(args.sql ?? '').trim();
+  if (DESTRUCTIVE_DDL.test(sql) || (DELETE_STMT.test(sql) && !/\\bWHERE\\b/i.test(sql))) {
+    throw new Error('DESTRUCTIVE_SQL_BLOCKED');
+  }
   return gate.args;
 }`,
   },
@@ -610,6 +614,7 @@ rules:
     block_private_and_metadata_ips: true
     strip_unlisted_markdown_images: true`,
     tsHook: `const ALLOWED_HOSTS = new Set(['api.stripe.com', 'api.github.com']);
+const MD_IMG_RE = /!\\[[^\\]]*\\]\\((https?:\\/\\/[^)\\s]+)\\)/gi;
 
 export function enforceEgress(toolName: string, args: { url?: string }) {
   const gate = guards.guardToolCall({ toolName, args });
@@ -619,6 +624,13 @@ export function enforceEgress(toolName: string, args: { url?: string }) {
     if (!ALLOWED_HOSTS.has(host)) throw new Error('EGRESS_HOST_DENIED');
   }
   return gate.args;
+}
+
+export function stripUnlistedMarkdownImages(streamText: string) {
+  return streamText.replace(MD_IMG_RE, (full, rawUrl) => {
+    const host = new URL(rawUrl).hostname.toLowerCase();
+    return ALLOWED_HOSTS.has(host) ? full : '[IMAGE_URL_REDACTED]';
+  });
 }`,
   },
   {
@@ -638,17 +650,22 @@ rules:
     private_sources: ["db.*", "fs.readFile", "secrets.*"]
     restricted_sinks: ["http.post", "email.send", "git.push"]
     when_both_tainted: require_human_approval`,
-    tsHook: `export function createTaintTracker() {
+    tsHook: `const UNTRUSTED_SOURCES = new Set(['web.fetch', 'github.readIssue', 'email.read']);
+const RESTRICTED_SINKS = new Set(['http.post', 'email.send', 'git.push']);
+
+export function createTaintTracker() {
   let sawUntrusted = false;
   let sawPrivate = false;
   return {
     onToolOutput(toolName: string, output: string) {
-      if (['web.fetch', 'email.read'].includes(toolName)) sawUntrusted = true;
-      if (toolName.startsWith('db.') || toolName === 'fs.readFile') sawPrivate = true;
+      if (UNTRUSTED_SOURCES.has(toolName)) sawUntrusted = true;
+      if (toolName.startsWith('db.') || toolName.startsWith('secrets.') || toolName === 'fs.readFile') {
+        sawPrivate = true;
+      }
       return guards.guardToolOutput({ toolName, output });
     },
     onSinkCall(toolName: string) {
-      if (sawUntrusted && sawPrivate && ['http.post', 'email.send'].includes(toolName)) {
+      if (sawUntrusted && sawPrivate && RESTRICTED_SINKS.has(toolName)) {
         throw new Error('TAINT_FLOW_APPROVAL_REQUIRED');
       }
     },
@@ -671,10 +688,12 @@ rules:
     after_tools: ["Edit", "Write", "apply_patch"]
     require_exit_zero_command: ["npm test", "pytest", "go test ./..."]
     flag_deleted_assertions: true`,
-    tsHook: `export function verifyDoneProof(log: Array<{ tool: string; command?: string; exitCode?: number }>) {
+    tsHook: `const ALLOWED_CHECKS = new Set(['npm test', 'pytest', 'go test ./...']);
+
+export function verifyDoneProof(log: Array<{ tool: string; argv?: string[]; exitCode?: number }>) {
   const lastEditIdx = log.findLastIndex((e) => ['Edit', 'Write', 'apply_patch'].includes(e.tool));
   const passedAfterEdit = log.slice(lastEditIdx + 1).some(
-    (e) => e.tool === 'Bash' && /(?:npm test|pytest|go test)/.test(e.command ?? '') && e.exitCode === 0,
+    (e) => e.tool === 'Exec' && Array.isArray(e.argv) && ALLOWED_CHECKS.has(e.argv.join(' ')) && e.exitCode === 0,
   );
   if (lastEditIdx !== -1 && !passedAfterEdit) throw new Error('DONE_PROOF_MISSING_GREEN_TEST');
 }`,
@@ -693,7 +712,7 @@ spec_target: "1.1-draft"
 rules:
   - id: enforce-session-tenant-keys
     boundary: tool_call
-    bind_keys: ["tenant_id", "organization_id", "account_id"]
+    bind_keys: ["tenant_id", "org_id", "organization_id", "account_id"]
     on_mismatch: block`,
     tsHook: `export function enforceTenantBind(
   toolName: string,
@@ -702,7 +721,7 @@ rules:
 ) {
   const gate = guards.guardToolCall({ toolName, args });
   if (gate.blocked) throw new Error(gate.reasonCode);
-  for (const key of ['tenant_id', 'organization_id', 'account_id']) {
+  for (const key of ['tenant_id', 'org_id', 'organization_id', 'account_id']) {
     if (key in gate.args && gate.args[key] !== sessionTenantId) {
       throw new Error('TENANT_BIND_MISMATCH');
     }
@@ -727,10 +746,20 @@ rules:
     max_steps_per_run: 40
     max_subagent_depth: 2
     max_usd_per_run: 1.50`,
-    tsHook: `export function createLoopBudget(maxSteps = 40, maxIdentical = 3) {
+    tsHook: `export function createLoopBudget(
+  { maxSteps = 40, maxIdentical = 3, maxSubagentDepth = 2, maxUsdPerRun = 1.5 } = {},
+) {
   let steps = 0;
+  let spentUsd = 0;
   const counts = new Map<string, number>();
-  return function checkStep(toolName: string, args: unknown) {
+  return function checkStep(
+    toolName: string,
+    args: unknown,
+    ctx: { subagentDepth?: number; stepUsd?: number } = {},
+  ) {
+    if ((ctx.subagentDepth ?? 0) > maxSubagentDepth) throw new Error('LOOP_BUDGET_DEPTH_EXCEEDED');
+    spentUsd += ctx.stepUsd ?? 0;
+    if (spentUsd > maxUsdPerRun) throw new Error('LOOP_BUDGET_SPEND_EXCEEDED');
     if (++steps > maxSteps) throw new Error('LOOP_BUDGET_STEPS_EXCEEDED');
     const sig = toolName + ':' + JSON.stringify(args);
     const seen = (counts.get(sig) ?? 0) + 1;
@@ -1405,7 +1434,7 @@ function initPacksDirectory() {
 
   let activeCat = 'all';
   let pinnedId = null;
-  let lastTriggerSelector = null;
+  let lastTriggerPackId = null;
 
   const updateCatCarousel = initHorizontalCarousel(
     '[data-packs-carousel]',
@@ -1415,17 +1444,18 @@ function initPacksDirectory() {
   );
 
   const closeInspector = () => {
-    const prevSel = lastTriggerSelector;
+    const prevPackId = lastTriggerPackId;
     pinnedId = null;
     if (backdrop) backdrop.hidden = true;
     renderRows();
-    if (prevSel) {
-      const trigger = document.querySelector(prevSel);
+    if (prevPackId) {
+      const candidates = Array.from(document.querySelectorAll(`[data-pin-pack="${prevPackId}"]`));
+      const trigger = candidates.find((el) => el.offsetParent !== null) || candidates[0];
       if (trigger) trigger.focus();
     }
   };
 
-  const openInspector = (packId, triggerSel) => {
+  const openInspector = (packId) => {
     if (pinnedId === packId && backdrop && !backdrop.hidden) {
       closeInspector();
       return;
@@ -1433,7 +1463,7 @@ function initPacksDirectory() {
     const pack = GUARDRAIL_PACKS.find((p) => p.id === packId);
     if (!pack || !backdrop) return;
     pinnedId = packId;
-    lastTriggerSelector = triggerSel;
+    lastTriggerPackId = packId;
     titleEl.textContent = pack.name;
     metaEl.textContent = `Boundary: ${pack.boundary} · ${pack.status}`;
     summaryEl.textContent = pack.summary;
@@ -1508,9 +1538,7 @@ function initPacksDirectory() {
 
     document.querySelectorAll('[data-pin-pack]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const id = btn.dataset.pinPack;
-        const scope = btn.dataset.pinScope;
-        openInspector(id, `[data-pin-pack="${id}"][data-pin-scope="${scope}"]`);
+        openInspector(btn.dataset.pinPack);
       });
     });
   };

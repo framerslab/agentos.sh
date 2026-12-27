@@ -107,7 +107,7 @@
         "enabled": { "type": "boolean", "default": true },
         "cue_gate": { "type": "boolean", "default": true },
         "min_confidence": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.7 },
-        "revisions": { "type": "string", "enum": ["allow", "block"], "default": "allow" },
+        "revisions": { "type": "string", "enum": ["allow", "deny"], "default": "allow" },
         "fail_open": { "type": "boolean", "default": true }
       }
     }

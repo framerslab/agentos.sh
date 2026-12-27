@@ -731,6 +731,16 @@ dd code {
   white-space: nowrap;
 }
 
+.packs-table-wrap .spec-table th,
+.packs-table-wrap .spec-table td {
+  padding: 10px 10px;
+}
+
+.packs-table-wrap .spec-table td:nth-child(4) {
+  white-space: normal;
+  min-width: 112px;
+}
+
 .ref-badge {
   display: inline-block;
   margin-left: 6px;
@@ -754,6 +764,7 @@ dd code {
 }
 
 .file-pane {
+  min-width: 0;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius);
   background: var(--bg);
@@ -812,6 +823,7 @@ dd code {
 }
 
 .lane-card {
+  min-width: 0;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--bg);
@@ -867,7 +879,7 @@ dd code {
   transition: background-color 150ms var(--ease), border-color 150ms var(--ease);
 }
 
-.action-btn:hover:not(:disabled) {
+.action-btn:not(.is-primary):hover:not(:disabled) {
   background: var(--surface);
   border-color: var(--accent);
   text-decoration: none;
@@ -884,14 +896,13 @@ dd code {
   color: #ffffff;
 }
 
-:root[data-theme='dark'] .action-btn.is-primary {
-  color: #061b18;
+.action-btn.is-primary:hover:not(:disabled) {
+  opacity: 0.9;
+  text-decoration: none;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) .action-btn.is-primary {
-    color: #061b18;
-  }
+:root[data-theme='dark'] .action-btn.is-primary {
+  color: #061b18;
 }
 
 /* ---------------- Interactive Local Conformance Verifier (Live Lab) ---------------- */
