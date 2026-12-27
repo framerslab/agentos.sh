@@ -18,7 +18,7 @@
 
 ## Open-Source Repository and Reference Implementations
 
-- [Standard repository (Apache-2.0)](https://github.com/framerslab/guards.md): Specification, JSON Schema, language-neutral conformance fixtures (`conformance/guards-md-v1/fixtures.json`), pure Python 3.11+ stdlib port (`packages/guards-md-py`), zero-dep Node 18+ CLI (`packages/guards-cli`), and composite GitHub Action (`packages/guards-action`).
+- [Standard repository (Apache-2.0)](https://github.com/framerslab/guards.md): Specification, JSON Schema, language-neutral conformance fixtures (`conformance/guards-md-v1/fixtures.json`), pure Python 3.11+ stdlib port (`packages/guards-md-py`), published zero-dep npm CLI (`npx guards-md`, `packages/guards-cli`), and composite GitHub Action (`packages/guards-action`).
 - [Recommended TypeScript reference runtime (`@framers/agentos`)](https://docs.agentos.sh/guards): Reference `createGuardPipeline()`, `guardStream()`, `createPiiGuard()`, `parseGuardsPolicy()`, and `createPremiseGuard()` implementation.
 
 ## Verified CI Benchmark Receipts
