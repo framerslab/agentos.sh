@@ -1,18 +1,24 @@
 # GUARDS.md
 
-> An open file format for rules about what an AI agent sends, runs, streams, and saves. `AGENTS.md` tells a coding agent how to work in your repository, and `llms.txt` helps an agent use your website. `GUARDS.md` holds the rules that code enforces.
+> Programmatic 5-boundary runtime guardrails (`guardInput()`, `guardToolCall()`, `guardToolOutput()`, `guardStream()`, `guardMemoryWrite()`) configured in code or from one optional, open `GUARDS.md` 1.0 policy file. `AGENTS.md` tells a coding agent how to work in your repository, and `llms.txt` helps an agent use your website. `GUARDS.md` holds the deterministic rules that middleware enforces directly inside the agent loop.
 
 ## Canonical URLs
 
-- [GUARDS.md homepage](https://guards.md/): Open format overview, five boundaries, interactive streaming redaction diff, ecosystem implementations, and worked examples.
+- [GUARDS.md homepage](https://guards.md/): Interactive five-boundary loop stage, live 256-character streaming holdback lab, declarative guardrail packs directory, multi-language SDK and coding-agent hooks, and verified CI benchmarks.
+- [Guardrail packs directory](https://guards.md/#packs): Eight data-only, tighten-only YAML rule packs pinned by SHA-256 in `guards.lock` with programmatic runtime hooks.
 - [Raw GUARDS.md template](https://guards.md/GUARDS.md): Clean 24-line Apache-2.0 YAML frontmatter and Markdown template ready to drop into any repository.
-- [Full specification (v1.0)](https://guards.md/spec/): Schema reference, boundary total orders, subfolder inheritance rules, streaming partition-equivalence contract, and known misses.
+- [Full specification (v1.0)](https://guards.md/spec/): Schema reference, boundary total orders, monotonic subfolder inheritance, streaming lookahead equivalence contract, 35 built-in preset categories, and known Tier-0 limits.
 - [TypeScript reference API docs](https://docs.agentos.sh/guards): Reference documentation for `createGuardPipeline()`, `guardStream()`, `createPiiGuard()`, `parseGuardsPolicy()`, and `createPremiseGuard()`.
+
+## Open-Source Implementations and Conformance
+
+- [TypeScript runtime, Node CLI, Python 3.9+ stdlib port, and coding-agent hooks](https://github.com/framerslab/agentos): Reference middleware (`@framers/agentos/safety/guardrails`), zero-dep `packages/guards-cli`, pure-stdlib `packages/guards-md-py`, and GitHub Action under Apache-2.0.
+- [Cross-language conformance fixtures](https://github.com/framerslab/agentos/blob/master/conformance/guards-md-v1/fixtures.json): Shared JSON vectors verified in CI across TypeScript, Node CLI, and Python.
 
 ## Open Benchmark Receipts
 
-- [Streaming split-chunk PII & secret benchmark](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/streaming-pii-secret-redaction.json)
-- [Cross-library false-premise benchmark](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/cross-library-premise-guard.json)
+- [Streaming split-chunk PII & secret benchmark (338 CI cases)](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/streaming-pii-secret-redaction.json)
+- [Cross-library false-premise memory benchmark (32 traps)](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/cross-library-premise-guard.json)
 - [Three-session memory write-back study](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/writeback-session3-causal.json)
 
 ## Maintainer
