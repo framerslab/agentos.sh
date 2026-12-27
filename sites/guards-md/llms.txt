@@ -1,32 +1,34 @@
 # GUARDS.md
 
-> An open policy format and deterministic runtime contract for the checks that run around an AI agent. `llms.txt` indexes documentation for agents, `AGENTS.md` advises coding agents, and `GUARDS.md` defines the rules that deterministic host code enforces across five runtime boundaries (`guardInput()`, `guardToolCall()`, `guardToolOutput()`, `guardStream()`, `guardMemoryWrite()`). A model may answer a question inside a guardrail; host code decides when to ask, which answers are legal, and what each answer does.
+> Open policy file for AI agent guardrails and streaming PII redaction. `llms.txt` indexes documentation for crawlers, `AGENTS.md` gives workflow guidance to coding agents, and `GUARDS.md` defines the YAML rules that host code, local coding-agent hooks, and CI enforce across five runtime boundaries (`guardInput()`, `guardToolCall()`, `guardToolOutput()`, `guardStream()`, `guardMemoryWrite()`). Convert an existing `GUARDRAILS.md` path list with `npx guards-md convert-guardrails GUARDRAILS.md`.
 
 ## Canonical Protocol Pages
 
-- [GUARDS.md overview](https://guards.md/): Deterministic vs. agentic control flow, five runtime boundaries, paired `AGENTS.md` and `GUARDS.md` starter, local 256-character streaming conformance verifier, runtime integrations, guardrail packs, and CI benchmark receipts.
-- [Full specification (v1.0)](https://guards.md/spec/): Seven Deterministic Guardrail Invariants, Bounded Oracle Contract, strict YAML schema, monotonic subfolder inheritance, 35 built-in presets, streaming partition equivalence, and session vault invariants.
-- [Frequently asked questions](https://guards.md/faq/): Direct answers on deterministic control flow, LLM-as-a-judge rules, safe bootstrap, coding-agent hooks, framework compatibility, and known Tier-0 limits.
-- [About and governance](https://guards.md/about/): Built and maintained by Framers Lab, Inc. under Apache-2.0, public RFC process, neutrality trigger, and relationship to `AGENTS.md` and `llms.txt`.
-- [Contact and security reporting](https://guards.md/contact/): GitHub issues, RFC proposals, Guardrail Pack PRs, and private vulnerability reporting.
+- [AI Agent Guardrails Overview](https://www.guards.md/): Setup-once repository hooks and runtime middleware, five-boundary contract, `AGENTS.md` and `GUARDS.md` starter, local 256-character streaming redaction verifier, approved package catalog, and CI benchmark receipts.
+- [Full Specification (v1.0)](https://www.guards.md/spec/): Seven Guardrail Invariants, Bounded Oracle Contract, strict YAML schema, monotonic subfolder inheritance, 35 built-in presets, streaming partition equivalence, and session vault rules.
+- [Frequently Asked Questions](https://www.guards.md/faq/): Engineering answers on host control flow, bounded model checks, pinned offline bootstrap, coding-agent hooks, `GUARDRAILS.md` conversion, framework compatibility, and Tier-0 limits.
+- [About and Governance](https://www.guards.md/about/): Built and maintained by Framers Lab, Inc. under Apache-2.0, public RFC process, neutrality commitment, and relationship to `AGENTS.md` and `llms.txt`.
+- [Contact and Vulnerability Reporting](https://www.guards.md/contact/): GitHub issues, RFC proposals, Guardrail Pack PRs, and private vulnerability disclosure.
 
 ## Raw Machine-Readable Files
 
-- [Raw GUARDS.md template](https://guards.md/GUARDS.md): 24-line Apache-2.0 default policy file served as `text/markdown`.
-- [Raw AGENTS.md template](https://guards.md/AGENTS.md): Companion advisory file for coding agents served as `text/markdown`.
-- [JSON Schema (Draft 2020-12)](https://guards.md/schemas/guards-md-v1.schema.json): Strict frontmatter schema for IDE and CI validation.
+- [Approved Guardrails Catalog JSON](https://www.guards.md/catalog.json): Framers Lab, Inc. curated catalog of version-pinned, streaming-compatible AI agent guardrail packages (`application/json`).
+- [Raw GUARDS.md Template](https://www.guards.md/GUARDS.md): Apache-2.0 starter policy file served as `text/markdown`.
+- [Raw AGENTS.md Template](https://www.guards.md/AGENTS.md): Companion guidance file for coding agents served as `text/markdown`.
+- [JSON Schema (Draft 2020-12)](https://www.guards.md/schemas/guards-md-v1.schema.json): Strict frontmatter schema for IDE and CI validation.
 
 ## Open-Source Repository and Reference Implementations
 
-- [Standard repository (Apache-2.0)](https://github.com/framerslab/guards.md): Specification, JSON Schema, language-neutral conformance fixtures (`conformance/guards-md-v1/fixtures.json`), pure Python 3.11+ stdlib port (`packages/guards-md-py`), published zero-dep npm CLI (`npx guards-md`, `packages/guards-cli`), and composite GitHub Action (`packages/guards-action`).
-- [Recommended TypeScript reference runtime (`@framers/agentos`)](https://docs.agentos.sh/guards): Reference `createGuardPipeline()`, `guardStream()`, `createPiiGuard()`, `parseGuardsPolicy()`, and `createPremiseGuard()` implementation.
+- [Standard Repository (Apache-2.0)](https://github.com/framerslab/guards.md): Specification, JSON Schema, 42 conformance fixtures (`conformance/guards-md-v1/fixtures.json`), Python 3.11+ stdlib module (`packages/guards-md-py`), zero-dependency npm CLI (`npx guards-md` and `@framers/guards-md`, `packages/guards-cli`), and composite GitHub Action (`packages/guards-action`).
+- [TypeScript Reference Runtime (`@framers/agentos`)](https://docs.agentos.sh/guards): Reference `createGuardPipeline()`, `guardStream()`, `createPiiGuard()`, `parseGuardsPolicy()`, and `createPremiseGuard()` implementation.
+- [Streaming Split-Chunk Engineering Article](https://agentos.sh/blog/streaming-secret-redaction-split-chunks-guards-md/): Benchmark analysis, TypeScript `TransformStream` example, and two detector bugs caught during conformance testing.
 
 ## Verified CI Benchmark Receipts
 
-- [Streaming split-chunk PII & secret benchmark (338 CI cases)](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/streaming-pii-secret-redaction.json)
-- [Cross-library false-premise memory benchmark (32 traps)](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/cross-library-premise-guard.json)
-- [Three-session memory write-back study](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/writeback-session3-causal.json)
+- [Streaming Split-Chunk PII and Secret Benchmark (338 CI cases)](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/streaming-pii-secret-redaction.json)
+- [Cross-Library False-Premise Memory Benchmark (32 traps)](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/cross-library-premise-guard.json)
+- [Three-Session Memory Write-Back Study](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/writeback-session3-causal.json)
 
 ## Maintainer
 
-Built and maintained by Framers Lab, Inc. under the Apache-2.0 license.
+Built and maintained by Framers Lab, Inc. (Los Angeles, California) under the Apache-2.0 license.

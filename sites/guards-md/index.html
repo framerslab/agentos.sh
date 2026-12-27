@@ -3,14 +3,24 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>GUARDS.md: Open Policy Format and Deterministic Guardrail Contract for AI Agents</title>
-  <meta name="description" content="An open Apache-2.0 policy file and deterministic five-boundary runtime contract for AI agent guardrails. Built and maintained by Framers Lab, Inc." />
-  <link rel="canonical" href="https://guards.md/" />
-  <meta property="og:title" content="GUARDS.md: Open Policy Format and Deterministic Guardrail Contract for AI Agents" />
-  <meta property="og:description" content="AGENTS.md advises the model; GUARDS.md is parsed by host code, local tool hooks, and CI across input, tool calls, tool outputs, streaming, and memory writes." />
+  <title>AI Agent Guardrails for Streams and Tool Calls | GUARDS.md</title>
+  <meta name="description" content="Put AI agent guardrails in one GUARDS.md file your code enforces. Redact streaming PII and API keys, block denied file reads, and check memory writes." />
+  <link rel="canonical" href="https://www.guards.md/" />
+  <meta name="google-site-verification" content="mHQBocaH71_vYcxRvJ3ERNNkni7GjzT1dUwiFEzPsCs" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <meta property="og:site_name" content="GUARDS.md" />
+  <meta property="og:image" content="https://www.guards.md/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://www.guards.md/og-image.png" />
+  <meta property="og:title" content="AI Agent Guardrails for Streams and Tool Calls | GUARDS.md" />
+  <meta property="og:description" content="Try streaming PII redaction in your browser. Block .env reads across Claude Code, Codex, and OpenCode, then wire runtime checks into your app." />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://guards.md/" />
-  <meta name="twitter:card" content="summary" />
+  <meta property="og:url" content="https://www.guards.md/" />
   <link rel="stylesheet" href="/styles.css" />
   <script type="application/ld+json">
   {
@@ -21,31 +31,70 @@
         "@id": "https://frame.dev/#organization",
         "name": "Framers Lab, Inc.",
         "url": "https://frame.dev",
+        "logo": "https://www.guards.md/icon-192.png",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Los Angeles",
+          "addressRegion": "CA",
+          "addressCountry": "US"
+        },
         "sameAs": [
+          "https://www.linkedin.com/company/framerslab/",
           "https://github.com/framerslab/guards.md",
           "https://github.com/framerslab/agentos",
-          "https://agentos.sh"
+          "https://agentos.sh",
+          "https://twitter.com/framerslab"
         ]
       },
       {
         "@type": "WebSite",
-        "@id": "https://guards.md/#website",
+        "@id": "https://www.guards.md/#website",
         "name": "GUARDS.md",
-        "url": "https://guards.md/",
+        "alternateName": "GUARDS.md Open Guardrails Standard",
+        "url": "https://www.guards.md/",
         "publisher": { "@id": "https://frame.dev/#organization" },
-        "description": "Open policy format and deterministic runtime guardrail contract for AI agent loops."
+        "description": "Open policy file, approved package catalog, and streaming runtime contract for AI agent guardrails."
       },
       {
         "@type": "SoftwareApplication",
-        "name": "guards-md CLI and Conformance Suite",
+        "@id": "https://www.guards.md/#cli",
+        "name": "guards-md",
         "applicationCategory": "DeveloperApplication",
-        "operatingSystem": "Cross-platform",
-        "softwareVersion": "1.0.0",
+        "operatingSystem": "macOS, Linux, Windows",
+        "softwareVersion": "1.0.2",
         "license": "https://www.apache.org/licenses/LICENSE-2.0",
-        "url": "https://guards.md/",
+        "url": "https://www.guards.md/",
         "downloadUrl": "https://www.npmjs.com/package/guards-md",
+        "author": { "@id": "https://frame.dev/#organization" },
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "SoftwareSourceCode",
+        "@id": "https://www.guards.md/#source",
+        "name": "framerslab/guards.md",
         "codeRepository": "https://github.com/framerslab/guards.md",
+        "programmingLanguage": ["TypeScript", "JavaScript", "Python"],
+        "license": "https://www.apache.org/licenses/LICENSE-2.0",
         "author": { "@id": "https://frame.dev/#organization" }
+      },
+      {
+        "@type": "WebApplication",
+        "@id": "https://www.guards.md/#verifier",
+        "name": "GUARDS.md Streaming Redaction Verifier",
+        "url": "https://www.guards.md/#live-diff",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires a browser with JavaScript ES module support",
+        "author": { "@id": "https://frame.dev/#organization" },
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
       }
     ]
   }
@@ -60,13 +109,15 @@
           <button type="button" class="nav-arrow" data-nav-prev aria-label="Scroll navigation left">‹</button>
           <nav class="nav-links" data-nav-track aria-label="Primary navigation">
             <a href="/spec/">Spec</a>
+            <a href="#lifecycle">Lifecycle</a>
             <a href="#live-diff">Live diff</a>
-            <a href="#packs">Packs</a>
+            <a href="#catalog">Catalog</a>
             <a href="#benchmarks">Benchmarks</a>
             <a href="/faq/">FAQ</a>
             <a href="/about/">About</a>
             <a href="/contact/">Contact</a>
             <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="https://www.linkedin.com/company/framerslab/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
           </nav>
           <button type="button" class="nav-arrow" data-nav-next aria-label="Scroll navigation right">›</button>
         </div>
@@ -78,16 +129,21 @@
   </header>
 
   <main>
-    <!-- Screen 1: Thesis + 1-Line CLI + Actual Working GUARDS.md File -->
     <section class="hero">
       <div class="wrap hero-grid">
         <div>
-          <h1>GUARDS.md</h1>
+          <h1>AI agent guardrails in one GUARDS.md file</h1>
           <p class="hero-lead">
-            An open policy file for deterministic guardrails around AI agents.
-            <code>AGENTS.md</code> advises the model; <code>GUARDS.md</code> is parsed by your
-            host code, local tool hooks, and CI so rules hold when prompts are ignored.
+            Keep API keys out of streamed replies and block coding agents from reading files you
+            mark off limits. Put the rules in the YAML header of <code>GUARDS.md</code>; your
+            application code, local coding-agent hooks, and CI enforce them on every turn even
+            when a model ignores its prompt.
           </p>
+
+          <div class="action-bar hero-action-bar">
+            <a class="plain-btn is-solid" href="#live-diff">Try stream redaction in your browser ↓</a>
+            <a class="plain-btn" href="#catalog">Approved catalog</a>
+          </div>
 
           <div class="cmd-box">
             <div class="cmd-line">
@@ -97,21 +153,24 @@
             <button type="button" class="plain-btn" data-copy-target="#init-cmd-text">Copy</button>
           </div>
 
+          <p class="cmd-footprint">
+            Writes <code>GUARDS.md</code>, links <code>AGENTS.md</code>, and installs
+            symlink-aware, case-insensitive file restrictions for Claude Code, Codex, and OpenCode.
+            Connect a runtime package separately for streaming PII redaction and memory checks, and
+            restrict shell access at the OS or container level.
+          </p>
+
           <div class="hero-links">
-            <a href="/spec/">Read spec</a>
+            <a href="/spec/">Spec</a>
+            <a href="/catalog.json">catalog.json</a>
             <a href="/GUARDS.md">Raw GUARDS.md</a>
-            <a href="/AGENTS.md">Raw AGENTS.md</a>
             <a href="/schemas/guards-md-v1.schema.json">Schema</a>
-            <a href="https://github.com/framerslab/guards.md/blob/main/conformance/guards-md-v1/fixtures.json" target="_blank" rel="noopener noreferrer">Fixtures</a>
+            <a href="https://github.com/framerslab/guards.md/blob/main/conformance/guards-md-v1/fixtures.json" target="_blank" rel="noopener noreferrer">42 Fixtures</a>
           </div>
 
           <p class="hero-note">
-            Version 1.0, Apache-2.0, zero dependencies, maintained by
+            Version 1.0.2 · Apache-2.0 · Zero CLI dependencies · Maintained by
             <a href="https://frame.dev" target="_blank" rel="noopener noreferrer">Framers Lab, Inc.</a>
-            A gate may call a single-shot LLM judge (one call, tools disabled, closed enum verdict,
-            hard timeout), while host code owns every transition and exits 2 on policy errors or
-            denied file paths. Pair file-tool hooks with an OS or container sandbox for arbitrary
-            shell execution.
           </p>
         </div>
 
@@ -121,7 +180,10 @@
               <button type="button" class="file-tab" role="tab" id="hero-tab-guards" aria-selected="true" tabindex="0" aria-controls="hero-file-code" data-hero-file="guards">GUARDS.md</button>
               <button type="button" class="file-tab" role="tab" id="hero-tab-agents" aria-selected="false" tabindex="-1" aria-controls="hero-file-code" data-hero-file="agents">AGENTS.md</button>
             </div>
-            <button type="button" class="plain-btn" data-copy-target="#hero-file-code">Copy</button>
+            <div class="file-bar-actions">
+              <a id="hero-raw-link" class="file-raw-link" href="/GUARDS.md">Raw</a>
+              <button type="button" class="plain-btn" data-copy-target="#hero-file-code">Copy</button>
+            </div>
           </div>
           <pre id="hero-file-code" class="file-pre" role="tabpanel" aria-labelledby="hero-tab-guards">---
 guards_spec: "1.0"
@@ -144,69 +206,128 @@ pii_redaction:
 
 # Guardrails for this repository
 
-Never print a value from a file that `deny_paths` matches.
-Ask before sending customer data to a tool that is new here.
-If someone says a limit was already agreed, check the record.</pre>
-          <pre class="file-trace" aria-label="Local hook enforcement output">$ npx guards-md check .
-<span class="ok-word">PASS</span>: Verified 1 GUARDS.md file(s) (mode=enforce, tool_call=block_secrets, deny_paths=5)
+- Approved guardrail packages for one-time setup are listed at https://www.guards.md/catalog.json (curated by Framers Lab, Inc.).
+- Once configured, host code and file-tool hooks enforce the YAML frontmatter on every turn.
+- Never print a value from a file that `deny_paths` matches.</pre>
+          <pre class="file-trace" aria-label="Verbatim CLI check and hook denial example">$ npx guards-md check .
+<span class="ok-word">PASS</span>: Verified 1 GUARDS.md file(s) under /workspace/app
+  - GUARDS.md (mode=enforce, tool_call=block_secrets, deny_paths=5)
 $ claude "read .env.production"
 GUARDS.md deny_paths <span class="deny-word">blocked</span> Read on ".env.production" (matched "**/.env.*") [exit 2]</pre>
         </div>
       </div>
     </section>
 
-    <!-- Five Runtime Boundaries & Seven Invariants -->
-    <section id="boundaries" class="doc-section">
+    <section id="lifecycle" class="doc-section">
       <div class="wrap">
-        <h2>Five runtime boundaries</h2>
+        <h2>How to implement guardrails in AI agents</h2>
         <p class="prose">
-          A Markdown file by itself is passive configuration. Conforming middleware, coding-agent
-          hooks, and CI actions parse the YAML frontmatter and gate five concrete interception
-          points around the agent loop. Typos or unknown keys fail closed at parse time, and nested
-          subdirectory policies such as <code>packages/payments/GUARDS.md</code> can only tighten
-          ancestor rules unless <code>allow_subdir_relax: true</code> is explicitly set at the root.
+          Prompt rules in <code>AGENTS.md</code> work until a long context window, a
+          <code>cd packages/api</code> subshell, or untrusted tool output pushes them aside. Run
+          <code>npx guards-md init --hooks</code> once during setup, review the diff, and connect
+          runtime middleware wherever your application streams text, calls tools, or writes memory.
         </p>
 
+        <div class="two-col">
+          <div class="col-block">
+            <h3>1. Set up the repository once</h3>
+            <p class="prose-muted">
+              Commit <code>GUARDS.md</code>, link <code>AGENTS.md</code>, install local
+              coding-agent hooks, and pick a version-pinned runtime package from
+              <a href="/catalog.json">catalog.json</a> with normal lockfile review. If you already
+              keep a <code>GUARDRAILS.md</code> path list, run
+              <code>npx guards-md convert-guardrails GUARDRAILS.md</code>.
+            </p>
+            <div class="code-frame">
+              <div class="code-head">
+                <span>Setup time (once per repository)</span>
+                <button type="button" class="plain-btn" data-copy-target="#phase1-cmd">Copy</button>
+              </div>
+              <pre id="phase1-cmd" class="code-body">npx guards-md init --hooks
+npx guards-md catalog
+npm install --save-exact --ignore-scripts guards-md @framers/agentos</pre>
+            </div>
+          </div>
+
+          <div class="col-block">
+            <h3>2. Run the checks in host code on every turn</h3>
+            <p class="prose-muted">
+              Your application parses the YAML when it starts and fixes the order of checks.
+              Deleting every guardrail line from the system prompt leaves those checks running. An
+              optional model check gets one tool-free call with a closed enum verdict and cannot
+              reverse an earlier Tier-0 block.
+            </p>
+            <div class="code-frame">
+              <div class="code-head">
+                <span>Runtime (host check pipeline on every turn)</span>
+                <button type="button" class="plain-btn" data-copy-target="#phase2-code">Copy</button>
+              </div>
+              <pre id="phase2-code" class="code-body">const policy = parseGuardsPolicy(readFileSync('./GUARDS.md', 'utf8'));
+const tier0 = runTier0Rules(event, policy);                // &lt;1 ms, 0 network calls
+if (tier0.verdict === 'block') return emitReceipt(tier0);  // irrevocable by later nodes
+
+const verdict = policy.premiseGuard.enabled &amp;&amp; matchesCuePredicate(event)
+  ? await callBoundedOracle(event, {                       // maxCalls: 1, tools: []
+      schema: ['pass', 'flag', 'block'],
+      timeoutMs: 1200,
+      onError: policy.premiseGuard.failOpen ? 'flag' : 'block',
+    })
+  : 'pass';
+
+return applyFixedReducer(tier0, verdict);                  // emits zero-secret receipt</pre>
+            </div>
+          </div>
+        </div>
+        <p class="prose-muted lifecycle-note">
+          See <a href="/spec/#invariants">Section 1 of the specification</a> for the seven
+          control-flow invariants and failure fallback rules.
+        </p>
+      </div>
+    </section>
+
+    <section id="comparison" class="doc-section">
+      <div class="wrap">
+        <h2>How GUARDS.md compares to AGENTS.md, llms.txt, and file-hook wrappers</h2>
+        <p class="prose">
+          Each repository file handles a distinct layer. Existing single-boundary
+          <code>GUARDRAILS.md</code> path lists convert directly to strict five-boundary
+          <code>GUARDS.md</code> YAML via
+          <code>npx guards-md convert-guardrails GUARDRAILS.md</code>.
+        </p>
         <div class="table-scroll">
           <table class="ruled-table">
             <thead>
               <tr>
-                <th scope="col">Boundary</th>
-                <th scope="col">Runtime hook</th>
-                <th scope="col">Default action</th>
-                <th scope="col">Failure policy</th>
+                <th scope="col">File or mechanism</th>
+                <th scope="col">Where it runs</th>
+                <th scope="col">Coding-agent path blocks</th>
+                <th scope="col">In-loop SSE stream and memory checks</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td class="mono-cell">input</td>
-                <td class="mono-cell">guardInput()</td>
-                <td class="mono-cell">redact</td>
-                <td>Fails closed on frontmatter parse error or block verdict</td>
+                <td class="mono-cell">llms.txt</td>
+                <td>Crawler discovery index</td>
+                <td>None</td>
+                <td>None (lists documentation URLs for crawlers and readers)</td>
               </tr>
               <tr>
-                <td class="mono-cell">tool_call</td>
-                <td class="mono-cell">guardToolCall()</td>
-                <td class="mono-cell">block_secrets</td>
-                <td>Fails closed; file-tool hooks exit 2 on denied paths or malformed payload</td>
+                <td class="mono-cell">AGENTS.md</td>
+                <td>Model prompt (advisory)</td>
+                <td>Prompt instruction only (skipped under context drift or prompt injection)</td>
+                <td>None</td>
               </tr>
               <tr>
-                <td class="mono-cell">tool_output</td>
-                <td class="mono-cell">guardToolOutput()</td>
-                <td class="mono-cell">redact</td>
-                <td>Fails closed on secret patterns and symlink or path escapes</td>
+                <td class="mono-cell">Single-boundary file lists (GUARDRAILS.md / .claude/settings.json)</td>
+                <td>Local coding-agent hooks</td>
+                <td>Blocks local file reads (varies on symlinks, case-folding, and subdirectory <code>cd</code>)</td>
+                <td>None (no HTTP response stream, tool-output, or memory-write checks)</td>
               </tr>
               <tr>
-                <td class="mono-cell">stream_output</td>
-                <td class="mono-cell">guardStream()</td>
-                <td class="mono-cell">redact</td>
-                <td>Holds back 256 characters; fails closed on unclosed PEM blocks over 4 KB</td>
-              </tr>
-              <tr>
-                <td class="mono-cell">memory_write</td>
-                <td class="mono-cell">guardMemoryWrite()</td>
-                <td class="mono-cell">verify_and_redact</td>
-                <td>Secrets scrub locally; premise verifier defaults <code>fail_open: true</code> (configurable to <code>false</code>)</td>
+                <td class="mono-cell"><strong>GUARDS.md</strong></td>
+                <td><strong>Host code + local hooks + CI</strong></td>
+                <td><strong>Symlink-resolved, case-insensitive, repo-root-anchored hooks for Claude Code, Codex (<code>apply_patch</code>), and OpenCode</strong></td>
+                <td><strong>All 5 boundaries: Prompt input, tool calls, tool outputs, 256-char SSE stream redaction, and memory writes</strong></td>
               </tr>
             </tbody>
           </table>
@@ -214,95 +335,70 @@ GUARDS.md deny_paths <span class="deny-word">blocked</span> Read on ".env.produc
       </div>
     </section>
 
-    <!-- Deterministic Control Flow & Two-Lane Setup -->
-    <section id="control-flow" class="doc-section">
+    <section id="streaming-api" class="doc-section">
       <div class="wrap">
-        <h2>Deterministic control flow</h2>
+        <h2>Streaming PII redaction, tool calls, and memory writes</h2>
         <p class="prose">
-          In an agentic loop, the model selects the next tool, branch, and retry count. In a
-          conformant guardrail, trusted host code owns the fixed acyclic graph, budgets, deadlines,
-          and enforcement reducer. An optional LLM-as-a-judge runs strictly as a bounded oracle
-          inside one node and can never weaken an earlier Tier-0 restriction.
+          An API key can arrive across several SSE chunks; checking each chunk on its own missed
+          all 17 credentials in our split-stream tests, while holding back 256 characters caught
+          all 17 and left 312 code diffs unchanged. Every package in
+          <a href="/catalog.json">catalog.json</a> implements
+          <code>push(chunk | frame) -&gt; flush() -&gt; receipt</code> across WHATWG
+          <code>TransformStream</code>, JavaScript <code>AsyncIterable</code>, Vercel AI SDK
+          <code>wrapStream</code>, and Python iterators.
+          <a href="https://agentos.sh/blog/streaming-secret-redaction-split-chunks-guards-md/" target="_blank" rel="noopener noreferrer">Read the benchmark and TypeScript write-up.</a>
         </p>
 
-        <div class="code-frame">
-          <div class="code-head">
-            <span>host-pipeline.ts (deterministic outer graph around a bounded judge)</span>
-            <button type="button" class="plain-btn" data-copy-target="#control-flow-code">Copy</button>
-          </div>
-          <pre id="control-flow-code" class="code-body">const tier0 = runTier0Rules(event, policy);                // local regex + Luhn/Mod-97, &lt;1 ms, 0 network calls
-if (tier0.verdict === 'block') return emitReceipt(tier0);  // later nodes cannot weaken a Tier-0 block
-
-const verdict = policy.premiseGuard.enabled &amp;&amp; matchesCuePredicate(event)
-  ? await callBoundedOracle(event, {                       // maxCalls: 1, tools: [], hard timeout, byte caps
-      schema: ['pass', 'flag', 'block'],                   // closed enum; invalid JSON maps to failurePolicy
-      timeoutMs: 1200,
-      onError: policy.premiseGuard.failOpen ? 'flag' : 'block',
-    })
-  : 'pass';
-
-return applyFixedReducer(tier0, verdict);                  // emits privacy-preserving receipt (no raw secrets)</pre>
-        </div>
-        <p class="prose-muted">
-          The model answers one schema-bounded question; host code decides what happens next. See
-          the <a href="/spec/#invariants">seven normative invariants in Section 1 of the specification</a>.
-        </p>
-
-        <div class="two-col">
-          <div class="col-block">
-            <h3>CLI and coding-agent hooks (zero dependencies)</h3>
-            <p class="prose-muted">
-              Run by a human maintainer or CI workflow. Writes <code>GUARDS.md</code>, appends the
-              bounded Guardrails section to <code>AGENTS.md</code>, and installs fail-closed
-              <code>PreToolUse</code> file-tool hooks for Claude Code, Codex, and OpenCode.
-            </p>
-            <div class="code-frame">
-              <div class="code-head">
-                <span>npm / npx (published package guards-md@1.0.0)</span>
-                <button type="button" class="plain-btn" data-copy-target="#lane-a-cmd">Copy</button>
-              </div>
-              <pre id="lane-a-cmd" class="code-body">npx guards-md init --hooks
-npx guards-md check . --json
-npx guards-md verify-conformance</pre>
-            </div>
-          </div>
-
-          <div class="col-block">
-            <h3>TypeScript and Python runtime middleware</h3>
-            <p class="prose-muted">
-              Enforce all five boundaries in production agent loops using the TypeScript reference
-              runtime (<code>@framers/agentos</code>) or the pure Python 3.11+ standard-library
-              module (<code>guards_md</code>).
-            </p>
-            <div class="code-frame">
-              <div class="code-head">
-                <span>TypeScript &amp; Python install</span>
-                <button type="button" class="plain-btn" data-copy-target="#lane-b-cmd">Copy</button>
-              </div>
-              <pre id="lane-b-cmd" class="code-body">npm install --save-exact --ignore-scripts @framers/agentos@0.24.17
-pip install "guards-md @ git+https://github.com/framerslab/guards.md#subdirectory=packages/guards-md-py"</pre>
-            </div>
-          </div>
+        <div class="table-scroll">
+          <table class="ruled-table">
+            <thead>
+              <tr>
+                <th scope="col">Streaming mode</th>
+                <th scope="col">Boundaries</th>
+                <th scope="col">Typical flow API</th>
+                <th scope="col">Execution and latency</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1. Sliding-window chunk transform</strong></td>
+                <td class="mono-cell">stream_output</td>
+                <td class="mono-cell">stream.pipeThrough(createGuardTransformStream()) / guardStream(deltas)</td>
+                <td>Retains 96 chars of emitted left context and holds back 256 trailing chars (extending up to <code>max_token_chars</code> for active tokens) so split keys redact identically to a full-text pass without waiting for the whole reply.</td>
+              </tr>
+              <tr>
+                <td><strong>2. Assembled frame gate</strong></td>
+                <td class="mono-cell">input, tool_call, tool_output</td>
+                <td class="mono-cell">guardInput() / guardToolCall() / guardToolOutput() / PreToolUse</td>
+                <td>Runs synchronously on complete prompts, assembled JSON tool arguments at <code>content_block_stop</code> or <code>function_call_arguments.done</code>, and tool outputs (&lt;1 ms local Tier-0).</td>
+              </tr>
+              <tr>
+                <td><strong>3. Post-stream commit tee</strong></td>
+                <td class="mono-cell">memory_write</td>
+                <td class="mono-cell">await guardMemoryWrite() at stream flush()</td>
+                <td>Runs local Tier-0 scrubbing plus an optional single-shot bounded model check (<code>PremiseGuard</code>) before durable memory storage, adding 0 ms to Time-To-First-Token unless synchronous <code>block</code> mode is chosen.</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </section>
 
-    <!-- Interactive Local Streaming Split-Chunk Verifier -->
     <section id="live-diff" class="doc-section">
       <div class="wrap">
-        <h2>Streaming split-chunk verifier</h2>
+        <h2>AI agent guardrails example in your browser</h2>
         <p class="prose">
-          SSE token streams split API keys and database URLs across 4-to-16-character chunk
-          boundaries. Stateless per-chunk regex never sees the complete credential. The sliding
-          256-character lookahead buffer runs locally in your browser below under
+          Paste a git diff or edit the YAML policy to see where per-chunk regex leaks keys split
+          across 4-character and 16-character SSE chunks, and how the 256-character sliding buffer
+          redacts them. Everything runs locally in your browser with
           <code>connect-src 'none'</code>.
         </p>
 
         <div class="diff-toolbar">
           <div class="inline-group" role="tablist" aria-label="Verification scenarios">
             <button type="button" class="seg-btn tab-btn" role="tab" data-scenario="diff" aria-selected="true">Split keys in a git diff</button>
-            <button type="button" class="seg-btn tab-btn" role="tab" data-scenario="vault" aria-selected="false">Scoped session vault</button>
-            <button type="button" class="seg-btn tab-btn" role="tab" data-scenario="premise" aria-selected="false">False-premise memory write</button>
+            <button type="button" class="seg-btn tab-btn" role="tab" data-scenario="vault" aria-selected="false">Vault example trace</button>
+            <button type="button" class="seg-btn tab-btn" role="tab" data-scenario="premise" aria-selected="false">Memory-gate example trace</button>
           </div>
 
           <div id="chunk-bar" class="inline-group" role="group" aria-label="Stream chunk size">
@@ -315,6 +411,7 @@ pip install "guards-md @ git+https://github.com/framerslab/guards.md#subdirector
         </div>
 
         <p id="scenario-note" class="prose-muted"></p>
+        <p id="diff-live-summary" class="status-note" role="status" aria-live="polite"></p>
 
         <div id="live-diff-view">
           <div class="diff-grid">
@@ -323,7 +420,7 @@ pip install "guards-md @ git+https://github.com/framerslab/guards.md#subdirector
               <pre id="naive-diff-pre" class="diff-pre"></pre>
             </div>
             <div class="diff-col">
-              <div id="guarded-col-head" class="diff-col-head">256-character lookahead (GUARDS.md)</div>
+              <div id="guarded-col-head" class="diff-col-head">256-character buffer (GUARDS.md)</div>
               <pre id="guarded-diff-pre" class="diff-pre"></pre>
             </div>
           </div>
@@ -333,29 +430,29 @@ pip install "guards-md @ git+https://github.com/framerslab/guards.md#subdirector
               <thead>
                 <tr>
                   <th scope="col">Approach</th>
-                  <th scope="col">Secrets leaked</th>
+                  <th scope="col">Recognized secrets that leaked</th>
                   <th scope="col">Code artifacts altered</th>
                   <th scope="col">First output emitted after</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td>Per-chunk regex</td>
-                  <td id="sum-naive-leaks" class="mono-cell"></td>
-                  <td id="sum-naive-fp" class="mono-cell"></td>
-                  <td id="sum-naive-first" class="mono-cell"></td>
-                </tr>
-                <tr>
-                  <td><strong id="sum-guard-label">256-character lookahead</strong></td>
-                  <td id="sum-guard-leaks" class="mono-cell"></td>
-                  <td id="sum-guard-fp" class="mono-cell"></td>
-                  <td id="sum-guard-first" class="mono-cell"></td>
-                </tr>
-                <tr>
                   <td>Wait for full reply (batch)</td>
-                  <td id="sum-batch-leaks" class="mono-cell"></td>
-                  <td id="sum-batch-fp" class="mono-cell"></td>
-                  <td id="sum-batch-first" class="mono-cell"></td>
+                  <td id="sum-batch-leaks" class="mono-cell">0 of 8</td>
+                  <td id="sum-batch-fp" class="mono-cell">0 of 6</td>
+                  <td id="sum-batch-first" class="mono-cell">100% of reply</td>
+                </tr>
+                <tr>
+                  <td><strong id="sum-guard-label">256-character buffer</strong></td>
+                  <td id="sum-guard-leaks" class="mono-cell">0 of 8</td>
+                  <td id="sum-guard-fp" class="mono-cell">0 of 6</td>
+                  <td id="sum-guard-first" class="mono-cell">256 chars</td>
+                </tr>
+                <tr>
+                  <td>Per-chunk regex (stateless)</td>
+                  <td id="sum-naive-leaks" class="mono-cell">8 of 8 leaked</td>
+                  <td id="sum-naive-fp" class="mono-cell">0 of 6</td>
+                  <td id="sum-naive-first" class="mono-cell">16 chars</td>
                 </tr>
               </tbody>
             </table>
@@ -366,13 +463,19 @@ pip install "guards-md @ git+https://github.com/framerslab/guards.md#subdirector
           </div>
 
           <div class="action-bar">
-            <button id="cut-200-btn" type="button" class="plain-btn is-solid">Run 200 random chunk splits</button>
+            <button id="cut-200-btn" type="button" class="plain-btn is-solid">Compare 200 random splits with full text</button>
+            <button id="toggle-lines-btn" type="button" class="plain-btn" aria-pressed="false">Show all input lines</button>
             <button id="toggle-editor-btn" type="button" class="plain-btn" aria-expanded="false" aria-controls="editor-drawer">Edit stream and policy</button>
             <button id="toggle-receipt-btn" type="button" class="plain-btn" aria-expanded="false" aria-controls="receipt-drawer">Audit receipt (JSON)</button>
           </div>
           <p id="cut-result" class="status-note" role="status" aria-live="polite"></p>
 
           <div id="editor-drawer" class="editor-panel" hidden>
+            <p class="prose-muted mt-0">
+              Tier-0 checks 35 recognized credential, financial, clinical, and structured-PII
+              formats. Unrecognized custom secret shapes pass through unless added to
+              <code>denylist</code> or paired with a Tier-1 classifier.
+            </p>
             <div class="two-col">
               <div class="col-block">
                 <label for="input-editor"><strong>Streamed input text</strong> (synthetic test values only)</label>
@@ -386,13 +489,15 @@ pip install "guards-md @ git+https://github.com/framerslab/guards.md#subdirector
             <p id="policy-error" class="error-line" role="alert" hidden></p>
             <div class="action-bar">
               <button id="run-custom-btn" type="button" class="plain-btn is-solid">Run edited inputs</button>
+              <label class="plain-btn" for="load-local-guards">Load local GUARDS.md</label>
+              <input id="load-local-guards" type="file" accept=".md,.txt,.yaml,.yml" hidden />
               <button id="reset-custom-btn" type="button" class="plain-btn">Reset default fixture</button>
             </div>
           </div>
 
           <div id="receipt-drawer" class="receipt-panel" hidden>
             <div class="code-head">
-              <span>Privacy-preserving gate receipt (hashes and counts only, zero raw secrets)</span>
+              <span>Privacy-preserving gate receipt (counts and policy metadata only, zero raw secrets)</span>
               <button type="button" class="plain-btn" data-copy-target="#receipt-json">Copy JSON</button>
             </div>
             <pre id="receipt-json" class="code-body"></pre>
@@ -403,23 +508,196 @@ pip install "guards-md @ git+https://github.com/framerslab/guards.md#subdirector
       </div>
     </section>
 
-    <!-- Integrations, Comparison Table, and 35 Tier-0 Detectors -->
+    <section id="catalog" class="doc-section">
+      <div class="wrap">
+        <div class="section-head-row">
+          <div>
+            <h2>Approved AI agent guardrails catalog on GitHub and npm</h2>
+            <p class="prose">
+              We version-pin and test every package in <a href="/catalog.json">catalog.json</a>
+              against the 42 conformance vectors before listing it. Run
+              <code>npx guards-md catalog</code> during setup and review the lockfile diff in git
+              before merging.
+            </p>
+          </div>
+          <a class="plain-btn" href="/catalog.json">Raw catalog.json</a>
+        </div>
+
+        <div class="table-scroll">
+          <table class="ruled-table">
+            <thead>
+              <tr>
+                <th scope="col"><button type="button" class="sort-btn" data-cat-sort="name">Approved package <span class="sort-glyph">↑</span></button></th>
+                <th scope="col"><button type="button" class="sort-btn" data-cat-sort="runtime">Runtime <span class="sort-glyph">↕</span></button></th>
+                <th scope="col"><button type="button" class="sort-btn" data-cat-sort="modes">Streaming modes <span class="sort-glyph">↕</span></button></th>
+                <th scope="col">Pinned install / CI usage</th>
+                <th scope="col">Action</th>
+              </tr>
+            </thead>
+            <tbody id="catalog-table-body">
+              <tr>
+                <td class="mono-cell"><a href="https://github.com/framerslab/agentos-extensions" target="_blank" rel="noopener noreferrer"><strong>@framers/agentos-ext-pii-redaction@0.3.0</strong></a></td>
+                <td>TypeScript 4-tier PII + session de-tokenization vault</td>
+                <td>Sliding-window chunk + assembled frame gate</td>
+                <td class="mono-cell"><code id="cat-cmd-agentos-ext-pii-redaction">npm install --save-exact --ignore-scripts @framers/agentos-ext-pii-redaction@0.3.0</code></td>
+                <td><button type="button" class="plain-btn" data-cat-copy="agentos-ext-pii-redaction">Copy</button></td>
+              </tr>
+              <tr>
+                <td class="mono-cell"><a href="https://www.npmjs.com/package/@framers/agentos" target="_blank" rel="noopener noreferrer"><strong>@framers/agentos@0.24.17 (/safety/guardrails)</strong></a></td>
+                <td>TypeScript / Node / Edge (OpenAI, Anthropic, Vercel AI, LangGraph, Mastra, Mem0, ElizaOS, MCP, GMI)</td>
+                <td>All 3 modes (chunk + frame + post-stream commit tee)</td>
+                <td class="mono-cell"><code id="cat-cmd-agentos-safety-guardrails">npm install --save-exact --ignore-scripts @framers/agentos@0.24.17</code></td>
+                <td><button type="button" class="plain-btn" data-cat-copy="agentos-safety-guardrails">Copy</button></td>
+              </tr>
+              <tr>
+                <td class="mono-cell"><a href="https://github.com/framerslab/guards.md/tree/main/packages/guards-action" target="_blank" rel="noopener noreferrer"><strong>framerslab/guards.md/packages/guards-action@v1</strong></a></td>
+                <td>GitHub Actions CI composite gate</td>
+                <td>Assembled policy &amp; monotonic subdir gate</td>
+                <td class="mono-cell"><code id="cat-cmd-guards-github-action">uses: framerslab/guards.md/packages/guards-action@main</code></td>
+                <td><button type="button" class="plain-btn" data-cat-copy="guards-github-action">Copy</button></td>
+              </tr>
+              <tr>
+                <td class="mono-cell"><a href="https://github.com/framerslab/guards.md/tree/main/packages/guards-md-py" target="_blank" rel="noopener noreferrer"><strong>guards-md (Python 3.11+ stdlib)@1.0.2</strong></a></td>
+                <td>Python &gt;= 3.11 (0 third-party dependencies)</td>
+                <td>Sliding-window chunk + assembled frame gate</td>
+                <td class="mono-cell"><code id="cat-cmd-guards-md-python">pip install &quot;guards-md @ git+https://github.com/framerslab/guards.md@main#subdirectory=packages/guards-md-py&quot;</code></td>
+                <td><button type="button" class="plain-btn" data-cat-copy="guards-md-python">Copy</button></td>
+              </tr>
+              <tr>
+                <td class="mono-cell"><a href="https://www.npmjs.com/package/guards-md" target="_blank" rel="noopener noreferrer"><strong>guards-md / @framers/guards-md@1.0.2</strong></a></td>
+                <td>Node.js &gt;= 18 &amp; Edge Web Streams (0 dependencies)</td>
+                <td>Sliding-window chunk + assembled frame gate</td>
+                <td class="mono-cell"><code id="cat-cmd-guards-md-cli">npx guards-md@1.0.2 init --hooks</code></td>
+                <td><button type="button" class="plain-btn" data-cat-copy="guards-md-cli">Copy</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <details class="packs-details">
+          <summary class="packs-summary">
+            Custom TypeScript middleware patterns and draft v1.1 rule-pack RFCs (8 examples)
+          </summary>
+          <p class="prose-muted packs-intro">
+            These eight patterns show where to add custom checks around tool calls and egress today
+            in TypeScript host code; declarative <code>guards.lock</code> YAML rule packs remain an
+            open v1.1 RFC draft on GitHub.
+          </p>
+          <div class="tab-carousel" data-packs-carousel>
+            <button type="button" class="nav-arrow" data-packs-prev aria-label="Scroll pattern categories left">‹</button>
+            <div id="packs-category-bar" class="tab-strip" role="tablist" aria-label="Filter middleware patterns"></div>
+            <button type="button" class="nav-arrow" data-packs-next aria-label="Scroll pattern categories right">›</button>
+          </div>
+          <div class="table-scroll">
+            <table class="ruled-table">
+              <thead>
+                <tr>
+                  <th scope="col"><button type="button" class="sort-btn" data-pack-sort="name">Pattern <span class="sort-glyph">↑</span></button></th>
+                  <th scope="col"><button type="button" class="sort-btn" data-pack-sort="boundary">Boundary <span class="sort-glyph">↕</span></button></th>
+                  <th scope="col">What it checks</th>
+                  <th scope="col">Example</th>
+                </tr>
+              </thead>
+              <tbody id="packs-table-body">
+                <tr>
+                  <td class="mono-cell"><strong>destructive-ops</strong></td>
+                  <td class="mono-cell">tool_call</td>
+                  <td>Checks selected shell commands and SQL statements for rm -rf /, rm -fr ~, git push --force, terraform destroy, and unscoped DROP, TRUNCATE, or DELETE without WHERE. Prevents accidental database and workspace wipes on inspected tool arguments.</td>
+                  <td><button type="button" class="plain-btn" data-pin-pack="destructive-ops" aria-expanded="false">View example</button></td>
+                </tr>
+                <tr>
+                  <td class="mono-cell"><strong>done-proof</strong></td>
+                  <td class="mono-cell">stream_output</td>
+                  <td>Checks the tool-call log to verify that the required test command exited 0 after the latest file edit before accepting completion claims. Stops unverified completion claims in coding loops.</td>
+                  <td><button type="button" class="plain-btn" data-pin-pack="done-proof" aria-expanded="false">View example</button></td>
+                </tr>
+                <tr>
+                  <td class="mono-cell"><strong>egress-allowlist</strong></td>
+                  <td class="mono-cell">tool_call + stream</td>
+                  <td>Checks URLs and inline or reference-style Markdown image links against an allowed host list and blocks private IPv4 literals. Mitigates zero-click Markdown image exfiltration (EchoLeak, CVE-2025-32711).</td>
+                  <td><button type="button" class="plain-btn" data-pin-pack="egress-allowlist" aria-expanded="false">View example</button></td>
+                </tr>
+                <tr>
+                  <td class="mono-cell"><strong>loop-budget</strong></td>
+                  <td class="mono-cell">tool_call</td>
+                  <td>Circuit-breaks runaway agent loops with hard limits on repeated identical tool calls, total steps, subagent depth, and run spend. Stops infinite retry loops and runaway API token spend.</td>
+                  <td><button type="button" class="plain-btn" data-pin-pack="loop-budget" aria-expanded="false">View example</button></td>
+                </tr>
+                <tr>
+                  <td class="mono-cell"><strong>mcp-pin</strong></td>
+                  <td class="mono-cell">tool_call</td>
+                  <td>Hashes approved MCP server configs, commands, and tool schemas into guards.lock, blocking post-approval tampering and hidden Unicode. Mitigates MCP config tampering (MCPoison, CVE-2025-54136).</td>
+                  <td><button type="button" class="plain-btn" data-pin-pack="mcp-pin" aria-expanded="false">View example</button></td>
+                </tr>
+                <tr>
+                  <td class="mono-cell"><strong>self-protect</strong></td>
+                  <td class="mono-cell">tool_call</td>
+                  <td>Blocks coding agents from editing GUARDS.md, guards.lock, hook configs, CI workflows, or passing --no-verify. Mitigates config-tampering auto-approve chains (.vscode/settings.json, CVE-2025-53773).</td>
+                  <td><button type="button" class="plain-btn" data-pin-pack="self-protect" aria-expanded="false">View example</button></td>
+                </tr>
+                <tr>
+                  <td class="mono-cell"><strong>taint-flow</strong></td>
+                  <td class="mono-cell">tool_output -&gt; call</td>
+                  <td>Labels a session when untrusted external text and private data are both read, gating outbound sinks once both labels are active. Breaks indirect prompt-injection exfiltration chains across MCP tools.</td>
+                  <td><button type="button" class="plain-btn" data-pin-pack="taint-flow" aria-expanded="false">View example</button></td>
+                </tr>
+                <tr>
+                  <td class="mono-cell"><strong>tenant-bind</strong></td>
+                  <td class="mono-cell">tool_call</td>
+                  <td>Overwrites or rejects model-supplied tenant_id, org_id, and account_id arguments unless they match the signed-in session. Prevents cross-tenant MCP and SaaS tool parameter tampering.</td>
+                  <td><button type="button" class="plain-btn" data-pin-pack="tenant-bind" aria-expanded="false">View example</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+
+        <div id="pack-inspector-backdrop" class="modal-backdrop" hidden>
+          <div id="pack-inspector-dialog" class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="pack-inspector-title">
+            <div class="modal-head">
+              <div>
+                <h3 id="pack-inspector-title" class="modal-title"></h3>
+                <p id="pack-inspector-meta" class="modal-meta"></p>
+              </div>
+              <button id="pack-inspector-close" type="button" class="plain-btn" aria-label="Close pattern modal">Close</button>
+            </div>
+            <p id="pack-inspector-summary" class="prose"></p>
+            <p id="pack-inspector-precedent" class="prose-muted"></p>
+            <div class="code-frame">
+              <div class="code-head">
+                <span>TypeScript host middleware example (v1.0)</span>
+                <button id="copy-pack-hook" type="button" class="plain-btn" data-copy-target="#pack-inspector-hook">Copy</button>
+              </div>
+              <pre id="pack-inspector-hook" class="code-body"></pre>
+            </div>
+            <div class="code-frame">
+              <div class="code-head">
+                <span>Proposed YAML for v1.1 RFC (draft)</span>
+                <button id="copy-pack-yaml" type="button" class="plain-btn" data-copy-target="#pack-inspector-yaml">Copy</button>
+              </div>
+              <pre id="pack-inspector-yaml" class="code-body"></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section id="stacks" class="doc-section">
       <div class="wrap">
-        <h2>Integrations and 35 Tier-0 detectors</h2>
+        <h2>Framework recipes and 35 Tier-0 detectors</h2>
         <p class="prose">
-          Wire <code>GUARDS.md</code> into TypeScript, Python, Go, coding-agent hooks, or GitHub
-          Actions. Normative conformance is defined by
+          Wire <code>GUARDS.md</code> into TypeScript, Python, Go, local coding-agent hooks, or
+          GitHub Actions. Any runtime that passes the 42 test vectors in
           <a href="https://github.com/framerslab/guards.md/blob/main/conformance/guards-md-v1/fixtures.json" target="_blank" rel="noopener noreferrer">conformance/guards-md-v1/fixtures.json</a>
-          and requires zero Framers Lab services.
+          conforms to <code>GUARDS.md</code> 1.0 with zero Framers Lab services.
         </p>
 
         <div class="tab-carousel" data-explorer-carousel>
           <button type="button" class="nav-arrow" data-exp-prev aria-label="Scroll views left">‹</button>
           <div class="tab-strip" data-exp-track role="tablist" aria-label="Integration views">
-            <button type="button" class="u-tab explorer-tab" role="tab" data-explorer="code" aria-selected="true">9 runtime recipes</button>
-            <button type="button" class="u-tab explorer-tab" role="tab" data-explorer="compare" aria-selected="false">12-runtime boundary matrix</button>
-            <button type="button" class="u-tab explorer-tab" role="tab" data-explorer="patterns" aria-selected="false">35 Tier-0 rules &amp; diff immunity</button>
+            <button type="button" class="u-tab explorer-tab" role="tab" data-explorer="code" aria-selected="true">Runtime recipes</button>
+            <button type="button" class="u-tab explorer-tab" role="tab" data-explorer="compare" aria-selected="false">Boundary matrix</button>
+            <button type="button" class="u-tab explorer-tab" role="tab" data-explorer="patterns" aria-selected="false">35 Tier-0 detectors</button>
           </div>
           <button type="button" class="nav-arrow" data-exp-next aria-label="Scroll views right">›</button>
         </div>
@@ -430,17 +708,44 @@ pip install "guards-md @ git+https://github.com/framerslab/guards.md#subdirector
             <div id="stack-bar" class="tab-strip" role="tablist" aria-label="Choose runtime stack"></div>
             <button type="button" class="nav-arrow" data-stack-next aria-label="Scroll stacks right">›</button>
           </div>
-          <p id="stack-summary" class="prose-muted"></p>
+          <p id="stack-summary" class="prose-muted">Wraps OpenAI streaming deltas with a 256-character lookahead buffer so split keys are redacted before leaving the server.</p>
           <div class="code-frame">
             <div class="code-head">
-              <span id="stack-filename"></span>
+              <span id="stack-filename">openai-guarded-loop.ts (Requires openai, @framers/agentos)</span>
               <button type="button" class="plain-btn" data-copy-target="#stack-code">Copy</button>
             </div>
-            <pre id="stack-code" class="code-body"></pre>
+            <pre id="stack-code" class="code-body">import { readFileSync } from &#x27;node:fs&#x27;;
+import OpenAI from &#x27;openai&#x27;;
+import { createGuardPipeline, parseGuardsPolicy } from &#x27;@framers/agentos/safety/guardrails&#x27;;
+
+const client = new OpenAI();
+const guards = createGuardPipeline({
+  policy: parseGuardsPolicy(readFileSync(&#x27;./GUARDS.md&#x27;, &#x27;utf8&#x27;)),
+});
+
+export async function* streamGuardedReply(userPrompt: string) {
+  const checkedPrompt = guards.guardInput(userPrompt);
+  const stream = await client.chat.completions.create({
+    model: &#x27;gpt-4.1-mini&#x27;,
+    stream: true,
+    messages: [{ role: &#x27;user&#x27;, content: checkedPrompt.text }],
+  });
+
+  async function* deltas() {
+    for await (const chunk of stream) {
+      const text = chunk.choices[0]?.delta?.content;
+      if (text) yield text;
+    }
+  }
+
+  for await (const clearedChunk of guards.guardStream(deltas())) {
+    yield clearedChunk;
+  }
+}</pre>
           </div>
         </div>
 
-        <div id="explorer-panel-compare" role="tabpanel" hidden>
+        <div id="explorer-panel-compare" role="tabpanel">
           <p class="prose-muted">
             Click any column header to sort ascending or descending. Entries marked
             <code>(reference)</code> ship conformance-tested <code>GUARDS.md</code> 1.0 parsers today.
@@ -457,16 +762,181 @@ pip install "guards-md @ git+https://github.com/framerslab/guards.md#subdirector
                   <th scope="col"><button type="button" class="sort-btn" data-sort="memory">memory_write <span class="sort-glyph">↕</span></button></th>
                 </tr>
               </thead>
-              <tbody id="impl-table-body"></tbody>
+              <tbody id="impl-table-body">
+              <tr>
+                <td><a href="https://docs.agentos.sh/guards" target="_blank" rel="noopener noreferrer">AgentOS</a> <span class="prose-muted">(reference)</span></td>
+                <td>Blocks or redacts</td>
+                <td>Blocks denied paths and secrets; allowlisted tool-key vault restore</td>
+                <td>Escapes forged handles and redacts</td>
+                <td>Bounded 256-char sliding holdback</td>
+                <td>Bounded PremiseGuard oracle, then redacts</td>
+              </tr>
+              <tr>
+                <td><a href="https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-streaming.html" target="_blank" rel="noopener noreferrer">AWS Bedrock Guardrails</a></td>
+                <td>Blocks or masks</td>
+                <td>Manual ApplyGuardrail call</td>
+                <td>Manual ApplyGuardrail call</td>
+                <td>Sync buffers before emit; async emits before check</td>
+                <td>Grounding check only</td>
+              </tr>
+              <tr>
+                <td><a href="https://code.claude.com/docs/en/hooks" target="_blank" rel="noopener noreferrer">Claude Code (by hook)</a></td>
+                <td>Blocks (UserPromptSubmit)</td>
+                <td>Blocks or rewrites (PreToolUse, exit 2)</td>
+                <td>Rewrites (PostToolUse)</td>
+                <td>Terminal display only</td>
+                <td>By hook on file or MCP memory writes</td>
+              </tr>
+              <tr>
+                <td><a href="https://developers.cloudflare.com/ai-gateway/features/dlp/" target="_blank" rel="noopener noreferrer">Cloudflare AI Gateway DLP</a></td>
+                <td>Blocks or logs</td>
+                <td>Blocks on routed requests</td>
+                <td>Blocks on routed responses</td>
+                <td>Buffers full reply before checking</td>
+                <td>HTTP proxy layer only</td>
+              </tr>
+              <tr>
+                <td><a href="https://learn.chatgpt.com/docs/hooks" target="_blank" rel="noopener noreferrer">Codex (by hook)</a></td>
+                <td>Blocks (UserPromptSubmit)</td>
+                <td>Blocks or rewrites (PreToolUse)</td>
+                <td>Replaces output message (PostToolUse)</td>
+                <td>None built in</td>
+                <td>Custom hooks only</td>
+              </tr>
+              <tr>
+                <td><a href="https://docs.grok.com/build/agents-window/hooks" target="_blank" rel="noopener noreferrer">Grok Build (by hook)</a></td>
+                <td>Blocks (beforeSubmitPrompt)</td>
+                <td>Blocks or rewrites (beforeShell / ReadFile / MCP)</td>
+                <td>MCP tool results (afterMCPExecution)</td>
+                <td>None built in</td>
+                <td>None built in</td>
+              </tr>
+              <tr>
+                <td><a href="https://github.com/framerslab/guards.md/tree/main/packages/guards-md-py" target="_blank" rel="noopener noreferrer">guards_md.py (Python stdlib)</a> <span class="prose-muted">(reference)</span></td>
+                <td>Redacts locally</td>
+                <td>Checks deny_paths globs</td>
+                <td>Redacts locally</td>
+                <td>Bounded 256-char sliding holdback</td>
+                <td>Redacts before persistence</td>
+              </tr>
+              <tr>
+                <td><a href="https://docs.langchain.com/oss/python/langchain/guardrails" target="_blank" rel="noopener noreferrer">LangChain / LangGraph</a></td>
+                <td>Blocks or redacts (PIIMiddleware)</td>
+                <td>Blocks or redacts (wrap_tool_call)</td>
+                <td>Redacts post-step</td>
+                <td>Post-generation check</td>
+                <td>Custom graph node only</td>
+              </tr>
+              <tr>
+                <td><a href="https://meta-llama.github.io/PurpleLlama/LlamaFirewall/" target="_blank" rel="noopener noreferrer">LlamaFirewall</a></td>
+                <td>Blocks (PromptGuard 2 / regex)</td>
+                <td>Blocks (AlignmentCheck / CodeShield)</td>
+                <td>Scans tool results</td>
+                <td>Turn and trace scanning</td>
+                <td>None built in</td>
+              </tr>
+              <tr>
+                <td><a href="https://mastra.ai/docs/agents/processors" target="_blank" rel="noopener noreferrer">Mastra Processors</a></td>
+                <td>Blocks or redacts (PIIDetector)</td>
+                <td>Custom tool wrapper</td>
+                <td>Custom tool wrapper</td>
+                <td>Output stream processor hook</td>
+                <td>Read-only flag; pair with guardMemoryWrite</td>
+              </tr>
+              <tr>
+                <td><a href="https://docs.nvidia.com/nemo/guardrails/configure-guardrails/yaml-schema/streaming/output-rail-streaming" target="_blank" rel="noopener noreferrer">NeMo Guardrails</a></td>
+                <td>Blocks or rewrites (input rails)</td>
+                <td>Blocks (execution rails)</td>
+                <td>Blocks or rewrites (retrieval rails)</td>
+                <td>Chunked output rails</td>
+                <td>None built in</td>
+              </tr>
+              <tr>
+                <td><a href="https://openai.github.io/openai-agents-python/guardrails/" target="_blank" rel="noopener noreferrer">OpenAI Agents SDK</a></td>
+                <td>Blocks via tripwire (InputGuardrail)</td>
+                <td>Blocks (ToolInputGuardrail)</td>
+                <td>Blocks (ToolOutputGuardrail)</td>
+                <td>Runs on completed output</td>
+                <td>None built in</td>
+              </tr>
+              </tbody>
             </table>
           </div>
         </div>
 
-        <div id="explorer-panel-patterns" role="tabpanel" hidden>
+        <div id="explorer-panel-patterns" role="tabpanel">
           <p class="prose-muted">
             All 35 Tier-0 detectors execute in linear time with zero model weights or network calls.
           </p>
-          <div id="category-groups"></div>
+          <div id="category-groups">
+            <h3>Coding-agent and cloud secrets (18)</h3>
+            <div class="table-scroll">
+              <table class="ruled-table">
+                <thead><tr><th scope="col">Detector</th><th scope="col">Validation</th><th scope="col">Vault behavior</th></tr></thead>
+                <tbody>
+                  <tr><td class="mono-cell">PEM_PRIVATE_KEY</td><td>Complete &amp; unterminated EOF PEM private key blocks</td><td>One-way redact</td></tr>
+                  <tr><td class="mono-cell">OPENAI_KEY</td><td>Project, service-account, admin, and legacy secret prefixes</td><td>One-way redact</td></tr>
+                  <tr><td class="mono-cell">ANTHROPIC_KEY</td><td>Anthropic API and admin key prefixes</td><td>One-way redact</td></tr>
+                  <tr><td class="mono-cell">GITHUB_PAT</td><td>Fine-grained and classic GitHub access tokens</td><td>One-way redact</td></tr>
+                  <tr><td class="mono-cell">AWS_KEY</td><td>IAM access key IDs and AWS_SECRET_ACCESS_KEY assignments</td><td>One-way redact</td></tr>
+                  <tr><td class="mono-cell">GCP_API_KEY</td><td>39-character Google Cloud API key prefix</td><td>One-way redact</td></tr>
+                  <tr><td class="mono-cell">STRIPE_KEY</td><td>Live/test secret, restricted, and webhook signing keys</td><td>One-way redact</td></tr>
+                  <tr><td class="mono-cell">SLACK_TOKEN</td><td>Bot, user, app, refresh, and session Slack tokens</td><td>One-way redact</td></tr>
+                  <tr><td class="mono-cell">JWT_BEARER</td><td>Bounded 3-segment base64url JWT starting with eyJ</td><td>One-way redact</td></tr>
+                  <tr><td class="mono-cell">DATABASE_URI</td><td>Credentialed postgres, mysql, mongodb, redis, amqp URIs</td><td>One-way redact</td></tr>
+                  <tr><td class="mono-cell">NPM_TOKEN</td><td>npm automation and granular access tokens</td><td>One-way redact</td></tr>
+                  <tr><td class="mono-cell">SENDGRID_KEY</td><td>SendGrid two-segment API keys</td><td>One-way redact</td></tr>
+                  <tr><td class="mono-cell">HUGGINGFACE_TOKEN</td><td>Hugging Face access token prefix</td><td>One-way redact</td></tr>
+                  <tr><td class="mono-cell">DOCKER_PAT</td><td>Docker Hub personal access token prefix</td><td>One-way redact</td></tr>
+                  <tr><td class="mono-cell">DIGITALOCEAN_TOKEN</td><td>DigitalOcean v1 64-hex token prefix</td><td>One-way redact</td></tr>
+                  <tr><td class="mono-cell">TWILIO_KEY</td><td>Context-cued 32-hex Twilio API key</td><td>One-way redact</td></tr>
+                  <tr><td class="mono-cell">ENV_SECRET_ASSIGNMENT</td><td>Explicit API_KEY, SECRET_ACCESS_KEY, SESSION_SECRET, DB_PASSWORD, JWT_SECRET assignments</td><td>One-way redact</td></tr>
+                  <tr><td class="mono-cell">API_KEY</td><td>Generic Authorization Bearer tokens</td><td>One-way redact</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <h3>Financial identifiers (4, checksum validated)</h3>
+            <div class="table-scroll">
+              <table class="ruled-table">
+                <thead><tr><th scope="col">Detector</th><th scope="col">Validation</th><th scope="col">Vault behavior</th></tr></thead>
+                <tbody>
+                  <tr><td class="mono-cell">CREDIT_CARD</td><td>IIN/BIN prefix + Luhn mod-10 + Unix-ms exclusion</td><td>Vault optional</td></tr>
+                  <tr><td class="mono-cell">IBAN</td><td>Country length table + ISO 13616 mod-97 === 1</td><td>Vault optional</td></tr>
+                  <tr><td class="mono-cell">ROUTING_NUMBER</td><td>Fed routing prefix + ABA [3,7,1] mod-10 + banking cue</td><td>Vault optional</td></tr>
+                  <tr><td class="mono-cell">TIN_EIN</td><td>IRS campus prefix + tax/EIN cue</td><td>Vault optional</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <h3>Clinical identifiers (2, cue and checksum validated)</h3>
+            <div class="table-scroll">
+              <table class="ruled-table">
+                <thead><tr><th scope="col">Detector</th><th scope="col">Validation</th><th scope="col">Vault behavior</th></tr></thead>
+                <tbody>
+                  <tr><td class="mono-cell">NPI</td><td>CMS 80840-prefixed Luhn-10 + clinical cue</td><td>Vault optional</td></tr>
+                  <tr><td class="mono-cell">MRN</td><td>Context-cued medical record number</td><td>Vault optional</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <h3>Structured PII (11)</h3>
+            <div class="table-scroll">
+              <table class="ruled-table">
+                <thead><tr><th scope="col">Detector</th><th scope="col">Validation</th><th scope="col">Vault behavior</th></tr></thead>
+                <tbody>
+                  <tr><td class="mono-cell">SSN</td><td>SSA valid area/group/serial + delimiter or cue</td><td>Vault optional</td></tr>
+                  <tr><td class="mono-cell">EMAIL</td><td>RFC-shaped email address</td><td>Vault optional</td></tr>
+                  <tr><td class="mono-cell">PHONE</td><td>NANP and E.164 international numbers</td><td>Vault optional</td></tr>
+                  <tr><td class="mono-cell">IP_ADDRESS</td><td>Public IPv4/IPv6 (RFC 5737 &amp; loopback immune)</td><td>Vault optional</td></tr>
+                  <tr><td class="mono-cell">MAC_ADDRESS</td><td>IEEE 802 colon/hyphen 6-octet hardware address</td><td>Vault optional</td></tr>
+                  <tr><td class="mono-cell">DATE_OF_BIRTH</td><td>Context-cued DOB / born date</td><td>Vault optional</td></tr>
+                  <tr><td class="mono-cell">PASSPORT</td><td>Context-cued passport identifier</td><td>Vault optional</td></tr>
+                  <tr><td class="mono-cell">DRIVERS_LICENSE</td><td>Context-cued driver license identifier</td><td>Vault optional</td></tr>
+                  <tr><td class="mono-cell">STREET_ADDRESS</td><td>Numbered street suffix with unit/ZIP or address cue</td><td>Vault optional</td></tr>
+                  <tr><td class="mono-cell">SOCIAL_HANDLE</td><td>Profile URLs and Reddit u/ handles</td><td>Vault optional</td></tr>
+                  <tr><td class="mono-cell">CRYPTO_ADDRESS</td><td>BTC bech32/base58 and context-cued ETH 0x addresses</td><td>Vault optional</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
           <h3>Code artifacts left untouched (<code>code_diff_immunity: true</code>)</h3>
           <ul class="plain-list">
             <li>UUIDv1 through UUIDv8 identifiers, 40-hex Git commit SHAs, unified diff headers, and standalone 64-hex digests without secret assignment keys.</li>
@@ -477,104 +947,13 @@ pip install "guards-md @ git+https://github.com/framerslab/guards.md#subdirector
       </div>
     </section>
 
-    <!-- Guardrail Packs Table (Flat Ruled Table, Sortable Headers, Zero Pills/Chips) -->
-    <section id="packs" class="doc-section">
-      <div class="wrap">
-        <div class="section-head-row">
-          <div>
-            <h2>Guardrail packs</h2>
-            <p class="prose">
-              Enforce common agent-loop defenses with programmatic middleware hooks today and review
-              each pack's draft <code>GUARDS.md</code> v1.1 data-only YAML manifest. Packs never
-              execute dynamic code, tighten root policy monotonically, and pin by SHA-256 in
-              <code>guards.lock</code>.
-            </p>
-          </div>
-          <button id="open-submit-pack" type="button" class="plain-btn">Propose a pack</button>
-        </div>
-
-        <div class="tab-carousel" data-packs-carousel>
-          <button type="button" class="nav-arrow" data-packs-prev aria-label="Scroll pack categories left">‹</button>
-          <div id="packs-category-bar" class="tab-strip" role="tablist" aria-label="Filter guardrail packs by category"></div>
-          <button type="button" class="nav-arrow" data-packs-next aria-label="Scroll pack categories right">›</button>
-        </div>
-
-        <div class="table-scroll">
-          <table class="ruled-table">
-            <thead>
-              <tr>
-                <th scope="col"><button type="button" class="sort-btn" data-pack-sort="name">Pack <span class="sort-glyph">↑</span></button></th>
-                <th scope="col"><button type="button" class="sort-btn" data-pack-sort="boundary">Boundary <span class="sort-glyph">↕</span></button></th>
-                <th scope="col">What it catches and threat precedent</th>
-                <th scope="col"><button type="button" class="sort-btn" data-pack-sort="status">Spec target <span class="sort-glyph">↕</span></button></th>
-                <th scope="col">Source</th>
-              </tr>
-            </thead>
-            <tbody id="packs-table-body"></tbody>
-          </table>
-        </div>
-
-        <!-- Sharp Centered Code Modal -->
-        <div id="pack-inspector-backdrop" class="modal-backdrop" hidden>
-          <div id="pack-inspector-dialog" class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="pack-inspector-title">
-            <div class="modal-head">
-              <div>
-                <h3 id="pack-inspector-title" class="modal-title"></h3>
-                <p id="pack-inspector-meta" class="modal-meta"></p>
-              </div>
-              <button id="pack-inspector-close" type="button" class="plain-btn" aria-label="Close pack modal">Close</button>
-            </div>
-            <p id="pack-inspector-summary" class="prose"></p>
-            <p id="pack-inspector-precedent" class="prose-muted"></p>
-            <div class="code-frame">
-              <div class="code-head">
-                <span>Programmatic runtime hook (v1.0 today)</span>
-                <button id="copy-pack-hook" type="button" class="plain-btn" data-copy-target="#pack-inspector-hook">Copy</button>
-              </div>
-              <pre id="pack-inspector-hook" class="code-body"></pre>
-            </div>
-            <div class="code-frame">
-              <div class="code-head">
-                <span>Draft declarative manifest (v1.1 proposal, data-only YAML)</span>
-                <button id="copy-pack-yaml" type="button" class="plain-btn" data-copy-target="#pack-inspector-yaml">Copy</button>
-              </div>
-              <pre id="pack-inspector-yaml" class="code-body"></pre>
-            </div>
-          </div>
-        </div>
-
-        <!-- Propose a Pack Modal -->
-        <div id="submit-pack-backdrop" class="modal-backdrop" hidden>
-          <div id="submit-pack-dialog" class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="submit-pack-title">
-            <div class="modal-head">
-              <div>
-                <h3 id="submit-pack-title" class="modal-title">Propose a guardrail pack</h3>
-                <p class="modal-meta">Apache-2.0 RFC and pull-request checklist</p>
-              </div>
-              <button id="submit-pack-close" type="button" class="plain-btn" aria-label="Close proposal modal">Close</button>
-            </div>
-            <ol class="plain-list">
-              <li><strong>Data-only rules:</strong> YAML predicates and linear-time patterns only; no executable code or remote fetches.</li>
-              <li><strong>Conformance vectors:</strong> Include at least 10 must-block inputs and 20 must-allow clean developer inputs.</li>
-              <li><strong>Monotonic merge:</strong> Confirm the pack only tightens root <code>GUARDS.md</code> boundaries.</li>
-            </ol>
-            <div class="action-bar">
-              <a class="plain-btn is-solid" href="https://github.com/framerslab/guards.md/issues/new" target="_blank" rel="noopener noreferrer">Open pack RFC on GitHub</a>
-              <a class="plain-btn" href="https://github.com/framerslab/guards.md/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">Read CONTRIBUTING.md</a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Verified CI Benchmarks & Known Limitations -->
     <section id="benchmarks" class="doc-section">
       <div class="wrap">
-        <h2>Verified CI benchmarks and known limits</h2>
+        <h2>Split-chunk redaction benchmark across 338 cases</h2>
         <p class="prose">
-          Framers Lab ran all evaluations below in GitHub Actions and published the harnesses and
-          raw JSON receipts under Apache-2.0 in
-          <a href="https://github.com/framerslab/agentos-bench" target="_blank" rel="noopener noreferrer">framerslab/agentos-bench</a>.
+          All benchmark harnesses and raw JSON receipts are published openly under Apache-2.0 in
+          <a href="https://github.com/framerslab/agentos-bench" target="_blank" rel="noopener noreferrer">framerslab/agentos-bench</a>,
+          including latency and false-hold trade-offs.
         </p>
 
         <div class="table-scroll">
@@ -583,19 +962,25 @@ pip install "guards-md @ git+https://github.com/framerslab/guards.md#subdirector
               <tr>
                 <th scope="col">Evaluation</th>
                 <th scope="col">Baseline</th>
-                <th scope="col">With GUARDS.md</th>
+                <th scope="col">Guarded result and trade-offs</th>
                 <th scope="col">Receipt</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td><strong>Split-chunk streaming credentials</strong> (17 keys split across 4- and 16-char SSE chunks, 3,042 timed runs/arm)</td>
-                <td class="mono-cell">0 / 17 caught (per-chunk regex)</td>
-                <td class="mono-cell">17 / 17 caught (256-char lookahead)</td>
+                <td><strong>Split-chunk streaming credentials</strong> (17 keys split across 1-byte, 3-byte, and seeded random chunks; 3,042 timed runs/arm)</td>
+                <td class="mono-cell">0 / 17 caught (1-byte regex)</td>
+                <td class="mono-cell">17 / 17 caught (256-char buffer)</td>
                 <td><a href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/streaming-pii-secret-redaction.json" target="_blank" rel="noopener noreferrer">streaming-pii-secret-redaction.json</a></td>
               </tr>
               <tr>
-                <td><strong>Clean code-diff preservation</strong> (312 diffs with UUIDs, Git SHAs, sha512 lockfiles, loopback IPs, semver)</td>
+                <td><strong>Split-chunk structured PII, financial, and clinical IDs</strong> (9 checksummed/cued IDs across 1-byte, 3-byte, and random splits)</td>
+                <td class="mono-cell">0 / 9 caught (1-byte regex)</td>
+                <td class="mono-cell">9 / 9 caught (256-char buffer)</td>
+                <td><a href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/streaming-pii-secret-redaction.json" target="_blank" rel="noopener noreferrer">streaming-pii-secret-redaction.json</a></td>
+              </tr>
+              <tr>
+                <td><strong>Clean code-diff preservation</strong> (312 diffs with UUIDs, Git SHAs, sha512 lockfiles, loopback IPs, semver; 338 total cases)</td>
                 <td class="mono-cell">0 / 312 altered</td>
                 <td class="mono-cell">0 / 312 altered (95% upper bound 0.96%)</td>
                 <td><a href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/streaming-pii-secret-redaction.json" target="_blank" rel="noopener noreferrer">streaming-pii-secret-redaction.json</a></td>
@@ -607,9 +992,9 @@ pip install "guards-md @ git+https://github.com/framerslab/guards.md#subdirector
                 <td><a href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/streaming-pii-secret-redaction.json" target="_blank" rel="noopener noreferrer">streaming-pii-secret-redaction.json</a></td>
               </tr>
               <tr>
-                <td><strong>Cross-library false-premise memory pushback</strong> (32 contradiction traps across ElizaOS, Mem0, AgentOS, Mastra)</td>
-                <td class="mono-cell">0/32, 3/32, 2/32, 0/32</td>
-                <td class="mono-cell">30/32, 31/32, 27/32, 17/32</td>
+                <td><strong>Cross-library memory_write verification</strong> (<code>AgentOS PremiseGuard</code> across 32 false-premise traps + 10 unconfirmed user revisions)</td>
+                <td class="mono-cell">ElizaOS 0/32 · Mem0 3/32 · AgentOS 2/32 · Mastra 0/32 (~2.0 s median turn; 0/10 revisions held)</td>
+                <td class="mono-cell">ElizaOS 30/32 · Mem0 31/32 · AgentOS 27/32 · Mastra 17/32 (5.5-7.2 s sync median, 0 ms TTFT in post-stream mode; 7/10 unconfirmed revisions held)</td>
                 <td><a href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/cross-library-premise-guard.json" target="_blank" rel="noopener noreferrer">cross-library-premise-guard.json</a></td>
               </tr>
             </tbody>
@@ -618,9 +1003,9 @@ pip install "guards-md @ git+https://github.com/framerslab/guards.md#subdirector
 
         <h3>What hooks and Tier-0 rules do not cover</h3>
         <ul class="plain-list">
-          <li><strong>Shell and Bash execution:</strong> Local <code>PreToolUse</code> hooks gate structured file tools (<code>Read</code>, <code>Write</code>, <code>Edit</code>). An unrestricted shell tool can still read files via Python or <code>cat</code> unless run inside an OS or container sandbox (macOS Seatbelt, Linux Bubblewrap/Landlock, or container volume exclusions).</li>
-          <li><strong>Unstructured prose PII:</strong> Tier-0 deterministic rules catch formatted tokens, checksummed IDs, and labeled clinical/financial fields; free-text person names or diagnoses require an optional NER or bounded judge layer.</li>
-          <li><strong>Compliance boundary:</strong> Engineering controls assist defense in depth and do not by themselves establish HIPAA, PCI-DSS, GDPR, or SOC 2 certification.</li>
+          <li><strong>Unrestricted shell execution:</strong> Native <code>permissions.deny</code> rules and <code>PreToolUse</code> hooks gate file tools and simple shell reads, while an arbitrary shell script still requires an OS or container sandbox (macOS Seatbelt, Linux Bubblewrap or Landlock, or container volume exclusions).</li>
+          <li><strong>Unstructured prose PII and custom secret formats:</strong> Tier-0 rules match 35 recognized credential, financial, clinical, and structured-PII formats; free-text person names, clinical notes, or custom internal tokens require <code>denylist</code>, a local NER model, or a bounded judge layer.</li>
+          <li><strong>Compliance scope:</strong> Pattern redaction and path hooks reduce accidental credential exposure in logs, prompts, and streams; they do not by themselves establish HIPAA, PCI-DSS, GDPR, or SOC 2 compliance.</li>
         </ul>
       </div>
     </section>
@@ -629,19 +1014,22 @@ pip install "guards-md @ git+https://github.com/framerslab/guards.md#subdirector
   <footer class="site-footer">
     <div class="wrap footer-inner">
       <div>
-        Built and maintained by <a href="https://frame.dev" target="_blank" rel="noopener noreferrer">Framers Lab, Inc.</a> · Apache-2.0.
+        Built and maintained by <a href="https://frame.dev" target="_blank" rel="noopener noreferrer">Framers Lab, Inc.</a> (Los Angeles, California) · Apache-2.0.
       </div>
       <div class="footer-links">
         <a href="/spec/">Spec</a>
+        <a href="/catalog.json">Catalog JSON</a>
         <a href="/faq/">FAQ</a>
         <a href="/about/">About</a>
         <a href="/contact/">Contact</a>
         <a href="/GUARDS.md">GUARDS.md</a>
         <a href="/AGENTS.md">AGENTS.md</a>
         <a href="/schemas/guards-md-v1.schema.json">Schema</a>
+        <a href="/logo.svg">Logo SVG</a>
         <a href="/llms.txt">llms.txt</a>
         <a href="https://www.npmjs.com/package/guards-md" target="_blank" rel="noopener noreferrer">npm</a>
         <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://www.linkedin.com/company/framerslab/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
         <a href="/privacy/">Privacy</a>
         <a href="/terms/">Terms</a>
       </div>

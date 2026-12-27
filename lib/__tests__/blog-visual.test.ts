@@ -1025,6 +1025,7 @@ describe('interactive blog visual schemas & helpers', () => {
   it('validates all embedded visual fences and plain-English narrative rules across the 4 benchmark posts', () => {
     const rootDir = path.resolve(__dirname, '../..');
     const slugs = [
+      'streaming-secret-redaction-split-chunks-guards-md.md',
       'active-false-premise-contradiction-guardrail-agentos.md',
       'open-anti-gaslighting-benchmark-ai-agents.md',
       'ai-persona-continuity-paraphrase-recall-benchmark.md',

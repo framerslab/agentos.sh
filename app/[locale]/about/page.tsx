@@ -99,7 +99,7 @@ export default async function AboutPage({ params: { locale } }: Props) {
     { label: 'Paracosm', href: 'https://paracosm.agentos.sh', icon: Globe },
     { label: 'Wilds.ai', href: 'https://wilds.ai', icon: Globe },
     { label: 'Wunderland', href: 'https://wunderland.sh', icon: Globe },
-    { label: t('connect.linkedin'), href: 'https://www.linkedin.com/company/framerslab', icon: Linkedin },
+    { label: t('connect.linkedin'), href: 'https://www.linkedin.com/company/framerslab/', icon: Linkedin },
     { label: t('connect.twitter'), href: 'https://twitter.com/framerslab', icon: Twitter },
   ];
 

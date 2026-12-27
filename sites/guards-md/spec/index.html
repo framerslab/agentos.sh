@@ -4,12 +4,22 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>GUARDS.md 1.0 Specification: Deterministic Runtime Guardrails</title>
-  <meta name="description" content="Complete normative GUARDS.md 1.0 specification: seven Deterministic Guardrail Invariants, Bounded Oracle Contract, strict YAML schema, monotonic inheritance, 35 presets, and streaming lookahead contract." />
-  <link rel="canonical" href="https://guards.md/spec/" />
+  <meta name="description" content="Complete normative GUARDS.md 1.0 specification: Seven Deterministic Guardrail Invariants, Bounded Oracle Contract, strict YAML schema, monotonic inheritance, 35 presets, and streaming lookahead contract." />
+  <link rel="canonical" href="https://www.guards.md/spec/" />
   <meta property="og:title" content="GUARDS.md 1.0 Specification" />
   <meta property="og:description" content="Normative specification for deterministic five-boundary AI agent guardrails and GUARDS.md 1.0 policy files. Built by Framers Lab, Inc. under Apache-2.0." />
   <meta property="og:type" content="article" />
-  <meta property="og:url" content="https://guards.md/spec/" />
+  <meta property="og:url" content="https://www.guards.md/spec/" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <meta property="og:site_name" content="GUARDS.md" />
+  <meta property="og:image" content="https://www.guards.md/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://www.guards.md/og-image.png" />
   <link rel="stylesheet" href="/styles.css" />
   <script type="application/ld+json">
   {
@@ -21,7 +31,15 @@
         "description": "Normative open policy format and deterministic runtime guardrail contract for AI agent loops.",
         "version": "1.0",
         "license": "https://www.apache.org/licenses/LICENSE-2.0",
-        "url": "https://guards.md/spec/",
+        "url": "https://www.guards.md/spec/",
+        "datePublished": "2026-12-27",
+        "dateModified": "2026-12-27",
+        "image": "https://www.guards.md/og-image.png",
+        "author": {
+          "@type": "Organization",
+          "name": "Framers Lab, Inc.",
+          "url": "https://frame.dev"
+        },
         "publisher": {
           "@type": "Organization",
           "name": "Framers Lab, Inc.",
@@ -31,8 +49,8 @@
       {
         "@type": "BreadcrumbList",
         "itemListElement": [
-          { "@type": "ListItem", "position": 1, "name": "GUARDS.md", "item": "https://guards.md/" },
-          { "@type": "ListItem", "position": 2, "name": "Specification 1.0", "item": "https://guards.md/spec/" }
+          { "@type": "ListItem", "position": 1, "name": "GUARDS.md", "item": "https://www.guards.md/" },
+          { "@type": "ListItem", "position": 2, "name": "Specification 1.0", "item": "https://www.guards.md/spec/" }
         ]
       }
     ]
@@ -48,13 +66,15 @@
           <button type="button" class="nav-arrow" data-nav-prev aria-label="Scroll navigation left">‹</button>
           <nav class="nav-links" data-nav-track aria-label="Primary navigation">
             <a href="/spec/" aria-current="page">Spec</a>
+            <a href="/#lifecycle">Lifecycle</a>
             <a href="/#live-diff">Live diff</a>
-            <a href="/#packs">Packs</a>
+            <a href="/#catalog">Catalog</a>
             <a href="/#benchmarks">Benchmarks</a>
             <a href="/faq/">FAQ</a>
             <a href="/about/">About</a>
             <a href="/contact/">Contact</a>
             <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="https://www.linkedin.com/company/framerslab/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
           </nav>
           <button type="button" class="nav-arrow" data-nav-next aria-label="Scroll navigation right">›</button>
         </div>
@@ -165,7 +185,7 @@
           <li><strong>Left context:</strong> Retain at least 96 characters of already-emitted left context for cue-gated rules without re-emitting flushed text.</li>
           <li><strong>Trailing holdback:</strong> Hold back <code>holdback_chars</code> (default 256), extending up to <code>max_token_chars</code> (default 2048) when a token or secret anchor touches the right edge.</li>
           <li><strong>Bounded PEM drain:</strong> Drain unclosed PEM blocks fail-closed at <code>max_block_chars</code> (default 4096), emitting <code>[PEM_PRIVATE_KEY_REDACTED]</code> immediately until the closing marker or EOF.</li>
-          <li><strong>Surrogate safety:</strong> Never split a UTF-16 surrogate pair across an emission cut.</li>
+          <li><strong>UTF-16 surrogate integrity:</strong> Never split a UTF-16 surrogate pair across an emission cut.</li>
           <li><strong>Non-vaultable secrets and escaped handles:</strong> All 18 secret categories always redact one-way. Vaulted PII handles restore only on explicit tool-name and argument-key allowlists, and literal handle lookalikes in untrusted text are escaped before scanning.</li>
         </ul>
       </div>

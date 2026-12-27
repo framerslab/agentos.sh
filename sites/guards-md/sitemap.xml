@@ -1,53 +1,47 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://guards.md/</loc>
+    <loc>https://www.guards.md/</loc>
     <lastmod>2026-12-27</lastmod>
-    <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://guards.md/spec/</loc>
+    <loc>https://www.guards.md/spec/</loc>
     <lastmod>2026-12-27</lastmod>
-    <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://guards.md/faq/</loc>
+    <loc>https://www.guards.md/faq/</loc>
     <lastmod>2026-12-27</lastmod>
-    <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://guards.md/about/</loc>
+    <loc>https://www.guards.md/about/</loc>
     <lastmod>2026-12-27</lastmod>
-    <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://guards.md/contact/</loc>
+    <loc>https://www.guards.md/contact/</loc>
     <lastmod>2026-12-27</lastmod>
-    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://guards.md/GUARDS.md</loc>
+    <loc>https://www.guards.md/catalog.json</loc>
     <lastmod>2026-12-27</lastmod>
-    <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://guards.md/AGENTS.md</loc>
+    <loc>https://www.guards.md/GUARDS.md</loc>
     <lastmod>2026-12-27</lastmod>
-    <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://guards.md/schemas/guards-md-v1.schema.json</loc>
+    <loc>https://www.guards.md/AGENTS.md</loc>
     <lastmod>2026-12-27</lastmod>
-    <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://guards.md/privacy/</loc>
+    <loc>https://www.guards.md/schemas/guards-md-v1.schema.json</loc>
     <lastmod>2026-12-27</lastmod>
-    <priority>0.4</priority>
   </url>
   <url>
-    <loc>https://guards.md/terms/</loc>
+    <loc>https://www.guards.md/privacy/</loc>
     <lastmod>2026-12-27</lastmod>
-    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://www.guards.md/terms/</loc>
+    <lastmod>2026-12-27</lastmod>
   </url>
 </urlset>
