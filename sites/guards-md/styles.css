@@ -339,7 +339,7 @@ dd code {
 /* ---------------- Open-Protocol Specification Masthead ---------------- */
 
 .masthead {
-  padding: 36px 0 28px;
+  padding: 26px 0 18px;
 }
 
 .spec-meta-strip {
@@ -479,7 +479,7 @@ dd code {
 /* ---------------- Figure 1: Deterministic Control Flow vs. Agentic Flow ---------------- */
 
 .figure-box {
-  margin: 0 0 32px;
+  margin: 0 0 22px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius);
   background: var(--bg);
@@ -569,7 +569,7 @@ dd code {
 .flow-node-sub {
   display: block;
   font-size: 14px;
-  color: var(--ink-muted);
+  color: var(--ink);
 }
 
 .flow-node.is-agentic-model {
@@ -1322,6 +1322,11 @@ dd code {
   justify-content: space-between;
   gap: 16px;
   flex-wrap: wrap;
+}
+
+.section-head-row > div {
+  flex: 1 1 540px;
+  min-width: 0;
 }
 
 .pack-pin-btn {
