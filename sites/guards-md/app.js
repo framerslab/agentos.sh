@@ -490,11 +490,11 @@ const IMPLEMENTATIONS = [
 
 const PACK_CATEGORIES = [
   { id: 'all', label: 'All packs (8)' },
-  { id: 'agent-safety', label: 'Self-protect & Destructive' },
+  { id: 'agent-safety', label: 'Self-protect' },
   { id: 'mcp', label: 'MCP & Supply Chain' },
-  { id: 'network', label: 'Egress & Taint Flow' },
-  { id: 'verification', label: 'Completion & Memory' },
-  { id: 'multi-tenant', label: 'Auth & Cost Limits' },
+  { id: 'network', label: 'Egress & Taint' },
+  { id: 'verification', label: 'Memory & Eval' },
+  { id: 'multi-tenant', label: 'Auth & Budgets' },
 ];
 
 const GUARDRAIL_PACKS = [
@@ -800,14 +800,8 @@ function initTheme() {
   const label = document.getElementById('theme-label');
   if (!btn) return;
   const root = document.documentElement;
-  const mql = window.matchMedia('(prefers-color-scheme: dark)');
 
-  const effectiveDark = () => {
-    const explicit = root.getAttribute('data-theme');
-    if (explicit === 'dark') return true;
-    if (explicit === 'light') return false;
-    return mql.matches;
-  };
+  const effectiveDark = () => root.getAttribute('data-theme') === 'dark';
 
   const syncLabel = () => {
     const nextLabel = effectiveDark() ? 'Light' : 'Dark';
@@ -819,11 +813,14 @@ function initTheme() {
     const saved = localStorage.getItem('guards-md-theme');
     if (saved === 'dark' || saved === 'light') {
       root.setAttribute('data-theme', saved);
+    } else {
+      root.setAttribute('data-theme', 'light');
     }
-  } catch {}
+  } catch {
+    root.setAttribute('data-theme', 'light');
+  }
   syncLabel();
 
-  mql.addEventListener('change', syncLabel);
   btn.addEventListener('click', () => {
     const next = effectiveDark() ? 'light' : 'dark';
     root.setAttribute('data-theme', next);
