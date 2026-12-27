@@ -7,8 +7,7 @@
 - [GUARDS.md homepage](https://guards.md/): Open format overview, five boundaries, interactive streaming redaction diff, ecosystem implementations, and worked examples.
 - [Raw GUARDS.md template](https://guards.md/GUARDS.md): Clean 24-line Apache-2.0 YAML frontmatter and Markdown template ready to drop into any repository.
 - [Full specification (v1.0)](https://guards.md/spec/): Schema reference, boundary total orders, subfolder inheritance rules, streaming partition-equivalence contract, and known misses.
-- [AgentOS reference implementation](https://agentos.sh/guards/): Full `@framers/agentos/guards` TypeScript reference runtime and localized guide.
-- [API documentation](https://docs.agentos.sh/guards): TypeScript API reference for `createGuardPipeline()`, `guardStream()`, `createPiiGuard()`, `parseGuardsPolicy()`, and `createPremiseGuard()`.
+- [TypeScript reference API docs](https://docs.agentos.sh/guards): Reference documentation for `createGuardPipeline()`, `guardStream()`, `createPiiGuard()`, `parseGuardsPolicy()`, and `createPremiseGuard()`.
 
 ## Open Benchmark Receipts
 

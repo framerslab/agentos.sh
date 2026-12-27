@@ -100,7 +100,7 @@ describe('guardsPage i18n parity, hygiene, and browser Tier-0 streaming engine',
     expect(guardsMd).not.toContain('—');
     expect(siteGuardsMd).toBe(guardsMd);
     expect(llmsTxt).toContain('https://agentos.sh/GUARDS.md');
-    expect(llmsTxt).toContain('https://agentos.sh/guards/');
+    expect(llmsTxt).toContain('https://guards.md/');
   });
 
   test('all 35 built-in categories map to executable rules with aligned placeholder style', () => {

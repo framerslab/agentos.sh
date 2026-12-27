@@ -65,6 +65,10 @@ PREFIXES = [""] + [f"/{l}" for l in ("en","es","fr","de","pt","ja","ko","zh")]
 docs_clause = "(" + " or ".join(
     f'starts_with(http.request.uri.path, "{p}/docs/")' for p in PREFIXES
 ) + ")"
+guards_clause = "(" + " or ".join(
+    f'http.request.uri.path eq "{p}/guards" or http.request.uri.path eq "{p}/guards/"'
+    for p in PREFIXES
+) + ")"
 
 redirect = lambda url: {
     "from_value": {
@@ -119,6 +123,12 @@ print(json.dumps({
             # No trailing slash: docs.agentos.sh/api answers 200 and
             # docs.agentos.sh/api/ answers 404.
             "action_parameters": redirect("https://docs.agentos.sh/api"),
+        },
+        {
+            "action": "redirect",
+            "description": "/guards and /<locale>/guards to standalone guards.md",
+            "expression": guards_clause,
+            "action_parameters": redirect("https://guards.md/"),
         },
         # /en/... → /... so the default-locale prefix collapses into the
         # canonical bare path. lib/seo/canonical.ts emits English URLs
@@ -211,6 +221,9 @@ verify "https://agentos.sh/docs/getting-started"                                
 verify "https://agentos.sh/en/docs/install"                                        "docs.agentos.sh"
 # Exact: docs.agentos.sh/api/ (with the slash) answers 404.
 verify "https://agentos.sh/docs-generated/library/index.html"                      "https://docs.agentos.sh/api" exact
+verify "https://agentos.sh/guards"                                                 "https://guards.md/" exact
+verify "https://agentos.sh/guards/"                                                "https://guards.md/" exact
+verify "https://agentos.sh/en/guards/"                                             "https://guards.md/" exact
 verify "https://agentos.sh/en/about"                                               "agentos.sh/about"
 verify "https://agentos.sh/en/features/"                                           "agentos.sh/features/"
 verify "https://agentos.sh/en/"                                                    "agentos.sh/"

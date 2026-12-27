@@ -50,7 +50,7 @@ pii_redaction:
 const IMPLEMENTATIONS = [
   {
     name: 'AgentOS',
-    href: 'https://agentos.sh/guards/',
+    href: 'https://docs.agentos.sh/guards',
     meta: 'TypeScript · Apache-2.0',
     input: 'Blocks or redacts',
     toolCall: 'Blocks denied paths and secrets; tool-key vault restore',
@@ -1171,10 +1171,29 @@ function initExamples() {
   const copyBtn = document.getElementById('copy-example-btn');
   if (!listEl || !fileEl || !codeEl) return;
 
+  const LEGACY_STACK_MAP = {
+    openai: 'openai-sdk',
+    anthropic: 'anthropic-sdk',
+    vercel: 'vercel-ai',
+    'vercel-ai': 'vercel-ai',
+    langgraph: 'memory-stores',
+    mastra: 'memory-stores',
+    mem0: 'memory-stores',
+    elizaos: 'memory-stores',
+    mcp: 'mcp-server',
+    gmi: 'agentos-gmi',
+    'agentos-gmi': 'agentos-gmi',
+  };
+
   let activeId = EXAMPLES[0].id;
-  const hashMatch = /^#example=([a-z0-9-]+)$/i.exec(window.location.hash);
-  if (hashMatch && EXAMPLES.some((e) => e.id === hashMatch[1])) {
-    activeId = hashMatch[1];
+  const rawHash = window.location.hash.replace(/^#/, '');
+  const hashParams = new URLSearchParams(rawHash);
+  const exParam = hashParams.get('example');
+  const stackParam = hashParams.get('stack');
+  if (exParam && EXAMPLES.some((e) => e.id === exParam)) {
+    activeId = exParam;
+  } else if (stackParam && LEGACY_STACK_MAP[stackParam]) {
+    activeId = LEGACY_STACK_MAP[stackParam];
   }
 
   const render = (focusActive = false) => {

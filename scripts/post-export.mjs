@@ -161,6 +161,32 @@ async function run() {
     console.warn('[post-export] Failed to copy 404.html:', error.message);
   }
 
+  // Overwrite /guards/ and /<locale>/guards/ with a chrome-free instant redirect
+  // to https://guards.md/ (matching the Cloudflare 301 edge redirect).
+  const guardsRedirectHtml = [
+    '<!doctype html>',
+    '<html lang="en">',
+    '<head>',
+    '<meta charset="utf-8">',
+    '<title>Redirecting to guards.md</title>',
+    '<link rel="canonical" href="https://guards.md/">',
+    '<meta name="robots" content="noindex,follow">',
+    '<meta http-equiv="refresh" content="0;url=https://guards.md/">',
+    "<script>window.location.replace('https://guards.md/' + window.location.search + window.location.hash);</script>",
+    '</head>',
+    '<body><p>Redirecting to <a href="https://guards.md/">https://guards.md/</a>...</p></body>',
+    '</html>',
+  ].join('');
+  const guardsDirs = [
+    path.join(outDir, 'guards'),
+    ...locales.map((locale) => path.join(outDir, locale, 'guards')),
+  ];
+  for (const dir of guardsDirs) {
+    await fs.mkdir(dir, { recursive: true });
+    await fs.writeFile(path.join(dir, 'index.html'), guardsRedirectHtml, 'utf8');
+  }
+  console.log('[post-export] Wrote standalone guards.md redirect stubs for /guards/');
+
   // Strip `<script src="...css">` tags emitted by Next.js 14.2 next/font.
   // Run last so it covers the locale flat copies and the 404 page too.
   try {

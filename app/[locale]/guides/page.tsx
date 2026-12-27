@@ -119,8 +119,10 @@ export default function GuidesPage({ params }: Props) {
         {guides.length === 0 && (
           <section className="mb-12" aria-label="AgentOS guides">
             <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-              <Link
-                href={params.locale === 'en' ? '/guards/' : `/${params.locale}/guards/`}
+              <a
+                href="https://guards.md/"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="group holographic-card flex flex-col p-6 transition-all hover:-translate-y-0.5 hover:shadow-lg"
               >
                 <div className="flex items-start justify-between gap-4">
@@ -134,7 +136,7 @@ export default function GuidesPage({ params }: Props) {
                   </div>
                   <ChevronRight className="w-5 h-5 text-[var(--color-text-muted)] group-hover:text-[var(--color-text-link)] group-hover:translate-x-1 transition-all flex-shrink-0 mt-0.5" aria-hidden="true" />
                 </div>
-              </Link>
+              </a>
               {DOCS_SITE_GUIDES.map(guide => (
                 <a
                   key={guide.href}
