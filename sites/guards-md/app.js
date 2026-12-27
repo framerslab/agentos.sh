@@ -62,7 +62,7 @@ const HERO_LOOP_GATES = [
   },
   {
     step: 2,
-    fn: 'guardToolCall({ toolName, args })',
+    fn: 'guardToolCall(call)',
     where: 'Before file read, shell, or MCP tool executes',
     badge: 'Blocked',
     tone: 'block',
@@ -74,7 +74,7 @@ const HERO_LOOP_GATES = [
   },
   {
     step: 3,
-    fn: 'guardToolOutput({ toolName, output })',
+    fn: 'guardToolOutput(result)',
     where: 'After tool returns, before next model turn',
     badge: 'Scrubbed',
     tone: 'redact',
@@ -96,13 +96,13 @@ const HERO_LOOP_GATES = [
       const joined = ['key ', 'sk', '-', 'proj', '-9A8b7C6d5E4f3G2h1I0j9K8l7M6n5O4p3Q ok'].join('');
       return runAgentosGuardStream(joined, '4-char').guardedOutput;
     },
-    summary: 'Holds a rolling 256-character buffer so keys split across SSE chunks redact identically to a full-text pass.',
+    summary: 'Buffers trailing bytes so keys split across SSE chunks redact identically to a full-text pass.',
     stripTitle: 'TypeScript hook (step 4: stream_output)',
-    stripCode: "const guards = createGuardPipeline({ policy: parseGuardsPolicy(guardsMd) });\nreturn stream.pipeThrough(guards.toTransformStream());",
+    stripCode: "const guards = createGuardPipeline({ policy: parseGuardsPolicy(md) });\nconst out = stream.pipeThrough(guards.toTransformStream());",
   },
   {
     step: 5,
-    fn: 'guardMemoryWrite({ userMessage, record })',
+    fn: 'guardMemoryWrite(turn)',
     where: 'Before persisting a turn to long-term memory',
     badge: 'Write blocked',
     tone: 'block',
@@ -292,7 +292,7 @@ export async function POST(req: Request) {
     id: 'python-stdlib',
     label: 'Python 3.9+ (stdlib)',
     file: 'fastapi_guards.py',
-    deps: 'Depends on: packages/guards-md-py/guards_md.py (zero pip dependencies)',
+    deps: 'Depends on: fastapi, packages/guards-md-py/guards_md.py (guards_md.py uses Python 3.9+ stdlib only)',
     code: `from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import StreamingResponse
@@ -308,12 +308,18 @@ def check_file_tool(path: str) -> None:
 @app.post("/stream")
 async def stream_chat(prompt: str):
     clean_prompt = redact_one_pass(prompt)
+    if (
+        policy["mode"] == "enforce"
+        and policy["boundaries"]["input"] == "block"
+        and clean_prompt != prompt
+    ):
+        raise HTTPException(status_code=422, detail="Blocked by GUARDS.md boundaries.input")
     token_iter = run_llm_stream(clean_prompt)
     return StreamingResponse(
         guard_stream(token_iter, holdback_chars=policy["piiRedaction"]["holdbackChars"]),
         media_type="text/plain",
     )`,
-    note: 'Uses the zero-dependency Python 3.9+ reference implementation verified against the same conformance fixtures as TypeScript.',
+    note: 'Uses guards_md.py (zero pip dependencies, verified against the same conformance fixtures as TypeScript) inside a FastAPI streaming route that honors input block and redact actions.',
   },
   {
     id: 'coding-hooks',
@@ -404,6 +410,16 @@ func LoadPolicy(path string) (Policy, error) {
 	dec.KnownFields(true)
 	if err := dec.Decode(&pol); err != nil { return Policy{}, err }
 	if pol.GuardsSpec != "1.0" { return Policy{}, fmt.Errorf("unsupported guards_spec %q", pol.GuardsSpec) }
+	switch pol.Mode {
+	case "", "enforce", "dry-run":
+	default:
+		return Policy{}, fmt.Errorf("unsupported mode %q", pol.Mode)
+	}
+	switch pol.Boundaries.Input {
+	case "", "off", "flag", "redact", "block":
+	default:
+		return Policy{}, fmt.Errorf("unsupported boundaries.input %q", pol.Boundaries.Input)
+	}
 	return pol, nil
 }
 
@@ -735,11 +751,14 @@ function initHorizontalCarousel(shellSel, trackSel, prevSel, nextSel) {
   if (!track || !prev || !next) return;
 
   const update = () => {
-    const overflow = track.scrollWidth - track.clientWidth > 2;
-    prev.classList.toggle('visible', overflow);
-    next.classList.toggle('visible', overflow);
-    prev.disabled = track.scrollLeft <= 2;
-    next.disabled = track.scrollWidth - track.clientWidth - track.scrollLeft <= 2;
+    const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+    const overflow = maxScroll > 2;
+    const canPrev = overflow && track.scrollLeft > 2;
+    const canNext = overflow && maxScroll - track.scrollLeft > 2;
+    prev.classList.toggle('visible', canPrev);
+    next.classList.toggle('visible', canNext);
+    prev.disabled = !canPrev;
+    next.disabled = !canNext;
   };
   prev.addEventListener('click', () => track.scrollBy({ left: -200, behavior: 'smooth' }));
   next.addEventListener('click', () => track.scrollBy({ left: 200, behavior: 'smooth' }));
@@ -782,9 +801,9 @@ function initHeroStage() {
     const rulerHtml = g.hasRuler
       ? `<div class="gate-ruler-wrap" aria-label="256-character sliding holdback window">
           <div class="gate-ruler-track">
-            <span class="stream-chip">...</span>
+            <span class="stream-chip">"key "</span>
             <span class="stream-window-bracket"><span>sk-pro</span><span>|</span><span>j-9A8b...</span></span>
-            <span class="stream-chip">done.</span>
+            <span class="stream-chip">" ok"</span>
           </div>
           <div class="gate-ruler-ticks" aria-hidden="true"></div>
         </div>`
@@ -819,8 +838,9 @@ function initHeroStage() {
       <div class="loop-cycle-group">
         <div class="loop-return-arc" aria-hidden="true"></div>
         <div class="loop-model-pill" aria-label="Model call inside agent loop">
-          <span><strong>Model turn</strong> (OpenAI, Anthropic, local)</span>
-          <span>tool loop</span>
+          <span class="loop-model-dot" aria-hidden="true"></span>
+          <span><strong>Model turn</strong> <span class="loop-model-providers">(OpenAI, Anthropic, local)</span></span>
+          <span class="loop-model-return-tag">tool loop</span>
         </div>
         ${renderNode(g2)}
         ${renderNode(g3)}
@@ -971,7 +991,7 @@ function initLiveTool() {
     }
   }
 
-  function renderDiff() {
+  function renderDiff(focusMobilePane = null) {
     if (activeScenario !== 'diff') {
       liveView.hidden = true;
       traceView.hidden = false;
@@ -1032,9 +1052,13 @@ function initLiveTool() {
       diffMobilePanes.querySelectorAll('[data-mobile-pane]').forEach((b) => {
         b.addEventListener('click', () => {
           mobilePane = b.dataset.mobilePane;
-          renderDiff();
+          renderDiff(mobilePane);
         });
       });
+      if (focusMobilePane) {
+        const activeBtn = diffMobilePanes.querySelector(`[data-mobile-pane="${focusMobilePane}"]`);
+        if (activeBtn) activeBtn.focus();
+      }
     }
 
     if (!isEdited) {
@@ -1388,7 +1412,7 @@ const GUARDRAIL_PACKS = [
     category: 'agent-safety',
     boundary: 'tool_call',
     summary: 'Blocks coding agents from editing GUARDS.md, guards.lock, hook configs, CI workflows, or passing --no-verify.',
-    precedent: 'Mitigates config-tampering auto-approve chains (CVE-2025-53773).',
+    precedent: 'Mitigates config-tampering auto-approve chains (.vscode/settings.json, CVE-2025-53773).',
     runtimes: 'TS · Py · Hook',
     specNote: 'Runnable hook + v1.1 YAML draft',
     yamlRule: `# Works in GUARDS.md 1.0 today via deny_paths (draft v1.1 adds shell flag keys):
@@ -1454,8 +1478,8 @@ export function enforceDestructiveOps(toolName: string, args: Record<string, unk
     name: 'mcp-pin',
     category: 'mcp',
     boundary: 'tool_call',
-    summary: 'Hashes approved MCP tool names, descriptions, and JSON schemas into guards.lock, blocking silent schema drift and hidden Unicode.',
-    precedent: 'Mitigates MCP tool-description poisoning (CVE-2025-54136).',
+    summary: 'Hashes approved MCP server configs, commands, and tool schemas into guards.lock, blocking silent post-approval tampering and hidden Unicode.',
+    precedent: 'Mitigates post-approval MCP config tampering (MCPoison, CVE-2025-54136).',
     runtimes: 'TS · Py · CLI',
     specNote: 'Runnable hook + v1.1 YAML draft',
     yamlRule: `# Draft v1.1 pack manifest (enforce via the runtime hook above today)
@@ -1482,7 +1506,7 @@ export function verifyPinnedMcpTool(toolDef: { name: string; description: string
     category: 'network',
     boundary: 'tool_call + stream',
     summary: 'Restricts outbound HTTP/webhook tools and streamed Markdown image links to allowlisted domains; blocks private IPs and cloud metadata hosts.',
-    precedent: 'Mitigates zero-click Markdown image exfiltration (CVE-2025-32711).',
+    precedent: 'Mitigates zero-click Markdown image exfiltration (EchoLeak, CVE-2025-32711).',
     runtimes: 'TS · Py · Go',
     specNote: 'Runnable hook + v1.1 YAML draft',
     yamlRule: `# Draft v1.1 pack manifest (enforce via the runtime hook above today)
@@ -1686,7 +1710,7 @@ function initPacksDirectory() {
     if (closeBtn) closeBtn.focus();
   };
 
-  const renderCats = () => {
+  const renderCats = (focusCat = null) => {
     catBar.innerHTML = PACK_CATEGORIES.map((c) => {
       const sel = c.id === activeCat;
       return `<button type="button" class="stack-pill" role="tab" data-pack-cat="${c.id}" aria-selected="${sel}">${escapeHtml(c.label)}</button>`;
@@ -1694,10 +1718,14 @@ function initPacksDirectory() {
     catBar.querySelectorAll('[data-pack-cat]').forEach((btn) => {
       btn.addEventListener('click', () => {
         activeCat = btn.dataset.packCat;
-        renderCats();
+        renderCats(activeCat);
         renderCards();
       });
     });
+    if (focusCat) {
+      const activeBtn = catBar.querySelector(`[data-pack-cat="${focusCat}"]`);
+      if (activeBtn) activeBtn.focus();
+    }
     if (updateCatCarousel) window.requestAnimationFrame(updateCatCarousel);
   };
 

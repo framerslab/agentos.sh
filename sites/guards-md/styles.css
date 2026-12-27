@@ -20,7 +20,7 @@
   --border-strong: rgba(255, 255, 255, 0.2);
   --specular: inset 0 1px 0 rgba(255, 255, 255, 0.08);
   --ink: #f3f6fa;
-  --ink-muted: #a9b6c9;
+  --ink-muted: #b6c4d8;
   --accent: #14b8a6;
   --accent-solid-bg: #14b8a6;
   --accent-solid-ink: #041917;
@@ -58,7 +58,7 @@
   --border-strong: #a9bfb8;
   --specular: inset 0 1px 0 rgba(255, 255, 255, 0.92);
   --ink: #0b1220;
-  --ink-muted: #384a48;
+  --ink-muted: #2d403d;
   --accent: #065f46;
   --accent-solid-bg: #065f46;
   --accent-solid-ink: #ffffff;
@@ -586,15 +586,28 @@ dd code {
 .loop-return-arc {
   position: absolute;
   left: -16px;
-  top: 12px;
-  bottom: 12px;
-  width: 14px;
-  border-left: 2px dashed var(--accent-soft-border);
-  border-top: 2px dashed var(--accent-soft-border);
-  border-bottom: 2px dashed var(--accent-soft-border);
+  top: 16px;
+  bottom: 24px;
+  width: 16px;
+  border-left: 2px dashed var(--accent);
+  border-top: 2px dashed var(--accent);
+  border-bottom: 2px dashed var(--accent);
   border-top-left-radius: 8px;
   border-bottom-left-radius: 8px;
+  opacity: 0.9;
   pointer-events: none;
+}
+
+.loop-return-arc::after {
+  content: '';
+  position: absolute;
+  top: -6px;
+  right: -2px;
+  width: 0;
+  height: 0;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-left: 7px solid var(--accent);
 }
 
 .loop-node {
@@ -697,12 +710,11 @@ dd code {
 .loop-model-pill {
   position: relative;
   z-index: 1;
-  display: flex;
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-left: 40px;
-  padding: 4px 10px;
+  gap: 12px;
+  padding: 5px 12px;
   border-radius: var(--radius-sm);
   background: var(--surface-2);
   border: 1px dashed var(--border-strong);
@@ -711,9 +723,26 @@ dd code {
   color: var(--ink-muted);
 }
 
+.loop-model-dot {
+  width: 12px;
+  height: 12px;
+  margin: 0 auto;
+  border-radius: 3px;
+  transform: rotate(45deg);
+  background: var(--accent);
+  border: 2px solid var(--surface);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
 .loop-model-pill strong {
   color: var(--ink);
   font-weight: 600;
+}
+
+.loop-model-return-tag {
+  font-size: 14px;
+  color: var(--accent-soft-ink);
+  white-space: nowrap;
 }
 
 /* Active Gate Inspector & 256-Char Sliding Holdback Oscilloscope */
@@ -812,7 +841,7 @@ dd code {
 
 .stage-code-strip {
   display: grid;
-  grid-template-columns: 1.35fr 0.65fr;
+  grid-template-columns: 1.65fr 0.55fr;
   border-top: 1px solid var(--border);
   background: var(--surface-deep);
 }
@@ -1377,7 +1406,7 @@ dd code {
   white-space: nowrap;
   flex-shrink: 0;
   cursor: pointer;
-  opacity: 0.25;
+  opacity: 0.92;
   transition: opacity 160ms var(--ease), border-color 160ms var(--ease), background-color 160ms var(--ease);
 }
 
@@ -1445,7 +1474,7 @@ dd code {
 
 .modal-dialog {
   width: 100%;
-  max-width: 720px;
+  max-width: 860px;
   max-height: 88vh;
   overflow-y: auto;
   border-radius: var(--radius-lg);
@@ -1456,10 +1485,10 @@ dd code {
 
 .modal-head {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 14px;
-  padding: 18px 22px;
+  padding: 16px 22px;
   border-bottom: 1px solid var(--border);
   background: var(--surface-deep);
 }
@@ -1488,6 +1517,11 @@ dd code {
 
 .modal-body {
   padding: 20px 22px 24px;
+}
+
+.modal-body .stage-code-pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .inspector-block {
@@ -1982,9 +2016,9 @@ dd code {
   }
 
   .nav-arrow {
-    width: 24px;
-    height: 34px;
-    font-size: 16px;
+    width: 30px;
+    height: 36px;
+    font-size: 18px;
   }
 
   .gh-pill {
@@ -2022,7 +2056,11 @@ dd code {
   }
 
   .hero-section {
-    padding: 28px 0 44px;
+    padding: 20px 0 36px;
+  }
+
+  .hero-copy .prose {
+    margin-bottom: 18px;
   }
 
   .hero-copy h1 {
@@ -2039,16 +2077,16 @@ dd code {
   }
 
   .loop-rail {
-    padding-left: 10px;
+    padding-left: 12px;
   }
 
   .loop-rail::before {
-    left: 23px;
+    left: 25px;
   }
 
   .loop-return-arc {
-    left: -10px;
-    width: 8px;
+    left: -12px;
+    width: 10px;
   }
 
   .gate-io-grid {
@@ -2056,18 +2094,26 @@ dd code {
   }
 
   .loop-node-head {
-    grid-template-columns: 26px minmax(0, 1fr);
+    grid-template-columns: 26px minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 8px;
   }
 
   .loop-badge {
-    grid-column: 2;
-    justify-self: start;
-    margin-top: 6px;
+    grid-column: 3;
+    justify-self: end;
+    margin-top: 0;
+    padding: 3px 8px;
   }
 
   .loop-model-pill {
-    margin-left: 26px;
+    grid-template-columns: 26px minmax(0, 1fr) auto;
+    gap: 8px;
     font-size: 14px;
+  }
+
+  .loop-model-providers {
+    display: none;
   }
 
   .metric-row {
