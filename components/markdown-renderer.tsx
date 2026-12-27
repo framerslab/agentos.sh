@@ -636,26 +636,32 @@ export function MarkdownRenderer({ content, fullWidth = false }: MarkdownRendere
                   data-diagram-zoom-trigger=""
                   role="button"
                   tabIndex={0}
-                  aria-label={`Open ${alt || 'diagram'} at full size`}
+                  aria-label={alt || undefined}
                   style={{ display: 'block', cursor: 'zoom-in' }}
                   className="hover:opacity-95 transition-opacity"
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
-                  <img
-                    src={themedPair.lightSrc}
-                    alt={alt}
-                    style={style}
-                    className={`block dark:hidden ${className ?? ''}`.trim()}
-                    {...props}
-                  />
-                  {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
-                  <img
-                    src={themedPair.darkSrc}
-                    alt={alt}
-                    style={style}
-                    className={`hidden dark:block ${className ?? ''}`.trim()}
-                    {...props}
-                  />
+                  <span className="contents dark:hidden">
+                    {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
+                    <img
+                      src={themedPair.lightSrc}
+                      alt={alt}
+                      data-theme-variant="light"
+                      style={style}
+                      className={`block ${className ?? ''}`.trim()}
+                      {...props}
+                    />
+                  </span>
+                  <span className="hidden dark:contents">
+                    {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
+                    <img
+                      src={themedPair.darkSrc}
+                      alt={alt}
+                      data-theme-variant="dark"
+                      style={style}
+                      className={`block ${className ?? ''}`.trim()}
+                      {...props}
+                    />
+                  </span>
                 </span>
               );
             }
@@ -689,28 +695,34 @@ export function MarkdownRenderer({ content, fullWidth = false }: MarkdownRendere
                 tabIndex={0}
                 onClick={handleOpen}
                 onKeyDown={handleKey}
-                aria-label={`Open ${alt || 'image'} at full size`}
+                aria-label={alt || undefined}
                 style={wrapStyle}
                 className="hover:opacity-95 transition-opacity"
               >
                 {themedPair?.kind === 'blog-visual' ? (
                   <>
-                    {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
-                    <img
-                      src={themedPair.lightSrc}
-                      alt={alt}
-                      style={style}
-                      className={`block dark:hidden ${className ?? ''}`.trim()}
-                      {...props}
-                    />
-                    {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
-                    <img
-                      src={themedPair.darkSrc}
-                      alt={alt}
-                      style={style}
-                      className={`hidden dark:block ${className ?? ''}`.trim()}
-                      {...props}
-                    />
+                    <span className="contents dark:hidden">
+                      {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
+                      <img
+                        src={themedPair.lightSrc}
+                        alt={alt}
+                        data-theme-variant="light"
+                        style={style}
+                        className={className}
+                        {...props}
+                      />
+                    </span>
+                    <span className="hidden dark:contents">
+                      {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
+                      <img
+                        src={themedPair.darkSrc}
+                        alt={alt}
+                        data-theme-variant="dark"
+                        style={style}
+                        className={className}
+                        {...props}
+                      />
+                    </span>
                   </>
                 ) : (
                   // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text

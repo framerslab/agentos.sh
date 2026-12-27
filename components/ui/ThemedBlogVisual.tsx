@@ -78,31 +78,34 @@ export function ThemedBlogVisual({
   const pair = resolveThemedSvgPair(src);
   const resolvedLight = lightSrc ?? pair?.lightSrc;
   const resolvedDark = pair?.darkSrc ?? src;
-  const pairedStyle = style
-    ? (({ display: _ignoredDisplay, ...restStyle }) => restStyle)(style)
-    : undefined;
 
   const content = !resolvedLight ? (
     // eslint-disable-next-line @next/next/no-img-element
     <img src={src} alt={alt} className={className} style={style} {...imgProps} />
   ) : (
     <>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={resolvedLight}
-        alt={alt}
-        className={`block dark:hidden ${className}`.trim()}
-        style={pairedStyle}
-        {...imgProps}
-      />
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={resolvedDark}
-        alt={alt}
-        className={`hidden dark:block ${className}`.trim()}
-        style={pairedStyle}
-        {...imgProps}
-      />
+      <span className="contents dark:hidden">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={resolvedLight}
+          alt={alt}
+          data-theme-variant="light"
+          className={`block ${className}`.trim()}
+          style={style}
+          {...imgProps}
+        />
+      </span>
+      <span className="hidden dark:contents">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={resolvedDark}
+          alt={alt}
+          data-theme-variant="dark"
+          className={`block ${className}`.trim()}
+          style={style}
+          {...imgProps}
+        />
+      </span>
     </>
   );
 

@@ -301,8 +301,8 @@ export default function DiagramZoom() {
 
       const hasThemePair =
         imgs.length >= 2 &&
-        imgs.some((el) => el.classList.contains("dark:hidden")) &&
-        imgs.some((el) => el.classList.contains("dark:block"));
+        imgs.some((el) => el.dataset.themeVariant === "light" || el.classList.contains("dark:hidden")) &&
+        imgs.some((el) => el.dataset.themeVariant === "dark" || el.classList.contains("dark:block"));
 
       if (hasThemePair) {
         for (const img of imgs) {
@@ -439,15 +439,19 @@ export default function DiagramZoom() {
         background: #0f172a;
         border: 1px solid #334155;
       }
+      #agentos-zoom-wrap img[data-theme-variant="light"],
       #agentos-zoom-wrap img.dark\\:hidden {
         display: block;
       }
+      #agentos-zoom-wrap img[data-theme-variant="dark"],
       #agentos-zoom-wrap img.hidden.dark\\:block {
         display: none;
       }
+      html.dark #agentos-zoom-wrap img[data-theme-variant="light"],
       html.dark #agentos-zoom-wrap img.dark\\:hidden {
         display: none;
       }
+      html.dark #agentos-zoom-wrap img[data-theme-variant="dark"],
       html.dark #agentos-zoom-wrap img.hidden.dark\\:block {
         display: block;
       }
