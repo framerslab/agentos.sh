@@ -45,6 +45,8 @@ describe('guardsPage i18n parity, hygiene, and browser Tier-0 streaming engine',
     for (const key of EN_GUARDS_KEYS) {
       expect(guards[key]?.trim().length ?? 0, `${locale}.guardsPage.${key}`).toBeGreaterThan(0);
     }
+    expect(guards.heroTitle).toBe('GUARDS.md');
+    expect(guards.breadcrumbCurrent).toBe('GUARDS.md');
     expect(data.footer?.guardsStandard?.trim().length ?? 0).toBeGreaterThan(0);
   });
 
@@ -52,7 +54,7 @@ describe('guardsPage i18n parity, hygiene, and browser Tier-0 streaming engine',
     const en = loadMessages('en').guardsPage ?? {};
     const cur = loadMessages(locale).guardsPage ?? {};
     for (const key of [
-      'heroTitle',
+      'metaTitle',
       'heroLead',
       'boundariesHeading',
       'liveHeading',

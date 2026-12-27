@@ -1295,18 +1295,24 @@ h3 {
     font-size: 1.5625rem;
   }
   .header-inner {
-    flex-wrap: wrap;
-    padding: 10px 0;
-    gap: 8px 14px;
+    flex-wrap: nowrap;
+    min-height: 54px;
+    padding: 0;
+    gap: 10px;
   }
   .header-nav-group {
-    width: 100%;
-    justify-content: space-between;
-    border-top: 1px solid var(--hairline);
-    padding-top: 6px;
+    flex: 1 1 auto;
+    min-width: 0;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .nav-carousel {
+    flex: 1 1 auto;
+    min-width: 0;
+    justify-content: flex-end;
   }
   .theme-toggle {
-    padding: 8px 6px 8px 12px;
-    margin-right: 2px;
+    padding: 8px 4px 8px 10px;
+    margin-right: 0;
   }
 }
