@@ -354,7 +354,7 @@
         <h3>Streaming wait and known misses</h3>
         <ul class="plain-list">
           <li><strong>First-text delay:</strong> Holding back 256 characters delays the first emitted characters by roughly 260 to 310 characters on normal text, and by over 1,000 characters when a reply opens with an unbroken long token.</li>
-          <li><strong>Same-output guarantee:</strong> For any text cut into arbitrary character chunks, bounded-lookahead streaming produces the same redacted output as scanning the entire reply at once, with fail-closed draining for PEM blocks exceeding 4,096 characters.</li>
+          <li><strong>Same-output contract:</strong> Across bounded-length secret and PII patterns cut into arbitrary character chunks, bounded-lookahead streaming produces the same redacted output as scanning the entire reply at once, with fail-closed draining for PEM blocks exceeding 4,096 characters.</li>
           <li><strong>Known pattern misses and false matches:</strong> Structured patterns do not detect free-form person names, companies, or clinical diagnoses (attach a local NER model or classifier when you need those). Conversely, broad patterns can still flag code such as <code>SESSION_SECRET: config.session.secretValue</code>, four-part version strings such as <code>AssemblyVersion("4.8.1.0")</code>, or paths containing <code>/u/</code> segments unless exempted via <code>allowlist</code>.</li>
           <li><strong>Not a legal certification:</strong> Redaction is one technical control. Regulated deployments under HIPAA, PCI-DSS, or SOC 2 still own agreements, encryption, access control, and audit retention.</li>
         </ul>
