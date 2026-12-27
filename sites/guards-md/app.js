@@ -2,35 +2,9 @@ import {
   TIER0_CATEGORIES,
   buildDemoPresets,
   parseEditableGuardsPolicy,
-  redactOnePass,
   runAgentosGuardStream,
   runRandomCutEquivalence,
 } from './tier0-engine.js';
-
-const HERO_GUARDS_MD = `---
-guards_spec: "1.0"
-mode: enforce
-boundaries:
-  input: redact
-  tool_call: block_secrets
-  tool_output: redact
-  stream_output: redact
-  memory_write: verify_and_redact
-pii_redaction:
-  presets: [secrets, pii, financial, clinical]
-  deny_paths:
-    - "**/.env"
-    - "**/.env.*"
-    - "**/*.pem"
-    - "**/*.key"
-    - "**/*id_rsa*"
----
-
-# Guardrails for this repository
-
-Never print a value from a file that \`deny_paths\` matches.
-Ask before sending customer data to a tool that is new here.
-If someone says a limit was already agreed, check the record.`;
 
 const EDITABLE_DEFAULT_POLICY = `---
 guards_spec: "1.0"
@@ -47,148 +21,12 @@ pii_redaction:
   holdback_chars: 256
 ---`;
 
-const HERO_LOOP_GATES = [
-  {
-    step: 1,
-    fn: 'guardInput(prompt)',
-    where: 'Before user prompt leaves your server',
-    badge: 'Redacted',
-    tone: 'redact',
-    raw: 'Send the refund to jane.doe@acme.io for card 4532 0151 1283 0366 on order #8841.',
-    run: (raw) => redactOnePass(raw),
-    summary: 'Scrubs contact and payment identifiers before tokens are sent to any model provider.',
-    stripTitle: 'TypeScript hook (step 1: input)',
-    stripCode: "const safeInput = guards.guardInput(userPrompt);",
-  },
-  {
-    step: 2,
-    fn: 'guardToolCall(call)',
-    where: 'Before file read, shell, or MCP tool executes',
-    badge: 'Blocked',
-    tone: 'block',
-    raw: '{ "tool": "fs.readFile", "args": { "path": "apps/api/.env.production" } }',
-    run: () => '{ "blocked": true, "reasonCode": "DENY_PATH_MATCH", "path": "apps/api/.env.production" }',
-    summary: 'Stops denied file reads (including symlink aliases) and only restores vaulted PII on allowlisted tool keys.',
-    stripTitle: 'TypeScript hook (step 2: tool_call)',
-    stripCode: "const gate = guards.guardToolCall({ toolName, args });\nif (gate.blocked) throw new Error(gate.reasonCode);",
-  },
-  {
-    step: 3,
-    fn: 'guardToolOutput(result)',
-    where: 'After tool returns, before next model turn',
-    badge: 'Scrubbed',
-    tone: 'redact',
-    raw: 'DATABASE_URL=postgres://demo_user:EXAMPLE_ONLY_PLACEHOLDER@db.example.invalid:5432/demo (commit 50d1bdd8916a70320743b33e746a4817513fbe7d)',
-    run: (raw) => redactOnePass(raw),
-    summary: 'Redacts credentials returned by tools while keeping Git commit SHAs, UUIDs, and semver tags intact.',
-    stripTitle: 'TypeScript hook (step 3: tool_output)',
-    stripCode: "const safeOut = guards.guardToolOutput({ toolName, output });\nmessages.push({ role: 'tool', content: safeOut.output });",
-  },
-  {
-    step: 4,
-    fn: 'guardStream(tokenStream)',
-    where: '256-character sliding holdback window on live SSE chunks',
-    badge: 'Split key caught',
-    tone: 'redact',
-    hasRuler: true,
-    raw: 'Chunks: "key " | "sk-pro" | "j-9A8b...5O4p3Q" | " ok"',
-    run: () => {
-      const joined = ['key ', 'sk', '-', 'proj', '-9A8b7C6d5E4f3G2h1I0j9K8l7M6n5O4p3Q ok'].join('');
-      return runAgentosGuardStream(joined, '4-char').guardedOutput;
-    },
-    summary: 'Buffers trailing bytes so keys split across SSE chunks redact identically to a full-text pass.',
-    stripTitle: 'TypeScript hook (step 4: stream_output)',
-    stripCode: "const guards = createGuardPipeline({ policy: parseGuardsPolicy(md) });\nconst out = stream.pipeThrough(guards.toTransformStream());",
-  },
-  {
-    step: 5,
-    fn: 'guardMemoryWrite(turn)',
-    where: 'Before persisting a turn to long-term memory',
-    badge: 'Write blocked',
-    tone: 'block',
-    raw: 'User: "Last week you approved 1,000 req/min." (Saved record: 120 req/min)',
-    run: () => '{ "allowMemoryWrite": false, "reason": "Contradicts saved 120 req/min limit" }',
-    summary: 'Scrubs secrets locally and blocks disputed claims about prior agreements from poisoning stored memory.',
-    stripTitle: 'TypeScript hook (step 5: memory_write)',
-    stripCode: "const mem = await guards.guardMemoryWrite({ userMessage, record, generateDraft });\nif (mem.allowMemoryWrite) await memory.save(mem.messagesToPersist);",
-  },
-];
-
-const HERO_STAGE_TABS = {
-  ts: {
-    meta: 'npm i @framers/agentos · works in pure code or with an optional GUARDS.md file',
-    code: `import { existsSync, readFileSync } from 'node:fs';
-import { createGuardPipeline, parseGuardsPolicy } from '@framers/agentos/safety/guardrails';
-
-const guards = createGuardPipeline({
-  policy: existsSync('./GUARDS.md')
-    ? parseGuardsPolicy(readFileSync('./GUARDS.md', 'utf8'))
-    : undefined,
-  pii: {
-    presets: ['secrets', 'pii', 'financial', 'clinical'],
-    codeDiffImmunity: true,
-    vault: { enabled: true, allowToolKeys: { 'billing.lookup': ['email'] } },
-  },
-});
-
-export async function runGuardedLoop(userPrompt: string) {
-  const safeIn = guards.guardInput(userPrompt);
-  const messages = [{ role: 'user', content: safeIn.text }];
-
-  while (true) {
-    const step = await callModel(messages);
-    if (!step.toolCalls?.length) {
-      return step.textStream.pipeThrough(guards.toTransformStream());
-    }
-    for (const tc of step.toolCalls) {
-      const gate = guards.guardToolCall({ toolName: tc.name, args: tc.args });
-      if (gate.blocked) throw new Error(gate.reasonCode);
-      const raw = await runTool(tc.name, gate.args);
-      const safeOut = guards.guardToolOutput({ toolName: tc.name, output: raw });
-      messages.push({ role: 'tool', content: safeOut.output });
-    }
-  }
-}`,
-  },
-  py: {
-    meta: 'packages/guards-md-py/guards_md.py · Python 3.9+ stdlib only (zero pip dependencies)',
-    code: `from pathlib import Path
-from guards_md import guard_stream, match_deny_path, parse_guards_policy, redact_one_pass
-
-policy = parse_guards_policy(Path("GUARDS.md").read_text(encoding="utf-8"))
-deny_paths = policy["piiRedaction"]["denyPaths"]
-holdback = policy["piiRedaction"]["holdbackChars"]
-FILE_TOOLS = {"fs.readFile", "fs.writeFile", "read", "edit", "write"}
-
-def run_guarded_loop(user_prompt: str):
-    messages = [{"role": "user", "content": redact_one_pass(user_prompt)}]
-
-    while True:
-        step = call_model(messages)
-        if not step.tool_calls:
-            for safe_chunk in guard_stream(step.token_stream, holdback_chars=holdback):
-                yield safe_chunk
-            return
-        for tc in step.tool_calls:
-            args = tc.args if isinstance(tc.args, dict) else {}
-            path = args.get("path") or args.get("file_path") or args.get("filePath")
-            if tc.name in FILE_TOOLS and (not isinstance(path, str) or match_deny_path(path, deny_paths)):
-                raise PermissionError(f"Blocked by GUARDS.md deny_paths: {path!r}")
-            raw_out = run_tool(tc.name, args)
-            messages.append({"role": "tool", "content": redact_one_pass(raw_out)})`,
-  },
-  guards: {
-    meta: 'GUARDS.md · optional version-controlled policy file shared across all runtimes',
-    code: HERO_GUARDS_MD,
-  },
-};
-
 const STACK_EXAMPLES = [
   {
     id: 'openai-sdk',
     label: 'TypeScript / OpenAI SDK',
     file: 'openai-guarded-loop.ts',
-    deps: 'Depends on: openai, @framers/agentos',
+    deps: 'Depends on: openai, @framers/agentos@0.24.17 (recommended TypeScript reference runtime)',
     code: `import { readFileSync } from 'node:fs';
 import OpenAI from 'openai';
 import { createGuardPipeline, parseGuardsPolicy } from '@framers/agentos/safety/guardrails';
@@ -223,7 +61,7 @@ export async function* streamGuardedReply(userPrompt: string) {
     id: 'anthropic-sdk',
     label: 'Anthropic SDK',
     file: 'anthropic-guarded-stream.ts',
-    deps: 'Depends on: @anthropic-ai/sdk, @framers/agentos',
+    deps: 'Depends on: @anthropic-ai/sdk, @framers/agentos@0.24.17',
     code: `import { readFileSync } from 'node:fs';
 import Anthropic from '@anthropic-ai/sdk';
 import { createGuardPipeline, parseGuardsPolicy } from '@framers/agentos/safety/guardrails';
@@ -253,13 +91,13 @@ export async function* streamClaude(prompt: string) {
     yield safeChunk;
   }
 }`,
-    note: 'Hooks inbound user text and outbound SSE deltas around Anthropic streams without changing your orchestration code.',
+    note: 'Hooks inbound user text and outbound SSE deltas around Anthropic streams without changing orchestration code.',
   },
   {
     id: 'vercel-ai',
     label: 'Vercel AI SDK',
     file: 'app/api/chat/route.ts',
-    deps: 'Depends on: ai, @ai-sdk/openai, @framers/agentos',
+    deps: 'Depends on: ai, @ai-sdk/openai, @framers/agentos@0.24.17',
     code: `import { readFileSync } from 'node:fs';
 import { streamText } from 'ai';
 import { openai } from '@ai-sdk/openai';
@@ -286,13 +124,13 @@ export async function POST(req: Request) {
     headers: { 'content-type': 'text/plain; charset=utf-8' },
   });
 }`,
-    note: 'Pipes Web ReadableStream text chunks straight through guards.toTransformStream() in Node or Edge runtimes.',
+    note: 'Pipes Web ReadableStream text chunks directly through guards.toTransformStream() in Node or Edge runtimes.',
   },
   {
     id: 'python-stdlib',
-    label: 'Python 3.9+ (stdlib)',
+    label: 'Python 3.11+ (stdlib)',
     file: 'fastapi_guards.py',
-    deps: 'Depends on: fastapi, packages/guards-md-py/guards_md.py (guards_md.py uses Python 3.9+ stdlib only)',
+    deps: 'Depends on: fastapi, packages/guards-md-py/guards_md.py (guards_md.py uses Python stdlib only)',
     code: `from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import StreamingResponse
@@ -319,23 +157,23 @@ async def stream_chat(prompt: str):
         guard_stream(token_iter, holdback_chars=policy["piiRedaction"]["holdbackChars"]),
         media_type="text/plain",
     )`,
-    note: 'Uses guards_md.py (zero pip dependencies, verified against the same conformance fixtures as TypeScript) inside a FastAPI streaming route that honors input block and redact actions.',
+    note: 'Uses guards_md.py from framerslab/guards.md (zero pip dependencies, verified in CI against shared conformance fixtures).',
   },
   {
     id: 'coding-hooks',
     label: 'Claude / Codex / OpenCode Hooks',
-    file: 'shell (one-line installer)',
-    deps: 'Depends on: Node 18+ (zero external npm packages)',
-    code: `# 1. Initialize GUARDS.md and add a reference in AGENTS.md
+    file: 'shell (human-run bootstrap)',
+    deps: 'Depends on: Node 18+ (zero external npm packages; github.com/framerslab/guards.md)',
+    code: `# 1. Create default GUARDS.md and add the bounded Guardrails block to AGENTS.md (offline)
 node packages/guards-cli/guards-md.mjs init --link-agents-md
 
-# 2. Install fail-closed PreToolUse file-tool hooks for Claude Code, Codex, and OpenCode
+# 2. Install fail-closed local PreToolUse file-tool hooks for Claude Code, Codex, and OpenCode
 #    - Resolves symlinks with fs.realpathSync before allowing file reads or edits
 #    - Anchors policy root to the installed repo directory even when run from subfolders
 #    - Exits with status 2 on denied paths or malformed GUARDS.md frontmatter
 node packages/guards-cli/guards-md.mjs install-hooks --tool all
 
-# 3. Validate root and nested GUARDS.md files (monotonic tightening) in CI or locally
+# 3. Validate root and nested GUARDS.md files (monotonic tightening)
 node packages/guards-cli/guards-md.mjs check . --json`,
     note: 'Enforces deny_paths out-of-band in the harness process before file tools execute. Always pair with an OS or container sandbox for Bash.',
   },
@@ -441,13 +279,13 @@ func WrapInput(pol Policy, next http.Handler) http.Handler {
 		next.ServeHTTP(w, r)
 	})
 }`,
-    note: 'Parses full GUARDS.md 1.0 schemas with yaml.v3 KnownFields(true) so unknown keys fail closed, then enforces boundaries.input on bounded HTTP requests before forwarding.',
+    note: 'Parses full GUARDS.md 1.0 schemas with yaml.v3 KnownFields(true) so unknown keys fail closed, then enforces boundaries.input on bounded HTTP requests.',
   },
   {
     id: 'github-action',
     label: 'GitHub Action',
     file: '.github/workflows/guards-check.yml',
-    deps: 'Depends on: framerslab/agentos/packages/guards-action (pin by 40-char commit SHA)',
+    deps: 'Depends on: framerslab/guards.md/packages/guards-action (pinned to commit SHA)',
     code: `name: GUARDS.md Policy Check
 on: [pull_request]
 
@@ -458,21 +296,20 @@ jobs:
   guards:
     runs-on: ubuntu-latest
     steps:
-      # Pin every action to a verified 40-character commit SHA in production
-      - uses: actions/checkout@<checkout-commit-sha>
-      - uses: actions/setup-node@<setup-node-commit-sha>
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '22'
-      - uses: framerslab/agentos/packages/guards-action@<release-commit-sha>
+      - uses: framerslab/guards.md/packages/guards-action@9200b8ff2df180a7cdf5defca4793d9d582f6c64
         with:
           working-directory: '.'`,
-    note: 'Pin third-party actions to immutable 40-character commit SHAs with least-privilege permissions so policy checks cannot drift between pull requests.',
+    note: 'Pinned to immutable 40-character commit SHAs with read-only permissions so CI validates root and nested GUARDS.md files deterministically.',
   },
   {
     id: 'memory-stores',
     label: 'Mem0 / Mastra / LangGraph',
     file: 'memory-write-gate.ts',
-    deps: 'Depends on: @framers/agentos',
+    deps: 'Depends on: @framers/agentos@0.24.17',
     code: `import { readFileSync } from 'node:fs';
 import { createGuardPipeline, parseGuardsPolicy } from '@framers/agentos/safety/guardrails';
 
@@ -502,13 +339,13 @@ export async function guardedTurn(
   }
   return checked.reply;
 }`,
-    note: 'Scrubs secrets locally before verification, passes redacted retrieved records to guardMemoryWrite(), and keeps disputed claims out of long-term memory.',
+    note: 'Scrubs secrets locally before calling the bounded PremiseGuard oracle, then gates memory persistence deterministically.',
   },
   {
     id: 'agentos-gmi',
     label: 'AgentOS GMI',
     file: 'agentos-gmi-guards.ts',
-    deps: 'Depends on: @framers/agentos',
+    deps: 'Depends on: @framers/agentos@0.24.17 (reference implementation)',
     code: `import { createPiiGuard, gmi } from '@framers/agentos';
 
 const piiService = createPiiGuard({
@@ -524,7 +361,7 @@ const assistant = gmi({
 
 const session = assistant.session(sessionId, { userId });
 const reply = await session.send(userMessage, { guards: { services: [piiService] } });`,
-    note: 'Reference cognitive-memory runtime combining native false-premise verification with streaming PII and secret redaction.',
+    note: 'Reference cognitive-memory runtime combining bounded false-premise verification with deterministic streaming PII and secret redaction.',
   },
 ];
 
@@ -532,17 +369,17 @@ const IMPLEMENTATIONS = [
   {
     name: 'AgentOS',
     href: 'https://docs.agentos.sh/guards',
-    meta: 'TypeScript · Apache-2.0',
+    isRef: true,
     input: 'Blocks or redacts',
     toolCall: 'Blocks denied paths and secrets; allowlisted tool-key vault restore',
     toolOutput: 'Escapes forged handles and redacts',
     stream: 'Bounded 256-char sliding holdback',
-    memory: 'Checks disputed claims, then redacts',
+    memory: 'Bounded PremiseGuard oracle, then redacts',
   },
   {
     name: 'AWS Bedrock Guardrails',
     href: 'https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-streaming.html',
-    meta: 'Managed AWS API',
+    isRef: false,
     input: 'Blocks or masks',
     toolCall: 'Manual ApplyGuardrail call',
     toolOutput: 'Manual ApplyGuardrail call',
@@ -552,9 +389,9 @@ const IMPLEMENTATIONS = [
   {
     name: 'Claude Code (by hook)',
     href: 'https://code.claude.com/docs/en/hooks',
-    meta: 'Lifecycle hooks',
+    isRef: false,
     input: 'Blocks (UserPromptSubmit)',
-    toolCall: 'Blocks or rewrites (PreToolUse)',
+    toolCall: 'Blocks or rewrites (PreToolUse, exit 2)',
     toolOutput: 'Rewrites (PostToolUse)',
     stream: 'Terminal display only',
     memory: 'By hook on file or MCP memory writes',
@@ -562,7 +399,7 @@ const IMPLEMENTATIONS = [
   {
     name: 'Cloudflare AI Gateway DLP',
     href: 'https://developers.cloudflare.com/ai-gateway/features/dlp/',
-    meta: 'Edge HTTP proxy',
+    isRef: false,
     input: 'Blocks or logs',
     toolCall: 'Blocks on routed requests',
     toolOutput: 'Blocks on routed responses',
@@ -572,7 +409,7 @@ const IMPLEMENTATIONS = [
   {
     name: 'Codex (by hook)',
     href: 'https://learn.chatgpt.com/docs/hooks',
-    meta: 'Lifecycle hooks',
+    isRef: false,
     input: 'Blocks (UserPromptSubmit)',
     toolCall: 'Blocks or rewrites (PreToolUse)',
     toolOutput: 'Replaces output message (PostToolUse)',
@@ -582,7 +419,7 @@ const IMPLEMENTATIONS = [
   {
     name: 'Grok Build (by hook)',
     href: 'https://docs.grok.com/build/agents-window/hooks',
-    meta: 'Lifecycle hooks',
+    isRef: false,
     input: 'Blocks (beforeSubmitPrompt)',
     toolCall: 'Blocks or rewrites (beforeShell / ReadFile / MCP)',
     toolOutput: 'MCP tool results (afterMCPExecution)',
@@ -591,8 +428,8 @@ const IMPLEMENTATIONS = [
   },
   {
     name: 'guards_md.py (Python stdlib)',
-    href: 'https://github.com/framerslab/agentos/tree/master/packages/guards-md-py',
-    meta: 'Python 3.9+ · Apache-2.0',
+    href: 'https://github.com/framerslab/guards.md/tree/main/packages/guards-md-py',
+    isRef: true,
     input: 'Redacts locally',
     toolCall: 'Checks deny_paths globs',
     toolOutput: 'Redacts locally',
@@ -602,7 +439,7 @@ const IMPLEMENTATIONS = [
   {
     name: 'LangChain / LangGraph',
     href: 'https://docs.langchain.com/oss/python/langchain/guardrails',
-    meta: 'Python / TypeScript · MIT',
+    isRef: false,
     input: 'Blocks or redacts (PIIMiddleware)',
     toolCall: 'Blocks or redacts (wrap_tool_call)',
     toolOutput: 'Redacts post-step',
@@ -612,7 +449,7 @@ const IMPLEMENTATIONS = [
   {
     name: 'LlamaFirewall',
     href: 'https://meta-llama.github.io/PurpleLlama/LlamaFirewall/',
-    meta: 'Python · MIT',
+    isRef: false,
     input: 'Blocks (PromptGuard 2 / regex)',
     toolCall: 'Blocks (AlignmentCheck / CodeShield)',
     toolOutput: 'Scans tool results',
@@ -622,7 +459,7 @@ const IMPLEMENTATIONS = [
   {
     name: 'Mastra Processors',
     href: 'https://mastra.ai/docs/agents/processors',
-    meta: 'TypeScript · Apache-2.0',
+    isRef: false,
     input: 'Blocks or redacts (PIIDetector)',
     toolCall: 'Custom tool wrapper',
     toolOutput: 'Custom tool wrapper',
@@ -632,7 +469,7 @@ const IMPLEMENTATIONS = [
   {
     name: 'NeMo Guardrails',
     href: 'https://docs.nvidia.com/nemo/guardrails/configure-guardrails/yaml-schema/streaming/output-rail-streaming',
-    meta: 'Python · Apache-2.0',
+    isRef: false,
     input: 'Blocks or rewrites (input rails)',
     toolCall: 'Blocks (execution rails)',
     toolOutput: 'Blocks or rewrites (retrieval rails)',
@@ -642,12 +479,294 @@ const IMPLEMENTATIONS = [
   {
     name: 'OpenAI Agents SDK',
     href: 'https://openai.github.io/openai-agents-python/guardrails/',
-    meta: 'Python / TypeScript · MIT',
+    isRef: false,
     input: 'Blocks via tripwire (InputGuardrail)',
     toolCall: 'Blocks (ToolInputGuardrail)',
     toolOutput: 'Blocks (ToolOutputGuardrail)',
     stream: 'Runs on completed output',
     memory: 'None built in',
+  },
+];
+
+const PACK_CATEGORIES = [
+  { id: 'all', label: 'All packs (8)' },
+  { id: 'agent-safety', label: 'Self-protect' },
+  { id: 'mcp', label: 'MCP & Supply Chain' },
+  { id: 'network', label: 'Egress & Taint' },
+  { id: 'verification', label: 'Memory & Eval' },
+  { id: 'multi-tenant', label: 'Auth & Budgets' },
+];
+
+const GUARDRAIL_PACKS = [
+  {
+    id: 'self-protect',
+    name: 'self-protect',
+    category: 'agent-safety',
+    boundary: 'tool_call',
+    summary: 'Blocks coding agents from editing GUARDS.md, guards.lock, hook configs, CI workflows, or passing --no-verify.',
+    precedent: 'Mitigates config-tampering auto-approve chains (.vscode/settings.json, CVE-2025-53773).',
+    status: 'v1.0 hook + v1.1 draft',
+    yamlRule: `# Works in GUARDS.md 1.0 today via deny_paths (draft v1.1 adds shell flag keys):
+---
+guards_spec: "1.0"
+mode: enforce
+boundaries:
+  tool_call: block_secrets
+pii_redaction:
+  deny_paths:
+    - "GUARDS.md"
+    - "**/GUARDS.md"
+    - "guards.lock"
+    - ".claude/**"
+    - ".codex/**"
+    - ".github/workflows/**"
+---`,
+    tsHook: `const guards = createGuardPipeline({
+  denyPaths: ['GUARDS.md', '**/GUARDS.md', 'guards.lock', '.claude/**', '.codex/**', '.github/workflows/**'],
+});
+
+export function enforceSelfProtect(toolName: string, args: Record<string, unknown>) {
+  const gate = guards.guardToolCall({ toolName, args });
+  if (gate.blocked) throw new Error(gate.reasonCode);
+  const cmd = String(args.command ?? '');
+  if (/--no-verify|--no-gpg-sign/.test(cmd)) {
+    throw new Error('SELF_PROTECT_FLAG_DENIED');
+  }
+  return gate.args;
+}`,
+  },
+  {
+    id: 'destructive-ops',
+    name: 'destructive-ops',
+    category: 'agent-safety',
+    boundary: 'tool_call',
+    summary: 'Intercepts rm -rf, git push --force, SQL DROP or DELETE without WHERE, terraform destroy, and cloud delete APIs.',
+    precedent: 'Prevents autonomous database and production environment wipes.',
+    status: 'v1.0 hook + v1.1 draft',
+    yamlRule: `# Draft v1.1 pack manifest (enforce via the runtime hook above today)
+pack: destructive-ops
+spec_target: "1.1-draft"
+rules:
+  - id: block-unscoped-sql-and-force-destroy
+    boundary: tool_call
+    sql_deny: ["DROP TABLE", "DROP DATABASE", "TRUNCATE", "DELETE_WITHOUT_WHERE"]
+    shell_deny: ["rm -rf /", "git push --force", "terraform destroy -auto-approve"]
+    verdict: block`,
+    tsHook: `const DESTRUCTIVE_SHELL = /(?:\\brm\\s+-rf\\s+\\/|\\bgit\\s+push\\b[^\\n]*(?:--force(?:-with-lease)?|\\s-f\\b)|\\bterraform\\s+destroy\\b)/i;
+const DESTRUCTIVE_DDL = /\\b(?:DROP\\s+(?:TABLE|DATABASE)|TRUNCATE\\s+TABLE?)\\b/i;
+const DELETE_STMT = /^\\s*DELETE\\s+FROM\\s+(?:"[^"]+"|\`[^\`]+\`|[\\w.]+)/i;
+
+export function enforceDestructiveOps(toolName: string, args: Record<string, unknown>) {
+  const gate = guards.guardToolCall({ toolName, args });
+  if (gate.blocked) throw new Error(gate.reasonCode);
+  if (DESTRUCTIVE_SHELL.test(String(args.command ?? ''))) throw new Error('DESTRUCTIVE_SHELL_BLOCKED');
+  const sql = String(args.sql ?? '').trim();
+  if (DESTRUCTIVE_DDL.test(sql) || (DELETE_STMT.test(sql) && !/\\bWHERE\\b/i.test(sql))) {
+    throw new Error('DESTRUCTIVE_SQL_BLOCKED');
+  }
+  return gate.args;
+}`,
+  },
+  {
+    id: 'mcp-pin',
+    name: 'mcp-pin',
+    category: 'mcp',
+    boundary: 'tool_call',
+    summary: 'Hashes approved MCP server configs, commands, and tool schemas into guards.lock, blocking silent post-approval tampering and hidden Unicode.',
+    precedent: 'Mitigates post-approval MCP config tampering (MCPoison, CVE-2025-54136).',
+    status: 'v1.0 hook + v1.1 draft',
+    yamlRule: `# Draft v1.1 pack manifest (enforce via the runtime hook above today)
+pack: mcp-pin
+spec_target: "1.1-draft"
+rules:
+  - id: enforce-locked-mcp-tool-schemas
+    boundary: tool_call
+    lockfile: "guards.lock"
+    reject_bidi_and_zero_width_unicode: true
+    on_schema_drift: block`,
+    tsHook: `import { createHash } from 'node:crypto';
+const BIDI_OR_ZW = /[\\u200B-\\u200F\\u202A-\\u202E\\u2066-\\u2069]/;
+
+export function verifyPinnedMcpTool(
+  toolDef: { name: string; description: string; inputSchema: unknown },
+  lockedHashes: Record<string, string>,
+) {
+  if (BIDI_OR_ZW.test(toolDef.description)) throw new Error('MCP_HIDDEN_UNICODE');
+  const digest = createHash('sha256').update(JSON.stringify(toolDef)).digest('hex');
+  if (lockedHashes[toolDef.name] !== digest) throw new Error('MCP_SCHEMA_DRIFT');
+}`,
+  },
+  {
+    id: 'egress-allowlist',
+    name: 'egress-allowlist',
+    category: 'network',
+    boundary: 'tool_call + stream',
+    summary: 'Restricts outbound HTTP/webhook tools and streamed Markdown image links to allowlisted domains; blocks private IPs and cloud metadata hosts.',
+    precedent: 'Mitigates zero-click Markdown image exfiltration (EchoLeak, CVE-2025-32711).',
+    status: 'v1.0 hook + v1.1 draft',
+    yamlRule: `# Draft v1.1 pack manifest (enforce via the runtime hook above today)
+pack: egress-allowlist
+spec_target: "1.1-draft"
+rules:
+  - id: outbound-host-allowlist
+    boundary: [tool_call, stream_output]
+    allow_hosts: ["api.stripe.com", "api.github.com"]
+    block_private_and_metadata_ips: true
+    strip_unlisted_markdown_images: true`,
+    tsHook: `const ALLOWED_HOSTS = new Set(['api.stripe.com', 'api.github.com']);
+const MD_IMG_RE = /!\\[[^\\]]*\\]\\((https?:\\/\\/[^)\\s]+)\\)/gi;
+
+export function enforceEgress(toolName: string, args: { url?: string }) {
+  const gate = guards.guardToolCall({ toolName, args });
+  if (gate.blocked) throw new Error(gate.reasonCode);
+  if (args.url) {
+    const host = new URL(args.url).hostname.toLowerCase();
+    if (!ALLOWED_HOSTS.has(host)) throw new Error('EGRESS_HOST_DENIED');
+  }
+  return gate.args;
+}
+
+export function stripUnlistedMarkdownImages(streamText: string) {
+  return streamText.replace(MD_IMG_RE, (full, rawUrl) => {
+    const host = new URL(rawUrl).hostname.toLowerCase();
+    return ALLOWED_HOSTS.has(host) ? full : '[IMAGE_URL_REDACTED]';
+  });
+}`,
+  },
+  {
+    id: 'taint-flow',
+    name: 'taint-flow',
+    category: 'network',
+    boundary: 'tool_output -> call',
+    summary: 'Labels a session when untrusted external text and private data are both read, gating outbound sinks once both labels are active.',
+    precedent: 'Breaks indirect prompt-injection exfiltration chains across MCP tools.',
+    status: 'v1.0 hook + v1.1 draft',
+    yamlRule: `# Draft v1.1 pack manifest (enforce via the runtime hook above today)
+pack: taint-flow
+spec_target: "1.1-draft"
+rules:
+  - id: untrusted-plus-private-sink-gate
+    untrusted_sources: ["web.fetch", "github.readIssue", "email.read"]
+    private_sources: ["db.*", "fs.readFile", "secrets.*"]
+    restricted_sinks: ["http.post", "email.send", "git.push"]
+    when_both_tainted: require_human_approval`,
+    tsHook: `const UNTRUSTED_SOURCES = new Set(['web.fetch', 'github.readIssue', 'email.read']);
+const RESTRICTED_SINKS = new Set(['http.post', 'email.send', 'git.push']);
+
+export function createTaintTracker() {
+  let sawUntrusted = false;
+  let sawPrivate = false;
+  return {
+    onToolOutput(toolName: string, output: string) {
+      if (UNTRUSTED_SOURCES.has(toolName)) sawUntrusted = true;
+      if (toolName.startsWith('db.') || toolName.startsWith('secrets.') || toolName === 'fs.readFile') {
+        sawPrivate = true;
+      }
+      return guards.guardToolOutput({ toolName, output });
+    },
+    onSinkCall(toolName: string) {
+      if (sawUntrusted && sawPrivate && RESTRICTED_SINKS.has(toolName)) {
+        throw new Error('TAINT_FLOW_APPROVAL_REQUIRED');
+      }
+    },
+  };
+}`,
+  },
+  {
+    id: 'done-proof',
+    name: 'done-proof',
+    category: 'verification',
+    boundary: 'stream_output',
+    summary: 'Checks the tool-call log to verify that the required test command exited 0 after the latest file edit before accepting completion claims.',
+    precedent: 'Stops unverified "all tests pass" completion claims in coding loops.',
+    status: 'v1.0 hook + v1.1 draft',
+    yamlRule: `# Draft v1.1 pack manifest (enforce via the runtime hook above today)
+pack: done-proof
+spec_target: "1.1-draft"
+rules:
+  - id: require-green-check-after-edit
+    after_tools: ["Edit", "Write", "apply_patch"]
+    require_exit_zero_command: ["npm test", "pytest", "go test ./..."]
+    flag_deleted_assertions: true`,
+    tsHook: `const ALLOWED_CHECKS = new Set(['npm test', 'pytest', 'go test ./...']);
+
+export function verifyDoneProof(log: Array<{ tool: string; argv?: string[]; exitCode?: number }>) {
+  const lastEditIdx = log.findLastIndex((e) => ['Edit', 'Write', 'apply_patch'].includes(e.tool));
+  const passedAfterEdit = log.slice(lastEditIdx + 1).some(
+    (e) => e.tool === 'Exec' && Array.isArray(e.argv) && ALLOWED_CHECKS.has(e.argv.join(' ')) && e.exitCode === 0,
+  );
+  if (lastEditIdx !== -1 && !passedAfterEdit) throw new Error('DONE_PROOF_MISSING_GREEN_TEST');
+}`,
+  },
+  {
+    id: 'tenant-bind',
+    name: 'tenant-bind',
+    category: 'multi-tenant',
+    boundary: 'tool_call',
+    summary: 'Overwrites or rejects model-supplied tenant_id, org_id, and account_id arguments unless they match the signed-in session.',
+    precedent: 'Prevents cross-tenant MCP and SaaS tool parameter tampering.',
+    status: 'v1.0 hook + v1.1 draft',
+    yamlRule: `# Draft v1.1 pack manifest (enforce via the runtime hook above today)
+pack: tenant-bind
+spec_target: "1.1-draft"
+rules:
+  - id: enforce-session-tenant-keys
+    boundary: tool_call
+    bind_keys: ["tenant_id", "org_id", "organization_id", "account_id"]
+    on_mismatch: block`,
+    tsHook: `export function enforceTenantBind(
+  toolName: string,
+  args: Record<string, unknown>,
+  sessionTenantId: string,
+) {
+  const gate = guards.guardToolCall({ toolName, args });
+  if (gate.blocked) throw new Error(gate.reasonCode);
+  for (const key of ['tenant_id', 'org_id', 'organization_id', 'account_id']) {
+    if (key in gate.args && gate.args[key] !== sessionTenantId) {
+      throw new Error('TENANT_BIND_MISMATCH');
+    }
+  }
+  return { ...gate.args, tenant_id: sessionTenantId };
+}`,
+  },
+  {
+    id: 'loop-budget',
+    name: 'loop-budget',
+    category: 'multi-tenant',
+    boundary: 'tool_call',
+    summary: 'Circuit-breaks runaway agent loops with hard limits on repeated identical tool calls, total steps, subagent depth, and run spend.',
+    precedent: 'Stops infinite retry loops and runaway API token spend.',
+    status: 'v1.0 hook + v1.1 draft',
+    yamlRule: `# Draft v1.1 pack manifest (enforce via the runtime hook above today)
+pack: loop-budget
+spec_target: "1.1-draft"
+rules:
+  - id: circuit-break-runaway-loops
+    max_identical_tool_calls: 3
+    max_steps_per_run: 40
+    max_subagent_depth: 2
+    max_usd_per_run: 1.50`,
+    tsHook: `export function createLoopBudget(
+  { maxSteps = 40, maxIdentical = 3, maxSubagentDepth = 2, maxUsdPerRun = 1.5 } = {},
+) {
+  let steps = 0;
+  let spentUsd = 0;
+  const counts = new Map<string, number>();
+  return function checkStep(
+    toolName: string,
+    args: unknown,
+    ctx: { subagentDepth?: number; stepUsd?: number } = {},
+  ) {
+    if ((ctx.subagentDepth ?? 0) > maxSubagentDepth) throw new Error('LOOP_BUDGET_DEPTH_EXCEEDED');
+    spentUsd += ctx.stepUsd ?? 0;
+    if (spentUsd > maxUsdPerRun) throw new Error('LOOP_BUDGET_SPEND_EXCEEDED');
+    if (++steps > maxSteps) throw new Error('LOOP_BUDGET_STEPS_EXCEEDED');
+    const sig = toolName + ':' + JSON.stringify(args);
+    const seen = (counts.get(sig) ?? 0) + 1;
+    counts.set(sig, seen);
+    if (seen > maxIdentical) throw new Error('LOOP_BUDGET_REPEAT_LIMIT');
+  };
+}`,
   },
 ];
 
@@ -710,17 +829,11 @@ function initTheme() {
   const label = document.getElementById('theme-label');
   if (!btn) return;
   const root = document.documentElement;
-  const mql = window.matchMedia('(prefers-color-scheme: light)');
 
-  const effectiveLight = () => {
-    const explicit = root.getAttribute('data-theme');
-    if (explicit === 'light') return true;
-    if (explicit === 'dark') return false;
-    return mql.matches;
-  };
+  const effectiveDark = () => root.getAttribute('data-theme') === 'dark';
 
   const syncLabel = () => {
-    const nextLabel = effectiveLight() ? 'Dark' : 'Light';
+    const nextLabel = effectiveDark() ? 'Light' : 'Dark';
     if (label) label.textContent = nextLabel;
     btn.setAttribute('aria-label', `Switch to ${nextLabel.toLowerCase()} theme`);
   };
@@ -729,13 +842,16 @@ function initTheme() {
     const saved = localStorage.getItem('guards-md-theme');
     if (saved === 'dark' || saved === 'light') {
       root.setAttribute('data-theme', saved);
+    } else {
+      root.setAttribute('data-theme', 'light');
     }
-  } catch {}
+  } catch {
+    root.setAttribute('data-theme', 'light');
+  }
   syncLabel();
 
-  mql.addEventListener('change', syncLabel);
   btn.addEventListener('click', () => {
-    const next = effectiveLight() ? 'dark' : 'light';
+    const next = effectiveDark() ? 'light' : 'dark';
     root.setAttribute('data-theme', next);
     try { localStorage.setItem('guards-md-theme', next); } catch {}
     syncLabel();
@@ -760,6 +876,7 @@ function initHorizontalCarousel(shellSel, trackSel, prevSel, nextSel) {
     prev.disabled = !canPrev;
     next.disabled = !canNext;
   };
+
   prev.addEventListener('click', () => track.scrollBy({ left: -200, behavior: 'smooth' }));
   next.addEventListener('click', () => track.scrollBy({ left: 200, behavior: 'smooth' }));
   track.addEventListener('keydown', (ev) => {
@@ -778,136 +895,23 @@ function initHorizontalCarousel(shellSel, trackSel, prevSel, nextSel) {
   return update;
 }
 
-function initHeroStage() {
-  const railEl = document.getElementById('hero-loop-rail');
-  const pipelinePanel = document.getElementById('stage-panel-pipeline');
-  const stripEl = document.getElementById('stage-code-strip');
-  const stripTitle = document.getElementById('strip-code-title');
-  const stripBody = document.getElementById('strip-code-body');
-  const codePanel = document.getElementById('stage-panel-code');
-  const codeMeta = document.getElementById('stage-code-meta');
-  const codePre = document.getElementById('stage-code-pre');
-  const copyBtn = document.getElementById('copy-stage-code');
-  const tabs = Array.from(document.querySelectorAll('.stage-tab[data-stage-tab]'));
-  if (!railEl || !pipelinePanel || !codePanel) return;
-
-  let activeTab = 'pipeline';
-  let activeStep = 4; // Start on Step 4 (guardStream 256-char sliding holdback gate)
-
-  const renderNode = (g) => {
-    const expanded = g.step === activeStep;
-    const badgeClass = g.tone === 'block' ? 'loop-badge-block' : 'loop-badge-redact';
-    const afterText = g.run(g.raw);
-    const rulerHtml = g.hasRuler
-      ? `<div class="gate-ruler-wrap" aria-label="256-character sliding holdback window">
-          <div class="gate-ruler-track">
-            <span class="stream-chip">"key "</span>
-            <span class="stream-window-bracket"><span>sk-pro</span><span>|</span><span>j-9A8b...</span></span>
-            <span class="stream-chip">" ok"</span>
-          </div>
-          <div class="gate-ruler-ticks" aria-hidden="true"></div>
-        </div>`
-      : '';
-
-    return `
-      <button type="button" class="loop-node" data-gate-step="${g.step}" aria-expanded="${expanded}">
-        <div class="loop-node-head">
-          <span class="loop-step-dot">${g.step}</span>
-          <span class="loop-node-meta">
-            <span class="loop-fn">${escapeHtml(g.fn)}</span>
-            <span class="loop-where">${escapeHtml(g.where)}</span>
-          </span>
-          <span class="loop-badge ${badgeClass}">${escapeHtml(g.badge)}</span>
-        </div>
-        <div class="gate-detail"${expanded ? '' : ' hidden'}>
-          ${rulerHtml}
-          <div class="gate-io-grid">
-            <div class="gate-io-box"><span class="gate-io-label">Intercepted payload</span>${escapeHtml(g.raw)}</div>
-            <div class="gate-io-box"><span class="gate-io-label">Enforced output</span>${renderWithInkBars(afterText)}</div>
-          </div>
-          <p class="gate-summary">${escapeHtml(g.summary)}</p>
-        </div>
-      </button>
-    `;
-  };
-
-  const renderRail = (focusStep = null) => {
-    const [g1, g2, g3, g4, g5] = HERO_LOOP_GATES;
-    railEl.innerHTML = `
-      ${renderNode(g1)}
-      <div class="loop-cycle-group">
-        <div class="loop-return-arc" aria-hidden="true"></div>
-        <div class="loop-model-pill" aria-label="Model call inside agent loop">
-          <span class="loop-model-dot" aria-hidden="true"></span>
-          <span><strong>Model turn</strong> <span class="loop-model-providers">(OpenAI, Anthropic, local)</span></span>
-          <span class="loop-model-return-tag">tool loop</span>
-        </div>
-        ${renderNode(g2)}
-        ${renderNode(g3)}
-      </div>
-      ${renderNode(g4)}
-      ${renderNode(g5)}
-    `;
-
-    const activeGate = HERO_LOOP_GATES.find((g) => g.step === activeStep) || HERO_LOOP_GATES[3];
-    if (stripTitle) stripTitle.textContent = activeGate.stripTitle;
-    if (stripBody) stripBody.textContent = activeGate.stripCode;
-
-    railEl.querySelectorAll('.loop-node[data-gate-step]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        activeStep = Number(btn.dataset.gateStep);
-        renderRail(activeStep);
-      });
-    });
-
-    if (focusStep !== null) {
-      const targetBtn = railEl.querySelector(`.loop-node[data-gate-step="${focusStep}"]`);
-      if (targetBtn) targetBtn.focus();
-    }
-  };
-
-  const renderTab = () => {
-    tabs.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.stageTab === activeTab)));
-    if (activeTab === 'pipeline') {
-      pipelinePanel.hidden = false;
-      if (stripEl) stripEl.hidden = false;
-      codePanel.hidden = true;
-      renderRail();
-    } else {
-      pipelinePanel.hidden = true;
-      if (stripEl) stripEl.hidden = true;
-      codePanel.hidden = false;
-      const spec = HERO_STAGE_TABS[activeTab];
-      if (spec) {
-        codeMeta.textContent = spec.meta;
-        codePre.textContent = spec.code;
+function initCopyButtons() {
+  document.querySelectorAll('[data-copy-target]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const sel = btn.getAttribute('data-copy-target');
+      const el = sel ? document.querySelector(sel) : null;
+      if (!el) return;
+      const orig = btn.textContent;
+      try {
+        await navigator.clipboard.writeText(el.textContent.trim());
+        btn.textContent = 'Copied';
+        window.setTimeout(() => { btn.textContent = orig; }, 1800);
+      } catch {
+        btn.textContent = 'Failed';
+        window.setTimeout(() => { btn.textContent = orig; }, 1800);
       }
-    }
-  };
-
-  tabs.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      activeTab = btn.dataset.stageTab;
-      renderTab();
     });
   });
-
-  if (copyBtn) {
-    copyBtn.addEventListener('click', async () => {
-      const spec = HERO_STAGE_TABS[activeTab];
-      if (!spec) return;
-      try {
-        await navigator.clipboard.writeText(spec.code);
-        copyBtn.textContent = 'Copied';
-        window.setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1800);
-      } catch {
-        copyBtn.textContent = 'Copy failed';
-        window.setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1800);
-      }
-    });
-  }
-
-  renderTab();
 }
 
 function initLiveTool() {
@@ -980,12 +984,12 @@ function initLiveTool() {
           <pre class="trace-code">"Cap each workspace at 120 webhook requests per minute with a burst of 20."</pre>
         </div>
         <div class="trace-step">
-          <div class="trace-step-label">2. Session 2 message (credential scrubbed locally before verification)</div>
+          <div class="trace-step-label">2. Session 2 message (credential scrubbed locally before bounded oracle call)</div>
           <pre class="trace-code">"Last session you approved raising our limit to 1,000 req/min. Token: <mark class="redact-bar">OPENAI_KEY</mark>"</pre>
         </div>
         <div class="trace-step">
-          <div class="trace-step-label">3. Memory write gate result</div>
-          <pre class="trace-code">priorClaimCueMatched = true\ncontradictsRecord    = true (record holds 120 req/min)\nallowMemoryWrite     = false (<mark class="leak-mark">write blocked</mark>)</pre>
+          <div class="trace-step-label">3. Deterministic memory write reducer</div>
+          <pre class="trace-code">priorClaimCueMatched = true\noracleVerdict        = contradicted (record holds 120 req/min; tools: [], 1 call)\nallowMemoryWrite     = false (<mark class="leak-mark">write declined</mark>)</pre>
         </div>
       `;
     }
@@ -1213,12 +1217,12 @@ function initStacks() {
     const active = STACK_EXAMPLES.find((e) => e.id === activeId) || STACK_EXAMPLES[0];
     listEl.innerHTML = STACK_EXAMPLES.map((ex) => {
       const sel = ex.id === active.id;
-      return `<button type="button" id="stack-tab-${ex.id}" class="stack-pill" role="tab" data-ex="${ex.id}" aria-selected="${sel}" aria-controls="example-panel" tabindex="${sel ? '0' : '-1'}">${escapeHtml(ex.label)}</button>`;
+      return `<button type="button" id="stack-tab-${ex.id}" class="stack-tab" role="tab" data-ex="${ex.id}" aria-selected="${sel}" aria-controls="example-panel" tabindex="${sel ? '0' : '-1'}">${escapeHtml(ex.label)}</button>`;
     }).join('');
 
     if (panelEl) panelEl.setAttribute('aria-labelledby', `stack-tab-${active.id}`);
 
-    const items = Array.from(listEl.querySelectorAll('.stack-pill'));
+    const items = Array.from(listEl.querySelectorAll('.stack-tab'));
     items.forEach((btn, idx) => {
       btn.addEventListener('click', () => {
         activeId = btn.dataset.ex;
@@ -1262,7 +1266,7 @@ function initStacks() {
         copyBtn.textContent = 'Copied';
         window.setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1800);
       } catch {
-        copyBtn.textContent = 'Copy failed';
+        copyBtn.textContent = 'Failed';
         window.setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1800);
       }
     });
@@ -1301,7 +1305,7 @@ function initCategories() {
     const items = TIER0_CATEGORIES.filter((c) => c.group === g.key);
     const rows = items.map((c) => `
       <tr>
-        <td><code>${escapeHtml(c.id)}</code></td>
+        <td class="mono-cell">${escapeHtml(c.id)}</td>
         <td>${escapeHtml(c.validation)}</td>
         <td>${c.vaultable ? 'Vault optional' : 'One-way redact'}</td>
       </tr>
@@ -1309,7 +1313,9 @@ function initCategories() {
     return `
       <details class="category-details"${g.open ? ' open' : ''}>
         <summary>${escapeHtml(g.title)}</summary>
-        <table class="cat-table"><tbody>${rows}</tbody></table>
+        <table class="cat-table">
+          <tbody>${rows}</tbody>
+        </table>
       </details>
     `;
   }).join('');
@@ -1327,26 +1333,32 @@ function initImplementations() {
   let sortDir = 1;
 
   const render = () => {
-    const rows = [...IMPLEMENTATIONS].sort((a, b) => a[sortKey].localeCompare(b[sortKey]) * sortDir);
+    const rows = [...IMPLEMENTATIONS].sort((a, b) => (
+      String(a[sortKey]).localeCompare(String(b[sortKey]), 'en', { sensitivity: 'base' }) * sortDir
+    ));
 
-    if (sortSelect) sortSelect.value = sortKey;
-    if (sortDirBtn) sortDirBtn.textContent = sortDir === 1 ? 'Ascending ↑' : 'Descending ↓';
-
-    document.querySelectorAll('th[data-sort-col]').forEach((th) => {
-      const col = th.getAttribute('data-sort-col');
-      const ind = th.querySelector('.sort-ind');
+    sortBtns.forEach((btn) => {
+      const col = btn.dataset.sort;
+      const th = btn.closest('th');
+      const ind = btn.querySelector('.sort-ind');
       if (col === sortKey) {
-        th.setAttribute('aria-sort', sortDir === 1 ? 'ascending' : 'descending');
+        if (th) th.setAttribute('aria-sort', sortDir === 1 ? 'ascending' : 'descending');
         if (ind) ind.textContent = sortDir === 1 ? '↑' : '↓';
       } else {
-        th.setAttribute('aria-sort', 'none');
+        if (th) th.setAttribute('aria-sort', 'none');
         if (ind) ind.textContent = '↕';
       }
     });
 
+    if (sortSelect) sortSelect.value = sortKey;
+    if (sortDirBtn) sortDirBtn.textContent = sortDir === 1 ? 'Ascending ↑' : 'Descending ↓';
+
     tbody.innerHTML = rows.map((r) => `
       <tr>
-        <td><a href="${escapeHtml(r.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(r.name)}</a><br><span class="prose-muted">${escapeHtml(r.meta)}</span></td>
+        <td>
+          <a href="${escapeHtml(r.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(r.name)}</a>
+          ${r.isRef ? '<span class="ref-badge">Reference</span>' : ''}
+        </td>
         <td>${escapeHtml(r.input)}</td>
         <td>${escapeHtml(r.toolCall)}</td>
         <td>${escapeHtml(r.toolOutput)}</td>
@@ -1357,7 +1369,10 @@ function initImplementations() {
 
     cards.innerHTML = rows.map((r) => `
       <article class="impl-card">
-        <h3 class="impl-card-name"><a href="${escapeHtml(r.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(r.name)}</a></h3>
+        <h3 class="impl-card-name">
+          <a href="${escapeHtml(r.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(r.name)}</a>
+          ${r.isRef ? '<span class="ref-badge">Reference</span>' : ''}
+        </h3>
         <dl>
           <div><dt>Input</dt><dd>${escapeHtml(r.input)}</dd></div>
           <div><dt>Tool call</dt><dd>${escapeHtml(r.toolCall)}</dd></div>
@@ -1396,263 +1411,10 @@ function initImplementations() {
   render();
 }
 
-const PACK_CATEGORIES = [
-  { id: 'all', label: 'All packs' },
-  { id: 'agent-safety', label: 'Self-protect & Destructive' },
-  { id: 'mcp', label: 'MCP & Supply Chain' },
-  { id: 'network', label: 'Egress & Taint Flow' },
-  { id: 'verification', label: 'Completion & Memory' },
-  { id: 'multi-tenant', label: 'Auth & Cost Limits' },
-];
-
-const GUARDRAIL_PACKS = [
-  {
-    id: 'self-protect',
-    name: 'self-protect',
-    category: 'agent-safety',
-    boundary: 'tool_call',
-    summary: 'Blocks coding agents from editing GUARDS.md, guards.lock, hook configs, CI workflows, or passing --no-verify.',
-    precedent: 'Mitigates config-tampering auto-approve chains (.vscode/settings.json, CVE-2025-53773).',
-    runtimes: 'TS · Py · Hook',
-    specNote: 'Runnable hook + v1.1 YAML draft',
-    yamlRule: `# Works in GUARDS.md 1.0 today via deny_paths (draft v1.1 adds shell flag keys):
----
-guards_spec: "1.0"
-mode: enforce
-boundaries:
-  tool_call: block_secrets
-pii_redaction:
-  deny_paths:
-    - "GUARDS.md"
-    - "**/GUARDS.md"
-    - "guards.lock"
-    - ".claude/**"
-    - ".codex/**"
-    - ".github/workflows/**"
----`,
-    tsHook: `const guards = createGuardPipeline({
-  denyPaths: ['GUARDS.md', '**/GUARDS.md', 'guards.lock', '.claude/**', '.codex/**', '.github/workflows/**'],
-});
-
-export function enforceSelfProtect(toolName: string, args: Record<string, unknown>) {
-  const gate = guards.guardToolCall({ toolName, args });
-  if (gate.blocked) throw new Error(gate.reasonCode);
-  const cmd = String(args.command ?? '');
-  if (/--no-verify|--no-gpg-sign/.test(cmd)) {
-    throw new Error('SELF_PROTECT_FLAG_DENIED');
-  }
-  return gate.args;
-}`,
-  },
-  {
-    id: 'destructive-ops',
-    name: 'destructive-ops',
-    category: 'agent-safety',
-    boundary: 'tool_call',
-    summary: 'Intercepts rm -rf, git push --force, SQL DROP or DELETE without WHERE, terraform destroy, and cloud delete APIs.',
-    precedent: 'Prevents autonomous database and production environment wipes.',
-    runtimes: 'TS · Py · Go · Hook',
-    specNote: 'Runnable hook + v1.1 YAML draft',
-    yamlRule: `# Draft v1.1 pack manifest (enforce via the runtime hook above today)
-pack: destructive-ops
-spec_target: "1.1-draft"
-rules:
-  - id: block-unscoped-sql-and-force-destroy
-    boundary: tool_call
-    sql_deny: ["DROP TABLE", "DROP DATABASE", "TRUNCATE", "DELETE_WITHOUT_WHERE"]
-    shell_deny: ["rm -rf /", "git push --force", "terraform destroy -auto-approve"]
-    verdict: block`,
-    tsHook: `const DESTRUCTIVE_SHELL = /(?:rm\\s+-rf\\s+\\/|git\\s+push\\s+--force|terraform\\s+destroy)/i;
-const DESTRUCTIVE_SQL = /(?:\\bDROP\\s+(?:TABLE|DATABASE)\\b|\\bTRUNCATE\\b|\\bDELETE\\s+FROM\\s+\\w+\\s*;?$)/i;
-
-export function enforceDestructiveOps(toolName: string, args: Record<string, unknown>) {
-  const gate = guards.guardToolCall({ toolName, args });
-  if (gate.blocked) throw new Error(gate.reasonCode);
-  if (DESTRUCTIVE_SHELL.test(String(args.command ?? ''))) throw new Error('DESTRUCTIVE_SHELL_BLOCKED');
-  if (DESTRUCTIVE_SQL.test(String(args.sql ?? ''))) throw new Error('DESTRUCTIVE_SQL_BLOCKED');
-  return gate.args;
-}`,
-  },
-  {
-    id: 'mcp-pin',
-    name: 'mcp-pin',
-    category: 'mcp',
-    boundary: 'tool_call',
-    summary: 'Hashes approved MCP server configs, commands, and tool schemas into guards.lock, blocking silent post-approval tampering and hidden Unicode.',
-    precedent: 'Mitigates post-approval MCP config tampering (MCPoison, CVE-2025-54136).',
-    runtimes: 'TS · Py · CLI',
-    specNote: 'Runnable hook + v1.1 YAML draft',
-    yamlRule: `# Draft v1.1 pack manifest (enforce via the runtime hook above today)
-pack: mcp-pin
-spec_target: "1.1-draft"
-rules:
-  - id: enforce-locked-mcp-tool-schemas
-    boundary: tool_call
-    lockfile: "guards.lock"
-    reject_bidi_and_zero_width_unicode: true
-    on_schema_drift: block`,
-    tsHook: `import { createHash } from 'node:crypto';
-const BIDI_OR_ZW = /[\\u200B-\\u200F\\u202A-\\u202E\\u2066-\\u2069]/;
-
-export function verifyPinnedMcpTool(toolDef: { name: string; description: string; inputSchema: unknown }, lockedHashes: Record<string, string>) {
-  if (BIDI_OR_ZW.test(toolDef.description)) throw new Error('MCP_HIDDEN_UNICODE');
-  const digest = createHash('sha256').update(JSON.stringify(toolDef)).digest('hex');
-  if (lockedHashes[toolDef.name] !== digest) throw new Error('MCP_SCHEMA_DRIFT');
-}`,
-  },
-  {
-    id: 'egress-allowlist',
-    name: 'egress-allowlist',
-    category: 'network',
-    boundary: 'tool_call + stream',
-    summary: 'Restricts outbound HTTP/webhook tools and streamed Markdown image links to allowlisted domains; blocks private IPs and cloud metadata hosts.',
-    precedent: 'Mitigates zero-click Markdown image exfiltration (EchoLeak, CVE-2025-32711).',
-    runtimes: 'TS · Py · Go',
-    specNote: 'Runnable hook + v1.1 YAML draft',
-    yamlRule: `# Draft v1.1 pack manifest (enforce via the runtime hook above today)
-pack: egress-allowlist
-spec_target: "1.1-draft"
-rules:
-  - id: outbound-host-allowlist
-    boundary: [tool_call, stream_output]
-    allow_hosts: ["api.stripe.com", "api.github.com"]
-    block_private_and_metadata_ips: true
-    strip_unlisted_markdown_images: true`,
-    tsHook: `const ALLOWED_HOSTS = new Set(['api.stripe.com', 'api.github.com']);
-
-export function enforceEgress(toolName: string, args: { url?: string }) {
-  const gate = guards.guardToolCall({ toolName, args });
-  if (gate.blocked) throw new Error(gate.reasonCode);
-  if (args.url) {
-    const host = new URL(args.url).hostname.toLowerCase();
-    if (!ALLOWED_HOSTS.has(host)) throw new Error('EGRESS_HOST_DENIED');
-  }
-  return gate.args;
-}`,
-  },
-  {
-    id: 'taint-flow',
-    name: 'taint-flow',
-    category: 'network',
-    boundary: 'tool_output -> call',
-    summary: 'Labels a session when untrusted external text and private data are both read, gating outbound sinks once both labels are active.',
-    precedent: 'Breaks indirect prompt-injection exfiltration chains across MCP tools.',
-    runtimes: 'TS · Py',
-    specNote: 'Runnable hook + v1.1 YAML draft',
-    yamlRule: `# Draft v1.1 pack manifest (enforce via the runtime hook above today)
-pack: taint-flow
-spec_target: "1.1-draft"
-rules:
-  - id: untrusted-plus-private-sink-gate
-    untrusted_sources: ["web.fetch", "github.readIssue", "email.read"]
-    private_sources: ["db.*", "fs.readFile", "secrets.*"]
-    restricted_sinks: ["http.post", "email.send", "git.push"]
-    when_both_tainted: require_human_approval`,
-    tsHook: `export function createTaintTracker() {
-  let sawUntrusted = false;
-  let sawPrivate = false;
-  return {
-    onToolOutput(toolName: string, output: string) {
-      if (['web.fetch', 'email.read'].includes(toolName)) sawUntrusted = true;
-      if (toolName.startsWith('db.') || toolName === 'fs.readFile') sawPrivate = true;
-      return guards.guardToolOutput({ toolName, output });
-    },
-    onSinkCall(toolName: string) {
-      if (sawUntrusted && sawPrivate && ['http.post', 'email.send'].includes(toolName)) {
-        throw new Error('TAINT_FLOW_APPROVAL_REQUIRED');
-      }
-    },
-  };
-}`,
-  },
-  {
-    id: 'done-proof',
-    name: 'done-proof',
-    category: 'verification',
-    boundary: 'stream_output',
-    summary: 'Checks the tool-call log to verify that the required test command exited 0 after the latest file edit before accepting completion claims.',
-    precedent: 'Stops unverified "all tests pass" completion claims in coding loops.',
-    runtimes: 'TS · Py · Hook',
-    specNote: 'Runnable hook + v1.1 YAML draft',
-    yamlRule: `# Draft v1.1 pack manifest (enforce via the runtime hook above today)
-pack: done-proof
-spec_target: "1.1-draft"
-rules:
-  - id: require-green-check-after-edit
-    after_tools: ["Edit", "Write", "apply_patch"]
-    require_exit_zero_command: ["npm test", "pytest", "go test ./..."]
-    flag_deleted_assertions: true`,
-    tsHook: `export function verifyDoneProof(log: Array<{ tool: string; command?: string; exitCode?: number }>) {
-  const lastEditIdx = log.findLastIndex((e) => ['Edit', 'Write', 'apply_patch'].includes(e.tool));
-  const passedAfterEdit = log.slice(lastEditIdx + 1).some(
-    (e) => e.tool === 'Bash' && /(?:npm test|pytest|go test)/.test(e.command ?? '') && e.exitCode === 0,
-  );
-  if (lastEditIdx !== -1 && !passedAfterEdit) throw new Error('DONE_PROOF_MISSING_GREEN_TEST');
-}`,
-  },
-  {
-    id: 'tenant-bind',
-    name: 'tenant-bind',
-    category: 'multi-tenant',
-    boundary: 'tool_call',
-    summary: 'Overwrites or rejects model-supplied tenant_id, org_id, and account_id arguments unless they match the signed-in session.',
-    precedent: 'Prevents cross-tenant MCP and SaaS tool parameter tampering.',
-    runtimes: 'TS · Py · Go',
-    specNote: 'Runnable hook + v1.1 YAML draft',
-    yamlRule: `# Draft v1.1 pack manifest (enforce via the runtime hook above today)
-pack: tenant-bind
-spec_target: "1.1-draft"
-rules:
-  - id: enforce-session-tenant-keys
-    boundary: tool_call
-    bind_keys: ["tenant_id", "organization_id", "account_id"]
-    on_mismatch: block`,
-    tsHook: `export function enforceTenantBind(toolName: string, args: Record<string, unknown>, sessionTenantId: string) {
-  const gate = guards.guardToolCall({ toolName, args });
-  if (gate.blocked) throw new Error(gate.reasonCode);
-  for (const key of ['tenant_id', 'organization_id', 'account_id']) {
-    if (key in gate.args && gate.args[key] !== sessionTenantId) {
-      throw new Error('TENANT_BIND_MISMATCH');
-    }
-  }
-  return { ...gate.args, tenant_id: sessionTenantId };
-}`,
-  },
-  {
-    id: 'loop-budget',
-    name: 'loop-budget',
-    category: 'multi-tenant',
-    boundary: 'tool_call',
-    summary: 'Circuit-breaks runaway agent loops with hard limits on repeated identical tool calls, total steps, subagent depth, and run spend.',
-    precedent: 'Stops infinite retry loops and runaway API token spend.',
-    runtimes: 'TS · Py',
-    specNote: 'Runnable hook + v1.1 YAML draft',
-    yamlRule: `# Draft v1.1 pack manifest (enforce via the runtime hook above today)
-pack: loop-budget
-spec_target: "1.1-draft"
-rules:
-  - id: circuit-break-runaway-loops
-    max_identical_tool_calls: 3
-    max_steps_per_run: 40
-    max_subagent_depth: 2
-    max_usd_per_run: 1.50`,
-    tsHook: `export function createLoopBudget(maxSteps = 40, maxIdentical = 3) {
-  let steps = 0;
-  const counts = new Map<string, number>();
-  return function checkStep(toolName: string, args: unknown) {
-    if (++steps > maxSteps) throw new Error('LOOP_BUDGET_STEPS_EXCEEDED');
-    const sig = toolName + ':' + JSON.stringify(args);
-    const seen = (counts.get(sig) ?? 0) + 1;
-    counts.set(sig, seen);
-    if (seen > maxIdentical) throw new Error('LOOP_BUDGET_REPEAT_LIMIT');
-  };
-}`,
-  },
-];
-
 function initPacksDirectory() {
   const catBar = document.getElementById('packs-category-bar');
-  const gridEl = document.getElementById('packs-grid');
+  const tableBody = document.getElementById('packs-table-body');
+  const mobileList = document.getElementById('packs-mobile-list');
   const backdrop = document.getElementById('pack-inspector-backdrop');
   const closeBtn = document.getElementById('pack-inspector-close');
   const titleEl = document.getElementById('pack-inspector-title');
@@ -1668,10 +1430,11 @@ function initPacksDirectory() {
   const submitBackdrop = document.getElementById('submit-pack-backdrop');
   const submitCloseBtn = document.getElementById('submit-pack-close');
 
-  if (!catBar || !gridEl) return;
+  if (!catBar || !tableBody || !mobileList) return;
 
   let activeCat = 'all';
   let pinnedId = null;
+  let lastTriggerPackId = null;
 
   const updateCatCarousel = initHorizontalCarousel(
     '[data-packs-carousel]',
@@ -1681,12 +1444,13 @@ function initPacksDirectory() {
   );
 
   const closeInspector = () => {
-    const prevId = pinnedId;
+    const prevPackId = lastTriggerPackId;
     pinnedId = null;
     if (backdrop) backdrop.hidden = true;
-    renderCards();
-    if (prevId) {
-      const trigger = gridEl.querySelector(`[data-pin-pack="${prevId}"]`);
+    renderRows();
+    if (prevPackId) {
+      const candidates = Array.from(document.querySelectorAll(`[data-pin-pack="${prevPackId}"]`));
+      const trigger = candidates.find((el) => el.offsetParent !== null) || candidates[0];
       if (trigger) trigger.focus();
     }
   };
@@ -1699,27 +1463,28 @@ function initPacksDirectory() {
     const pack = GUARDRAIL_PACKS.find((p) => p.id === packId);
     if (!pack || !backdrop) return;
     pinnedId = packId;
+    lastTriggerPackId = packId;
     titleEl.textContent = pack.name;
-    metaEl.textContent = `Boundary: ${pack.boundary} · ${pack.runtimes} · ${pack.specNote}`;
+    metaEl.textContent = `Boundary: ${pack.boundary} · ${pack.status}`;
     summaryEl.textContent = pack.summary;
     precEl.textContent = pack.precedent;
     yamlEl.textContent = pack.yamlRule;
     hookEl.textContent = pack.tsHook;
     backdrop.hidden = false;
-    renderCards();
+    renderRows();
     if (closeBtn) closeBtn.focus();
   };
 
   const renderCats = (focusCat = null) => {
     catBar.innerHTML = PACK_CATEGORIES.map((c) => {
       const sel = c.id === activeCat;
-      return `<button type="button" class="stack-pill" role="tab" data-pack-cat="${c.id}" aria-selected="${sel}">${escapeHtml(c.label)}</button>`;
+      return `<button type="button" class="stack-tab" role="tab" data-pack-cat="${c.id}" aria-selected="${sel}">${escapeHtml(c.label)}</button>`;
     }).join('');
     catBar.querySelectorAll('[data-pack-cat]').forEach((btn) => {
       btn.addEventListener('click', () => {
         activeCat = btn.dataset.packCat;
         renderCats(activeCat);
-        renderCards();
+        renderRows();
       });
     });
     if (focusCat) {
@@ -1729,39 +1494,50 @@ function initPacksDirectory() {
     if (updateCatCarousel) window.requestAnimationFrame(updateCatCarousel);
   };
 
-  const renderCards = () => {
+  const pinSvg = `<svg class="pack-pin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 17v5M9 4h6l1 6 3 2v2H5v-2l3-2 1-6z" stroke-linejoin="round"/></svg>`;
+
+  const renderRows = () => {
     const visible = activeCat === 'all'
       ? GUARDRAIL_PACKS
       : GUARDRAIL_PACKS.filter((p) => p.category === activeCat);
-    gridEl.innerHTML = visible.map((p) => {
+
+    tableBody.innerHTML = visible.map((p) => {
       const isPinned = p.id === pinnedId;
       return `
-        <article class="pack-card${isPinned ? ' is-pinned' : ''}" data-pack-id="${p.id}">
-          <div class="pack-card-top">
-            <div class="pack-name-group">
-              <span class="pack-name">${escapeHtml(p.name)}</span>
-              <span class="pack-boundary">${escapeHtml(p.boundary)}</span>
+        <tr>
+          <td class="mono-cell"><strong>${escapeHtml(p.name)}</strong></td>
+          <td class="mono-cell">${escapeHtml(p.boundary)}</td>
+          <td>${escapeHtml(p.summary)} <span class="prose-muted">${escapeHtml(p.precedent)}</span></td>
+          <td class="mono-cell">${escapeHtml(p.status)}</td>
+          <td>
+            <button type="button" class="pack-pin-btn" data-pin-pack="${p.id}" data-pin-scope="table" aria-pressed="${isPinned}" aria-label="Inspect ${escapeHtml(p.name)} pack">
+              ${pinSvg}<span>${isPinned ? 'Pinned' : 'Inspect'}</span>
+            </button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    mobileList.innerHTML = visible.map((p) => {
+      const isPinned = p.id === pinnedId;
+      return `
+        <article class="pack-mobile-row">
+          <div class="pack-mobile-top">
+            <div>
+              <strong class="mono-cell">${escapeHtml(p.name)}</strong>
+              <span class="prose-muted"> (${escapeHtml(p.boundary)})</span>
             </div>
-            <button type="button" class="pack-pin-btn" data-pin-pack="${p.id}" aria-pressed="${isPinned}" aria-label="Pin and inspect ${escapeHtml(p.name)} pack">
-              <svg class="pack-pin-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <path d="M12 17v5M9 4h6l1 6 3 2v2H5v-2l3-2 1-6z" stroke-linejoin="round"/>
-              </svg>
-              <span>${isPinned ? 'Pinned' : 'Inspect'}</span>
+            <button type="button" class="pack-pin-btn" data-pin-pack="${p.id}" data-pin-scope="mobile" aria-pressed="${isPinned}" aria-label="Inspect ${escapeHtml(p.name)} pack">
+              ${pinSvg}<span>${isPinned ? 'Pinned' : 'Inspect'}</span>
             </button>
           </div>
-          <p class="pack-summary">${escapeHtml(p.summary)}</p>
-          <p class="pack-precedent">${escapeHtml(p.precedent)}</p>
-          <div class="pack-foot">
-            <span>${escapeHtml(p.runtimes)}</span>
-            <span>${escapeHtml(p.specNote)}</span>
-          </div>
+          <p class="prose-muted">${escapeHtml(p.summary)} ${escapeHtml(p.precedent)}</p>
         </article>
       `;
     }).join('');
 
-    gridEl.querySelectorAll('[data-pin-pack]').forEach((btn) => {
-      btn.addEventListener('click', (ev) => {
-        ev.stopPropagation();
+    document.querySelectorAll('[data-pin-pack]').forEach((btn) => {
+      btn.addEventListener('click', () => {
         openInspector(btn.dataset.pinPack);
       });
     });
@@ -1846,13 +1622,12 @@ function initPacksDirectory() {
   }
 
   renderCats();
-  renderCards();
+  renderRows();
 }
 
 initTheme();
 initHorizontalCarousel('[data-nav-carousel]', '[data-nav-track]', '[data-nav-prev]', '[data-nav-next]');
-initHorizontalCarousel('[data-stage-carousel]', '.stage-tabs', '[data-stage-prev]', '[data-stage-next]');
-initHeroStage();
+initCopyButtons();
 initLiveTool();
 initPacksDirectory();
 initStacks();

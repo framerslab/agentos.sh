@@ -1,21 +1,27 @@
 # GUARDS.md
 
-> Programmatic 5-boundary runtime guardrails (`guardInput()`, `guardToolCall()`, `guardToolOutput()`, `guardStream()`, `guardMemoryWrite()`) configured in code or from one optional, open `GUARDS.md` 1.0 policy file. `AGENTS.md` tells a coding agent how to work in your repository, and `llms.txt` helps an agent use your website. `GUARDS.md` holds the deterministic rules that middleware enforces directly inside the agent loop.
+> An open policy format and deterministic runtime contract for the checks that run around an AI agent. `llms.txt` indexes documentation for agents, `AGENTS.md` advises coding agents, and `GUARDS.md` defines the rules that deterministic host code enforces across five runtime boundaries (`guardInput()`, `guardToolCall()`, `guardToolOutput()`, `guardStream()`, `guardMemoryWrite()`). A model may answer a question inside a guardrail; host code decides when to ask, which answers are legal, and what each answer does.
 
-## Canonical URLs
+## Canonical Protocol Pages
 
-- [GUARDS.md homepage](https://guards.md/): Interactive five-boundary loop stage, live 256-character streaming holdback lab, declarative guardrail packs directory, multi-language SDK and coding-agent hooks, and verified CI benchmarks.
-- [Guardrail packs directory](https://guards.md/#packs): Eight data-only, tighten-only YAML rule packs pinned by SHA-256 in `guards.lock` with programmatic runtime hooks.
-- [Raw GUARDS.md template](https://guards.md/GUARDS.md): Clean 24-line Apache-2.0 YAML frontmatter and Markdown template ready to drop into any repository.
-- [Full specification (v1.0)](https://guards.md/spec/): Schema reference, boundary total orders, monotonic subfolder inheritance, streaming lookahead equivalence contract, 35 built-in preset categories, and known Tier-0 limits.
-- [TypeScript reference API docs](https://docs.agentos.sh/guards): Reference documentation for `createGuardPipeline()`, `guardStream()`, `createPiiGuard()`, `parseGuardsPolicy()`, and `createPremiseGuard()`.
+- [GUARDS.md overview](https://guards.md/): Deterministic vs. agentic control flow, five runtime boundaries, paired `AGENTS.md` and `GUARDS.md` starter, local 256-character streaming conformance verifier, runtime integrations, guardrail packs, and CI benchmark receipts.
+- [Full specification (v1.0)](https://guards.md/spec/): Seven Deterministic Guardrail Invariants, Bounded Oracle Contract, strict YAML schema, monotonic subfolder inheritance, 35 built-in presets, streaming partition equivalence, and session vault invariants.
+- [Frequently asked questions](https://guards.md/faq/): Direct answers on deterministic control flow, LLM-as-a-judge rules, safe bootstrap, coding-agent hooks, framework compatibility, and known Tier-0 limits.
+- [About and governance](https://guards.md/about/): Built and maintained by Framers Lab, Inc. under Apache-2.0, public RFC process, neutrality trigger, and relationship to `AGENTS.md` and `llms.txt`.
+- [Contact and security reporting](https://guards.md/contact/): GitHub issues, RFC proposals, Guardrail Pack PRs, and private vulnerability reporting.
 
-## Open-Source Implementations and Conformance
+## Raw Machine-Readable Files
 
-- [TypeScript runtime, Node CLI, Python 3.9+ stdlib port, and coding-agent hooks](https://github.com/framerslab/agentos): Reference middleware (`@framers/agentos/safety/guardrails`), zero-dep `packages/guards-cli`, pure-stdlib `packages/guards-md-py`, and GitHub Action under Apache-2.0.
-- [Cross-language conformance fixtures](https://github.com/framerslab/agentos/blob/master/conformance/guards-md-v1/fixtures.json): Shared JSON vectors verified in CI across TypeScript, Node CLI, and Python.
+- [Raw GUARDS.md template](https://guards.md/GUARDS.md): 24-line Apache-2.0 default policy file served as `text/markdown`.
+- [Raw AGENTS.md template](https://guards.md/AGENTS.md): Companion advisory file for coding agents served as `text/markdown`.
+- [JSON Schema (Draft 2020-12)](https://guards.md/schemas/guards-md-v1.schema.json): Strict frontmatter schema for IDE and CI validation.
 
-## Open Benchmark Receipts
+## Open-Source Repository and Reference Implementations
+
+- [Standard repository (Apache-2.0)](https://github.com/framerslab/guards.md): Specification, JSON Schema, language-neutral conformance fixtures (`conformance/guards-md-v1/fixtures.json`), pure Python 3.11+ stdlib port (`packages/guards-md-py`), zero-dep Node 18+ CLI (`packages/guards-cli`), and composite GitHub Action (`packages/guards-action`).
+- [Recommended TypeScript reference runtime (`@framers/agentos`)](https://docs.agentos.sh/guards): Reference `createGuardPipeline()`, `guardStream()`, `createPiiGuard()`, `parseGuardsPolicy()`, and `createPremiseGuard()` implementation.
+
+## Verified CI Benchmark Receipts
 
 - [Streaming split-chunk PII & secret benchmark (338 CI cases)](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/streaming-pii-secret-redaction.json)
 - [Cross-library false-premise memory benchmark (32 traps)](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/cross-library-premise-guard.json)
@@ -23,4 +29,4 @@
 
 ## Maintainer
 
-Framers Lab, Inc. wrote `GUARDS.md` 1.0 and maintains it under the Apache-2.0 license.
+Built and maintained by Framers Lab, Inc. under the Apache-2.0 license.
