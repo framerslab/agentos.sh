@@ -34,10 +34,10 @@ const WORKED_EXAMPLES: readonly WorkedExample[] = [
   {
     id: 'claude-hook',
     title: 'Stop a coding agent reading .env',
-    subtitle: 'Claude Code and Codex PreToolUse hook',
+    subtitle: 'Claude Code PreToolUse file-tool hook',
     filename: '.claude/hooks/guards-deny-paths.mjs',
-    dependsOn: 'Depends on: Node 18+ (zero external packages; runs in Claude Code and Codex hooks)',
-    code: `// Wire under "PreToolUse" in .claude/settings.json or .codex/hooks.json for file tools:
+    dependsOn: 'Depends on: Claude Code, Node 18+ (zero external packages)',
+    code: `// Wire under "PreToolUse" in .claude/settings.json for file tools:
 // { "matcher": "Read|Edit|Write", "hooks": [{ "type": "command", "command": "node .claude/hooks/guards-deny-paths.mjs" }] }
 // Enforce shell/Bash file restrictions with an OS or container sandbox alongside this file-tool hook.
 import { readFileSync } from 'node:fs';
@@ -103,6 +103,8 @@ from presidio_analyzer import AnalyzerEngine
 from presidio_anonymizer import AnonymizerEngine
 
 ALLOWED_TOP_KEYS = {"guards_spec", "mode", "allow_subdir_relax", "boundaries", "pii_redaction", "premise_guard"}
+ALLOWED_BOUNDARY_KEYS = {"input", "tool_call", "tool_output", "stream_output", "memory_write"}
+ALLOWED_INPUT_ACTIONS = {"off", "flag", "redact", "block"}
 
 raw = Path("GUARDS.md").read_text(encoding="utf-8")
 parts = raw.split("---", 2)
@@ -110,9 +112,11 @@ if len(parts) < 3:
     raise RuntimeError("Missing YAML frontmatter in GUARDS.md")
 frontmatter = yaml.safe_load(parts[1]) or {}
 unknown = set(frontmatter) - ALLOWED_TOP_KEYS
-if frontmatter.get("guards_spec") != "1.0" or unknown:
-    raise RuntimeError(f"Invalid GUARDS.md frontmatter (unknown keys: {sorted(unknown)})")
-input_action = frontmatter["boundaries"]["input"]
+boundaries = frontmatter.get("boundaries") or {}
+unknown_boundaries = set(boundaries) - ALLOWED_BOUNDARY_KEYS
+input_action = boundaries.get("input", "off")
+if frontmatter.get("guards_spec") != "1.0" or unknown or unknown_boundaries or input_action not in ALLOWED_INPUT_ACTIONS:
+    raise RuntimeError("Invalid GUARDS.md frontmatter")
 
 analyzer = AnalyzerEngine()
 anonymizer = AnonymizerEngine()
@@ -158,13 +162,44 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
+type Boundaries struct {
+	Input        string \`yaml:"input"\`
+	ToolCall     string \`yaml:"tool_call"\`
+	ToolOutput   string \`yaml:"tool_output"\`
+	StreamOutput string \`yaml:"stream_output"\`
+	MemoryWrite  string \`yaml:"memory_write"\`
+}
+
+type PiiRedaction struct {
+	Enabled          *bool               \`yaml:"enabled"\`
+	Presets          []string            \`yaml:"presets"\`
+	Style            string              \`yaml:"style"\`
+	CodeDiffImmunity *bool               \`yaml:"code_diff_immunity"\`
+	HoldbackChars    int                 \`yaml:"holdback_chars"\`
+	MaxTokenChars    int                 \`yaml:"max_token_chars"\`
+	MaxBlockChars    int                 \`yaml:"max_block_chars"\`
+	VaultEnabled     *bool               \`yaml:"vault_enabled"\`
+	VaultAllowTools  map[string][]string \`yaml:"vault_allow_tools"\`
+	DenyPaths        []string            \`yaml:"deny_paths"\`
+	Allowlist        []string            \`yaml:"allowlist"\`
+	Denylist         []string            \`yaml:"denylist"\`
+}
+
+type PremiseGuard struct {
+	Enabled       *bool   \`yaml:"enabled"\`
+	CueGate       *bool   \`yaml:"cue_gate"\`
+	MinConfidence float64 \`yaml:"min_confidence"\`
+	Revisions     int     \`yaml:"revisions"\`
+	FailOpen      *bool   \`yaml:"fail_open"\`
+}
+
 type Policy struct {
-	GuardsSpec       string            \`yaml:"guards_spec"\`
-	Mode             string            \`yaml:"mode"\`
-	AllowSubdirRelax bool              \`yaml:"allow_subdir_relax"\`
-	Boundaries       map[string]string \`yaml:"boundaries"\`
-	PiiRedaction     map[string]any    \`yaml:"pii_redaction"\`
-	PremiseGuard     map[string]any    \`yaml:"premise_guard"\`
+	GuardsSpec       string       \`yaml:"guards_spec"\`
+	Mode             string       \`yaml:"mode"\`
+	AllowSubdirRelax bool         \`yaml:"allow_subdir_relax"\`
+	Boundaries       Boundaries   \`yaml:"boundaries"\`
+	PiiRedaction     PiiRedaction \`yaml:"pii_redaction"\`
+	PremiseGuard     PremiseGuard \`yaml:"premise_guard"\`
 }
 
 var secretPattern = regexp.MustCompile(\`(?:sk-(?:proj-)?[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36})\`)
@@ -187,22 +222,38 @@ func LoadPolicy(path string) (Policy, error) {
 	if pol.GuardsSpec != "1.0" {
 		return Policy{}, fmt.Errorf("unsupported guards_spec %q", pol.GuardsSpec)
 	}
+	switch pol.Mode {
+	case "", "enforce", "dry-run":
+	default:
+		return Policy{}, fmt.Errorf("unsupported mode %q", pol.Mode)
+	}
+	switch pol.Boundaries.Input {
+	case "", "off", "flag", "redact", "block":
+	default:
+		return Policy{}, fmt.Errorf("unsupported boundaries.input %q", pol.Boundaries.Input)
+	}
 	return pol, nil
 }
 
 func WrapInput(pol Policy, next http.Handler) http.Handler {
-	action := pol.Boundaries["input"]
+	const maxBody = 1 << 20
+	action := pol.Boundaries.Input
+	enforce := pol.Mode == "" || pol.Mode == "enforce"
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		body, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
+		body, err := io.ReadAll(io.LimitReader(r.Body, maxBody+1))
 		if err != nil {
 			http.Error(w, "read error", http.StatusBadRequest)
 			return
 		}
-		if action == "block" && secretPattern.Match(body) {
+		if int64(len(body)) > maxBody {
+			http.Error(w, "request body too large", http.StatusRequestEntityTooLarge)
+			return
+		}
+		if enforce && action == "block" && secretPattern.Match(body) {
 			http.Error(w, "Blocked by GUARDS.md boundaries.input", http.StatusUnprocessableEntity)
 			return
 		}
-		if action == "redact" {
+		if enforce && action == "redact" {
 			body = secretPattern.ReplaceAll(body, []byte("[SECRET_REDACTED]"))
 		}
 		r.Body = io.NopCloser(bytes.NewReader(body))
