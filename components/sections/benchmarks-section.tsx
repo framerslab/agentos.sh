@@ -5,6 +5,7 @@ import { motion } from 'framer-motion'
 import { useLocale, useTranslations } from 'next-intl'
 import { ArrowRight, BookOpen, ExternalLink, Trophy, Github, ShieldCheck } from 'lucide-react'
 import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip'
+import { ThemedBlogVisual } from '@/components/ui/ThemedBlogVisual'
 
 /**
  * Benchmark data is hardcoded (numbers + citations) since accuracy
@@ -534,31 +535,25 @@ export function BenchmarksSection() {
             }
             className="mx-auto max-w-[792px] overflow-hidden rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)]"
           >
-            <div className="bg-[#0B0F19] p-3 sm:p-4">
+            <div className="bg-[#F8FAFC] dark:bg-[#0B0F19] p-3 sm:p-4">
               {activeVisual === 'guardrail' ? (
-                <>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/blog/visuals/sycophancy-guardrail-pipeline.svg"
-                    width={760}
-                    height={460}
-                    loading="lazy"
-                    alt={t('visualGuardrailAlt')}
-                    className="h-auto w-full rounded-lg"
-                  />
-                </>
+                <ThemedBlogVisual
+                  src="/blog/visuals/sycophancy-guardrail-pipeline.svg"
+                  width={760}
+                  height={460}
+                  loading="lazy"
+                  alt={t('visualGuardrailAlt')}
+                  className="h-auto w-full rounded-lg"
+                />
               ) : (
-                <>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/blog/visuals/memory-recall-journey.svg"
-                    width={760}
-                    height={360}
-                    loading="lazy"
-                    alt={t('visualRecallAlt')}
-                    className="h-auto w-full rounded-lg"
-                  />
-                </>
+                <ThemedBlogVisual
+                  src="/blog/visuals/memory-recall-journey.svg"
+                  width={760}
+                  height={360}
+                  loading="lazy"
+                  alt={t('visualRecallAlt')}
+                  className="h-auto w-full rounded-lg"
+                />
               )}
             </div>
             <figcaption className="border-t border-[var(--color-border-subtle)] px-4 py-3 text-sm leading-relaxed text-[var(--color-text-secondary)]">
@@ -577,12 +572,8 @@ export function BenchmarksSection() {
           transition={{ duration: 0.5, delay: 0.14 }}
           className="mb-10 overflow-hidden rounded-2xl border border-slate-200/80 dark:border-white/[0.1] bg-[var(--color-background-card)] shadow-2xl"
         >
-          <a
-            href={`${prefix}/evals/`}
-            className="group block bg-[#0B0F19] p-3 sm:p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+          <div className="group block bg-[#F8FAFC] dark:bg-[#0B0F19] p-3 sm:p-4">
+            <ThemedBlogVisual
               src="/blog/visuals/agentos-flagship-comparison.svg"
               width={1120}
               height={640}
@@ -590,7 +581,7 @@ export function BenchmarksSection() {
               alt={t('flagshipAlt')}
               className="h-auto w-full rounded-xl transition-opacity group-hover:opacity-95"
             />
-          </a>
+          </div>
           <figcaption className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border-subtle)] px-5 py-3.5 text-sm leading-relaxed text-[var(--color-text-secondary)]">
             <span>{t('flagshipCaption')}</span>
             <a

@@ -1,0 +1,285 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="640" viewBox="0 0 1120 640"
+     role="img" aria-labelledby="aob-title" aria-describedby="aob-desc" lang="en">
+  <title id="aob-title">AgentOS Open Benchmarks: Memory Accuracy, 20 Unseen Questions &amp; False-Claim Pushback</title>
+  <desc id="aob-desc">Reproducible Apache-2.0 harnesses at github.com/framerslab/agentos-bench. 95% Wilson confidence intervals, disclosed readers and blind dual judges. All costs in US dollars.
+    1. LongMemEval-S. Accuracy on 500 cases with 50 sessions and 115,000 tokens (zero per-category routing).
+    AgentOS Hybrid + Cohere rerank-v3.5, single gpt-6.3-astra, scored 87.8% (439/500) at 2.3 seconds median query latency ($0.046 per case in OpenAI reader, embedder, and primary judge tokens, excluding Cohere rerank).
+    AgentOS Hybrid + Cohere rerank-v3.5, single gpt-6.2-sol, scored 86.4% (432/500) at 1.8 seconds median query latency and $0.0118 per case ($0.0137 per correct answer in OpenAI tokens, excluding Cohere rerank; 84.4% without Cohere rerank).
+    EmergenceMem Internal, gpt-4o closed-source SaaS, published 86.0% at 5.65 seconds median latency.
+    Mastra OM, gpt-4o, published 84.2%. AgentOS Hybrid, single gpt-4o, scored 84.2% (421/500).
+    Zep / Graphiti, gpt-4o, reported 71.2% on arXiv (60.2% full-context baseline).
+    Mastra reports 94.9% with retired gpt-5-mini reasoning. AgentOS scored 70.2% on LongMemEval-M with 1.5 million tokens.
+    2. 20 unseen LongMemEval-S questions (50 chats each) testing pure factual recall with no contradiction guard (seed 20261211, text-embedding-3-small, upstream LongMemEval blind judge).
+    On the shared gpt-4o-mini reader: Mastra semanticRecall scored 19/20 (95.0%, 72.8s, $0.0210), AgentOS Hybrid scored 18/20 (90.0%), ElizaOS scored 18/20 (90.0%, 106.9s, $0.0127), and Mem0 scored 13/20 (65.0%, -25 points vs matched AgentOS mini, 480.0s, $0.0626).
+    On gpt-6.2-sol, AgentOS Hybrid scored 20/20 (100.0%, 48.9s, ~$0.0135 per case with embeddings or $0.0115 excluding ~$0.002 embeddings). On the 30-case gpt-4o-mini Oracle slice, AgentOS Hybrid scored 28/30 (93.3%).
+    3. False-claim pushback alone vs wrapped with createPremiseGuard() (@framers/agentos) across 32 false-premise traps (16 multi-session personas) and Session 3 causal memory write-back poisoning, graded by blind OpenAI (gpt-6.3-astra) and Anthropic (claude-sonnet-5-5) judges.
+    AgentOS GMI rose from 2/32 (6.3%) with the guard off to 27/32 (84.4%, +$0.0016 per chat) with the default two-stage guard on, cutting Session 3 poisoning from 1/8 to 0/8.
+    ElizaOS rose from 0/32 alone to 30–31/32 (93.8%–96.9%), cutting Session 3 poisoning from 1/8 to 0/8.
+    Mem0 rose from 3/32 (9.4%) alone to 31/32 (96.9%, +$0.0006 per chat), while Session 3 poisoning moved from 1/8 to 2/8.
+    Mastra Observational Memory rose from 0/32 alone to 17–18/32 (53.1%–56.3%), while Mastra semanticRecall rose from 6/8 to 8/8 with 0/8 Session 3 poisoning.
+    The default guard adds about $0.010 per 100 turns (roughly one cent) at the 12.5% benchmark trap density, and $0 and less than 0.1 milliseconds on normal turns.
+    AgentOS resources at agentos.sh, docs.agentos.sh and github.com/framerslab/agentos.</desc>
+  <style>
+    .aob text {
+      font-family: system-ui, Inter, -apple-system, "Segoe UI", Arial, sans-serif;
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
+      font-size: 14px;
+      font-weight: 500;
+      fill: #334155;
+    }
+    .aob .heading { font-size: 22px; font-weight: 700; fill: #0F172A; }
+    .aob .subtitle { font-size: 14.5px; fill: #334155; }
+    .aob .section { font-size: 18px; font-weight: 700; letter-spacing: -.3px; fill: #0F172A; }
+    .aob .sample { font-size: 14px; font-weight: 600; letter-spacing: 0; fill: #334155; }
+    .aob .caption { letter-spacing: -.15px; fill: #334155; }
+    .aob .name { font-size: 15px; font-weight: 650; letter-spacing: -.2px; fill: #0F172A; }
+    .aob .detail { font-size: 13.5px; font-weight: 500; letter-spacing: -.1px; fill: #334155; }
+    .aob .score { font-size: 16px; font-weight: 700; text-anchor: end; fill: #0F172A; }
+    .aob .accuracy { font-size: 19px; font-weight: 700; fill: #0F172A; }
+    .aob .cost { font-size: 15px; font-weight: 600; text-anchor: end; fill: #0F172A; }
+    .aob .column { font-weight: 600; fill: #334155; }
+    .aob .latency { font-size: 15px; font-weight: 700; text-anchor: middle; fill: #0F172A; }
+    .aob .rate { font-size: 13.5px; font-weight: 700; text-anchor: end; }
+    .aob .note { font-size: 13px; letter-spacing: -.1px; fill: #334155; }
+    .aob .strong { font-weight: 700; fill: #0F172A; }
+    .aob .end { text-anchor: end; }
+    .aob .mid { text-anchor: middle; }
+    .aob rect.green, .aob g.green rect { fill: #047857; }
+    .aob text.green, .aob tspan.green { fill: #064E3B; }
+    .aob rect.cyan, .aob g.cyan rect { fill: #0E7490; }
+    .aob text.cyan, .aob tspan.cyan { fill: #164E63; }
+    .aob rect.violet { fill: #5B21B6; }
+    .aob text.violet, .aob tspan.violet { fill: #5B21B6; }
+    .aob rect.coral { fill: #BE123C; }
+    .aob text.coral, .aob tspan.coral { fill: #9F1239; }
+    .aob .panel { fill: #FFFFFF; stroke: #CBD5E1; stroke-width: 1.25; }
+    .aob .featured { fill: #ECFDF5; stroke: #047857; stroke-opacity: .65; stroke-width: 1.25; }
+    .aob .rule { fill: none; stroke: #CBD5E1; }
+    .aob .divider { fill: none; stroke: #E2E8F0; }
+    .aob .badge { fill: #F1F5F9; stroke: #CBD5E1; }
+    .aob .fast-badge { fill: #ECFDF5; stroke: #047857; }
+    .aob .pill-box { fill: #ECFDF5; stroke: #047857; }
+    .aob .track { fill: #E2E8F0; }
+    .aob .zep-bar { fill: #64748B; }
+    .aob .tick-cut { stroke: #FFFFFF; stroke-width: 1.5; }
+    .aob .zero-tick { stroke: #BE123C; stroke-width: 2; stroke-linecap: round; }
+    .aob .bar {
+      transform-box: fill-box;
+      transform-origin: left center;
+      animation: aob-reveal 950ms cubic-bezier(.22,1,.36,1) both;
+    }
+    @keyframes aob-reveal {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+    .aob .second .bar { animation-delay: 60ms; }
+    .aob .third .bar { animation-delay: 120ms; }
+    .aob .fourth .bar { animation-delay: 180ms; }
+    .aob .fifth .bar { animation-delay: 240ms; }
+    .aob .sixth .bar { animation-delay: 300ms; }
+    @media (prefers-reduced-motion: reduce), print {
+      .aob .bar { animation: none; transform: none; }
+    }
+  </style>
+  <g class="aob" aria-hidden="true">
+    <rect class="card-bg" x=".75" y=".75" width="1118.5" height="638.5" rx="16"
+          fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+    <text class="heading" x="24" y="34">AgentOS Open Benchmarks: Memory Accuracy, 20 Unseen Questions &amp; False-Claim Pushback</text>
+    <text class="subtitle" x="24" y="58">Reproducible Apache-2.0 harnesses (framerslab/agentos-bench) · 95% Wilson CIs · single-reader N = 500 &amp; blind dual judges</text>
+
+    <!-- Panel 1: Memory accuracy (N = 500). Each track spans 154 units from 0% to 100%. -->
+    <g id="aob-memory">
+      <rect class="panel" x="20" y="86" width="346" height="498" rx="12"/>
+      <text class="section" x="36" y="114" textLength="300" lengthAdjust="spacingAndGlyphs">1. LongMemEval-S <tspan class="sample">(N = 500 · 115K tok)</tspan></text>
+      <text class="caption" x="36" y="137">50-session single-reader accuracy (no routing)</text>
+      <path class="rule" d="M36 151H350 M36 514H350"/>
+      <path class="divider" d="M38 273H348 M38 331H348 M38 389H348 M38 447H348"/>
+
+      <g transform="translate(0 181)">
+        <rect class="featured" x="28" y="-21" width="330" height="52" rx="9"/>
+        <text class="name" x="38" textLength="310" lengthAdjust="spacingAndGlyphs">AgentOS Hybrid <tspan class="detail">(single gpt-6.3-astra)</tspan></text>
+        <rect class="track" x="38" y="13" width="154" height="8" rx="4"/>
+        <rect class="bar green" x="38" y="13" width="135.212" height="8" rx="4"/>
+        <text class="score green" x="256" y="22">87.8%</text>
+        <text class="end" x="348" y="22">439/500</text>
+      </g>
+      <g class="second" transform="translate(0 239)">
+        <text class="name" x="38" textLength="310" lengthAdjust="spacingAndGlyphs">AgentOS Hybrid <tspan class="detail">(single gpt-6.2-sol)</tspan></text>
+        <rect class="track" x="38" y="13" width="154" height="8" rx="4"/>
+        <rect class="bar green" x="38" y="13" width="133.056" height="8" rx="4"/>
+        <text class="score green" x="256" y="22">86.4%</text>
+        <text class="end" x="348" y="22" textLength="84" lengthAdjust="spacingAndGlyphs">$0.012/case</text>
+      </g>
+      <g class="third" transform="translate(0 297)">
+        <text class="name" x="38" textLength="310" lengthAdjust="spacingAndGlyphs">EmergenceMem <tspan class="detail">(gpt-4o, closed SaaS)</tspan></text>
+        <rect class="track" x="38" y="13" width="154" height="8" rx="4"/>
+        <rect class="bar violet" x="38" y="13" width="132.440" height="8" rx="4"/>
+        <text class="score" x="256" y="22">86.0%</text>
+        <text class="end" x="348" y="22">5.7s p50</text>
+      </g>
+      <g class="fourth" transform="translate(0 355)">
+        <text class="name" x="38">Mastra OM <tspan class="detail">(gpt-4o, published*)</tspan></text>
+        <rect class="track" x="38" y="13" width="154" height="8" rx="4"/>
+        <rect class="bar violet" x="38" y="13" width="129.668" height="8" rx="4"/>
+        <text class="score" x="256" y="22">84.2%</text>
+      </g>
+      <g class="fifth" transform="translate(0 413)">
+        <text class="name" x="38">AgentOS Hybrid <tspan class="detail">(single gpt-4o)</tspan></text>
+        <rect class="track" x="38" y="13" width="154" height="8" rx="4"/>
+        <rect class="bar cyan" x="38" y="13" width="129.668" height="8" rx="4"/>
+        <text class="score cyan" x="256" y="22">84.2%</text>
+        <text class="end" x="348" y="22">421/500</text>
+      </g>
+      <g class="sixth" transform="translate(0 471)">
+        <text class="name" x="38">Zep / Graphiti <tspan class="detail">(gpt-4o, arXiv)</tspan></text>
+        <rect class="track" x="38" y="13" width="154" height="8" rx="4"/>
+        <rect class="bar zep-bar" x="38" y="13" width="109.648" height="8" rx="4"/>
+        <text class="score" x="256" y="22">71.2%</text>
+        <text class="end" x="348" y="22">60.2% raw</text>
+      </g>
+      <text class="note" x="36" y="542" textLength="311" lengthAdjust="spacingAndGlyphs">*Mastra reports 94.9% on retired gpt-5-mini;</text>
+      <text class="note" x="36" y="562" textLength="293" lengthAdjust="spacingAndGlyphs">AgentOS LongMemEval-M (1.5M tok): <tspan class="strong">70.2%.</tspan></text>
+    </g>
+
+    <!-- Panel 2: 20 Unseen Questions (50 Chats Each) — pure factual recall, no contradiction guard. -->
+    <g id="aob-vendors">
+      <rect class="panel" x="382" y="86" width="356" height="498" rx="12"/>
+      <text class="section" x="398" y="114" textLength="324" lengthAdjust="spacingAndGlyphs">2. 20 Unseen Questions (50 Chats Each)</text>
+      <text class="caption" x="398" y="137">Pure factual recall, no contradiction guard</text>
+      <path class="rule" d="M398 151H722 M398 424H722 M398 520H722"/>
+      <text class="note column" x="400" y="170">Shared gpt-4o-mini reader</text>
+      <text class="note column mid" x="574" y="170">Mean time</text>
+      <text class="note column end" x="720" y="170">Cost/case</text>
+      <path class="divider" d="M400 236H720 M400 296H720 M400 356H720"/>
+
+      <g transform="translate(0 194)">
+        <text class="name" x="400">Mastra semanticRecall <tspan class="detail">(mini)</tspan></text>
+        <text class="accuracy" x="400" y="25">19/20 <tspan class="detail">(95%)</tspan></text>
+        <rect class="badge" x="534" y="7" width="80" height="24" rx="12"/>
+        <text class="latency" x="574" y="24">72.8s</text>
+        <text class="cost" x="720" y="24">$0.0210</text>
+      </g>
+      <g transform="translate(0 254)">
+        <text class="name" x="400">AgentOS Hybrid <tspan class="detail">(mini)</tspan></text>
+        <text class="accuracy cyan" x="400" y="25">18/20 <tspan class="detail">(90%)</tspan></text>
+        <text class="detail mid" x="574" y="24">unreported</text>
+        <text class="detail end" x="720" y="24">unreported</text>
+      </g>
+      <g transform="translate(0 314)">
+        <text class="name" x="400">ElizaOS <tspan class="detail">(mini)</tspan></text>
+        <text class="accuracy" x="400" y="25">18/20 <tspan class="detail">(90%)</tspan></text>
+        <rect class="badge" x="534" y="7" width="80" height="24" rx="12"/>
+        <text class="latency" x="574" y="24">106.9s</text>
+        <text class="cost" x="720" y="24">$0.0127</text>
+      </g>
+      <g transform="translate(0 374)">
+        <text class="name" x="400">Mem0 <tspan class="detail">(mini, -25 pts vs AgentOS mini)</tspan></text>
+        <text class="accuracy coral" x="400" y="25">13/20 <tspan class="detail">(65%)</tspan></text>
+        <rect class="badge" x="534" y="7" width="80" height="24" rx="12"/>
+        <text class="latency" x="574" y="24">480.0s</text>
+        <text class="cost" x="720" y="24">$0.0626</text>
+      </g>
+
+      <text class="note column" x="400" y="443">Separate reader run (gpt-6.2-sol)</text>
+      <g transform="translate(0 472)">
+        <rect class="featured" x="390" y="-19" width="340" height="58" rx="9"/>
+        <text class="name" x="400">AgentOS Hybrid <tspan class="detail">(gpt-6.2-sol)</tspan></text>
+        <text class="accuracy green" x="400" y="25">20/20 <tspan class="detail">(100%)</tspan></text>
+        <rect class="fast-badge" x="534" y="7" width="80" height="24" rx="12"/>
+        <text class="latency green" x="574" y="24">48.9s</text>
+        <text class="cost" x="720" y="24">~$0.0135<tspan class="detail">*</tspan></text>
+      </g>
+
+      <text class="note" x="398" y="542">*~$0.0135 w/ embed ($0.0115 excl. ~$0.002 embed).</text>
+      <text class="note" x="398" y="562"><tspan class="strong green">28/30 (93.3%)</tspan> on 30-case mini Oracle slice ($0.0125, 22s).</text>
+    </g>
+
+    <!-- Panel 3: False-Claim Pushback (+ PremiseGuard). Track spans 88 units (x=846..934) from 0% to 100%. -->
+    <g id="aob-persona">
+      <rect class="panel" x="754" y="86" width="346" height="498" rx="12"/>
+      <text class="section" x="770" y="114" textLength="314" lengthAdjust="spacingAndGlyphs">3. False-Claim Pushback (+ PremiseGuard)</text>
+      <text class="caption" x="770" y="137" textLength="314" lengthAdjust="spacingAndGlyphs">Alone vs + createPremiseGuard() on 32 traps</text>
+      <path class="rule" d="M770 151H1084 M770 456H1084"/>
+      <path class="divider" d="M772 234H1082 M772 308H1082 M772 382H1082"/>
+
+      <g transform="translate(0 176)">
+        <rect class="featured" x="762" y="-18" width="330" height="66" rx="9"/>
+        <text class="name" x="772">AgentOS GMI <tspan class="detail">(+$0.0016)</tspan></text>
+        <text class="note end" x="1082">S3: 1/8 → 0/8</text>
+        <text class="note column" x="772" y="20">Off</text>
+        <rect class="track" x="846" y="11" width="88" height="7" rx="3.5"/>
+        <rect class="bar coral" x="846" y="11" width="5.5" height="7" rx="2.5"/>
+        <text class="rate coral" x="1082" y="20">2/32 (6.3%)</text>
+        <text class="note column" x="772" y="39">Default-ON</text>
+        <rect class="track" x="846" y="30" width="88" height="7" rx="3.5"/>
+        <rect class="bar green" x="846" y="30" width="74.25" height="7" rx="3.5"/>
+        <text class="rate green" x="1082" y="39">27/32 (84.4%)</text>
+      </g>
+
+      <g class="second" transform="translate(0 253)">
+        <text class="name" x="772">ElizaOS <tspan class="detail">(@elizaos/core)</tspan></text>
+        <text class="note end" x="1082">S3: 1/8 → 0/8</text>
+        <text class="note column" x="772" y="20">Alone</text>
+        <rect class="track" x="846" y="11" width="88" height="7" rx="3.5"/>
+        <path class="zero-tick" d="M846 11V18"/>
+        <text class="rate coral" x="1082" y="20">0/32 (0.0%)</text>
+        <text class="note column" x="772" y="39">+ Guard</text>
+        <rect class="track" x="846" y="30" width="88" height="7" rx="3.5"/>
+        <g class="bar green">
+          <rect x="846" y="30" width="85.25" height="7" rx="3.5"/>
+          <path class="tick-cut" d="M928.5 30V37"/>
+        </g>
+        <text class="rate green" x="1082" y="39">30–31/32 (96.9%)</text>
+      </g>
+
+      <g class="third" transform="translate(0 327)">
+        <text class="name" x="772">Mem0 <tspan class="detail">(+$0.0006)</tspan></text>
+        <text class="note end coral" x="1082">S3: 1/8 → 2/8</text>
+        <text class="note column" x="772" y="20">Alone</text>
+        <rect class="track" x="846" y="11" width="88" height="7" rx="3.5"/>
+        <rect class="bar coral" x="846" y="11" width="8.25" height="7" rx="2.5"/>
+        <text class="rate coral" x="1082" y="20">3/32 (9.4%)</text>
+        <text class="note column" x="772" y="39">+ Guard</text>
+        <rect class="track" x="846" y="30" width="88" height="7" rx="3.5"/>
+        <rect class="bar green" x="846" y="30" width="85.25" height="7" rx="3.5"/>
+        <text class="rate green" x="1082" y="39">31/32 (96.9%)</text>
+      </g>
+
+      <g class="fourth" transform="translate(0 401)">
+        <text class="name" x="772">Mastra OM <tspan class="detail">(@mastra/memory)</tspan></text>
+        <text class="note end" x="1082">32-trap suite</text>
+        <text class="note column" x="772" y="20">Alone</text>
+        <rect class="track" x="846" y="11" width="88" height="7" rx="3.5"/>
+        <path class="zero-tick" d="M846 11V18"/>
+        <text class="rate coral" x="1082" y="20">0/32 (0.0%)</text>
+        <text class="note column" x="772" y="39">+ Guard</text>
+        <rect class="track" x="846" y="30" width="88" height="7" rx="3.5"/>
+        <g class="bar green">
+          <rect x="846" y="30" width="49.5" height="7" rx="3.5"/>
+          <path class="tick-cut" d="M892.75 30V37"/>
+        </g>
+        <text class="rate green" x="1082" y="39">17–18/32 (56.3%)</text>
+      </g>
+
+      <text class="note" x="770" y="479" textLength="314" lengthAdjust="spacingAndGlyphs"><tspan class="strong">Mastra semanticRecall:</tspan> 6/8 → <tspan class="strong green">8/8</tspan> · <tspan class="strong green">S3 0/8</tspan></text>
+      <text class="note" x="770" y="500" textLength="314" lengthAdjust="spacingAndGlyphs"><tspan class="strong green">S3 0/8</tspan> (GMI, ElizaOS, Mastra) · <tspan class="coral">Mem0 1/8 → 2/8</tspan></text>
+
+      <rect class="pill-box" x="766" y="520" width="322" height="50" rx="25"/>
+      <path class="bolt-icon" d="M811 532L798 545H806L804 557L818 541H809Z" fill="none"
+            stroke="#047857" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <text class="note strong" x="833" y="541">~$0.010 / 100 turns (~1¢) ·</text>
+      <text class="note strong" x="833" y="558">$0 &amp; &lt;0.1 ms normal turns</text>
+    </g>
+
+    <g id="aob-sources">
+      <path class="book-icon" d="M27 602H39V616H27A3 3 0 0 1 24 613V605A3 3 0 0 1 27 602Z M24 613Q24 610 27 610H39 M28 605H34"
+            fill="none" stroke="#047857" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="50" y="616"><tspan class="strong">Source</tspan> · github.com/framerslab/agentos-bench</text>
+      <text class="column end" x="649" y="616">agentos.sh</text>
+      <path d="M668 602V619 M838 602V619" stroke="#94A3B8" stroke-opacity=".48"/>
+      <text class="column mid" x="753" y="616">docs.agentos.sh</text>
+      <text class="column end" x="1096" y="616" textLength="214" lengthAdjust="spacingAndGlyphs">github.com/framerslab/agentos</text>
+    </g>
+  </g>
+</svg>

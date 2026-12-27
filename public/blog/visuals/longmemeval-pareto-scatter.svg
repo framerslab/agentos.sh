@@ -4,8 +4,8 @@
   <desc id="lme-desc">All six systems used the same 20 unseen 50-session cases, text-embedding-3-small, and the upstream LongMemEval blind judge.
     AgentOS rows ran gpt-6.2-sol (18/20 on gpt-4o-mini; 28/30 at 22.0s and $0.0125 on n = 30); Mastra Memory (semanticRecall), ElizaOS, and Mem0 ran gpt-4o-mini.
     Lower cost is to the left, higher accuracy is up, and smaller bubbles indicate lower latency.
-    AgentOS Hybrid scored 100% (20/20), 48.9 seconds and $0.0115 per case.
-    Its cost excludes about 250 embedding calls (about $0.002 per case). All other costs include embeddings.
+    AgentOS Hybrid scored 100% (20/20), 48.9 seconds and ~$0.0135 per case including embeddings ($0.0115 excluding ~$0.002 embeddings).
+    ElizaOS had the lowest cost at $0.0127 per case.
     Mastra Memory (semanticRecall) achieved 95% (19/20), 72.8 seconds and $0.0210 per case.
     AgentOS GMI + Entity Graph achieved 95% (19/20), 156.7 seconds and $0.0127 per case.
     Two bubbles nearly coincide at 90% (18/20). AgentOS Dense GMI, the outer ring, took 118.0 seconds at $0.0126 per case.
@@ -95,7 +95,7 @@
     <path d="M80 90V80H90 M80 80L91 91" fill="none" stroke="#34D399" stroke-width="2"
           stroke-linejoin="round" stroke-linecap="round"/>
     <text class="target" x="100" y="91">Faster · Cheaper · Higher Accuracy</text>
-    <rect x="78" y="104" width="144" height="47" rx="8" fill="#34D399" fill-opacity=".05"
+    <rect x="78" y="104" width="148" height="47" rx="8" fill="#34D399" fill-opacity=".05"
           stroke="#34D399" stroke-opacity=".72" stroke-width="1.25" stroke-dasharray="5 4"/>
     <path d="M78 162H722" fill="none" stroke="#94C8D8" stroke-width="1.5" stroke-opacity=".72" stroke-dasharray="6 5"/>
 
@@ -128,16 +128,16 @@
     </g>
     <g class="bubble">
       <g class="glow" fill="none" stroke="#34D399">
-        <circle cx="183.8" cy="133" r="19" stroke-width="10" stroke-opacity=".045"/>
-        <circle cx="183.8" cy="133" r="19" stroke-width="5" stroke-opacity=".12"/>
-        <circle cx="183.8" cy="133" r="19" stroke-width="2.5" stroke-opacity=".58"/>
+        <circle cx="202.2" cy="133" r="19" stroke-width="10" stroke-opacity=".045"/>
+        <circle cx="202.2" cy="133" r="19" stroke-width="5" stroke-opacity=".12"/>
+        <circle cx="202.2" cy="133" r="19" stroke-width="2.5" stroke-opacity=".58"/>
       </g>
-      <circle cx="183.8" cy="133" r="14" fill="#34D399" stroke="#061413" stroke-width="2"/>
-      <circle cx="183.8" cy="133" r="3" fill="#061413"/>
+      <circle cx="202.2" cy="133" r="14" fill="#34D399" stroke="#061413" stroke-width="2"/>
+      <circle cx="202.2" cy="133" r="3" fill="#061413"/>
     </g>
 
     <g fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-      <path stroke="#34D399" d="M196 126L211 113H229"/>
+      <path stroke="#34D399" d="M214.4 126L229.4 113H247"/>
       <path stroke="#F59E0B" d="M285 172L296 183H312"/>
       <path stroke="#22D3EE" d="M214 173L253 212H263"/>
       <path stroke="#38BDF8" d="M208 205L243 240H263"/>
@@ -146,17 +146,17 @@
     </g>
 
     <g class="labels">
-      <text class="name strong" x="238" y="117">AgentOS Hybrid</text>
-      <text class="best" x="238" y="135">100% (20/20) · 48.9s · $0.0115*</text>
-      <text class="reference" x="722" y="153" text-anchor="end">Full-Context Ceiling (95% · $0.21/case · 17× costlier →)</text>
-      <text x="321" y="188"><tspan class="name mastra">Mastra</tspan> · 95% · 72.8s · $0.0210</text>
+      <text class="name strong" x="256" y="117">AgentOS Hybrid</text>
+      <text class="best" x="256" y="135">100% (20/20) · 48.9s · ~$0.0135*</text>
+      <text class="reference" x="722" y="153" text-anchor="end">Full-Context Ceiling (95% · $0.21/case · 16× costlier →)</text>
+      <text x="321" y="188"><tspan class="name mastra">Mastra semanticRecall</tspan> · 95% · 72.8s · $0.0210</text>
       <text x="272" y="217"><tspan class="name graph">AgentOS GMI + Entity Graph</tspan> · 95% · 156.7s · $0.0127</text>
       <text x="272" y="245"><tspan class="name dense">AgentOS Dense GMI</tspan> · 90% · 118.0s · $0.0126</text>
       <text x="272" y="273"><tspan class="name eliza">ElizaOS</tspan> · 90% · 106.9s · $0.0127</text>
       <g text-anchor="end">
         <text class="name mem" x="582" y="321">Mem0</text>
         <text x="582" y="341">65% (13/20) · 480s (8 min)</text>
-        <text x="582" y="361">$0.0626/case (5.4× costlier, 9.8× slower)</text>
+        <text x="582" y="361">$0.0626/case (4.6× costlier, 9.8× slower)</text>
       </g>
     </g>
 
@@ -176,8 +176,8 @@
     <path d="M43 460Q48 463 53 464V471Q53 478 43 484Q33 478 33 471V464Q38 463 43 460Z
              M38 472L42 475L48 468" fill="none" stroke="#34D399" stroke-width="2"
           stroke-linecap="round" stroke-linejoin="round"/>
-    <text class="insight" x="64" y="467"><tspan class="strong">AgentOS Hybrid</tspan> leads on accuracy (20/20), speed (48.9s), and cost ($0.0115/case*) —</text>
-    <text class="insight best" x="64" y="488"><tspan class="strong">1.5× faster &amp; 1.8× cheaper</tspan> than Mastra; <tspan class="strong">9.8× faster &amp; 5.4× cheaper</tspan> than Mem0.</text>
-    <text class="note" x="380" y="520" text-anchor="middle">*Hybrid primary cost excludes ~250 embed calls (~$0.002/case); all other rows include embeddings.</text>
+    <text class="insight" x="64" y="467"><tspan class="strong">AgentOS Hybrid</tspan> on gpt-6.2-sol: 20/20 at 48.9s and ~$0.0135/case* (18/20 on gpt-4o-mini).</text>
+    <text class="insight best" x="64" y="488"><tspan class="strong">1.5× faster, 1.6× cheaper</tspan> than Mastra; <tspan class="strong">9.8× faster, 4.6× cheaper</tspan> than Mem0 (gpt-4o-mini).</text>
+    <text class="note" x="380" y="520" text-anchor="middle">*Includes ~$0.002/case embeddings ($0.0115 reader/judge). ElizaOS had the lowest cost at $0.0127/case.</text>
   </g>
 </svg>

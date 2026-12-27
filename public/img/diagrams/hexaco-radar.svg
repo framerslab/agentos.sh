@@ -4,10 +4,11 @@
 
   <defs>
     <style>
+      .bg { fill: #ffffff; }
       .axis { stroke: #94a3b8; stroke-width: 1; fill: none; opacity: 0.6; }
       .grid { stroke: #cbd5e1; stroke-width: 1; fill: none; opacity: 0.45; }
       .axis-label { fill: #475569; font-size: 13px; font-weight: 600; text-anchor: middle; }
-      .tick { fill: #94a3b8; font-size: 10px; text-anchor: middle; }
+      .tick { fill: #475569; font-size: 10px; text-anchor: middle; }
       .legend-text { fill: #334155; font-size: 13px; font-weight: 500; }
       .heading { fill: #0f172a; font-size: 14px; font-weight: 700; }
       .persona-a { fill: #7c3aed; fill-opacity: 0.18; stroke: #7c3aed; stroke-width: 2; }
@@ -16,16 +17,10 @@
       .persona-b-dot { fill: #0891b2; }
       .persona-c { fill: #f59e0b; fill-opacity: 0.18; stroke: #f59e0b; stroke-width: 2; }
       .persona-c-dot { fill: #f59e0b; }
-      @media (prefers-color-scheme: dark) {
-        .axis { stroke: #475569; }
-        .grid { stroke: #334155; }
-        .axis-label { fill: #cbd5e1; }
-        .tick { fill: #64748b; }
-        .legend-text { fill: #cbd5e1; }
-        .heading { fill: #f1f5f9; }
-      }
-    </style>
+          </style>
   </defs>
+
+  <rect class="bg" x="0" y="0" width="760" height="480"/>
 
   <!-- Center the chart at (260, 240) with radius 175 -->
   <!-- Hexagon vertices (clockwise from top): H, E, X, A, C, O -->

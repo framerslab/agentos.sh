@@ -175,6 +175,7 @@ describe('evalsPage, benchmarks, and antiGaslightingPage messages and public cop
       'longmemeval-s-n500-single-reader.json',
       'longmemeval-s-unseen-vendor-head2head.json',
       'persona-vendor-anti-gaslighting-head2head.json',
+      'cross-library-premise-guard.json',
       'persona-anti-gaslighting-ablation.json',
       'dense-rag-vs-guarded-gmi.json',
       'false-premise-selectivity-64.json',

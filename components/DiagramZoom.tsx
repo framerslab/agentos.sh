@@ -3,14 +3,13 @@
 import { useEffect } from "react";
 
 /**
- * Global click-to-zoom for hero diagram <img src="/img/diagrams/*.svg"> tags.
+ * Global click-to-zoom for `[data-diagram-zoom-trigger]` chart wrappers and
+ * hero diagram `<img src="/img/diagrams/*.svg">` tags.
  *
- * Mirrors the docs site's mermaid-zoom.js: delegated click handler opens a
- * full-screen modal with zoom (-/+/reset), mouse-wheel zoom, click-drag pan,
- * and Escape/X to close. Selector is scoped to /img/diagrams/ so blog hero
- * images and other site imagery are untouched.
+ * Delegated click and keyboard handler opens a full-screen modal with zoom
+ * (-/+/reset), mouse-wheel zoom, drag/touch pan, and Escape/X to close.
  *
- * Mount once in the root layout. Returns null — the component only registers
+ * Mount once in the root layout. Returns null; the component only registers
  * DOM listeners and styles.
  */
 export default function DiagramZoom() {
@@ -185,8 +184,6 @@ export default function DiagramZoom() {
 
       toolbar.append(zoomOut, zoomLabel, zoomIn, resetBtn, sep, closeBtn);
 
-      // Background is pinned to prefers-color-scheme via the injected stylesheet
-      // so it always matches the SVG's own @media (prefers-color-scheme) rules.
       const container = document.createElement("div");
       container.id = "agentos-zoom-container";
       activeContainer = container;
@@ -265,30 +262,60 @@ export default function DiagramZoom() {
       return modal;
     };
 
-    const showModal = (node: HTMLElement, opener?: HTMLElement | null) => {
+    const normalizeClonedImg = (clone: HTMLImageElement, preserveThemeClasses: boolean) => {
+      if (!preserveThemeClasses) {
+        clone.classList.remove("hidden", "dark:hidden", "dark:block");
+        clone.style.display = "block";
+      } else {
+        clone.style.removeProperty("display");
+      }
+      clone.style.width = "100%";
+      clone.style.height = "auto";
+      clone.removeAttribute("width");
+      clone.removeAttribute("height");
+      clone.removeAttribute("tabindex");
+      clone.removeAttribute("role");
+      clone.removeAttribute("loading");
+      clone.style.borderRadius = "0";
+      clone.style.margin = "0";
+      clone.style.pointerEvents = "none";
+    };
+
+    const showModal = (source: HTMLElement, opener?: HTMLElement | null) => {
       const m = getModal();
       const wrap = document.getElementById("agentos-zoom-wrap");
       if (!wrap) return;
 
-      lastOpener = opener ?? (document.activeElement as HTMLElement | null) ?? node;
+      const imgs =
+        source.tagName === "IMG"
+          ? [source as HTMLImageElement]
+          : Array.from(source.querySelectorAll<HTMLImageElement>("img"));
+      if (imgs.length === 0) return;
+
+      lastOpener = opener ?? (document.activeElement as HTMLElement | null) ?? source;
       currentZoom = DEFAULT_ZOOM;
       panX = 0;
       panY = 0;
 
       while (wrap.firstChild) wrap.removeChild(wrap.firstChild);
 
-      const clone = node.cloneNode(true) as HTMLElement;
-      clone.style.width = "100%";
-      clone.style.height = "auto";
-      clone.style.display = "block";
-      clone.removeAttribute("width");
-      clone.removeAttribute("height");
-      clone.removeAttribute("tabindex");
-      clone.removeAttribute("role");
-      clone.style.borderRadius = "0";
-      clone.style.margin = "0";
-      clone.style.pointerEvents = "none";
-      wrap.appendChild(clone);
+      const hasThemePair =
+        imgs.length >= 2 &&
+        imgs.some((el) => el.dataset.themeVariant === "light" || el.classList.contains("dark:hidden")) &&
+        imgs.some((el) => el.dataset.themeVariant === "dark" || el.classList.contains("dark:block"));
+
+      if (hasThemePair) {
+        for (const img of imgs) {
+          const clone = img.cloneNode(true) as HTMLImageElement;
+          normalizeClonedImg(clone, true);
+          wrap.appendChild(clone);
+        }
+      } else {
+        const visible = imgs.find((el) => el.offsetParent !== null) ?? imgs[0];
+        const clone = visible.cloneNode(true) as HTMLImageElement;
+        normalizeClonedImg(clone, false);
+        wrap.appendChild(clone);
+      }
 
       const label = document.getElementById("agentos-zoom-label");
       if (label) label.textContent = DEFAULT_ZOOM + "%";
@@ -303,14 +330,18 @@ export default function DiagramZoom() {
       const target = e.target as HTMLElement | null;
       if (!target) return;
       if (target.closest("a")) return;
-      const triggerBtn = target.closest('[data-diagram-zoom-trigger]') as HTMLElement | null;
-      const img =
-        (target.closest('img[src*="/img/diagrams/"]') as HTMLImageElement | null) ||
-        (triggerBtn?.querySelector('img[src*="/img/diagrams/"]') as HTMLImageElement | null);
-      if (!img) return;
+      const triggerBtn = target.closest("[data-diagram-zoom-trigger]") as HTMLElement | null;
+      if (triggerBtn && triggerBtn.querySelector("img")) {
+        e.preventDefault();
+        e.stopPropagation();
+        showModal(triggerBtn, triggerBtn);
+        return;
+      }
+      const directImg = target.closest('img[src*="/img/diagrams/"]') as HTMLImageElement | null;
+      if (!directImg) return;
       e.preventDefault();
       e.stopPropagation();
-      showModal(img, triggerBtn ?? img);
+      showModal(directImg, directImg);
     };
 
     const onKey = (e: KeyboardEvent) => {
@@ -318,14 +349,14 @@ export default function DiagramZoom() {
         if (e.key === "Enter" || e.key === " ") {
           const active = document.activeElement as HTMLElement | null;
           if (!active) return;
-          const img =
-            (active.matches('img[src*="/img/diagrams/"]') ? (active as HTMLImageElement) : null) ||
-            (active.matches('[data-diagram-zoom-trigger]')
-              ? (active.querySelector('img[src*="/img/diagrams/"]') as HTMLImageElement | null)
-              : null);
-          if (img) {
+          if (active.matches("[data-diagram-zoom-trigger]") && active.querySelector("img")) {
             e.preventDefault();
-            showModal(img, active);
+            showModal(active, active);
+            return;
+          }
+          if (active.matches('img[src*="/img/diagrams/"]')) {
+            e.preventDefault();
+            showModal(active, active);
           }
         }
         return;
@@ -386,6 +417,9 @@ export default function DiagramZoom() {
     const styleEl = document.createElement("style");
     styleEl.id = "agentos-diagram-zoom-style";
     styleEl.textContent = `
+      [data-diagram-zoom-trigger] {
+        cursor: zoom-in;
+      }
       img[src*="/img/diagrams/"] {
         cursor: zoom-in;
         transition: opacity 0.15s ease, box-shadow 0.15s ease;
@@ -396,14 +430,30 @@ export default function DiagramZoom() {
         box-shadow: 0 0 0 2px var(--accent-primary, #6366f1);
       }
 
-      /* Modal canvas background: matches the SVG's own prefers-color-scheme */
+      /* Modal canvas background and paired light/dark SVG variants follow html.dark */
       #agentos-zoom-container {
         background: #ffffff;
+        border: 1px solid #cbd5e1;
       }
-      @media (prefers-color-scheme: dark) {
-        #agentos-zoom-container {
-          background: #0f172a;
-        }
+      html.dark #agentos-zoom-container {
+        background: #0f172a;
+        border: 1px solid #334155;
+      }
+      #agentos-zoom-wrap img[data-theme-variant="light"],
+      #agentos-zoom-wrap img.dark\\:hidden {
+        display: block;
+      }
+      #agentos-zoom-wrap img[data-theme-variant="dark"],
+      #agentos-zoom-wrap img.hidden.dark\\:block {
+        display: none;
+      }
+      html.dark #agentos-zoom-wrap img[data-theme-variant="light"],
+      html.dark #agentos-zoom-wrap img.dark\\:hidden {
+        display: none;
+      }
+      html.dark #agentos-zoom-wrap img[data-theme-variant="dark"],
+      html.dark #agentos-zoom-wrap img.hidden.dark\\:block {
+        display: block;
       }
     `;
     document.head.appendChild(styleEl);
