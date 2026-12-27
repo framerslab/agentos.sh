@@ -15,9 +15,11 @@
       <div class="header-nav-group">
         <nav class="nav-links" aria-label="Primary navigation">
           <a href="/">Overview</a>
+          <a href="/#boundaries">Boundaries</a>
+          <a href="/#matched">Patterns</a>
+          <a href="/#implementations">Implementations</a>
+          <a href="/#examples">Examples</a>
           <a href="/GUARDS.md">Raw template</a>
-          <a href="https://agentos.sh/guards/">AgentOS reference</a>
-          <a href="https://docs.agentos.sh/guards">API docs</a>
         </nav>
       </div>
     </div>
@@ -45,15 +47,15 @@
         <h2>1. File layout and strict parsing</h2>
         <p class="prose">
           A conformant parser reads UTF-8 YAML frontmatter enclosed by <code>---</code> lines at
-          the start of the file. Unknown keys in top-level or nested sections must produce a parse
-          error rather than silently falling back to weaker defaults (for example, a typo such as
-          <code>toolcall: block</code> must fail closed instead of leaving <code>block_secrets</code> active).
+          the start of the file. Unknown keys in top-level or nested sections produce a parse error
+          immediately; a typo such as <code>toolcall: block</code> fails closed and never leaves
+          weaker defaults active.
         </p>
         <ul class="plain-list">
-          <li><code>guards_spec</code> (required string): specification version, currently <code>"1.0"</code>.</li>
+          <li><code>guards_spec</code> (required string): Specification version (<code>"1.0"</code>).</li>
           <li><code>mode</code> (optional string): <code>"enforce"</code> (default) or <code>"dry-run"</code>.</li>
-          <li><code>allow_subdir_relax</code> (optional boolean): default <code>false</code>.</li>
-          <li><code>boundaries</code> (object): actions for <code>input</code>, <code>tool_call</code>, <code>tool_output</code>, <code>stream_output</code>, and <code>memory_write</code>.</li>
+          <li><code>allow_subdir_relax</code> (optional boolean): Default <code>false</code>.</li>
+          <li><code>boundaries</code> (object): Actions for <code>input</code>, <code>tool_call</code>, <code>tool_output</code>, <code>stream_output</code>, and <code>memory_write</code>.</li>
           <li><code>pii_redaction</code> (object): <code>enabled</code>, <code>presets</code> (<code>secrets</code>, <code>pii</code>, <code>financial</code>, <code>clinical</code>), <code>style</code> (<code>placeholder</code>, <code>indexed-placeholder</code>, <code>mask</code>, <code>hash</code>), <code>code_diff_immunity</code>, <code>holdback_chars</code>, <code>max_token_chars</code>, <code>max_block_chars</code>, <code>vault_enabled</code>, <code>vault_allow_tools</code>, <code>deny_paths</code>, <code>allowlist</code>, and <code>denylist</code>.</li>
           <li><code>premise_guard</code> (object): <code>enabled</code>, <code>cue_gate</code>, <code>min_confidence</code>, <code>revisions</code>, and <code>fail_open</code>.</li>
         </ul>
@@ -101,10 +103,10 @@
       <div class="frame">
         <h2>4. Session vault and memory invariants</h2>
         <ul class="plain-list">
-          <li><strong>Secrets are never vaulted:</strong> all 18 credential categories always emit one-way <code>[&lt;CATEGORY&gt;_REDACTED]</code>.</li>
-          <li><strong>Per-session handles:</strong> vaulted PII uses random per-session hex nonces (for example <code>[EMAIL_a7f2_1]</code>) and restores only on explicit tool-name and argument-path allowlists. Unlisted calls fail closed.</li>
-          <li><strong>Untrusted handle escaping:</strong> literal handle strings arriving in user input or tool output are escaped before scanning so prompt injection cannot echo active handles.</li>
-          <li><strong>Unindexed persistence:</strong> before saving turns to long-term memory, secrets are scrubbed and session handles normalize to unindexed placeholders such as <code>[EMAIL]</code> and <code>[PHONE]</code>.</li>
+          <li><strong>Secrets are never vaulted:</strong> All 18 credential categories always emit one-way <code>[&lt;CATEGORY&gt;_REDACTED]</code>.</li>
+          <li><strong>Per-session handles:</strong> Vaulted PII uses random per-session hex nonces (for example <code>[EMAIL_a7f2_1]</code>) and restores only on explicit tool-name and argument-path allowlists. Unlisted calls fail closed.</li>
+          <li><strong>Untrusted handle escaping:</strong> Literal handle strings arriving in user input or tool output are escaped before scanning so prompt injection cannot echo active handles.</li>
+          <li><strong>Unindexed persistence:</strong> Before saving turns to long-term memory, secrets are scrubbed and session handles normalize to unindexed placeholders such as <code>[EMAIL]</code> and <code>[PHONE]</code>.</li>
         </ul>
       </div>
     </section>
@@ -131,7 +133,7 @@
       <div class="footer-links">
         <a href="/">Overview</a>
         <a href="/GUARDS.md">GUARDS.md</a>
-        <a href="https://agentos.sh/guards/">AgentOS</a>
+        <a href="/#implementations">Implementations</a>
         <a href="/privacy/">Privacy</a>
         <a href="/terms/">Terms</a>
       </div>
