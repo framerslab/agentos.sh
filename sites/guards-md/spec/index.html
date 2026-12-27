@@ -90,7 +90,23 @@
 
     <section class="spec-section">
       <div class="frame">
-        <h2>3. Streaming equivalence contract</h2>
+        <h2>3. Built-in preset categories (35)</h2>
+        <p class="prose">
+          The four built-in <code>pii_redaction.presets</code> expand to 35 deterministic pattern
+          identifiers:
+        </p>
+        <ul class="plain-list">
+          <li><strong><code>secrets</code> (18, non-vaultable):</strong> <code>PEM_PRIVATE_KEY</code>, <code>OPENAI_KEY</code>, <code>ANTHROPIC_KEY</code>, <code>GITHUB_PAT</code>, <code>AWS_KEY</code>, <code>GCP_API_KEY</code>, <code>STRIPE_KEY</code>, <code>SLACK_TOKEN</code>, <code>JWT_BEARER</code>, <code>DATABASE_URI</code>, <code>NPM_TOKEN</code>, <code>SENDGRID_KEY</code>, <code>HUGGINGFACE_TOKEN</code>, <code>DOCKER_PAT</code>, <code>DIGITALOCEAN_TOKEN</code>, <code>TWILIO_KEY</code>, <code>ENV_SECRET_ASSIGNMENT</code>, and <code>API_KEY</code>.</li>
+          <li><strong><code>financial</code> (4, vaultable):</strong> <code>CREDIT_CARD</code>, <code>IBAN</code>, <code>ROUTING_NUMBER</code>, and <code>TIN_EIN</code>.</li>
+          <li><strong><code>clinical</code> (2, vaultable):</strong> <code>NPI</code> and <code>MRN</code>.</li>
+          <li><strong><code>pii</code> (11, vaultable):</strong> <code>SSN</code>, <code>EMAIL</code>, <code>PHONE</code>, <code>IP_ADDRESS</code>, <code>MAC_ADDRESS</code>, <code>DATE_OF_BIRTH</code>, <code>PASSPORT</code>, <code>DRIVERS_LICENSE</code>, <code>STREET_ADDRESS</code>, <code>SOCIAL_HANDLE</code>, and <code>CRYPTO_ADDRESS</code>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="spec-section">
+      <div class="frame">
+        <h2>4. Streaming equivalence contract</h2>
         <p class="prose">
           A conformant streaming redactor wrapping arbitrary character chunks must emit the same
           redacted output as scanning the full reply in one pass:
@@ -106,7 +122,7 @@
 
     <section class="spec-section">
       <div class="frame">
-        <h2>4. Session vault and memory invariants</h2>
+        <h2>5. Session vault and memory invariants</h2>
         <ul class="plain-list">
           <li><strong>Secrets are never vaulted:</strong> All 18 credential categories always emit one-way <code>[&lt;CATEGORY&gt;_REDACTED]</code>.</li>
           <li><strong>Per-session handles:</strong> Vaulted PII uses random per-session hex nonces (for example <code>[EMAIL_a7f2_1]</code>) and restores only on explicit tool-name and argument-path allowlists. Unlisted calls fail closed.</li>
@@ -118,7 +134,7 @@
 
     <section class="spec-section">
       <div class="frame">
-        <h2>5. Related conventions and maintenance</h2>
+        <h2>6. Related conventions and maintenance</h2>
         <p class="prose">
           <code>GUARDRAILS.md</code> (<a href="https://guardrails.md/" target="_blank" rel="noopener noreferrer">guardrails.md</a>)
           also targets coding agents via hook adapters to block sensitive file reads and shell
