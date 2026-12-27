@@ -2404,6 +2404,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
 
       {/* Focused 3-Suite Tab Switcher */}
       <EvalsSuiteTabs
+        locale={locale}
         tabGuardrailLabel={t('suiteTabGuardrail')}
         tabMemoryLabel={t('suiteTabMemory')}
         tabPersonasLabel={t('suiteTabPersonas')}

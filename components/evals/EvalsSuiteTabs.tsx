@@ -4,44 +4,139 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type Reac
 import { Brain, Database, ExternalLink, FileCheck2, Layers, ShieldCheck } from 'lucide-react';
 import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip';
 
-const LIVE_JSON_RECEIPTS: ReadonlyArray<{ label: string; href: string }> = [
+const LIVE_JSON_RECEIPTS: ReadonlyArray<{
+  labels: Record<string, string>;
+  href: string;
+}> = [
   {
-    label: 'Benchmark summary',
+    labels: {
+      en: 'Benchmark summary',
+      de: 'Benchmark-Übersicht',
+      es: 'Resumen de benchmarks',
+      fr: 'Résumé des benchmarks',
+      ja: 'ベンチマーク概要',
+      ko: '벤치마크 요약',
+      pt: 'Resumo dos benchmarks',
+      zh: '基准测试摘要',
+    },
     href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/README.md',
   },
   {
-    label: '500-case recall',
+    labels: {
+      en: '500-case recall',
+      de: '500-Fälle-Abruf',
+      es: 'Memoria en 500 casos',
+      fr: 'Rappel sur 500 cas',
+      ja: '500問想起テスト',
+      ko: '500문항 회상 결과',
+      pt: 'Memória em 500 casos',
+      zh: '500 例记忆检索',
+    },
     href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-n500-single-reader.json',
   },
   {
-    label: '20-case comparison',
+    labels: {
+      en: '20-case comparison',
+      de: '20-Fälle-Vergleich',
+      es: 'Comparativa de 20 casos',
+      fr: 'Comparatif sur 20 cas',
+      ja: '未見20問4ライブラリ比較',
+      ko: '20문항 4개 라이브러리 비교',
+      pt: 'Comparação de 20 casos',
+      zh: '20 例跨库对比',
+    },
     href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-unseen-vendor-head2head.json',
   },
   {
-    label: '4-vendor pushback',
+    labels: {
+      en: '4-vendor pushback',
+      de: '4-Anbieter-Widerspruch',
+      es: 'Rechazo en 4 sistemas',
+      fr: 'Résistance sur 4 systèmes',
+      ja: '4システム偽前提反論',
+      ko: '4개 벤더 거짓 전제 반박',
+      pt: 'Rejeição em 4 sistemas',
+      zh: '4 框架虚假前提反驳',
+    },
     href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-vendor-anti-gaslighting-head2head.json',
   },
   {
-    label: 'Guard results',
+    labels: {
+      en: 'Guard results',
+      de: 'Guard-Ergebnisse',
+      es: 'Resultados del guard',
+      fr: 'Résultats du garde-fou',
+      ja: 'PremiseGuardペア結果',
+      ko: 'PremiseGuard 비교 결과',
+      pt: 'Resultados do guard',
+      zh: 'PremiseGuard 配对结果',
+    },
     href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/cross-library-premise-guard.json',
   },
   {
-    label: 'Persona recall',
+    labels: {
+      en: 'Persona recall',
+      de: 'Persona-Abruf',
+      es: 'Memoria de personas',
+      fr: 'Rappel de personas',
+      ja: 'ペルソナ継続想起',
+      ko: '페르소나 연속성 회상',
+      pt: 'Memória de personas',
+      zh: '角色跨会话记忆',
+    },
     href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-anti-gaslighting-ablation.json',
   },
   {
-    label: 'Dense RAG ladder',
+    labels: {
+      en: 'Dense RAG ladder',
+      de: 'Dense-RAG-Stufenvergleich',
+      es: 'Comparativa Dense RAG',
+      fr: 'Comparatif Dense RAG',
+      ja: 'Dense RAG段階比較',
+      ko: 'Dense RAG 단계별 비교',
+      pt: 'Comparação Dense RAG',
+      zh: 'Dense RAG 阶梯对比',
+    },
     href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/dense-rag-vs-guarded-gmi.json',
   },
   {
-    label: 'Callback selectivity',
+    labels: {
+      en: 'Callback selectivity',
+      de: 'Callback-Selektivität',
+      es: 'Selectividad de recordatorios',
+      fr: 'Sélectivité des rappels',
+      ja: 'コールバック選択性(64件)',
+      ko: '콜백 선택성(64건)',
+      pt: 'Seletividade de lembretes',
+      zh: '64 例回调选择性',
+    },
     href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/false-premise-selectivity-64.json',
   },
   {
-    label: 'Session 3 results',
+    labels: {
+      en: 'Session 3 results',
+      de: 'Sitzung-3-Ergebnisse',
+      es: 'Resultados de Sesión 3',
+      fr: 'Résultats Session 3',
+      ja: 'セッション3記憶汚染結果',
+      ko: '세션 3 기억 오염 결과',
+      pt: 'Resultados da Sessão 3',
+      zh: '第 3 会话记忆污染结果',
+    },
     href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/writeback-session3-causal.json',
   },
 ];
+
+const RECEIPTS_RAIL_ARIA_BY_LOCALE: Record<string, string> = {
+  en: 'December 2026 verified JSON result receipts',
+  de: 'Verifizierte JSON-Ergebnisbelege vom Dezember 2026',
+  es: 'Recibos JSON verificados de diciembre de 2026',
+  fr: 'Reçus JSON vérifiés de décembre 2026',
+  ja: '2026年12月の検証済みJSON結果レシート',
+  ko: '2026년 12월 검증된 JSON 결과 영수증',
+  pt: 'Recibos JSON verificados de dezembro de 2026',
+  zh: '2026 年 12 月已验证 JSON 结果凭证',
+};
 
 /**
  * Identifier for the active benchmark suite tab on `/evals`.
@@ -88,6 +183,7 @@ const SUITE_ORDER: EvalSuiteId[] = ['guardrail', 'memory', 'personas', 'all'];
 
 /** Props for {@link EvalsSuiteTabs}. */
 export interface EvalsSuiteTabsProps {
+  locale?: string;
   tabGuardrailLabel: string;
   tabMemoryLabel: string;
   tabPersonasLabel: string;
@@ -107,6 +203,7 @@ export interface EvalsSuiteTabsProps {
  * the visible panel and synchronizes the URL hash on tab changes.
  */
 export function EvalsSuiteTabs({
+  locale = 'en',
   tabGuardrailLabel,
   tabMemoryLabel,
   tabPersonasLabel,
@@ -244,7 +341,10 @@ export function EvalsSuiteTabs({
       {/* Persistent Live JSON Receipts Rail */}
       <div className="border-b border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)]/70">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <HorizontalScrollStrip ariaLabel="December 2026 verified JSON result receipts" scrollClassName="py-2.5">
+          <HorizontalScrollStrip
+            ariaLabel={RECEIPTS_RAIL_ARIA_BY_LOCALE[locale] ?? RECEIPTS_RAIL_ARIA_BY_LOCALE.en}
+            scrollClassName="py-2.5"
+          >
             <div className="flex flex-nowrap items-center gap-2">
               {LIVE_JSON_RECEIPTS.map((receipt) => (
                 <a
@@ -255,7 +355,7 @@ export function EvalsSuiteTabs({
                   className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] px-3 py-1 text-[14px] font-medium text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-accent-primary)] hover:text-[var(--color-text-primary)]"
                 >
                   <FileCheck2 className="h-3.5 w-3.5 text-emerald-500 shrink-0" aria-hidden="true" />
-                  <span>{receipt.label}</span>
+                  <span>{receipt.labels[locale] ?? receipt.labels.en}</span>
                   <ExternalLink className="h-3 w-3 text-[var(--color-text-link)] shrink-0" aria-hidden="true" />
                 </a>
               ))}

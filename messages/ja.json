@@ -1153,7 +1153,7 @@
     "bannerCtaEvals": "評価ハブ →",
     "bannerDismissAria": "お知らせバナーを閉じる",
     "flagshipAlt": "LongMemEval-S N=500 単一リーダー精度 (87.8% gpt-6.3-astra、86.4% gpt-6.2-sol、84.2% gpt-4o)、矛盾ガードなしの未見20問・各50セッションの純粋想起比較 (共通 gpt-4o-mini: Mastra semanticRecall 19/20、AgentOS Hybrid 18/20、ElizaOS 18/20、Mem0 13/20、別リーダー gpt-6.2-sol: AgentOS Hybrid 20/20・48.9s・埋め込み込み ~$0.0135/件、30件 gpt-4o-mini Oracle スライス: 28/30 = 93.3%)、および単体 vs + createPremiseGuard() の虚偽主張反論率 (AgentOS GMI 2/32 -> 27/32、ElizaOS 0/32 -> 30–31/32、Mem0 3/32 -> 31/32、Mastra OM 0/32 -> 17–18/32、Mastra semanticRecall 6/8 -> 8/8、Session 3 記憶汚染は AgentOS GMI・ElizaOS・Mastra semanticRecall で 0/8、Mem0 は 1/8 から 2/8) を比較する3パネル概要図。",
-    "flagshipCaption": "全500問のLongMemEval-S検索、4システム実測の速度・コストパレート比較、および16ペルソナの偽前提拒否テストの横断サマリーです。図をクリックすると /evals の詳細テーブルとJSONレシートを確認できます。",
+    "flagshipCaption": "全500問のLongMemEval-S検索、4システム実測の速度・コストパレート比較、および16ペルソナの偽前提拒否テストの横断サマリーです。図をクリックすると全画面に拡大表示され、横のリンクから /evals の詳細テーブルとJSONレシートを開けます。",
     "citationsStripHeading": "一次文献および検証済みJSONレシート",
     "bannerCtaWhatIsIt": "概要を見る →",
     "ctaWhatIsGaslighting": "AI ガスライティングとは？",

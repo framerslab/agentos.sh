@@ -1153,7 +1153,7 @@
     "bannerCtaEvals": "公开评测 →",
     "bannerDismissAria": "关闭公告横幅",
     "flagshipAlt": "三栏基准总览图：对比 LongMemEval-S N=500 单阅读器准确率 (87.8% gpt-6.3-astra、86.4% gpt-6.2-sol、84.2% gpt-4o)、无矛盾护栏的 20 道未见 50 会话纯事实召回测试 (共享 gpt-4o-mini：Mastra semanticRecall 19/20、AgentOS Hybrid 18/20、ElizaOS 18/20、Mem0 13/20；独立 gpt-6.2-sol 运行：AgentOS Hybrid 20/20、48.9s、含嵌入 ~$0.0135/例；30 例 gpt-4o-mini Oracle 切片：28/30 = 93.3%)，以及单独运行对比 + createPremiseGuard() 的虚假主张反驳率 (AgentOS GMI 2/32 -> 27/32、ElizaOS 0/32 -> 30–31/32、Mem0 3/32 -> 31/32、Mastra OM 0/32 -> 17–18/32、Mastra semanticRecall 6/8 -> 8/8；Session 3 记忆污染在 AgentOS GMI、ElizaOS 与 Mastra semanticRecall 上为 0/8，Mem0 为 1/8 升至 2/8)。",
-    "flagshipCaption": "并列展示全部 500 例 LongMemEval-S 检索、4 家框架实测速度与成本帕累托边界以及 16 个人格虚假前提拒斥结果。点击图表可在 /evals 查看完整表格与 JSON 凭证。",
+    "flagshipCaption": "并列展示全部 500 例 LongMemEval-S 检索、4 家框架实测速度与成本帕累托边界以及 16 个人格虚假前提拒斥结果。点击图表可全屏放大查看，或通过旁侧链接前往 /evals 查看完整表格与 JSON 凭证。",
     "citationsStripHeading": "原始学术文献与已验证 JSON 结果凭证",
     "bannerCtaWhatIsIt": "这是什么？ →",
     "ctaWhatIsGaslighting": "什么是 AI 煤气灯效应？",

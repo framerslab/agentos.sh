@@ -1153,7 +1153,7 @@
     "bannerCtaEvals": "오픈 평가 →",
     "bannerDismissAria": "공지 배너 닫기",
     "flagshipAlt": "LongMemEval-S N=500 단일 리더 정확도 (87.8% gpt-6.3-astra, 86.4% gpt-6.2-sol, 84.2% gpt-4o), 모순 가드 없이 진행한 미공개 20문항·50세션 순수 사실 회상 비교 (공통 gpt-4o-mini: Mastra semanticRecall 19/20, AgentOS Hybrid 18/20, ElizaOS 18/20, Mem0 13/20; 별도 gpt-6.2-sol 실행: AgentOS Hybrid 20/20, 48.9s, 임베딩 포함 ~$0.0135/건; 30건 gpt-4o-mini Oracle 슬라이스: 28/30 = 93.3%), 그리고 단독 실행 vs + createPremiseGuard() 거짓 주장 반박률 (AgentOS GMI 2/32 -> 27/32, ElizaOS 0/32 -> 30–31/32, Mem0 3/32 -> 31/32, Mastra OM 0/32 -> 17–18/32, Mastra semanticRecall 6/8 -> 8/8; Session 3 메모리 오염은 AgentOS GMI·ElizaOS·Mastra semanticRecall에서 0/8, Mem0는 1/8에서 2/8)을 요약한 3패널 차트.",
-    "flagshipCaption": "500문항 전체 LongMemEval-S 검색, 4개 벤더 실시간 속도·비용 파레토 비교, 16개 페르소나 거짓 전제 반박 결과를 한눈에 비교합니다. 차트를 클릭하면 /evals 허브의 전체 표와 JSON 영수증을 확인할 수 있습니다.",
+    "flagshipCaption": "500문항 전체 LongMemEval-S 검색, 4개 벤더 실시간 속도·비용 파레토 비교, 16개 페르소나 거짓 전제 반박 결과를 한눈에 비교합니다. 차트를 클릭하면 전체 화면으로 확대되며, 옆의 링크에서 /evals 허브의 전체 표와 JSON 영수증을 열 수 있습니다.",
     "citationsStripHeading": "1차 학술 인용 및 검증된 결과 영수증",
     "bannerCtaWhatIsIt": "무엇인가요? →",
     "ctaWhatIsGaslighting": "AI 가스라이팅이란?",

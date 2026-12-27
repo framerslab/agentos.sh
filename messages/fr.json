@@ -1153,7 +1153,7 @@
     "bannerCtaEvals": "Open Evals →",
     "bannerDismissAria": "Fermer la bannière",
     "flagshipAlt": "Synthèse en trois panneaux comparant la précision LongMemEval-S N=500 à lecteur unique (87.8% gpt-6.3-astra, 86.4% gpt-6.2-sol, 84.2% gpt-4o), 20 questions inédites de 50 sessions évaluant le rappel factuel pur sans garde-fou (gpt-4o-mini partagé : Mastra semanticRecall 19/20, AgentOS Hybrid 18/20, ElizaOS 18/20, Mem0 13/20 ; exécution séparée sur gpt-6.2-sol : AgentOS Hybrid 20/20 en 48.9s et ~$0.0135/cas avec embeddings ; tranche Oracle de 30 cas sur gpt-4o-mini : 28/30 = 93.3%), et le rejet des fausses affirmations seul vs + createPremiseGuard() (AgentOS GMI 2/32 -> 27/32, ElizaOS 0/32 -> 30–31/32, Mem0 3/32 -> 31/32, Mastra OM 0/32 -> 17–18/32, Mastra semanticRecall 6/8 -> 8/8 ; empoisonnement en Session 3 de 0/8 sur AgentOS GMI, ElizaOS et Mastra semanticRecall ; Mem0 de 1/8 à 2/8).",
-    "flagshipCaption": "Résultats côte à côte sur les 500 cas LongMemEval-S, le comparatif Pareto en direct entre 4 systèmes et la résistance aux fausses prémisses sur 16 personas. Cliquez sur le graphique pour consulter les tableaux et reçus JSON sur /evals.",
+    "flagshipCaption": "Résultats côte à côte sur les 500 cas LongMemEval-S, le comparatif Pareto en direct entre 4 systèmes et la résistance aux fausses prémisses sur 16 personas. Cliquez sur le graphique pour l'agrandir en plein écran ou suivez le lien voisin vers les tableaux et reçus JSON sur /evals.",
     "citationsStripHeading": "Citations primaires et reçus JSON vérifiés",
     "bannerCtaWhatIsIt": "C’est quoi ? →",
     "ctaWhatIsGaslighting": "Qu’est-ce que le gaslighting IA ?",

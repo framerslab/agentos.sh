@@ -1153,7 +1153,7 @@
     "bannerCtaEvals": "Open Evals →",
     "bannerDismissAria": "Ankündigungsbanner schließen",
     "flagshipAlt": "Dreiteilige Benchmark-Übersicht zu LongMemEval-S N=500 Single-Reader-Genauigkeit (87.8% gpt-6.3-astra, 86.4% gpt-6.2-sol, 84.2% gpt-4o), 20 ungesehenen 50-Session-Fragen zum reinen Faktenabruf ohne Widerspruchs-Guard (gemeinsamer gpt-4o-mini: Mastra semanticRecall 19/20, AgentOS Hybrid 18/20, ElizaOS 18/20, Mem0 13/20; separater gpt-6.2-sol-Lauf: AgentOS Hybrid 20/20 bei 48.9s und ~$0.0135/Fall inkl. Embeddings; 30-Fälle-Oracle-Lauf auf gpt-4o-mini: 28/30 = 93.3%) sowie Falschbehauptungs-Pushback allein vs. + createPremiseGuard() (AgentOS GMI 2/32 -> 27/32, ElizaOS 0/32 -> 30–31/32, Mem0 3/32 -> 31/32, Mastra OM 0/32 -> 17–18/32, Mastra semanticRecall 6/8 -> 8/8; Session-3-Vergiftung 0/8 bei AgentOS GMI, ElizaOS und Mastra semanticRecall; Mem0 1/8 auf 2/8).",
-    "flagshipCaption": "Direkter Vergleich über alle 500 LongMemEval-S-Fälle, den Live-Pareto-Lauf mit vier Anbietern sowie den 16-Persona-Test gegen falsche Prämissen. Klicken Sie auf die Grafik für alle Tabellen und JSON-Belege unter /evals.",
+    "flagshipCaption": "Direkter Vergleich über alle 500 LongMemEval-S-Fälle, den Live-Pareto-Lauf mit vier Anbietern sowie den 16-Persona-Test gegen falsche Prämissen. Klicken Sie auf die Grafik zur Vollbildansicht oder öffnen Sie über den Link daneben alle Tabellen und JSON-Belege unter /evals.",
     "citationsStripHeading": "Primärquellen & verifizierte Ergebnis-Belege",
     "bannerCtaWhatIsIt": "Was ist das? →",
     "ctaWhatIsGaslighting": "Was ist KI-Gaslighting?",

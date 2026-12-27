@@ -51,6 +51,8 @@ export interface ThemedBlogVisualProps extends Omit<ImgHTMLAttributes<HTMLImageE
   style?: CSSProperties;
   /** Enable click / Enter / Space full-screen DiagramZoom trigger wrapper (default true). */
   zoomable?: boolean;
+  /** Optional localized accessible label for the zoom trigger; defaults to `alt`. */
+  zoomAriaLabel?: string;
   /** Optional classes applied to the zoom trigger wrapper when `zoomable` is true. */
   wrapperClassName?: string;
 }
@@ -67,17 +69,22 @@ export function ThemedBlogVisual({
   lightSrc,
   alt,
   className = '',
+  style,
   zoomable = true,
+  zoomAriaLabel,
   wrapperClassName = '',
   ...imgProps
 }: ThemedBlogVisualProps) {
   const pair = resolveThemedSvgPair(src);
   const resolvedLight = lightSrc ?? pair?.lightSrc;
   const resolvedDark = pair?.darkSrc ?? src;
+  const pairedStyle = style
+    ? (({ display: _ignoredDisplay, ...restStyle }) => restStyle)(style)
+    : undefined;
 
   const content = !resolvedLight ? (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt={alt} className={className} {...imgProps} />
+    <img src={src} alt={alt} className={className} style={style} {...imgProps} />
   ) : (
     <>
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -85,6 +92,7 @@ export function ThemedBlogVisual({
         src={resolvedLight}
         alt={alt}
         className={`block dark:hidden ${className}`.trim()}
+        style={pairedStyle}
         {...imgProps}
       />
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -92,6 +100,7 @@ export function ThemedBlogVisual({
         src={resolvedDark}
         alt={alt}
         className={`hidden dark:block ${className}`.trim()}
+        style={pairedStyle}
         {...imgProps}
       />
     </>
@@ -106,7 +115,7 @@ export function ThemedBlogVisual({
       data-diagram-zoom-trigger=""
       role="button"
       tabIndex={0}
-      aria-label={`Open ${alt || 'chart'} at full size`}
+      aria-label={zoomAriaLabel ?? (alt || undefined)}
       className={`block cursor-zoom-in transition-opacity hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)] rounded-lg ${wrapperClassName}`.trim()}
     >
       {content}

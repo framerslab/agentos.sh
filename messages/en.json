@@ -1153,7 +1153,7 @@
     "bannerCtaEvals": "Open Evals →",
     "bannerDismissAria": "Dismiss announcement banner",
     "flagshipAlt": "Three-panel benchmark summary comparing LongMemEval-S N=500 single-reader accuracy (87.8% gpt-6.3-astra, 86.4% gpt-6.2-sol, 84.2% gpt-4o, zero category routing), 20 unseen 50-session questions testing pure factual recall with no contradiction guard (shared gpt-4o-mini: Mastra semanticRecall 19/20, AgentOS Hybrid 18/20, ElizaOS 18/20, Mem0 13/20; separate gpt-6.2-sol run: AgentOS Hybrid 20/20 at 48.9s and ~$0.0135 per case with embeddings; 30-case gpt-4o-mini Oracle slice: 28/30 = 93.3%), and false-claim pushback alone vs + createPremiseGuard() (AgentOS GMI 2/32 -> 27/32, ElizaOS 0/32 -> 30–31/32, Mem0 3/32 -> 31/32, Mastra OM 0/32 -> 17–18/32, Mastra semanticRecall 6/8 -> 8/8; Session 3 poisoning 0/8 on AgentOS GMI, ElizaOS, and Mastra semanticRecall; Mem0 1/8 to 2/8).",
-    "flagshipCaption": "Side-by-side results across full 500-case LongMemEval-S retrieval, live 4-vendor speed and cost Pareto runs, and 16-persona false-premise pushback. Select the chart to inspect full tables and JSON receipts on /evals.",
+    "flagshipCaption": "Side-by-side results across full 500-case LongMemEval-S retrieval, live 4-vendor speed and cost Pareto runs, and 16-persona false-premise pushback. Select the chart to expand it full-screen, or use the link beside it for full tables and JSON receipts on /evals.",
     "citationsStripHeading": "Primary Citations & Verified Result Receipts",
     "bannerCtaWhatIsIt": "What is it? →",
     "ctaWhatIsGaslighting": "What is AI gaslighting?",
