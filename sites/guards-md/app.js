@@ -736,6 +736,15 @@ function initNavCarousel() {
   };
   prev.addEventListener('click', () => track.scrollBy({ left: -180, behavior: 'smooth' }));
   next.addEventListener('click', () => track.scrollBy({ left: 180, behavior: 'smooth' }));
+  track.addEventListener('keydown', (ev) => {
+    if (ev.key === 'ArrowLeft') {
+      ev.preventDefault();
+      track.scrollBy({ left: -140, behavior: 'smooth' });
+    } else if (ev.key === 'ArrowRight') {
+      ev.preventDefault();
+      track.scrollBy({ left: 140, behavior: 'smooth' });
+    }
+  });
   track.addEventListener('scroll', update, { passive: true });
   window.addEventListener('resize', update);
   update();
@@ -757,6 +766,11 @@ function initHeroCopy() {
 }
 
 function initLiveTool() {
+  const liveView = document.getElementById('live-diff-view');
+  const inputEditor = document.getElementById('input-editor');
+  const policyEditor = document.getElementById('policy-editor');
+  if (!liveView || !inputEditor || !policyEditor) return;
+
   const preset = buildDemoPresets()[0];
   let activeScenario = 'diff';
   let chunkMode = '16-char';
@@ -776,7 +790,6 @@ function initLiveTool() {
   const chunkBar = document.getElementById('chunk-bar');
   const chunkBtns = Array.from(document.querySelectorAll('.chunk-btn[data-chunk]'));
   const scenarioNote = document.getElementById('scenario-note');
-  const liveView = document.getElementById('live-diff-view');
   const traceView = document.getElementById('recorded-trace-view');
   const diffRows = document.getElementById('diff-rows');
   const diffMobilePanes = document.getElementById('diff-mobile-panes');
@@ -789,8 +802,6 @@ function initLiveTool() {
   const auditBtn = document.getElementById('btn-toggle-audit');
   const editorDrawer = document.getElementById('editor-drawer');
   const auditDrawer = document.getElementById('audit-drawer');
-  const inputEditor = document.getElementById('input-editor');
-  const policyEditor = document.getElementById('policy-editor');
   const policyError = document.getElementById('policy-error');
   const resetBtn = document.getElementById('btn-reset-sample');
   const auditJson = document.getElementById('audit-json');
