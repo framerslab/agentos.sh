@@ -95,7 +95,7 @@ export default async function FeaturesPage({ params: { locale } }: Props) {
   const tFooter = await getTranslations({ locale: locale as Locale, namespace: 'footer' });
   const spot = (key: string) => tGmi(`featuresSpotlight.${key}`);
   const gmiHref = locale === 'en' ? '/gmi/' : `/${locale}/gmi/`;
-  const guardsStandardHref = locale === 'en' ? '/guards/' : `/${locale}/guards/`;
+  const guardsStandardHref = 'https://guards.md/';
   const guardrailHref = locale === 'en' ? '/anti-gaslighting/' : `/${locale}/anti-gaslighting/`;
   const evalsHref = locale === 'en' ? '/evals/' : `/${locale}/evals/`;
   return (
@@ -154,7 +154,7 @@ export default async function FeaturesPage({ params: { locale } }: Props) {
                 <span className="min-w-0">{spot('overview')}</span>
                 <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
               </a>
-              <a href={guardsStandardHref} className={`${SPOT_LINK} ${SPOT_SECONDARY}`}>
+              <a href={guardsStandardHref} target="_blank" rel="noopener noreferrer" className={`${SPOT_LINK} ${SPOT_SECONDARY}`}>
                 <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span className="min-w-0">{tFooter('guardsStandard')}</span>
                 <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
