@@ -118,6 +118,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html {
   scroll-behavior: smooth;
   background: var(--bg);
@@ -358,18 +362,22 @@ dd code {
 /* ---------------- Hero (Screen 1: 5-Boundary Runtime Stage) ---------------- */
 
 .hero-section {
-  padding: 36px 0 56px;
+  padding: 26px 0 48px;
 }
 
 .hero-grid {
   display: grid;
   grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
   gap: 56px;
-  align-items: center;
+  align-items: start;
+}
+
+.hero-copy {
+  padding-top: 14px;
 }
 
 .hero-copy h1 {
-  margin: 0 0 18px;
+  margin: 0 0 16px;
   font-size: clamp(38px, 4.4vw, 54px);
   line-height: 1.08;
   letter-spacing: -0.03em;
@@ -388,7 +396,7 @@ dd code {
 .hero-copy .prose {
   color: var(--ink);
   max-width: 46ch;
-  margin-bottom: 28px;
+  margin-bottom: 22px;
 }
 
 .prose-muted {
@@ -465,7 +473,7 @@ dd code {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 20px;
+  margin-top: 16px;
 }
 
 .runtime-tag {
@@ -496,7 +504,7 @@ dd code {
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 8px 10px;
+  padding: 6px 10px;
   border-bottom: 1px solid var(--border);
   background: var(--surface-deep);
 }
@@ -518,8 +526,8 @@ dd code {
 
 .stage-tab {
   flex: 1 0 auto;
-  min-height: 40px;
-  padding: 0 14px;
+  min-height: 36px;
+  padding: 0 12px;
   border-radius: var(--radius-sm);
   border: 1px solid transparent;
   background: transparent;
@@ -543,7 +551,7 @@ dd code {
 }
 
 .stage-body {
-  padding: 12px 14px 12px;
+  padding: 10px 14px;
 }
 
 /* Connected 5-step signal spine with explicit Model Turn & Loop Return rail */
@@ -552,7 +560,7 @@ dd code {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
   padding-left: 16px;
 }
 
@@ -560,8 +568,8 @@ dd code {
   content: '';
   position: absolute;
   left: 29px;
-  top: 22px;
-  bottom: 22px;
+  top: 20px;
+  bottom: 20px;
   width: 2px;
   background: linear-gradient(180deg, var(--accent) 0%, var(--accent-soft-border) 100%);
   opacity: 0.7;
@@ -572,14 +580,14 @@ dd code {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
 }
 
 .loop-return-arc {
   position: absolute;
   left: -16px;
-  top: 14px;
-  bottom: 14px;
+  top: 12px;
+  bottom: 12px;
   width: 14px;
   border-left: 2px dashed var(--accent-soft-border);
   border-top: 2px dashed var(--accent-soft-border);
@@ -597,7 +605,7 @@ dd code {
   background: var(--surface-deep);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  padding: 9px 12px;
+  padding: 7px 12px;
   cursor: pointer;
   transition: border-color 180ms var(--ease), background-color 180ms var(--ease);
 }
@@ -693,8 +701,8 @@ dd code {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-left: 42px;
-  padding: 6px 12px;
+  margin-left: 40px;
+  padding: 4px 10px;
   border-radius: var(--radius-sm);
   background: var(--surface-2);
   border: 1px dashed var(--border-strong);
@@ -711,18 +719,14 @@ dd code {
 /* Active Gate Inspector & 256-Char Sliding Holdback Oscilloscope */
 
 .gate-detail {
-  margin-top: 12px;
-  padding-top: 12px;
+  margin-top: 8px;
+  padding-top: 8px;
   border-top: 1px solid var(--border);
 }
 
-.gate-detail[hidden] {
-  display: none;
-}
-
 .gate-ruler-wrap {
-  margin-bottom: 10px;
-  padding: 10px 12px;
+  margin-bottom: 6px;
+  padding: 6px 10px;
   border-radius: var(--radius-sm);
   background: var(--bg);
   border: 1px solid var(--border);
@@ -739,7 +743,7 @@ dd code {
 .stream-chip {
   font-family: var(--font-mono);
   font-size: 14px;
-  padding: 4px 8px;
+  padding: 2px 7px;
   border-radius: 6px;
   background: var(--surface-2);
   color: var(--ink-muted);
@@ -750,7 +754,7 @@ dd code {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px;
+  padding: 2px 9px;
   border-radius: 7px;
   background: var(--window-bg);
   border: 2px solid var(--window-border);
@@ -761,8 +765,8 @@ dd code {
 }
 
 .gate-ruler-ticks {
-  margin-top: 8px;
-  height: 8px;
+  margin-top: 5px;
+  height: 6px;
   background: repeating-linear-gradient(
     90deg,
     var(--border-strong) 0 1px,
@@ -778,13 +782,13 @@ dd code {
 }
 
 .gate-io-box {
-  padding: 8px 10px;
+  padding: 6px 9px;
   border-radius: var(--radius-sm);
   background: var(--bg);
   border: 1px solid var(--border);
   font-family: var(--font-mono);
   font-size: 14px;
-  line-height: 1.45;
+  line-height: 1.38;
   overflow-wrap: anywhere;
 }
 
@@ -794,13 +798,13 @@ dd code {
   font-size: 14px;
   font-weight: 600;
   color: var(--ink-muted);
-  margin-bottom: 3px;
+  margin-bottom: 2px;
 }
 
 .gate-summary {
-  margin: 8px 0 0;
+  margin: 6px 0 0;
   font-size: 14px;
-  line-height: 1.5;
+  line-height: 1.38;
   color: var(--ink-muted);
 }
 
@@ -814,7 +818,7 @@ dd code {
 }
 
 .stage-strip-col {
-  padding: 12px 16px;
+  padding: 8px 14px;
   min-width: 0;
 }
 
@@ -878,7 +882,7 @@ dd code {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px 16px;
+  padding: 8px 14px;
   border-top: 1px solid var(--border);
   background: var(--surface);
   font-size: 14px;
@@ -1360,16 +1364,18 @@ dd code {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 6px;
   min-width: 40px;
   min-height: 40px;
-  padding: 0 10px;
+  padding: 0 12px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-strong);
   background: var(--surface-deep);
   color: var(--ink);
   font-size: 14px;
   font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
   opacity: 0.25;
   transition: opacity 160ms var(--ease), border-color 160ms var(--ease), background-color 160ms var(--ease);
@@ -1945,38 +1951,46 @@ dd code {
   }
 
   .header-inner {
-    gap: 8px;
-    min-height: 60px;
+    gap: 6px;
+    min-height: 58px;
   }
 
   .wordmark {
-    font-size: 16px;
-    gap: 7px;
-  }
-
-  .wordmark-mark {
-    width: 20px;
-    height: 20px;
-  }
-
-  .header-nav-group {
+    font-size: 15px;
     gap: 6px;
   }
 
+  .wordmark-mark {
+    width: 19px;
+    height: 19px;
+  }
+
+  .header-nav-group {
+    gap: 4px;
+  }
+
+  .nav-links {
+    padding-right: 12px;
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 84%, transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0%, #000 84%, transparent 100%);
+  }
+
   .nav-links a {
-    padding: 0 9px;
+    padding: 0 8px;
     font-size: 14px;
-    min-height: 44px;
+    min-height: 40px;
   }
 
   .nav-arrow {
-    width: 28px;
-    height: 36px;
+    width: 24px;
+    height: 34px;
+    font-size: 16px;
   }
 
   .gh-pill {
-    padding: 0 10px;
-    min-height: 44px;
+    min-width: 40px;
+    min-height: 40px;
+    padding: 0 9px;
   }
 
   .gh-label {
@@ -1984,13 +1998,27 @@ dd code {
   }
 
   .theme-toggle {
-    min-width: 44px;
-    min-height: 44px;
-    padding: 0 10px;
+    min-width: 40px;
+    min-height: 40px;
+    padding: 0 9px;
   }
 
   .theme-label {
     display: none;
+  }
+
+  .stage-tabs {
+    padding-right: 12px;
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 86%, transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0%, #000 86%, transparent 100%);
+  }
+
+  .stage-tab {
+    padding: 0 10px;
+  }
+
+  .hero-copy {
+    padding-top: 0;
   }
 
   .hero-section {

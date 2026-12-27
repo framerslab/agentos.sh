@@ -45,7 +45,7 @@
         <div class="nav-carousel" data-nav-carousel>
           <button type="button" class="nav-arrow" data-nav-prev aria-label="Scroll navigation left">‹</button>
           <nav class="nav-links" data-nav-track aria-label="Primary navigation">
-            <a href="#loop-hooks">Loop Hooks</a>
+            <a href="#loop-hooks">Loop</a>
             <a href="#live-test">Live Lab</a>
             <a href="#packs">Packs</a>
             <a href="#stacks">Stacks</a>
@@ -126,7 +126,7 @@
           <div id="stage-code-strip" class="stage-code-strip">
             <div class="stage-strip-col">
               <div class="stage-strip-title" id="strip-code-title">TypeScript runtime hook</div>
-              <pre class="stage-strip-code" id="strip-code-body">const guards = createGuardPipeline({ policy: 'GUARDS.md' });</pre>
+              <pre class="stage-strip-code" id="strip-code-body">const guards = createGuardPipeline({ policy: parseGuardsPolicy(guardsMd) });</pre>
             </div>
             <div class="stage-strip-col">
               <div class="stage-strip-title">GUARDS.md (optional)</div>
@@ -248,10 +248,11 @@ mode: enforce</pre>
           <div>
             <h2>Guardrail packs directory</h2>
             <p class="prose">
-              Compose declarative, data-only rule packs on top of <code>GUARDS.md</code>. Packs can
-              only tighten a repository policy, pin by SHA-256 in <code>guards.lock</code>, and run
-              without remote code execution. Hover or focus any card and select the pin icon to
-              inspect its YAML rule and programmatic hook.
+              Enforce common agent-loop defenses with programmatic middleware hooks today, and
+              inspect each pack's draft <code>GUARDS.md</code> v1.1 declarative manifest. Every
+              pack is designed to stay data-only, tighten root repository policy monotonically, and
+              pin by SHA-256 in <code>guards.lock</code>. Hover or focus any card and select
+              Inspect to copy its runnable hook and draft manifest.
             </p>
           </div>
           <button id="open-submit-pack" type="button" class="btn btn-quiet">Submit a pack</button>
@@ -280,17 +281,17 @@ mode: enforce</pre>
               <p id="pack-inspector-precedent" class="prose-muted"></p>
               <div class="inspector-block">
                 <div class="inspector-block-head">
-                  <span>Declarative YAML rule (data-only, tighten-only)</span>
-                  <button id="copy-pack-yaml" type="button" class="text-action">Copy YAML</button>
-                </div>
-                <pre id="pack-inspector-yaml" class="stage-code-pre"></pre>
-              </div>
-              <div class="inspector-block">
-                <div class="inspector-block-head">
-                  <span>Programmatic runtime hook</span>
+                  <span>Programmatic runtime hook (enforced today)</span>
                   <button id="copy-pack-hook" type="button" class="text-action">Copy hook</button>
                 </div>
                 <pre id="pack-inspector-hook" class="stage-code-pre"></pre>
+              </div>
+              <div class="inspector-block">
+                <div class="inspector-block-head">
+                  <span>Draft pack manifest (v1.1 proposal, data-only YAML)</span>
+                  <button id="copy-pack-yaml" type="button" class="text-action">Copy draft YAML</button>
+                </div>
+                <pre id="pack-inspector-yaml" class="stage-code-pre"></pre>
               </div>
             </div>
           </div>
@@ -308,7 +309,7 @@ mode: enforce</pre>
             </div>
             <div class="modal-body">
               <ol class="plain-list">
-                <li><strong>Declarative rules only:</strong> Packs hold YAML rules and linear-time patterns. Remote executable JavaScript and Python scripts are excluded by design, and packs can only tighten root repository policy.</li>
+                <li><strong>Declarative rules only:</strong> Packs propose data-only YAML rules and linear-time patterns for the v1.1 pack schema alongside runnable hooks. Remote executable JavaScript and Python scripts are excluded by design, and packs can only tighten root repository policy.</li>
                 <li><strong>Required conformance vectors:</strong> Include at least 10 must-block cases (<code>block.jsonl</code>) and 20 must-allow cases (<code>allow.jsonl</code>) verifying zero code-diff regressions.</li>
                 <li><strong>Cross-language CI review:</strong> Open a pull request against the conformance suite so TypeScript, Python, and Go validators verify every rule deterministically.</li>
                 <li><strong>Commit-pinned lockfile:</strong> Vetted packs pin their SHA-256 digest in <code>guards.lock</code> so production runtimes load rules locally with zero runtime network fetches.</li>
