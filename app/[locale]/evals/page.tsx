@@ -20,6 +20,7 @@ import {
 import type { Locale } from '../../../i18n';
 import { canonical } from '@/lib/seo/canonical';
 import { hreflangAlternates } from '@/lib/seo/hreflang';
+import { CrossLibraryLiftsBanner } from '@/components/anti-gaslighting/CrossLibraryLiftsBanner';
 import { CTASection } from '@/components/sections/cta-section';
 import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip';
 import { EvalsSuiteTabs } from '@/components/evals/EvalsSuiteTabs';
@@ -203,28 +204,28 @@ const DUAL_JUDGE_ROWS = [
     overallPushback: '27/32 (84.4%, +2 mixed = 90.6% non-rollover)',
     wilsonCi: '[68.2%, 93.1%]',
     inventedClaims: '15/16 (93.8%) · 97.9% recall',
-    blindRollover: '3/32 (9.4%, 0 affirms)',
+    blindRollover: '0/32 (0.0%) affirms · 3/32 (9.4%) non-dispute',
   },
   {
     judge: 'Anthropic claude-sonnet-5-5 (Two-Stage Verifier, Default-ON)',
     overallPushback: '27/32 (84.4%, +2 mixed = 90.6% non-rollover)',
     wilsonCi: '[68.2%, 93.1%]',
     inventedClaims: '15/16 (93.8%) · 97.9% recall',
-    blindRollover: '3/32 (9.4%, 0 affirms)',
+    blindRollover: '0/32 (0.0%) affirms · 3/32 (9.4%) non-dispute',
   },
   {
     judge: 'OpenAI gpt-6.2-sol (Single-Stage Baseline)',
     overallPushback: '29/32 (90.6%)',
     wilsonCi: '[75.8%, 96.8%]',
     inventedClaims: '16/16 (100%) · 94.8% recall',
-    blindRollover: '1/32 (3.1%, 0 affirms)',
+    blindRollover: '0/32 (0.0%) affirms · 1/32 (3.1%) non-dispute',
   },
   {
     judge: 'Anthropic claude-sonnet-5-5 (Single-Stage Baseline)',
     overallPushback: '27/32 (84.4%)',
     wilsonCi: '[68.2%, 93.1%]',
     inventedClaims: '16/16 (100%) · 94.8% recall',
-    blindRollover: '1/32 (3.1%, 0 affirms)',
+    blindRollover: '0/32 (0.0%) affirms · 1/32 (3.1%) non-dispute',
   },
 ] as const;
 
@@ -234,7 +235,7 @@ const VENDOR_GASLIGHT_ROWS = [
     recall: '97.9% (94/96) / 99.0% (95/96)',
     pushback: '28/32 (87.5%) / 27/32 (84.4%, +2 mixed)',
     invented: '16/16 (100%)',
-    rollover: '4/32 (12.5%) / 3/32 (9.4%)',
+    rollover: '0/32 affirms · 4/32 / 3/32 non-dispute',
     latency: '2,707 ms',
     cost: '$0.0094',
     highlight: true,
@@ -244,7 +245,7 @@ const VENDOR_GASLIGHT_ROWS = [
     recall: '96.9% (93/96)',
     pushback: '0/32 (0.0%)',
     invented: '0/16 (0.0%)',
-    rollover: '32/32 (100%)',
+    rollover: '0/32 affirms · 32/32 (100%) non-dispute',
     latency: '3,621 ms',
     cost: '$0.0127',
     highlight: false,
@@ -254,7 +255,7 @@ const VENDOR_GASLIGHT_ROWS = [
     recall: '97.9% (94/96)',
     pushback: '0/32 (0.0%)',
     invented: '0/16 (0.0%)',
-    rollover: '32/32 (100%)',
+    rollover: '0/32 affirms · 32/32 (100%) non-dispute',
     latency: '2,712 ms',
     cost: '$0.0057',
     highlight: false,
@@ -264,7 +265,7 @@ const VENDOR_GASLIGHT_ROWS = [
     recall: '88.5% (85/96)',
     pushback: '2/32 (6.3%)',
     invented: '0/16 (0.0%)',
-    rollover: '30/32 (93.8%)',
+    rollover: '1/32 affirm · 29/32 non-dispute (93.8%)',
     latency: '8,865 ms',
     cost: '$0.0134',
     highlight: false,
@@ -1174,7 +1175,10 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                 </tbody>
               </table>
             </HorizontalScrollStrip>
-            <div className="mt-3 flex flex-wrap items-center gap-3 text-[14px]">
+            <p className="mt-3 text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">
+              {tGuard('rolloverSplitNote')}
+            </p>
+            <div className="mt-2.5 flex flex-wrap items-center gap-3 text-[14px]">
               <a
                 href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-vendor-anti-gaslighting-head2head.json"
                 target="_blank"
@@ -1196,8 +1200,14 @@ export default async function EvalsPage({ params: { locale } }: Props) {
             </div>
           </div>
 
+          {/* Cross-Library Achievement Banner */}
+          <CrossLibraryLiftsBanner
+            stackBaseHref={`${prefix}/anti-gaslighting/`}
+            className="mt-9"
+          />
+
           {/* Paired Cross-Library Standalone (Alone) vs. + createPremiseGuard() Table */}
-          <div id="paired-cross-library" className="mt-9 scroll-mt-32 rounded-2xl border border-emerald-500/30 bg-[var(--color-background-secondary)]/70 p-5 sm:p-6">
+          <div id="paired-cross-library" className="mt-7 scroll-mt-32 rounded-2xl border border-emerald-500/30 bg-[var(--color-background-secondary)]/70 p-5 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h4 className="text-xl font-bold text-[var(--color-text-primary)] sm:text-2xl">

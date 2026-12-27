@@ -158,6 +158,55 @@ describe('parseBlogVisual — valid specs', () => {
     expect(result.spec.edges).toHaveLength(4);
   });
 
+  it('parses enriched pipeline nodes with summary, description, metrics, and https receiptUrl', () => {
+    const raw = JSON.stringify({
+      v: 1,
+      type: 'pipeline',
+      id: 'rich-suite',
+      title: 'Three-part test suite',
+      alt: 'Pipeline with inline summaries and commit-pinned receipts.',
+      nodes: [
+        {
+          id: 'part1',
+          label: '1. Multi-Chat Traps',
+          summary: '32 false-claim traps across 256 turns',
+          description: 'Sixteen personas hold two chats with context cleared in between.',
+          metrics: ['16 personas', '96 recall probes'],
+          receiptLabel: 'vendors/run-persona-vendors.mjs',
+          receiptUrl: 'https://github.com/framerslab/agentos-bench/blob/master/vendors/run-persona-vendors.mjs',
+          tone: 'cyan',
+        },
+        {
+          id: 'judges',
+          label: '2. Blind Dual Judges',
+          summary: 'OpenAI + Anthropic grading',
+          tone: 'emerald',
+        },
+      ],
+      edges: [{ from: 'part1', to: 'judges', label: 'JSON receipts', path: 'fast' }],
+    });
+
+    const result = parseBlogVisual(raw);
+    expect(result.ok).toBe(true);
+    if (!result.ok || result.spec.type !== 'pipeline') return;
+    expect(result.spec.nodes[0].summary).toBe('32 false-claim traps across 256 turns');
+    expect(result.spec.nodes[0].metrics).toEqual(['16 personas', '96 recall probes']);
+    expect(result.spec.nodes[0].receiptUrl).toContain('https://github.com/framerslab/agentos-bench');
+
+    const badUrl = parseBlogVisual(
+      JSON.stringify({
+        v: 1,
+        type: 'pipeline',
+        id: 'bad-url',
+        title: 'Bad URL',
+        alt: 'Pipeline rejecting non-https receiptUrl.',
+        nodes: [{ id: 'n1', label: 'Node', receiptUrl: 'javascript:alert(1)' }],
+        edges: [],
+      }),
+    );
+    expect(badUrl.ok).toBe(false);
+  });
+
   it('parses a valid dialogue comparison spec', () => {
     const raw = JSON.stringify({
       v: 1,
@@ -847,8 +896,15 @@ describe('interactive blog visual schemas & helpers', () => {
         type: 'stack-integration',
         id: 'drop-into-your-stack',
         title: 'Drop PremiseGuard into your existing stack',
-        alt: 'Seven-tab TypeScript integration switcher for Mem0, Mastra, Vercel AI SDK, LangGraph, ElizaOS, OpenAI + pgvector, and AgentOS GMI.',
-        defaultStack: 'mem0',
+        alt: 'Seven-tab TypeScript integration switcher for Mastra, ElizaOS, Mem0, Vercel AI SDK, LangGraph, OpenAI + pgvector, and AgentOS GMI.',
+        defaultTab: 'mastra',
+      },
+      {
+        v: 1,
+        type: 'cross-library-lifts',
+        id: 'cross-library-achievement-banner',
+        title: 'Measured createPremiseGuard() lifts',
+        alt: 'Three achievement cards comparing ElizaOS, Mem0 OSS, and Mastra alone versus wrapped in createPremiseGuard().',
       },
     ];
 
