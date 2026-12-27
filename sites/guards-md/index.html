@@ -118,8 +118,8 @@
         <div class="file-frame">
           <div class="file-bar">
             <div class="file-tabs" role="tablist" aria-label="Starter repository files">
-              <button type="button" class="file-tab" role="tab" id="hero-tab-guards" aria-selected="true" aria-controls="hero-file-code" data-hero-file="guards">GUARDS.md</button>
-              <button type="button" class="file-tab" role="tab" id="hero-tab-agents" aria-selected="false" aria-controls="hero-file-code" data-hero-file="agents">AGENTS.md</button>
+              <button type="button" class="file-tab" role="tab" id="hero-tab-guards" aria-selected="true" tabindex="0" aria-controls="hero-file-code" data-hero-file="guards">GUARDS.md</button>
+              <button type="button" class="file-tab" role="tab" id="hero-tab-agents" aria-selected="false" tabindex="-1" aria-controls="hero-file-code" data-hero-file="agents">AGENTS.md</button>
             </div>
             <button type="button" class="plain-btn" data-copy-target="#hero-file-code">Copy</button>
           </div>
@@ -323,7 +323,7 @@ pip install "guards-md @ git+https://github.com/framerslab/guards.md#subdirector
               <pre id="naive-diff-pre" class="diff-pre"></pre>
             </div>
             <div class="diff-col">
-              <div class="diff-col-head">256-character lookahead (GUARDS.md)</div>
+              <div id="guarded-col-head" class="diff-col-head">256-character lookahead (GUARDS.md)</div>
               <pre id="guarded-diff-pre" class="diff-pre"></pre>
             </div>
           </div>
@@ -346,7 +346,7 @@ pip install "guards-md @ git+https://github.com/framerslab/guards.md#subdirector
                   <td id="sum-naive-first" class="mono-cell"></td>
                 </tr>
                 <tr>
-                  <td><strong>256-character lookahead</strong></td>
+                  <td><strong id="sum-guard-label">256-character lookahead</strong></td>
                   <td id="sum-guard-leaks" class="mono-cell"></td>
                   <td id="sum-guard-fp" class="mono-cell"></td>
                   <td id="sum-guard-first" class="mono-cell"></td>

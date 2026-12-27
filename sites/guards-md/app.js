@@ -868,12 +868,27 @@ function initHeroFileTabs() {
   const pre = document.getElementById('hero-file-code');
   if (!tabs.length || !pre) return;
 
-  tabs.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const key = btn.dataset.heroFile;
-      tabs.forEach((b) => b.setAttribute('aria-selected', String(b === btn)));
-      pre.setAttribute('aria-labelledby', btn.id);
-      pre.textContent = HERO_FILES[key] || HERO_FILES.guards;
+  const activate = (btn, moveFocus = false) => {
+    const key = btn.dataset.heroFile;
+    tabs.forEach((b) => {
+      const sel = b === btn;
+      b.setAttribute('aria-selected', String(sel));
+      b.setAttribute('tabindex', sel ? '0' : '-1');
+    });
+    pre.setAttribute('aria-labelledby', btn.id);
+    pre.textContent = HERO_FILES[key] || HERO_FILES.guards;
+    if (moveFocus) btn.focus();
+  };
+
+  tabs.forEach((btn, idx) => {
+    btn.addEventListener('click', () => activate(btn, false));
+    btn.addEventListener('keydown', (ev) => {
+      if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') {
+        ev.preventDefault();
+        const dir = ev.key === 'ArrowRight' ? 1 : -1;
+        const next = tabs[(idx + dir + tabs.length) % tabs.length];
+        activate(next, true);
+      }
     });
   });
 }
@@ -1001,6 +1016,8 @@ function initLiveTool() {
   const sumNaiveLeaks = document.getElementById('sum-naive-leaks');
   const sumNaiveFp = document.getElementById('sum-naive-fp');
   const sumNaiveFirst = document.getElementById('sum-naive-first');
+  const guardedColHead = document.getElementById('guarded-col-head');
+  const sumGuardLabel = document.getElementById('sum-guard-label');
   const sumGuardLeaks = document.getElementById('sum-guard-leaks');
   const sumGuardFp = document.getElementById('sum-guard-fp');
   const sumGuardFirst = document.getElementById('sum-guard-first');
@@ -1063,6 +1080,8 @@ function initLiveTool() {
     chunkBar.hidden = false;
     scenarioNote.textContent = preset.setupSentence;
     cutBtn.disabled = hasPolicyError;
+    if (guardedColHead) guardedColHead.textContent = `${activePolicy.holdbackChars}-character lookahead (GUARDS.md)`;
+    if (sumGuardLabel) sumGuardLabel.textContent = `${activePolicy.holdbackChars}-character lookahead`;
 
     const isEdited = sampleText !== preset.sampleInput;
     const res = runAgentosGuardStream(sampleText, chunkMode, {
