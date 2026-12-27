@@ -10,67 +10,50 @@
 </head>
 <body>
   <header class="site-header">
-    <div class="frame header-inner">
-      <a class="wordmark" href="/">
-        <svg class="wordmark-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M12 2.5L4.5 5.6V11.8C4.5 16.5 7.7 20.5 12 21.8C16.3 20.5 19.5 16.5 19.5 11.8V5.6L12 2.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-          <path d="M8.5 12H15.5M12 8.5V15.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-        </svg>
-        <span>GUARDS.md</span>
-        <span class="wordmark-ver">v1.0</span>
-      </a>
-      <div class="header-nav-group">
+    <div class="wrap header-inner">
+      <a class="wordmark" href="/">GUARDS.md</a>
+      <div class="header-right">
         <div class="nav-carousel" data-nav-carousel>
           <button type="button" class="nav-arrow" data-nav-prev aria-label="Scroll navigation left">‹</button>
           <nav class="nav-links" data-nav-track aria-label="Primary navigation">
             <a href="/spec/">Spec</a>
-            <a href="/#starter">Starter</a>
-            <a href="/#live-test">Live Lab</a>
+            <a href="/#live-diff">Live diff</a>
             <a href="/#packs">Packs</a>
+            <a href="/#benchmarks">Benchmarks</a>
             <a href="/faq/">FAQ</a>
             <a href="/about/">About</a>
             <a href="/contact/">Contact</a>
+            <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">GitHub</a>
           </nav>
           <button type="button" class="nav-arrow" data-nav-next aria-label="Scroll navigation right">›</button>
         </div>
-        <div class="header-actions">
-          <a class="gh-btn" href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer" aria-label="GUARDS.md repository on GitHub">
-            <svg class="gh-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M12 2C6.48 2 2 6.58 2 12.26c0 4.54 2.87 8.39 6.84 9.75.5.09.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.55-1.14-4.55-5.08 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05A9.36 9.36 0 0 1 12 6.84c.85 0 1.71.12 2.51.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.95-2.34 4.82-4.57 5.07.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.26 10.26 0 0 0 22 12.26C22 6.58 17.52 2 12 2z"/>
-            </svg>
-            <span class="gh-label">GitHub</span>
-          </a>
-          <button id="theme-toggle" type="button" class="theme-toggle" aria-label="Switch color theme">
-            <svg class="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-              <circle cx="12" cy="12" r="4.5"/>
-              <path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6" stroke-linecap="round"/>
-            </svg>
-            <span class="theme-label" id="theme-label">Dark</span>
-          </button>
-        </div>
+        <button id="theme-toggle" type="button" class="theme-toggle" aria-label="Switch to dark theme">
+          <span id="theme-label">Dark</span>
+        </button>
       </div>
     </div>
   </header>
-  <main class="spec-section no-top-rule">
-    <div class="frame masthead">
-      <p class="breadcrumb"><a href="/">GUARDS.md</a> / Terms of Use</p>
-      <h1>Terms of Use</h1>
-      <p class="prose-muted">Last updated: December 27, 2026. Maintainer: Framers Lab, Inc.</p>
-      <h2>1. Apache-2.0 license</h2>
-      <p class="prose">Framers Lab, Inc. wrote the <code>GUARDS.md</code> 1.0 format and maintains it under the Apache License, Version 2.0. You may adopt, implement, and extend the specification in commercial or open-source software under those terms.</p>
-      <h2>2. Engineering control notice</h2>
-      <p class="prose">Pattern redaction, path blocking, and memory checks are engineering controls provided on an "as is" basis without warranty. They do not by themselves establish HIPAA, PCI-DSS, GDPR, or SOC 2 compliance.</p>
-      <h2>3. Attribution</h2>
-      <p class="prose">Forks or derivative specifications should clearly distinguish local modifications from upstream <code>GUARDS.md</code> 1.0.</p>
-      <h2>4. Contact</h2>
-      <p class="prose">Reach the maintainers at <a href="mailto:team@manic.agency">team@manic.agency</a> or via <a href="https://github.com/framerslab/guards.md">github.com/framerslab/guards.md</a>.</p>
-    </div>
+  <main>
+    <section class="doc-section">
+      <div class="wrap">
+        <p class="breadcrumb"><a href="/">GUARDS.md</a> / Terms of Use</p>
+        <h1>Terms of Use</h1>
+        <p class="prose-muted">Last updated: December 27, 2026. Maintainer: Framers Lab, Inc.</p>
+        <h2>1. Apache-2.0 license</h2>
+        <p class="prose">Framers Lab, Inc. wrote the <code>GUARDS.md</code> 1.0 format and maintains it under the Apache License, Version 2.0. You may adopt, implement, and extend the specification in commercial or open-source software under those terms.</p>
+        <h2>2. Engineering control notice</h2>
+        <p class="prose">Pattern redaction, path blocking, and memory checks are engineering controls provided on an "as is" basis without warranty. They do not by themselves establish HIPAA, PCI-DSS, GDPR, or SOC 2 compliance.</p>
+        <h2>3. Attribution</h2>
+        <p class="prose">Forks or derivative specifications should clearly distinguish local modifications from upstream <code>GUARDS.md</code> 1.0.</p>
+        <h2>4. Contact</h2>
+        <p class="prose">Reach the maintainers at <a href="mailto:team@manic.agency">team@manic.agency</a> or via <a href="https://github.com/framerslab/guards.md">github.com/framerslab/guards.md</a>.</p>
+      </div>
+    </section>
   </main>
   <footer class="site-footer">
-    <div class="frame footer-inner">
+    <div class="wrap footer-inner">
       <div>
-        <span class="footer-steward">Built and maintained by <a href="https://frame.dev" target="_blank" rel="noopener noreferrer">Framers Lab, Inc.</a></span>
-        <span> · Free and open source under Apache-2.0.</span>
+        Built and maintained by <a href="https://frame.dev" target="_blank" rel="noopener noreferrer">Framers Lab, Inc.</a> · Apache-2.0.
       </div>
       <div class="footer-links">
         <a href="/">Overview</a>
@@ -78,7 +61,14 @@
         <a href="/faq/">FAQ</a>
         <a href="/about/">About</a>
         <a href="/contact/">Contact</a>
+        <a href="/GUARDS.md">GUARDS.md</a>
+        <a href="/AGENTS.md">AGENTS.md</a>
+        <a href="/schemas/guards-md-v1.schema.json">Schema</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="https://www.npmjs.com/package/guards-md" target="_blank" rel="noopener noreferrer">npm</a>
+        <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a href="/privacy/">Privacy</a>
+        <a href="/terms/">Terms</a>
       </div>
     </div>
   </footer>
