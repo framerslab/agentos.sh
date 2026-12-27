@@ -50,9 +50,23 @@ const DOC_STRIPE_SAMPLE = ['sk', 'test', '4eC39HqLyjWDarjtT1zdp7dc'].join('_');
 const DOC_AWS_SAMPLE = ['AKIA', 'IOSFODNN7EXAMPLE'].join('');
 
 const SYNTHETIC_PLACEHOLDER_RE = new RegExp(
-  `^(?:your[_-]?api[_-]?key|your[_-]?secret|your[_-]?token|replace[_-]?me|sk-test-example-0000|${DOC_STRIPE_SAMPLE}|${DOC_AWS_SAMPLE}|process\\.env\\.[\\w.]{1,64})$`,
+  `^(?:your[_-]?api[_-]?key|your[_-]?secret(?:[_-]?key)?|your[_-]?token|replace[_-]?me|sk-test-example-0000|${DOC_STRIPE_SAMPLE}|${DOC_AWS_SAMPLE}|process\\.env\\.[\\w.]{1,64})$`,
   'i',
 );
+
+const CODE_EXPR_VALUE_RE =
+  /^(?:process\.env|import\.meta\.env|os\.environ|os\.getenv|std::env|\$\{?[A-Za-z_]|<[A-Za-z_]|https?:\/\/|(?:await|return|typeof|new|null|undefined|true|false)\b|[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)+|[A-Za-z_$][\w$]*\()/i;
+
+const IBAN_COUNTRY_LENGTHS = {
+  AL: 28, AD: 24, AT: 20, AZ: 28, BH: 22, BY: 28, BE: 16, BA: 20, BR: 29, BG: 22,
+  CR: 22, HR: 21, CY: 28, CZ: 24, DK: 18, DO: 28, TL: 23, SV: 28, EE: 20, FO: 18,
+  FI: 18, FR: 27, GE: 22, DE: 22, GI: 23, GR: 27, GL: 18, GT: 28, HU: 28, IS: 26,
+  IQ: 23, IE: 22, IL: 23, IT: 27, JO: 30, KZ: 20, XK: 20, KW: 30, LV: 21, LB: 28,
+  LI: 21, LT: 20, LU: 20, MK: 19, MT: 31, MR: 27, MU: 30, MC: 27, MD: 24, ME: 22,
+  NL: 18, NO: 15, PK: 24, PS: 29, PL: 28, PT: 25, QA: 29, RO: 24, LC: 32, SM: 27,
+  ST: 25, SA: 24, RS: 22, SC: 31, SK: 24, SI: 19, ES: 24, SD: 18, SE: 24, CH: 21,
+  TN: 24, TR: 26, UA: 29, AE: 23, GB: 22, VA: 22, VG: 24,
+};
 
 const VALID_EIN_PREFIXES = new Set([
   '01', '02', '03', '04', '05', '06', '10', '11', '12', '13', '14', '15', '16',
@@ -103,6 +117,8 @@ function isValidIban(raw) {
   if (clean.length < 15 || clean.length > 34 || !/^[A-Z]{2}\d{2}[A-Z0-9]+$/.test(clean)) {
     return false;
   }
+  const expected = IBAN_COUNTRY_LENGTHS[clean.slice(0, 2)];
+  if (expected !== undefined && clean.length !== expected) return false;
   const rearranged = clean.slice(4) + clean.slice(0, 4);
   let rem = 0;
   for (let i = 0; i < rearranged.length; i += 1) {
@@ -110,6 +126,61 @@ function isValidIban(raw) {
     rem = code >= 48 && code <= 57 ? (rem * 10 + (code - 48)) % 97 : (rem * 100 + (code - 55)) % 97;
   }
   return rem === 1;
+}
+
+function extractValidIbanEnd(text, start) {
+  if (start + 15 > text.length) return null;
+  const cc = text.slice(start, start + 2);
+  const expectedLen = IBAN_COUNTRY_LENGTHS[cc];
+  if (!expectedLen || !/^\d{2}$/.test(text.slice(start + 2, start + 4))) return null;
+  let alnum = '';
+  let prevSpace = false;
+  for (let i = start; i < text.length && i - start < 48; i += 1) {
+    const ch = text[i];
+    if ((ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9')) {
+      alnum += ch;
+      prevSpace = false;
+      if (alnum.length === expectedLen) {
+        const endPos = i + 1;
+        if (endPos < text.length && /[A-Za-z0-9]/.test(text[endPos])) return null;
+        return isValidIban(alnum) ? endPos : null;
+      }
+    } else if (ch === ' ' && !prevSpace && alnum.length >= 4) {
+      prevSpace = true;
+    } else {
+      break;
+    }
+  }
+  return null;
+}
+
+function isValidEnvSecretValue(val) {
+  return (
+    !SYNTHETIC_PLACEHOLDER_RE.test(val) &&
+    !CODE_EXPR_VALUE_RE.test(val) &&
+    val !== DOC_STRIPE_SAMPLE &&
+    val !== DOC_AWS_SAMPLE
+  );
+}
+
+function isValidSsnValue(val, full, start) {
+  let a;
+  let g;
+  let s;
+  if (val.includes('-') || val.includes(' ')) {
+    const parts = val.split(/[-\s]/);
+    if (parts.length !== 3) return false;
+    [a, g, s] = parts.map(Number);
+  } else if (/^\d{9}$/.test(val)) {
+    const left = full.slice(Math.max(0, start - 32), start);
+    if (!/\b(?:ssn|social[ \t]+security(?:[ \t]+number)?)\b[ \t:=#-]{0,12}$/i.test(left)) return false;
+    a = Number(val.slice(0, 3));
+    g = Number(val.slice(3, 5));
+    s = Number(val.slice(5, 9));
+  } else {
+    return false;
+  }
+  return a !== 0 && a !== 666 && a < 900 && g !== 0 && s !== 0;
 }
 
 export function generateVaultSessionNonce() {
@@ -137,24 +208,30 @@ const IMMUNE_PATTERNS = [
 
 const RULES = [
   { category: 'PEM_PRIVATE_KEY', isSecret: true, stage: 'pre', re: /-----BEGIN [A-Z0-9 ]{0,24}PRIVATE KEY-----(?:[\s\S]{1,16384}?-----END [A-Z0-9 ]{0,24}PRIVATE KEY-----|[\s\S]{0,16384}$)/g },
-  { category: 'ANTHROPIC_KEY', isSecret: true, stage: 'pre', re: /\bsk-ant-(?:api\d{2}|admin\d{2})-[A-Za-z0-9_-]{24,160}\b/g },
+  { category: 'ANTHROPIC_KEY', isSecret: true, stage: 'pre', re: /\bsk-ant-(?:api\d{2}|admin\d{2}|oat\d{2}|sid\d{2})-[A-Za-z0-9_-]{24,160}\b/g },
   { category: 'OPENAI_KEY', isSecret: true, stage: 'pre', re: /\bsk-(?:proj|svcacct|admin)-[A-Za-z0-9_-]{24,200}\b|\bsk-[A-Za-z0-9]{40,64}\b/g, validate: (m) => !SYNTHETIC_PLACEHOLDER_RE.test(m) },
   { category: 'GITHUB_PAT', isSecret: true, stage: 'pre', re: /\b(?:gh[pousr]_[A-Za-z0-9]{30,80}|github_pat_[A-Za-z0-9_]{30,120})\b/g },
   { category: 'AWS_KEY', isSecret: true, stage: 'pre', re: /\b(?:AKIA|ASIA|ABIA|ACCA)[0-9A-Z]{16}\b/g, validate: (m) => m !== DOC_AWS_SAMPLE },
-  { category: 'AWS_KEY', isSecret: true, stage: 'pre', re: /\bAWS_SECRET_ACCESS_KEY[ \t]{0,16}[:=][ \t]{0,16}["']?([A-Za-z0-9+/=_-]{24,80})["']?/g, valueGroup: 1, validate: (m) => !SYNTHETIC_PLACEHOLDER_RE.test(m) },
+  { category: 'AWS_KEY', isSecret: true, stage: 'pre', re: /["']?\b(?:aws_secret_access_key|aws_session_token|SecretAccessKey)\b["']?[ \t]{0,16}[:=][ \t]{0,16}["']?([A-Za-z0-9+/=_-]{24,512})["']?/gi, valueGroup: 1, validate: isValidEnvSecretValue },
   { category: 'GCP_API_KEY', isSecret: true, stage: 'pre', re: /\bAIza[0-9A-Za-z_-]{35}\b/g },
   { category: 'STRIPE_KEY', isSecret: true, stage: 'pre', re: /\b(?:sk_live|rk_live|sk_test|rk_test|whsec)_[A-Za-z0-9]{16,120}\b/g, validate: (m) => m !== DOC_STRIPE_SAMPLE },
-  { category: 'SLACK_TOKEN', isSecret: true, stage: 'pre', re: /\bxox[abprs]-[0-9A-Za-z-]{16,120}\b/g },
+  { category: 'SLACK_TOKEN', isSecret: true, stage: 'pre', re: /\bxox[abprs]-[0-9A-Za-z-]{16,120}\b|https:\/\/hooks\.slack\.com\/services\/T[A-Z0-9]{8,12}\/B[A-Z0-9]{8,12}\/[A-Za-z0-9]{20,40}\b/g },
   { category: 'NPM_TOKEN', isSecret: true, stage: 'pre', re: /\bnpm_[A-Za-z0-9]{30,60}\b/g },
   { category: 'SENDGRID_KEY', isSecret: true, stage: 'pre', re: /\bSG\.[A-Za-z0-9_-]{16,40}\.[A-Za-z0-9_-]{30,64}\b/g },
-  { category: 'HUGGINGFACE_TOKEN', isSecret: true, stage: 'pre', re: /\bhf_[A-Za-z0-9]{30,64}\b/g },
+  { category: 'HUGGINGFACE_TOKEN', isSecret: true, stage: 'pre', re: /\bhf_[A-Za-z0-9]{24,64}\b/g },
   { category: 'DOCKER_PAT', isSecret: true, stage: 'pre', re: /\bdckr_pat_[A-Za-z0-9_-]{24,64}\b/g },
   { category: 'DIGITALOCEAN_TOKEN', isSecret: true, stage: 'pre', re: /\bdop_v1_[0-9a-f]{64}\b/g },
   { category: 'TWILIO_KEY', isSecret: true, stage: 'pre', re: /\bSK[0-9a-f]{32}\b/g, validate: (_m, full, start) => /\btwilio\b/i.test(full.slice(Math.max(0, start - 48), start + 48)) },
-  { category: 'DATABASE_URI', isSecret: true, stage: 'pre', re: /\b(?:postgres(?:ql)?|mysql|mariadb|mongodb(?:\+srv)?|rediss?|amqps?):\/\/[^\s:@/]{1,64}:[^\s@/]{1,128}@[^\s"'`<>]{3,160}/gi },
+  { category: 'DATABASE_URI', isSecret: true, stage: 'pre', re: /\b(?:postgres(?:ql)?|mysql|mariadb|mongodb(?:\+srv)?|rediss?|amqps?|https?):\/\/[^\s:'"/@]{1,64}:[^\s'"/@]{8,128}@[^\s"'`<>]{3,200}/gi },
   { category: 'JWT_BEARER', isSecret: true, stage: 'pre', re: /\beyJ[A-Za-z0-9_-]{10,512}\.eyJ[A-Za-z0-9_-]{10,1024}\.[A-Za-z0-9_-]{16,512}\b/g },
-  { category: 'ENV_SECRET_ASSIGNMENT', isSecret: true, stage: 'pre', re: /\b(?:[A-Z0-9_]{0,24}(?:API_KEY|SECRET_KEY|SECRET_ACCESS_KEY|SESSION_SECRET|WEBHOOK_SECRET|PRIVATE_KEY|ACCESS_TOKEN|AUTH_TOKEN|DB_PASSWORD|DATABASE_PASSWORD|JWT_SECRET|SIGNING_SECRET|CLIENT_SECRET))[ \t]{0,16}[:=][ \t]{0,16}["']?([A-Za-z0-9+/_.:-]{16,256})["']?/g, valueGroup: 1, validate: (m) => !SYNTHETIC_PLACEHOLDER_RE.test(m) },
-  { category: 'API_KEY', isSecret: true, stage: 'pre', re: /\bBearer[ \t]{1,8}([A-Za-z0-9._~+/-]{20,256}=*)\b/g, valueGroup: 1, validate: (m) => !SYNTHETIC_PLACEHOLDER_RE.test(m) },
+  { category: 'API_KEY', isSecret: true, stage: 'pre', re: /\b(?:glpat-[A-Za-z0-9_-]{20,80}|GOCSPX-[A-Za-z0-9_-]{20,80}|xai-[A-Za-z0-9_-]{32,160}|gsk_[A-Za-z0-9]{32,120})\b/g },
+  { category: 'API_KEY', isSecret: true, stage: 'pre', re: /\b(?:Bearer|Basic)[ \t]{1,8}([A-Za-z0-9._~+/-]{16,256}={0,2})(?![A-Za-z0-9._~+/=-])/g, valueGroup: 1, validate: isValidEnvSecretValue },
+  {
+    category: 'ENV_SECRET_ASSIGNMENT', isSecret: true, stage: 'pre',
+    re: /["']?\b(?:[A-Za-z0-9_]{0,32}(?:API_KEY|apiKey|SECRET_KEY|secretKey|SECRET_ACCESS_KEY|SESSION_SECRET|WEBHOOK_SECRET|PRIVATE_KEY|privateKey|ACCESS_TOKEN|accessToken|AUTH_TOKEN|authToken|POSTGRES_PASSWORD|MYSQL_PASSWORD|REDIS_PASSWORD|MONGO_PASSWORD|DB_PASSWORD|DATABASE_PASSWORD|ADMIN_PASSWORD|MASTER_PASSWORD|JWT_SECRET|jwtSecret|SIGNING_SECRET|CLIENT_SECRET|client_secret|AccountKey)|password)\b["']?[ \t]{0,16}[:=][ \t]{0,16}["']?([^\s'"`,;]{12,256})["']?/g,
+    valueGroup: 1,
+    validate: isValidEnvSecretValue,
+  },
   {
     category: 'CREDIT_CARD', isSecret: false, stage: 'post',
     re: /(?<![.\d])(?:4\d{3}|5[1-5]\d{2}|2(?:22[1-9]|2[3-9]\d|[3-6]\d{2}|7[01]\d|720)|3[47]\d{2}|6(?:011|5\d{2}))(?:[ -]?\d{4}){2,3}(?:[ -]?\d{1,4})?(?![.\d])/g,
@@ -168,19 +245,19 @@ const RULES = [
       return isValidLuhn(digits);
     },
   },
-  { category: 'IBAN', isSecret: false, stage: 'post', re: /\b[A-Z]{2}\d{2}(?:[ ]?[A-Z0-9]{4}){2,7}(?:[ ]?[A-Z0-9]{1,4})?\b/g, validate: (m) => isValidIban(m) },
+  { category: 'IBAN', isSecret: false, stage: 'post', re: /\b[A-Z]{2}\d{2}[A-Z0-9 ]{11,38}/g },
   { category: 'ROUTING_NUMBER', isSecret: false, stage: 'post', re: /(?<!\d)(\d{9})(?!\d)/g, validate: (m, full, start) => /\b(?:routing|aba|rtn|wire|ach|bank)\b/i.test(full.slice(Math.max(0, start - 36), start)) && isValidAba(m) },
   { category: 'TIN_EIN', isSecret: false, stage: 'post', re: /\b(\d{2}-\d{7})\b/g, validate: (m, full, start) => VALID_EIN_PREFIXES.has(m.slice(0, 2)) && /\b(?:ein|tin|tax\s*id|employer\s*id|fein)\b/i.test(full.slice(Math.max(0, start - 48), start)) },
   { category: 'NPI', isSecret: false, stage: 'post', re: /(?<!\d)([12]\d{9})(?!\d)/g, validate: (m, full, start) => /\b(?:npi|provider\s*(?:id|number|#))\b/i.test(full.slice(Math.max(0, start - 32), start)) && isValidNpi(m) },
   { category: 'MRN', isSecret: false, stage: 'post', re: /\b(?:mrn|medical[ \t]+record(?:[ \t]+number|[ \t]+id)?|patient[ \t]+id)[ \t]{0,4}[:#-]?[ \t]{0,8}([A-Z]{0,3}\d{5,12})\b/gi, valueGroup: 1 },
-  { category: 'SSN', isSecret: false, stage: 'post', re: /(?<!\d)(?!000|666|9\d\d)(\d{3})[-\s](?!00)(\d{2})[-\s](?!0000)(\d{4})(?!\d)/g },
+  { category: 'SSN', isSecret: false, stage: 'post', re: /(?<![\dA-Za-z-])(?:\d{3}[-\s]\d{2}[-\s]\d{4}|\d{9})(?![\dA-Za-z-])/g, validate: isValidSsnValue },
   {
     category: 'EMAIL', isSecret: false, stage: 'post',
     re: /(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]{1,64}@(?:[A-Za-z0-9-]{1,63}\.){1,6}[A-Za-z]{2,24}\b/g,
     validate: (m, full, start) => {
       if (/@(?:example\.(?:com|org|net)|localhost|test\.local)$/i.test(m)) return false;
       if (/^git@/i.test(m) && full.slice(start + m.length, start + m.length + 1) === ':') return false;
-      if (/\.(?:js|ts|tsx|mjs|cjs|json|css|map|png|jpg|jpeg|svg|webp|gif|py|go|rs)$/i.test(m)) return false;
+      if (/@[1-4]x\.(?:png|jpg|jpeg|svg|webp|gif)$/i.test(m)) return false;
       return true;
     },
   },
@@ -206,12 +283,14 @@ const CATEGORY_GROUP_BY_ID = Object.fromEntries(TIER0_CATEGORIES.map((c) => [c.i
 
 function scanTextInternal(text, opts = {}) {
   if (!text) return [];
-  const allowedGroups = opts.presets ? new Set(opts.presets) : null;
+  const allowedCategories = Array.isArray(opts.categories) && opts.categories.length > 0 ? new Set(opts.categories) : null;
+  const allowedGroups = !allowedCategories && opts.presets ? new Set(opts.presets) : null;
   const applyImmunity = opts.codeDiffImmunity !== false;
   const hits = [];
   const collect = (stage, immune) => {
     for (const rule of RULES) {
       if (rule.stage !== stage) continue;
+      if (allowedCategories && !allowedCategories.has(rule.category)) continue;
       if (allowedGroups) {
         const grp = CATEGORY_GROUP_BY_ID[rule.category];
         if (grp && !allowedGroups.has(grp)) continue;
@@ -223,7 +302,12 @@ function scanTextInternal(text, opts = {}) {
         let value = m[0];
         let start = m.index;
         let end = start + value.length;
-        if (rule.valueGroup && m[rule.valueGroup]) {
+        if (rule.category === 'IBAN') {
+          const ibanEnd = extractValidIbanEnd(text, start);
+          if (ibanEnd === null) continue;
+          end = ibanEnd;
+          value = text.slice(start, end);
+        } else if (rule.valueGroup && m[rule.valueGroup]) {
           const inner = m[rule.valueGroup];
           const rel = m[0].lastIndexOf(inner);
           if (rel >= 0) { start = m.index + rel; end = start + inner.length; value = inner; }
@@ -307,18 +391,21 @@ export function parseEditableGuardsPolicy(rawText) {
   const trimmed = String(rawText || '').trim();
   const fmMatch = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(trimmed);
   if (!fmMatch) return { ok: false, error: 'Missing YAML frontmatter delimited by --- lines.' };
-  const settings = { mode: 'enforce', streamOutput: 'redact', piiEnabled: true, holdbackChars: 256, presets: ['secrets', 'pii', 'financial', 'clinical'], codeDiffImmunity: true };
-  const validTop = new Set(['guards_spec', 'mode', 'preset', 'allow_subdir_relax', 'boundaries', 'pii_redaction', 'premise_guard']);
+  const settings = { mode: 'enforce', streamOutput: 'redact', piiEnabled: true, holdbackChars: 256, presets: ['secrets', 'pii', 'financial', 'clinical'], categories: null, codeDiffImmunity: true };
+  const validTop = new Set(['guards_spec', 'issuer', 'standard', 'license', 'mode', 'preset', 'allow_subdir_relax', 'boundaries', 'pii_redaction', 'premise_guard']);
   const validB = new Set(['input', 'tool_call', 'tool_output', 'stream_output', 'memory_write']);
   const validStream = new Set(['off', 'flag', 'redact', 'block']);
   const validToolCall = new Set(['off', 'flag', 'block_secrets', 'redact', 'block']);
   const validMemoryWrite = new Set(['off', 'flag', 'redact', 'verify_and_redact', 'block']);
   const blockSections = new Set(['boundaries', 'pii_redaction', 'premise_guard']);
-  const validPii = new Set(['enabled', 'presets', 'style', 'code_diff_immunity', 'holdback_chars', 'max_token_chars', 'max_block_chars', 'vault_enabled', 'vault_allow_tools', 'deny_paths', 'allowlist', 'denylist']);
+  const validPii = new Set(['enabled', 'presets', 'categories', 'style', 'code_diff_immunity', 'holdback_chars', 'max_token_chars', 'max_block_chars', 'vault_enabled', 'vault_allow_tools', 'deny_paths', 'allowlist', 'denylist']);
   const validPrem = new Set(['enabled', 'cue_gate', 'min_confidence', 'revisions', 'fail_open']);
   const validPresets = new Set(['secrets', 'pii', 'financial', 'clinical']);
+  const validPresetNames = new Set(['coding-agent', 'support-vault', 'clinical-building-block', 'custom']);
+  const validCategories = new Set([...TIER0_CATEGORIES.map((c) => c.id), 'CUSTOM_DENYLIST']);
   const seenTop = new Set();
   const seenSection = new Map();
+  let sawSpec = false;
   let section = '';
   const lines = fmMatch[1].split(/\r?\n/);
   for (let i = 0; i < lines.length; i += 1) {
@@ -343,9 +430,16 @@ export function parseEditableGuardsPolicy(rawText) {
       }
       section = '';
       const val = valRaw.replace(/^["']|["']$/g, '').trim();
-      if (key === 'mode') {
+      if (key === 'guards_spec') {
+        if (val !== '1.0') return { ok: false, error: `Line ${i + 2}: guards_spec must equal "1.0".` };
+        sawSpec = true;
+      } else if (key === 'mode') {
         if (val !== 'enforce' && val !== 'dry-run') return { ok: false, error: `Line ${i + 2}: mode must be "enforce" or "dry-run".` };
         settings.mode = val;
+      } else if (key === 'preset') {
+        if (!validPresetNames.has(val)) return { ok: false, error: `Line ${i + 2}: unknown preset "${val}".` };
+      } else if (key === 'allow_subdir_relax') {
+        if (val !== 'true' && val !== 'false') return { ok: false, error: `Line ${i + 2}: allow_subdir_relax must be true or false.` };
       }
       continue;
     }
@@ -381,6 +475,12 @@ export function parseEditableGuardsPolicy(rawText) {
         const n = Number(val);
         if (!Number.isInteger(n) || n < 64 || n > 1024) return { ok: false, error: `Line ${i + 2}: holdback_chars must be an integer between 64 and 1024.` };
         settings.holdbackChars = n;
+      } else if (key === 'max_token_chars') {
+        const n = Number(val);
+        if (!Number.isInteger(n) || n < 64 || n > 16384) return { ok: false, error: `Line ${i + 2}: max_token_chars must be an integer between 64 and 16384.` };
+      } else if (key === 'max_block_chars') {
+        const n = Number(val);
+        if (!Number.isInteger(n) || n < 256 || n > 65536) return { ok: false, error: `Line ${i + 2}: max_block_chars must be an integer between 256 and 65536.` };
       } else if (key === 'code_diff_immunity') {
         if (val !== 'true' && val !== 'false') return { ok: false, error: `Line ${i + 2}: code_diff_immunity must be true or false.` };
         settings.codeDiffImmunity = val === 'true';
@@ -390,6 +490,12 @@ export function parseEditableGuardsPolicy(rawText) {
         const parsed = am[1].split(',').map((s) => s.replace(/^["'\s]+|["'\s]+$/g, '')).filter(Boolean);
         for (const p of parsed) if (!validPresets.has(p)) return { ok: false, error: `Line ${i + 2}: unknown preset "${p}".` };
         settings.presets = parsed;
+      } else if (key === 'categories') {
+        const am = /^\[(.*)\]$/.exec(valRaw.trim());
+        if (!am) return { ok: false, error: `Line ${i + 2}: categories must be a bracket list like ["EMAIL", "OPENAI_KEY"].` };
+        const parsed = am[1].split(',').map((s) => s.replace(/^["'\s]+|["'\s]+$/g, '')).filter(Boolean);
+        for (const cat of parsed) if (!validCategories.has(cat)) return { ok: false, error: `Line ${i + 2}: unknown category "${cat}".` };
+        settings.categories = parsed;
       }
     } else if (section === 'premise_guard') {
       if (!validPrem.has(key)) return { ok: false, error: `Line ${i + 2}: unknown premise_guard key "${key}".` };
@@ -397,11 +503,13 @@ export function parseEditableGuardsPolicy(rawText) {
       return { ok: false, error: `Line ${i + 2}: unexpected nested key under "${section}".` };
     }
   }
+  if (!sawSpec) return { ok: false, error: 'Missing required guards_spec: "1.0".' };
   return { ok: true, policy: settings };
 }
 
 export function partitionText(text, mode, seed = 20261226) {
   if (!text) return [];
+  if (mode === 'full') return [text];
   if (mode === '1-byte') return Array.from(text);
   const fixedSize =
     mode === '3-byte' ? 3 :
@@ -502,7 +610,7 @@ function evaluateDemoToolCalls(text, hasVaultedEntries, allowToolKeys = DEFAULT_
 
 export function runAgentosGuardStream(rawText, splitMode, options = {}) {
   const holdbackChars = Math.max(64, options.holdbackChars ?? STREAM_HOLDBACK_CHARS);
-  const scanOpts = { presets: options.presets, codeDiffImmunity: options.codeDiffImmunity };
+  const scanOpts = { presets: options.presets, categories: options.categories, codeDiffImmunity: options.codeDiffImmunity };
   const policyMode = options.mode ?? 'enforce';
   const streamOutput = options.streamOutput ?? 'redact';
   const piiEnabled = options.piiEnabled !== false;
@@ -684,12 +792,13 @@ export function runRandomCutEquivalence(text, trials = 200, policyOpts = {}) {
   const streamOutput = policyOpts.streamOutput ?? 'redact';
   const piiEnabled = policyOpts.piiEnabled !== false;
   const shouldRedact = mode === 'enforce' && piiEnabled && (streamOutput === 'redact' || streamOutput === 'block');
-  const expected = !shouldRedact ? text : redactOnePass(text, { presets: policyOpts.presets, codeDiffImmunity: policyOpts.codeDiffImmunity });
+  const expected = !shouldRedact ? text : redactOnePass(text, { presets: policyOpts.presets, categories: policyOpts.categories, codeDiffImmunity: policyOpts.codeDiffImmunity });
   let passed = 0;
   for (let i = 0; i < trials; i += 1) {
     const res = runAgentosGuardStream(text, 'random', {
       holdbackChars: policyOpts.holdbackChars ?? STREAM_HOLDBACK_CHARS,
       presets: policyOpts.presets,
+      categories: policyOpts.categories,
       codeDiffImmunity: policyOpts.codeDiffImmunity,
       mode,
       streamOutput,
@@ -709,14 +818,14 @@ export function buildDemoPresets() {
   const synthSsn = ['412', '88', '9341'].join('-');
   const gitCommit = 'a571293084dc9f7e8348b866c89e089e6fd2aef1';
   const sampleUuid = '550e8400-e29b-41d4-a716-446655440000';
-  const sriHash = 'sha512-9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08=';
+  const sriHash = 'sha512-v2+R0p4HqL9mX7tW3kY8nF1cZ6bJ5dE0gA4sV9uP2wQ8rK3jM7xT1yC5vN6hB4lD9fG2sA8kW1pQ3rT5uV7xYz==';
   const contextLines = Array.from({ length: 18 }, (_, i) => `   const row${i} = await store.read(batch[${i}], { retries: 3 });`);
 
   return [
     {
       id: 'sse-secret-diff',
       label: 'Key in a diff',
-      setupSentence: 'A coding assistant prints a diff that contains three live credentials and an SSN.',
+      setupSentence: 'A coding assistant streams a git diff containing three synthetic credentials and a test SSN. Change the chunk size to see what leaks.',
       defaultSplitMode: '16-char',
       sampleInput: [
         `commit ${gitCommit}`,

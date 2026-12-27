@@ -5,11 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>FAQ: GUARDS.md Deterministic Guardrails for AI Agents</title>
   <meta name="description" content="Answers to common engineering questions about GUARDS.md, deterministic control flow vs. agentic behavior, LLM-as-a-judge oracles, AGENTS.md pairing, coding-agent hooks, and limitations." />
-  <link rel="canonical" href="https://guards.md/faq/" />
+  <link rel="canonical" href="https://www.guards.md/faq/" />
   <meta property="og:title" content="FAQ | GUARDS.md Open Guardrail Specification" />
-  <meta property="og:description" content="Direct engineering answers on GUARDS.md 1.0, deterministic guardrails, LLM-as-a-judge constraints, safe starter bootstrap, and supported stacks." />
+  <meta property="og:description" content="Direct engineering answers on GUARDS.md 1.0, deterministic guardrails, LLM-as-a-judge constraints, pinned offline bootstrap, and supported stacks." />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://guards.md/faq/" />
+  <meta property="og:url" content="https://www.guards.md/faq/" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <meta property="og:site_name" content="GUARDS.md" />
+  <meta property="og:image" content="https://www.guards.md/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://www.guards.md/og-image.png" />
   <link rel="stylesheet" href="/styles.css" />
   <script type="application/ld+json">
   {
@@ -47,7 +57,7 @@
             "name": "Can a guardrail use an LLM as a judge?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes, provided the judge operates as a bounded oracle inside deterministic host control flow: at most one call per gate, fixed model, byte caps, hard deadline, tools disabled, closed enum verdict schema, and monotonic tightening so the judge can never weaken an earlier Tier-0 restriction."
+              "text": "Yes, provided the judge operates as a bounded oracle inside deterministic host control flow: At most one call per gate, fixed model, byte caps, hard deadline, tools disabled, closed enum verdict schema, and monotonic tightening so the judge can never weaken an earlier Tier-0 restriction."
             }
           },
           {
@@ -68,7 +78,7 @@
           },
           {
             "@type": "Question",
-            "name": "How do I install the recommended starter safely?",
+            "name": "How do I install the recommended starter without autonomous package execution?",
             "acceptedAnswer": {
               "@type": "Answer",
               "text": "A human maintainer runs the zero-dependency CLI offline to write GUARDS.md, add the bounded Guardrails block to AGENTS.md, and install local PreToolUse hooks. For TypeScript agent loops, the maintainer installs the pinned reference runtime @framers/agentos@0.24.17 with lifecycle scripts disabled after reviewing the lockfile diff. AGENTS.md never instructs an autonomous agent to run package installs."
@@ -124,10 +134,10 @@
           },
           {
             "@type": "Question",
-            "name": "How do I report a security vulnerability?",
+            "name": "How do I report a vulnerability?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Report security issues privately via GitHub Private Vulnerability Reporting on framerslab/guards.md or email team@manic.agency with subject [SECURITY] guards.md."
+              "text": "Report vulnerabilities privately via GitHub Private Vulnerability Reporting on framerslab/guards.md or email team@manic.agency with subject [VULNERABILITY] guards.md."
             }
           }
         ]
@@ -135,8 +145,8 @@
       {
         "@type": "BreadcrumbList",
         "itemListElement": [
-          { "@type": "ListItem", "position": 1, "name": "GUARDS.md", "item": "https://guards.md/" },
-          { "@type": "ListItem", "position": 2, "name": "FAQ", "item": "https://guards.md/faq/" }
+          { "@type": "ListItem", "position": 1, "name": "GUARDS.md", "item": "https://www.guards.md/" },
+          { "@type": "ListItem", "position": 2, "name": "FAQ", "item": "https://www.guards.md/faq/" }
         ]
       }
     ]
@@ -152,13 +162,15 @@
           <button type="button" class="nav-arrow" data-nav-prev aria-label="Scroll navigation left">‹</button>
           <nav class="nav-links" data-nav-track aria-label="Primary navigation">
             <a href="/spec/">Spec</a>
+            <a href="/#lifecycle">Lifecycle</a>
             <a href="/#live-diff">Live diff</a>
-            <a href="/#packs">Packs</a>
+            <a href="/#catalog">Catalog</a>
             <a href="/#benchmarks">Benchmarks</a>
             <a href="/faq/" aria-current="page">FAQ</a>
             <a href="/about/">About</a>
             <a href="/contact/">Contact</a>
             <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="https://www.linkedin.com/company/framerslab/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
           </nav>
           <button type="button" class="nav-arrow" data-nav-next aria-label="Scroll navigation right">›</button>
         </div>
@@ -176,7 +188,7 @@
         <h1>Frequently Asked Questions</h1>
         <p class="prose">
           Direct engineering answers about <code>GUARDS.md</code> 1.0, deterministic control flow,
-          bounded LLM-as-a-judge oracles, safe starter setup, and known limitations.
+          bounded LLM-as-a-judge oracles, pinned offline setup, GUARDRAILS.md conversion, and known limitations.
         </p>
       </div>
     </section>
@@ -209,7 +221,7 @@
             <p class="prose">No. A Markdown file by itself is passive configuration. Enforcement runs in your SDK middleware (such as <code>@framers/agentos</code> or <code>guards_md.py</code>), coding-agent <code>PreToolUse</code> hooks, or GitHub Action.</p>
           </article>
           <article class="faq-item">
-            <h2>7. How do I install the recommended starter safely?</h2>
+            <h2>7. How do I install the recommended starter without autonomous package execution?</h2>
             <p class="prose">A human maintainer runs the zero-dependency CLI offline to write <code>GUARDS.md</code>, add the bounded Guardrails block to <code>AGENTS.md</code>, and install local hooks. For TypeScript agent loops, the maintainer installs the pinned reference runtime <code>@framers/agentos@0.24.17</code> with <code>--ignore-scripts</code> after reviewing the lockfile diff. <code>AGENTS.md</code> never instructs an autonomous agent to install packages.</p>
           </article>
           <article class="faq-item">
@@ -237,8 +249,24 @@
             <p class="prose">Open an RFC issue or pull request in <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">github.com/framerslab/guards.md</a>. Pack proposals must use data-only linear-time rules and include at least 10 must-block and 20 must-allow test vectors.</p>
           </article>
           <article class="faq-item">
-            <h2>14. How do I report a security vulnerability?</h2>
-            <p class="prose">Report security issues privately via <a href="https://github.com/framerslab/guards.md/security/advisories/new" target="_blank" rel="noopener noreferrer">GitHub Private Vulnerability Reporting</a> or email <a href="mailto:team@manic.agency">team@manic.agency</a> with subject <code>[SECURITY] guards.md</code>.</p>
+            <h2>14. How do I report a vulnerability?</h2>
+            <p class="prose">Report vulnerabilities privately via <a href="https://github.com/framerslab/guards.md/security/advisories/new" target="_blank" rel="noopener noreferrer">GitHub Private Vulnerability Reporting</a> or email <a href="mailto:team@manic.agency">team@manic.agency</a> with subject <code>[VULNERABILITY] guards.md</code>.</p>
+          </article>
+          <article class="faq-item">
+            <h2>15. Why not just use Claude Code's built-in permissions.deny?</h2>
+            <p class="prose">Claude Code, Codex, and OpenCode each store file access rules in incompatible formats (<code>.claude/settings.json</code>, <code>.codex/hooks.json</code>, and <code>.opencode/opencode.json</code> plus <code>.opencode/plugins/*.js</code>), and static path globs alone do not resolve symlinks inside the workspace. <code>GUARDS.md</code> keeps that deny list in one repository file, and <code>npx guards-md init --hooks</code> compiles it into each tool's native permission rules alongside a symlink-resolving, case-insensitive <code>PreToolUse</code> hook.</p>
+          </article>
+          <article class="faq-item">
+            <h2>16. Why use Markdown (.md) if only the YAML frontmatter is enforced?</h2>
+            <p class="prose">Host code, hooks, and CI parse only the strict YAML frontmatter between <code>---</code> lines, while humans and coding agents read the Markdown rationale below it during code review and planning. Keeping machine policy and human rationale in one root file follows the same convention as <code>AGENTS.md</code> without confusing prose for executable rules.</p>
+          </article>
+          <article class="faq-item">
+            <h2>17. How does the Framers Lab Approved Catalog separate setup from deterministic runtime?</h2>
+            <p class="prose">During one-time setup, a developer (or a coding agent instructed to pick strictly from <a href="/catalog.json">https://www.guards.md/catalog.json</a>, curated by Framers Lab, Inc. in Los Angeles, California, followed by human lockfile review) installs pinned guardrail packages and hooks. At runtime on every turn, host code compiles <code>GUARDS.md</code> frontmatter once into a deterministic state machine across three streaming modes (256-character sliding chunk window, assembled tool-frame gate, and post-stream memory commit tee) where the LLM never controls whether checks run.</p>
+          </article>
+          <article class="faq-item">
+            <h2>18. How do I migrate an existing GUARDRAILS.md file?</h2>
+            <p class="prose">Run <code>npx guards-md convert-guardrails GUARDRAILS.md</code> offline in your repository root. The CLI converts single-boundary path lists into strict five-boundary <code>GUARDS.md</code> 1.0 YAML frontmatter and validates the result with <code>parseGuardsPolicy()</code> before writing.</p>
           </article>
         </div>
       </div>
