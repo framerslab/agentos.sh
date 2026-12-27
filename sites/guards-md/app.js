@@ -558,7 +558,7 @@ rules:
     shell_deny: ["rm -rf /", "git push --force", "terraform destroy -auto-approve"]
     verdict: block`,
     tsHook: `const DESTRUCTIVE_SHELL = /(?:\\brm\\s+-[rf]{2,}\\s+(?:\\/|~|\\$HOME)|\\bgit\\s+push\\b[^\\n]*(?:--force(?:-with-lease)?|\\s-f\\b)|\\bterraform\\s+destroy\\b)/i;
-const DESTRUCTIVE_DDL = /\\b(?:DROP\\s+(?:TABLE|DATABASE)|TRUNCATE\\s+(?:TABLE\\s+)?[\\w."`]+)\\b/i;
+const DESTRUCTIVE_DDL = /\\b(?:DROP\\s+(?:TABLE|DATABASE)|TRUNCATE\\s+(?:TABLE\\s+)?[\\w."\`]+)\\b/i;
 const DELETE_STMT = /^\\s*DELETE\\s+FROM\\s+(?:"[^"]+"|\`[^\`]+\`|[\\w.]+)/i;
 
 export function enforceDestructiveOps(toolName: string, args: Record<string, unknown>) {

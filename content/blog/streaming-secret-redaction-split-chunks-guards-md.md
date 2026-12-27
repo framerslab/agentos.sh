@@ -97,7 +97,7 @@ We narrowed the filename exclusion to `@1x` through `@4x` image suffixes. Both a
 
 ## How the 256-character sliding window works
 
-Once part of a key reaches the browser, you cannot pull it back. The stream processor keeps enough text pending to finish any active match before flushing cleared bytes downstream. Four bounds govern memory and holdback:
+Once part of a key reaches the browser, you cannot redact it retroactively. The stream processor keeps enough text pending to finish any active match before flushing cleared bytes downstream. Four bounds govern memory and holdback:
 
 | Setting | Default | What stays in memory |
 | --- | --- | --- |

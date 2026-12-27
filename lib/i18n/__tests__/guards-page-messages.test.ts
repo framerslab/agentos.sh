@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
@@ -101,6 +102,24 @@ describe('guardsPage i18n parity, hygiene, and browser Tier-0 streaming engine',
     expect(siteGuardsMd).toBe(guardsMd);
     expect(llmsTxt).toContain('https://agentos.sh/GUARDS.md');
     expect(llmsTxt).toMatch(/https:\/\/(?:www\.)?guards\.md\//);
+
+    for (const jsRel of ['sites/guards-md/app.js', 'sites/guards-md/tier0-engine.js']) {
+      execFileSync(process.execPath, ['--check', path.join(rootDir, jsRel)]);
+    }
+    for (const htmlRel of [
+      'sites/guards-md/index.html',
+      'sites/guards-md/spec/index.html',
+      'sites/guards-md/faq/index.html',
+      'sites/guards-md/about/index.html',
+      'sites/guards-md/contact/index.html',
+      'sites/guards-md/privacy/index.html',
+      'sites/guards-md/terms/index.html',
+    ]) {
+      const htmlRaw = readFileSync(path.join(rootDir, htmlRel), 'utf8');
+      expect(htmlRaw, `${htmlRel} must not contain inline style= under style-src 'self'`).not.toMatch(
+        /\sstyle="/,
+      );
+    }
   });
 
   test('all 35 built-in categories map to executable rules with aligned placeholder style', () => {

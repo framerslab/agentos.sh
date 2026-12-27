@@ -140,7 +140,7 @@
             when a model ignores its prompt.
           </p>
 
-          <div class="action-bar" style="margin-top:0;margin-bottom:14px">
+          <div class="action-bar hero-action-bar">
             <a class="plain-btn is-solid" href="#live-diff">Try stream redaction in your browser ↓</a>
             <a class="plain-btn" href="#catalog">Approved catalog</a>
           </div>
@@ -278,7 +278,7 @@ return applyFixedReducer(tier0, verdict);                  // emits zero-secret 
             </div>
           </div>
         </div>
-        <p class="prose-muted" style="margin-top:14px">
+        <p class="prose-muted lifecycle-note">
           See <a href="/spec/#invariants">Section 1 of the specification</a> for the seven
           control-flow invariants and failure fallback rules.
         </p>
@@ -471,7 +471,7 @@ return applyFixedReducer(tier0, verdict);                  // emits zero-secret 
           <p id="cut-result" class="status-note" role="status" aria-live="polite"></p>
 
           <div id="editor-drawer" class="editor-panel" hidden>
-            <p class="prose-muted" style="margin-top:0">
+            <p class="prose-muted mt-0">
               Tier-0 checks 35 recognized credential, financial, clinical, and structured-PII
               formats. Unrecognized custom secret shapes pass through unless added to
               <code>denylist</code> or paired with a Tier-1 classifier.
@@ -574,11 +574,11 @@ return applyFixedReducer(tier0, verdict);                  // emits zero-secret 
           </table>
         </div>
 
-        <details style="margin-top:22px">
-          <summary style="cursor:pointer;font-weight:600;font-size:16px">
+        <details class="packs-details">
+          <summary class="packs-summary">
             Custom TypeScript middleware patterns and draft v1.1 rule-pack RFCs (8 examples)
           </summary>
-          <p class="prose-muted" style="margin-top:10px">
+          <p class="prose-muted packs-intro">
             These eight patterns show where to add custom checks around tool calls and egress today
             in TypeScript host code; declarative <code>guards.lock</code> YAML rule packs remain an
             open v1.1 RFC draft on GitHub.
