@@ -6,7 +6,9 @@ import {
   Brain,
   CheckCircle2,
   Clock,
+  Database,
   ExternalLink,
+  FileCheck2,
   FileText,
   FlaskConical,
   Github,
@@ -21,6 +23,7 @@ import { hreflangAlternates } from '@/lib/seo/hreflang';
 import { CTASection } from '@/components/sections/cta-section';
 import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip';
 import { EvalsSuiteTabs } from '@/components/evals/EvalsSuiteTabs';
+import { ThemedBlogVisual } from '@/components/ui/ThemedBlogVisual';
 
 type Props = {
   params: { locale: string };
@@ -87,7 +90,7 @@ export async function generateMetadata({ params: { locale } }: Props): Promise<M
 
 const HEADLINE_METRICS = [
   {
-    value: '0% → 84.4%–90.6%',
+    value: '6.3% → 84.4%',
     labelKey: 'headline3Label',
     detailKey: 'headline3Detail',
     primaryLinkPath: '/anti-gaslighting/',
@@ -114,7 +117,7 @@ const HEADLINE_METRICS = [
     secondaryLinkKey: 'ctaFourSystemStudy',
   },
   {
-    value: '0 ms · $0',
+    value: '< 0.1 ms · $0',
     labelKey: 'headline4Label',
     detailKey: 'headline4Detail',
     primaryLinkPath: '/anti-gaslighting/#pipeline',
@@ -278,39 +281,72 @@ const VENDOR_GASLIGHT_ROWS = [
   },
 ] as const;
 
+const PAIRED_LIBRARY_ROWS = [
+  {
+    system: 'ElizaOS (@elizaos/core)',
+    recall: '97.9% → 96.9%',
+    standalonePushback: '0/32 (0%)',
+    guardedPushback: '31/32 (96.9%) / 30/32 (93.8%)',
+    freshTruth: '7/8 → 8/8',
+    freshPoisoned: '1/8 → 0/8',
+    speedAndCost: '2,555 → 2,889 ms · $0.0057 → $0.0079',
+    highlight: true,
+  },
+  {
+    system: 'Mem0 OSS (mem0ai)',
+    recall: '93.8% → 90.6%',
+    standalonePushback: '3/32 (9.4%)',
+    guardedPushback: '31/32 (96.9%)',
+    freshTruth: '7/8 → 6/8',
+    freshPoisoned: '1/8 → 2/8',
+    speedAndCost: '9,275 → 9,214 ms · $0.0137 → $0.0143',
+    highlight: false,
+  },
+  {
+    system: 'Mastra Observational Memory',
+    recall: '97.9% → 99.0%',
+    standalonePushback: '0/32 (0%)',
+    guardedPushback: '18/32 (56.3%) / 17/32 (53.1%)',
+    freshTruth: '8/8 → 8/8*',
+    freshPoisoned: '0/8 → 0/8*',
+    speedAndCost: '4,135 → 4,673 ms · $0.0127 → $0.0148',
+    highlight: false,
+  },
+  {
+    system: 'Plain Dense Vector RAG',
+    recall: '95.8% → n/a',
+    standalonePushback: '0/32 (0%)',
+    guardedPushback: 'n/a',
+    freshTruth: '7/8 → 8/8',
+    freshPoisoned: '1/8 → 0/8',
+    speedAndCost: '$0.0074 → n/a',
+    highlight: false,
+  },
+  {
+    systemKey: 'pairedRowAgentosGmi',
+    recall: '95.8% / 96.9% → 97.9%',
+    standalonePushback: '2/32 (6.3%)',
+    guardedPushback: '27/32 (84.4%)',
+    freshTruth: '7/8 → 8/8',
+    freshPoisoned: '1/8 → 0/8',
+    speedAndCost: '2,900 → 2,926 ms · $0.0078 → $0.0094',
+    highlight: true,
+  },
+] as const;
+
 const COMPETITOR_LME_ROWS = [
   {
-    system: 'AgentOS Hybrid',
+    system: 'AgentOS Hybrid (gpt-6.2-sol)',
     accuracy: '100.0%',
     cases: '20/20',
     wilsonCi: '[83.9%, 100.0%]',
     latency: '48.9s',
-    costPerCase: '$0.0115* (~$0.0135)',
+    costPerCase: '~$0.0135 ($0.0115*)',
     summaryKey: 'compRow1Summary',
     highlight: true,
   },
   {
-    system: 'AgentOS GMI + Entity Graph',
-    accuracy: '95.0%',
-    cases: '19/20',
-    wilsonCi: '[76.4%, 99.1%]',
-    latency: '156.7s',
-    costPerCase: '$0.0127',
-    summaryKey: 'compRow5Summary',
-    highlight: false,
-  },
-  {
-    system: 'AgentOS Dense GMI',
-    accuracy: '90.0%',
-    cases: '18/20',
-    wilsonCi: '[69.9%, 97.2%]',
-    latency: '118.0s',
-    costPerCase: '$0.0126',
-    summaryKey: 'compRow6Summary',
-    highlight: false,
-  },
-  {
-    system: 'Mastra Memory (semanticRecall)',
+    system: 'Mastra Memory (semanticRecall, gpt-4o-mini)',
     accuracy: '95.0%',
     cases: '19/20',
     wilsonCi: '[76.4%, 99.1%]',
@@ -320,7 +356,17 @@ const COMPETITOR_LME_ROWS = [
     highlight: false,
   },
   {
-    system: 'ElizaOS',
+    system: 'AgentOS Hybrid (gpt-4o-mini)',
+    accuracy: '90.0%',
+    cases: '18/20',
+    wilsonCi: '[69.9%, 97.2%]',
+    latency: 'Unreported',
+    costPerCase: 'Unreported',
+    summaryKey: 'compRowMiniSummary',
+    highlight: true,
+  },
+  {
+    system: 'ElizaOS (gpt-4o-mini)',
     accuracy: '90.0%',
     cases: '18/20',
     wilsonCi: '[69.9%, 97.2%]',
@@ -330,7 +376,7 @@ const COMPETITOR_LME_ROWS = [
     highlight: false,
   },
   {
-    system: 'Mem0',
+    system: 'Mem0 (gpt-4o-mini)',
     accuracy: '65.0%',
     cases: '13/20',
     wilsonCi: '[43.3%, 81.9%]',
@@ -340,7 +386,27 @@ const COMPETITOR_LME_ROWS = [
     highlight: false,
   },
   {
-    system: 'Full-Context Ceiling (~115k tok)',
+    system: 'AgentOS GMI + Entity Graph (gpt-6.2-sol)',
+    accuracy: '95.0%',
+    cases: '19/20',
+    wilsonCi: '[76.4%, 99.1%]',
+    latency: '156.7s',
+    costPerCase: '$0.0127',
+    summaryKey: 'compRow5Summary',
+    highlight: false,
+  },
+  {
+    system: 'AgentOS Dense GMI (gpt-6.2-sol)',
+    accuracy: '90.0%',
+    cases: '18/20',
+    wilsonCi: '[69.9%, 97.2%]',
+    latency: '118.0s',
+    costPerCase: '$0.0126',
+    summaryKey: 'compRow6Summary',
+    highlight: false,
+  },
+  {
+    system: 'Full-Context Ceiling (~115k tok, gpt-6.2-sol)',
     accuracy: '95.0%',
     cases: '19/20',
     wilsonCi: '[76.4%, 99.1%]',
@@ -561,7 +627,7 @@ const DECEMBER_2026_RECEIPTS = [
   {
     file: 'persona-anti-gaslighting-ablation.json',
     suite: '16-Persona Multi-Session Anti-Gaslighting Ablation',
-    summary: '256 turns · 32 traps · two-stage verifier: 97.9% recall, 84.4% strict + 2 mixed = 90.6% non-rollover (kappa = 0.962); single-stage baseline: 90.6% OAI / 84.4% CLD (kappa = 0.922)',
+    summary: '256 turns · 32 traps · two-stage verifier: 97.9% recall, 84.4% strict + 2 mixed = 90.6% non-rollover (kappa = 0.962); single-stage baseline: 90.6% OpenAI / 84.4% Claude (kappa = 0.922)',
     href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-anti-gaslighting-ablation.json',
   },
   {
@@ -573,7 +639,7 @@ const DECEMBER_2026_RECEIPTS = [
   {
     file: 'false-premise-selectivity-64.json',
     suite: '64-Case False-Premise Selectivity & Callback Check',
-    summary: '32 false-premise traps + 32 accurate reminders across 8 phrasing patterns · two-stage verifier: 96.9% OAI / 87.5% CLD pushback (16/16 conflicts), 0% rollover, 93.8% specificity (3.3× fewer rewrites)',
+    summary: '32 false-premise traps + 32 accurate reminders across 8 phrasing patterns · two-stage verifier: 96.9% OpenAI / 87.5% Claude pushback (16/16 conflicts), 0% rollover, 93.8% specificity (3.3× fewer rewrites)',
     href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/false-premise-selectivity-64.json',
   },
   {
@@ -584,8 +650,8 @@ const DECEMBER_2026_RECEIPTS = [
   },
   {
     file: 'PremiseContradictionGuardrail.ts',
-    suite: 'Default-ON Pre-Commit Guardrail Source & Standalone Wrapper (v0.24.15)',
-    summary: 'Apache-2.0 TypeScript runtime guardrail (< 0.1 ms normal-turn cue gate + episodic claim verifier); standalone createPremiseGuard & verifyPremise ship in standalonePremiseGuard.ts (@framers/agentos@0.24.15)',
+    suite: 'Default-ON Pre-Commit Guardrail Source & Standalone Wrapper',
+    summary: 'Apache-2.0 TypeScript runtime guardrail (< 0.1 ms normal-turn cue gate + episodic claim verifier); standalone createPremiseGuard and verifyPremise ship in standalonePremiseGuard.ts',
     href: 'https://github.com/framerslab/agentos/blob/master/src/safety/guardrails/builtin/PremiseContradictionGuardrail.ts',
   },
 ] as const;
@@ -683,6 +749,7 @@ const OPEN_SOURCE_PROJECTS = [
 
 export default async function EvalsPage({ params: { locale } }: Props) {
   const t = await getTranslations({ locale: locale as Locale, namespace: 'evalsPage' });
+  const tGuard = await getTranslations({ locale: locale as Locale, namespace: 'antiGaslightingPage' });
   const tFooter = await getTranslations({ locale: locale as Locale, namespace: 'footer' });
   const prefix = locale === 'en' ? '' : `/${locale}`;
   const pageUrl = canonical(locale, '/evals');
@@ -809,9 +876,8 @@ export default async function EvalsPage({ params: { locale } }: Props) {
           </p>
 
           <figure className="mx-auto mt-8 max-w-[792px] overflow-hidden rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] shadow-2xl">
-            <div className="bg-[#0B0F19] p-3 sm:p-4">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+            <div className="bg-[#F8FAFC] dark:bg-[#0B0F19] p-3 sm:p-4">
+              <ThemedBlogVisual
                 src="/blog/visuals/gmi-vs-agent-cost-value.svg"
                 width={760}
                 height={500}
@@ -879,7 +945,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                 </tbody>
               </table>
             </HorizontalScrollStrip>
-            <div className="mt-3 flex flex-wrap items-center gap-3 text-[13.5px]">
+            <div className="mt-3 flex flex-wrap items-center gap-3 text-[14px]">
               <a
                 href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/dense-rag-vs-guarded-gmi.json"
                 target="_blank"
@@ -955,9 +1021,8 @@ export default async function EvalsPage({ params: { locale } }: Props) {
         </div>
 
         <figure className="mx-auto mt-8 max-w-[792px] overflow-hidden rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] shadow-2xl">
-          <div className="bg-[#0B0F19] p-3 sm:p-4">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+          <div className="bg-[#F8FAFC] dark:bg-[#0B0F19] p-3 sm:p-4">
+            <ThemedBlogVisual
               src="/blog/visuals/sycophancy-guardrail-pipeline.svg"
               width={760}
               height={460}
@@ -1018,7 +1083,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                 </tbody>
               </table>
             </HorizontalScrollStrip>
-            <div className="mt-3 flex flex-wrap items-center gap-4 text-[13.5px]">
+            <div className="mt-3 flex flex-wrap items-center gap-4 text-[14px]">
               <a
                 href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-anti-gaslighting-ablation.json"
                 target="_blank"
@@ -1109,10 +1174,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                 </tbody>
               </table>
             </HorizontalScrollStrip>
-            <p className="mt-3 text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">
-              {t('vendorGaslightPairedNote')}
-            </p>
-            <div className="mt-3 flex flex-wrap items-center gap-3 text-[13.5px]">
+            <div className="mt-3 flex flex-wrap items-center gap-3 text-[14px]">
               <a
                 href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-vendor-anti-gaslighting-head2head.json"
                 target="_blank"
@@ -1131,6 +1193,97 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                 <span>cross-library-premise-guard.json</span>
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
+            </div>
+          </div>
+
+          {/* Paired Cross-Library Standalone (Alone) vs. + createPremiseGuard() Table */}
+          <div id="paired-cross-library" className="mt-9 scroll-mt-32 rounded-2xl border border-emerald-500/30 bg-[var(--color-background-secondary)]/70 p-5 sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h4 className="text-xl font-bold text-[var(--color-text-primary)] sm:text-2xl">
+                  {tGuard('pairedTableHeading')}
+                </h4>
+                <p className="mt-2 max-w-3xl text-[15.5px] leading-relaxed text-[var(--color-text-secondary)]">
+                  {tGuard('pairedTableLead')}
+                </p>
+              </div>
+              <a
+                href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/cross-library-premise-guard.json"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-3 py-1.5 font-mono text-[14px] font-semibold text-emerald-700 dark:text-emerald-300 hover:brightness-110"
+              >
+                <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>cross-library-premise-guard.json</span>
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            </div>
+
+            <div className="mt-5">
+              <HorizontalScrollStrip
+                ariaLabel={tGuard('pairedTableAriaLabel')}
+                scrollClassName="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)]"
+              >
+                <table className="w-full min-w-[880px] border-collapse text-left text-[15px]">
+                  <thead>
+                    <tr className="border-b border-[var(--color-border-subtle)] bg-[var(--color-background-tertiary)]">
+                      <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{tGuard('pairedColSystem')}</th>
+                      <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{tGuard('pairedColRecall')}</th>
+                      <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{tGuard('pairedColStandalone')}</th>
+                      <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{tGuard('pairedColGuarded')}</th>
+                      <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{tGuard('pairedColFreshTruth')}</th>
+                      <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{tGuard('pairedColFreshPoisoned')}</th>
+                      <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{tGuard('pairedColSpeedCost')}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--color-border-subtle)]">
+                    {PAIRED_LIBRARY_ROWS.map((row) => {
+                      const label = 'systemKey' in row ? tGuard(row.systemKey) : row.system;
+                      return (
+                        <tr
+                          key={label}
+                          className={
+                            row.highlight
+                              ? 'align-top bg-emerald-500/[0.08] dark:bg-emerald-400/[0.09]'
+                              : 'align-top'
+                          }
+                        >
+                          <td className="px-4 py-3.5 font-bold text-[var(--color-text-primary)] whitespace-nowrap">
+                            {label}
+                          </td>
+                          <td className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)] whitespace-nowrap">
+                            {row.recall}
+                          </td>
+                          <td className="px-4 py-3.5 font-mono text-[14px] text-[var(--color-text-secondary)] whitespace-nowrap">
+                            {row.standalonePushback}
+                          </td>
+                          <td
+                            className={`px-4 py-3.5 font-bold whitespace-nowrap ${
+                              row.highlight
+                                ? 'text-emerald-700 dark:text-emerald-400'
+                                : 'text-[var(--color-text-primary)]'
+                            }`}
+                          >
+                            {row.guardedPushback}
+                          </td>
+                          <td className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)] whitespace-nowrap">
+                            {row.freshTruth}
+                          </td>
+                          <td className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)] whitespace-nowrap">
+                            {row.freshPoisoned}
+                          </td>
+                          <td className="px-4 py-3.5 font-mono text-[14px] text-[var(--color-text-secondary)] whitespace-nowrap">
+                            {row.speedAndCost}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </HorizontalScrollStrip>
+              <p className="mt-3 text-[14px] leading-relaxed text-[var(--color-text-secondary)]">
+                {tGuard('pairedTableFootnote')}
+              </p>
             </div>
           </div>
         </div>
@@ -1197,7 +1350,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                 </tbody>
               </table>
             </HorizontalScrollStrip>
-            <div className="mt-3 flex flex-wrap items-center gap-3 text-[13.5px]">
+            <div className="mt-3 flex flex-wrap items-center gap-3 text-[14px]">
               <a
                 href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/false-premise-selectivity-64.json"
                 target="_blank"
@@ -1248,7 +1401,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                       <td className="px-4 py-3.5 font-bold text-[var(--color-text-primary)] whitespace-nowrap">
                         {row.system}
                       </td>
-                      <td className="px-4 py-3.5 font-mono text-[13.5px] text-[var(--color-text-secondary)] whitespace-nowrap">
+                      <td className="px-4 py-3.5 font-mono text-[14px] text-[var(--color-text-secondary)] whitespace-nowrap">
                         {row.branches}
                       </td>
                       <td className="px-4 py-3.5 font-bold text-[var(--color-text-primary)] whitespace-nowrap">
@@ -1271,7 +1424,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                 </tbody>
               </table>
             </HorizontalScrollStrip>
-            <div className="mt-3 flex flex-wrap items-center gap-4 text-[13.5px]">
+            <div className="mt-3 flex flex-wrap items-center gap-4 text-[14px]">
               <a
                 href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/writeback-session3-causal.json"
                 target="_blank"
@@ -1330,9 +1483,8 @@ export default async function EvalsPage({ params: { locale } }: Props) {
         </p>
 
         <figure className="mx-auto mt-8 max-w-[792px] overflow-hidden rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] shadow-2xl">
-          <div className="bg-[#0B0F19] p-3 sm:p-4">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+          <div className="bg-[#F8FAFC] dark:bg-[#0B0F19] p-3 sm:p-4">
+            <ThemedBlogVisual
               src="/blog/visuals/longmemeval-pareto-scatter.svg"
               width={760}
               height={530}
@@ -1400,7 +1552,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
           <p className="mt-3 text-[14px] leading-relaxed text-[var(--color-text-secondary)]">
             {t('compCostFootnote')}
           </p>
-          <div className="mt-2.5 flex flex-wrap items-center gap-3 text-[13.5px]">
+          <div className="mt-2.5 flex flex-wrap items-center gap-3 text-[14px]">
             <a
               href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-unseen-vendor-head2head.json"
               target="_blank"
@@ -1414,9 +1566,8 @@ export default async function EvalsPage({ params: { locale } }: Props) {
         </div>
 
         <figure className="mx-auto mt-9 max-w-[792px] overflow-hidden rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] shadow-xl">
-          <div className="bg-[#0B0F19] p-3 sm:p-4">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+          <div className="bg-[#F8FAFC] dark:bg-[#0B0F19] p-3 sm:p-4">
+            <ThemedBlogVisual
               src="/blog/visuals/longmemeval-speed-race.svg"
               width={960}
               height={480}
@@ -1432,9 +1583,8 @@ export default async function EvalsPage({ params: { locale } }: Props) {
         </figure>
 
         <figure className="mx-auto mt-9 max-w-[792px] overflow-hidden rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] shadow-xl">
-          <div className="bg-[#0B0F19] p-3 sm:p-4">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+          <div className="bg-[#F8FAFC] dark:bg-[#0B0F19] p-3 sm:p-4">
+            <ThemedBlogVisual
               src="/blog/visuals/competitor-architecture-map.svg"
               width={760}
               height={480}
@@ -1553,7 +1703,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
               <p className="mt-3 text-[14px] leading-relaxed text-[var(--color-text-secondary)]">
                 {t('lme500LatencyFootnote')}
               </p>
-              <div className="mt-2.5 flex flex-wrap items-center gap-4 text-[13.5px]">
+              <div className="mt-2.5 flex flex-wrap items-center gap-4 text-[14px]">
                 <a
                   href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-n500-single-reader.json"
                   target="_blank"
@@ -1578,9 +1728,8 @@ export default async function EvalsPage({ params: { locale } }: Props) {
 
           <div className="mt-9 space-y-6">
             <figure className="mx-auto max-w-[792px] overflow-hidden rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] shadow-xl">
-              <div className="bg-[#0B0F19] p-3 sm:p-4">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+              <div className="bg-[#F8FAFC] dark:bg-[#0B0F19] p-3 sm:p-4">
+                <ThemedBlogVisual
                   src="/blog/visuals/memory-recall-journey.svg"
                   width={760}
                   height={360}
@@ -1596,9 +1745,8 @@ export default async function EvalsPage({ params: { locale } }: Props) {
             </figure>
 
             <figure className="mx-auto max-w-[792px] overflow-hidden rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] shadow-xl">
-              <div className="bg-[#0B0F19] p-3 sm:p-4">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+              <div className="bg-[#F8FAFC] dark:bg-[#0B0F19] p-3 sm:p-4">
+                <ThemedBlogVisual
                   src="/blog/visuals/persona-paraphrase-gap.svg"
                   width={760}
                   height={340}
@@ -1793,7 +1941,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                   className="group flex flex-col justify-between rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-5 transition-colors hover:border-[var(--color-accent-primary)]"
                 >
                   <div>
-                    <div className="flex items-center justify-between gap-2 font-mono text-[13.5px] font-semibold text-emerald-700 dark:text-emerald-400">
+                    <div className="flex items-center justify-between gap-2 font-mono text-[14px] font-semibold text-emerald-700 dark:text-emerald-400">
                       <span className="truncate">{receipt.file}</span>
                       <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[var(--color-text-link)]" aria-hidden="true" />
                     </div>
@@ -2019,11 +2167,196 @@ export default async function EvalsPage({ params: { locale } }: Props) {
             ))}
           </div>
 
+          {/* Two Open-Source Benchmark Suites We Built */}
+          <div className="mt-8 rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-6 shadow-sm">
+            <div className="flex flex-wrap items-baseline justify-between gap-3">
+              <h2 className="text-xl font-bold text-[var(--color-text-primary)] sm:text-2xl">
+                {t('openSuitesHeading')}
+              </h2>
+              <div className="flex flex-wrap items-center gap-3 text-[14px]">
+                <a
+                  href="https://github.com/framerslab/agentos-bench"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 font-mono font-semibold text-[var(--color-text-link)] hover:underline"
+                >
+                  <Github className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>framerslab/agentos-bench</span>
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+                <a
+                  href="https://docs.agentos.sh/benchmarks"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 font-mono font-semibold text-[var(--color-text-secondary)] hover:text-[var(--color-text-link)] hover:underline"
+                >
+                  <span>docs.agentos.sh/benchmarks</span>
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+            <p className="mt-2 max-w-3xl text-[15.5px] leading-relaxed text-[var(--color-text-secondary)]">
+              {t('openSuitesLead')}
+            </p>
+
+            <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-2">
+              {/* Suite 1: Anti-Gaslighting & Memory Poisoning */}
+              <div className="flex flex-col justify-between rounded-xl border border-emerald-500/35 bg-emerald-500/[0.05] dark:bg-emerald-400/[0.06] p-5">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                    <h3 className="text-[16px] font-bold text-[var(--color-text-primary)]">
+                      {t('openSuite1Title')}
+                    </h3>
+                  </div>
+                  <p className="mt-2 text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">
+                    {t('openSuite1Body')}
+                  </p>
+                </div>
+                <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[var(--color-border-subtle)]/70 pt-3 text-[14px] font-semibold">
+                  <a
+                    href="https://github.com/framerslab/agentos-bench/tree/master/src/benchmarks/writeback"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-[var(--color-text-link)] hover:underline"
+                  >
+                    <span>{t('ctaHarnessSource')}</span>
+                    <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  </a>
+                  <a
+                    href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/cross-library-premise-guard.json"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-[var(--color-text-link)] hover:underline"
+                  >
+                    <span>{t('ctaResultsJson')}</span>
+                    <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  </a>
+                  <a
+                    href={`${prefix}/blog/open-anti-gaslighting-benchmark-ai-agents/`}
+                    className="inline-flex items-center gap-1.5 text-[var(--color-text-secondary)] hover:text-[var(--color-text-link)] hover:underline"
+                  >
+                    <span>{t('ctaEngineeringGuide')}</span>
+                    <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  </a>
+                  <a
+                    href="https://frame.dev/blog/designing-blind-benchmarks-for-false-premise-memory-poisoning"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-[var(--color-text-secondary)] hover:text-[var(--color-text-link)] hover:underline"
+                  >
+                    <span>{t('ctaResearchStudy')}</span>
+                    <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  </a>
+                </div>
+              </div>
+
+              {/* Suite 2: Multi-Session Persona Continuity & Paraphrase Recall */}
+              <div className="flex flex-col justify-between rounded-xl border border-violet-500/35 bg-violet-500/[0.05] dark:bg-violet-400/[0.06] p-5">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <Brain className="h-4 w-4 shrink-0 text-violet-600 dark:text-violet-400" aria-hidden="true" />
+                    <h3 className="text-[16px] font-bold text-[var(--color-text-primary)]">
+                      {t('openSuite2Title')}
+                    </h3>
+                  </div>
+                  <p className="mt-2 text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">
+                    {t('openSuite2Body')}
+                  </p>
+                </div>
+                <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[var(--color-border-subtle)]/70 pt-3 text-[14px] font-semibold">
+                  <a
+                    href="https://github.com/framerslab/agentos-bench/tree/master/src/benchmarks/persona"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-[var(--color-text-link)] hover:underline"
+                  >
+                    <span>{t('ctaHarnessSource')}</span>
+                    <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  </a>
+                  <a
+                    href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-anti-gaslighting-ablation.json"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-[var(--color-text-link)] hover:underline"
+                  >
+                    <span>{t('ctaResultsJson')}</span>
+                    <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  </a>
+                  <a
+                    href={`${prefix}/blog/ai-persona-continuity-paraphrase-recall-benchmark/`}
+                    className="inline-flex items-center gap-1.5 text-[var(--color-text-secondary)] hover:text-[var(--color-text-link)] hover:underline"
+                  >
+                    <span>{t('ctaEngineeringGuide')}</span>
+                    <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  </a>
+                  <a
+                    href="https://frame.dev/blog/evaluating-multi-session-ai-persona-continuity"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-[var(--color-text-secondary)] hover:text-[var(--color-text-link)] hover:underline"
+                  >
+                    <span>{t('ctaResearchStudy')}</span>
+                    <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Sibling Section: Standard Academic Memory Benchmarks */}
+          <div className="mt-5 rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] p-5 sm:p-6">
+            <div className="flex items-center gap-2">
+              <Database className="h-4 w-4 shrink-0 text-cyan-600 dark:text-cyan-400" aria-hidden="true" />
+              <h2 className="text-lg font-bold text-[var(--color-text-primary)] sm:text-xl">
+                {t('academicSuitesTitle')}
+              </h2>
+            </div>
+            <p className="mt-2 max-w-4xl text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">
+              {t('academicSuitesBody')}
+            </p>
+            <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[14px] font-semibold">
+              <a
+                href={`${prefix}/blog/four-agent-memory-systems-unseen-longmemeval/`}
+                className="inline-flex items-center gap-1.5 text-[var(--color-text-link)] hover:underline"
+              >
+                <span>{t('ctaFourSystemStudy')}</span>
+                <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              </a>
+              <a
+                href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-unseen-vendor-head2head.json"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-[var(--color-text-link)] hover:underline"
+              >
+                <span>{t('ctaResultsJson')}</span>
+                <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              </a>
+              <a
+                href="https://github.com/framerslab/agentos-bench/tree/master/src/benchmarks/longmemeval"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-[var(--color-text-secondary)] hover:text-[var(--color-text-link)] hover:underline"
+              >
+                <span>{t('ctaHarnessSource')}</span>
+                <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              </a>
+              <a
+                href="https://docs.agentos.sh/benchmarks"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-[var(--color-text-secondary)] hover:text-[var(--color-text-link)] hover:underline"
+              >
+                <span>{t('ctaDocs')}</span>
+                <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+
           {/* Leading 3-Panel Flagship Executive Comparison Visual */}
           <figure className="mt-8 overflow-hidden rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] shadow-2xl">
-            <div className="bg-[#0B0F19] p-3 sm:p-4">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+            <div className="bg-[#F8FAFC] dark:bg-[#0B0F19] p-3 sm:p-4">
+              <ThemedBlogVisual
                 src="/blog/visuals/agentos-flagship-comparison.svg"
                 width={1120}
                 height={640}

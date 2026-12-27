@@ -6,35 +6,39 @@ import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip';
 
 const LIVE_JSON_RECEIPTS: ReadonlyArray<{ label: string; href: string }> = [
   {
-    label: '2026-12/README.md',
+    label: 'Benchmark summary',
     href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/README.md',
   },
   {
-    label: 'longmemeval-s-n500-single-reader.json',
+    label: '500-case recall',
     href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-n500-single-reader.json',
   },
   {
-    label: 'longmemeval-s-unseen-vendor-head2head.json',
+    label: '20-case comparison',
     href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-unseen-vendor-head2head.json',
   },
   {
-    label: 'persona-vendor-anti-gaslighting-head2head.json',
+    label: '4-vendor pushback',
     href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-vendor-anti-gaslighting-head2head.json',
   },
   {
-    label: 'persona-anti-gaslighting-ablation.json',
+    label: 'Guard results',
+    href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/cross-library-premise-guard.json',
+  },
+  {
+    label: 'Persona recall',
     href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-anti-gaslighting-ablation.json',
   },
   {
-    label: 'dense-rag-vs-guarded-gmi.json',
+    label: 'Dense RAG ladder',
     href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/dense-rag-vs-guarded-gmi.json',
   },
   {
-    label: 'false-premise-selectivity-64.json',
+    label: 'Callback selectivity',
     href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/false-premise-selectivity-64.json',
   },
   {
-    label: 'writeback-session3-causal.json',
+    label: 'Session 3 results',
     href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/writeback-session3-causal.json',
   },
 ];
@@ -61,6 +65,7 @@ const HASH_TO_SUITE = new Map<string, EvalSuiteId>([
   ['guardrail', 'guardrail'],
   ['cost-value', 'guardrail'],
   ['vendor-gaslight', 'guardrail'],
+  ['paired-cross-library', 'guardrail'],
   ['writeback', 'guardrail'],
   ['selectivity', 'guardrail'],
   ['memory', 'memory'],
@@ -247,7 +252,7 @@ export function EvalsSuiteTabs({
                   href={receipt.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] px-3 py-1 font-mono text-[12.5px] font-medium text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-accent-primary)] hover:text-[var(--color-text-primary)]"
+                  className="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 rounded-full border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] px-3 py-1 text-[14px] font-medium text-[var(--color-text-secondary)] transition-colors hover:border-[var(--color-accent-primary)] hover:text-[var(--color-text-primary)]"
                 >
                   <FileCheck2 className="h-3.5 w-3.5 text-emerald-500 shrink-0" aria-hidden="true" />
                   <span>{receipt.label}</span>

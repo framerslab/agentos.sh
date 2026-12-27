@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1136" role="img" aria-labelledby="memsys-title memsys-desc" font-family="Inter, system-ui, -apple-system, sans-serif">
+  <title id="memsys-title">AgentOS Memory System — classifier-driven dispatch pipeline</title>
+  <desc id="memsys-desc">A top-down pipeline with up to three classifier calls per query. A user query enters QueryClassifier when the host runs that gate: one LLM call that labels a retrieval tier, after which a T0 query (answerable from context) can skip recall and T1 to T3 go on. MemoryRouter makes one classifier call that labels the query with one of six categories, and its routing table names a backend: the preset's table unless the host passes its own, with a per-category mapping, when the host passes one, replacing the entries it names. A budget policy, when the host sets one, can swap that pick for a cheaper backend, or throw in hard mode. The host's dispatcher runs the executor the host registered for the backend. For canonical-hybrid the drawing shows HybridRetriever: a dense search through MemoryStore.query, which scores each hit on six signals, and a BM25 search over an in-memory index the caller fills, recallTopK times three each; it fuses the two rankings with RRF (0.7 dense, 0.3 sparse, k 60), keeping only traces the dense side returned, blends an optional reranker's score with the composite (0.7 composite, 0.3 rerank) and passes the top recallTopK to the reader. selectReader looks up the reader model from the MemoryRouter's category with no LLM call, and ReadRouter makes one classifier call (none with manualIntent) to pick a read strategy for the grounded answer. Consolidation is separate for each memory facade: ConsolidationLoop serves the Memory facade when consolidate() or memory_reflect runs it, and ConsolidationPipeline serves CognitiveMemoryManager on a timer, hourly by default: a decay sweep, co-activation replay, schema integration and conflict resolution (these three need the memory graph, and schema integration an LLM invoker), spaced repetition, then the mechanisms' consolidation-time hooks. The eight cognitive mechanisms run only when CognitiveMemoryManager is given a cognitiveMechanisms config.</desc>
+
+  <defs>
+    <style>
+      .bg { fill: #0f172a; }
+      .heading { fill: #f1f5f9; font-size: 18px; font-weight: 700; }
+      .subtitle { fill: #94a3b8; font-size: 12px; }
+      .stage-title { fill: #f1f5f9; font-size: 14px; font-weight: 700; }
+      .stage-text { fill: #94a3b8; font-size: 11px; }
+      .stage-tag { fill: #cbd5e1; font-size: 10px; font-style: italic; }
+      .lane-label { fill: #cbd5e1; font-size: 11px; font-weight: 600; letter-spacing: 0.05em; }
+      .stage { fill: #0f172a; stroke-width: 2; }
+      .pill { fill: #0b1220; stroke: #475569; stroke-width: 1.5; }
+      .pill-text { fill: #f1f5f9; font-size: 12px; font-weight: 600; }
+      .substrate { fill: #0b1220; stroke: #475569; stroke-width: 1; stroke-dasharray: 4 4; }
+      .container { fill: #0b1220; stroke: #475569; stroke-width: 1.25; }
+      .arrow-line { stroke: #475569; stroke-width: 1.5; fill: none; }
+      .arrow-head { fill: #475569; }
+      .acc-input { stroke: #0891b2; }
+      .acc-classify { stroke: #ec4899; }
+      .acc-route { stroke: #f59e0b; }
+      .acc-retrieve { stroke: #6366f1; }
+      .acc-rerank { stroke: #8b5cf6; }
+      .acc-score { stroke: #14b8a6; }
+      .acc-reader { stroke: #10b981; }
+      .acc-strategy { stroke: #14b8a6; }
+      .acc-output { stroke: #f43f5e; }
+      .code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; fill: #94a3b8; }
+    </style>
+    <marker id="memsys-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" class="arrow-head"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1000" height="1136"/>
+
+  <!-- Header -->
+  <text x="500" y="32" text-anchor="middle" class="heading">AgentOS memory pipeline</text>
+  <text x="500" y="54" text-anchor="middle" class="subtitle">Classifier-driven dispatch · up to three classifier calls per query</text>
+
+  <!-- 1. User query (input pill) -->
+  <rect x="420" y="80" width="160" height="34" rx="17" class="pill acc-input"/>
+  <text x="500" y="102" text-anchor="middle" class="pill-text">User query</text>
+  <line class="arrow-line" x1="500" y1="114" x2="500" y2="138" marker-end="url(#memsys-arrow)"/>
+
+  <!-- 2. QueryClassifier -->
+  <rect x="200" y="138" width="600" height="74" rx="10" class="stage acc-classify"/>
+  <text x="500" y="162" text-anchor="middle" class="stage-title">QueryClassifier · when the host runs the gate</text>
+  <text x="500" y="180" text-anchor="middle" class="stage-text">Retrieval tier T0–T3 · one LLM call (QueryRouter's default on OpenAI: gpt-4o-mini)</text>
+  <text x="500" y="198" text-anchor="middle" class="stage-tag">T0 (answerable from context) → the host can skip recall · T1–T3 go on to recall</text>
+  <line class="arrow-line" x1="500" y1="212" x2="500" y2="236" marker-end="url(#memsys-arrow)"/>
+  <text x="525" y="226" class="stage-tag">T1+</text>
+
+  <!-- 3. MemoryRouter -->
+  <rect x="200" y="236" width="600" height="104" rx="10" class="stage acc-route"/>
+  <text x="500" y="260" text-anchor="middle" class="stage-title">MemoryRouter</text>
+  <text x="500" y="278" text-anchor="middle" class="stage-text">One classifier call → one of six query categories → the routing table names a backend</text>
+  <text x="500" y="296" text-anchor="middle" class="stage-tag">the preset's table unless the host passes its own · a per-category mapping replaces the entries it names</text>
+  <text x="500" y="312" text-anchor="middle" class="stage-tag">minimize-cost (default): multi-session, single-session-preference → observational-memory-v11</text>
+  <text x="500" y="328" text-anchor="middle" class="stage-tag">the other four categories → canonical-hybrid · a budget policy, when the host sets one, can change the pick</text>
+  <line class="arrow-line" x1="500" y1="340" x2="500" y2="364" marker-end="url(#memsys-arrow)"/>
+  <text x="515" y="356" class="stage-tag">the host's dispatcher runs the executor the host registered for the backend</text>
+
+  <!-- 4. canonical-hybrid backend container -->
+  <rect x="60" y="364" width="880" height="318" rx="12" class="container"/>
+  <text x="80" y="388" class="lane-label">CANONICAL-HYBRID · EXECUTOR IN THIS DRAWING: HybridRetriever</text>
+  <text x="920" y="388" text-anchor="end" class="stage-tag">optional HyDE: a hypothesis replaces the query in both searches</text>
+
+  <!-- Dense + sparse side-by-side -->
+  <rect x="100" y="402" width="380" height="76" rx="8" class="stage acc-retrieve"/>
+  <text x="290" y="424" text-anchor="middle" class="stage-title">Dense · MemoryStore.query()</text>
+  <text x="290" y="442" text-anchor="middle" class="stage-text">embeddings + the six-signal composite score</text>
+  <text x="290" y="460" text-anchor="middle" class="stage-tag">similarity · strength · recency · mood · graph · importance</text>
+
+  <rect x="520" y="402" width="380" height="76" rx="8" class="stage acc-retrieve"/>
+  <text x="710" y="424" text-anchor="middle" class="stage-title">Sparse · BM25Index (in memory)</text>
+  <text x="710" y="442" text-anchor="middle" class="stage-text">lexical ranks: exact and rare terms</text>
+  <text x="710" y="460" text-anchor="middle" class="stage-tag">the caller fills it: hybrid.bm25.addDocument()</text>
+
+  <!-- RRF merge -->
+  <line class="arrow-line" x1="290" y1="478" x2="430" y2="502" marker-end="url(#memsys-arrow)"/>
+  <line class="arrow-line" x1="710" y1="478" x2="570" y2="502" marker-end="url(#memsys-arrow)"/>
+  <text x="500" y="492" text-anchor="middle" class="stage-tag">recallTopK × 3 each (30 at the defaults)</text>
+  <rect x="330" y="502" width="340" height="32" rx="6" class="pill acc-retrieve"/>
+  <text x="500" y="523" text-anchor="middle" class="pill-text">RRF merge · 0.7 dense, 0.3 sparse, k = 60</text>
+  <text x="500" y="548" text-anchor="middle" class="stage-tag">keeps only traces the dense side returned</text>
+  <line class="arrow-line" x1="500" y1="554" x2="500" y2="572" marker-end="url(#memsys-arrow)"/>
+
+  <!-- Optional rerank -->
+  <rect x="200" y="572" width="600" height="50" rx="8" class="stage acc-rerank"/>
+  <text x="500" y="592" text-anchor="middle" class="stage-title">Optional reranker · a local cross-encoder, Cohere or an LLM judge</text>
+  <text x="500" y="610" text-anchor="middle" class="stage-text">score = 0.7 × composite + 0.3 × rerank score · without one, the RRF order stands</text>
+  <line class="arrow-line" x1="500" y1="622" x2="500" y2="638" marker-end="url(#memsys-arrow)"/>
+
+  <rect x="330" y="638" width="340" height="32" rx="6" class="pill acc-score"/>
+  <text x="500" y="659" text-anchor="middle" class="pill-text">top recallTopK (10) to the reader</text>
+
+  <!-- Out of container -->
+  <line class="arrow-line" x1="500" y1="682" x2="500" y2="706" marker-end="url(#memsys-arrow)"/>
+
+  <!-- 5. selectReader -->
+  <rect x="200" y="706" width="600" height="74" rx="10" class="stage acc-reader"/>
+  <text x="500" y="730" text-anchor="middle" class="stage-title">selectReader(category, preset)</text>
+  <text x="500" y="748" text-anchor="middle" class="stage-text">Picks the reader model · a table lookup over the MemoryRouter's category · no LLM call</text>
+  <text x="500" y="766" text-anchor="middle" class="stage-tag">min-cost-best-cat-2026-04-28: temporal-reasoning, single-session-user → gpt-4o · the rest → gpt-5-mini</text>
+  <line class="arrow-line" x1="500" y1="780" x2="500" y2="804" marker-end="url(#memsys-arrow)"/>
+
+  <!-- 6. ReadRouter -->
+  <rect x="200" y="804" width="600" height="88" rx="10" class="stage acc-strategy"/>
+  <text x="500" y="828" text-anchor="middle" class="stage-title">ReadRouter</text>
+  <text x="500" y="846" text-anchor="middle" class="stage-text">Picks the read strategy · one classifier call (none with manualIntent) → one of five intents</text>
+  <text x="500" y="864" text-anchor="middle" class="stage-tag">the precise-fact preset (the default) maps them to four strategies:</text>
+  <text x="500" y="880" text-anchor="middle" class="stage-tag">single-call · two-call-extract-answer · scratchpad-then-answer · commit-vs-abstain</text>
+  <line class="arrow-line" x1="500" y1="892" x2="500" y2="914" marker-end="url(#memsys-arrow)"/>
+
+  <!-- 7. Grounded answer -->
+  <rect x="380" y="914" width="240" height="34" rx="17" class="pill acc-output"/>
+  <text x="500" y="936" text-anchor="middle" class="pill-text">Grounded answer</text>
+
+  <!-- 8. Consolidation, one per memory facade -->
+  <text x="80" y="984" class="lane-label">CONSOLIDATION · EACH MEMORY FACADE HAS ITS OWN</text>
+
+  <rect x="60" y="994" width="430" height="100" rx="10" class="substrate"/>
+  <text x="275" y="1016" text-anchor="middle" class="stage-title">ConsolidationLoop · Memory facade</text>
+  <text x="275" y="1034" text-anchor="middle" class="stage-text">runs when consolidate() or the memory_reflect tool calls it</text>
+  <text x="275" y="1052" text-anchor="middle" class="stage-tag">with selfImprove on (the default) · no timer of its own</text>
+  <text x="275" y="1068" text-anchor="middle" class="stage-tag">prune → merge → strengthen → derive → compact → re-index</text>
+  <text x="275" y="1084" text-anchor="middle" class="stage-tag">derive needs an LLM invoker, which the facade does not pass</text>
+
+  <rect x="510" y="994" width="430" height="100" rx="10" class="substrate"/>
+  <text x="725" y="1016" text-anchor="middle" class="stage-title">ConsolidationPipeline · CognitiveMemoryManager</text>
+  <text x="725" y="1034" text-anchor="middle" class="stage-text">hourly by default · built with a consolidation config or a graph</text>
+  <text x="725" y="1052" text-anchor="middle" class="stage-tag">decay sweep → co-activation replay → schema integration → conflicts</text>
+  <text x="725" y="1068" text-anchor="middle" class="stage-tag">→ spaced repetition → consolidation-time mechanisms</text>
+  <text x="725" y="1084" text-anchor="middle" class="stage-tag">replay, schemas and conflicts need the graph; schemas also an LLM invoker</text>
+
+  <text x="500" y="1118" text-anchor="middle" class="stage-text">The eight cognitive mechanisms run only when CognitiveMemoryManager is given a cognitiveMechanisms config.</text>
+</svg>

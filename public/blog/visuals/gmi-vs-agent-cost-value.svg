@@ -5,7 +5,7 @@
     Plain agent() (no memory): 0% recall, 0% pushback, $0.0031 per conversation, about 323 per $1.
     Plain agent() + Keyword FTS5: 62.5% recall, 0% pushback, $0.0064 per conversation, about 156 per $1.
     Plain agent() + Dense Vector RAG: 95.8% recall, 0% pushback, $0.0074 per conversation, about 135 per $1. It accepted all 32 false claims (100% rollover).
-    AgentOS Guarded GMI (Default-ON): 96.9% recall, 90.6%–100% pushback, 0%–3.1% rollover, $0.0091 per conversation, about 110 per $1. That costs $0.0017 more per conversation than Dense RAG.</desc>
+    AgentOS Guarded GMI (earlier single-judge 4-arm run): 96.9% recall, 100% (32/32) pushback, 0% rollover, $0.0091 per conversation, about 110 per $1. That costs $0.0017 more per conversation than Dense RAG.</desc>
   <style>
     .gcv text {
       font-family: system-ui, Inter, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
@@ -53,7 +53,7 @@
     <rect x=".75" y=".75" width="758.5" height="498.5" rx="16"
           fill="#0B0F19" stroke="#1E293B" stroke-width="1.5"/>
     <text class="heading" x="24" y="34">GMI vs Regular Agent: Cost, Recall &amp; Anti-Gaslighting</text>
-    <text class="subtitle" x="24" y="57">16-turn multi-session chat on gpt-4o-mini</text>
+    <text class="subtitle" x="24" y="57">16-turn multi-session chat on gpt-4o-mini (earlier single-judge 4-arm run)</text>
 
     <text class="column" x="24" y="88">Agent setup and cost</text>
     <rect class="recall" x="310" y="79" width="16" height="8" rx="4"/>
@@ -102,20 +102,15 @@
       </g>
       <rect x="14" y="-42" width="732" height="84" rx="10"
             fill="#061413" stroke="#34D399" stroke-opacity=".58" stroke-width="1.5"/>
-      <text class="name" x="24" y="-17">AgentOS Guarded GMI <tspan class="detail">(Default-ON)</tspan></text>
+      <text class="name" x="24" y="-17">AgentOS Guarded GMI <tspan class="detail" font-size="12.5">(single-judge)</tspan></text>
       <text class="detail" x="24" y="5">$0.0091/conv</text>
       <text class="delta" x="24" y="27">+$0.0017 vs Dense RAG</text>
       <path class="tracks" d="M314 -22 H466 M314 0 H466"/>
       <rect class="bar recall" x="310" y="-26" width="155.04" height="8" rx="4"/>
-      <!-- Solid through 90.6%, hatched through 100%. -->
-      <g class="bar pushback">
-        <rect x="310" y="-4" width="160" height="8" rx="4"/>
-        <path d="M454.96 -4 V4 M456 4 L460 -4 M461 4 L465 -4 M466 4 L469 -2"
-              stroke="#061413" stroke-opacity=".8" stroke-width="1.5"/>
-      </g>
+      <rect class="bar pushback" x="310" y="-4" width="160" height="8" rx="4"/>
       <text class="strong recall" x="484" y="-17">96.9%</text>
-      <text class="strong pushback" x="484" y="5">90.6%–100%</text>
-      <text class="detail" x="484" y="27">0%–3.1% rollover</text>
+      <text class="strong pushback" x="484" y="5">100% (32/32)</text>
+      <text class="detail" x="484" y="27">0% rollover</text>
       <text class="count" x="736" y="6">~110 <tspan class="detail">/ $1</tspan></text>
     </g>
 
@@ -146,7 +141,7 @@
             stroke-linecap="round" stroke-linejoin="round"/>
       <text class="detail" x="526" y="-13">Chat with pushback</text>
       <text class="strong" x="526" y="5">Guarded GMI</text>
-      <text class="pushback" x="526" y="23">90.6%–100% pushback</text>
+      <text class="pushback" x="526" y="23">100% (32/32) pushback</text>
     </g>
   </g>
 </svg>

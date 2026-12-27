@@ -4,6 +4,7 @@
 
   <defs>
     <style>
+      .bg { fill: #ffffff; }
       .heading      { fill: #0f172a; font-size: 18px; font-weight: 700; }
       .subtitle     { fill: #475569; font-size: 12px; }
       .ring-label   { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
@@ -11,7 +12,7 @@
       .core-tag     { font-size: 9px; fill: #92400e; }
       .legend-title { fill: #0f172a; font-size: 13px; font-weight: 700; }
       .legend-text  { fill: #475569; font-size: 11px; }
-      .legend-tag   { fill: #64748b; font-size: 10px; font-style: italic; }
+      .legend-tag   { fill: #334155; font-size: 10px; font-style: italic; }
 
       /* Light defaults */
       .ring-channels      { fill: none; stroke: #60a5fa; stroke-width: 28; opacity: 0.32; }
@@ -38,31 +39,7 @@
       .swatch-personality   { fill: #f472b6; }
       .swatch-core          { fill: #fbbf24; }
 
-      @media (prefers-color-scheme: dark) {
-        .heading      { fill: #f1f5f9; }
-        .subtitle     { fill: #94a3b8; }
-        .legend-title { fill: #f1f5f9; }
-        .legend-text  { fill: #cbd5e1; }
-        .legend-tag   { fill: #94a3b8; }
-
-        .ring-channels      { opacity: 0.42; }
-        .ring-guardrails    { opacity: 0.42; }
-        .ring-tools         { opacity: 0.42; }
-        .ring-orchestration { opacity: 0.44; }
-        .ring-memory        { opacity: 0.44; }
-        .ring-personality   { opacity: 0.44; }
-
-        .label-channels      { fill: #93c5fd; }
-        .label-guardrails    { fill: #fcd34d; }
-        .label-tools         { fill: #6ee7b7; }
-        .label-orchestration { fill: #c4b5fd; }
-        .label-memory        { fill: #67e8f9; }
-        .label-personality   { fill: #f9a8d4; }
-
-        .core-text    { fill: #fde68a; }
-        .core-tag     { fill: #fde68a; }
-      }
-    </style>
+          </style>
     <filter id="gmi-core-glow" x="-50%" y="-50%" width="200%" height="200%">
       <feGaussianBlur stdDeviation="6" result="blur"/>
       <feMerge>
@@ -71,6 +48,8 @@
       </feMerge>
     </filter>
   </defs>
+
+  <rect class="bg" x="0" y="0" width="1140" height="720"/>
 
   <!-- Header -->
   <text x="570" y="32" text-anchor="middle" class="heading">GMI · Seven layers around an LLM core</text>
@@ -152,7 +131,7 @@
     <!-- Core -->
     <circle cx="10" cy="458" r="6" class="swatch-core"/>
     <text x="28" y="462" class="legend-title">LLM core</text>
-    <text x="28" y="478" class="legend-text">11 providers + OpenRouter fan-out · automatic</text>
+    <text x="28" y="478" class="legend-text">15 providers + OpenRouter fan-out · automatic</text>
     <text x="28" y="492" class="legend-text">fallback chains · streaming dispatch.</text>
 
     <text x="0" y="544" class="legend-tag">All seven layers compose; the GMI itself is a thin coordinator</text>

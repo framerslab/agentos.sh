@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="760" height="360" viewBox="0 0 760 360"
      role="img" aria-labelledby="mrj-title" aria-describedby="mrj-desc" lang="en">
   <title id="mrj-title">Bounded Recall &amp; Accuracy Journey</title>
-  <desc id="mrj-desc">Stations 1 and 2 measure latency per case on 500-session LongMemEval-M. The unbounded 3-hop walk took 9,302s. The bounded walk in PR #1096 took 2,000s, 4.65x faster with 0 errors. Stations 3 and 4 measure recall accuracy on unseen LongMemEval-S. Dense GMI scored 90.0% (18/20). Hybrid + Rerank scored 93.3% (28/30), tying the Oracle Gold Ceiling.</desc>
+  <desc id="mrj-desc">Stations 1 and 2 measure latency per case on 500-session LongMemEval-M. The unbounded 3-hop walk took 9,302s. The bounded walk took 2,000s, 4.65x faster with 0 errors. Stations 3 and 4 measure recall accuracy on unseen LongMemEval-S. Dense GMI scored 90.0% (18/20). Hybrid + Rerank scored 93.3% (28/30), tying the Oracle Gold Ceiling.</desc>
   <style>
     .mrj text {
       font-family: system-ui, Inter, -apple-system, "Segoe UI", sans-serif;
@@ -101,7 +101,7 @@
         <text class="note" x="116" y="323" textLength="193" lengthAdjust="spacingAndGlyphs">500-session LongMemEval-M</text>
       </g>
       <g color="#22D3EE">
-        <text class="label" x="303" y="265" textLength="184" lengthAdjust="spacingAndGlyphs">Bounded Walk (PR #1096)</text>
+        <text class="label" x="303" y="265">Bounded walk</text>
         <text class="metric" x="303" y="296" textLength="182" lengthAdjust="spacingAndGlyphs"><tspan font-size="18">2,000s · 4.65x faster</tspan></text>
         <text class="note" x="303" y="323">0 errors</text>
       </g>

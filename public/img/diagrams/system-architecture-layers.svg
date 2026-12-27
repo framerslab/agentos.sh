@@ -4,6 +4,7 @@
 
   <defs>
     <style>
+      .bg { fill: #ffffff; }
       .heading      { fill: #0f172a; font-size: 18px; font-weight: 700; }
       .subtitle     { fill: #475569; font-size: 12px; }
       .layer-card   { fill: #ffffff; stroke-width: 1.75; }
@@ -18,23 +19,18 @@
       .acc-6 { stroke: #6366f1; }
       .acc-7 { stroke: #8b5cf6; }
       .acc-8 { stroke: #14b8a6; }
-      .num-1 { fill: #ec4899; }
-      .num-2 { fill: #f59e0b; }
-      .num-3 { fill: #10b981; }
+      .num-1 { fill: #9d174d; }
+      .num-2 { fill: #92400e; }
+      .num-3 { fill: #065f46; }
       .num-4 { fill: #f43f5e; }
       .num-5 { fill: #0891b2; }
       .num-6 { fill: #6366f1; }
       .num-7 { fill: #8b5cf6; }
       .num-8 { fill: #14b8a6; }
-      @media (prefers-color-scheme: dark) {
-        .heading      { fill: #f1f5f9; }
-        .subtitle     { fill: #94a3b8; }
-        .layer-title  { fill: #f1f5f9; }
-        .layer-text   { fill: #94a3b8; }
-        .layer-card   { fill: #0f172a; }
-      }
-    </style>
+          </style>
   </defs>
+
+  <rect class="bg" x="0" y="0" width="1000" height="660"/>
 
   <text x="500" y="30" text-anchor="middle" class="heading">AgentOS layered architecture</text>
   <text x="500" y="52" text-anchor="middle" class="subtitle">Top-down: caller-facing surface → cognition → external systems. Each layer is a focused subsystem.</text>
@@ -95,7 +91,7 @@
     <rect x="30" y="470" width="940" height="70" rx="10" class="layer-card acc-7"/>
     <text x="50" y="498" class="layer-num num-7">6</text>
     <text x="70" y="498" class="layer-title">LLM providers</text>
-    <text x="70" y="518" class="layer-text">11 direct providers + OpenRouter fan-out · automatic fallback chains</text>
+    <text x="70" y="518" class="layer-text">15 providers + OpenRouter fan-out · automatic fallback chains</text>
     <text x="70" y="534" class="layer-text">OpenAI · Anthropic · Gemini · Ollama · Groq · Mistral · xAI · Together · Claude Code CLI · Gemini CLI</text>
   </g>
 

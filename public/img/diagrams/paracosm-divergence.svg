@@ -4,10 +4,11 @@
 
   <defs>
     <style>
+      .bg { fill: #ffffff; }
       .text { fill: #1e293b; font-size: 13px; }
       .title { fill: #0f172a; font-size: 18px; font-weight: 700; }
       .small { fill: #475569; font-size: 12px; }
-      .micro { fill: #64748b; font-size: 11px; }
+      .micro { fill: #334155; font-size: 11px; }
       .heading { fill: #0f172a; font-size: 14px; font-weight: 700; }
       .seed-card { fill: #f1f5f9; stroke: #475569; stroke-width: 2; }
       .visionary-card { fill: #f5f3ff; stroke: #7c3aed; stroke-width: 2; }
@@ -20,30 +21,12 @@
       .engineer-dot { fill: #0d9488; }
       .grid { stroke: #cbd5e1; stroke-width: 1; stroke-dasharray: 2 3; opacity: 0.5; }
       .axis { stroke: #94a3b8; stroke-width: 1; }
-      .tick { fill: #64748b; font-size: 11px; }
+      .tick { fill: #334155; font-size: 11px; }
       .code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; fill: #475569; }
-      @media (prefers-color-scheme: dark) {
-        .text { fill: #e2e8f0; }
-        .title { fill: #f1f5f9; }
-        .small { fill: #94a3b8; }
-        .micro { fill: #64748b; }
-        .heading { fill: #f1f5f9; }
-        .seed-card { fill: #0b1220; stroke: #94a3b8; }
-        .visionary-card { fill: #1e1b4b; stroke: #a78bfa; }
-        .visionary-line { stroke: #a78bfa; }
-        .visionary-text { fill: #a78bfa; }
-        .visionary-dot { fill: #a78bfa; }
-        .engineer-card { fill: #042f2e; stroke: #2dd4bf; }
-        .engineer-line { stroke: #2dd4bf; }
-        .engineer-text { fill: #2dd4bf; }
-        .engineer-dot { fill: #2dd4bf; }
-        .grid { stroke: #334155; }
-        .axis { stroke: #475569; }
-        .tick { fill: #94a3b8; }
-        .code { fill: #94a3b8; }
-      }
-    </style>
+          </style>
   </defs>
+
+  <rect class="bg" x="0" y="0" width="920" height="460"/>
 
   <!-- Title -->
   <text x="460" y="30" class="title" text-anchor="middle">Same scenario, same seed, different futures</text>

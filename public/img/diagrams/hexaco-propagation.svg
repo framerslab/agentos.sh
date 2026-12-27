@@ -4,6 +4,7 @@
 
   <defs>
     <style>
+      .bg { fill: #ffffff; }
       .text { fill: #1e293b; font-size: 13px; }
       .heading { fill: #0f172a; font-size: 14px; font-weight: 700; }
       .source-label { fill: #475569; font-size: 11px; font-style: italic; }
@@ -18,27 +19,19 @@
       .surface-card-4 { stroke: #0891b2; }
       .surface-card-5 { stroke: #8b5cf6; }
       .surface-num { font-size: 11px; font-weight: 700; }
-      .surface-num-1 { fill: #ec4899; }
-      .surface-num-2 { fill: #f59e0b; }
-      .surface-num-3 { fill: #10b981; }
+      .surface-num-1 { fill: #9d174d; }
+      .surface-num-2 { fill: #92400e; }
+      .surface-num-3 { fill: #065f46; }
       .surface-num-4 { fill: #0891b2; }
       .surface-num-5 { fill: #8b5cf6; }
       .code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; fill: #475569; }
-      @media (prefers-color-scheme: dark) {
-        .text { fill: #e2e8f0; }
-        .heading { fill: #f1f5f9; }
-        .source-label { fill: #94a3b8; }
-        .arrow-line { stroke: #475569; }
-        .arrow-head { fill: #475569; }
-        .source-card { fill: #1e1b4b; stroke: #a78bfa; }
-        .surface-card { fill: #0f172a; stroke: #475569; }
-        .code { fill: #94a3b8; }
-      }
-    </style>
+          </style>
     <marker id="prop-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
       <path d="M 0 0 L 10 5 L 0 10 z" class="arrow-head"/>
     </marker>
   </defs>
+
+  <rect class="bg" x="0" y="0" width="1040" height="460"/>
 
   <!-- Source card on the left -->
   <g>

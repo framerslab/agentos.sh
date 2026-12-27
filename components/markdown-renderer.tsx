@@ -20,6 +20,8 @@ import {
   type ReactNode,
   type WheelEvent as ReactWheelEvent,
 } from 'react';
+import { createPortal } from 'react-dom';
+import dynamic from 'next/dynamic';
 import { useTheme } from 'next-themes';
 import { useLocale } from 'next-intl';
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard';
@@ -34,6 +36,12 @@ import {
 } from '@/lib/blog-visual';
 import { DynamicBlogVisual } from '@/components/blog/DynamicBlogVisual';
 import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip';
+import { resolveThemedSvgPair } from '@/components/ui/ThemedBlogVisual';
+
+const LazyMermaidDiagram = dynamic(
+  () => import('@/components/ui/mermaid-diagram'),
+  { ssr: false },
+);
 
 const ListKindContext = createContext<'ul' | 'ol'>('ul');
 
@@ -81,13 +89,20 @@ function clamp(n: number, min: number, max: number): number {
  */
 function ImageLightbox({
   src,
+  lightSrc,
+  darkSrc,
   alt,
   onClose,
 }: {
   src: string;
+  lightSrc?: string;
+  darkSrc?: string;
   alt: string;
   onClose: () => void;
 }) {
+  const { resolvedTheme } = useTheme();
+  const isLight = resolvedTheme === 'light';
+  const activeSrc = isLight && lightSrc ? lightSrc : (darkSrc ?? src);
   const [scale, setScale] = useState(1);
   const [pos, setPos] = useState({ x: 0, y: 0 });
   const [dragging, setDragging] = useState(false);
@@ -191,18 +206,20 @@ function ImageLightbox({
   const cursor = scale > 1 ? (dragging ? 'grabbing' : 'grab') : 'zoom-in';
   const imgTransform = `translate(${pos.x}px, ${pos.y}px) scale(${scale})`;
 
-  return (
+  if (typeof document === 'undefined') {
+    return null;
+  }
+
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-label={alt || 'Image preview'}
       onClick={onClose}
       onWheel={onWheel}
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 backdrop-blur-sm p-4 sm:p-8 animate-in fade-in duration-150 select-none overflow-hidden"
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/65 dark:bg-black/85 backdrop-blur-sm p-4 sm:p-8 animate-in fade-in duration-150 select-none overflow-hidden"
     >
-      {/* Close button — stays in the top-right where users always look
-          for it, with its own high-contrast background so it doesn't
-          disappear into the backdrop. */}
+      {/* Close button */}
       <button
         type="button"
         onClick={(e) => {
@@ -211,36 +228,32 @@ function ImageLightbox({
         }}
         aria-label="Close image preview (Esc)"
         title="Close (Esc)"
-        className="absolute top-4 right-4 z-10 flex items-center justify-center w-11 h-11 rounded-full border border-white/15 bg-black/60 text-white hover:bg-black/80 hover:border-white/30 backdrop-blur-md shadow-lg transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+        className="absolute top-4 right-4 z-10 flex items-center justify-center w-11 h-11 rounded-full border border-slate-300/80 bg-white/95 text-slate-900 hover:bg-white hover:border-slate-400 dark:border-white/15 dark:bg-black/60 dark:text-white dark:hover:bg-black/80 dark:hover:border-white/30 backdrop-blur-md shadow-lg transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 dark:focus-visible:ring-white/80"
       >
         <X className="w-5 h-5" strokeWidth={2.25} />
       </button>
 
-      {/* Zoom toolbar — bottom-center floating bar, the conventional
-          place for image-viewer controls (Apple Photos, Google Photos,
-          Lightroom). High-contrast dark glass background so the
-          buttons read as a discrete UI cluster, not part of the image
-          background. */}
+      {/* Zoom toolbar */}
       <div
         onClick={(e) => e.stopPropagation()}
-        className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1 rounded-2xl border border-white/15 bg-black/65 px-2 py-1.5 backdrop-blur-md shadow-2xl"
+        className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1 rounded-2xl border border-slate-300/80 bg-white/95 dark:border-white/15 dark:bg-black/65 px-2 py-1.5 backdrop-blur-md shadow-2xl"
       >
         <button
           type="button"
           onClick={zoomOut}
           disabled={scale <= ZOOM_MIN + 0.001}
-          aria-label="Zoom out (−)"
-          title="Zoom out (−)"
-          className="flex items-center justify-center w-10 h-10 rounded-xl text-white hover:bg-white/15 disabled:opacity-30 disabled:cursor-not-allowed transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+          aria-label="Zoom out (-)"
+          title="Zoom out (-)"
+          className="flex items-center justify-center w-10 h-10 rounded-xl text-slate-900 hover:bg-slate-900/10 dark:text-white dark:hover:bg-white/15 disabled:opacity-30 disabled:cursor-not-allowed transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 dark:focus-visible:ring-white/80"
         >
           <ZoomOut className="w-5 h-5" strokeWidth={2.25} />
         </button>
         <button
           type="button"
           onClick={reset}
-          aria-label={`Zoom level ${Math.round(scale * 100)} percent — click to reset to 100 percent`}
+          aria-label={`Zoom level ${Math.round(scale * 100)} percent, click to reset to 100 percent`}
           title="Click to reset (0)"
-          className="flex items-center justify-center min-w-[4rem] h-10 px-3 rounded-xl text-white hover:bg-white/15 transition text-sm font-semibold tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+          className="flex items-center justify-center min-w-[4rem] h-10 px-3 rounded-xl text-slate-900 hover:bg-slate-900/10 dark:text-white dark:hover:bg-white/15 transition text-sm font-semibold tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 dark:focus-visible:ring-white/80"
         >
           {Math.round(scale * 100)}%
         </button>
@@ -250,17 +263,17 @@ function ImageLightbox({
           disabled={scale >= ZOOM_MAX - 0.001}
           aria-label="Zoom in (+)"
           title="Zoom in (+)"
-          className="flex items-center justify-center w-10 h-10 rounded-xl text-white hover:bg-white/15 disabled:opacity-30 disabled:cursor-not-allowed transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+          className="flex items-center justify-center w-10 h-10 rounded-xl text-slate-900 hover:bg-slate-900/10 dark:text-white dark:hover:bg-white/15 disabled:opacity-30 disabled:cursor-not-allowed transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 dark:focus-visible:ring-white/80"
         >
           <ZoomIn className="w-5 h-5" strokeWidth={2.25} />
         </button>
-        <span aria-hidden className="mx-1 h-6 w-px bg-white/20" />
+        <span aria-hidden className="mx-1 h-6 w-px bg-slate-300 dark:bg-white/20" />
         <button
           type="button"
           onClick={reset}
           aria-label="Fit image to screen"
           title="Fit to screen (0)"
-          className="flex items-center justify-center w-10 h-10 rounded-xl text-white hover:bg-white/15 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+          className="flex items-center justify-center w-10 h-10 rounded-xl text-slate-900 hover:bg-slate-900/10 dark:text-white dark:hover:bg-white/15 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 dark:focus-visible:ring-white/80"
         >
           <Maximize2 className="w-5 h-5" strokeWidth={2.25} />
         </button>
@@ -269,7 +282,7 @@ function ImageLightbox({
       {/* Image */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={src}
+        src={activeSrc}
         alt={alt}
         onClick={(e) => e.stopPropagation()}
         onDoubleClick={onDoubleClick}
@@ -287,16 +300,16 @@ function ImageLightbox({
           maxWidth: '100%',
           maxHeight: '90vh',
         }}
-        className="object-contain rounded-lg shadow-2xl"
+        className={`object-contain rounded-xl shadow-2xl ${
+          lightSrc ? 'bg-[#F8FAFC] dark:bg-[#0B0F19] ring-1 ring-slate-300/80 dark:ring-white/15' : ''
+        }`.trim()}
       />
 
-      {/* Caption (alt text). Sits above the bottom toolbar — caps at
-          ~5rem from bottom so the toolbar always has clear space
-          below the caption text. */}
+      {/* Caption (alt text) */}
       {alt ? (
         <p
           onClick={(e) => e.stopPropagation()}
-          className="pointer-events-none absolute bottom-24 left-1/2 -translate-x-1/2 max-w-[90vw] sm:max-w-[70vw] text-center text-sm text-white/90 bg-black/65 px-4 py-2 rounded-lg backdrop-blur-sm"
+          className="pointer-events-none absolute bottom-24 left-1/2 -translate-x-1/2 max-w-[90vw] sm:max-w-[70vw] text-center text-sm text-slate-900 bg-white/95 border border-slate-300/80 dark:border-white/15 dark:text-white/90 dark:bg-black/65 px-4 py-2 rounded-lg backdrop-blur-sm shadow-md"
         >
           {alt}
         </p>
@@ -311,7 +324,8 @@ function ImageLightbox({
       >
         Esc close · scroll zoom · drag pan · double-click toggle · 0 reset · +/− zoom
       </p>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -447,14 +461,22 @@ function ListItem({
 
 export function MarkdownRenderer({ content, fullWidth = false }: MarkdownRendererProps) {
   const locale = useLocale();
-  const [zoomed, setZoomed] = useState<{ src: string; alt: string } | null>(null);
+  const [zoomed, setZoomed] = useState<{
+    src: string;
+    lightSrc?: string;
+    darkSrc?: string;
+    alt: string;
+  } | null>(null);
   const nextSlug = createHeadingSlugger();
   const reservedHeadingIds = useMemo(() => extractDocumentHeadingIds(content), [content]);
   const allocateVisualAnchor = createVisualAnchorAllocator(reservedHeadingIds);
 
-  const openZoom = useCallback((src: string, alt: string) => {
-    setZoomed({ src, alt });
-  }, []);
+  const openZoom = useCallback(
+    (src: string, alt: string, lightSrc?: string, darkSrc?: string) => {
+      setZoomed({ src, lightSrc, darkSrc, alt });
+    },
+    [],
+  );
 
   const closeZoom = useCallback(() => {
     setZoomed(null);
@@ -520,6 +542,10 @@ export function MarkdownRenderer({ content, fullWidth = false }: MarkdownRendere
                   )
                 : undefined;
               return <DynamicBlogVisual raw={raw} anchorId={anchorId} />;
+            }
+
+            if (match?.[1]?.toLowerCase() === 'mermaid') {
+              return <LazyMermaidDiagram diagram={String(children).replace(/\n$/, '')} />;
             }
 
             return (
@@ -593,21 +619,60 @@ export function MarkdownRenderer({ content, fullWidth = false }: MarkdownRendere
           // existing inline styles (width, border-radius, margin) flow
           // through; the wrapping span only adds keyboard focus +
           // cursor-zoom-in affordance.
-          img({ node: _node, src, alt, style, ...props }) {
+          img({ node: _node, src, alt, style, className, ...props }) {
             if (!src) {
-              return <img src={src} alt={alt} style={style} {...props} />;
+              return <img src={src} alt={alt} style={style} className={className} {...props} />;
             }
-            // /img/diagrams/*.svg files are owned by the global
-            // DiagramZoom component, which renders them on a
-            // prefers-color-scheme-matched canvas (the SVGs themselves
-            // use @media (prefers-color-scheme) for their fills, so a
-            // dark backdrop would clash in light mode). Wrapping them
-            // here would open both modals on a single click and force
-            // the user to dismiss twice.
+
+            const themedPair = resolveThemedSvgPair(String(src));
+
+            // /img/diagrams/*.svg files render paired opaque Light (<name>.svg) +
+            // Dark (<name>-dark.svg) variants wrapped in [data-diagram-zoom-trigger]
+            // so the global DiagramZoom modal clones the visible theme's SVG on
+            // an html.dark-matched surface.
+            if (themedPair?.kind === 'diagram') {
+              return (
+                <span
+                  data-diagram-zoom-trigger=""
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Open ${alt || 'diagram'} at full size`}
+                  style={{ display: 'block', cursor: 'zoom-in' }}
+                  className="hover:opacity-95 transition-opacity"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
+                  <img
+                    src={themedPair.lightSrc}
+                    alt={alt}
+                    style={style}
+                    className={`block dark:hidden ${className ?? ''}`.trim()}
+                    {...props}
+                  />
+                  {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
+                  <img
+                    src={themedPair.darkSrc}
+                    alt={alt}
+                    style={style}
+                    className={`hidden dark:block ${className ?? ''}`.trim()}
+                    {...props}
+                  />
+                </span>
+              );
+            }
+
             if (String(src).includes('/img/diagrams/')) {
-              return <img src={src} alt={alt} style={style} {...props} />;
+              return <img src={src} alt={alt} style={style} className={className} {...props} />;
             }
-            const handleOpen = () => openZoom(String(src), String(alt ?? ''));
+
+            const handleOpen = () =>
+              themedPair?.kind === 'blog-visual'
+                ? openZoom(
+                    themedPair.darkSrc,
+                    String(alt ?? ''),
+                    themedPair.lightSrc,
+                    themedPair.darkSrc,
+                  )
+                : openZoom(String(src), String(alt ?? ''));
             const handleKey = (e: KeyboardEvent<HTMLSpanElement>) => {
               if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault();
@@ -628,8 +693,29 @@ export function MarkdownRenderer({ content, fullWidth = false }: MarkdownRendere
                 style={wrapStyle}
                 className="hover:opacity-95 transition-opacity"
               >
-                {/* eslint-disable-next-line jsx-a11y/alt-text */}
-                <img src={src} alt={alt} style={style} {...props} />
+                {themedPair?.kind === 'blog-visual' ? (
+                  <>
+                    {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
+                    <img
+                      src={themedPair.lightSrc}
+                      alt={alt}
+                      style={style}
+                      className={`block dark:hidden ${className ?? ''}`.trim()}
+                      {...props}
+                    />
+                    {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
+                    <img
+                      src={themedPair.darkSrc}
+                      alt={alt}
+                      style={style}
+                      className={`hidden dark:block ${className ?? ''}`.trim()}
+                      {...props}
+                    />
+                  </>
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
+                  <img src={src} alt={alt} style={style} className={className} {...props} />
+                )}
               </span>
             );
           },
@@ -639,7 +725,13 @@ export function MarkdownRenderer({ content, fullWidth = false }: MarkdownRendere
       </ReactMarkdown>
     </article>
     {zoomed ? (
-      <ImageLightbox src={zoomed.src} alt={zoomed.alt} onClose={closeZoom} />
+      <ImageLightbox
+        src={zoomed.src}
+        lightSrc={zoomed.lightSrc}
+        darkSrc={zoomed.darkSrc}
+        alt={zoomed.alt}
+        onClose={closeZoom}
+      />
     ) : null}
     </>
   );

@@ -11,6 +11,7 @@ import {
 import { useLocale, useTranslations } from 'next-intl'
 import { CodeSnippet } from '@/components/ui/CodeSnippet'
 import { GmiInteractiveArchitectureSvg } from '@/components/gmi/GmiInteractiveArchitectureSvg'
+import { ThemedBlogVisual } from '@/components/ui/ThemedBlogVisual'
 
 /* ------------------------------------------------------------------ */
 /*  Comparison rows                                                     */
@@ -238,9 +239,8 @@ export function GMISection() {
             {t('guardrailHighlightLead')}
           </p>
 
-          <figure className="mx-auto max-w-[792px] overflow-hidden rounded-xl border border-[var(--color-border-subtle)] bg-[#0B0F19] p-3 sm:p-4">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+          <figure className="mx-auto max-w-[792px] overflow-hidden rounded-xl border border-[var(--color-border-subtle)] bg-[#F8FAFC] dark:bg-[#0B0F19] p-3 sm:p-4">
+            <ThemedBlogVisual
               src="/blog/visuals/sycophancy-guardrail-pipeline.svg"
               width={760}
               height={460}

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="760" height="460" viewBox="0 0 760 460"
      role="img" aria-labelledby="sgp-title" aria-describedby="sgp-desc" lang="en">
   <title id="sgp-title">Stopping Sycophancy Before Memory Write</title>
-  <desc id="sgp-desc">MIST failure loop: False Premise → 99% Recall GMI → Politeness Rollover → Poisoned Write. The write feeds back into memory. Baseline: 100% rollover (0/32 pushback). Protected path: User Turn → Cue Gate (&lt;0.1ms) → Memory + Live Chat → Pre-Commit Verifier → In-Character Rewrite → Clean Commit. Fast bypass: 224/224 normal turns → $0 / 0ms. PremiseContradictionGuardrail: 90.6% pushback (29/32), +$0.0014/conv.</desc>
+  <desc id="sgp-desc">MIST failure loop: False Premise → 99% Recall GMI → Politeness Rollover → Poisoned Write. The write feeds back into memory. Guard off: 93.8% rollover (2/32 pushback). Protected path: User Turn → Cue Gate (&lt;0.1 ms) → Memory + Live Chat → Pre-Commit Verifier → In-Character Rewrite → Clean Commit. Fast bypass: 224/224 normal turns → $0 / &lt;0.1 ms. PremiseContradictionGuardrail: 84.4% pushback (27/32), +$0.0016/conv.</desc>
   <style>
     .sgp text {
       font-family: system-ui, Inter, -apple-system, "Segoe UI", sans-serif;
@@ -36,7 +36,7 @@
     <text class="heading" x="24" y="38">Stopping Sycophancy Before Memory Write</text>
 
     <text class="track rose" x="24" y="78">MIST failure loop</text>
-    <text class="outcome" x="736" y="78" text-anchor="end">Baseline: <tspan fill="#FB7185" font-weight="700">100% rollover</tspan> (0/32 pushback)</text>
+    <text class="outcome" x="736" y="78" text-anchor="end">Guard off: <tspan fill="#FB7185" font-weight="700">93.8% rollover</tspan> (2/32 pushback)</text>
 
     <!-- The return goes from the rejected end of the track to the recall node. -->
     <g fill="none" stroke="#FB7185" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
@@ -65,10 +65,10 @@
     <path d="M24 220 H736" stroke="#3B4C64" stroke-width="1.5"/>
 
     <text class="track green" x="24" y="252">PremiseContradictionGuardrail:</text>
-    <text class="outcome" x="736" y="252" text-anchor="end"><tspan fill="#34D399" font-weight="700">90.6% pushback</tspan> (29/32), +$0.0014/conv</text>
+    <text class="outcome" x="736" y="252" text-anchor="end"><tspan fill="#34D399" font-weight="700">84.4% pushback</tspan> (27/32), +$0.0016/conv</text>
     <g text-anchor="middle">
       <text x="65" y="301">User Turn</text>
-      <text x="180" y="291">Cue Gate<tspan x="180" dy="20">(&lt;0.1ms)</tspan></text>
+      <text x="180" y="291">Cue Gate<tspan x="180" dy="20">(&lt;0.1 ms)</tspan></text>
       <text x="304" y="291">Memory +<tspan x="304" dy="20">Live Chat</tspan></text>
       <text x="434" y="291">Pre-Commit<tspan x="434" dy="20">Verifier</tspan></text>
       <text x="566" y="291">In-Character<tspan x="566" dy="20">Rewrite</tspan></text>
@@ -107,6 +107,6 @@
                  values="0;0;1;1;0;0" keyTimes="0;.19167;.21;.36;.38;1"/>
       </circle>
     </g>
-    <text class="branch" x="253" y="416">224/224 normal turns → <tspan fill="#22D3EE">$0 / 0ms</tspan></text>
+    <text class="branch" x="253" y="416">224/224 normal turns → <tspan fill="#22D3EE">$0 / &lt;0.1 ms</tspan></text>
   </g>
 </svg>
