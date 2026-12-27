@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FAQ: GUARDS.md Deterministic Guardrails for AI Agents</title>
+  <meta name="description" content="Answers to common engineering questions about GUARDS.md, deterministic control flow vs. agentic behavior, LLM-as-a-judge oracles, AGENTS.md pairing, coding-agent hooks, and limitations." />
+  <link rel="canonical" href="https://guards.md/faq/" />
+  <meta property="og:title" content="FAQ | GUARDS.md Open Guardrail Specification" />
+  <meta property="og:description" content="Direct engineering answers on GUARDS.md 1.0, deterministic guardrails, LLM-as-a-judge constraints, safe starter bootstrap, and supported stacks." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://guards.md/faq/" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is GUARDS.md?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "GUARDS.md is an open Apache-2.0 policy file format and deterministic five-boundary runtime contract for AI agents, built and maintained by Framers Lab, Inc. Host code, coding-agent hooks, and CI parse the YAML frontmatter and enforce rules across input, tool calls, tool outputs, streamed replies, and memory writes."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does GUARDS.md relate to AGENTS.md and llms.txt?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "llms.txt indexes external documentation for agents, AGENTS.md gives coding agents advisory workflow instructions, and GUARDS.md declares the policy rules enforced out-of-band by deterministic runtime middleware, hooks, and CI."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What makes guardrail control flow deterministic vs. agentic behavior?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "In an agentic flow, the model chooses the next tool, step, or loop count. In a conformant guardrail, trusted host code owns the fixed acyclic execution graph, authority limits, timeouts, and final enforcement action."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can a guardrail use an LLM as a judge?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes, provided the judge operates as a bounded oracle inside deterministic host control flow: at most one call per gate, fixed model, byte caps, hard deadline, tools disabled, closed enum verdict schema, and monotonic tightening so the judge can never weaken an earlier Tier-0 restriction."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What happens when an LLM judge times out or returns invalid output?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Every gate declares its failure policy before execution. Invalid JSON, unknown fields, refusals, overflows, and timeouts map deterministically to the configured failure action, and late responses are discarded."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does a GUARDS.md file enforce anything by itself?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. A Markdown file by itself is passive data. Enforcement happens when your SDK middleware (such as @framers/agentos or guards_md.py), coding-agent PreToolUse hooks, or CI action parse GUARDS.md and gate runtime operations."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I install the recommended starter safely?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "A human maintainer runs the zero-dependency CLI offline to write GUARDS.md, add the bounded Guardrails block to AGENTS.md, and install local PreToolUse hooks. For TypeScript agent loops, the maintainer installs the pinned reference runtime @framers/agentos@0.24.17 with lifecycle scripts disabled after reviewing the lockfile diff. AGENTS.md never instructs an autonomous agent to run package installs."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which runtimes and coding agents are supported?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The open repository includes a zero-dependency Node 18+ CLI with PreToolUse hooks for Claude Code, Codex, and OpenCode, a pure Python 3.11+ standard-library module, a composite GitHub Action, a Go HTTP proxy example, and TypeScript middleware via @framers/agentos for OpenAI SDK, Anthropic SDK, Vercel AI SDK, LangGraph, Mastra, Mem0, ElizaOS, and AgentOS GMI."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I implement GUARDS.md without AgentOS?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Normative conformance never requires AgentOS or any Framers Lab infrastructure. Any runtime that passes conformance/guards-md-v1/fixtures.json and implements the seven invariants conforms to GUARDS.md 1.0."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why does per-chunk SSE regex miss split secrets?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Token streams split API keys and credentials across multiple small chunks. Stateless per-chunk regex never sees the complete key and leaked 17 of 17 split secrets in our CI benchmark. Bounded 256-character lookahead caught 17 of 17 while leaving 312 of 312 curated code diffs unaltered."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can guardrails prevent every secret leak or prompt injection?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Tier-0 deterministic rules do not detect unstructured person names, diagnoses, or unlabeled custom tokens, and file-tool hooks do not replace an OS or container sandbox for arbitrary Bash execution. Guardrails are one layer in defense in depth and do not establish HIPAA, PCI-DSS, or SOC 2 certification."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is licensed under Apache-2.0?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The GUARDS.md 1.0 specification, JSON Schema, conformance fixtures, CLI, Python standard-library port, composite GitHub Action, and reference documentation are all published under Apache-2.0."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I propose a specification change or Guardrail Pack?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Open an RFC issue or pull request at github.com/framerslab/guards.md following CONTRIBUTING.md. Pack proposals require data-only linear-time rules plus at least 10 must-block and 20 must-allow conformance vectors."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I report a security vulnerability?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Report security issues privately via GitHub Private Vulnerability Reporting on framerslab/guards.md or email team@manic.agency with subject [SECURITY] guards.md."
+            }
+          }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "GUARDS.md", "item": "https://guards.md/" },
+          { "@type": "ListItem", "position": 2, "name": "FAQ", "item": "https://guards.md/faq/" }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="frame header-inner">
+      <a class="wordmark" href="/">
+        <svg class="wordmark-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 2.5L4.5 5.6V11.8C4.5 16.5 7.7 20.5 12 21.8C16.3 20.5 19.5 16.5 19.5 11.8V5.6L12 2.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M8.5 12H15.5M12 8.5V15.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <span>GUARDS.md</span>
+        <span class="wordmark-ver">v1.0</span>
+      </a>
+      <div class="header-nav-group">
+        <div class="nav-carousel" data-nav-carousel>
+          <button type="button" class="nav-arrow" data-nav-prev aria-label="Scroll navigation left">‹</button>
+          <nav class="nav-links" data-nav-track aria-label="Primary navigation">
+            <a href="/spec/">Spec</a>
+            <a href="/#starter">Starter</a>
+            <a href="/#live-test">Live Lab</a>
+            <a href="/#packs">Packs</a>
+            <a href="/faq/" aria-current="page">FAQ</a>
+            <a href="/about/">About</a>
+            <a href="/contact/">Contact</a>
+          </nav>
+          <button type="button" class="nav-arrow" data-nav-next aria-label="Scroll navigation right">›</button>
+        </div>
+        <div class="header-actions">
+          <a class="gh-btn" href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer" aria-label="GUARDS.md repository on GitHub">
+            <svg class="gh-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 2C6.48 2 2 6.58 2 12.26c0 4.54 2.87 8.39 6.84 9.75.5.09.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.55-1.14-4.55-5.08 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05A9.36 9.36 0 0 1 12 6.84c.85 0 1.71.12 2.51.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.95-2.34 4.82-4.57 5.07.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.26 10.26 0 0 0 22 12.26C22 6.58 17.52 2 12 2z"/>
+            </svg>
+            <span class="gh-label">GitHub</span>
+          </a>
+          <button id="theme-toggle" type="button" class="theme-toggle" aria-label="Switch color theme">
+            <svg class="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <circle cx="12" cy="12" r="4.5"/>
+              <path d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6" stroke-linecap="round"/>
+            </svg>
+            <span class="theme-label" id="theme-label">Dark</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="masthead">
+      <div class="frame">
+        <p class="breadcrumb"><a href="/">GUARDS.md</a> / FAQ</p>
+        <h1>Frequently Asked Questions</h1>
+        <p class="abstract">
+          Direct engineering answers about <code>GUARDS.md</code> 1.0, deterministic control flow,
+          bounded LLM-as-a-judge oracles, safe starter setup, and known limitations.
+        </p>
+      </div>
+    </section>
+
+    <section class="spec-section">
+      <div class="frame">
+        <div class="faq-list">
+          <article class="faq-item">
+            <h2>1. What is GUARDS.md?</h2>
+            <p class="prose"><code>GUARDS.md</code> is an open Apache-2.0 policy file format and deterministic five-boundary runtime contract for AI agents, built and maintained by Framers Lab, Inc. Host middleware, coding-agent hooks, and CI parse the YAML frontmatter and enforce rules across input, tool calls, tool outputs, streamed replies, and memory writes.</p>
+          </article>
+          <article class="faq-item">
+            <h2>2. How does GUARDS.md relate to AGENTS.md and llms.txt?</h2>
+            <p class="prose"><code>llms.txt</code> indexes external documentation for agents, <code>AGENTS.md</code> gives coding agents advisory instructions, and <code>GUARDS.md</code> declares the machine-parsed rules enforced outside model prompts by deterministic host code.</p>
+          </article>
+          <article class="faq-item">
+            <h2>3. What makes guardrail control flow deterministic vs. agentic behavior?</h2>
+            <p class="prose">In an agentic flow, the model selects the next tool, branch, or retry count. In a conformant guardrail, trusted host code owns the fixed acyclic execution graph, budgets, deadlines, and final enforcement action.</p>
+          </article>
+          <article class="faq-item">
+            <h2>4. Can a guardrail use an LLM as a judge?</h2>
+            <p class="prose">Yes, when the judge executes strictly as a bounded oracle inside deterministic control flow. Host code enforces one call per gate, a fixed model, byte caps, a hard deadline, <code>tools: []</code>, a closed enum verdict schema, and monotonic tightening so the judge can never weaken an earlier Tier-0 restriction.</p>
+          </article>
+          <article class="faq-item">
+            <h2>5. What happens when an LLM judge fails or times out?</h2>
+            <p class="prose">Every gate declares its failure behavior before execution. Timeouts, refusals, overflows, and malformed schema responses map deterministically to that configured failure action, and late responses are discarded.</p>
+          </article>
+          <article class="faq-item">
+            <h2>6. Does a GUARDS.md file enforce anything by itself?</h2>
+            <p class="prose">No. A Markdown file by itself is passive configuration. Enforcement runs in your SDK middleware (such as <code>@framers/agentos</code> or <code>guards_md.py</code>), coding-agent <code>PreToolUse</code> hooks, or GitHub Action.</p>
+          </article>
+          <article class="faq-item">
+            <h2>7. How do I install the recommended starter safely?</h2>
+            <p class="prose">A human maintainer runs the zero-dependency CLI offline to write <code>GUARDS.md</code>, add the bounded Guardrails block to <code>AGENTS.md</code>, and install local hooks. For TypeScript agent loops, the maintainer installs the pinned reference runtime <code>@framers/agentos@0.24.17</code> with <code>--ignore-scripts</code> after reviewing the lockfile diff. <code>AGENTS.md</code> never instructs an autonomous agent to install packages.</p>
+          </article>
+          <article class="faq-item">
+            <h2>8. Which runtimes and coding agents are supported?</h2>
+            <p class="prose">The standalone repository ships a zero-dependency Node 18+ CLI with fail-closed file-tool hooks for Claude Code, Codex, and OpenCode, a pure Python 3.11+ standard-library module, a composite GitHub Action, a Go HTTP proxy reference, and TypeScript middleware via <code>@framers/agentos</code> for OpenAI SDK, Anthropic SDK, Vercel AI SDK, LangGraph, Mastra, Mem0, ElizaOS, and AgentOS GMI.</p>
+          </article>
+          <article class="faq-item">
+            <h2>9. Can I implement GUARDS.md without AgentOS?</h2>
+            <p class="prose">Yes. Normative conformance never requires AgentOS or any Framers Lab service. Any language runtime that passes <code>conformance/guards-md-v1/fixtures.json</code> and honors the seven invariants conforms to <code>GUARDS.md</code> 1.0.</p>
+          </article>
+          <article class="faq-item">
+            <h2>10. Why does per-chunk SSE regex miss split secrets?</h2>
+            <p class="prose">Token streams split API keys across multiple small chunks. Stateless per-chunk regex never observes the complete secret and leaked 17 of 17 split credentials in our CI benchmark. Bounded 256-character lookahead caught 17 of 17 while leaving 312 of 312 curated code diffs unaltered.</p>
+          </article>
+          <article class="faq-item">
+            <h2>11. Can guardrails prevent every secret leak or prompt injection?</h2>
+            <p class="prose">No. Tier-0 deterministic rules do not detect free-text person names, diagnoses, or unlabeled custom tokens, and file-tool hooks do not replace an OS or container sandbox for arbitrary Bash execution. Guardrails are engineering controls and do not by themselves establish HIPAA, PCI-DSS, GDPR, or SOC 2 certification.</p>
+          </article>
+          <article class="faq-item">
+            <h2>12. What is licensed under Apache-2.0?</h2>
+            <p class="prose">The <code>GUARDS.md</code> 1.0 specification, JSON Schema, conformance fixtures, CLI, Python standard-library port, composite GitHub Action, and site documentation are all licensed under Apache-2.0.</p>
+          </article>
+          <article class="faq-item">
+            <h2>13. How do I propose a specification change or Guardrail Pack?</h2>
+            <p class="prose">Open an RFC issue or pull request in <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">github.com/framerslab/guards.md</a>. Pack proposals must use data-only linear-time rules and include at least 10 must-block and 20 must-allow test vectors.</p>
+          </article>
+          <article class="faq-item">
+            <h2>14. How do I report a security vulnerability?</h2>
+            <p class="prose">Report security issues privately via <a href="https://github.com/framerslab/guards.md/security/advisories/new" target="_blank" rel="noopener noreferrer">GitHub Private Vulnerability Reporting</a> or email <a href="mailto:team@manic.agency">team@manic.agency</a> with subject <code>[SECURITY] guards.md</code>.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="frame footer-inner">
+      <div>
+        <span class="footer-steward">Built and maintained by <a href="https://frame.dev" target="_blank" rel="noopener noreferrer">Framers Lab, Inc.</a></span>
+        <span> · Free and open source under Apache-2.0.</span>
+      </div>
+      <div class="footer-links">
+        <a href="/">Overview</a>
+        <a href="/spec/">Spec</a>
+        <a href="/about/">About</a>
+        <a href="/contact/">Contact</a>
+        <a href="/GUARDS.md">GUARDS.md</a>
+        <a href="/AGENTS.md">AGENTS.md</a>
+        <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="/privacy/">Privacy</a>
+        <a href="/terms/">Terms</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
