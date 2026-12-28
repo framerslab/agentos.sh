@@ -98,24 +98,36 @@ describe('lib/themes', () => {
     }
   });
 
-  it('applies Twilight Neo WCAG AAA tokens in dark and light modes and dispatches theme-change event', () => {
+  it('applies Obsidian & Paper WCAG AAA tokens in dark and light modes and dispatches theme-change event', () => {
     applyTheme('twilight-neo', true);
 
     expect(env.attrs.get('data-theme')).toBe('twilight-neo');
-    expect(env.props.get('--color-background-primary')).toBe('#060912');
-    expect(env.props.get('--color-text-primary')).toBe('#f4f8ff');
+    expect(env.props.get('--color-background-primary')).toBe('#07090e');
+    expect(env.props.get('--color-background-secondary')).toBe('#0d111a');
+    expect(env.props.get('--color-background-tertiary')).toBe('#131927');
+    expect(env.props.get('--color-text-primary')).toBe('#f2f5fa');
+    expect(env.props.get('--color-text-secondary')).toBe('#c3ccdb');
     expect(env.props.get('--accent-primary')).toBe('#38ebff');
-    expect(env.props.get('--color-text-link')).toBe('#4ef0ff');
+    expect(env.props.get('--color-text-link')).toBe('#38ebff');
     expect(env.props.get('--brand-text-start')).toBe('#38ebff');
+    expect(env.props.get('--ao-good')).toBe('#4ade9a');
+    expect(env.props.get('--ao-lead')).toBe('#f5b84a');
+    expect(env.props.get('--ao-bad')).toBe('#ff9a9a');
     expect(env.props.get('--glass-surface')).toBe(themes['twilight-neo'].dark.background.glass);
     expect(env.props.get('--focus-ring')).toBe('0 0 0 3px #38ebff');
     expect(env.storage.getItem('agentos-theme')).toBe('twilight-neo');
     expect(env.events).toEqual([{ type: 'agentos-theme-change', detail: { themeName: 'twilight-neo', isDark: true } }]);
 
     applyTheme('twilight-neo', false, { persist: false });
-    expect(env.props.get('--color-background-primary')).toBe('#f7fbff');
-    expect(env.props.get('--accent-primary')).toBe('#005b70');
-    expect(env.props.get('--color-text-link')).toBe('#00556b');
+    expect(env.props.get('--color-background-primary')).toBe('#faf8f5');
+    expect(env.props.get('--color-background-secondary')).toBe('#ffffff');
+    expect(env.props.get('--color-text-primary')).toBe('#12161f');
+    expect(env.props.get('--color-text-secondary')).toBe('#1d232f');
+    expect(env.props.get('--accent-primary')).toBe('#00566a');
+    expect(env.props.get('--color-text-link')).toBe('#00566a');
+    expect(env.props.get('--ao-good')).toBe('#075c3a');
+    expect(env.props.get('--ao-lead')).toBe('#6b4100');
+    expect(env.props.get('--ao-bad')).toBe('#97191c');
     expect(env.events.at(-1)).toEqual({
       type: 'agentos-theme-change',
       detail: { themeName: 'twilight-neo', isDark: false },
@@ -124,7 +136,7 @@ describe('lib/themes', () => {
 
   it('removes Twilight Neo link override and updates per-theme tertiary & glass tokens when switching palettes', () => {
     applyTheme('twilight-neo', true);
-    expect(env.props.get('--color-text-link')).toBe('#4ef0ff');
+    expect(env.props.get('--color-text-link')).toBe('#38ebff');
 
     applyTheme('retro-terminus', false);
     expect(env.attrs.get('data-theme')).toBe('retro-terminus');

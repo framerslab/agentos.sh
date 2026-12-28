@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="760" height="480" viewBox="0 0 760 480"
      role="img" aria-labelledby="cam-title" aria-describedby="cam-desc" lang="en">
   <title id="cam-title">Six Agent Memory Architectures (Equal-Time Motion)</title>
-  <desc id="cam-desc">Each packet takes eight seconds per loop. Starts are staggered by 300 milliseconds. Timing does not represent measured speed. AgentOS GMI: Encode → Hybrid Recall → Pre-Commit Guard. Mem0: Extract Facts → Vector/Graph Store → Search. Mastra OM: Observe → Reflect → Observation Log. Zep / Graphiti: Episodes → Bi-Temporal Graph → Query. Letta: Core Memory Blocks ↔ Archival Search. ElizaOS: Memories → Retrieval Providers → Context.</desc>
+  <desc id="cam-desc">Each packet takes eight seconds per loop. Starts are staggered by 300 milliseconds. Timing does not represent measured speed. AgentOS GMI: Encode → Hybrid Recall → Premise Guard. Mem0: Extract Facts → Vector/Graph Store → Search. Mastra OM: Observe → Reflect → Observation Log. Zep / Graphiti: Episodes → Bi-Temporal Graph → Query. Letta: Core Memory Blocks ↔ Archival Search. ElizaOS: Memories → Retrieval Providers → Context.</desc>
   <style>
     .cam text {
       font-family: system-ui, Inter, -apple-system, "Segoe UI", sans-serif;
@@ -40,7 +40,7 @@
       <text class="name" x="24" y="-24">AgentOS GMI</text>
       <text x="229" y="-24">Encode</text>
       <text x="428" y="-24">Hybrid Recall</text>
-      <text x="641" y="-24">Pre-Commit Guard</text>
+      <text x="641" y="-24">Premise Guard</text>
       <path class="arrow" d="M309 -29 H327 M322 -34 L327 -29 L322 -24 M529 -29 H547 M542 -34 L547 -29 L542 -24"/>
       <path class="back" d="M716 22 H34 A11 11 0 0 1 34 0"/>
       <path class="rail" d="M34 0 H397 M459 0 H716 A11 11 0 0 1 716 22"/>

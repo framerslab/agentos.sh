@@ -55,8 +55,8 @@ export interface Theme {
 /** Contrast-safe 3-stop text gradient colors per theme and mode (WCAG AA+ on theme surfaces). */
 const THEME_TEXT_GRADIENTS: Record<ThemeName, { light: [string, string, string]; dark: [string, string, string] }> = {
   'twilight-neo': {
-    light: ['#005b70', '#5b21b6', '#86198f'],
-    dark: ['#38ebff', '#caa3ff', '#f9a8d4'],
+    light: ['#00566a', '#00566a', '#00566a'],
+    dark: ['#38ebff', '#38ebff', '#38ebff'],
   },
   'sakura-sunset': {
     light: ['#9d174d', '#be185d', '#7e22ce'],
@@ -162,86 +162,86 @@ export const themes: Record<ThemeName, Theme> = {
   },
 
   'twilight-neo': {
-    name: 'Twilight Neo',
-    description: 'High-tech precision with cyan energy',
-    descriptor: 'High-contrast tech',
+    name: 'Obsidian & Paper',
+    description: 'High-contrast obsidian and warm paper system',
+    descriptor: 'Default runtime look',
     light: {
       background: {
-        primary: '#f7fbff',
-        secondary: '#ecf3fc',
-        tertiary: '#e1ecf9',
-        glass: 'rgba(247, 251, 255, 0.92)'
+        primary: '#faf8f5',
+        secondary: '#ffffff',
+        tertiary: '#f3efe8',
+        glass: 'rgba(250, 248, 245, 0.96)'
       },
       text: {
-        primary: '#081124',    // 18.1:1 on primary bg
-        secondary: '#142542',  // 14.7:1 on primary bg (WCAG AAA)
-        muted: '#2a4066',      // 10.0:1 on primary bg (WCAG AAA)
-        placeholder: '#3d557d',// 7.2:1 on primary bg
-        contrast: '#030712'
+        primary: '#12161f',    // 17.1:1 on #faf8f5 ground
+        secondary: '#1d232f',  // >= 13.5:1 on ground & panel (passes 12:1 body floor)
+        muted: '#343d4b',      // 10.3:1 quiet words
+        placeholder: '#566072',// 6.0:1 glyphs/icons only
+        contrast: '#ffffff'    // 8.3:1 on #00566a accent button
       },
       accent: {
-        primary: '#005b70',    // 7.4:1 on primary bg (WCAG AAA)
-        secondary: '#5b21b6',  // 8.6:1 on primary bg (WCAG AAA)
-        hover: '#004859',
-        focus: '#005b70',
-        gradient: 'linear-gradient(135deg, #005b70, #5b21b6)'
+        primary: '#00566a',    // 7.8:1 on #faf8f5 ground
+        secondary: '#00566a',
+        hover: '#004455',
+        focus: '#00566a',
+        gradient: 'linear-gradient(135deg, #00566a, #00566a)'
       },
       border: {
-        primary: '#b5c8e0',
-        interactive: '#005b70',
-        subtle: '#d4e1f2'
+        primary: '#e2dcd1',
+        interactive: '#747d8d',
+        subtle: '#e2dcd1'
       },
       glow: {
-        color: '#005b70',
-        intensity: '0.2'
+        color: '#00566a',
+        intensity: '0'
       },
       neumorphic: {
-        light: 'rgba(255, 255, 255, 0.92)',
-        dark: 'rgba(180, 198, 224, 0.35)',
-        ambient: 'rgba(0, 91, 112, 0.12)'
+        light: 'rgba(255, 255, 255, 0)',
+        dark: 'rgba(18, 22, 31, 0.06)',
+        ambient: 'rgba(0, 86, 106, 0.05)'
       }
     },
     dark: {
       background: {
-        primary: '#060912',
-        secondary: '#0c1222',
-        tertiary: '#131c33',
-        glass: 'rgba(6, 9, 18, 0.90)'
+        primary: '#07090e',
+        secondary: '#0d111a',
+        tertiary: '#131927',
+        glass: 'rgba(7, 9, 14, 0.96)'
       },
       text: {
-        primary: '#f4f8ff',    // 18.7:1 on primary bg, 17.5:1 on cards
-        secondary: '#d9e8ff',  // 16.1:1 on primary bg, 15.1:1 on cards (WCAG AAA)
-        muted: '#adc7eb',      // 11.5:1 on primary bg, 10.8:1 on cards (WCAG AAA)
-        placeholder: '#93b0d9',// 9.0:1 on primary bg
-        contrast: '#ffffff'
+        primary: '#f2f5fa',    // 18.2:1 on #07090e ground
+        secondary: '#c3ccdb',  // 12.3:1 on #07090e ground (passes 12:1 body floor)
+        muted: '#c3ccdb',      // 12.3:1 quiet words
+        placeholder: '#9aa6ba',// 8.1:1 glyphs/icons only
+        contrast: '#04222a'    // 11.4:1 on #38ebff accent button
       },
       accent: {
-        primary: '#38ebff',    // 13.7:1 on primary bg, 12.9:1 on cards (WCAG AAA)
-        secondary: '#caa3ff',  // 9.7:1 on primary bg, 9.1:1 on cards (WCAG AAA)
-        hover: '#67f3ff',
+        primary: '#38ebff',    // 13.8:1 on #07090e ground
+        secondary: '#38ebff',
+        hover: '#67f0ff',
         focus: '#38ebff',
-        gradient: 'linear-gradient(135deg, #38ebff, #caa3ff)'
+        gradient: 'linear-gradient(135deg, #38ebff, #38ebff)'
       },
       border: {
-        primary: '#2b3d63',
-        interactive: '#38ebff',
-        subtle: '#1c2947'
+        primary: '#232c3d',
+        interactive: '#66738c',
+        subtle: '#232c3d'
       },
       glow: {
         color: '#38ebff',
-        intensity: '0.45'
+        intensity: '0'
       },
       neumorphic: {
-        light: 'rgba(38, 56, 94, 0.25)',
-        dark: 'rgba(3, 5, 12, 0.78)',
-        ambient: 'rgba(56, 235, 255, 0.18)'
+        light: 'rgba(35, 44, 61, 0)',
+        dark: 'rgba(0, 0, 0, 0.35)',
+        ambient: 'rgba(56, 235, 255, 0.08)'
       }
     },
     animations: {
-      particles: 'data-streams',
-      transitions: 'sharp-geometric',
-      glows: 'electric-pulse',
-      hover: 'glitch-effect'
+      particles: 'none',
+      transitions: 'crisp',
+      glows: 'none',
+      hover: 'subtle'
     }
   },
 
@@ -539,9 +539,19 @@ export function applyTheme(
     root.style.setProperty('--glass-surface', colors.background.glass);
   }
   root.style.setProperty('--glass-border', colors.border.primary);
+  root.style.setProperty('--color-background-card', colors.background.secondary);
+  root.style.setProperty('--ao-edge', colors.border.interactive);
+  root.style.setProperty('--ao-glyph', colors.text.placeholder ?? (useDarkMode ? '#9aa6ba' : '#566072'));
+  root.style.setProperty('--ao-accent-ink', useDarkMode ? '#04222a' : '#ffffff');
+  root.style.setProperty('--ao-good', useDarkMode ? '#4ade9a' : '#075c3a');
+  root.style.setProperty('--ao-lead', useDarkMode ? '#f5b84a' : '#6b4100');
+  root.style.setProperty('--ao-bad', useDarkMode ? '#ff9a9a' : '#97191c');
+  root.style.setProperty('--ao-chart-self', useDarkMode ? '#1aa3ba' : '#00819c');
+  root.style.setProperty('--ao-chart-peer', useDarkMode ? '#5f6b82' : '#8a93a3');
+  root.style.setProperty('--ao-chart-lead', useDarkMode ? '#c98a1c' : '#a86400');
 
   if (themeName === 'twilight-neo') {
-    root.style.setProperty('--color-text-link', useDarkMode ? '#4ef0ff' : '#00556b');
+    root.style.setProperty('--color-text-link', useDarkMode ? '#38ebff' : '#00566a');
   } else {
     root.style.removeProperty('--color-text-link');
   }
@@ -581,7 +591,7 @@ export function applyTheme(
   }
 }
 
-export const THEME_VERSION = '2026-12-10-twilight-neo-aaa';
+export const THEME_VERSION = '2026-12-28-obsidian-paper';
 
 // Get default theme. Always preserves an explicit valid user palette choice
 // across token updates; defaults unset or unknown entries to `twilight-neo`.

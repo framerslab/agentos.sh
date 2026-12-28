@@ -131,7 +131,7 @@ export default function GuidePage({ params }: Props) {
                 {prevGuide && (
                   <Link
                     href={`/${params.locale}/guides/${prevGuide.slug}`}
-                    className="group holographic-card p-4 transition-all hover:scale-[1.02]"
+                    className="group rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-4 transition-colors hover:border-[var(--color-accent-primary)]"
                   >
                     <div className="flex items-center gap-2 text-sm text-[var(--color-text-muted)] mb-1">
                       <ArrowLeft className="w-4 h-4" />
@@ -145,7 +145,7 @@ export default function GuidePage({ params }: Props) {
                 {nextGuide && (
                   <Link
                     href={`/${params.locale}/guides/${nextGuide.slug}`}
-                    className="group holographic-card p-4 transition-all hover:scale-[1.02] sm:text-right sm:ml-auto"
+                    className="group rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-4 transition-colors hover:border-[var(--color-accent-primary)] sm:text-right sm:ml-auto"
                   >
                     <div className="flex items-center gap-2 text-sm text-[var(--color-text-muted)] mb-1 sm:justify-end">
                       Next
@@ -165,7 +165,7 @@ export default function GuidePage({ params }: Props) {
             <div className="sticky top-28 space-y-6">
               {/* Table of Contents */}
               {toc.length > 0 && (
-                <div className="holographic-card p-5">
+                <div className="rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-5">
                   <h3 className="text-sm font-semibold text-[var(--color-text-primary)] mb-4 flex items-center gap-2">
                     <BookOpen className="w-4 h-4" />
                     On this page
@@ -196,7 +196,7 @@ export default function GuidePage({ params }: Props) {
               )}
 
               {/* Quick Links */}
-              <div className="holographic-card p-5">
+              <div className="rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-5">
                 <h3 className="text-sm font-semibold text-[var(--color-text-primary)] mb-4">
                   Quick Links
                 </h3>

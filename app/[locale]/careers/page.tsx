@@ -11,15 +11,15 @@ export async function generateMetadata({ params: { locale } }: Props): Promise<M
   const path = '/careers';
   const url = canonical(locale, path);
   return {
-    title: 'Careers at AgentOS — Build the Future of AI',
-    description: 'Join the team building the world’s first adaptive AI agent runtime. Remote-first, open source, and high impact.',
+    title: 'Careers at AgentOS',
+    description: 'Open roles building AgentOS, an open-source TypeScript runtime for AI agents.',
     alternates: {
       canonical: url,
       languages: hreflangAlternates(path),
     },
     openGraph: {
-      title: 'Careers at AgentOS — Build the Future of AI',
-      description: 'Join the team building the world’s first adaptive AI agent runtime. Remote-first, open source, and high impact.',
+      title: 'Careers at AgentOS',
+      description: 'Open roles building AgentOS, an open-source TypeScript runtime for AI agents.',
       url,
       siteName: 'AgentOS',
       images: [{ url: '/og-image-v2.png' }],
@@ -35,18 +35,18 @@ export default async function CareersPage({ params: { locale } }: Props) {
     <div className="min-h-screen pt-24 sm:pt-28 pb-20 px-4 sm:px-6 lg:px-8 bg-[var(--color-background-primary)]">
       <div className="max-w-5xl mx-auto">
         <header className="text-center mb-14">
-          <h1 className="text-4xl sm:text-5xl font-extrabold mb-4 gradient-text">
-            Join the Mission
+          <h1 className="text-3xl sm:text-4xl font-semibold mb-4 text-[var(--color-text-primary)]">
+            Careers at Framers Lab
           </h1>
           <p className="text-lg text-[var(--color-text-secondary)] max-w-2xl mx-auto">
-            We&apos;re building the operating system for the agentic web. If you love TypeScript, distributed systems, and open source, we want to hear from you.
+            We build AgentOS in TypeScript. If you work on runtimes, databases, or open-source developer tools, write to us.
           </p>
         </header>
 
         <div className="space-y-6">
           {jobs.length === 0 ? (
-            <div className="text-center py-12 holographic-card">
-              <p className="text-muted">No open positions at the moment. Check back soon!</p>
+            <div className="text-center py-12 rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)]">
+              <p className="text-[var(--color-text-secondary)]">No open positions right now.</p>
             </div>
           ) : (
             jobs.map((job) => (
@@ -55,7 +55,7 @@ export default async function CareersPage({ params: { locale } }: Props) {
                 href={`/${locale}/careers/${job.slug}`}
                 className="block group"
               >
-                <div className="holographic-card p-6 sm:p-8 transition-all duration-300 hover:border-accent-primary/50 hover:shadow-lg hover:-translate-y-1">
+                <div className="rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-6 sm:p-8 transition-colors duration-150 hover:border-[var(--color-accent-primary)]">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
                       <h3 className="text-xl font-bold mb-2 group-hover:text-accent-primary transition-colors">

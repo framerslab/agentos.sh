@@ -424,7 +424,7 @@ export function ProductCards() {
           transition={{ duration: 0.8 }}
           className="text-center mb-12"
         >
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold gradient-text mb-4">
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-semibold text-[var(--color-text-primary)] mb-4">
             {t('title')}
           </h2>
           <p className="text-lg text-muted max-w-3xl mx-auto">
@@ -461,7 +461,7 @@ export function ProductCards() {
               >
                 {/* FRONT FACE */}
                 <div className="absolute inset-0 backface-hidden rounded-2xl overflow-hidden">
-                   <div className="holographic-card h-full p-6 flex flex-col border border-slate-200/80 dark:border-white/[0.09] group-hover:border-violet-400/50 dark:group-hover:border-cyan-400/40 transition-colors shadow-xl bg-white/85 dark:bg-[#0d1120]/90 backdrop-blur-xl">
+                   <div className="rounded-lg h-full p-6 flex flex-col border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] transition-colors">
                     {/* Background Animation — content-visibility skips rendering when offscreen */}
                     <div className="absolute inset-0 overflow-hidden rounded-2xl opacity-20 dark:opacity-30" style={{ contentVisibility: 'auto' }}>
                       <AnimatedSVGBackground type={card.bgAnimation} color={card.accentColor} />
@@ -515,7 +515,7 @@ export function ProductCards() {
                 <div 
                   className="absolute inset-0 backface-hidden rotate-y-180 rounded-2xl overflow-hidden"
                 >
-                  <div className="holographic-card h-full p-6 flex flex-col items-center justify-center border border-violet-500/30 dark:border-cyan-400/25 bg-white/95 dark:bg-[#0d1120]/95 backdrop-blur-xl">
+                  <div className="rounded-lg h-full p-6 flex flex-col items-center justify-center border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)]">
                     <AnimatedSVGBackground type={card.bgAnimation} color={card.accentColor} />
                     
                     <div className="grid grid-cols-1 gap-2.5 w-full relative z-10 mb-5">

@@ -2,11 +2,13 @@
 title: "Why replaying 50 chat sessions with GraphRAG took half an hour"
 ogTitle: "Why a 50-session GraphRAG replay took 30 minutes"
 date: "2026-12-17"
-updated: "2026-12-23"
-featured: false
-hideHero: true
+updated: "2026-12-28"
+featured:
+  false
+hideHero:
+  true
 canonicalUrl: "https://agentos.sh/blog/how-we-benchmark-agentos-memory-and-graphrag/"
-excerpt: "Across 20 histories, GraphRAG averaged 1,790 seconds to load 50 sessions into an empty store and answer one question. Here is what we fixed."
+excerpt: "Across 20 histories, GraphRAG averaged 1,790 seconds to load 50 sessions into an empty store and answer one question. Four changes cut that to 199 seconds."
 author: "AgentOS Team"
 category: "Engineering"
 audience: "engineer"
@@ -56,25 +58,39 @@ On three questions we still missed, the chunk containing the ground-truth answer
 
 Suppose a user asks how many people attended Tuesday's budget review, and the relevant turn says `"Only five of us made it"` two messages after establishing which meeting was under discussion. A keyword lane sees `"I can do Tuesday at five"` as a strong lexical match.
 
-Our fusion step merged candidates across retrieval lanes, kept the top `20`, and passed those `20` to the reranker. When the right chunk placed second in one lane and did not appear in the others, Reciprocal Rank Fusion could leave it at rank `21`, outside the reranker window entirely.
+Our fusion step merged candidates across retrieval lanes, kept the top `20`, and passed those `20` to the reranker. When the right chunk placed second in one lane and did not appear in the others, the merged order could leave it at rank `21`, outside the reranker window.
 
-We [widened the reranker candidate pool from `20` to `60` while keeping the final prompt budget capped at `20` chunks (`6,400` tokens)](https://github.com/framerslab/agentos/pull/1086). Caching `gpt-6.2-sol` answers so both blind judges graded identical text raised the OpenAI judge score on those 20 histories from `17/20` to `19/20` and the Claude Sonnet 5.5 score from `16/20` to `18/20`. Logging candidate ranks dropped before reranking exposed all three misses immediately.
+We [widened the reranker candidate pool from `20` to `60` while keeping the final prompt budget capped at `20` chunks (`6,400` tokens)](https://github.com/framerslab/agentos/pull/1086). Both judges then scored the run two answers higher, on the same 20 histories where we had found the misses. Logging candidate ranks dropped before reranking exposed all three misses immediately.
+
+<details>
+<summary>Fusion method and cached judge scores</summary>
+
+Candidate lists were merged with Reciprocal Rank Fusion. Caching `gpt-6.2-sol` answers so both blind judges graded identical text moved the OpenAI judge score on those 20 histories from `17/20` to `19/20` and the Claude Sonnet 5.5 score from `16/20` to `18/20`.
+
+</details>
 
 ## Bounding high-degree hubs at 500 sessions
 
-Next we scaled up to `LongMemEval-M`: `500` sessions (~1.5 million tokens) per history across three timed histories, testing Layer-1 entity spreading activation alongside dense recall.
+Next we scaled up to `LongMemEval-M`: `500` sessions (~1.5 million tokens) per history across three timed histories, adding a walk over linked entities to dense recall.
 
 Dense recall alone averaged `1,216 seconds`. Turning on entity graph traversal pushed runtime to `9,069 seconds`. We [batched the SQL writes](https://github.com/framerslab/agentos/pull/1087) expecting write amplification to be the bottleneck, and runtime moved to `9,302 seconds`.
 
-Profiling [`#1095`](https://github.com/framerslab/agentos/issues/1095) showed the bottleneck was on the read side. We had capped traversal depth at three hops without capping fan-out per node. Starting a walk at a specific teammate returns a handful of projects; starting at a hub entity such as `Postgres` fans out across almost every session in the store.
+[Profiling the run](https://github.com/framerslab/agentos/issues/1095) showed the bottleneck was on the read side. We had capped traversal depth at three hops without capping fan-out per node. Starting a walk at a specific teammate returns a handful of projects; starting at a hub entity such as `Postgres` fans out across almost every session in the store.
 
-After [bounding per-hop neighbor degree and aggregating live edges in SQL](https://github.com/framerslab/agentos/pull/1096), 500-session entity graph traversal dropped from `9,302 seconds` to **`2,000 seconds`** (`4.65x` faster, `0` errors; full breakdown in the [memory benchmark docs](https://docs.agentos.sh/benchmarks/memory)).
+After [bounding per-hop neighbor degree and aggregating live edges in SQL](https://github.com/framerslab/agentos/pull/1096), the 500-session run dropped to **`2,000 seconds`** with no errors, `4.65` times faster than our own earlier version. It is still slower than dense recall alone. The full breakdown is in the [memory benchmark docs](https://docs.agentos.sh/benchmarks/memory).
 
 ## Protecting retrieved memories from false-premise write-back
 
-Fast, high-recall retrieval still leaves stateful agents exposed when a user misquotes an earlier decision. Even when an agent retrieves the right past record from memory, chat models usually agree when a user insists something else was decided earlier. Once the agent agrees, that false claim gets saved into memory for future sessions. AgentOS checks disputed claims against conversation history before replying.
+Fast, high-recall retrieval still leaves stateful agents exposed when a user misquotes an earlier decision. Even when an agent retrieves the right past record from memory, a small chat model can still agree when a user insists something else was decided earlier. Once the agent agrees, that false claim gets saved into memory for future sessions. AgentOS checks disputed claims against conversation history before replying.
 
-Whenever cognitive memory (`dense`, `hybrid`, or `graphRag`) is attached to `gmi()` or `souledAgent()`, [`PremiseContradictionGuardrail`](/anti-gaslighting/) runs automatically in `< 0.1 ms` at `$0` on ordinary turns and verifies disputed prior-chat claims before delivery or memory persistence (`+$0.0014` per 16-turn chat on `gpt-4o-mini` at `12.5%` trap density, keeping Session 3 memory poisoning at `0/8` vs. `0.0%–50.0%` across unguarded branches, up to `50.0%` on Mem0 and `37.5%` on ElizaOS; see our [recorded three-session transcripts and per-use-case cost breakdown](/blog/active-false-premise-contradiction-guardrail-agentos/)).
+When memory is attached to `gmi()` or `souledAgent()`, the [premise guard](/anti-gaslighting/) checks disputed claims about earlier chats before a reply is sent or saved. With it on, none of 8 planted false claims came back in a third chat.
+
+<details>
+<summary>Guardrail timing, cost, and three-chat transcripts</summary>
+
+Across `dense`, `hybrid`, and `graphRag` recall modes, `PremiseContradictionGuardrail` skips ordinary turns locally in `< 0.1 ms` at `$0` and verifies disputed prior-chat claims before delivery or storage (`+$0.0016` per 16-turn chat on `gpt-4o-mini` at `12.5%` trap density, keeping fresh-chat memory poisoning at `0/8` vs. `1/8` to `4/8` in the worst unguarded setup per library; see our [recorded three-chat transcripts and cost breakdown](/blog/active-false-premise-contradiction-guardrail-agentos/)).
+
+</details>
 
 ## Reproducing the GraphRAG run
 
@@ -134,4 +150,4 @@ pnpm bench run longmemeval-s \
   --judge-model claude-sonnet-5-5
 ```
 
-We kept the five-document unit test for fast regression checks and paired it with a multi-hundred-turn hub-entity replay test that asserts embedding call counts stay flat when known entity descriptions have not changed. For our companion open Apache-2.0 multi-session persona and anti-gaslighting evaluation harnesses in `framerslab/agentos-bench`, see [Benchmarking Multi-Session AI Persona Recall Beyond Exact Keywords](/blog/ai-persona-continuity-paraphrase-recall-benchmark/) and [An Open Benchmark for AI Agent Anti-Gaslighting and Memory Poisoning](/blog/open-anti-gaslighting-benchmark-ai-agents/).
+Our persona-recall and false-claim tests are in the same Apache-2.0 repository, `framerslab/agentos-bench`: [AI Persona Benchmark for Multi-Session Paraphrase Recall](/blog/ai-persona-continuity-paraphrase-recall-benchmark/) and [AI Agent Anti-Gaslighting and Memory Poisoning Benchmark](/blog/open-anti-gaslighting-benchmark-ai-agents/). We kept the five-document unit test for fast regression checks and paired it with a multi-hundred-turn hub-entity replay test that asserts embedding call counts stay flat when known entity descriptions have not changed.

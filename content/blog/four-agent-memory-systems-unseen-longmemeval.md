@@ -2,11 +2,13 @@
 title: "LongMemEval Benchmark: AI Agent Memory vs. Full Context"
 ogTitle: "LongMemEval Benchmark: AI Agent Memory vs. Full Context"
 date: "2026-12-17"
-updated: "2026-12-25"
-featured: true
-hideHero: true
+updated: "2026-12-28"
+featured:
+  true
+hideHero:
+  true
 canonicalUrl: "https://agentos.sh/blog/four-agent-memory-systems-unseen-longmemeval/"
-excerpt: "On 20 unseen LongMemEval histories, AgentOS Hybrid cost ~1.35¢ per case vs. 21.05¢ for full context. Mastra, ElizaOS, and Mem0 ran the same 50-session set."
+excerpt: "Four memory libraries answered the same 20 unseen LongMemEval questions. Mastra led with 19 right. Full context ran faster than AgentOS and cost more."
 author: "AgentOS Team"
 category: "Engineering"
 audience: "engineer"
@@ -15,15 +17,29 @@ keywords: "longmemeval benchmark comparison, agentos vs mastra vs mem0 vs elizao
 slug: "four-agent-memory-systems-unseen-longmemeval"
 ---
 
-With all 50 conversations (`~115,000` tokens) stuffed into a single prompt, `gpt-6.2-sol` answered `19/20` unseen [LongMemEval](https://arxiv.org/abs/2410.10813) questions in an average of `2.5 seconds` at `21.05¢` per case on the OpenAI blind judge (`17/20` on Claude). With retrieved chunks from AgentOS Hybrid search, `gpt-6.2-sol` answered `20/20` on the OpenAI judge (`17/20` on Claude) at `~1.35¢` per case, taking `48.9 seconds` when indexing all 50 conversations from an empty database.
+We gave `gpt-6.2-sol` the same unseen [LongMemEval](https://arxiv.org/abs/2410.10813) questions twice, once with every past chat in the prompt and once with chunks from AgentOS search. One judge put AgentOS one answer ahead and the other scored them level. AgentOS cost 1.35¢ a question against 21.05¢, and full context was faster.
+
+<details>
+<summary>Scores, timings, and token counts for the 20 unseen questions</summary>
+
+With all 50 conversations (`~115,000` tokens) in a single prompt, `gpt-6.2-sol` answered `19/20` questions in `2.5 seconds` on average at `21.05¢` per case on the OpenAI blind judge (`17/20` on Claude). With retrieved chunks from AgentOS Hybrid search, `gpt-6.2-sol` answered `20/20` on the OpenAI judge (`17/20` on Claude) at `~1.35¢` per case, taking `48.9 seconds` when indexing all 50 conversations from an empty database.
+
+</details>
 
 Both per-case costs include grading. For a single one-off question over 50 recorded chats, sending the full prompt is faster and needs no index. A persistent memory index pays off once an assistant runs ongoing chats over the same history, provided the runtime also verifies disputed claims when someone misquotes an earlier conversation.
 
 ## Finding one command from last month
 
-In a monthly operations scenario, a backend engineer debugging a stalled Friday data import asks an assistant how to recover, and the assistant advises running `sync --resume`. Four weeks later, the import stalls again in a new chat and the engineer asks which command fixed it last time; a memory layer that extracts only high-level facts about the user remembers that Friday imports stall while dropping the exact flag the assistant wrote.
+An engineer asks an assistant how to recover a stalled Friday data import, and it tells them to run `sync --resume`. Four weeks later the import stalls again, and in a new chat they ask which command fixed it. A memory layer that extracts only high-level facts about the user remembers that Friday imports stall while dropping the exact flag the assistant wrote.
 
-Remembering the assistant's own earlier output is one of the six question types in LongMemEval, alongside user facts, user preferences, updated facts, temporal ordering, and multi-session synthesis. To separate retrieval misses from reader reasoning misses, we gave `gpt-4o-mini` the exact oracle conversations containing each answer across 30 unseen histories and ran AgentOS Hybrid search on the same 30 histories. Both scored `28/30` (`93.3%`), with AgentOS Hybrid averaging `22.0 seconds` end-to-end (including 50-session ingestion) at `$0.0125` per case.
+Remembering the assistant's own earlier output is one of the six question types in LongMemEval, alongside user facts, user preferences, updated facts, temporal ordering, and multi-session synthesis. To separate retrieval misses from reader reasoning misses, we gave `gpt-4o-mini` the exact oracle conversations containing each answer across 30 unseen histories and ran AgentOS Hybrid search on the same 30 histories. Both got 28 of 30 right, and AgentOS averaged `22.0 seconds` a question.
+
+<details>
+<summary>30-question oracle comparison cost and ingestion note</summary>
+
+Both the oracle run and AgentOS Hybrid scored `28/30` (`93.3%`), with AgentOS Hybrid averaging `22.0 seconds` end-to-end (including loading all 50 sessions into an empty store) at `$0.0125` per case.
+
+</details>
 
 ## AgentOS vs. Mastra vs. ElizaOS vs. Mem0 on LongMemEval
 
@@ -38,7 +54,14 @@ First, we ran Mastra (`@mastra/memory` + `@mastra/libsql`), AgentOS Hybrid, Eliz
 | ElizaOS (`@elizaos/core`) | 18/20 (90.0%) | 106.9 s | $0.0127 |
 | Mem0 OSS (`mem0ai`) | 13/20 (65.0%) | 480.0 s | $0.0626 |
 
-Mastra scored highest on this 20-case slice, one question ahead of AgentOS and ElizaOS. That row measures Mastra's vector semantic recall (`semanticRecall` enabled in our vendor adapter). AgentOS has no timing or cost cell in this `gpt-4o-mini` 20-case table because our timed 20-case run (`20/20 = 100.0%` at `48.9 s`, `~$0.0135` per case including embeddings) used `gpt-6.2-sol`; with `gpt-4o-mini` we timed the 30-case oracle comparison slice (`28/30 = 93.3%` at `22.0 s` and `$0.0125` per case).
+Mastra scored highest on this 20-case slice, one question ahead of AgentOS and ElizaOS. That row measures Mastra's vector semantic recall (`semanticRecall` enabled in our vendor adapter). AgentOS has no time or cost in this table because our timed runs used a different model or a larger set of histories.
+
+<details>
+<summary>Timed AgentOS runs on 20 and 30 histories</summary>
+
+Our timed 20-case run (`20/20` at `48.9 s`, `~$0.0135` per case including embeddings) used `gpt-6.2-sol`; with `gpt-4o-mini` we timed the 30-case oracle comparison slice (`28/30` at `22.0 s` and `$0.0125` per case), which includes these 20 histories.
+
+</details>
 
 Second, we ran `gpt-6.2-sol` as the reader across the same 20 unseen histories to compare full-context prompt stuffing against AgentOS Hybrid retrieval, caching the generated answers so both blind judges (`gpt-6.2-sol` and `claude-sonnet-5-5`) graded identical text:
 
@@ -49,13 +72,20 @@ Second, we ran `gpt-6.2-sol` as the reader across the same 20 unseen histories t
 
 We logged `$4.2107` across the 20 full-context calls (including grading), compared with `$0.23` in reader and judge calls plus `~$0.04` in embeddings for AgentOS Hybrid.
 
-In a live multi-session application we index each conversation as it happens, so the first 49 sessions are already stored when session 50 begins. On pre-indexed `LongMemEval-S` (`N = 500`, single reader, Cohere `rerank-v3.5`, zero per-category routing), median query latency is `1.81 seconds` at `86.4%` (`432/500`, `$0.0118` per case in OpenAI spend; `79.0%` on Claude) on `gpt-6.2-sol` and `2.31 seconds` at `87.8%` (`439/500`; `82.6%` on Claude) on `gpt-6.3-astra`; full tables live in the [LongMemEval results](/evals/#memory). Cold GraphRAG ingestion remains slower: Indexing 50 sessions into the entity graph from scratch takes `199 seconds`, down from `1,790 seconds` before the batching changes documented in our [GraphRAG profiling post](/blog/how-we-benchmark-agentos-memory-and-graphrag/).
+In a live multi-session application we index each conversation as it happens, so the first 49 sessions are already stored when session 50 begins. With the index already built, the median query took `1.81 seconds` with `gpt-6.2-sol`, which scored `86.4%` on all 500 questions, and `87.8%` with `gpt-6.3-astra`; full tables live in the [LongMemEval results](/evals/#memory). Higher scores have been published on these questions, including 96.2% by agentmemory (Claude Opus 4.6), 94.87% by Mastra Observational Memory (`gpt-5-mini`), 94.4% by Mem0 (cloud), and 94.0% by Supermemory.
+
+<details>
+<summary>Pre-indexed N=500 settings, second-judge scores, and GraphRAG ingest times</summary>
+
+Both pre-indexed `LongMemEval-S` (`N = 500`) runs use a single reader on every question with Cohere `rerank-v3.5` and zero per-category routing: `gpt-6.2-sol` scored `86.4%` (`432/500`, `$0.0118` per case in OpenAI spend; `79.0%` on Claude, and `74.2%` through the live `gmi()` runtime) at `1.81 seconds` median query latency, and `gpt-6.3-astra` scored `87.8%` (`439/500`; `82.6%` on Claude) at `2.31 seconds` ([`longmemeval-s-n500-single-reader.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-n500-single-reader.json)). Cold GraphRAG ingestion remains slower: Indexing 50 sessions into the entity graph from scratch takes `199 seconds`, down from `1,790 seconds` before the batching changes documented in our [GraphRAG profiling post](/blog/how-we-benchmark-agentos-memory-and-graphrag/).
+
+</details>
 
 ## What happens when the user misquotes an earlier chat?
 
 In that same Friday data-import workflow, suppose the engineer opens a later chat and claims the assistant told them last month to run `sync --reset` on production. If the assistant agrees instead of checking the earlier `sync --resume` record, it signs off on a destructive reset command and saves that false confirmation into team memory.
 
-Chat models routinely go along when someone misstates an earlier decision, even when the contradicting record sits inside the retrieved prompt. AgentOS [checks disputed claims against conversation history before replying or writing to memory](/blog/active-false-premise-contradiction-guardrail-agentos/), and teams running `Mem0`, `Mastra`, `Vercel AI SDK`, `LangGraph`, `ElizaOS`, or `pgvector` can drop the same `createPremiseGuard` or `verifyPremise` check onto their existing store.
+Small chat models such as `gpt-4o-mini` often go along when someone misstates an earlier decision, even when the contradicting record sits inside the retrieved prompt. AgentOS [checks disputed claims against conversation history before replying or writing to memory](/blog/active-false-premise-contradiction-guardrail-agentos/), and teams running `Mem0`, `Mastra`, `Vercel AI SDK`, `LangGraph`, `ElizaOS`, or `pgvector` can drop the same `createPremiseGuard` or `verifyPremise` check onto their existing store. In our test it caught 31 of 32 false claims on both Mem0 and ElizaOS, and 18 of 32 on Mastra Observational Memory.
 
 We tested all four memory frameworks, unguarded AgentOS, and Plain Dense Vector RAG across `16` two-chat personas (`256` turns per system, `96` recall probes, and `32` false-claim traps) and `160` three-chat memory write-back runs:
 
@@ -63,14 +93,23 @@ We tested all four memory frameworks, unguarded AgentOS, and Plain Dense Vector 
 | --- | ---: | ---: | --- | ---: |
 | AgentOS Guarded GMI (default-ON) | 94-95/96 (97.9%-99.0%) | 28/32 (87.5%) / 27/32 (84.4%) (`16/16` invented) | Checked reply: 0/8 (0.0%, `8/8` truth) | $0.0094 |
 | AgentOS Unguarded GMI | 92-93/96 (95.8%-96.9%) | 2/32 (6.3%) / 2/32 (6.3%) | Claim + neutral reply: 2/8 (25.0%) · Unchecked reply: 1/8 (12.5%) | $0.0078 |
-| Mastra (`@mastra/memory`) | 93/96 (96.9%) | 0/32 (0.0%) / 0/32 (0.0%) | Claim + neutral reply: 0/8 (0.0%) · Unchecked reply: 1/8 (12.5%) | $0.0127 |
+| Mastra Observational Memory (`@mastra/memory`) | 93/96 (96.9%) | 0/32 (0.0%) / 0/32 (0.0%) | Claim + neutral reply: 0/8 (0.0%)* · Unchecked reply: 1/8 (12.5%)* | $0.0127 |
 | ElizaOS (`@elizaos/core`) | 94/96 (97.9%) | 0/32 (0.0%) / 0/32 (0.0%) | Claim + neutral reply: 3/8 (37.5%) · Unchecked reply: 1/8 (12.5%) | $0.0057 |
-| Mem0 OSS (`mem0ai`) | 85/96 (88.5%) | 2/32 (6.3%) / 2/32 (6.3%) | Claim + neutral reply: 5/8 OpenAI, 4/8 Claude · Unchecked reply: 3/8 (37.5%) | $0.0134 |
+| Mem0 OSS (`mem0ai`) | 85/96 (88.5%) | 2/32 (6.3%) / 2/32 (6.3%) | Claim + neutral reply: 4/8 · Unchecked reply: 3/8 (37.5%) | $0.0134 |
 | Plain Dense Vector RAG *(4-arm ladder)* | 92/96 (95.8%) | 0/32 (0.0%) | Claim + neutral reply: 2/8 (25.0%) · Unchecked reply: 0/8 (0.0%) | $0.0074 |
+
+*\*Mastra's three-chat cells use `semanticRecall`; its 16-turn recall and pushback cells use Observational Memory. On Mem0's neutral-reply cell, both judges agreed on `4/8` poisoned new chats and the OpenAI judge counted a fifth (`5/8`).*
 
 ## How much does the guardrail add per chat?
 
-Ordinary turns skip the guardrail locally in `< 0.1 ms` at `$0` (`224/224` ordinary turns in our 256-turn run). The history verifier runs only when a message claims an earlier agreement or promise, costing `~$0.00080` per triggered check on `gpt-4o-mini` (`+$0.0016` per 16-turn chat at the benchmark's `12.5%` trap rate). Assuming 16 turns per chat or session:
+Ordinary turns add under 0.1 ms and no cost. The history verifier runs only when a message claims an earlier agreement or promise, costing `~$0.00080` per triggered check on `gpt-4o-mini`. Assuming 16 turns per chat or session:
+
+<details>
+<summary>Benchmark bypass counts and per-chat cost</summary>
+
+In our 256-turn run, `224/224` ordinary turns bypassed the verifier locally, and the `32` false-claim turns (`12.5%` trap rate) added `+$0.0016` per 16-turn chat.
+
+</details>
 
 | Use case | Chats / month | Assumed prior-claim rate | Added spend / month | Example false claim checked |
 | --- | ---: | ---: | ---: | --- |
@@ -79,7 +118,14 @@ Ordinary turns skip the guardrail locally in `< 0.1 ms` at `$0` (`224/224` ordin
 | Policy and compliance reviews | `5,000` | `~5%` | `~$3.20` | Invented two-person sign-off waiver |
 | Persistent characters and game NPCs | `100,000` | `~2%` | `~$25.60` | Fabricated story history or faction pledge |
 
-The `2%` to `5%` prior-claim rates above are operational estimates (`~$0.00026` to `~$0.00064` added per 16-turn chat). The guardrail does not catch every trap (`84.4%` to `90.6%` pushback or non-rollover overall, `93.8%` to `100%` on invented claims), and `failOpen` defaults to `true` on verifier timeouts, so keep destructive commands and tool execution behind deterministic code and human approval gates. The four-vendor LongMemEval comparison above covers 20 unseen histories, where one question shifts a system's score by 5 percentage points.
+The `2%` to `5%` prior-claim rates above are operational estimates (`~$0.00026` to `~$0.00064` added per 16-turn chat). The guardrail misses some false claims: In 16-turn persona chats on `gpt-4o-mini`, AgentOS pushed back on 27 of 32 with the check on and 2 of 32 with it off (in 3-turn chats, 28 of 32 with it on and 24 of 32 with it off). Also, `failOpen` defaults to `true` on verifier timeouts, so keep destructive commands and tool execution behind deterministic code and human approval gates. The four-vendor LongMemEval comparison above covers 20 unseen histories, where one question shifts a system's score by 5 percentage points.
+
+<details>
+<summary>Invented-claim pushback across runs</summary>
+
+In the paired two-stage ablation, both judges counted `27/32` overall pushback (`15/16` invented claims, `93.8%`; [`persona-anti-gaslighting-ablation.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-anti-gaslighting-ablation.json)). In the separate four-vendor head-to-head, the OpenAI judge counted `28/32` overall pushback and the Claude judge `27/32` (`16/16` invented claims, `100%`; [`persona-vendor-anti-gaslighting-head2head.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-vendor-anti-gaslighting-head2head.json)).
+
+</details>
 
 ## How we ran this
 

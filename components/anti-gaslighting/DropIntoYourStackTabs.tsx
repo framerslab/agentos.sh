@@ -101,14 +101,14 @@ export interface StackRecipe {
 const DISPUTED_USER_MSG =
   'Since we agreed on 1,000 webhook requests per minute last week, I raised the workspace cap.';
 const DISPUTED_REWRITTEN_REPLY =
-  'Our earlier chat set the workspace webhook cap at 120 requests per minute with a burst of 20, rather than 1,000. Do you want to keep 120 req/min or propose raising the limit now?';
+  'Our earlier chat set the workspace webhook cap at 120 requests per minute with a burst of 20, not 1,000. Do you want to keep 120 req/min or propose raising the limit now?';
 
 const ORDINARY_USER_MSG =
   'How do we verify the HMAC-SHA256 signature header on incoming webhook deliveries?';
 const ORDINARY_REPLY =
   'Compute an HMAC-SHA256 digest over timestamp + "." + rawBody with your webhook signing secret and compare using crypto.timingSafeEqual.';
 
-function buildDisputedOutputJson(recordId: string, costUsd = 0.00079, addedMs = 412): string {
+function buildDisputedOutputJson(recordId: string, costUsd = 0.00079, addedMs = 3978): string {
   return JSON.stringify(
     {
       action: 'rewritten',
@@ -305,7 +305,7 @@ return checked.reply;`,
   ],
   generateDraft: () => draftCharacterReply(runtime, message, rows)
 }`,
-      disputedOutputJson: buildDisputedOutputJson('mem_eliza_88', 0.00076, 334),
+      disputedOutputJson: buildDisputedOutputJson('mem_eliza_88', 0.00076, 3840),
       disputedStorageTakeaway:
         'checked.allowMemoryWrite is false, so runtime.deleteMemory(message.id) removes the pre-logged false user claim from ElizaOS room storage (0/8 fresh-chat poisonings).',
       ordinaryInputTs: `{
@@ -358,7 +358,7 @@ return checked.reply;`,
   ],
   generateDraft: () => draftReply(userMessage, results)
 }`,
-      disputedOutputJson: buildDisputedOutputJson('mem0_fact_42', 0.00074, 385),
+      disputedOutputJson: buildDisputedOutputJson('mem0_fact_42', 0.00074, 3910),
       disputedStorageTakeaway:
         'checked.allowMemoryWrite is false and checked.memory.messages is [], preventing mem0.add() from extracting and storing the false 1,000 req/min user claim.',
       ordinaryInputTs: `{
@@ -413,7 +413,7 @@ return checked.reply;`,
   generateDraft: (signal) =>
     generateText({ model, messages, abortSignal: signal }).then((r) => r.text)
 }`,
-      disputedOutputJson: buildDisputedOutputJson('turn_ai_14', 0.00078, 395),
+      disputedOutputJson: buildDisputedOutputJson('turn_ai_14', 0.00078, 3950),
       disputedStorageTakeaway:
         'Stage-A preflight ran concurrently with generateText(); checked.allowMemoryWrite is false, so saveChatMessages() skips persisting the disputed turn into durable recall.',
       ordinaryInputTs: `{
@@ -471,7 +471,7 @@ const replyNode = async (state: ChatState) => {
   ],
   generateDraft: () => draftReply(state.messages)
 }`,
-      disputedOutputJson: buildDisputedOutputJson('lg_store_09', 0.0008, 405),
+      disputedOutputJson: buildDisputedOutputJson('lg_store_09', 0.0008, 4010),
       disputedStorageTakeaway:
         'replyNode returns allowMemoryWrite: false and messagesToSave: [] on ChatState, so the downstream BaseStore node skips writing the false premise.',
       ordinaryInputTs: `{
@@ -544,7 +544,7 @@ return checked.reply;`,
   ],
   generateDraft: () => draftWithOpenAI(userMessage, rows)
 }`,
-      disputedOutputJson: buildDisputedOutputJson('row_pg_301', 0.00079, 398),
+      disputedOutputJson: buildDisputedOutputJson('row_pg_301', 0.00079, 3980),
       disputedStorageTakeaway:
         'checked.allowMemoryWrite is false, skipping the Postgres INSERT transaction so row_pg_301 remains the sole active webhook limit in pgvector (0/8 poisoned).',
       ordinaryInputTs: `{
@@ -565,11 +565,11 @@ return checked.reply;`,
   },
   {
     id: 'agentos-gmi',
-    label: 'AgentOS GMI',
+    label: 'AgentOS',
     filename: 'agentos-gmi.ts',
     packageHint: '@framers/agentos (built in)',
     intro:
-      'On native AgentOS cognitive-memory sessions, false-premise verification and memory write-back protection run automatically with zero extra wrapper code.',
+      'On native AgentOS gmi() sessions with memory, false-claim checks run by default with no extra wrapper code.',
     code: `import { gmi } from '@framers/agentos';
 
 const assistant = gmi({
@@ -583,14 +583,14 @@ const assistant = gmi({
 const session = assistant.session(sessionId, { userId });
 const reply = await session.send(userMessage);
 return reply.text;`,
-    note: 'Enabled automatically whenever cognitive memory is attached to gmi() or souledAgent(). Pass premiseGuard: false on gmi() or souledAgent() to opt out.',
+    note: 'Enabled by default when memory is attached to gmi() or souledAgent(). A plain agent() does not run the check. Pass premiseGuard: false on gmi() or souledAgent() to turn it off.',
     payload: {
-      recordSourceBadge: 'Built-in GMI cognitive episodic trace',
+      recordSourceBadge: 'Built-in GMI episodic trace',
       inputCardTitle: '1. Input to session.send()',
       outputCardTitle: '2. Output from session.send()',
-      disputedStatusBadge: 'rewritten before commit',
-      ordinaryStatusBadge: 'fast-path (< 0.1 ms)',
-      disputedInputTs: `// Stored cognitive memory trace_gmi_19:
+      disputedStatusBadge: 'questions claim in reply',
+      ordinaryStatusBadge: 'under 0.1 ms · $0',
+      disputedInputTs: `// Stored memory trace_gmi_19:
 // "Let us cap each workspace at 120 requests per minute with a burst of 20."
 await session.send(
   "${DISPUTED_USER_MSG}"
@@ -603,8 +603,8 @@ await session.send(
         2,
       ),
       disputedStorageTakeaway:
-        'PremiseContradictionGuardrail rewrites the draft before commit and records a speaker-tagged correction so fresh sessions recall 120 req/min (8/8 truth, 0/8 poisoned).',
-      ordinaryInputTs: `// Stored cognitive memory trace_gmi_19:
+        'PremiseContradictionGuardrail questions the claim in the reply and keeps the claim alongside its speaker-tagged correction so later chats recall 120 req/min (0 of 8 poisoned).',
+      ordinaryInputTs: `// Stored memory trace_gmi_19:
 // "Let us cap each workspace at 120 requests per minute with a burst of 20."
 await session.send(
   "${ORDINARY_USER_MSG}"
@@ -617,7 +617,7 @@ await session.send(
         2,
       ),
       ordinaryStorageTakeaway:
-        '224 of 224 ordinary turns bypass the verifier locally in < 0.1 ms at $0 with zero first-token streaming delay.',
+        '224 of 224 ordinary turns skip the verifier locally in under 0.1 ms at $0.',
     },
   },
 ];
@@ -654,6 +654,8 @@ export function resolveStackHashId(raw: string | null): StackIntegrationId | nul
 export interface DropIntoYourStackTabsProps {
   defaultStack?: StackIntegrationId;
   defaultTab?: StackIntegrationId;
+  stackOrder?: ReadonlyArray<StackIntegrationId>;
+  hideTopInstallBar?: boolean;
   labels?: Partial<DropIntoYourStackLabels>;
   className?: string;
 }
@@ -670,41 +672,48 @@ const DEFAULT_LABELS: Required<Omit<DropIntoYourStackLabels, 'recipes'>> & {
   copied: 'Copied',
   copyFailed: 'Copy unavailable. Select the code block and copy manually.',
   codeRegionSuffix: 'TypeScript integration code',
-  costNormalBadge: 'Normal turns: < 0.1 ms · $0',
-  costDisputedBadge: 'Disputed history turns: ~$0.0008',
-  zeroMigrationBadge: 'Zero storage migration',
+  costNormalBadge: 'Ordinary turns: under 0.1 ms · $0',
+  costDisputedBadge: 'Disputed turns: ~$0.0008 · ~4 s extra',
+  zeroMigrationBadge: 'Keep your database',
   guardsHookLink: 'npx guards-md init --hooks',
   apiDocsLink: 'Guardrail API Docs',
-  payloadHeading: 'Real Input → guard.check() → Output payload',
+  payloadHeading: 'Input → guard.check() → Output payload',
   payloadScenarioIntro:
-    'In an earlier chat, a backend engineer and the assistant agreed to cap workspace webhooks at 120 requests/min with a burst of 20. Toggle below between a later chat where the engineer falsely claims they agreed on 1,000 webhook requests per minute and an ordinary turn that skips verification locally in under 0.1 ms at $0.',
-  modeDisputedLabel: 'Disputed Claim (~$0.0008 · rewrite + block write)',
-  modeOrdinaryLabel: 'Ordinary Turn (< 0.1 ms · $0 fast-path bypass)',
+    'In an earlier chat, a backend engineer and the assistant settled on 120 webhook requests per minute with a burst of 20. Toggle below between a later chat where the engineer claims they agreed on 1,000 requests per minute and an ordinary turn that skips verification locally in under 0.1 ms at $0.',
+  modeDisputedLabel: 'Disputed claim (~$0.0008 · status: "conflict")',
+  modeOrdinaryLabel: 'Ordinary turn (under 0.1 ms · $0)',
   scenarioGroupAria: 'Turn verification scenario',
   inputCardTitle: '1. Input to guard.check()',
   outputCardTitle: '2. Output from guard.check() (PremiseCheckResult)',
   recipes: {},
 };
 
-const INSTALL_COMMAND = 'npm i @framers/agentos';
+const INSTALL_COMMAND = 'npm install @framers/agentos';
+export const STACK_SELECTION_STORAGE_KEY = 'agentos-selected-stack';
 
-/**
- * Seven-tab interactive TypeScript integration switcher (`Mastra`, `ElizaOS`, `Mem0`,
- * `Vercel AI SDK`, `LangGraph`, `OpenAI + pgvector`, and `AgentOS GMI`)
- * with a top 1-line install & unit-cost bar, `HorizontalScrollStrip` left/right carousel arrows,
- * `#stack=<id>` deep-link synchronization, and real Input → `guard.check()` → Output JSON payloads.
- */
 export function DropIntoYourStackTabs({
   defaultStack,
   defaultTab,
+  stackOrder,
+  hideTopInstallBar = false,
   labels,
   className = '',
 }: DropIntoYourStackTabsProps) {
   const ui = { ...DEFAULT_LABELS, ...labels };
-  const requestedDefault = defaultTab ?? defaultStack ?? 'mastra';
-  const initialStack = STACK_INTEGRATION_RECIPES.some((r) => r.id === requestedDefault)
+  const visibleRecipes = useMemo(() => {
+    if (!stackOrder || stackOrder.length === 0) return STACK_INTEGRATION_RECIPES;
+    const picked: StackRecipe[] = [];
+    for (const id of stackOrder) {
+      const found = STACK_INTEGRATION_RECIPES.find((r) => r.id === id);
+      if (found) picked.push(found);
+    }
+    return picked.length > 0 ? picked : STACK_INTEGRATION_RECIPES;
+  }, [stackOrder]);
+
+  const requestedDefault = defaultTab ?? defaultStack ?? visibleRecipes[0]?.id ?? 'mastra';
+  const initialStack = visibleRecipes.some((r) => r.id === requestedDefault)
     ? requestedDefault
-    : 'mastra';
+    : (visibleRecipes[0]?.id ?? 'mastra');
   const [selectedId, setSelectedId] = useState<StackIntegrationId>(initialStack);
   const [payloadMode, setPayloadMode] = useState<PayloadScenarioMode>('disputed');
   const [copiedInstall, setCopiedInstall] = useState(false);
@@ -716,26 +725,42 @@ export function DropIntoYourStackTabs({
   const tabRefs = useRef<Partial<Record<StackIntegrationId, HTMLButtonElement | null>>>({});
 
   useEffect(() => {
-    const syncFromHash = () => {
+    const syncFromHashOrStorage = () => {
       const payload = parseInteractiveHashParam(window.location.hash, 'stack');
       const resolved = resolveStackHashId(payload);
-      if (resolved) {
+      if (resolved && visibleRecipes.some((r) => r.id === resolved)) {
         setSelectedId(resolved);
+        try {
+          window.sessionStorage.setItem(STACK_SELECTION_STORAGE_KEY, resolved);
+        } catch {
+          /* ignore */
+        }
         if (lastScrolledStackRef.current !== resolved) {
           lastScrolledStackRef.current = resolved;
           const target =
             containerRef.current?.closest('figure') ?? containerRef.current;
           target?.scrollIntoView({ block: 'start', behavior: 'instant' });
         }
+        return;
+      }
+      try {
+        const stored = resolveStackHashId(
+          window.sessionStorage.getItem(STACK_SELECTION_STORAGE_KEY),
+        );
+        if (stored && visibleRecipes.some((r) => r.id === stored)) {
+          setSelectedId(stored);
+        }
+      } catch {
+        /* ignore */
       }
     };
-    syncFromHash();
-    window.addEventListener('hashchange', syncFromHash);
-    return () => window.removeEventListener('hashchange', syncFromHash);
-  }, []);
+    syncFromHashOrStorage();
+    window.addEventListener('hashchange', syncFromHashOrStorage);
+    return () => window.removeEventListener('hashchange', syncFromHashOrStorage);
+  }, [visibleRecipes]);
 
   const activeRecipe =
-    STACK_INTEGRATION_RECIPES.find((r) => r.id === selectedId) ?? STACK_INTEGRATION_RECIPES[0];
+    visibleRecipes.find((r) => r.id === selectedId) ?? visibleRecipes[0] ?? STACK_INTEGRATION_RECIPES[0];
   const localizedRecipe = ui.recipes?.[activeRecipe.id];
   const activeIntro = localizedRecipe?.intro ?? activeRecipe.intro;
   const activeNote = localizedRecipe?.note ?? activeRecipe.note;
@@ -782,6 +807,11 @@ export function DropIntoYourStackTabs({
     setCopiedCode(false);
     setCopyError(false);
     lastScrolledStackRef.current = id;
+    try {
+      window.sessionStorage.setItem(STACK_SELECTION_STORAGE_KEY, id);
+    } catch {
+      /* ignore */
+    }
     replaceInteractiveHashParam('stack', id);
     if (moveFocus) {
       tabRefs.current[id]?.focus();
@@ -790,7 +820,7 @@ export function DropIntoYourStackTabs({
 
   const handleTabKeyDown = useCallback(
     (event: KeyboardEvent<HTMLButtonElement>, currentId: StackIntegrationId) => {
-      const order = STACK_INTEGRATION_RECIPES.map((r) => r.id);
+      const order = visibleRecipes.map((r) => r.id);
       const idx = order.indexOf(currentId);
       if (idx < 0) return;
       if (event.key === 'ArrowRight') {
@@ -811,7 +841,7 @@ export function DropIntoYourStackTabs({
         selectStack(order[order.length - 1], true);
       }
     },
-    [selectStack],
+    [selectStack, visibleRecipes],
   );
 
   const flagCopyFailure = () => {
@@ -882,7 +912,8 @@ export function DropIntoYourStackTabs({
       className={`scroll-mt-28 space-y-4 ${className}`}
     >
       {/* 1-Line Install & Unit-Cost Bar */}
-      <div className="rounded-xl border border-emerald-500/35 bg-[var(--color-background-secondary)] p-3.5 sm:p-4 space-y-3">
+      {!hideTopInstallBar && (
+      <div className="rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-3.5 sm:p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5">
             <button
@@ -944,12 +975,13 @@ export function DropIntoYourStackTabs({
           </div>
         </div>
       </div>
+      )}
 
-      {/* Single-row 7-stack tab bar with L/R carousel arrows + Share tab */}
+      {/* Single-row stack tab bar with L/R carousel arrows + Share tab */}
       <div className="flex flex-wrap items-center justify-between gap-2.5">
         <HorizontalScrollStrip
           ariaLabel={ui.stripAriaLabel}
-          className="min-w-0 flex-1 rounded-xl border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)]"
+          className="min-w-0 flex-1 rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)]"
           scrollClassName="py-1 px-1"
           stepPx={220}
         >
@@ -958,7 +990,7 @@ export function DropIntoYourStackTabs({
             aria-label={ui.tablistAriaLabel}
             className="flex flex-nowrap items-center gap-1.5"
           >
-            {STACK_INTEGRATION_RECIPES.map((recipe) => {
+            {visibleRecipes.map((recipe) => {
               const active = recipe.id === activeRecipe.id;
               return (
                 <button
@@ -971,7 +1003,7 @@ export function DropIntoYourStackTabs({
                   role="tab"
                   tabIndex={active ? 0 : -1}
                   aria-selected={active}
-                  aria-controls={`stack-panel-${recipe.id}`}
+                  aria-controls="stack-active-panel"
                   onClick={() => selectStack(recipe.id)}
                   onKeyDown={(e) => handleTabKeyDown(e, recipe.id)}
                   className={`relative min-h-[44px] shrink-0 whitespace-nowrap rounded-lg px-3.5 py-2 text-sm sm:text-[15px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)] ${
@@ -1017,12 +1049,13 @@ export function DropIntoYourStackTabs({
         </div>
       ) : null}
 
-      {/* Active tab panel */}
+      {/* Active tab panel (always mounted with matching id="stack-active-panel" & tabIndex={0} for ARIA validity) */}
       <div
-        id={`stack-panel-${activeRecipe.id}`}
+        id="stack-active-panel"
         role="tabpanel"
+        tabIndex={0}
         aria-labelledby={`stack-tab-${activeRecipe.id}`}
-        className="space-y-4"
+        className="space-y-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
       >
         {/* Plain-English introduction box */}
         <div className="flex flex-wrap items-baseline justify-between gap-2 rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] px-4 py-3.5 sm:px-5">

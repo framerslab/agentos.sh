@@ -10,11 +10,12 @@ import {
 } from '@/lib/blog-visual-data/helpers';
 import {
   resolveStackHashId,
+  STACK_SELECTION_STORAGE_KEY,
   type PayloadScenarioMode,
   type StackIntegrationId,
 } from './DropIntoYourStackTabs';
 
-const INSTALL_CMD = 'npm i @framers/agentos';
+const INSTALL_CMD = 'npm install @framers/agentos';
 
 interface HeroStackSnippet {
   id: StackIntegrationId;
@@ -199,8 +200,8 @@ export function AntiGaslightingHeroInstallBar({
   copyLabel = 'Copy',
   copiedLabel = 'Copied',
   guardsLabel = 'GUARDS.md',
-  economicsLine = 'Normal turns: under 0.1 ms, $0 · 16-turn chat with two false claims: +$0.0006 to +$0.0022 · Apache 2.0',
-  mobileProofLine = 'False claims disputed: ElizaOS 0/32 → 31/32 with guard · Mem0 3/32 → 31/32',
+  economicsLine = '$0 and under 0.1 ms on ordinary turns. About $0.0008 and 4 extra seconds when a claim is disputed.',
+  mobileProofLine = 'False claims questioned: ElizaOS 0 → 31 of 32 · Mem0 3 → 31 of 32 · Mastra OM 0 → 18 of 32',
 }: AntiGaslightingHeroInstallBarProps) {
   const [copied, setCopied] = useState(false);
 
@@ -222,7 +223,7 @@ export function AntiGaslightingHeroInstallBar({
           type="button"
           onClick={handleCopy}
           aria-label={copied ? copiedLabel : `${copyLabel}: ${INSTALL_CMD}`}
-          className="flex min-h-[46px] min-w-0 flex-1 items-center justify-between gap-2 sm:gap-3 px-3 sm:px-3.5 py-2 text-left font-mono text-[13.5px] sm:text-[14.5px] text-[var(--color-text-primary)] transition-colors hover:bg-slate-900/[0.05] dark:hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-accent-primary)]"
+          className="flex min-h-[46px] min-w-0 flex-1 items-center justify-between gap-2 sm:gap-3 px-3 sm:px-3.5 py-2 text-left font-mono text-[14px] sm:text-[14.5px] text-[var(--color-text-primary)] transition-colors hover:bg-slate-900/[0.05] dark:hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-accent-primary)]"
         >
           <span className="truncate">
             <span className="mr-2 font-bold text-cyan-700 dark:text-[#38ebff]" aria-hidden="true">
@@ -230,7 +231,7 @@ export function AntiGaslightingHeroInstallBar({
             </span>
             <span>{INSTALL_CMD}</span>
           </span>
-          <span className="inline-flex shrink-0 items-center gap-1.5 font-sans text-[13.5px] font-semibold text-[var(--color-text-secondary)]">
+          <span className="inline-flex shrink-0 items-center gap-1.5 font-sans text-[14px] font-semibold text-[var(--color-text-secondary)]">
             {copied ? (
               <>
                 <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
@@ -259,7 +260,7 @@ export function AntiGaslightingHeroInstallBar({
         </a>
       </div>
 
-      <p className="mt-3 font-mono text-[13.5px] sm:text-[14px] leading-relaxed text-[var(--color-text-secondary)] tabular-nums">
+      <p className="mt-3 font-mono text-[14px] sm:text-[14px] leading-relaxed text-[var(--color-text-secondary)] tabular-nums">
         {economicsLine}
       </p>
 
@@ -296,7 +297,7 @@ export function AntiGaslightingHeroWorkbench({
   copyLabel = 'Copy',
   copiedLabel = 'Copied',
   fullRecipeLabel = 'Full recipe ↓',
-  tracePrefixLabel = 'Pre-save history check',
+  tracePrefixLabel = 'History check',
   modeGroupAriaLabel = 'Preview turn mode',
   disputedModeLabel = 'Disputed claim',
   ordinaryModeLabel = 'Ordinary (<0.1 ms · $0)',
@@ -309,14 +310,25 @@ export function AntiGaslightingHeroWorkbench({
   const tabRefs = useRef<Partial<Record<StackIntegrationId, HTMLButtonElement | null>>>({});
 
   useEffect(() => {
-    const syncFromHash = () => {
+    const syncFromHashOrStorage = () => {
       const payload = parseInteractiveHashParam(window.location.hash, 'stack');
       const resolved = resolveStackHashId(payload);
-      if (resolved) setSelectedId(resolved);
+      if (resolved) {
+        setSelectedId(resolved);
+        return;
+      }
+      try {
+        const stored = resolveStackHashId(
+          window.sessionStorage.getItem(STACK_SELECTION_STORAGE_KEY),
+        );
+        if (stored) setSelectedId(stored);
+      } catch {
+        /* ignore */
+      }
     };
-    syncFromHash();
-    window.addEventListener('hashchange', syncFromHash);
-    return () => window.removeEventListener('hashchange', syncFromHash);
+    syncFromHashOrStorage();
+    window.addEventListener('hashchange', syncFromHashOrStorage);
+    return () => window.removeEventListener('hashchange', syncFromHashOrStorage);
   }, []);
 
   const active =
@@ -334,6 +346,11 @@ export function AntiGaslightingHeroWorkbench({
   const selectTab = useCallback((id: StackIntegrationId, moveFocus = false) => {
     setSelectedId(id);
     setCopiedCode(false);
+    try {
+      window.sessionStorage.setItem(STACK_SELECTION_STORAGE_KEY, id);
+    } catch {
+      /* ignore */
+    }
     replaceInteractiveHashParam('stack', id);
     if (moveFocus) tabRefs.current[id]?.focus();
   }, []);
@@ -372,7 +389,8 @@ export function AntiGaslightingHeroWorkbench({
     replaceInteractiveHashParam('stack', active.id);
     window.dispatchEvent(new HashChangeEvent('hashchange'));
     const el = document.getElementById('quickstart');
-    el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const reduced = Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+    el?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
     window.requestAnimationFrame(() => {
       const target =
         el?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]') ??
@@ -384,17 +402,8 @@ export function AntiGaslightingHeroWorkbench({
   const isDisputed = mode === 'disputed';
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-slate-300/90 dark:border-white/[0.13] bg-white dark:bg-[#0B0F1A] shadow-[0_14px_40px_rgba(15,23,42,0.08)] dark:shadow-[0_20px_56px_rgba(0,0,0,0.55)]">
-      {/* Top 1.5px luminous cyan -> violet -> magenta edge accent */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none inset-x-0 top-0 h-[2px]"
-        style={{
-          background: 'linear-gradient(90deg, #38ebff 0%, #8b5cf6 54%, #ec4899 100%)',
-        }}
-      />
-
-      {/* 3-Node Memory-Check Trace Header (mode toggle visible at all viewports; SVG diagram on sm+) */}
+    <div className="relative overflow-hidden rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)]">
+      {/* 3-Node Memory-Check Trace Header */}
       <div className="border-b border-slate-200/90 dark:border-white/[0.08] px-4 sm:px-5 pt-3.5 sm:pt-4 pb-3 sm:pb-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2 sm:mb-2">
           <span className="font-mono text-[12.5px] font-semibold text-[var(--color-text-secondary)]">
@@ -614,6 +623,7 @@ export function AntiGaslightingHeroWorkbench({
       <div
         role="tabpanel"
         id="ag-hero-panel"
+        tabIndex={0}
         aria-labelledby={`ag-hero-tab-${active.id}`}
       >
       <div className="hidden md:grid md:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] md:divide-x md:divide-slate-200/90 dark:md:divide-white/[0.08]">
@@ -793,7 +803,7 @@ export function AntiGaslightingHeroWorkbench({
 
         <div className="px-4 py-3.5">
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-[13.5px] font-semibold text-cyan-900 dark:text-[#38ebff]">
+            <div className="flex items-center gap-2 text-[14px] font-semibold text-cyan-900 dark:text-[#38ebff]">
               <span
                 aria-hidden="true"
                 className="inline-block h-2.5 w-2.5 rounded-full bg-cyan-600 dark:bg-[#38ebff] shadow-[0_0_10px_rgba(56,235,255,0.75)]"

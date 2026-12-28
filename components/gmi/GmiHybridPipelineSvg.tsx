@@ -442,7 +442,7 @@ export function GmiHybridPipelineSvg() {
 
       {/* Live preset status banner */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#0a1126] px-4 py-2.5 sm:px-5">
-        <div className="flex items-center gap-2 text-[13.5px] text-slate-200">
+        <div className="flex items-center gap-2 text-[14px] text-slate-200">
           {presetInfo.tone === 'prod' ? (
             <Sparkles className="h-4 w-4 shrink-0 text-pink-400" aria-hidden="true" />
           ) : (
@@ -691,7 +691,7 @@ export function GmiHybridPipelineSvg() {
           <p className="mt-2.5 text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
             {selectedNode.summary}
           </p>
-          <p className="mt-2.5 text-[13.5px] leading-snug text-[var(--color-text-muted)]">
+          <p className="mt-2.5 text-[14px] leading-snug text-[var(--color-text-muted)]">
             <strong className="text-[var(--color-text-primary)]">Profile note:</strong> {presetInfo.summary}
           </p>
         </div>
@@ -721,7 +721,7 @@ export function GmiHybridPipelineSvg() {
                   href={doc.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] px-3 py-1.5 text-[13.5px] font-semibold text-[var(--color-text-link)] hover:border-[var(--color-accent-primary)] hover:underline transition-colors"
+                  className="inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-1.5 rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] px-3 py-1.5 text-[14px] font-semibold text-[var(--color-text-link)] hover:border-[var(--color-accent-primary)] hover:underline transition-colors"
                 >
                   <span>{doc.label}</span>
                   <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />

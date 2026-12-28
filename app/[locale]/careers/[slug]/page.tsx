@@ -69,7 +69,7 @@ export default function JobPostPage({ params }: Props) {
           Back to Careers
         </Link>
 
-        <header className="mb-12 text-center holographic-card p-8 rounded-2xl">
+        <header className="mb-12 text-center rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-8">
           <h1 className="text-3xl sm:text-4xl font-bold mb-6">
             {job.title}
           </h1>

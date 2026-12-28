@@ -1,36 +1,37 @@
 ---
-title: "How a wrong answer passed my citation check"
-ogTitle: "How a wrong answer passed my citation check"
-author: "Johnny Dunn"
-hideHero: true
+title: "How a wrong answer passed our citation check"
+ogTitle: "How a wrong answer passed our citation check"
+author: "AgentOS Team"
+hideHero:
+  true
 image: "/img/blog/og/checking-ai-citations-against-source-records.png"
 category: "Engineering"
 audience: "engineer"
 canonicalUrl: "https://agentos.sh/blog/checking-ai-citations-against-source-records/"
-excerpt: "A citation pointed to cell D4 both times. My verifier caught the first wrong answer. I moved the typo into the source record and tried again."
+excerpt: "We gave our verifier the same wrong answer twice, both times citing cell D4. It caught the first. It passed the second, once the source record held the typo."
 slug: "checking-ai-citations-against-source-records"
 date: "2026-12-19"
-updated: "2026-12-19"
+updated: "2026-12-28"
 keywords: "AI citation verification, source provenance, document extraction, AgentOS evidence verifier"
 ---
 
-I wrote a little test for [AgentOS](https://github.com/framerslab/agentos) with a made-up hardware spec. There's a table on page 7. The maximum input is 15 V.
+We wrote a small test for [AgentOS](https://github.com/framerslab/agentos) with a made-up hardware spec. A table on page 7 gives the maximum input as 15 V.
 
-I gave the verifier the answer **50 V** twice, with the same citation both times. Revision B, page 7, table 2, cell D4.
+We gave the verifier the answer **50 V** twice, with the same citation both times: Revision B, page 7, table 2, cell D4.
 
-The first time, I'd entered 15 V in the record my code was reading. It rejected the answer. The second time, I put the typo in the record itself. It passed.
+The first time, the record our code was reading held 15 V, and the verifier rejected the answer. The second time, we put the typo in the record itself, and the answer passed.
 
-## Why am I reading a spec sheet?
+## Where this check came from
 
-I ran into a much less consequential version of this working on [wilds.ai](https://wilds.ai/). You can give it source material to write a story from.
+We ran into a much less consequential version of this working on [wilds.ai](https://wilds.ai/). You can give it source material to write a story from.
 
-For a chapter with references, I used to ask the model to put the reference numbers in the text. It could make them up. A little 4 at the end of a sentence looks perfectly reasonable, particularly if you have a fourth source.
+For a chapter with references, we used to ask the model to put the reference numbers in the text. It could make them up. A little 4 at the end of a sentence looks perfectly reasonable, particularly if you have a fourth source.
 
-I already have the list. Why am I asking a language model to number it for me?
+We already have the list, so the app can do the numbering.
 
-Now I let the model write the chapter. [AgentOS matches claims to passages](https://docs.agentos.sh/features/citation-verification) we retrieved. The app checks the indices and builds the links from the original records. You can follow one and decide if you buy what the author did with the material.
+Now the model writes the chapter. [AgentOS matches claims to passages](https://docs.agentos.sh/features/citation-verification) we retrieved. The app checks the indices and builds the links from the original records. You can follow one and decide if you buy what the author did with the material.
 
-What I wanted to know was how much further I could take that check if I knew exactly what I was looking for.
+We wanted to know how much further that check could go when we knew exactly what we were looking for.
 
 ## What does cell D4 actually say?
 
@@ -38,9 +39,9 @@ What I wanted to know was how much further I could take that check if I knew exa
 | --- | ---: |
 | D4 · Maximum input | **15 V** |
 
-I skipped the PDF parser entirely. I didn't even make a PDF. I wrote down the extracted field, value and unit, gave the record an address and computed a digest of its contents. A digest lets me check whether the contents still match what I recorded.
+This test has no PDF and no PDF parser. We wrote down the extracted field, value and unit, gave the record an address and computed a digest of its contents. A digest lets us check whether the contents still match what we recorded.
 
-For this example I wrote a small rule. Check that I'm reading the requested cell and that the field, number and unit all match the proposed answer.
+For this example we wrote a small rule. It checks that we are reading the requested cell and that the field, number and unit all match the proposed answer.
 
 ```typescript
 const matches =
@@ -51,24 +52,24 @@ const matches =
   source.payload.unit === proposal.unit
 ```
 
-The [evidence verifier](https://github.com/framerslab/agentos/blob/1fb6fd771b26070ab09b70d1b8b773809c720565/src/safety/claims/EvidenceClaimVerifier.ts) checks the record and calls the rule I supplied for this kind of evidence. My rule also has to say how it reached its answer. The verifier takes my word for that part. In the last case below I left the comparison alone and changed the label from `deterministic` to `similarity`.
+The [evidence verifier](https://github.com/framerslab/agentos/blob/1fb6fd771b26070ab09b70d1b8b773809c720565/src/safety/claims/EvidenceClaimVerifier.ts) checks the record and calls the rule we supplied for this kind of evidence. Our rule also has to say how it reached its answer, and the verifier takes that label on trust. In the last case below we left the comparison alone and changed the label from `deterministic` to `similarity`.
 
-| What I gave it | Result |
+| What we gave it | Result |
 | --- | --- |
 | 15 V and the matching record | Passed |
 | 50 V | Value didn't match |
 | 15 mV | Unit didn't match |
 | 15 V with no record | Missing evidence |
-| 50 V and a record edited from 15 to 50 after I took the digest | Record changed |
+| 50 V and a record edited from 15 to 50 after we took the digest | Record changed |
 | 15 V supported only by similarity | Insufficient evidence |
 
-That was the end of my original test. Six cases, six results I expected. It also happens to be a pretty good demonstration of how you can write a test that gives you a lot of confidence in the part you already know works.
+That was the end of our original test: Six cases, each with the result we expected. A test like that builds confidence mostly in the part we already knew worked.
 
-## I moved the typo up a line
+## We moved the typo up a line
 
-On the seventh pass I pretended the parser had read 50 V off the page in the first place. I made the record with 50 in it, **then** computed the digest.
+For the seventh check we acted as if a parser had read 50 V off the page in the first place. We made the record with 50 in it, **then** computed the digest.
 
-| When I entered 50 V | Record at the time of the check | Result |
+| Where we entered 50 V | Record at the time of the check | Result |
 | --- | --- | --- |
 | In the proposed answer only | 15 V | Rejected |
 | In the record after taking its digest | 50 V with the old digest | Rejected |
@@ -76,10 +77,10 @@ On the seventh pass I pretended the parser had read 50 V off the page in the fir
 
 The record was intact and the answer matched it. It still named D4. On the original spec D4 says 15 V.
 
-All seven checks ran locally. I supplied a structured proposal to both the rule and the verifier. I didn't test whether I could extract it from a sentence, run OCR or call a model. This is a separate experiment from the chapter citations in wilds.ai.
+All seven checks ran locally. We supplied a structured proposal to both the rule and the verifier. We did not extract it from a sentence, run OCR or call a model. This is a separate experiment from the chapter citations in wilds.ai.
 
-If I were building the document review screen for this, I'd put a crop of the original cell next to the proposed value, with the column heading, unit and revision still visible. Clicking the citation should take me straight back to that spot in the document. If somebody corrects the extraction, I'd want to be able to find every answer that used the old value.
+A document review screen for this should put a crop of the original cell next to the proposed value, with the column heading, unit and revision still visible. Clicking the citation should take the reader straight back to that spot in the document. If somebody corrects the extraction, the screen should find every answer that used the old value.
 
-There's a useful distinction in [work on evaluating generated citations](https://aclanthology.org/2023.emnlp-main.398/) between whether an answer has support for the claims it makes and whether the references it gives you actually support them. I'd add a question for anybody working with scans.
+There's a useful distinction in [work on evaluating generated citations](https://aclanthology.org/2023.emnlp-main.398/) between whether an answer has support for the claims it makes and whether the references it gives you actually support them. For scans, the reference also has to lead back to the page image, because the extracted record can carry the same typo.
 
-When you click the 4, do you get to see the page, or do you get to read the same typo again?
+In our seventh check the citation still named D4, which reads 15 V on the original spec, while the record behind it read 50 V.

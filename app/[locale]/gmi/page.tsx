@@ -1,26 +1,18 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
+import type { Route } from 'next';
 import { getTranslations } from 'next-intl/server';
-import {
-  ArrowRight,
-  Brain,
-  ExternalLink,
-  Github,
-  Layers,
-  BookOpen,
-  Sparkles,
-  Users,
-  ShieldCheck,
-  Cpu,
-  FlaskConical,
-} from 'lucide-react';
+import { ArrowRight, ExternalLink } from 'lucide-react';
 import type { Locale } from '../../../i18n';
 import { canonical } from '@/lib/seo/canonical';
 import { hreflangAlternates } from '@/lib/seo/hreflang';
+import { CapabilityStrip } from '@/components/CapabilityStrip';
 import { CodeSnippet } from '@/components/ui/CodeSnippet';
-import { CTASection } from '@/components/sections/cta-section';
 import { GmiInteractiveArchitectureSvg } from '@/components/gmi/GmiInteractiveArchitectureSvg';
 import { GmiHybridPipelineSvg } from '@/components/gmi/GmiHybridPipelineSvg';
 import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip';
+import { HomeBottomInstallRow } from '@/components/sections/HomeBottomInstallRow';
+import { RUNTIME_COUNTS } from '@/lib/data/benchmarks';
 
 type Props = {
   params: { locale: string };
@@ -45,9 +37,7 @@ export async function generateMetadata({ params: { locale } }: Props): Promise<M
       'SOUL.md',
       'PAD affective mood',
       'GraphRAG AI agents',
-      'hybrid FTS5 vector memory',
       'TypeScript AI agent runtime',
-      'autonomous AI companions',
       'AgentOS',
     ],
     alternates: {
@@ -81,101 +71,66 @@ export async function generateMetadata({ params: { locale } }: Props): Promise<M
   };
 }
 
-const PROOF_METRICS = [
-  {
-    value: '7 Layers',
-    labelKey: 'proofLayersLabel',
-    detailKey: 'proofLayersDetail',
-  },
-  {
-    value: '97.9%–99.0%',
-    labelKey: 'proofPushbackLabel',
-    detailKey: 'proofPushbackDetail',
-  },
-  {
-    value: '4.65x Faster',
-    labelKey: 'proofBoundedLabel',
-    detailKey: 'proofBoundedDetail',
-  },
-  {
-    value: 'Apache 2.0',
-    labelKey: 'proofCoreLabel',
-    detailKey: 'proofCoreDetail',
-  },
-] as const;
+const SOUL_MD_EXAMPLE = `---
+name: release-engineer
+traits:
+  honestyHumility: 0.88
+  emotionality: 0.32
+  extraversion: 0.45
+  agreeableness: 0.40
+  conscientiousness: 0.92
+  openness: 0.64
+mood:
+  baseline: { pleasure: 0.10, arousal: 0.20, dominance: 0.35 }
+---
 
-const PERSONA_PILLARS = [
-  {
-    icon: Users,
-    title: '6-Factor HEXACO Personality (SOUL.md)',
-    body: 'Define portable character identities in structured SOUL.md workspaces across Honesty-Humility, Emotionality, Extraversion, Agreeableness, Conscientiousness, and Openness. Traits shape tone, exploration, and working-memory span (5–9 slots).',
-  },
-  {
-    icon: Sparkles,
-    title: 'Live Affective Dynamics (PAD Mood)',
-    body: 'Every GMI tracks Pleasure, Arousal, and Dominance vectors turn by turn. Emotional state weights memory encoding and retrieval salience while operating inside deterministic safety bounds.',
-  },
-  {
-    icon: ShieldCheck,
-    title: 'Bounded Self-Adaptation & Continuity',
-    body: 'Personas adapt communication cadence and preferences over multi-week relationships while locking canonical identity facts and boundaries against conversational drift or false premises.',
-  },
-  {
-    icon: Cpu,
-    title: 'Model-Agnostic Persistent Identity',
-    body: 'Identity files, cognitive memory traces, and associative graphs live in your own SQLite or Postgres database via @framers/sql-storage-adapter. Upgrade frontier or local models across 14 providers while keeping the same mind intact.',
-  },
-] as const;
+You review webhook, database and rate-limit changes with a backend team.
+Keep answers direct. Quote stored decisions from earlier chats before signing off on a pull request.`;
 
-const MARKET_USE_CASES = [
+const PERSONA_EFFECT_ROWS = [
   {
-    category: 'Interactive Worlds & Companions',
-    product: 'Wilds.ai',
-    href: 'https://wilds.ai',
-    external: true,
-    body: 'Characters remember shared history across sessions, pull layered world lore through GraphRAG, and hold consistent voice across text, voice, and live game loops.',
+    field: 'traits.conscientiousness (0.92)',
+    effect: 'Widens working-memory span toward 8–9 active slots and favors structured verification before tool actions.',
   },
   {
-    category: 'Synthetic User & Game Playtesting',
-    product: 'Paracosm Digital Twins',
-    href: '/blog/paracosm-playtesting-ai-digital-twins/',
-    external: false,
-    body: 'Deploy cohorts of HEXACO-configured GMIs to simulate a full week of player behavior, surface balance bugs, and score retention friction before launch.',
+    field: 'traits.agreeableness (0.40)',
+    effect: 'Reduces conversational deference when a user insists an unrecorded change was already approved.',
   },
   {
-    category: 'Enterprise Domain Specialists',
-    product: 'AgentOS Runtime',
-    href: 'https://docs.agentos.sh/architecture/gmi',
-    external: true,
-    body: 'Ship persistent research, operations, and customer specialists with sandboxed mid-task tool forging, PII redaction guardrails, and full audit trails across Slack, Discord, Web, and Voice.',
+    field: 'mood (Pleasure, Arousal, Dominance)',
+    effect: 'Updates turn by turn within bounded ranges and weights episodic encoding and recall salience.',
+  },
+  {
+    field: 'SQLite or Postgres storage',
+    effect: `Persists across process restarts and works across any of ${RUNTIME_COUNTS.llmProviders} model providers via @framers/sql-storage-adapter.`,
   },
 ] as const;
 
 const MEMORY_CAPABILITIES = [
   {
-    subsystem: 'Dense Semantic Recall',
+    subsystem: 'Dense semantic recall',
     mechanism: 'Cosine vector retrieval over episodic and semantic memory traces with configurable token budgets.',
-    role: 'Surfaces conceptually related memories and paraphrases across multi-session histories.',
+    role: 'Finds related memories and reworded questions across multi-session histories.',
   },
   {
-    subsystem: 'SQLite FTS5 / BM25 Hybrid Search',
-    mechanism: 'Embedded ~3 ms full-text lexical index fused with semantic vectors via Reciprocal Rank Fusion and cross-encoder reranking.',
-    role: 'Captures exact names, dates, identifiers, and rare terms alongside semantic context.',
+    subsystem: 'Local lexical + hybrid search',
+    mechanism: 'Embedded full-text index combined with semantic vectors via Reciprocal Rank Fusion and optional reranking.',
+    role: 'Matches exact names, dates, identifiers, and error codes alongside semantic context.',
   },
   {
     subsystem: 'Associative MemoryGraph',
-    mechanism: 'Local 3-hop Hebbian co-activation graph with spreading activation and Ebbinghaus stability curves.',
-    role: 'Connects recurring people, places, and events automatically as conversations evolve.',
+    mechanism: 'Local 3-hop Hebbian co-activation graph with spreading activation and Ebbinghaus decay curves.',
+    role: 'Links recurring people, services, and decisions as conversations grow.',
   },
   {
-    subsystem: 'GraphRAG Engine',
-    mechanism: 'Entity extraction, typed relationship graphs, and hierarchical Louvain community summaries.',
-    role: 'Enables multi-hop reasoning across structured game worlds, lore, and enterprise document corpora.',
+    subsystem: 'GraphRAG engine',
+    mechanism: 'Entity extraction, typed relationship graphs, and Louvain community summaries.',
+    role: 'Supports multi-hop lookups across world lore and multi-document corpora.',
   },
   {
-    subsystem: 'Cognitive Consolidation & Working Memory',
-    mechanism: '7-slot working memory, episodic-to-semantic consolidation, reconsolidation, and retrieval-induced forgetting.',
-    role: 'Keeps long-running persona context fresh, coherent, and bounded inside predictable prompt budgets.',
+    subsystem: 'Working memory and consolidation',
+    mechanism: '7-slot working memory, episodic-to-semantic consolidation, and speaker-tagged provenance.',
+    role: 'Keeps long-running persona context bounded inside predictable prompt budgets.',
   },
 ] as const;
 
@@ -209,13 +164,13 @@ const SIZING_TIERS = [
 const GMI_CONFIG_CODE = `import { souledAgent } from '@framers/agentos/api/souledAgent';
 
 const mind = await souledAgent({
-  name: 'research-analyst',
+  name: 'release-engineer',
   provider: 'openai',
-  model: 'gpt-6.2-sol',
-  soul: './agent-workspace', // SOUL.md identity, HEXACO traits, and boundaries
-  runtime: 'gmi',            // spawns a persistent Generalized Mind Instance per session
-  // PremiseContradictionGuardrail is enabled by default on gmi() and cognitive-memory
-  // souledAgent() (set premiseGuard: false to opt out).
+  model: 'gpt-4o-mini',
+  soul: './agent-workspace', // SOUL.md character file, traits and boundaries
+  runtime: 'gmi',            // runs a persistent Generalized Mind Instance per session
+  // PremiseContradictionGuardrail is on by default when memory is attached
+  // (pass premiseGuard: false to turn it off).
   memory: {
     embedding: {
       provider: 'openai',
@@ -226,67 +181,34 @@ const mind = await souledAgent({
       retrieval: 'dense',
     },
   },
-  maxSteps: 6,
 });
 
 const session = mind.session('user-42');
 await session.send(
-  'Our Q2 infrastructure priorities are keeping p95 recall under 200 ms and migrating vector indexes to Postgres.',
+  'Let us cap each workspace webhook at 120 requests per minute with a burst of 20.',
 );
-const reply = await session.send('What priorities did we set for Q2 infrastructure?');
+const reply = await session.send('What webhook rate limit did we approve?');
 console.log(reply.text);`;
 
-const RUNTIME_STREAM_CODE = `import { AgentOS, AgentOSResponseChunkType, BUILT_IN_PERSONAS } from '@framers/agentos';
-
-const agentos = await AgentOS.create({
-  personas: BUILT_IN_PERSONAS,
-});
-
-for await (const chunk of agentos.processRequest({
-  userId: 'user-42',
-  sessionId: 'strategy-brief',
-  selectedPersonaId: 'v_researcher',
-  textInput: 'Synthesize customer feedback from last week and outline next actions.',
-})) {
-  if (chunk.type === AgentOSResponseChunkType.TEXT_DELTA) {
-    process.stdout.write(chunk.textDelta);
-  }
-}`;
-
-const FAQ_ITEMS = [
+const THREE_FAQ_ITEMS = [
   {
     q: 'What is a Generalized Mind Instance (GMI)?',
-    a: 'A Generalized Mind Instance (GMI) is the persistent cognitive runtime unit AgentOS creates for an agent session. It wraps a model-agnostic LLM core inside six runtime layers covering HEXACO personality (SOUL.md), live affective PAD mood, multi-tier cognitive memory, hierarchical orchestration, sandboxed tool forging, guardrails, and 37 channel adapters.',
+    a: 'A Generalized Mind Instance (GMI) is the stateful agent session AgentOS creates when you attach a character file (SOUL.md), a mood vector, and database-backed memory around any of 15 model providers. Unlike a stateless agent() call, a GMI keeps speaker-tagged episodic history and runs the false-claim history check by default when memory is configured.',
   },
   {
-    q: 'How do GMIs keep AI personas consistent across long-running sessions?',
-    a: 'Each GMI binds canonical identity facts, voice rules, and HEXACO traits in a portable SOUL.md workspace while storing episodic and semantic memories in your own SQLite or Postgres database. Bounded adaptation lets personas evolve naturally with returning users while preserving core facts, boundaries, and voice across session breaks.',
+    q: 'Where is a persona’s memory stored, and what does a chat cost?',
+    a: 'Memory rows and embeddings live in your own SQLite or Postgres database through @framers/sql-storage-adapter. On gpt-4o-mini with text-embedding-3-small, a 16-turn multi-session chat costs $0.0094 with the history check on ($0.0078 with it off), questioning 27 of 32 false claims in 16-turn persona chats against 2 of 32 without the check (28 against 24 in three-turn chats).',
   },
   {
-    q: 'How do Hybrid Search and GraphRAG work inside a GMI?',
-    a: 'AgentOS composes modular retrieval lanes that scale with your workload: dense semantic vectors and a 3-hop associative MemoryGraph for low-latency local recall, embedded SQLite FTS5 BM25 hybrid search with cross-encoder reranking for exact names and dates, and GraphRAGEngine entity and Louvain community graphs for rich world lore and multi-document knowledge.',
-  },
-  {
-    q: 'Where are AgentOS GMIs running in production today?',
-    a: 'AgentOS GMIs run in production on Wilds.ai to power persistent interactive companions with hybrid retrieval and two-layer GraphRAG world lore, and in Paracosm to run cohorts of HEXACO digital twins that playtest games and simulate user behavior.',
-  },
-  {
-    q: 'When will the formal GMI technical research paper be published?',
-    a: 'Framers Lab is preparing a formal technical paper on Generalized Mind Instances covering cognitive architecture, hybrid and GraphRAG memory retrieval, bounded 500-session recall, and anti-sycophancy evaluations, scheduled for release in 2027 alongside reproducible Apache-2.0 benchmarks in agentos-bench.',
+    q: 'How does GMI memory compare with ElizaOS, Mastra and Mem0?',
+    a: 'On 96 reworded persona questions on gpt-4o-mini, AgentOS, ElizaOS and Mastra recalled 96% to 99% of earlier facts in the same range, while keyword search alone recalled 43.8% of zero-overlap rewordings. On two-speaker LoCoMo chats ElizaOS leads AgentOS (63 against 56 of 100), and on 20 unseen 50-session questions Mastra leads by one answer (19 against 18). See the full comparison chart on /evals/.',
   },
 ] as const;
 
 export default async function GmiPage({ params: { locale } }: Props) {
   const t = await getTranslations({ locale: locale as Locale, namespace: 'gmiPage' });
-  const tFooter = await getTranslations({ locale: locale as Locale, namespace: 'footer' });
-  const tNav = await getTranslations({ locale: locale as Locale, namespace: 'nav' });
   const prefix = locale === 'en' ? '' : `/${locale}`;
   const pageUrl = canonical(locale, '/gmi');
-  const faqItems = [
-    ...FAQ_ITEMS.slice(0, 4),
-    { q: t('faqGuardrailQ'), a: t('faqGuardrailA') },
-    FAQ_ITEMS[4],
-  ];
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -298,11 +220,12 @@ export default async function GmiPage({ params: { locale } }: Props) {
         url: pageUrl,
         image: 'https://agentos.sh/img/diagrams/gmi-architecture-blueprint.webp',
         datePublished: '2026-12-10',
-        dateModified: '2026-12-24',
+        dateModified: '2026-12-28',
         author: {
-          '@type': 'Person',
-          name: 'Johnny Dunn',
-          url: 'https://johnny.mov',
+          '@type': 'Organization',
+          '@id': 'https://frame.dev/#organization',
+          name: 'Framers Lab, Inc.',
+          url: 'https://frame.dev',
         },
         publisher: {
           '@type': 'Organization',
@@ -315,19 +238,6 @@ export default async function GmiPage({ params: { locale } }: Props) {
         },
       },
       {
-        '@type': 'SoftwareApplication',
-        name: 'AgentOS Generalized Mind Instances (GMIs)',
-        applicationCategory: 'DeveloperApplication',
-        operatingSystem: 'Cross-platform (Node.js / TypeScript)',
-        license: 'https://opensource.org/licenses/Apache-2.0',
-        url: pageUrl,
-        offers: {
-          '@type': 'Offer',
-          price: '0',
-          priceCurrency: 'USD',
-        },
-      },
-      {
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Home', item: canonical(locale, '/') },
@@ -336,7 +246,7 @@ export default async function GmiPage({ params: { locale } }: Props) {
       },
       {
         '@type': 'FAQPage',
-        mainEntity: faqItems.map((item) => ({
+        mainEntity: THREE_FAQ_ITEMS.map((item) => ({
           '@type': 'Question',
           name: item.q,
           acceptedAnswer: {
@@ -355,215 +265,81 @@ export default async function GmiPage({ params: { locale } }: Props) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      {/* Hero Section */}
-      <section className="relative border-b border-[var(--color-border-subtle)] pt-24 pb-14 sm:pt-28 sm:pb-16">
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(ellipse 75% 55% at 50% 0%, rgba(139,92,246,0.16) 0%, rgba(34,211,238,0.08) 45%, transparent 75%)',
-          }}
-          aria-hidden="true"
-        />
+      {/* 44px single-row capability strip directly below header */}
+      <CapabilityStrip active="gmi" />
 
-        <div className="relative z-10 mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <h1 className="text-4xl font-extrabold tracking-tight text-[var(--color-text-primary)] sm:text-5xl lg:text-[54px] leading-[1.08]">
+      {/* First screen (`COPY_AND_BLOG_AUDIT.md` Part 1 #3) */}
+      <section className="border-b border-[var(--color-border-primary)] pt-10 pb-12 lg:pt-14 lg:pb-16">
+        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
+          <h1 className="m-0 max-w-4xl text-[32px] lg:text-[48px] font-semibold leading-[1.12] tracking-[-0.02em] text-[var(--color-text-primary)]">
             {t('heroTitle')}
           </h1>
-          <p className="mt-5 max-w-3xl text-[18px] sm:text-[19px] leading-[1.68] text-[var(--color-text-secondary)]">
+          <p className="m-0 mt-3 max-w-3xl text-[18px] lg:text-[20px] leading-[1.5] text-[var(--color-text-secondary)]">
             {t('heroLead')}
           </p>
 
-          <div className="mt-7">
-            <HorizontalScrollStrip ariaLabel="GMI page actions" scrollClassName="pb-1">
-              <div className="flex flex-nowrap items-center gap-3">
-                <a
-                  href="https://docs.agentos.sh/features/personas"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg bg-[linear-gradient(135deg,#0e7490_0%,#6d28d9_52%,#a21caf_100%)] px-5 py-2.5 text-[15px] font-semibold text-white border border-white/15 shadow-[0_4px_18px_rgba(109,40,217,0.32)] hover:brightness-110 transition-all"
-                >
-                  <Users className="h-4 w-4" aria-hidden="true" />
-                  <span>{t('ctaDefaults')}</span>
-                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                </a>
-                <a
-                  href={`${prefix}/anti-gaslighting/`}
-                  className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-emerald-400 transition-colors"
-                >
-                  <ShieldCheck className="h-4 w-4 text-emerald-500" aria-hidden="true" />
-                  <span>{t('navGuardrails')}</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </a>
-                <a
-                  href={`${prefix}/evals/`}
-                  className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.16] bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
-                >
-                  <BookOpen className="h-4 w-4 text-[var(--color-text-link)]" aria-hidden="true" />
-                  <span>{t('ctaEvals')}</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </a>
-                <a
-                  href={`${prefix}/blog/ai-persona-continuity-paraphrase-recall-benchmark/`}
-                  className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.16] bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
-                >
-                  <FlaskConical className="h-4 w-4 text-[var(--color-text-link)]" aria-hidden="true" />
-                  <span>{t('ctaPersonaBenchmark')}</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </a>
-                <a
-                  href="https://docs.agentos.sh/architecture/gmi"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.16] bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
-                >
-                  <Brain className="h-4 w-4 text-[var(--color-text-link)]" aria-hidden="true" />
-                  <span>{t('ctaDocs')}</span>
-                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                </a>
-              </div>
-            </HorizontalScrollStrip>
-          </div>
-
-          {/* Single-row scrollable section jump bar */}
-          <div className="mt-7">
-            <HorizontalScrollStrip ariaLabel="GMI section navigation" scrollClassName="pb-1">
-              <nav
-                aria-label="On this page"
-                className="flex flex-nowrap items-center gap-x-6 text-[14.5px] font-medium text-[var(--color-text-secondary)]"
-              >
-                <a href="#personas" className="shrink-0 whitespace-nowrap hover:text-[var(--color-text-link)] transition-colors">
-                  {t('navPersonas')}
-                </a>
-                <a href="#architecture" className="shrink-0 whitespace-nowrap hover:text-[var(--color-text-link)] transition-colors">
-                  {t('navArchitecture')}
-                </a>
-                <a href="#memory" className="shrink-0 whitespace-nowrap hover:text-[var(--color-text-link)] transition-colors">
-                  {t('navMemory')}
-                </a>
-                <a href="#sizing" className="shrink-0 whitespace-nowrap hover:text-[var(--color-text-link)] transition-colors">
-                  {t('navSizing')}
-                </a>
-                <a href="#setup" className="shrink-0 whitespace-nowrap hover:text-[var(--color-text-link)] transition-colors">
-                  {t('navSetup')}
-                </a>
-                <a href="#research" className="shrink-0 whitespace-nowrap hover:text-[var(--color-text-link)] transition-colors">
-                  {t('navResearch')}
-                </a>
-                <a href="#faq" className="shrink-0 whitespace-nowrap hover:text-[var(--color-text-link)] transition-colors">
-                  {t('navFaq')}
-                </a>
-              </nav>
-            </HorizontalScrollStrip>
-          </div>
-
-          {/* Ecosystem Proof Strip */}
-          <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {PROOF_METRICS.map((item) => (
-              <div
-                key={item.labelKey}
-                className="rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-4 sm:p-5"
-              >
-                <div className="brand-gradient-text text-2xl font-extrabold tracking-tight">
-                  {item.value}
-                </div>
-                <div className="mt-1 text-[15px] font-bold text-[var(--color-text-primary)]">
-                  {t(item.labelKey)}
-                </div>
-                <p className="mt-1.5 text-[14px] leading-snug text-[var(--color-text-secondary)]">
-                  {t(item.detailKey)}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Section 1: Persistent AI Personas & Market Applications */}
-      <section
-        id="personas"
-        className="mx-auto max-w-5xl scroll-mt-24 px-4 py-14 sm:px-6 sm:py-16 lg:px-8"
-      >
-        <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
-          {t('personasHeading')}
-        </h2>
-        <p className="mt-3 max-w-3xl text-[16.5px] leading-relaxed text-[var(--color-text-secondary)]">
-          {t('personasLead')}
-        </p>
-
-        <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2">
-          {PERSONA_PILLARS.map((pillar) => {
-            const Icon = pillar.icon;
-            return (
-              <div
-                key={pillar.title}
-                className="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-5 sm:p-6"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-cyan-400/30 bg-cyan-400/10 text-[var(--color-text-link)]">
-                    <Icon className="h-5 w-5" aria-hidden="true" />
-                  </div>
-                  <h3 className="text-[18px] font-bold text-[var(--color-text-primary)]">
-                    {pillar.title}
-                  </h3>
-                </div>
-                <p className="mt-3 text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
-                  {pillar.body}
-                </p>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Production Ecosystem Applications */}
-        <h3 className="mt-12 text-2xl font-bold text-[var(--color-text-primary)]">
-          {t('ecosystemHeading')}
-        </h3>
-        <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-3">
-          {MARKET_USE_CASES.map((uc) => (
-            <div
-              key={uc.category}
-              className="flex flex-col justify-between rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] p-5"
+          <div className="mt-6 flex flex-wrap items-center gap-2.5">
+            <a
+              href="#setup"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-[4px] border border-[var(--color-accent-primary)] bg-[var(--color-accent-primary)] px-4 py-2 text-[15px] font-semibold text-[var(--ao-accent-ink)] transition-opacity duration-[120ms] hover:opacity-90"
             >
-              <div>
-                <div className="text-[13px] font-semibold uppercase tracking-wider text-[var(--color-text-link)]">
-                  {uc.category}
-                </div>
-                <h4 className="mt-1.5 text-[18px] font-bold text-[var(--color-text-primary)]">
-                  {uc.product}
-                </h4>
-                <p className="mt-2.5 text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">
-                  {uc.body}
-                </p>
-              </div>
-              <a
-                href={uc.external ? uc.href : `${prefix}${uc.href}`}
-                target={uc.external ? '_blank' : undefined}
-                rel={uc.external ? 'noopener noreferrer' : undefined}
-                className="mt-4 inline-flex items-center gap-1.5 text-[14.5px] font-semibold text-[var(--color-text-link)] hover:underline"
-              >
-                <span>{t('explorePrefix')} {uc.product}</span>
-                {uc.external ? (
-                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                ) : (
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                )}
-              </a>
-            </div>
-          ))}
+              <span>Create your first persona</span>
+              <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+            </a>
+            <a
+              href="#architecture"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-[4px] border border-[var(--ao-edge)] bg-[var(--color-background-secondary)] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] transition-colors duration-[120ms] hover:border-[var(--color-accent-primary)] hover:bg-[var(--color-background-tertiary)]"
+            >
+              <span>See the architecture</span>
+            </a>
+          </div>
+
+          <p className="m-0 mt-5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[15px] text-[var(--color-text-secondary)]">
+            <span>SQLite or Postgres</span>
+            <span aria-hidden="true">·</span>
+            <span>Apache-2.0</span>
+            <span aria-hidden="true">·</span>
+            <span>Works with {RUNTIME_COUNTS.llmProviders} model providers</span>
+          </p>
         </div>
       </section>
 
-      {/* Section 2: 7-Layer GMI Architecture */}
+      {/* Section 1 (moved up to second place per `DECISIONS.md` 5.3): #setup */}
+      <section
+        id="setup"
+        className="scroll-mt-24 border-b border-[var(--color-border-primary)] py-14 lg:py-[88px]"
+      >
+        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
+          <h2 className="m-0 text-[24px] lg:text-[28px] font-semibold leading-[1.25] tracking-[-0.015em] text-[var(--color-text-primary)]">
+            {t('setupHeading')}
+          </h2>
+          <p className="m-0 mt-2 max-w-3xl text-[18px] leading-[1.6] text-[var(--color-text-secondary)]">
+            Point <code className="font-mono text-[15px]">souledAgent()</code> at a folder containing{' '}
+            <code className="font-mono text-[15px]">SOUL.md</code> and attach SQLite or Postgres
+            memory. Each <code className="font-mono text-[15px]">session()</code> keeps its own
+            history and checks disputed claims about earlier chats.
+          </p>
+
+          <div className="mt-6">
+            <CodeSnippet
+              code={GMI_CONFIG_CODE}
+              language="typescript"
+              filename="persistent-gmi-persona.ts"
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* Section 2: #architecture ("Seven concentric layers", flat, both modes) */}
       <section
         id="architecture"
-        className="scroll-mt-24 border-y border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] py-14 sm:py-16"
+        className="scroll-mt-24 border-b border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] py-14 lg:py-[88px]"
       >
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
+        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
+          <h2 className="m-0 text-[24px] lg:text-[28px] font-semibold leading-[1.25] tracking-[-0.015em] text-[var(--color-text-primary)]">
             {t('archHeading')}
           </h2>
-          <p className="mt-3 max-w-3xl text-[16.5px] leading-relaxed text-[var(--color-text-secondary)]">
+          <p className="m-0 mt-2 max-w-3xl text-[18px] leading-[1.6] text-[var(--color-text-secondary)]">
             {t('archLead')}
           </p>
 
@@ -571,181 +347,196 @@ export default async function GmiPage({ params: { locale } }: Props) {
         </div>
       </section>
 
-      {/* Section 3: Cognitive Memory Architecture & Companion Guardrail / Eval Cross-Links */}
+      {/* Section 3: #personas (One section with a real persona file and what changes in the agent) */}
       <section
-        id="memory"
-        className="mx-auto max-w-5xl scroll-mt-24 px-4 py-14 sm:px-6 sm:py-16 lg:px-8"
+        id="personas"
+        className="scroll-mt-24 border-b border-[var(--color-border-primary)] py-14 lg:py-[88px]"
       >
-        <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
-          {t('memoryHeading')}
-        </h2>
-        <p className="mt-3 max-w-3xl text-[16.5px] leading-relaxed text-[var(--color-text-secondary)]">
-          AgentOS pairs eight research-backed cognitive mechanisms (Ebbinghaus decay, 7-slot working
-          memory, reconsolidation, retrieval-induced forgetting, and associative MemoryGraph links)
-          with modular retrieval lanes. Start with fast local semantic recall, add embedded SQLite
-          FTS5 hybrid search and cross-encoder reranking for exact names and dates, or activate
-          full entity and Louvain community GraphRAG as deployed on{' '}
-          <a
-            href="https://wilds.ai"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-semibold text-[var(--color-text-link)] hover:underline"
-          >
-            Wilds.ai
-          </a>
-          .
-        </p>
+        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
+          <h2 className="m-0 text-[24px] lg:text-[28px] font-semibold leading-[1.25] tracking-[-0.015em] text-[var(--color-text-primary)]">
+            What a SOUL.md character file changes in the agent
+          </h2>
+          <p className="m-0 mt-2 max-w-3xl text-[18px] leading-[1.6] text-[var(--color-text-secondary)]">
+            A persona is a plain Markdown file with a YAML header. Traits and mood vectors alter
+            working-memory slots, retrieval weights, and how readily the agent yields under
+            conversational pressure.
+          </p>
 
-        <GmiHybridPipelineSvg />
-
-        <div className="mt-8">
-          <HorizontalScrollStrip
-            ariaLabel="Cognitive memory architecture subsystems table"
-            scrollClassName="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)]"
-          >
-            <table className="w-full min-w-[680px] border-collapse text-left text-[15px]">
-              <thead>
-                <tr className="border-b border-[var(--color-border-subtle)] bg-[var(--color-background-tertiary)]">
-                  <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">
-                    Memory Subsystem
-                  </th>
-                  <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">
-                    Core Mechanism
-                  </th>
-                  <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">
-                    Production Role
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[var(--color-border-subtle)]">
-                {MEMORY_CAPABILITIES.map((row) => (
-                  <tr key={row.subsystem} className="align-top">
-                    <td className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">
-                      {row.subsystem}
-                    </td>
-                    <td className="px-4 py-3.5 text-[var(--color-text-secondary)]">
-                      {row.mechanism}
-                    </td>
-                    <td className="px-4 py-3.5 text-[var(--color-text-secondary)]">{row.role}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </HorizontalScrollStrip>
-        </div>
-
-        {/* Focused Cross-Link Cards to Dedicated Guardrail & Evals Pages */}
-        <div id="guardrails" className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 scroll-mt-28">
-          <div className="flex flex-col justify-between rounded-2xl border border-emerald-500/35 bg-[linear-gradient(155deg,rgba(16,185,129,0.08)_0%,rgba(14,116,144,0.05)_100%)] p-6">
+          <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
             <div>
-              <div className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
-                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                <span>{tFooter('antiGaslighting')}</span>
-              </div>
-              <h3 className="mt-2 text-xl font-bold text-[var(--color-text-primary)]">
-                {t('guardrailsHeading')}
-              </h3>
-              <p className="mt-2.5 text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
-                {t('guardrailsLead')}
-              </p>
+              <CodeSnippet
+                code={SOUL_MD_EXAMPLE}
+                language="yaml"
+                filename="agent-workspace/SOUL.md"
+              />
             </div>
-            <div className="mt-5">
-              <a
-                href={`${prefix}/anti-gaslighting/`}
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[linear-gradient(135deg,#059669_0%,#0e7490_60%,#6d28d9_100%)] px-4 py-2 text-[14.5px] font-semibold text-white hover:brightness-110 transition-all"
-              >
-                <span>{t('guardrailCtaDocs')}</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </a>
+
+            <div className="divide-y divide-[var(--color-border-primary)] rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)]">
+              {PERSONA_EFFECT_ROWS.map((item) => (
+                <div key={item.field} className="p-4 sm:p-5">
+                  <div className="font-mono text-[15px] font-semibold text-[var(--color-text-primary)]">
+                    {item.field}
+                  </div>
+                  <p className="m-0 mt-1 text-[15px] leading-[1.5] text-[var(--color-text-secondary)]">
+                    {item.effect}
+                  </p>
+                </div>
+              ))}
             </div>
           </div>
 
+          <p className="m-0 mt-6 text-[16px] leading-[1.6] text-[var(--color-text-secondary)]">
+            We use GMIs in our own products:{' '}
+            <a
+              href="https://wilds.ai"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-[var(--color-text-link)] hover:underline underline-offset-4"
+            >
+              Wilds.ai
+            </a>{' '}
+            for interactive characters and world lore, and{' '}
+            <a
+              href="https://paracosm.agentos.sh"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-[var(--color-text-link)] hover:underline underline-offset-4"
+            >
+              Paracosm
+            </a>{' '}
+            for cohorts of digital twins that playtest software and compare simulated futures.
+          </p>
+        </div>
+      </section>
+
+      {/* Section 4: #memory (zero uppercase eyebrow labels; #guardrails merged as two sentences + link; links directly to /evals/#competitors) */}
+      <section
+        id="memory"
+        className="scroll-mt-24 border-b border-[var(--color-border-primary)] py-14 lg:py-[88px]"
+      >
+        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
+          <h2 className="m-0 text-[24px] lg:text-[28px] font-semibold leading-[1.25] tracking-[-0.015em] text-[var(--color-text-primary)]">
+            {t('memoryHeading')}
+          </h2>
+          <p className="m-0 mt-2 max-w-3xl text-[18px] leading-[1.6] text-[var(--color-text-secondary)]">
+            Start with dense vector recall in SQLite or Postgres, add local lexical search and
+            cross-encoder reranking for exact names and dates, or turn on GraphRAG entity and
+            Louvain community summaries for large document sets.
+          </p>
+
+          <GmiHybridPipelineSvg />
+
+          <div className="mt-8">
+            <HorizontalScrollStrip
+              ariaLabel="Cognitive memory architecture subsystems table"
+              scrollClassName="rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)]"
+            >
+              <table className="w-full min-w-[640px] border-collapse text-left text-[15px]">
+                <thead>
+                  <tr className="border-b border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)]">
+                    <th scope="col" className="px-4 py-3 font-semibold text-[var(--color-text-primary)]">
+                      Subsystem
+                    </th>
+                    <th scope="col" className="px-4 py-3 font-semibold text-[var(--color-text-primary)]">
+                      Mechanism
+                    </th>
+                    <th scope="col" className="px-4 py-3 font-semibold text-[var(--color-text-primary)]">
+                      Role
+                    </th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--color-border-primary)]">
+                  {MEMORY_CAPABILITIES.map((row) => (
+                    <tr key={row.subsystem} className="align-top">
+                      <th scope="row" className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">
+                        {row.subsystem}
+                      </th>
+                      <td className="px-4 py-3.5 text-[var(--color-text-secondary)]">
+                        {row.mechanism}
+                      </td>
+                      <td className="px-4 py-3.5 text-[var(--color-text-secondary)]">{row.role}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </HorizontalScrollStrip>
+          </div>
+
+          {/* Merged #guardrails + link to /evals/#competitors (`DECISIONS.md` 5.3) */}
           <div
-            id="research"
-            className="flex flex-col justify-between rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-6 scroll-mt-28"
+            id="guardrails"
+            className="mt-8 scroll-mt-24 border-t border-[var(--color-border-primary)] pt-6 space-y-3 text-[18px] leading-[1.6] text-[var(--color-text-secondary)]"
           >
-            <div>
-              <div className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-[var(--color-text-link)]">
-                <FlaskConical className="h-4 w-4" aria-hidden="true" />
-                <span>{tFooter('evals')}</span>
-              </div>
-              <h3 className="mt-2 text-xl font-bold text-[var(--color-text-primary)]">
-                {t('paperTitle')}
-              </h3>
-              <p className="mt-2.5 text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
-                {t('paperSummary')}
-              </p>
-            </div>
-            <div className="mt-5 flex flex-wrap items-center gap-2.5">
-              <a
-                href={`${prefix}/evals/#sizing`}
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.16] bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-[14.5px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
+            <p className="m-0 max-w-3xl">
+              Every <code className="font-mono text-[15px] text-[var(--color-text-primary)]">gmi()</code>{' '}
+              session with memory runs the false-claim check by default. When a user claims
+              something was agreed in an earlier chat, it looks the claim up in stored history and
+              questions it in the reply (27 of 32 false claims questioned on{' '}
+              <code className="font-mono text-[15px] text-[var(--color-text-primary)]">gpt-4o-mini</code>,
+              against 2 of 32 with the check off).
+            </p>
+            <div className="flex flex-wrap items-center gap-6 text-[15px] font-semibold">
+              <Link
+                href={`${prefix}/anti-gaslighting/` as Route}
+                className="inline-flex items-center gap-1.5 text-[var(--color-text-link)] hover:underline underline-offset-4"
               >
-                <span>{t('ctaEvals')}</span>
+                <span>How the false-claim check works</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </a>
-              <a
-                href={`${prefix}/blog/ai-persona-continuity-paraphrase-recall-benchmark/`}
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.16] bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-[14.5px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
+              </Link>
+              <Link
+                href={`${prefix}/evals/#competitors` as Route}
+                className="inline-flex items-center gap-1.5 text-[var(--color-text-link)] hover:underline underline-offset-4"
               >
-                <BookOpen className="h-4 w-4 text-[var(--color-text-link)]" aria-hidden="true" />
-                <span>{t('ctaPersonaBenchmark')}</span>
+                <span>Compare recall, speed and cost against Mastra, ElizaOS and Mem0</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </a>
-              <a
-                href="https://github.com/framerslab/agentos-bench/tree/master/src/benchmarks/persona"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.16] bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-[14px] font-semibold text-[var(--color-text-secondary)] hover:border-[var(--color-accent-primary)] hover:text-[var(--color-text-primary)] transition-colors"
-              >
-                <Github className="h-4 w-4" aria-hidden="true" />
-                <span>{t('ctaPersonaHarness')}</span>
-                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-              </a>
+              </Link>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Section 4: 3-Tier GMI Production Sizing Ladder */}
+      {/* Section 5: #sizing (3-tier production sizing ladder using DECISIONS.md Section 2 figures) */}
       <section
         id="sizing"
-        className="scroll-mt-24 border-y border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] py-14 sm:py-16"
+        className="scroll-mt-24 border-b border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] py-14 lg:py-[88px]"
       >
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
+        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
+          <h2 className="m-0 text-[24px] lg:text-[28px] font-semibold leading-[1.25] tracking-[-0.015em] text-[var(--color-text-primary)]">
             {t('sizingLadderHeading')}
           </h2>
-          <p className="mt-3 max-w-3xl text-[16.5px] leading-relaxed text-[var(--color-text-secondary)]">
-            {t('sizingLadderLead')}
+          <p className="m-0 mt-2 max-w-3xl text-[18px] leading-[1.6] text-[var(--color-text-secondary)]">
+            A 16-turn multi-session GMI chat on{' '}
+            <code className="font-mono text-[15px] text-[var(--color-text-primary)]">gpt-4o-mini</code>{' '}
+            costs $0.0094 with the history check on ($0.0078 without it) and questions 27 of 32
+            false claims. Pick a monthly budget tier to match your traffic and retrieval depth.
           </p>
 
           <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
             {SIZING_TIERS.map((item) => (
               <div
                 key={item.tierKey}
-                className={`flex flex-col justify-between rounded-2xl border p-5 sm:p-6 ${
+                className={`flex flex-col justify-between rounded-lg border p-5 sm:p-6 ${
                   item.highlight
-                    ? 'border-emerald-500/45 bg-[linear-gradient(160deg,rgba(16,185,129,0.09)_0%,rgba(14,116,144,0.06)_100%)] shadow-lg'
-                    : 'border-[var(--color-border-subtle)] bg-[var(--color-background-card)]'
+                    ? 'border-[var(--color-accent-primary)] bg-[var(--color-background-primary)]'
+                    : 'border-[var(--color-border-primary)] bg-[var(--color-background-primary)]'
                 }`}
               >
                 <div>
                   <div className="flex items-baseline justify-between gap-2">
-                    <h3 className="text-[19px] font-bold text-[var(--color-text-primary)]">
+                    <h3 className="m-0 text-[18px] font-semibold text-[var(--color-text-primary)]">
                       {t(item.tierKey)}
                     </h3>
-                    <span className="brand-gradient-text text-[17px] font-extrabold tracking-tight">
+                    <span className="font-mono text-[16px] font-semibold text-[var(--color-accent-primary)] tabular-nums">
                       {t(item.budgetKey)}
                     </span>
                   </div>
-                  <div className="mt-3 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] px-3 py-2 font-mono text-[13.5px] font-semibold text-[var(--color-text-primary)]">
+                  <div className="mt-3 rounded-[4px] border border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)] px-3 py-2 font-mono text-[14px] text-[var(--color-text-primary)]">
                     {t(item.configKey)}
                   </div>
-                  <p className="mt-3 text-[14.5px] font-semibold text-[var(--color-text-link)]">
+                  <p className="m-0 mt-3 text-[15px] font-semibold text-[var(--color-text-primary)]">
                     {t(item.stackKey)}
                   </p>
-                  <p className="mt-2.5 text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">
+                  <p className="m-0 mt-2 text-[15px] leading-[1.5] text-[var(--color-text-secondary)]">
                     {t(item.bestForKey)}
                   </p>
                 </div>
@@ -755,107 +546,55 @@ export default async function GmiPage({ params: { locale } }: Props) {
         </div>
       </section>
 
-      {/* Section 5: TypeScript SDK Quickstart */}
-      <section
-        id="setup"
-        className="mx-auto max-w-5xl scroll-mt-24 px-4 py-14 sm:px-6 sm:py-16 lg:px-8"
-      >
-        <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
-          {t('setupHeading')}
-        </h2>
-        <p className="mt-3 max-w-3xl text-[16.5px] leading-relaxed text-[var(--color-text-secondary)]">
-          Launch a stateful persona with{' '}
-          <code className="rounded bg-slate-200/70 dark:bg-white/10 px-1.5 py-0.5 font-mono text-[14.5px]">
-            souledAgent({'{ runtime: "gmi", memory }'})
-          </code>{' '}
-          and named user sessions, or run multi-persona streaming orchestration directly through{' '}
-          <code className="rounded bg-slate-200/70 dark:bg-white/10 px-1.5 py-0.5 font-mono text-[14.5px]">
-            AgentOS.create()
-          </code>
-          .
-        </p>
-
-        <div className="mt-8 grid grid-cols-1 gap-6">
-          <CodeSnippet
-            code={GMI_CONFIG_CODE}
-            language="typescript"
-            filename="persistent-gmi-persona.ts"
-          />
-          <CodeSnippet
-            code={RUNTIME_STREAM_CODE}
-            language="typescript"
-            filename="agentos-gmi-stream.ts"
-          />
-        </div>
-      </section>
-
-      {/* Section 6: FAQ */}
+      {/* Section 6: #faq (Three questions, folded in served HTML, plus one-line #research footer note) */}
       <section
         id="faq"
-        className="scroll-mt-24 border-t border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] py-14 sm:py-16"
+        className="scroll-mt-24 py-14 lg:py-[88px]"
       >
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
+        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
+          <h2 className="m-0 text-[24px] lg:text-[28px] font-semibold leading-[1.25] tracking-[-0.015em] text-[var(--color-text-primary)]">
             {t('faqHeading')}
           </h2>
-          <div className="mt-6 space-y-4">
-            {faqItems.map((item) => (
-              <div
-                key={item.q}
-                className="rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-5 sm:p-6"
-              >
-                <h3 className="text-[18px] font-bold text-[var(--color-text-primary)]">{item.q}</h3>
-                <p className="mt-2 text-[15.5px] leading-relaxed text-[var(--color-text-secondary)]">
+
+          <div className="mt-6 divide-y divide-[var(--color-border-primary)] border-y border-[var(--color-border-primary)]">
+            {THREE_FAQ_ITEMS.map((item) => (
+              <details key={item.q} className="py-4 group">
+                <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-4 text-[18px] font-semibold text-[var(--color-text-primary)]">
+                  <span>{item.q}</span>
+                  <span
+                    aria-hidden="true"
+                    className="shrink-0 font-mono text-[20px] text-[var(--color-text-secondary)] transition-transform duration-[120ms] group-open:rotate-45"
+                  >
+                    +
+                  </span>
+                </summary>
+                <p className="m-0 mt-2 max-w-3xl pb-1 text-[16px] leading-[1.6] text-[var(--color-text-secondary)]">
                   {item.a}
                 </p>
-              </div>
+              </details>
             ))}
           </div>
 
-          <div className="mt-10">
-            <HorizontalScrollStrip ariaLabel={t('navArchitecture')} scrollClassName="pb-1">
-              <div className="flex flex-nowrap items-center gap-3">
-                <a
-                  href={`${prefix}/anti-gaslighting/`}
-                  className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-emerald-400 transition-colors"
-                >
-                  <ShieldCheck className="h-4 w-4 text-emerald-500" aria-hidden="true" />
-                  <span>{tFooter('antiGaslighting')}</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </a>
-                <a
-                  href={`${prefix}/features/`}
-                  className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
-                >
-                  <Layers className="h-4 w-4 text-[var(--color-text-link)]" aria-hidden="true" />
-                  <span>{tNav('features')}</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </a>
-                <a
-                  href="https://docs.agentos.sh/architecture/gmi"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
-                >
-                  <span>{t('ctaDocs')}</span>
-                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                </a>
-                <a
-                  href="https://github.com/framerslab/agentos"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
-                >
-                  <Github className="h-4 w-4" aria-hidden="true" />
-                  <span>framerslab/agentos</span>
-                </a>
-              </div>
-            </HorizontalScrollStrip>
-          </div>
+          <p
+            id="research"
+            className="m-0 mt-6 scroll-mt-24 text-[15px] leading-[1.5] text-[var(--color-text-secondary)]"
+          >
+            Framers Lab is preparing a technical paper on Generalized Mind Instances for 2027,
+            alongside reproducible Apache-2.0 benchmarks in{' '}
+            <a
+              href="https://github.com/framerslab/agentos-bench"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-mono text-[14px] text-[var(--color-text-link)] hover:underline underline-offset-4"
+            >
+              framerslab/agentos-bench <ExternalLink className="inline h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+            .
+          </p>
+
+          <HomeBottomInstallRow />
         </div>
       </section>
-
-      <CTASection />
     </div>
   );
 }

@@ -1,7 +1,7 @@
 ---
 title: "Adaptive vs. emergent behavior in AI agents"
 date: "2026-04-12"
-updated: "2026-12-20"
+updated: "2026-12-28"
 excerpt: "A support bot starts sending a different article. A simulated research group writes a tool. We show which records you’d need to explain the change."
 author: "AgentOS Team"
 category: "Engineering"
@@ -10,7 +10,7 @@ image: "/img/blog/og/adaptive-vs-emergent.png"
 keywords: "adaptive agents, emergent behavior, agent feedback, tool creation, AgentOS"
 ---
 
-Imagine you run a support desk. Two articles cover the same error. After a few weeks you notice your agent has started sending the shorter one first.
+Say you run a support desk with two articles that cover the same error. After a few weeks you notice your agent has started sending the shorter one first.
 
 If you can trace that change to feedback on resolved tickets, you have an example of *adaptive* behavior. Say the search log used to put a guide to network settings ahead of a page about an expired password. After enough users mark the password answer helpful, the next search puts that page first. Both articles were there the whole time.
 
@@ -20,9 +20,9 @@ AgentOS can record a change in one agent’s traits. If you’re looking for a p
 
 ## Adaptive Intelligence
 
-In the support example, you can check the ranking before and after the feedback came in. Both articles were available to the agent the whole time.
+In the support example, you can check the ranking before and after the feedback came in.
 
-### How It Works in AgentOS
+### How one AgentOS agent changes
 
 We model agent personality with the [HEXACO six-factor model](https://hexaco.org/hexaco-inventory), a psychometric framework validated across [psycholexical studies in seven languages](https://doi.org/10.1037/0022-3514.86.2.356) ([Ashton & Lee, 2007](https://doi.org/10.1177/1088868306294907)). A 2025 study [surveyed 310 GPT-4-powered agents](https://arxiv.org/abs/2508.00742) and found a coherent personality structure in their answers, in [partial alignment with the HEXACO framework](https://arxiv.org/html/2508.00742). The same survey produced different profiles on other models.
 
@@ -43,7 +43,14 @@ With `persistWithDecay`, the first adaptation of each UTC day reduces the streng
 | Source confidence decay | Source monitoring framework | Confidence in memory source degrades faster than content |
 | Emotion regulation | Process model of emotion regulation (Gross, 1998) | High-arousal memories are reappraised to a lower intensity during consolidation, and the ones still over the threshold are suppressed |
 
-Every trace decays along an [Ebbinghaus forgetting curve](https://pmc.ncbi.nlm.nih.gov/articles/PMC4492928/), S(t) = S₀ · e^(-Δt / stability). Each successful retrieval raises the trace's stability. Traces can be episodic, semantic, procedural, prospective or relational. A slot-based [working memory](https://docs.agentos.sh/features/memory-system-overview) holds the traces in focus. It has 7 slots by default. High Openness adds one and high Conscientiousness removes one. Two optional passes move material between levels. With an LLM configured for the first pass, an observer pulls notes from the conversation and a reflector turns them into long-term traces. With consolidation, a memory graph and an LLM configured, a background pass groups related episodic traces and summarizes each cluster into a semantic trace. For two other approaches to organizing memories, see [Memory Bear](https://arxiv.org/html/2512.20651) and [SuperLocalMemory](https://arxiv.org/html/2604.04514).
+Every trace fades along an [Ebbinghaus forgetting curve](https://pmc.ncbi.nlm.nih.gov/articles/PMC4492928/), and each successful retrieval makes it more stable. For two other approaches to organizing memories, see [Memory Bear](https://arxiv.org/html/2512.20651) and [SuperLocalMemory](https://arxiv.org/html/2604.04514).
+
+<details>
+<summary>Decay formula, trace types, working-memory slots, and consolidation passes</summary>
+
+Trace strength follows `S(t) = S₀ · e^(-Δt / stability)`, and traces can be episodic, semantic, procedural, prospective or relational. A slot-based [working memory](https://docs.agentos.sh/features/memory-system-overview) holds 7 traces in focus by default (high Openness adds one slot and high Conscientiousness removes one). Two optional LLM passes move material between levels: An observer pulls notes from the conversation for a reflector to turn into long-term traces, and when consolidation and a memory graph are configured, a background pass groups related episodic traces into semantic summaries.
+
+</details>
 
 A GMI runs the metaprompts defined in its persona. They can run every few turns, when working memory carries a flag, or on sentiment events such as user frustration, confusion, or low engagement if the persona enables sentiment tracking. A metaprompt response can update the GMI's mood, its estimates of the user's skill and the task's complexity, and its working-memory notes. Those are the only fields a metaprompt can change. The prompt engine uses that state to build the next turn's prompt. See the [system architecture docs](https://docs.agentos.sh/architecture/system-architecture) for the details.
 
@@ -55,9 +62,9 @@ A GMI runs the metaprompts defined in its persona. They can run every few turns,
 
 In a group of agents, emergence is behavior that develops through their interactions without an explicit instruction for it in any one agent. Researchers have studied this in [evolutionary game theory models](https://arxiv.org/abs/2205.07369).
 
-### How It Works in AgentOS
+### How a group of agents builds a tool
 
-**Multi-agent coordination.** The [Agency API](https://docs.agentos.sh/features/agency-api) supports [6 coordination strategies](https://docs.agentos.sh/features/agency-collaboration):
+**Multi-agent coordination.** The [Agency API](https://docs.agentos.sh/features/agency-api) supports [7 coordination strategies](https://docs.agentos.sh/features/agency-collaboration):
 
 | Strategy | Description | When to Use |
 |----------|-------------|-------------|
@@ -67,28 +74,29 @@ In a group of agents, emergence is behavior that develops through their interact
 | Review loop | A producer and a reviewer iterate until the reviewer approves or `maxRounds` (default 3) runs out | Content creation, code review |
 | Hierarchical | Manager delegates to specialized workers | Complex decomposed tasks |
 | Graph (DAG) | Each agent starts once the agents it `dependsOn` have finished, with their outputs as context | Multi-step workflows with prerequisites |
+| Panel | Independent seats evaluate an input separately and combine structured verdicts | Multi-seat evaluations and reviews |
 
-In a sequential chain, each agent gets the previous agent's answer. In a graph, it gets the answers from its predecessors. In a review loop, the producer gets the reviewer's feedback and the loop can continue until the reviewer approves. The loop defines how the feedback gets back to the producer. When a Researcher and a Critic use it, neither has a programmed verification protocol. That protocol takes shape in the feedback and revisions across turns.
+In a sequential chain, each agent gets the previous agent's answer. In a graph, it gets the answers from its predecessors. In a review loop, the producer gets the reviewer's feedback and the loop can continue until the reviewer approves or `maxRounds` runs out. Suppose a Researcher and a Critic use it, and neither has been given a way to verify claims. To see whether one developed, read the feedback and revisions across turns.
 
 **Runtime tool forging.** When an agent encounters a task that no existing tool handles, it calls `forge_tool` to create one at runtime. [Two creation modes](https://docs.agentos.sh/features/emergent-capabilities) exist:
 
 - **Compose mode** chains calls to existing tools. Each call can still have side effects.
 - **Sandbox mode**: generates new JavaScript and runs it under a wall-clock timeout, by default in a `node:vm` context that measures memory without capping it (the optional QuickJS executor isolates the code and caps its memory)
 
-An [`EmergentJudge`](https://docs.agentos.sh/api/classes/EmergentJudge) (LLM-as-judge) reviews safety and correctness before activation. This addresses [runtime security concerns](https://www.ibm.com/think/insights/agentic-ai-runtime-security) that IBM identifies as a distinct risk profile for agentic AI systems.
+An [`EmergentJudge`](https://docs.agentos.sh/api/classes/EmergentJudge) (LLM-as-judge) reviews safety and correctness before activation. IBM describes [runtime security](https://www.ibm.com/think/insights/agentic-ai-runtime-security) as a distinct risk for agentic AI systems, and this review is one check against it.
 
 **Tiered trust promotion.** Forged tools start at `session` scope and move to `agent` scope after consistent use. That's as far as automatic promotion goes. To move a tool to the `shared` tier, the host promotes it through the registry. The [`EmergentToolRegistry`](https://docs.agentos.sh/api/classes/EmergentToolRegistry) tracks usage counts, confidence scores, and judge verdicts. Automatic promotion from `session` to `agent` requires at least five uses and a success rate of at least 0.8 (the defaults), plus approval from a two-judge panel. The registry's `promote()` call moves a tool to `shared` without running a judge and takes an optional `approvedBy` label.
 
-Imagine a [team of three agents](https://docs.agentos.sh/features/agency-api) reviewing research on quantum error correction. The planner splits up the work. The researcher needs to parse arXiv abstracts, so it proposes `parse_arxiv_abstract`. That tool chains `web_search` and `generate_text`. The judge approves it for the session.
+This example follows one forged tool through the promotion rules above. A planner, a researcher and a critic are reviewing papers, and the researcher has no tool that reads an arXiv abstract. Take a [team of three agents](https://docs.agentos.sh/features/agency-api) reviewing research on quantum error correction: The planner splits up the work, and the researcher proposes `parse_arxiv_abstract`, which chains `web_search` and `generate_text`. The judge approves it for the session.
 
 The critic can read the researcher’s output. Calling the function itself would require access to it. After five uses with a success rate of at least 0.8, a two-judge panel can approve promotion to agent scope. The host controls sharing beyond that agent.
 
-## The Design Tradeoff
+## Where AgentOS sets the limits
 
 AgentOS layers both:
 
 - **Adaptive mechanisms constrain individual agents.** [HEXACO personality](https://docs.agentos.sh/features/cognitive-memory-guide) with a per-session budget on trait changes, cost guards, and circuit breakers keep each agent operating within defined boundaries.
-- **Emergent mechanisms enable collective capability.** Outputs handed between the agents of an agency, inter-agent messaging, and runtime tool forging let groups of agents produce behaviors that no single agent was programmed to exhibit.
+- **Emergent mechanisms enable collective capability.** Outputs handed between the agents of an agency, inter-agent messaging, and runtime tool forging give a group of agents ways to change how it works during a run.
 
 The judge gate, the sandbox's static checks and timeout, and the promotion rules determine which forged tools can run and which can persist. For personality changes, the runtime caps each trait's adjustment per session. With a storage adapter, it records each change and its stated reason.
 
@@ -96,7 +104,7 @@ The judge gate, the sandbox's static checks and timeout, and the promotion rules
 
 ### Is "adaptive" just another word for fine-tuning?
 
-The runtime can update personality traits and the state it uses for the next prompt. The caps in the budget example stay where you set them. The model weights stay fixed too.
+No. The model weights stay fixed. The runtime updates personality traits and the state it uses to build the next prompt, within the caps you set.
 
 ### How do I know whether a tool was forged or hand-authored?
 

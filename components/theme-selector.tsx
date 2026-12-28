@@ -167,8 +167,9 @@ export function ThemeSelector() {
     <div className="relative" ref={dropdownRef}>
       <button
         ref={triggerRef}
+        type="button"
         onClick={toggle}
-        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--color-border-subtle)] bg-white/60 dark:bg-white/[0.04] text-slate-700 transition-colors hover:border-[var(--color-accent-primary)] dark:text-slate-200"
+        className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-[var(--ao-edge)] bg-[var(--color-background-secondary)] text-[var(--color-text-primary)] transition-colors duration-[120ms] hover:border-[var(--color-accent-primary)]"
         aria-label="Select theme"
         aria-expanded={isOpen}
       >
@@ -207,7 +208,7 @@ export function ThemeSelector() {
                     <div className="text-[14.5px] font-semibold truncate text-slate-900 dark:text-white">
                       {theme.name}
                     </div>
-                    <div className="text-[13.5px] text-slate-700 dark:text-slate-300 truncate">
+                    <div className="text-[14px] text-slate-700 dark:text-slate-300 truncate">
                       {theme.description}
                     </div>
                   </div>
@@ -232,7 +233,7 @@ export function ThemeSelector() {
             })}
           </div>
 
-          <div className="shrink-0 border-t border-slate-200 bg-slate-50 px-3 py-2 text-[13.5px] text-slate-700 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-200">
+          <div className="shrink-0 border-t border-slate-200 bg-slate-50 px-3 py-2 text-[14px] text-slate-700 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-200">
             <div className="flex items-center gap-1.5">
               <Monitor className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>{t('footerDefault')}</span>

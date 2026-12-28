@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Inter } from 'next/font/google';
+import { Inter, JetBrains_Mono } from 'next/font/google';
 import '../styles/tokens.css';
 import './globals.css';
 import { defaultLocale } from '../i18n';
@@ -12,6 +12,11 @@ import DiagramZoom from '../components/DiagramZoom';
 // contributor on the hero). next/font's auto adjustFontFallback also
 // generates a metric-matched fallback so glyph widths stay close.
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'optional' });
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  variable: '--font-jetbrains-mono',
+  display: 'optional',
+});
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   const lang = defaultLocale;
@@ -42,7 +47,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             __html: `
               (function() {
                 try {
-                  var THEME_VERSION = '2026-12-10-twilight-neo-aaa';
+                  var THEME_VERSION = '2026-12-28-obsidian-paper';
                   var modeKey = 'agentos-mode';
                   var themeKey = 'agentos-theme';
                   var versionKey = 'agentos-theme-version';
@@ -103,8 +108,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           html { height: 100%; overflow-x: clip; }
           body { min-height: 100vh; overflow-x: clip; }
 
-          .skip-to-content { position: absolute; left: -9999px; z-index: 999; padding: 1rem 1.5rem; background: hsl(250, 95%, 55%); color: white; text-decoration: none; border-radius: 0.5rem; font-weight: 600; }
-          .skip-to-content:focus { left: 1rem; top: 1rem; outline: 2px solid hsl(280, 85%, 60%); outline-offset: 2px; }
+          .skip-to-content { position: absolute; left: -9999px; z-index: 999; padding: 0.75rem 1.25rem; background: var(--color-accent-primary, #00566a); color: var(--ao-accent-ink, #ffffff); text-decoration: none; border-radius: 4px; font-weight: 600; font-size: 15px; }
+          .skip-to-content:focus { left: 1rem; top: 1rem; outline: 2px solid var(--color-accent-primary, #38ebff); outline-offset: 2px; }
           .skeleton { position: relative; overflow: hidden; border-radius: 0.5rem; }
           .skeleton::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 0%, rgba(200,200,200,0.3) 50%, transparent 100%); animation: skeleton-shimmer 2s ease-in-out infinite; }
           @keyframes skeleton-shimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
@@ -132,7 +137,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body
         suppressHydrationWarning
-        className={`${inter.variable} grainy min-h-screen antialiased transition-theme bg-background-primary text-text-primary`}
+        className={`${inter.variable} ${jetbrainsMono.variable} min-h-screen antialiased transition-theme bg-background-primary text-text-primary`}
       >
         <DiagramZoom />
         {children}

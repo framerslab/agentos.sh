@@ -2,7 +2,8 @@
 title: "Testing a chatbot with simulated users who come back"
 date: "2026-12-28"
 updated: "2026-12-28"
-featured: false
+featured:
+  false
 excerpt: "A simulated user who talks to your chatbot on set dates, keeps a diary and rates each session. How we build one, how we check it, and what it can't tell you."
 author: "AgentOS Team"
 category: "Engineering"
@@ -16,7 +17,7 @@ Dalia works nights in a lab and is training for a 10 km run. In her first chat w
 
 Dalia is a simulated person, and this chat is the scripted example from our guide. The assistant has a few fixed lines, and we wrote the forgetting in. We made her to show how you can try a chatbot on a second visit and then ask her how it went.
 
-This post covers the method. We haven't run a study with it, so the [table of figures](#figures-so-far) near the end says "not measured" on every line.
+This post covers the method. We haven't run a study with it. The [figures we plan to collect](#figures-so-far) are listed near the end.
 
 ## Two things we call a twin
 
@@ -63,7 +64,14 @@ const draws = sampleTwinProfiles({
 });
 ```
 
-The default group has 24 places. Each trait is low in four of them and high in four, and twelve of the 24 leave after two or three strikes. We put those twelve in on purpose, since friction is what simulated users tend to lack. It also means the group is no sample of the public. If you average their ratings, the number is about these 24 twins.
+The default group has 24 places. Half of them leave after two or three strikes. We put that impatience in on purpose, since friction is what simulated users tend to lack. It also means the group is no sample of the public. If you average their ratings, the number is about these 24 twins.
+
+<details>
+<summary>Trait distribution in the 24-twin default grid</summary>
+
+Across the 24 places in `DEFAULT_GRID_24`, each of the six HEXACO traits is set low in four twins and high in four twins, and twelve of the 24 twins are configured to leave after two or three strikes.
+
+</details>
 
 The draw gives you traits and nothing else. You write a name, a background, a way of typing and a goal for each twin, or you get 24 twins with one voice.
 
@@ -152,7 +160,7 @@ We haven't measured how well it does any of these.
 
 - **Seeing where two versions of a chatbot part ways.** `runPairedConversations` sends the same twin to both, on the same dates, with the same starting memory and the same order of questions. You can read the two transcripts side by side.
 - **Finding the reply where a chat went wrong.** The record keeps the twin's rating of every reply but a session's last, so you can go straight to the one that caused a strike.
-- **Trying users who give up early.** Twelve of the 24 twins in the default group have a limit of two or three strikes, and you can read their sessions apart from the rest. Only four of the twelve are also told they're easily annoyed.
+- **Trying users who give up early.** Half the twins in the default group leave after two or three strikes, and you can read their sessions apart from the rest. Only four of those are also told they're easily annoyed.
 
 ## What a twin can't show you
 
@@ -166,19 +174,24 @@ We haven't measured how well it does any of these.
 
 ## Figures so far
 
-| Figure | What it would tell us | Today |
-|---|---|---|
-| Broken chatbot beside a working one | Whether twins rate a chatbot we broke on purpose below a working one | Not measured |
-| Rank correlation for each trait | Whether twins given more of a trait score higher on it | Not measured |
-| Agreement among a trait's statements | Whether a trait's statements hang together across the group | Not measured |
-| Spread of the answers | Whether the twins differ from each other as much as we made them differ | Not measured |
-| Lean to the flattering end | How far the answers drift to the nicer side of a question | Not measured |
-| Second round of the trait questionnaire | Whether a twin gives the same answers twice | Not measured |
-| Gap on the repeated question | How far apart a twin's two answers to one question are | Not measured |
-| Twin beside judges | How often the session a twin rated higher is the one the judges picked | Not measured |
-| Twin beside people | How a twin's ratings compare with those of real users | Not measured |
+None of the nine checks below has been measured yet. When we have a figure, we'll add it here with a link to its record and the name of the model that played the twins. If a model did the rating, the line will say so. We can't promise the last row. It needs real users' own ratings, and we have none.
 
-When we have a figure, we'll add it here with a link to its record and the name of the model that played the twins. If a model did the rating, the line will say so. We can't promise the last row. It needs real users' own ratings, and we have none.
+<details>
+<summary>Planned validation checks</summary>
+
+| Figure | What it would tell us |
+|---|---|
+| Broken chatbot beside a working one | Whether twins rate a chatbot we broke on purpose below a working one |
+| Rank correlation for each trait | Whether twins given more of a trait score higher on it |
+| Agreement among a trait's statements | Whether a trait's statements hang together across the group |
+| Spread of the answers | Whether the twins differ from each other as much as we made them differ |
+| Lean to the flattering end | How far the answers drift to the nicer side of a question |
+| Second round of the trait questionnaire | Whether a twin gives the same answers twice |
+| Gap on the repeated question | How far apart a twin's two answers to one question are |
+| Twin beside judges | How often the session a twin rated higher is the one the judges picked |
+| Twin beside people | How a twin's ratings compare with those of real users |
+
+</details>
 
 ## Try it
 

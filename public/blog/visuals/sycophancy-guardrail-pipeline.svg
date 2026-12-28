@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="760" height="460" viewBox="0 0 760 460"
      role="img" aria-labelledby="sgp-title" aria-describedby="sgp-desc" lang="en">
   <title id="sgp-title">Stopping Sycophancy Before Memory Write</title>
-  <desc id="sgp-desc">MIST failure loop: False Premise → 99% Recall GMI → Politeness Rollover → Poisoned Write. The write feeds back into memory. Guard off: 93.8% rollover (2/32 pushback). Protected path: User Turn → Cue Gate (&lt;0.1 ms) → Memory + Live Chat → Pre-Commit Verifier → In-Character Rewrite → Clean Commit. Fast bypass: 224/224 normal turns → $0 / &lt;0.1 ms. PremiseContradictionGuardrail: 84.4% pushback (27/32), +$0.0016/conv.</desc>
+  <desc id="sgp-desc">MIST failure loop: False Premise → 99% Recall GMI → Politeness Rollover → Poisoned Write. The write feeds back into memory. Guard off: 93.8% rollover (2/32 pushback). Protected path: User Turn → Cue Gate (&lt;0.1 ms) → Memory + Live Chat → Premise Verifier → In-Character Rewrite → Clean Commit. Fast bypass: 224/224 normal turns → $0 / &lt;0.1 ms. PremiseContradictionGuardrail in 16-turn persona chats: 84.4% pushback (27/32 vs 2/32 off; 28/32 vs 24/32 in 3-turn chats), +$0.0016/conv.</desc>
   <style>
     .sgp text {
       font-family: system-ui, Inter, -apple-system, "Segoe UI", sans-serif;
@@ -70,7 +70,7 @@
       <text x="65" y="301">User Turn</text>
       <text x="180" y="291">Cue Gate<tspan x="180" dy="20">(&lt;0.1 ms)</tspan></text>
       <text x="304" y="291">Memory +<tspan x="304" dy="20">Live Chat</tspan></text>
-      <text x="434" y="291">Pre-Commit<tspan x="434" dy="20">Verifier</tspan></text>
+      <text x="434" y="291">Premise<tspan x="434" dy="20">Verifier</tspan></text>
       <text x="566" y="291">In-Character<tspan x="566" dy="20">Rewrite</tspan></text>
       <text x="692" y="291">Clean<tspan x="692" dy="20">Commit</tspan></text>
     </g>

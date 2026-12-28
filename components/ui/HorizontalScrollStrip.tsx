@@ -68,7 +68,10 @@ export function HorizontalScrollStrip({
     (direction: -1 | 1) => {
       const el = scrollerRef.current;
       if (!el) return;
-      el.scrollBy({ left: direction * stepPx, behavior: 'smooth' });
+      const reduced =
+        typeof window !== 'undefined' &&
+        Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+      el.scrollBy({ left: direction * stepPx, behavior: reduced ? 'auto' : 'smooth' });
     },
     [stepPx],
   );

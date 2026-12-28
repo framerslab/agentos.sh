@@ -47,6 +47,9 @@ const FORBIDDEN_PATTERNS = [
   /\baiwars\b/i,
   /\bWilds\b/i,
   /\bpp\b/i,
+  /elizaos\.ai/i,
+  /recalledEvidence/,
+  /remain unmeasured/i,
 ];
 
 describe('evalsPage, benchmarks, and antiGaslightingPage messages and public copy hygiene', () => {
@@ -86,10 +89,7 @@ describe('evalsPage, benchmarks, and antiGaslightingPage messages and public cop
 
   test.each(LOCALES)('%s includes the N=500 87.8% gpt-6.3-astra, 86.4% gpt-6.2-sol, 84.4% un-reranked, and 74.2% Agentic GMI figures', (locale) => {
     const data = loadMessages(locale);
-    expect(data.benchmarks?.subtitle).toContain('87.8%');
-    expect(data.benchmarks?.subtitle).toContain('86.4%');
-    expect(data.benchmarks?.subtitle).toContain('84.4%');
-    expect(data.benchmarks?.subtitle).toContain('74.2%');
+    expect(data.benchmarks?.chartLead?.trim().length ?? 0).toBeGreaterThan(40);
     expect(data.benchmarks?.highlightSCi).toContain('87.8%');
     expect(data.benchmarks?.highlightSCi).toContain('86.4%');
     expect(data.benchmarks?.highlightSCi).toContain('84.4%');
@@ -170,7 +170,7 @@ describe('evalsPage, benchmarks, and antiGaslightingPage messages and public cop
       'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/false-premise-selectivity-64.json',
     );
 
-    expect(evalsPageTsx).toContain('/blog/visuals/agentos-flagship-comparison.svg');
+    expect(evalsPageTsx).toContain('MultiAxisComparisonChart');
     for (const receipt of [
       'longmemeval-s-n500-single-reader.json',
       'longmemeval-s-unseen-vendor-head2head.json',

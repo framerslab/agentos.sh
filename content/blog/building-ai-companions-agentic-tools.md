@@ -1,7 +1,7 @@
 ---
 title: "How to give an AI companion tools in TypeScript"
 date: "2026-04-14"
-updated: "2026-12-20"
+updated: "2026-12-28"
 excerpt: "A character on wilds.ai can search for a GIF, send it and describe it. The chat route decides which tools the model can ask for on that particular turn."
 author: "AgentOS Team"
 category: "Tutorial"
@@ -16,7 +16,7 @@ We use `agent()` for the turn itself. The companion code has a longer job. It ke
 
 The companions on [wilds.ai](https://wilds.ai) are the working example. The `agent()` API, inline tools, HEXACO personality, cognitive memory, and the policy router are open source in [AgentOS](https://github.com/framerslab/agentos). The `CompanionOrchestrator`, `CompanionMemoryBridge`, recall pipeline, and companion tools live in wilds.ai's own application code. Its `@wilds/*` packages are unpublished, so the samples show how the code fits together and only run inside wilds.ai.
 
-The [case study](https://agentos.sh/blog/ai-companion-case-study-wilds) shows what this looks like from the user's side of the chat.
+The samples build Alice, an AI character on wilds.ai. In our [case study](/blog/ai-companion-case-study-wilds/) she sends a user a cat GIF, is asked whether she even saw it, and has to look at the image before she can answer.
 
 ## The architecture
 
@@ -112,9 +112,33 @@ With `buildCompanionTools(actorId, slug)`, the keys are `recall_memories` and `a
 
 Define these tools inline where you have the request's `actorId` and `slug`. A registry or plugin entry on its own can't supply values that change with each request. `searchMemoryTraces`, `searchGiphy` and `describeImage` stand in for your own lookups.
 
-On wilds.ai, we build the companion's tools in three factories that close over the request's state. Five recall tools are always available (`recall_messages`, `search_conversation`, `conversation_stats`, `recall_attachments`, `recall_memories`), along with `export_conversation`.
+On wilds.ai, we build the companion's tools in three factories that close over the request's state. Five recall tools are always available, along with `export_conversation`. The other twelve, such as `send_gif` and `web_search`, are available only when the chat route supplies the callback for each one. The model decides which of the available tools to call based on the conversation. It can call tools at each of the turn's `maxSteps` model steps. The wilds.ai companion runs with `maxSteps: 12`.
 
-The other twelve are available only when the chat route supplies the callback for each one (`send_selfie`, `send_gif`, `send_photo`, `web_search`, `generate_image`, `generate_video`, `analyze_image`, `deep_research`, `verify_claims`, `news_search`, `recall_other_companions` and `remember_moment`). The model decides which of the available tools to call based on the conversation. It can call tools at each of the turn's `maxSteps` model steps. The wilds.ai companion runs with `maxSteps: 12`.
+<details>
+<summary>All eighteen companion tools in wilds.ai</summary>
+
+| Tool | Availability | What it does |
+| --- | --- | --- |
+| `recall_messages` | Always | Fetch any message by turn number |
+| `search_conversation` | Always | Full-text search across messages |
+| `conversation_stats` | Always | Message and attachment counts |
+| `recall_attachments` | Always | Find shared images and files |
+| `recall_memories` | Always | Query long-term semantic memory |
+| `export_conversation` | Always | Export the conversation log |
+| `send_gif` | Callback supplied | Search and share GIFs from Giphy |
+| `send_selfie` | Callback supplied | Generate an in-character selfie |
+| `send_photo` | Callback supplied | Share stock photos from Pexels or Unsplash |
+| `generate_image` | Callback supplied | Create AI illustrations |
+| `generate_video` | Callback supplied | Create short video clips |
+| `analyze_image` | Callback supplied | Inspect any image URL with a vision model |
+| `web_search` | Callback supplied | Search the web for current information |
+| `news_search` | Callback supplied | Search recent news stories |
+| `deep_research` | Callback supplied | Run a multi-step research query |
+| `verify_claims` | Callback supplied | Check factual claims against retrieved sources |
+| `recall_other_companions` | Callback supplied | Read shared cross-companion context |
+| `remember_moment` | Callback supplied | Save a moment the character decides matters |
+
+</details>
 
 ## Wiring persistent memory
 
@@ -195,7 +219,7 @@ const personality = {
 
 `agent()` turns each trait above 0.65 or below 0.35 into one directive in the system prompt. In the profile above, only honesty, extraversion and openness get directives. High openness asks the model to explore creative angles and draw unexpected connections. Low agreeableness asks it to question assumptions and push back when something seems wrong. High emotionality asks for emotional awareness and empathy. The default `agent()` runtime starts each turn without a mood carried forward from the last one.
 
-wilds.ai keeps the companion's mood in a PAD-model state, shown below as `moodPad`. AgentOS's `analyzePersonaDrift` reads the companion's memory traces and relationship changes and proposes bounded changes to its traits. wilds.ai applies those changes to its own copy of the traits. It also writes the system prompt through `agent()`'s `systemBlocks` option, which replaces the prompt `agent()` would assemble. The trait phrases in that prompt come from the companion's updated values.
+wilds.ai keeps the companion's mood as scores for pleasure, arousal and dominance, shown below as `moodPad`. AgentOS's `analyzePersonaDrift` reads the companion's memory traces and relationship changes and proposes bounded changes to its traits. wilds.ai applies those changes to its own copy of the traits. It also writes the system prompt through `agent()`'s `systemBlocks` option, which replaces the prompt `agent()` would assemble. The trait phrases in that prompt come from the companion's updated values.
 
 ### Policy routing
 
@@ -247,7 +271,7 @@ for await (const event of orchestrator.handleMessageStream({
 }
 ```
 
-The wilds.ai `CompanionOrchestrator` wraps `createAgent()` to update trust and mood using the PAD model for mood, recall and encode memories through the bridge, and check for personality drift. Its prompt asks the model to mark up to five chat bubbles in a reply with `[msg_break]`.
+The wilds.ai `CompanionOrchestrator` wraps `createAgent()`. It updates trust and mood, recalls and stores memories through the bridge, and checks for personality drift. Its prompt asks the model to mark up to five chat bubbles in a reply with `[msg_break]`.
 
 The route sends `text` chunks over SSE as `handleMessageStream` produces them. Once the `done` event arrives, it sends the queued `memory_formed` events, splits the reply into bubbles and sends the media collected by `onMediaResolved`.
 
@@ -257,7 +281,7 @@ The route sends `text` chunks over SSE as `handleMessageStream` produces them. O
 npm install @framers/agentos
 ```
 
-The [5-minute quickstart](https://agentos.sh/blog/build-typescript-ai-agent-5-minutes) gets you to a working agent. The [Skills vs Tools vs Extensions guide](https://docs.agentos.sh/architecture/skills-vs-tools-vs-extensions) explains when to use each capability system. The [cognitive memory docs](https://docs.agentos.sh/features/cognitive-memory) cover the full memory architecture.
+The [5-minute quickstart](/blog/build-typescript-ai-agent-5-minutes/) gets you to a working agent. The [Skills vs Tools vs Extensions guide](https://docs.agentos.sh/architecture/skills-vs-tools-vs-extensions) explains when to use each capability system. The [cognitive memory docs](https://docs.agentos.sh/features/cognitive-memory) cover the full memory architecture.
 
 You can try the companion chat at [wilds.ai](https://wilds.ai). It runs on `agent()` with the companion layer that gives the character its tools for each turn.
 

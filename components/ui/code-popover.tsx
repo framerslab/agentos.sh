@@ -154,7 +154,7 @@ export function CodePopover({ examples, trigger, position = 'bottom' }: CodePopo
                   : {}
               }
             >
-              <div className="holographic-card rounded-xl overflow-hidden">
+              <div className="rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] overflow-hidden">
                 {/* Header */}
                 <div className="p-4 border-b border-glass-border">
                   <div className="flex items-center justify-between mb-3">
@@ -306,7 +306,7 @@ export function InlineCodePopover({ code, language = 'typescript' }: { code: str
             className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 z-50"
             style={{ minWidth: '300px' }}
           >
-            <div className="holographic-card rounded-lg p-3">
+            <div className="rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-3">
               {SyntaxHighlighter && themes ? (
                 <SyntaxHighlighter
                   language={language}

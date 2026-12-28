@@ -2,9 +2,7 @@ import type { Metadata } from 'next';
 import { GuardsExternalRedirect } from '@/components/guards/GuardsExternalRedirect';
 
 export const metadata: Metadata = {
-  title: 'GUARDS.md: Open File Format for AI Agent Guardrails',
-  description:
-    'GUARDS.md lives on its standalone open specification domain at https://guards.md/.',
+  title: 'Redirecting to guards.md',
   alternates: {
     canonical: 'https://guards.md/',
   },

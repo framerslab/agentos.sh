@@ -1,7 +1,7 @@
 ---
 title: "AgentOS, a TypeScript runtime for AI agents"
 date: "2026-04-12"
-updated: "2026-12-20"
+updated: "2026-12-28"
 excerpt: "Install the package and open a named session with memory. Then watch an agent add someone to its team and see which turn the new teammate can join."
 author: "AgentOS Team"
 category: "Announcements"
@@ -39,7 +39,7 @@ const reply = await bot.session('demo').send('What is AgentOS?');
 console.log(reply.text);
 ```
 
-## What Makes It Different
+## What the runtime includes
 
 ### Cognitive Memory
 
@@ -53,11 +53,11 @@ console.log(reply.text);
 
 Across all eight mechanisms, every trace decays along the [Ebbinghaus forgetting curve](https://en.wikipedia.org/wiki/Forgetting_curve), [replicated and validated by Murre & Dros (2015)](https://pmc.ncbi.nlm.nih.gov/articles/PMC4492928/). Each successful retrieval makes the trace more stable. A trace can be episodic, semantic, procedural, prospective, or relational. The [working memory](https://docs.agentos.sh/features/memory-system-overview) has 7 slots by default for the traces in focus. High Openness adds one slot, and high Conscientiousness removes one.
 
-With an LLM configured for both steps, an observer takes notes on the conversation and a reflector turns those notes into long-term traces. When consolidation, a memory graph, and an LLM are configured, a background pass groups related episodic traces and summarizes each group as a semantic trace. The design draws on the same [ACT-R cognitive architecture](https://arxiv.org/html/2512.20651) principles as [Memory Bear](https://arxiv.org/html/2512.20651) and [CortexGraph](https://github.com/prefrontal-systems/cortexgraph).
+With an LLM configured for both steps, an observer takes notes on the conversation and a reflector turns those notes into long-term traces. When consolidation, a memory graph, and an LLM are configured, a background pass groups related episodic traces and summarizes each group as a semantic trace. The design draws on ACT-R, a cognitive architecture that [Memory Bear](https://arxiv.org/html/2512.20651) and [CortexGraph](https://github.com/prefrontal-systems/cortexgraph) also use.
 
 ### Multi-Agent Orchestration
 
-[6 coordination strategies](https://docs.agentos.sh/features/agency-api) for teams of specialized agents:
+[7 coordination strategies](https://docs.agentos.sh/features/agency-api) for teams of specialized agents:
 
 | Strategy | Description | Use Case |
 |----------|-------------|----------|
@@ -67,8 +67,9 @@ With an LLM configured for both steps, an observer takes notes on the conversati
 | Review loop | A producer and a reviewer iterate until the reviewer approves or `maxRounds` (default 3) runs out | Content QA, code review |
 | Hierarchical | Manager delegates to specialized workers | Task decomposition |
 | Graph (DAG) | Each agent starts once the agents it `dependsOn` have finished, with their outputs as context | Complex multi-step workflows |
+| Panel | Independent seats evaluate an input separately and combine structured verdicts | Multi-seat evaluations and reviews |
 
-Agents in an agency work from each other's outputs. In a sequential chain, each agent gets the previous one's answer. In a graph, it gets its predecessors' answers. In a review loop, the reviewer sends feedback back to the producer until the reviewer approves.
+Agents in an agency work from each other's outputs. In a sequential chain, each agent gets the previous one's answer. In a graph, it gets its predecessors' answers. In a review loop, the reviewer sends feedback back to the producer until it approves or `maxRounds` runs out.
 
 Pair `strategy: 'hierarchical'` with `emergent: { enabled: true }` and the manager LLM gets `spawn_specialist` alongside its `delegate_to_<name>` tools. Calling it creates a sub-agent at runtime through [`EmergentAgentForge`](https://docs.agentos.sh/api/classes/EmergentAgentForge). If [`EmergentAgentJudge`](https://docs.agentos.sh/api/classes/EmergentAgentJudge) approves the specialist in its safety review, the specialist joins the live roster and `delegate_to_<spawned-role>` becomes available on the next turn. You can set limits with `planner.maxSpecialists` and `planner.maxJudgeCalls` and add an optional `beforeEmergent` gate for human review. [Hierarchical + emergent agent spawning](https://docs.agentos.sh/architecture/emergent-agency-system) walks through an example.
 
@@ -87,9 +88,9 @@ An [`EmergentJudge`](https://docs.agentos.sh/api/classes/EmergentJudge) reviews 
 
 ### Production Infrastructure
 
-- **[14 LLM providers](https://github.com/framerslab/agentos/blob/master/src/core/llm/providers/AIModelProviderManager.ts)** (counted 6 November 2026) with automatic fallback chains: OpenAI, Anthropic, Gemini, Ollama, OpenRouter, Requesty, LiteLLM, Groq, Together, Mistral, xAI, MiniMax, plus [CLI bridges](https://docs.agentos.sh/features/cli-providers) for Claude Code and Gemini CLI
+- **[15 text model providers](https://github.com/framerslab/agentos/blob/master/src/api/runtime/provider-defaults.ts)** with automatic fallback chains: OpenAI, Anthropic, Gemini, Ollama, OpenRouter, Requesty, LiteLLM, Groq, Together, Mistral, xAI, MiniMax, plus [CLI bridges](https://docs.agentos.sh/features/cli-providers) for Claude Code, Gemini CLI, and Codex
 - **[37 channel adapters](https://docs.agentos.sh/features/channels)**: Telegram, Discord, Slack, WhatsApp, email, webchat, Twitter/X, Instagram, Reddit, Bluesky, Mastodon, and [26 more](https://docs.agentos.sh/features/channels)
-- **[6 guardrail packs](https://docs.agentos.sh/features/guardrails)** cover [PII redaction](https://docs.agentos.sh/features/safety-primitives) (4-tier detection using regex + NLP + NER + LLM), [toxicity and NSFW classifiers](https://docs.agentos.sh/features/guardrails-architecture), [grounding guards](https://docs.agentos.sh/features/citation-verification), [code safety scanning](https://docs.agentos.sh/features/guardrails), topicality enforcement, and content policy.
+- **[6 guardrail packs](https://docs.agentos.sh/features/guardrails)** cover [PII redaction](https://docs.agentos.sh/features/safety-primitives) (regex patterns, an NLP prefilter and a local NER model, with an optional LLM judge), [toxicity and NSFW classifiers](https://docs.agentos.sh/features/guardrails-architecture), [grounding guards](https://docs.agentos.sh/features/citation-verification), [code safety scanning](https://docs.agentos.sh/features/guardrails), topicality enforcement, and content policy.
 - **[Multimodal RAG](https://docs.agentos.sh/features/multimodal-rag)**: [7 vector backends](https://docs.agentos.sh/features/rag-memory) (SQLite to Qdrant), [4 retrieval strategies](https://docs.agentos.sh/features/rag-memory), [GraphRAG](https://docs.agentos.sh/features/rag-memory) with [Louvain community detection](https://doi.org/10.1088/1742-5468/2008/10/P10008) ([Blondel et al., 2008](https://doi.org/10.1088/1742-5468/2008/10/P10008)), [8 document loaders](https://docs.agentos.sh/features/multimodal-rag)
 - **[Voice pipeline](https://docs.agentos.sh/features/voice-pipeline)**: [11 STT providers](https://docs.agentos.sh/features/voice-pipeline), [10 TTS providers](https://docs.agentos.sh/features/voice-pipeline), VAD, speaker diarization, [telephony](https://docs.agentos.sh/features/telephony-providers) via Twilio, Telnyx, Plivo
 - **[Graph-based orchestration](https://docs.agentos.sh/features/workflow-dsl)**: `workflow()` for deterministic DAGs, `AgentGraph` for conditional routing and custom control flow, `mission()` for planner-driven orchestration
@@ -115,11 +116,18 @@ See [AgentOS vs LangGraph vs CrewAI vs Mastra vs VoltAgent](/blog/agentos-vs-lan
 
 ## What we measured (and what we didn't)
 
-We use [agentos-bench](https://github.com/framerslab/agentos-bench) to measure memory. Our April results include configurations, commands and bootstrap intervals from 10,000 resamples. A Git LFS pointer on its own won’t let you inspect an answer. The [benchmark audit](/blog/memory-benchmark-transparency-audit/) explains the records you need.
+We use [agentos-bench](https://github.com/framerslab/agentos-bench) to measure memory. Our best LongMemEval-S score so far is 87.8%, with `gpt-6.3-astra` and a reranker (`82.6%` on a second judge, and `74.2%` through the live `gmi()` runtime on `gpt-6.2-sol`). The runs below are from April. The [benchmark audit](/blog/memory-benchmark-transparency-audit/) lists the records you need to check an answer.
 
-- **LongMemEval-S.** AgentOS and EmergenceMem Simple Fast both used GPT-4o for answers in our single-reader comparison. AgentOS scored 84.2% and Simple Fast scored 80.6%. [Emergence’s published 86%](https://www.emergence.ai/blog/sota-on-longmemeval-with-rag) comes from its internal system.
-- **A separate AgentOS run.** We selected an answer model for each question type and got [85.6%](/blog/agentos-memory-sota-longmemeval/). We used the same 500 questions to choose that rule and to score it. The run averaged four seconds per question. The $0.0090 per correct answer covers reader and judge tokens. Embedding and reranking cost extra. The [AgentOS source](https://github.com/framerslab/agentos/blob/master/LICENSE) is under Apache 2.0.
-- **LongMemEval-M** (1.5M tokens, 500 sessions per haystack) scored 70.2% [66.0%, 74.0%] at $0.0078 per correct answer with the same reader router and reader top-K=5. S and M both ask the same 500 questions used to calibrate the router. In the original LongMemEval paper ([Wu et al, ICLR 2025, Table 3](https://arxiv.org/abs/2410.10813)), GPT-4o answers every question in the configurations compared here. At Top-5, our score is +4.5 points relative to the paper's round-level configuration (65.7%) and 1.2 points below its session-level configuration (71.4%). It's 1.8 points below the paper's best score (72.0% at round-level Top-10).
+- **LongMemEval-S.** AgentOS and EmergenceMem Simple Fast both used GPT-4o for answers in our single-reader comparison. AgentOS scored 84.2% and Simple Fast scored 80.6%. Others publish higher scores: Emergence reports [86.0%](https://www.emergence.ai/blog/sota-on-longmemeval-with-rag) for its internal system, Supermemory reports 94.0%, Mem0 reports 94.4% for Mem0 Cloud, Mastra reports 94.87% for Observational Memory with `gpt-5-mini`, and `agentmemory` reports 96.2% with Claude Opus 4.6.
+- **A separate AgentOS run.** We selected an answer model for each question type and got [85.6%](/blog/agentos-memory-sota-longmemeval/). We used the same 500 questions to choose that rule and to score it. The run averaged four seconds per question. The [AgentOS source](https://github.com/framerslab/agentos/blob/master/LICENSE) is under Apache 2.0.
+- **LongMemEval-M** gives each question about 1.5M tokens of history, and AgentOS scored 70.2%. We had tuned the choice of answer model on the same questions. The benchmark paper’s best GPT-4o setup scores 72.0%.
+
+<details>
+<summary>April configurations, confidence intervals, and cost accounting</summary>
+
+Our April runs include configurations, commands, and bootstrap intervals from 10,000 resamples (committed run records are Git LFS pointers). On LongMemEval-S, the `$0.0090` per correct answer covers reader and judge tokens, excluding embedding and reranking fees. On LongMemEval-M (`500` sessions per haystack, reader top-K=5), AgentOS scored `70.2%` (`[66.0%, 74.0%]`) at `$0.0078` per correct answer. In the original LongMemEval paper ([Wu et al., ICLR 2025, Table 3](https://arxiv.org/abs/2410.10813)), GPT-4o answers every question: At Top-5, our score sits `4.5` points above the paper's round-level configuration (`65.7%`) and `1.2` points below its session-level configuration (`71.4%`), and `1.8` points below the paper's best score (`72.0%` at round-level Top-10).
+
+</details>
 
 We benchmark vendors only when they ship a complete standalone setup we can run. We claim a cost multiple only when the reader model and configuration match across the two systems. We document the judges, sample sizes, false-positive probes for the judges, and adversarial calibration in [agentos-bench/docs](https://github.com/framerslab/agentos-bench/tree/master/docs).
 
@@ -135,13 +143,13 @@ If you spot an error in the results, file an issue on agentos-bench. We'll corre
 - [Adaptive vs. Emergent Intelligence](/blog/adaptive-vs-emergent)
 - [Paracosm launch](/blog/paracosm-launch), the simulation product built on AgentOS
 
-## FAQ
+## Python, providers, personality and phone calls
 
 We built AgentOS in TypeScript to run inside JavaScript and TypeScript applications. From a Python application, you can call it through a service you run on Node.
 
 Our [framework comparison](/blog/agentos-vs-langgraph-vs-crewai) shows how the search examples fit together in TypeScript and Python.
 
-AgentOS ships with 14 provider adapters. If your endpoint speaks the OpenAI API, set a custom `baseUrl` on the `openai` provider. For a provider with its own API, write an adapter class that implements [`IProvider`](https://github.com/framerslab/agentos/blob/master/src/core/llm/providers/IProvider.ts) and add a case in `AIModelProviderManager`. The smallest adapters, xAI's and Groq's, delegate to the OpenAI adapter in about 100 lines of code. Provider adapters use an interface separate from the agent.
+AgentOS ships with 15 text model providers. If your endpoint speaks the OpenAI API, set a custom `baseUrl` on the `openai` provider. For a provider with its own API, write an adapter class that implements [`IProvider`](https://github.com/framerslab/agentos/blob/master/src/core/llm/providers/IProvider.ts) and add a case in `AIModelProviderManager`. The smallest adapters, xAI's and Groq's, delegate to the OpenAI adapter in about 100 lines of code. Provider adapters use an interface separate from the agent.
 
 Personality is optional. When you pass `personality`, each trait above 0.65 or below 0.35 adds a directive to the system prompt. Give a cognitive memory manager the same traits and it uses them to tune seven of its eight mechanisms. An `AgentGraph` can also route on a trait value with `addPersonalityEdge`. Leave `personality` unset and the runtime stays personality-neutral.
 
@@ -149,7 +157,7 @@ RAG retrieves documents, and cognitive memory can use it as one of its retriever
 
 Pair the voice pipeline (11 STT providers and 10 TTS providers) with a telephony adapter from the channels system to run an agent over a phone call. We cover the companion side of the same stack in [a case study with Wilds.ai](/blog/ai-companion-case-study-wilds).
 
-AgentOS ships six guardrail packs covering topicality, ML classifiers for toxicity, threats, and NSFW content, NLI grounding, PII redaction, static analysis for code safety, and content policy rewriting. Each pack is an npm package (`@framers/agentos-ext-<name>`) with a README under [registry/curated/safety](https://github.com/framerslab/agentos-extensions/tree/master/registry/curated/safety) in agentos-extensions.
+AgentOS ships six guardrail packs covering topicality, toxicity, threats and NSFW content, grounding, PII redaction, code safety and content policy. They run on the full runtime you start with `AgentOS.create()`; `agent()` logs a warning and leaves the option unapplied. Each pack is an npm package (`@framers/agentos-ext-<name>`) with a README under [registry/curated/safety](https://github.com/framerslab/agentos-extensions/tree/master/registry/curated/safety) in agentos-extensions.
 
 The classifiers pack's local ONNX model lacks a prompt-injection label. The pack only scores prompt injection if the local model fails to load and the pack falls back to an LLM judge you've supplied or to its keyword patterns.
 

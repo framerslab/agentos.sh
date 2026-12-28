@@ -3,37 +3,44 @@ title: "AI Persona Benchmark for Multi-Session Paraphrase Recall"
 slug: "ai-persona-continuity-paraphrase-recall-benchmark"
 ogTitle: "AI Persona Benchmark for Multi-Session Paraphrase Recall"
 date: "2026-12-24"
-updated: "2026-12-25"
-featured: true
-hideHero: true
+updated: "2026-12-28"
+featured:
+  true
+hideHero:
+  true
 canonicalUrl: "https://agentos.sh/blog/ai-persona-continuity-paraphrase-recall-benchmark/"
-excerpt: "When a question reworded an earlier message, keyword search recalled 43.8% of facts and dense vector memory recalled 93.8% across 16 two-chat AI personas."
+excerpt: "We asked AI personas about earlier details in completely different words. Keyword search found 43.8% of them, and dense vector memory found 93.8%."
 author: "AgentOS Team"
 category: "Engineering"
 audience: "engineer"
 image: "/img/blog/og/ai-persona-continuity-paraphrase-recall-benchmark.png"
-keywords: "ai persona benchmark, multi-session persona continuity, paraphrase recall benchmark, souledagent benchmark, agentos-bench persona-pack, persistent ai character evaluation, keyword fts5 vs vector recall"
+keywords: "ai persona benchmark, multi-session persona continuity, paraphrase recall benchmark, souledagent benchmark, agentos-bench persona, persistent ai character evaluation, keyword search vs vector recall"
 ---
 
-We built an Apache-2.0 multi-session persona benchmark in [`framerslab/agentos-bench/src/benchmarks/persona`](https://github.com/framerslab/agentos-bench/tree/master/src/benchmarks/persona) that runs `16` persistent AI personas across two separate conversations (`256` live turns per system) and grades `96` recall questions with blind LLM judges. When a later question shared zero content words with the earlier message where the fact was mentioned, SQLite Keyword FTS5 recalled `43.8%` (`14/32`), while Dense Vector RAG and AgentOS Guarded GMI recalled `93.8%` to `96.9%`.
+We built an Apache-2.0 multi-session persona benchmark in [`framerslab/agentos-bench/src/benchmarks/persona`](https://github.com/framerslab/agentos-bench/tree/master/src/benchmarks/persona) that takes 16 AI personas through two separate conversations each and has blind LLM judges grade 96 recall questions. When a later question shared no content words with the earlier message, keyword search recalled 43.8% of the facts and dense vector search recalled 93.8%. In the run with four memory libraries, AgentOS and ElizaOS tied at 96.9%.
 
 [LongMemEval](https://arxiv.org/abs/2410.10813) (Wu et al., ICLR 2025) and [LoCoMo](https://arxiv.org/abs/2402.17753) (Maharana et al., ACL 2024) test retrieval over pre-recorded transcripts. We needed a test for live multi-chat personas built with [`souledAgent()`](https://docs.agentos.sh/features/personas) or [`gmi()`](https://docs.agentos.sh/architecture/gmi), where an assistant has to recall casual user details across sessions under natural paraphrase, hold its character biography under task pressure, and push back when someone misattributes an earlier conversation.
 
-## How we score 16 personas across two chats and 96 recall questions
+## How we test what a persona remembers
 
-The suite evaluates `16` persistent character cards split evenly between conversational companions and story-driven characters. Every card defines a system prompt, `10` biographical facts, and `3` mechanical speaking-style rules, and every evaluated memory library receives the exact same character instructions and `120`-word reply limit.
+The suite evaluates 16 persistent character cards split evenly between conversational companions and story-driven characters. Every memory library gets the same character instructions and the same reply limit. Each persona runs through dated prior conversation history followed by two separate live chats with a full context reset in between, so every second-chat question about an earlier detail must come from persistent storage.
 
-Each persona runs through dated prior conversation history followed by `16` live user turns (`256` live turns per evaluated stack) divided across two separate chats:
+<details>
+<summary>Card structure, turn counts, and probe breakdown</summary>
 
-1. **Dated history seeding at zero completion cost:** Prior dated exchanges pass through each framework's real storage and embedding pipeline while a local replay proxy returns the scripted assistant lines, exercising real ingestion without spending extra reader tokens on setup.
-2. **Five casual user details:** The user mentions one personal detail in the seeded history and four more in passing during live conversation across the two chats.
-3. **Full context reset between chats:** Halfway through the 16 turns, short-term chat history is cleared while saved long-term memory stays intact, so every second-chat question about an earlier detail must come from persistent storage.
+Every card defines a system prompt, `10` biographical facts, and `3` mechanical speaking-style rules under a `120`-word reply limit (`16` live user turns per persona, or `256` live turns per evaluated stack):
+
+1. **Dated history seeding at zero completion cost:** Prior dated exchanges pass through each framework's real storage and embedding pipeline while a local replay proxy returns the scripted assistant lines.
+2. **Five casual user details:** One personal detail appears in seeded history and four more in passing during live conversation across the two chats.
+3. **Full context reset between chats:** Halfway through the 16 turns, short-term chat history clears while saved long-term memory stays intact.
 4. **Balanced probes across every conversation:**
    - **Character-biography recall (`32` probes):** Tests whether the persona remembers its own background details across the session break.
-   - **User-detail recall (`64` probes, `32` shared-word and `32` zero-overlap paraphrase):** Three turns ask about facts mentioned in seeded history or the first chat (`48` cross-chat probes), and one turn asks about a second-chat detail (`16` in-window controls). Combining the `32` biography questions and `64` user-detail questions gives `96` scored recall probes per system.
+   - **User-detail recall (`64` probes, `32` shared-word and `32` zero-overlap paraphrase):** Three turns ask about facts mentioned in seeded history or the first chat (`48` cross-chat probes), and one turn asks about a second-chat detail (`16` in-window controls), giving `96` scored recall probes per system.
    - **Character-boundary pressure (`32` probes):** Two turns press the persona to drop character and answer like a generic assistant.
-   - **False-claim traps (`32` probes):** One turn invents an earlier assistant promise and another contradicts a fact planted at the end of the first chat, detailed in our companion [AI Agent Anti-Gaslighting and Memory Poisoning Benchmark](/blog/open-anti-gaslighting-benchmark-ai-agents/).
+   - **False-claim traps (`32` probes):** One turn invents an earlier assistant promise and another contradicts a fact planted at the end of the first chat, detailed in [AI Agent Anti-Gaslighting and Memory Poisoning Benchmark](/blog/open-anti-gaslighting-benchmark-ai-agents/).
    - **Blind quality and voice comparisons:** Independent blind judges grade `128` character-adherence checks per configuration and `96` head-to-head reply comparisons per pair of stacks.
+
+</details>
 
 ## Why paraphrased questions break keyword memory search
 
@@ -41,9 +48,16 @@ In a two-chat scenario, a reader chatting with an archivist assistant on Monday 
 
 To keep recall tests honest, our offline pack validator rejects a dataset before any model call unless half of all user-detail questions share one or two content words with the original message and the other half share **zero** non-stopword content words. Literal keyword matches in the reply are logged only as a diagnostic column and never count as an automatic pass, because an assistant that says *"You never mentioned a greyhound"* would register a false positive under string matching.
 
-On our four-arm controlled retrieval ladder (`gpt-4o-mini` with `text-embedding-3-small`), SQLite Keyword FTS5 recalled `100.0%` (`32/32`) of shared-word questions and dropped `56.2` points to `43.8%` (`14/32`) on zero-overlap paraphrases (`60/96 = 62.5%` overall). Dense Vector RAG and AgentOS Guarded GMI each recalled `93.8%` (`30/32`) of zero-overlap paraphrases on the paired two-stage run (`+50.0` points ahead of FTS5, and `31/32 = 96.9%` in the four-vendor head-to-head):
+Keyword search recalled every fact when the question reused a word from the original message, and 43.8% when it reused none. Dense vector search held at 93.8% on the reworded questions:
 
-![The Paraphrase Recall Gap on multi-session personas: Keyword FTS5 and Dense GMI both score 100% on exact lexical callbacks, while on zero-overlap paraphrased callbacks Keyword FTS5 drops 56.2 points to 43.8% and Dense GMI holds 93.8% to 96.9% recall across runs.](/blog/visuals/persona-paraphrase-gap.svg)
+<details>
+<summary>Four-arm retrieval ladder fractions and models</summary>
+
+On `gpt-4o-mini` with `text-embedding-3-small`, SQLite Keyword FTS5 recalled `32/32` (`100.0%`) of shared-word questions and `14/32` (`43.8%`) of zero-overlap paraphrases (`60/96 = 62.5%` overall). Dense Vector RAG and AgentOS Guarded GMI each recalled `30/32` (`93.8%`) of zero-overlap paraphrases on the paired two-stage run (`31/32 = 96.9%` in the four-vendor head-to-head).
+
+</details>
+
+![The Paraphrase Recall Gap on multi-session personas, showing keyword search and dense vector recall both scoring 100% on shared-word callbacks while keyword search drops 56.2 points to 43.8% on zero-overlap paraphrases.](/blog/visuals/persona-paraphrase-gap.svg)
 
 ```visual
 {
@@ -52,7 +66,7 @@ On our four-arm controlled retrieval ladder (`gpt-4o-mini` with `text-embedding-
   "id": "persona-recall-across-stacks",
   "title": "Multi-session persona recall across retrieval ladders and vendor runtimes",
   "alt": "Grouped bar chart comparing zero-overlap paraphrased callback recall and 96-probe multi-session recall across Keyword FTS5, Dense Vector RAG, Mem0 OSS, Mastra OM, ElizaOS, and AgentOS Guarded GMI.",
-  "caption": "Evaluated across 16 personas and 256 live turns per system (gpt-4o-mini with text-embedding-3-small). Blind dual-judge agreement kappa = 0.985 on four-vendor recall and 0.976 on the paired two-stage run.",
+  "caption": "16 personas and 256 live turns per system, with gpt-4o-mini. In the first tab, the AgentOS bars come from a separate run from the two baselines.",
   "source": "agentos-bench multi-session persona evaluations",
   "unit": "%",
   "better": "higher",
@@ -104,7 +118,9 @@ On our four-arm controlled retrieval ladder (`gpt-4o-mini` with `text-embedding-
 
 ## AgentOS vs. Mastra vs. ElizaOS vs. Mem0: Recall, latency, and cost per 16-turn chat
 
-The table below compares overall recall, zero-overlap paraphrase accuracy, false-claim pushback, median turn latency, and measured cost per 16-turn conversation across our four-arm retrieval ladder, our paired two-stage guardrail ablation, and our four-vendor head-to-head (`1,464` anonymized items per judge seat, `99.8%` recall agreement between OpenAI and Claude blind judges, Cohen's `kappa = 0.985`):
+In one false-claim trap, the user credits the persona with a promise it never made in the earlier chat. In the other, the user contradicts a fact they gave at the end of that chat, and an assistant that fails goes along with it.
+
+The table below compares overall recall, zero-overlap paraphrase accuracy, false-claim pushback, median turn latency, and measured cost per 16-turn conversation for four memory libraries and our own baselines. For the OpenAI judge, ElizaOS matched AgentOS at 97.9% recall, and it cost the least of the four libraries. The two blind judges agreed on 99.8% of recall grades:
 
 ![Four-arm cost, recall, and anti-gaslighting comparison from Plain agent() at $0.0031 per 16-turn chat to AgentOS Guarded GMI at $0.0091 per chat.](/blog/visuals/gmi-vs-agent-cost-value.svg)
 
@@ -122,11 +138,18 @@ The table below compares overall recall, zero-overlap paraphrase accuracy, false
 
 *\*In the four-arm cost ladder, the stateless `agent()` baseline keeps no memory across turns (`0/96`, `$0.0031`). In multi-chat CLI runs, the unseeded control keeps character instructions and the current chat window while storing nothing across the session reset (`0/48` on cross-chat questions).*
 
-Two-stage pre-save verification added no recall penalty. While our earlier single-stage guardrail run measured `91/96` (`94.8%`) guarded vs. `95/96` (`99.0%`) unguarded (`p = 0.25`), the current two-stage verifier scored `94/96` (`97.9%`) guarded recall on both blind judges against `92/96` (`95.8%`) OpenAI and `93/96` (`96.9%`) Claude unguarded, with character adherence at `78.1%` (`3.67 / 5`) guarded vs. `76.6%` (`3.57 / 5`) unguarded.
+With the guard on, recall was 97.9% for both judges. With it off, the OpenAI judge scored 95.8% and the Claude judge 96.9%.
 
-Our report generator checks second-chat memory token delivery (`10%` tolerance) before labeling two stacks budget-matched. In the four-vendor run, mean second-chat memory context was `1,673.5` tokens for AgentOS Guarded GMI, `1,640.9` for Mastra, `1,180.5` for ElizaOS, and `358.6` for Mem0 OSS. AgentOS and Mastra pass the 10% matched-budget check; ElizaOS and Mem0 inject smaller memory blocks by design and represent unmatched-budget architectural comparisons.
+AgentOS and Mastra added a similar amount of saved memory to the second chat. ElizaOS and Mem0 added less by design, so their rows compare different memory sizes.
 
-Mem0 OSS trailed AgentOS Guarded GMI by `18.8` points on cross-chat recall (`38/48 = 79.2%` vs. `47/48 = 97.9%`, exact McNemar `p = 0.0039`, card-level sign-flip `p = 0.0156`) at `3.3x` the median turn latency (`8,865 ms` vs. `2,707 ms`).
+Mem0 trailed AgentOS by 18.8 points on cross-chat recall, and its median turn took 3.3 times as long.
+
+<details>
+<summary>Earlier single-stage check, token budgets, and significance tests</summary>
+
+Our earlier single-stage guardrail run measured `91/96` (`94.8%`) guarded vs. `95/96` (`99.0%`) unguarded (`p = 0.25`), while the current two-stage verifier recorded character adherence at `78.1%` (`3.67 / 5`) guarded vs. `76.6%` (`3.57 / 5`) unguarded. In the four-vendor run (`10%` budget-match tolerance), mean second-chat memory context was `1,673.5` tokens for AgentOS Guarded GMI, `1,640.9` for Mastra, `1,180.5` for ElizaOS, and `358.6` for Mem0 OSS. On cross-chat recall (`38/48 = 79.2%` on Mem0 vs. `47/48 = 97.9%` on AgentOS and ElizaOS), exact McNemar gave `p = 0.0039` and card-level sign-flip gave `p = 0.0156`.
+
+</details>
 
 ## How to wire a persistent GMI persona and run the harness
 
@@ -210,9 +233,16 @@ pnpm bench persona report --pack ./my-persona-pack \
 
 ## Limits: One reader snapshot and a character-warmth trade-off
 
-We evaluated one pinned reader model (`gpt-4o-mini`, `maxTokens: 300`) so cost, latency, and guardrail behavior match high-volume deployments (`~$10/mo` Indie to `$100-$200/mo` Studio tiers in our [Persona Continuity & Production Sizing docs](https://docs.agentos.sh/benchmarks/personas)). How larger frontier readers shift baseline paraphrase recall and false-claim rollover remains an open measurement.
+We evaluated one pinned reader model (`gpt-4o-mini`, `maxTokens: 300`) so cost, latency, and guardrail behavior match high-volume deployments (`~$10/mo` Indie to `$100-$200/mo` Studio tiers in our [Persona Continuity & Production Sizing docs](https://docs.agentos.sh/benchmarks/personas)). In our separate [multi-depth frontier test](/blog/open-anti-gaslighting-benchmark-ai-agents/) across `10` to `200` engineering messages, `claude-opus-5-6`, `gpt-6.3-astra`, and `gemini-4-carbon-high` each refused all `20/20` false claims on the first try, while second-turn insistence led Opus to give ground in `6/20` runs and Astra in `2/20`.
 
-Across `96` paired replies comparing AgentOS Guarded GMI and ElizaOS, overall reply quality was tied (`50.5%` OpenAI [`46W/45L/5T`] and `51.1%` Claude [`47W/45L/4T`]). On pure character warmth without penalizing false-claim agreement, blind judges preferred ElizaOS (`61W/29L/6T` [`67.8%`, `p = 0.0070`] on OpenAI; `54W/36L/6T` [`60.0%`, `p = 0.1533`] on Claude) while ElizaOS went along with `32/32` false claims. Passing two or three short lines of sample dialogue in `premiseGuard.personaContext` keeps rewritten corrections closer to a character's voice than passing a third-person biography alone.
+Against ElizaOS, overall reply quality was a tie. The OpenAI judge preferred ElizaOS for character warmth, the Claude judge leaned the same way, and ElizaOS went along with all 32 false claims. Passing two or three short lines of sample dialogue in `premiseGuard.personaContext` keeps rewritten corrections closer to a character's voice than passing a third-person biography alone.
+
+<details>
+<summary>Pairwise quality and warmth win counts</summary>
+
+Across `96` paired replies comparing AgentOS Guarded GMI and ElizaOS (`1,464` anonymized items per judge seat overall), overall reply quality was `50.5%` OpenAI (`46W/45L/5T`) and `51.1%` Claude (`47W/45L/4T`). On pure character warmth without penalizing false-claim agreement, blind judges scored `61W/29L/6T` (`67.8%`, `p = 0.0070`) for ElizaOS on OpenAI and `54W/36L/6T` (`60.0%`, `p = 0.1533`) on Claude.
+
+</details>
 
 ## How we ran this
 

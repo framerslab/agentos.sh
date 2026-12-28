@@ -85,12 +85,11 @@ export default function ContactPage({ params: { locale } }: Props) {
       <div className="relative z-10 mx-auto max-w-5xl space-y-14 px-4 pb-24 pt-24 sm:px-6 sm:pt-28 lg:px-8">
         {/* Hero */}
         <header className="space-y-4 text-center">
-          <h1 className="gradient-text text-4xl font-extrabold leading-tight sm:text-5xl">
+          <h1 className="text-3xl font-semibold leading-tight text-[var(--color-text-primary)] sm:text-4xl">
             Contact AgentOS
           </h1>
           <p className="mx-auto max-w-2xl text-lg text-[var(--color-text-secondary)]">
-            We respond to every message. For real-time help, join the Wilds AI Discord — it&apos;s
-            the official AgentOS and Paracosm support and developer-onboarding channel.
+            We respond to every message. For real-time help, join the Wilds AI Discord, the official AgentOS and Paracosm support channel.
           </p>
         </header>
 

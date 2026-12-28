@@ -1,169 +1,196 @@
-import { CTASection } from '../../components/sections/cta-section'
-import dynamic from 'next/dynamic'
-import { HeroSection } from '../../components/sections/hero-section'
-import { BenchmarkBanner } from '../../components/sections/benchmark-banner'
-import { DiscordCTA } from '../../components/sections/discord-cta'
-import { ForgeDemoSection } from '../../components/sections/forge-demo-section'
-import { ParacosmBanner } from '../../components/sections/paracosm-banner'
-import { WorkbenchCTA } from '../../components/sections/workbench-cta'
-import { SchemaMarkup } from '../../components/seo/seo-metadata'
-import { SectionSkeleton } from '../../components/ui/section-skeleton'
-import { LazyVisible } from '../../components/ui/lazy-visible'
+import Link from 'next/link';
+import type { Route } from 'next';
+import { getTranslations } from 'next-intl/server';
+import { ArrowRight, ExternalLink } from 'lucide-react';
+import type { Locale } from '../../i18n';
+import { HeroSection } from '../../components/sections/hero-section';
+import { SchemaMarkup } from '../../components/seo/seo-metadata';
+import { MultiAxisComparisonChart } from '../../components/evals/MultiAxisComparisonChart';
+import { DropIntoYourStackTabs } from '../../components/anti-gaslighting/DropIntoYourStackTabs';
+import { HomeBottomInstallRow } from '../../components/sections/HomeBottomInstallRow';
 
-// Enable static generation for faster initial loads
-export const dynamicParams = false
+export const dynamicParams = false;
 
-// Animated background is purely decorative (no semantic content), so we
-// keep it client-only with no SSR shell.
-const AnimatedBackgroundLazy = dynamic(
-  () => import('../../components/ui/animated-background').then(m => m.AnimatedBackground),
-  { ssr: false, loading: () => null }
-)
+type Props = {
+  params: { locale: string };
+};
 
-// Three sections are kept client-only because their first render reads
-// browser-only state (refs, video element, theme via next-themes) and
-// would otherwise produce hydration warnings or duplicate work. Each
-// gets a server-rendered SSR shell below containing the H2 and intro
-// copy so search engines see the section title regardless of hydration.
-const DemoVideoPlayerLazy = dynamic(
-  () => import('../../components/video/DemoVideoPlayer').then(m => m.DemoVideoPlayer),
-  { ssr: false, loading: () => <div className="aspect-video bg-slate-900/50 rounded-xl animate-pulse" /> }
-)
+export default async function LandingPage({ params: { locale } }: Props) {
+  const tHero = await getTranslations({ locale: locale as Locale, namespace: 'hero' });
+  const tBench = await getTranslations({ locale: locale as Locale, namespace: 'benchmarks' });
+  const prefix = locale === 'en' ? '' : `/${locale}`;
 
-// Below-fold sections stay `ssr: false`. We previously experimented with
-// `ssr: true` to put their text content in static HTML for crawlers, but
-// that flipped mobile TBT from ~1.4s to ~6.2s on desktop and dropped mobile
-// perf 67 → 23. Hydrating multiple framer-motion + next-intl client
-// components in series is too costly for marginal SEO gain.
-//
-// Mechanism deep-dives previously hosted on the homepage (AgencySection,
-// EmergentSection, CognitiveSection, FeaturesGrid, SkylineSection,
-// WorkbenchCTA) now live on /features. Product / ecosystem / social-proof
-// sections (GMISection, ProductCards, EcosystemSection, SocialProofSection)
-// live on /about. The homepage stays focused on the conversion path:
-// hero → demo → benchmarks → live run gallery → code → CTAs.
+  const runtimeRows = [
+    {
+      id: undefined,
+      title: tHero('rowMemoryTitle'),
+      sentence: tHero('rowMemoryBody'),
+      linkLabel: tHero('rowMemoryLink'),
+      href: `${prefix}/gmi/`,
+    },
+    {
+      id: undefined,
+      title: tHero('rowCheckTitle'),
+      sentence: tHero('rowCheckBody'),
+      linkLabel: tHero('rowCheckLink'),
+      href: `${prefix}/anti-gaslighting/`,
+    },
+    {
+      id: 'forge-demo',
+      title: tHero('rowToolsTitle'),
+      sentence: tHero('rowToolsBody'),
+      linkLabel: tHero('rowToolsLink'),
+      href: `${prefix}/features/#emergent`,
+    },
+    {
+      id: undefined,
+      title: tHero('rowTeamsTitle'),
+      sentence: tHero('rowTeamsBody'),
+      linkLabel: tHero('rowTeamsLink'),
+      href: `${prefix}/features/#agency`,
+    },
+  ] as const;
 
-const BenchmarksSectionLazy = dynamic(
-  () => import('../../components/sections/benchmarks-section').then(m => m.BenchmarksSection),
-  {
-    ssr: false,
-    loading: () => <SectionSkeleton minHeight={600} contentHeightClass="h-96" />,
-  }
-)
+  const builtWithItems = [
+    {
+      name: 'Paracosm',
+      href: 'https://paracosm.agentos.sh',
+      sentence: tHero('builtParacosm'),
+    },
+    {
+      name: 'Workbench',
+      href: 'https://github.com/framerslab/agentos-workbench',
+      sentence: tHero('builtWorkbench'),
+    },
+    {
+      name: 'Wilds.ai',
+      href: 'https://wilds.ai',
+      sentence: tHero('builtWilds'),
+    },
+  ] as const;
 
-const LiveRunDemoSectionLazy = dynamic(
-  () => import('../../components/sections/live-run-demo-section').then(m => m.LiveRunDemoSection),
-  {
-    ssr: false,
-    loading: () => <SectionSkeleton minHeight={600} contentHeightClass="h-96" />,
-  }
-)
-
-const RuntimeIntelligenceSectionLazy = dynamic(
-  () => import('../../components/sections/runtime-intelligence-section').then(m => m.RuntimeIntelligenceSection),
-  {
-    ssr: false,
-    loading: () => <SectionSkeleton minHeight={700} contentHeightClass="h-96" />,
-  }
-)
-
-const MethodologyCTALazy = dynamic(
-  () => import('../../components/sections/methodology-cta').then(m => m.MethodologyCTA),
-  {
-    ssr: false,
-    loading: () => <SectionSkeleton minHeight={400} contentHeightClass="h-48" />,
-  }
-)
-
-export default function LandingPageRedesigned() {
   return (
     <>
-      {/* JSON-LD: Organization, FAQPage, BreadcrumbList (server-rendered).
-          The SoftwareApplication block lives in app/[locale]/layout.tsx. */}
       <SchemaMarkup />
 
-      {/* Animated Background - deferred client-side */}
-      <AnimatedBackgroundLazy />
-
-      {/* Main Content — clears the compact fixed SiteHeader whether or not BenchmarkBanner is dismissed */}
-      <div className="pt-[48px] sm:pt-[52px]">
-        {/* Latest benchmark headline - dismissible per visit */}
-        <BenchmarkBanner />
-
-        {/* Hero Section - SSR enabled for faster LCP */}
+      {/* Clears the fixed 52px / 56px single-row SiteHeader */}
+      <div className="pt-[52px] min-[600px]:pt-14">
+        {/* Block 1: First screen + full-column deterministic 4-turn replay */}
         <HeroSection />
 
-        {/* Forge demo: a condensed copy of the hierarchical spawning
-            example, directly under the hero, with links to the full file
-            and to one captured run of the spawn_specialist + judge loop. */}
-        <ForgeDemoSection />
-
-        {/* Discord CTA — official Wilds AI community for AgentOS + Paracosm support */}
-        <DiscordCTA />
-
-        {/* Paracosm — AI Agent Swarm Simulation. SSR'd directly so the banner
-            renders on first paint instead of fading in after JS hydrates. */}
-        <ParacosmBanner />
-
-        {/* Live Demo Videos with Captions — SSR shell wraps client-only video player */}
-        <section className="lazy-section px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
-          <h2 className="mb-4 text-center text-3xl font-bold sm:text-4xl">See AgentOS in action</h2>
-          <p className="mx-auto mb-10 max-w-2xl text-center text-base leading-relaxed text-[var(--color-text-secondary)] sm:text-lg">
-            Watch a live AgentOS agent handle a real workload end-to-end: tool use, memory recall, multi-step planning. Every clip is captured from a running runtime, no edits.
-          </p>
-          <DemoVideoPlayerLazy />
+        {/* Block 2 (#benchmarks): 5-row multi-axis comparison chart, served as SSR HTML */}
+        <section
+          id="benchmarks"
+          className="scroll-mt-20 border-t border-[var(--color-border-primary)] bg-[var(--color-background-primary)] py-14 lg:py-[88px]"
+        >
+          <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
+            <MultiAxisComparisonChart
+              heading={tBench('chartHeading')}
+              lead={tBench('chartLead')}
+            />
+          </div>
         </section>
 
-        {/* Workbench CTA — the demos above are recorded inside Workbench.
-            MIT-licensed companion to the Apache 2.0 runtime; visitors run
-            it from a clone of the GitHub repo, which has no releases. */}
-        <WorkbenchCTA />
+        {/* Block 3 (#code, #live-demo, #runtime-intelligence, #runtime-intelligence-pillar, #forge-demo):
+            What the runtime does + 6-library integration code tabs */}
+        <section
+          id="code"
+          className="scroll-mt-20 border-t border-[var(--color-border-primary)] bg-[var(--color-background-primary)] py-14 lg:py-[88px]"
+        >
+          <div id="live-demo" className="scroll-mt-20" />
+          <div id="runtime-intelligence" className="scroll-mt-20" />
+          <div id="runtime-intelligence-pillar" className="scroll-mt-20" />
 
-        {/* Memory Benchmarks SOTA — matched gpt-4o reader on LongMemEval-S/M */}
-        <div className="lazy-section-lg">
-          <LazyVisible fallback={<SectionSkeleton minHeight={600} contentHeightClass="h-96" />}>
-            <BenchmarksSectionLazy />
-          </LazyVisible>
-        </div>
+          <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
+            <h2 className="m-0 text-[24px] lg:text-[28px] font-semibold leading-[1.25] tracking-[-0.015em] text-[var(--color-text-primary)]">
+              {tHero('block3Heading')}
+            </h2>
 
-        {/* Runtime intelligence pillars — emergent tools + adaptive prompt
-            intelligence side-by-side. Placed directly after benchmarks so the
-            "what makes AgentOS distinct" answer lands while the proof-of-quality
-            is still on the reader's screen. */}
-        <div id="runtime-intelligence-pillar" style={{ scrollMarginTop: '80px' }}>
-          <LazyVisible fallback={<SectionSkeleton minHeight={700} contentHeightClass="h-96" />}>
-            <RuntimeIntelligenceSectionLazy />
-          </LazyVisible>
-        </div>
+            <div className="mt-6 divide-y divide-[var(--color-border-primary)] border-y border-[var(--color-border-primary)]">
+              {runtimeRows.map((row) => (
+                <div
+                  key={row.title}
+                  id={row.id}
+                  className="scroll-mt-24 flex flex-col justify-between gap-2 py-5 md:flex-row md:items-baseline md:gap-8"
+                >
+                  <div className="md:w-64 shrink-0">
+                    <h3 className="m-0 text-[18px] lg:text-[20px] font-semibold leading-[1.35] text-[var(--color-text-primary)]">
+                      {row.title}
+                    </h3>
+                  </div>
+                  <p className="m-0 flex-1 text-[18px] leading-[1.6] text-[var(--color-text-secondary)]">
+                    {row.sentence}
+                  </p>
+                  <div className="shrink-0">
+                    <Link
+                      href={row.href as Route}
+                      className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-[var(--color-text-link)] hover:underline underline-offset-4"
+                    >
+                      <span>{row.linkLabel}</span>
+                      <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    </Link>
+                  </div>
+                </div>
+              ))}
+            </div>
 
-        {/* Examples — single consolidated surface: real scripts captured from
-            `node examples/...mjs`, side-by-side source + output. The wrapping
-            id="code" keeps the hero "See code examples" CTA scroll target
-            stable; id="live-demo" is preserved for any inbound deep link. */}
-        <div id="code" style={{ scrollMarginTop: '80px' }}>
-          <div id="live-demo" style={{ scrollMarginTop: '80px' }}>
-            <LazyVisible fallback={<SectionSkeleton minHeight={600} contentHeightClass="h-96" />}>
-              <LiveRunDemoSectionLazy />
-            </LazyVisible>
+            <div className="mt-14">
+              <h3 className="m-0 text-[22px] lg:text-[24px] font-semibold leading-[1.25] text-[var(--color-text-primary)]">
+                {tHero('stackHeading')}
+              </h3>
+              <p className="m-0 mt-2 max-w-3xl text-[18px] leading-[1.6] text-[var(--color-text-secondary)]">
+                {tHero('stackLead')}
+              </p>
+
+              <div className="mt-5">
+                <DropIntoYourStackTabs
+                  stackOrder={['agentos-gmi', 'mastra', 'mem0', 'langgraph', 'vercel-ai', 'elizaos']}
+                  defaultTab="agentos-gmi"
+                  hideTopInstallBar
+                />
+              </div>
+            </div>
           </div>
-        </div>
+        </section>
 
-        {/* Benchmark methodology CTA: the agentos-bench leaderboard and the transparency audit.
-            Mechanism deep-dives (multi-agent orchestration, emergent capabilities,
-            cognitive memory, enterprise infrastructure, features grid, workbench)
-            live on /features. Generalized Mind Instances, product showcase, ecosystem,
-            and social proof live on /about. */}
-        <div className="lazy-section">
-          <LazyVisible fallback={<SectionSkeleton minHeight={400} contentHeightClass="h-48" />}>
-            <MethodologyCTALazy />
-          </LazyVisible>
-        </div>
+        {/* Block 4: Built with AgentOS + closing install & quickstart row */}
+        <section className="border-t border-[var(--color-border-primary)] bg-[var(--color-background-primary)] py-14 lg:py-[88px]">
+          <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
+            <h2 className="m-0 text-[24px] lg:text-[28px] font-semibold leading-[1.25] tracking-[-0.015em] text-[var(--color-text-primary)]">
+              {tHero('block4Heading')}
+            </h2>
 
-        {/* CTA Section */}
-        <div className="lazy-section-sm">
-          <CTASection />
-        </div>
+            <div className="mt-6 grid grid-cols-1 divide-y divide-[var(--color-border-primary)] border-y border-[var(--color-border-primary)] md:grid-cols-3 md:divide-x md:divide-y-0">
+              {builtWithItems.map((item, idx) => (
+                <div
+                  key={item.name}
+                  className={`py-5 ${idx > 0 ? 'md:pl-6' : ''} ${idx < 2 ? 'md:pr-6' : ''}`}
+                >
+                  <a
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-[18px] lg:text-[20px] font-semibold text-[var(--color-text-primary)] hover:text-[var(--color-text-link)] hover:underline underline-offset-4"
+                  >
+                    <span>{item.name}</span>
+                    <ExternalLink className="h-4 w-4 text-[var(--ao-glyph)]" aria-hidden="true" />
+                  </a>
+                  <p className="m-0 mt-2 text-[18px] leading-[1.6] text-[var(--color-text-secondary)]">
+                    {item.sentence}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            <HomeBottomInstallRow
+              copyLabel={tHero('copyShort')}
+              copiedLabel={tHero('copiedShort')}
+              quickstartLabel={tHero('getStarted')}
+              discordLabel={tHero('askOnDiscord')}
+            />
+          </div>
+        </section>
       </div>
     </>
-  )
+  );
 }

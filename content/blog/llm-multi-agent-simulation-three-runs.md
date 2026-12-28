@@ -1,8 +1,9 @@
 ---
 title: "Tool reuse in three Paracosm AI simulations"
 date: "2026-12-08"
-updated: "2026-12-20"
-featured: false
+updated: "2026-12-28"
+featured:
+  false
 excerpt: "In a clinic, an AI lab and a bookstore, one leader kept going back to the same function. We counted reuses for one leader in each pair of simulations."
 author: "AgentOS Team"
 category: "Case Study"
@@ -27,13 +28,15 @@ The seeded kernel handles the population, dice rolls and starting values. Models
 - **The leader** reads the reports and decides. Its HEXACO traits shape its choices, and the outcomes move its traits a little each turn.
 - **A grounding pass** searches the web for the seed's domain and attaches citations that the department reports carry.
 
-## Run 1: off-label GLP-1 for early Alzheimer's
+## Run 1: Off-label GLP-1 for early Alzheimer's
+
+Two simulated leaders run the same hospital network as it prepares to offer a diabetes and weight-loss drug to Alzheimer's patients on uneven evidence. Dr. Maya Calder is the cautious one, and we counted which tool she went back to.
 
 The seed, as it was typed:
 
 > A 200-bed urban hospital network is preparing to launch a controversial off-label use of GLP-1 receptor agonists for early-stage Alzheimer's patients, despite uneven evidence in 2026 trials. Two clinical leads disagree: one favors aggressive enrollment with broad inclusion criteria to gather real-world evidence quickly; the other insists on tight protocol gates to protect vulnerable patients.
 
-The compiler named it `glp1-alzheimers-launch`, "Controversial GLP-1 Trial Launch in a Hospital Network", with `clinical-trials`, `ethics-review`, `pharmacovigilance` and `payer-relations` as its four departments.
+The compiler titled it "Controversial GLP-1 Trial Launch in a Hospital Network" and gave it four departments, for clinical trials, ethics review, drug safety and payers.
 
 | Leader | Cost | Time | Final population / morale | Tools forged | Survival | Fingerprint |
 |---|---|---|---|---|---|---|
@@ -56,13 +59,15 @@ The run recorded the judge's verdict on that tool with a confidence of 0.99.
 
 > All four provided tests ran successfully and the outputs match the declared schema with required fields tier and risk_score; no extra fields, no nondeterminism, no unbounded loop, no disallowed resource access.
 
-## Run 2: a frontier model release debate
+## Run 2: A frontier model release debate
+
+A simulated AI lab has to decide whether to release a model its own safety team has doubts about. Dr. Mara Vance is the cautious leader and Eli Mercer argues for the product.
 
 The seed:
 
 > It is 2027. A frontier AI lab has internal disagreement about whether to publicly release their newly trained 4-trillion-parameter model that demonstrates novel reasoning capabilities the alignment team has flagged as borderline.
 
-The compiler named it `ai-safety-release-debate`, "Frontier Model Release Debate". Its departments included `safety-lead`, `product-lead`, `policy` and `board`.
+The compiler titled it "Frontier Model Release Debate". Its departments included safety, product, policy and the board.
 
 | Leader | Cost | Time | Final population / morale | Tools forged | Survival | Fingerprint |
 |---|---|---|---|---|---|---|
@@ -79,13 +84,15 @@ Dr. Vance's most reused tool came from the safety-lead department. She went back
 
 The grounding pass attached 4 citations, among them Concordia AI's "Frontier AI Risk Management Framework (v1.0)" and the Frontier Model Forum's "Third-Party Assessments".
 
-## Run 3: a rust-belt bookstore pivot
+## Run 3: A rust-belt bookstore pivot
+
+Two simulated leaders run the same small bookstore, which is losing money on rent and stock. Mara Ellison wants to steady the shop, and Jonah Vance wants to grow it through the community.
 
 The seed:
 
 > A small independent bookstore in a rust-belt town has hit $1.4M in annual revenue but is bleeding money on rent and inventory. The two co-owners disagree about pivot strategy. One wants to lean hard into in-person community events: author readings, book clubs, kids storytime, partnerships with the local library, eventually a small adjoining cafe. The other wants to go digital-first.
 
-The compiler named it `rust-belt-bookstore-pivot`, "Rust-Belt Bookstore Pivot", with `store-ops`, `community-programs`, `digital-growth` and `partnerships` as its four departments.
+The compiler titled it "Rust-Belt Bookstore Pivot" and gave it four departments, for store operations, community programs, digital growth and partnerships.
 
 | Leader | Cost | Time | Final population / morale | Tools forged | Survival | Fingerprint |
 |---|---|---|---|---|---|---|
@@ -120,36 +127,36 @@ We counted reuses of a single function for one leader in each pair. The bookstor
 
 ### The departments
 
-| Run | Departments the compiler wrote |
-|---|---|
-| Clinic | `clinical-trials`, `ethics-review`, `pharmacovigilance`, `payer-relations` |
-| AI lab | `safety-lead`, `product-lead`, `policy`, `board` |
-| Bookstore | `store-ops`, `community-programs`, `digital-growth`, `partnerships` |
-| Mars Genesis (a preset, for comparison) | `medical`, `engineering`, `agriculture`, `psychology` |
+| Run | Scenario ID | Departments the compiler wrote |
+|---|---|---|
+| Clinic | `glp1-alzheimers-launch` | `clinical-trials`, `ethics-review`, `pharmacovigilance`, `payer-relations` |
+| AI lab | `ai-safety-release-debate` | `safety-lead`, `product-lead`, `policy`, `board` |
+| Bookstore | `rust-belt-bookstore-pivot` | `store-ops`, `community-programs`, `digital-growth`, `partnerships` |
+| Mars Genesis (a preset, for comparison) | `mars-genesis` | `medical`, `engineering`, `agriculture`, `psychology` |
 
 ### The citations
 
-The grounding pass returned 8 citations for the clinic, 4 for the AI lab and 4 for the bookstore. An earlier Mars Genesis preset run got 17. When a search turns up few sources for a domain, the grounding pass keeps that shorter list without adding general sources.
+The clinic run got 8 citations, twice as many as the AI lab or the bookstore. When a search turns up few sources for a domain, the grounding pass keeps that shorter list without adding general sources.
 
 ## How a pair looks in the dashboard
 
 The Viz tab shows both timelines on one screen. Turn on the diff overlay and the department chips show where the two sides differ. The line at the top names the largest difference that turn.
 
-![The Viz tab after a Mars Genesis pair run at turn 6, year 2040, with the diff overlay on: a line reading "Turn 6, year 2040: A and B tracked closely", a row of department chips such as "agri A 1 / B 0", and each side's morale, mood mix and living map of its people.](/img/blog/paracosm/04-viz-diff-overlay-on.png)
+![The Viz tab after a Mars Genesis pair run at turn 6, year 2040, with the diff overlay on, showing "Turn 6, year 2040: A and B tracked closely", a row of department chips such as "agri A 1 / B 0", and each side's morale, mood mix and living map of its people.](/img/blog/paracosm/04-viz-diff-overlay-on.png)
 
 *The Viz tab with the diff overlay on, from a Mars Genesis pair captured 5 May 2026.*
 
-The Library tab records each run with the leaders' names and cost. On 5 May 2026 it showed 131 runs, with $30.89 spent and an average of $0.24 per run.
+The Library tab records each run with the leaders' names and cost. On 5 May 2026 it showed 131 runs, at an average of $0.24 each.
 
-![The Library tab: 131 runs, $30.89 spent, $0.24 average a run, 5.9 hours in total, and cards for the bookstore, AI lab and clinic pairs with each leader's name and role.](/img/blog/paracosm/05-tab-library.png)
+![The Library tab showing 131 runs, $30.89 spent, $0.24 average a run, 5.9 hours in total, and cards for the bookstore, AI lab and clinic pairs with each leader's name and role.](/img/blog/paracosm/05-tab-library.png)
 
-*The Library tab, captured 5 May 2026.*
+*The Library tab, captured 5 May 2026 ($30.89 total across 131 runs).*
 
 ## Personality drift on today's engine
 
 Among the three leaders shown above, the largest net change in any one trait was 0.10 over six turns.
 
-Since change #248, a trait can move at most 0.05 per turn, regardless of turn length. That caps a six-turn change at 0.30. All three tables above fall within that cap.
+On the [newer engine](https://github.com/framerslab/paracosm/pull/248) a trait can move at most 0.05 per turn, whatever the length of the turn. That caps a six-turn change at 0.30. All three tables above fall within that cap.
 
 ## Limits
 
@@ -166,10 +173,10 @@ These limits come from the runs and dashboard we recorded on 5 May 2026. That wa
 
 Install Paracosm with `npm install paracosm` or run a pair in the [demo](https://paracosm.agentos.sh/sim). The [About page](https://paracosm.agentos.sh/about) explains what Paracosm does and who builds it, and the [API reference](https://paracosm.agentos.sh/docs) lists every call.
 
+We captured all three pairs on 5 May 2026. Each pair ran once, for six turns.
+
 ## Related posts
 
 - [Digital twin playtesting for game changes](/blog/digital-twin-playtesting/)
 - [Paracosm launch post](/blog/paracosm-launch/)
 - [A radiation calculator for Mars Genesis](/blog/inside-mars-genesis-ai-colony-simulation/)
-
-The first thing we’d check on another run is whether the bookstore owner goes back to the same inventory calculation when the event changes.
