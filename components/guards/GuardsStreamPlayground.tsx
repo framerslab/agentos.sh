@@ -60,12 +60,19 @@ pii_redaction:
   presets: [secrets, pii, financial, clinical]
   code_diff_immunity: true
   holdback_chars: 256
+premise_guard:
+  enabled: true
+  cue_gate: true
+  min_confidence: 0.7
+  revisions: allow
+  fail_open: true
 ---`;
 
 const DEFAULT_POLICY_SETTINGS: EditablePolicySettings = {
   mode: 'enforce',
   streamOutput: 'redact',
   piiEnabled: true,
+  premiseEnabled: true,
   holdbackChars: 256,
   presets: ['secrets', 'pii', 'financial', 'clinical'],
   codeDiffImmunity: true,
@@ -160,6 +167,8 @@ export function GuardsStreamPlayground({ labels }: GuardsStreamPlaygroundProps) 
         mode: activePolicy.mode,
         streamOutput: activePolicy.streamOutput,
         piiEnabled: activePolicy.piiEnabled,
+        premiseEnabled: activePolicy.premiseEnabled,
+        enablePremiseGateDemo: activePolicy.premiseEnabled,
         expectedSecretSubstrings: isEdited ? [] : diffPreset.expectedSecretSubstrings,
         preservedDiffSubstrings: isEdited ? [] : diffPreset.preservedDiffSubstrings,
       }),

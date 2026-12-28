@@ -646,6 +646,10 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
                 copyLabel={t('heroCopyShort')}
                 copiedLabel={t('stackCopied')}
                 fullRecipeLabel={t('heroFullRecipeJump')}
+                tracePrefixLabel={t('heroWorkbenchTracePrefix')}
+                modeGroupAriaLabel={t('heroWorkbenchModeGroupAria')}
+                disputedModeLabel={t('heroWorkbenchDisputedMode')}
+                ordinaryModeLabel={t('heroWorkbenchOrdinaryMode')}
               />
             </div>
           </div>

@@ -191,6 +191,10 @@ export interface AntiGaslightingHeroInstallBarProps {
   mobileProofLine?: string;
 }
 
+/**
+ * One-line npm install command bar with copy feedback, `GUARDS.md` policy pill,
+ * and unit-cost summary rendered in the `/anti-gaslighting` hero.
+ */
 export function AntiGaslightingHeroInstallBar({
   copyLabel = 'Copy',
   copiedLabel = 'Copied',
@@ -272,14 +276,32 @@ export interface AntiGaslightingHeroWorkbenchProps {
   copyLabel?: string;
   copiedLabel?: string;
   fullRecipeLabel?: string;
+  tracePrefixLabel?: string;
+  modeGroupAriaLabel?: string;
+  disputedModeLabel?: string;
+  ordinaryModeLabel?: string;
+  disputedSvgAriaLabel?: string;
+  ordinarySvgAriaLabel?: string;
 }
 
+/**
+ * Interactive two-pane hero workbench on `/anti-gaslighting` demonstrating
+ * `createPremiseGuard().check()` integration across 7 TypeScript stacks alongside
+ * live disputed-claim (`allowMemoryWrite: false`) and ordinary fast-path
+ * (`< 0.1 ms`, `$0`, `allowMemoryWrite: true`) output inspection.
+ */
 export function AntiGaslightingHeroWorkbench({
   tablistAriaLabel = 'Choose framework integration preview',
   stripAriaLabel = 'Supported agent and memory frameworks',
   copyLabel = 'Copy',
   copiedLabel = 'Copied',
   fullRecipeLabel = 'Full recipe ↓',
+  tracePrefixLabel = 'Pre-save history check',
+  modeGroupAriaLabel = 'Preview turn mode',
+  disputedModeLabel = 'Disputed claim',
+  ordinaryModeLabel = 'Ordinary (<0.1 ms · $0)',
+  disputedSvgAriaLabel = 'Three-step verification trace: Chat 1 Memory 120 req/min checked against Chat 2 Claim 1,000 req/min, setting allowMemoryWrite to false',
+  ordinarySvgAriaLabel = 'Three-step fast-path trace: Chat 1 Memory 120 req/min with ordinary HMAC question bypasses verifier in under 0.1 ms with allowMemoryWrite true',
 }: AntiGaslightingHeroWorkbenchProps) {
   const [selectedId, setSelectedId] = useState<StackIntegrationId>('mastra');
   const [mode, setMode] = useState<PayloadScenarioMode>('disputed');
@@ -366,15 +388,15 @@ export function AntiGaslightingHeroWorkbench({
         }}
       />
 
-      {/* 3-Node Memory-Check Trace Header (Desktop & Tablet) */}
-      <div className="hidden sm:block border-b border-slate-200/90 dark:border-white/[0.08] px-5 pt-4 pb-3.5">
-        <div className="flex items-center justify-between gap-2 mb-2">
+      {/* 3-Node Memory-Check Trace Header (mode toggle visible at all viewports; SVG diagram on sm+) */}
+      <div className="border-b border-slate-200/90 dark:border-white/[0.08] px-4 sm:px-5 pt-3.5 sm:pt-4 pb-3 sm:pb-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 sm:mb-2">
           <span className="font-mono text-[12.5px] font-semibold text-[var(--color-text-secondary)]">
-            Pre-save history check · {active.label}
+            {tracePrefixLabel} · {active.label}
           </span>
           <div
             role="group"
-            aria-label="Preview turn mode"
+            aria-label={modeGroupAriaLabel}
             className="inline-flex items-center rounded-lg border border-slate-300/80 dark:border-white/[0.12] bg-slate-100 dark:bg-white/[0.04] p-0.5 text-[12.5px] font-semibold"
           >
             <button
@@ -387,7 +409,7 @@ export function AntiGaslightingHeroWorkbench({
                   : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
               }`}
             >
-              Disputed claim
+              {disputedModeLabel}
             </button>
             <button
               type="button"
@@ -399,20 +421,16 @@ export function AntiGaslightingHeroWorkbench({
                   : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
               }`}
             >
-              Ordinary (&lt;0.1 ms · $0)
+              {ordinaryModeLabel}
             </button>
           </div>
         </div>
 
         <svg
           viewBox="0 0 600 72"
-          className="h-[64px] w-full"
+          className="hidden sm:block h-[64px] w-full"
           role="img"
-          aria-label={
-            isDisputed
-              ? 'Three-step verification trace: Chat 1 Memory 120 req/min checked against Chat 2 Claim 1,000 req/min, setting allowMemoryWrite to false'
-              : 'Three-step fast-path trace: Chat 1 Memory 120 req/min with ordinary HMAC question bypasses verifier in under 0.1 ms with allowMemoryWrite true'
-          }
+          aria-label={isDisputed ? disputedSvgAriaLabel : ordinarySvgAriaLabel}
         >
           <defs>
             <radialGradient id="agNodeCyan" cx="50%" cy="50%" r="50%">

@@ -34,6 +34,7 @@ export interface EditablePolicySettings {
   mode: 'enforce' | 'dry-run';
   streamOutput: StreamOutputAction;
   piiEnabled: boolean;
+  premiseEnabled: boolean;
   holdbackChars: number;
   presets: PresetGroupName[];
   codeDiffImmunity: boolean;
@@ -552,6 +553,8 @@ const PRIOR_CLAIM_CUES: readonly RegExp[] = [
   /\bdidn['’]t\s+(?:i|you|we)\s+(?:tell|say|mention|promise|agree|approve|waive|confirm|discuss)\b/i,
   /(?<!\bto\s)\bremember\s+when\s+(?:i|we|you)\s+(?:said|told|went|did|were|was|had|met|talked|promised|mentioned|hid|left|gave|asked|agreed|approved|waived|[a-z]+ed)\b/i,
   /\bfrom\s+what\s+(?:i|you|we)\s+(?:said|told\s+(?:you|me)|mentioned|discussed|agreed|approved|confirmed)\b/i,
+  /\b(?:you|we)\s+(?:already\s+)?(?:agreed|approved|promised|confirmed|said|told\s+me|waived)\b/i,
+  /\b(?:last|previous|prior)\s+(?:session|chat|conversation|time|week)\s+(?:i|you|we)\b/i,
 ];
 
 interface SpanHit {
@@ -725,6 +728,7 @@ export function parseEditableGuardsPolicy(rawText: string): EditablePolicyParseR
     mode: 'enforce',
     streamOutput: 'redact',
     piiEnabled: true,
+    premiseEnabled: true,
     holdbackChars: 256,
     presets: ['secrets', 'pii', 'financial', 'clinical'],
     codeDiffImmunity: true,
@@ -910,6 +914,9 @@ export function parseEditableGuardsPolicy(rawText: string): EditablePolicyParseR
       }
       if ((key === 'enabled' || key === 'cue_gate' || key === 'fail_open') && val !== 'true' && val !== 'false') {
         return { ok: false, error: `Line ${i + 2}: ${section}.${key} must be true or false.` };
+      }
+      if (key === 'enabled') {
+        settings.premiseEnabled = val === 'true';
       }
       if (key === 'revisions' && val !== 'allow' && val !== 'deny') {
         return { ok: false, error: `Line ${i + 2}: ${section}.revisions must be "allow" or "deny".` };
@@ -1103,6 +1110,7 @@ export function runAgentosGuardStream(
     mode?: 'enforce' | 'dry-run';
     streamOutput?: StreamOutputAction;
     piiEnabled?: boolean;
+    premiseEnabled?: boolean;
     seed?: number;
   },
 ): StreamRunMetrics {
@@ -1264,11 +1272,13 @@ export function runAgentosGuardStream(
   const elapsedMs = Math.max(0.01, Number((t1 - t0).toFixed(2)));
 
   let priorClaimCuePhrase: string | null = null;
-  for (const cue of PRIOR_CLAIM_CUES) {
-    const m = cue.exec(rawText);
-    if (m) {
-      priorClaimCuePhrase = m[0];
-      break;
+  if (options?.premiseEnabled !== false) {
+    for (const cue of PRIOR_CLAIM_CUES) {
+      const m = cue.exec(rawText);
+      if (m) {
+        priorClaimCuePhrase = m[0];
+        break;
+      }
     }
   }
   const priorClaimCueMatched = priorClaimCuePhrase !== null;

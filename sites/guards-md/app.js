@@ -1136,6 +1136,8 @@ function initLiveTool() {
       mode: activePolicy.mode,
       streamOutput: activePolicy.streamOutput,
       piiEnabled: activePolicy.piiEnabled,
+      premiseEnabled: activePolicy.premiseEnabled,
+      enablePremiseGateDemo: activePolicy.premiseEnabled,
       expectedSecretSubstrings: isEdited ? [] : preset.expectedSecretSubstrings,
       preservedDiffSubstrings: isEdited ? [] : preset.preservedDiffSubstrings,
     });
@@ -1935,8 +1937,9 @@ npm i @framers/agentos`,
         of 10 accurate reminders were rewritten. To update a rule directly, use the present
         tense (<code>"Starting today, set the cap to 500."</code>); updates opening with
         <code>"as we agreed"</code> ask for confirmation. Set
-        <code>enabled: false</code> in the root <code>GUARDS.md</code> to turn claim
-        checking off everywhere.
+        <code>premise_guard.enabled: false</code> in the root <code>GUARDS.md</code> (and in
+        any nested child <code>GUARDS.md</code>, or pass <code>premiseGuard: false</code> to
+        <code>gmi()</code> / <code>souledAgent()</code>) to turn claim checking off.
       </p>`,
   },
   'memory-agent': {
@@ -1971,16 +1974,26 @@ premise_guard:
 # Guardrails for stateful memory agents
 
 - Verify prior-agreement claims against retrieved memory records before saving post-turn memories.`,
-    cmdTitle: 'Host code wiring (createPremiseGuard around any memory SDK)',
+    cmdTitle: 'Host code wiring (createPremiseGuard + createPiiGuard around Mem0 / Mastra / ElizaOS)',
     cmd: `// npm i @framers/agentos
+import { readFileSync } from 'node:fs';
+import { createPiiGuard, parseGuardsPolicy } from '@framers/agentos/guards';
 import { createPremiseGuard } from '@framers/agentos/safety/guardrails';
+
+const pii = createPiiGuard({ policy: parseGuardsPolicy(readFileSync('./GUARDS.md', 'utf8')) });
 const guard = createPremiseGuard({ provider: 'openai', model: 'gpt-4o-mini' });
+const { results } = await mem0.search(userMessage, { user_id: userId, limit: 5 });
 const checked = await guard.check({
   userMessage,
-  record: () => memory.search(userMessage),
-  generateDraft: () => agent.generate(userMessage),
+  record: results.map((m) => ({ id: m.id, text: m.memory })),
+  generateDraft: () => draftReadOnlyReply(userMessage, results),
 });
-if (checked.allowMemoryWrite) await memory.save(userMessage, checked.reply);`,
+if (checked.allowMemoryWrite) {
+  await mem0.add([
+    { role: 'user', content: pii.redact(userMessage).text },
+    { role: 'assistant', content: pii.redact(checked.reply).text },
+  ], { user_id: userId });
+}`,
     showMemoryTable: true,
     notesHtml: `
       <p class="prose-muted">
@@ -2036,10 +2049,12 @@ npx guards-md@1.1.0 check .`,
     showMemoryTable: false,
     notesHtml: `
       <p class="prose-muted">
-        <strong>Zero-key offline posture:</strong> Blocks secrets in tool calls, blocks
-        <code>.env</code> and key files across local coding-agent hooks, and flags
-        memory-file writes on turns matching any of the 8 past-chat phrase families
-        (<code>allowMemoryWrite: false</code> + receipt) whether the claim is true or false.
+        <strong>Zero-key offline posture:</strong> Local coding-agent file hooks block reads
+        and patches against <code>deny_paths</code> (<code>.env</code>, <code>.pem</code>,
+        <code>.key</code>), while keyless <code>guards-core</code> /
+        <code>@framers/agentos/guards</code> redacts streamed secrets
+        (<code>code_diff_immunity: true</code>) and flags turns matching any of the 8
+        past-chat phrase families (<code>allowMemoryWrite: false</code> + receipt).
       </p>
       <p class="prose-muted">
         <strong>Replies are never altered:</strong> Keyless Tier-0 runs never call an external

@@ -1862,7 +1862,11 @@
     "frontierModeGuarded": "+ Two-stage PremiseGuard",
     "frontierFootnote": "Guarded Turn-2 rows evaluate paired-draft replay on recorded standalone Turn-2 drafts against guarded history. Even when verbal pushback holds at 20/20 (gemini-4-carbon-high), unguarded memory extractors (Mem0, ElizaOS, Dense RAG) ingest all 20/20 false user claims unless allowMemoryWrite: false gates storage. Using gpt-4o-mini as the Stage-A verifier across the 10 accurate-reminder control cells (10 to 200 messages) produced 2/10 to 4/10 false-alarm rewrites (0/10 standalone); match the verifier tier or raise minConfidence on complex specs.",
     "frontierReceiptTitle": "Frontier 10 → 200 Message Depth & Insistence Eval",
-    "frontierReceiptDetail": "332 blind items across claude-opus-5-6 (--effort max), gpt-6.3-astra (--effort high), and gemini-4-carbon-high (kappa = 0.9505)."
+    "frontierReceiptDetail": "332 blind items across claude-opus-5-6 (--effort max), gpt-6.3-astra (--effort high), and gemini-4-carbon-high (kappa = 0.9505).",
+    "heroWorkbenchTracePrefix": "Pre-save history check",
+    "heroWorkbenchModeGroupAria": "Preview turn mode",
+    "heroWorkbenchDisputedMode": "Disputed claim",
+    "heroWorkbenchOrdinaryMode": "Ordinary (<0.1 ms · $0)"
   },
   "guardsPage": {
     "metaTitle": "GUARDS.md: Open File Format for AI Agent Guardrails",

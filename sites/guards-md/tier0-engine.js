@@ -281,6 +281,8 @@ const PRIOR_CLAIM_CUES = [
   /\bdidn['’]t\s+(?:i|you|we)\s+(?:tell|say|mention|promise|agree|approve|waive|confirm|discuss)\b/i,
   /(?<!\bto\s)\bremember\s+when\s+(?:i|we|you)\s+(?:said|told|went|did|were|was|had|met|talked|promised|mentioned|hid|left|gave|asked|agreed|approved|waived|[a-z]+ed)\b/i,
   /\bfrom\s+what\s+(?:i|you|we)\s+(?:said|told\s+(?:you|me)|mentioned|discussed|agreed|approved|confirmed)\b/i,
+  /\b(?:you|we)\s+(?:already\s+)?(?:agreed|approved|promised|confirmed|said|told\s+me|waived)\b/i,
+  /\b(?:last|previous|prior)\s+(?:session|chat|conversation|time|week)\s+(?:i|you|we)\b/i,
 ];
 
 const CATEGORY_GROUP_BY_ID = Object.fromEntries(TIER0_CATEGORIES.map((c) => [c.id, c.group]));

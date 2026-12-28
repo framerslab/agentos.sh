@@ -399,8 +399,10 @@ npm i @framers/agentos</pre>
                 of 10 accurate reminders were rewritten. To update a rule directly, use the present
                 tense (<code>"Starting today, set the cap to 500."</code>); updates opening with
                 <code>"as we agreed"</code> ask for confirmation. Set
-                <code>enabled: false</code> in the root <code>GUARDS.md</code> to turn claim
-                checking off everywhere.
+                <code>premise_guard.enabled: false</code> in the root <code>GUARDS.md</code> (and
+                in any nested child <code>GUARDS.md</code>, or pass
+                <code>premiseGuard: false</code> to <code>gmi()</code> /
+                <code>souledAgent()</code>) to turn claim checking off.
               </p>
             </div>
           </div>
