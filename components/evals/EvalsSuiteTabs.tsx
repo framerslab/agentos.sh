@@ -163,10 +163,10 @@ export type EvalSuiteId = 'guardrail' | 'memory' | 'personas' | 'all';
 /**
  * Maps deep-linked section anchor IDs on `/evals` to the suite tab that owns that section:
  * - `#cost-value` and `#guardrail` live in the Anti-Gaslighting & Cost suite.
- * - `#competitors` and `#memory` live in the Long-Horizon Memory suite.
- * - `#sizing`, `#metrics` (metric glossary), and `#citations` (academic & OSS references) live in the Personas, Sizing & Methodology suite.
+ * - `#memory` and `#locomo` live in the Long-Horizon Memory suite (`#competitors` sits above the tabs).
+ * - `#sizing`, `#metrics` (metric glossary), `#citations`, and `#receipts` live in the Personas, Sizing & Methodology suite.
  *
- * Stored in a `Map` rather than a plain object so arbitrary URL fragments such as `#toString`
+ * Stored in a `Map` instead of a plain object so arbitrary URL fragments such as `#toString`
  * or `#constructor` never match inherited `Object.prototype` properties.
  */
 const HASH_TO_SUITE = new Map<string, EvalSuiteId>([
@@ -174,10 +174,10 @@ const HASH_TO_SUITE = new Map<string, EvalSuiteId>([
   ['cost-value', 'guardrail'],
   ['vendor-gaslight', 'guardrail'],
   ['paired-cross-library', 'guardrail'],
+  ['frontier-depth', 'guardrail'],
   ['writeback', 'guardrail'],
   ['selectivity', 'guardrail'],
   ['memory', 'memory'],
-  ['competitors', 'memory'],
   ['locomo', 'memory'],
   ['personas', 'personas'],
   ['sizing', 'personas'],
@@ -189,8 +189,8 @@ const HASH_TO_SUITE = new Map<string, EvalSuiteId>([
 /** Canonical URL fragment written when a visitor switches suite tabs directly. */
 const SUITE_PRIMARY_HASH: Record<Exclude<EvalSuiteId, 'all'>, string> = {
   guardrail: 'guardrail',
-  memory: 'competitors',
-  personas: 'sizing',
+  memory: 'memory',
+  personas: 'receipts',
 };
 
 const SUITE_ORDER: EvalSuiteId[] = ['guardrail', 'memory', 'personas', 'all'];
@@ -248,7 +248,8 @@ export function EvalsSuiteTabs({
       window.requestAnimationFrame(() => {
         const el = document.getElementById(targetId);
         if (el) {
-          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          const reduced = Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+          el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
         }
       });
     }
@@ -382,11 +383,13 @@ export function EvalsSuiteTabs({
       <div
         id="evals-suite-panel-all"
         role={isAll ? 'tabpanel' : undefined}
+        tabIndex={isAll ? 0 : undefined}
         aria-labelledby={isAll ? 'evals-suite-tab-all' : undefined}
       >
         <div
           id="evals-suite-panel-guardrail"
           role={isAll ? undefined : 'tabpanel'}
+          tabIndex={isAll ? undefined : 0}
           aria-labelledby={isAll ? undefined : 'evals-suite-tab-guardrail'}
           hidden={!showGuardrail}
         >
@@ -396,6 +399,7 @@ export function EvalsSuiteTabs({
         <div
           id="evals-suite-panel-memory"
           role={isAll ? undefined : 'tabpanel'}
+          tabIndex={isAll ? undefined : 0}
           aria-labelledby={isAll ? undefined : 'evals-suite-tab-memory'}
           hidden={!showMemory}
         >
@@ -405,6 +409,7 @@ export function EvalsSuiteTabs({
         <div
           id="evals-suite-panel-personas"
           role={isAll ? undefined : 'tabpanel'}
+          tabIndex={isAll ? undefined : 0}
           aria-labelledby={isAll ? undefined : 'evals-suite-tab-personas'}
           hidden={!showPersonas}
         >

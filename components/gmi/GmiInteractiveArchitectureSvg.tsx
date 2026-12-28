@@ -247,8 +247,8 @@ const GMI_LAYERS: GmiLayerSpec[] = [
     order: 7,
     shortName: 'LLM Core & Router',
     title: '07 · Multi-Provider LLM Core & Failover',
-    tagline: '14 providers, automatic fallback chains, and structured outputs',
-    status: '14 Providers',
+    tagline: '15 providers, automatic fallback chains, and structured outputs',
+    status: '15 Providers',
     accent: '#fbbf24',
     accentSoft: 'rgba(251, 191, 36, 0.16)',
     radius: 40,
@@ -260,7 +260,7 @@ const GMI_LAYERS: GmiLayerSpec[] = [
     runtimeNote:
       'Provider-agnostic inference decouples persistent persona state and cognitive memory from any single model vendor, letting teams upgrade frontier or local models without migrating agent memory.',
     features: [
-      { name: '14 LLM Providers', detail: 'Swap cloud frontier models and local Ollama weights without rewriting agent code.' },
+      { name: '15 LLM Providers', detail: 'Swap cloud frontier models and local Ollama weights without rewriting agent code.' },
       { name: 'Key Rotation & Failover', detail: 'Automatic rate-limit rotation and multi-provider fallback routing.' },
       { name: 'Responses & Chat APIs', detail: 'Native support for reasoning effort controls and parallel tool calls.' },
       { name: 'Typed Structured Output', detail: 'Schema-enforced JSON generation with retry recovery.' },
@@ -268,7 +268,7 @@ const GMI_LAYERS: GmiLayerSpec[] = [
     docs: [
       { label: 'LLM Providers', href: 'https://docs.agentos.sh/architecture/llm-providers' },
       { label: 'Key Rotation', href: 'https://docs.agentos.sh/architecture/key-rotation' },
-      { label: 'GMI vs Agent Evals', href: 'https://docs.agentos.sh/benchmarks/gmi-vs-agent' },
+      { label: 'GMI vs agent, the study plan', href: 'https://docs.agentos.sh/benchmarks/gmi-vs-agent' },
     ],
   },
 ];
@@ -934,7 +934,7 @@ export function GmiInteractiveArchitectureSvg({
                       <h3 className="text-[19px] font-bold leading-snug text-[var(--color-text-primary)]">
                         0{activeLayer.order} · {localizedName(activeLayer)}
                       </h3>
-                      <p className="text-[13.5px] text-[var(--color-text-muted)]">
+                      <p className="text-[14px] text-[var(--color-text-muted)]">
                         {activeLayer.tagline}
                       </p>
                     </div>
@@ -966,7 +966,7 @@ export function GmiInteractiveArchitectureSvg({
                 </div>
 
                 {/* Eval / Runtime Note */}
-                <p className="mt-3.5 rounded-lg border border-cyan-500/25 bg-cyan-500/[0.06] px-3 py-2 text-[13.5px] leading-snug text-[var(--color-text-secondary)]">
+                <p className="mt-3.5 rounded-lg border border-cyan-500/25 bg-cyan-500/[0.06] px-3 py-2 text-[14px] leading-snug text-[var(--color-text-secondary)]">
                   {activeLayer.runtimeNote}
                 </p>
               </div>
@@ -984,7 +984,7 @@ export function GmiInteractiveArchitectureSvg({
                       href={doc.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] px-3 py-1.5 text-[13.5px] font-semibold text-[var(--color-text-link)] hover:border-[var(--color-accent-primary)] hover:underline transition-colors"
+                      className="inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-1.5 rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] px-3 py-1.5 text-[14px] font-semibold text-[var(--color-text-link)] hover:border-[var(--color-accent-primary)] hover:underline transition-colors"
                     >
                       <span>{doc.label}</span>
                       <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -1059,7 +1059,7 @@ export function GmiInteractiveArchitectureSvg({
                     {layer.order}. {localizedName(layer)}
                   </span>
                 </button>
-                <p className="mt-2 text-[13.5px] leading-snug text-[var(--color-text-secondary)]">
+                <p className="mt-2 text-[14px] leading-snug text-[var(--color-text-secondary)]">
                   {layer.tagline}
                 </p>
                 <a

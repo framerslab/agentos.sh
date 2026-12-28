@@ -53,7 +53,7 @@ export default function DocsPage({ params }: Props) {
       />
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-16">
         <header className="mb-12 text-center">
-          <h1 className="text-4xl sm:text-5xl font-extrabold gradient-text mb-4">AgentOS Documentation</h1>
+          <h1 className="text-3xl sm:text-4xl font-semibold text-[var(--color-text-primary)] mb-4">AgentOS Documentation</h1>
           <p className="text-lg text-[var(--color-text-secondary)] max-w-2xl mx-auto">
             API reference, guides and examples for building with AgentOS
           </p>
@@ -61,7 +61,7 @@ export default function DocsPage({ params }: Props) {
 
         {/* Featured: Guides */}
         <div className="mb-8">
-          <Link href={`/${params.locale}/guides`} className="block holographic-card p-6 sm:p-8 group transition-all hover:scale-[1.01] hover:shadow-xl">
+          <Link href={`/${params.locale}/guides`} className="block rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-6 sm:p-8 group transition-colors hover:border-[var(--color-accent-primary)]">
             <div className="flex flex-col md:flex-row md:items-center gap-4 sm:gap-6">
               <div className="p-3 sm:p-4 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-600 text-white shrink-0 w-fit">
                 <Layers className="h-6 w-6 sm:h-8 sm:w-8" />
@@ -89,7 +89,7 @@ export default function DocsPage({ params }: Props) {
 
         <div className="grid gap-6 sm:gap-8 md:grid-cols-2">
           {/* API Reference */}
-          <article className="holographic-card p-6 sm:p-8 group h-full transition-all">
+          <article className="rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-6 sm:p-8 group h-full">
             <div className="flex items-center gap-3 text-[var(--color-accent-primary)] mb-4">
               <Code2 className="h-6 w-6" aria-hidden="true" />
               <h2 className="text-xl sm:text-2xl font-semibold text-[var(--color-text-primary)]">API Reference</h2>
@@ -114,7 +114,7 @@ export default function DocsPage({ params }: Props) {
           </article>
 
           {/* Popular Guides */}
-          <article className="holographic-card p-6 sm:p-8 group h-full transition-all">
+          <article className="rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-6 sm:p-8 group h-full">
             <div className="flex items-center gap-3 text-[var(--color-accent-primary)] mb-4">
               <FileCode className="h-6 w-6" aria-hidden="true" />
               <h2 className="text-xl sm:text-2xl font-semibold text-[var(--color-text-primary)]">Popular Guides</h2>
@@ -154,7 +154,7 @@ export default function DocsPage({ params }: Props) {
           </article>
 
           {/* GitHub Repository */}
-          <article className="holographic-card p-6 sm:p-8 group h-full transition-all">
+          <article className="rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-6 sm:p-8 group h-full">
             <div className="flex items-center gap-3 text-[var(--color-accent-primary)] mb-4">
               <Github className="h-6 w-6" aria-hidden="true" />
               <h2 className="text-xl sm:text-2xl font-semibold text-[var(--color-text-primary)]">Source Code</h2>
@@ -176,7 +176,7 @@ export default function DocsPage({ params }: Props) {
           </article>
 
           {/* Quick Start */}
-          <article className="holographic-card p-6 sm:p-8 group h-full transition-all">
+          <article className="rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-6 sm:p-8 group h-full">
             <div className="flex items-center gap-3 text-[var(--color-accent-primary)] mb-4">
               <Sparkles className="h-6 w-6" aria-hidden="true" />
               <h2 className="text-xl sm:text-2xl font-semibold text-[var(--color-text-primary)]">Getting Started</h2>
@@ -213,7 +213,7 @@ console.log(result.text)`}
         </div>
 
         {/* Where the reference comes from */}
-        <div className="mt-12 holographic-card p-6">
+        <div className="mt-12 rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-6">
           <h3 className="text-sm font-semibold uppercase tracking-wider text-[var(--color-text-muted)] mb-3">
             How the reference is built
           </h3>

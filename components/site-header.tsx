@@ -3,8 +3,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations, useLocale } from 'next-intl';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import type { Route } from 'next';
-import { Menu, X, Github } from 'lucide-react';
+import { ChevronDown, Github, Menu, X } from 'lucide-react';
 import AgentOSWordmark from './branding/AgentOSWordmark';
 import { ModeToggle } from './mode-toggle';
 import { ThemeSelector } from './theme-selector';
@@ -12,58 +13,189 @@ import { LanguageSwitcher } from './language-switcher';
 import { DocSearch } from './docs/DocSearch';
 import { keepRendered, tabWrapTarget } from '@/lib/ui/focus-trap';
 
+interface NavItem {
+  id:
+    | 'features'
+    | 'gmis'
+    | 'guardrails'
+    | 'evals'
+    | 'paracosm'
+    | 'docs'
+    | 'blog'
+    | 'faq'
+    | 'contact'
+    | 'about';
+  href: string;
+  label: string;
+  matchPath?: string;
+  external?: boolean;
+}
+
+function normalizeRoutePath(pathname: string | null, locale: string): string {
+  if (!pathname) return '/';
+  let clean = pathname.replace(/\/+$/, '') || '/';
+  const localePrefix = `/${locale}`;
+  if (clean === localePrefix) return '/';
+  if (clean.startsWith(`${localePrefix}/`)) {
+    clean = clean.slice(localePrefix.length) || '/';
+  }
+  return clean;
+}
+
 /**
- * Enhanced SiteHeader with modern design and marketplace link
+ * Single-row SiteHeader (`DECISIONS.md` Section 4.1).
+ * Solid ground (`#07090e` / `#faf8f5`) with 1px bottom hairline (`#232c3d` / `#e2dcd1`),
+ * 15px navigation type, shared 1200px container edges, and progressive disclosure across
+ * >=1120px, 860-1119px, 600-859px, and <600px.
  */
 export function SiteHeader() {
   const t = useTranslations('nav');
   const locale = useLocale();
+  const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
+  const moreRef = useRef<HTMLDivElement | null>(null);
 
-  const localePrefix = `/${locale}`;
-  const NAV_LINKS = useMemo(() => [
-    { href: `${localePrefix}/features`, label: t('features') },
-    { href: `${localePrefix}/gmi`, label: t('gmis') },
-    { href: `${localePrefix}/evals`, label: t('evals') },
-    { href: `${localePrefix}/about`, label: t('about') },
-    { href: 'https://paracosm.agentos.sh', label: 'Paracosm' },
-    { href: 'https://docs.agentos.sh/', label: 'Docs' },
-    { href: `${localePrefix}/blog`, label: 'Blog' },
-    { href: `${localePrefix}/faq`, label: t('faq') },
-    { href: `${localePrefix}/contact`, label: 'Contact' },
-  ], [t, localePrefix]);
+  const prefix = locale === 'en' ? '' : `/${locale}`;
+  const homeHref = locale === 'en' ? '/' : `/${locale}/`;
+  const activeRoute = useMemo(() => normalizeRoutePath(pathname, locale), [pathname, locale]);
 
-  const localizeHref = useCallback((href: string) => {
-    if (!href || href === '/') {
-      return `/${locale}`;
-    }
-    if (href.startsWith('http') || href.startsWith('mailto:')) {
-      return href;
-    }
-    if (href.startsWith('#')) {
-      return `/${locale}${href}`;
-    }
-    const path = href.startsWith('/') ? href : `/${href}`;
-    if (path === `/${locale}` || path.startsWith(`/${locale}/`)) {
-      return path;
-    }
-    return `/${locale}${path}`;
-  }, [locale]);
+  const allItems = useMemo<Record<NavItem['id'], NavItem>>(
+    () => ({
+      features: {
+        id: 'features',
+        href: `${prefix}/features/`,
+        label: t('features'),
+        matchPath: '/features',
+      },
+      gmis: {
+        id: 'gmis',
+        href: `${prefix}/gmi/`,
+        label: t('gmis'),
+        matchPath: '/gmi',
+      },
+      guardrails: {
+        id: 'guardrails',
+        href: `${prefix}/anti-gaslighting/`,
+        label: t('guardrails'),
+        matchPath: '/anti-gaslighting',
+      },
+      evals: {
+        id: 'evals',
+        href: `${prefix}/evals/`,
+        label: t('evals'),
+        matchPath: '/evals',
+      },
+      paracosm: {
+        id: 'paracosm',
+        href: 'https://paracosm.agentos.sh',
+        label: 'Paracosm',
+        external: true,
+      },
+      docs: {
+        id: 'docs',
+        href: 'https://docs.agentos.sh/',
+        label: 'Docs',
+        external: true,
+      },
+      blog: {
+        id: 'blog',
+        href: `${prefix}/blog/`,
+        label: 'Blog',
+        matchPath: '/blog',
+      },
+      faq: {
+        id: 'faq',
+        href: `${prefix}/faq/`,
+        label: t('faq'),
+        matchPath: '/faq',
+      },
+      contact: {
+        id: 'contact',
+        href: `${prefix}/contact/`,
+        label: t('contact'),
+        matchPath: '/contact',
+      },
+      about: {
+        id: 'about',
+        href: `${prefix}/about/`,
+        label: t('about'),
+        matchPath: '/about',
+      },
+    }),
+    [prefix, t],
+  );
 
-  const homeHref = useMemo(() => `/${locale}`, [locale]);
+  const fullNavOrder: NavItem[] = useMemo(
+    () => [
+      allItems.features,
+      allItems.gmis,
+      allItems.guardrails,
+      allItems.evals,
+      allItems.paracosm,
+      allItems.docs,
+      allItems.blog,
+      allItems.faq,
+      allItems.contact,
+    ],
+    [allItems],
+  );
 
-  // Debug i18n logs (development only)
-  useEffect(() => {
-    if (process.env.NODE_ENV !== 'development') return;
-    try {
-      const localized = NAV_LINKS.map(l => ({ src: l.href, dst: localizeHref(l.href) }));
-      // eslint-disable-next-line no-console
-      console.info('[i18n:nav]', { locale, homeHref, links: localized });
-    } catch {
-      // ignore console errors
-    }
-  }, [locale, homeHref, localizeHref, NAV_LINKS]);
+  const midNavOrder: NavItem[] = useMemo(
+    () => [
+      allItems.features,
+      allItems.gmis,
+      allItems.guardrails,
+      allItems.evals,
+      allItems.paracosm,
+      allItems.docs,
+    ],
+    [allItems],
+  );
+
+  const midMoreOrder: NavItem[] = useMemo(
+    () => [allItems.blog, allItems.faq, allItems.contact, allItems.about],
+    [allItems],
+  );
+
+  const compactNavOrder: NavItem[] = useMemo(
+    () => [allItems.features, allItems.guardrails, allItems.evals, allItems.docs],
+    [allItems],
+  );
+
+  const compactMoreOrder: NavItem[] = useMemo(
+    () => [
+      allItems.gmis,
+      allItems.paracosm,
+      allItems.blog,
+      allItems.faq,
+      allItems.contact,
+      allItems.about,
+    ],
+    [allItems],
+  );
+
+  const mobileMenuOrder: NavItem[] = useMemo(
+    () => [...fullNavOrder, allItems.about],
+    [fullNavOrder, allItems.about],
+  );
+
+  const isItemActive = useCallback(
+    (item: NavItem): boolean => {
+      if (!item.matchPath) return false;
+      if (item.matchPath === '/blog') {
+        return activeRoute === '/blog' || activeRoute.startsWith('/blog/');
+      }
+      return activeRoute === item.matchPath;
+    },
+    [activeRoute],
+  );
+
+  const closeAll = useCallback(() => {
+    setMenuOpen(false);
+    setMoreOpen(false);
+  }, []);
 
   useEffect(() => {
     if (menuOpen) {
@@ -78,35 +210,46 @@ export function SiteHeader() {
     }
     return () => {
       document.body.classList.remove('overflow-hidden');
-      try {
-        window.dispatchEvent(new CustomEvent('agentos:menu', { detail: { open: false } }));
-      } catch {
-        /* ignore */
-      }
     };
   }, [menuOpen]);
 
   useEffect(() => {
     if (!menuOpen) return;
-    // The menu is for widths below Tailwind's xl, where the inline links take
-    // over. Close it when the window grows past that, so it does not stay open
-    // beside them with the page scroll still locked.
-    const desktop = window.matchMedia('(min-width: 1280px)');
-    const closeOnDesktop = () => {
-      if (desktop.matches) setMenuOpen(false);
+    const tabletUp = window.matchMedia('(min-width: 600px)');
+    const onViewportChange = () => {
+      if (tabletUp.matches) setMenuOpen(false);
     };
-    desktop.addEventListener('change', closeOnDesktop);
-    return () => desktop.removeEventListener('change', closeOnDesktop);
+    tabletUp.addEventListener('change', onViewportChange);
+    return () => tabletUp.removeEventListener('change', onViewportChange);
   }, [menuOpen]);
+
+  useEffect(() => {
+    if (!moreOpen) return;
+    const onPointerDown = (event: MouseEvent) => {
+      if (moreRef.current && !moreRef.current.contains(event.target as Node)) {
+        setMoreOpen(false);
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMoreOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [moreOpen]);
 
   useEffect(() => {
     if (!menuOpen) return;
     const container = menuRef.current;
-    // Only rendered elements can take focus. From Tailwind's sm up the theme
-    // and language row is display: none, and a dropdown's items exist only
-    // while it is open, so the list is read again on every Tab.
     const getFocusable = (): HTMLElement[] =>
-      container ? keepRendered(container.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')) : [];
+      container
+        ? keepRendered(container.querySelectorAll<HTMLElement>('a[href], button:not([disabled])'))
+        : [];
     getFocusable()[0]?.focus();
 
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -126,198 +269,259 @@ export function SiteHeader() {
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [menuOpen]);
 
-  const closeMenu = () => setMenuOpen(false);
+  const renderInlineLink = (item: NavItem) => {
+    const active = isItemActive(item);
+    const linkClass = `relative inline-flex h-14 items-center whitespace-nowrap px-2 text-[15px] font-medium transition-colors duration-[120ms] ${
+      active
+        ? 'text-[var(--color-text-primary)] font-semibold'
+        : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
+    }`;
+    const indicator = active ? (
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-2 bottom-0 h-[2px] bg-[var(--color-accent-primary)]"
+      />
+    ) : null;
 
-  const handleHashClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    const hashMatch = href.match(/#(.+)$/);
-    if (hashMatch) {
-      const targetId = hashMatch[1];
-      closeMenu();
-
-      // Check if the target element exists on the current page
-      const element = document.getElementById(targetId);
-      if (element) {
-        // Same page: smooth scroll
-        e.preventDefault();
-        window.history.pushState(null, '', href);
-        element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      } else {
-        // Different page (e.g. on /about but hash is on /): let browser navigate
-        // The default <a> behavior will load the target page with the hash
-      }
+    if (item.external) {
+      return (
+        <a
+          key={item.id}
+          href={item.href}
+          onClick={closeAll}
+          className={linkClass}
+        >
+          <span>{item.label}</span>
+        </a>
+      );
     }
+
+    return (
+      <Link
+        key={item.id}
+        href={item.href as Route}
+        aria-current={active ? 'page' : undefined}
+        onClick={closeAll}
+        className={linkClass}
+      >
+        <span>{item.label}</span>
+        {indicator}
+      </Link>
+    );
+  };
+
+  const renderDropdownItem = (item: NavItem) => {
+    const active = isItemActive(item);
+    const cls = `flex w-full items-center justify-between rounded-[4px] px-3 py-2 text-[15px] transition-colors duration-[120ms] ${
+      active
+        ? 'bg-[var(--color-background-tertiary)] font-semibold text-[var(--color-text-primary)]'
+        : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-background-tertiary)] hover:text-[var(--color-text-primary)]'
+    }`;
+
+    if (item.external) {
+      return (
+        <a key={item.id} href={item.href} onClick={closeAll} className={cls}>
+          <span>{item.label}</span>
+        </a>
+      );
+    }
+
+    return (
+      <Link
+        key={item.id}
+        href={item.href as Route}
+        aria-current={active ? 'page' : undefined}
+        onClick={closeAll}
+        className={cls}
+      >
+        <span>{item.label}</span>
+      </Link>
+    );
   };
 
   return (
-    <header
-      className="fixed top-0 z-50 w-full animate-fade-in"
-      style={{ willChange: 'transform' }}
-    >
-      {/* Crisp translucent glass header bar with Safari 16.1 @supports fallback + whisper-thin iridescent bottom hairline */}
-      <div className="site-header-backdrop absolute inset-0 backdrop-blur-xl border-b border-[var(--color-border-subtle)] shadow-[0_4px_20px_rgba(4,6,15,0.28)]" />
-      {/* Iridescent bottom hairline */}
-      <div
-        className="pointer-events-none absolute bottom-0 left-0 right-0 h-[1px] opacity-60"
-        style={{
-          background:
-            'linear-gradient(90deg,' +
-            ' transparent,' +
-            ' color-mix(in oklab, var(--color-accent-primary) 50%, transparent) 30%,' +
-            ' color-mix(in oklab, var(--color-accent-secondary) 45%, transparent) 70%,' +
-            ' transparent)',
-        }}
-      />
-
-      <div className="relative z-10 w-full">
-        <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-3 sm:px-5 lg:px-6 py-1.5 sm:py-2">
-        <Link href={homeHref as Route} aria-label="AgentOS home" className="group flex items-center gap-2 transition-opacity hover:opacity-90 leading-none" onClick={closeMenu}>
-          <AgentOSWordmark className="h-8 w-auto" size="md" />
+    <header className="fixed top-0 z-50 w-full border-b border-[var(--color-border-primary)] bg-[var(--color-background-primary)]">
+      <div className="mx-auto flex h-[52px] min-[600px]:h-14 w-full max-w-[1200px] items-center justify-between gap-2 px-4 sm:px-6">
+        {/* Wordmark */}
+        <Link
+          href={homeHref as Route}
+          aria-label="AgentOS home"
+          onClick={closeAll}
+          className="inline-flex shrink-0 items-center leading-none transition-opacity duration-[120ms] hover:opacity-90"
+        >
+          <AgentOSWordmark className="h-7 sm:h-8 w-auto" size="md" />
           <span className="sr-only">AgentOS</span>
         </Link>
 
-        {/* Desktop Navigation */}
-        <nav className="hidden flex-nowrap items-center gap-3 xl:gap-4 text-[13.5px] font-medium xl:flex" aria-label="Main navigation">
-          {NAV_LINKS.map((link) => {
-            const localizedHref = localizeHref(link.href);
-            const isExternal = localizedHref.startsWith('http');
-            const hasHash = localizedHref.includes('#');
-            if (isExternal || hasHash) {
-              return (
-                  <a
-                    key={link.href}
-                    href={localizedHref}
-                    onClick={hasHash && !isExternal ? (e) => handleHashClick(e, localizedHref) : undefined}
-                    className="nav-link group relative inline-block whitespace-nowrap py-1.5 px-1 text-[var(--color-text-secondary)] font-medium transition-colors duration-200 hover:text-[var(--color-text-primary)]"
-                  >
-                    <span className="relative z-10">
-                      {link.label}
-                    </span>
-                    <span className="absolute bottom-0 left-0 h-[2px] w-0 bg-gradient-to-r from-[var(--color-accent-primary)] to-[var(--color-accent-secondary)] transition-all duration-300 ease-out group-hover:w-full" />
-                  </a>
-                );
-              }
-              return (
-                <Link
-                  key={link.href}
-                  href={localizedHref as Route}
-                  className="nav-link group relative inline-block whitespace-nowrap py-1.5 px-1 text-[var(--color-text-secondary)] font-medium transition-colors duration-200 hover:text-[var(--color-text-primary)]"
-                >
-                  <span className="relative z-10">
-                    {link.label}
-                  </span>
-                  <span className="absolute bottom-0 left-0 h-[2px] w-0 bg-gradient-to-r from-[var(--color-accent-primary)] to-[var(--color-accent-secondary)] transition-all duration-300 ease-out group-hover:w-full" />
-                </Link>
-              );
-            })}
-          </nav>
+        {/* Tier 1 (>=1120px): All 9 primary links in one row */}
+        <nav
+          className="hidden min-[1120px]:flex flex-nowrap items-center gap-0.5"
+          aria-label="Main navigation"
+        >
+          {fullNavOrder.map(renderInlineLink)}
+        </nav>
 
-        {/* Right side actions */}
-        <div className="flex items-center gap-1 sm:gap-1.5">
-          {/* Search icon — opens DocSearch modal */}
+        {/* Tier 2 (860px–1119px): 6 primary links + More */}
+        <nav
+          className="hidden min-[860px]:max-[1119px]:flex flex-nowrap items-center gap-0.5"
+          aria-label="Main navigation"
+        >
+          {midNavOrder.map(renderInlineLink)}
+        </nav>
+
+        {/* Tier 3 (600px–859px): 4 primary links + More */}
+        <nav
+          className="hidden min-[600px]:max-[859px]:flex flex-nowrap items-center gap-0.5"
+          aria-label="Main navigation"
+        >
+          {compactNavOrder.map(renderInlineLink)}
+        </nav>
+
+        {/* Right tools & overflow menus (single row at every width) */}
+        <div className="flex shrink-0 items-center gap-1.5">
+          {/* Overflow More dropdown for 600px–1119px */}
+          <div ref={moreRef} className="relative hidden min-[600px]:max-[1119px]:block">
+            <button
+              type="button"
+              onClick={() => setMoreOpen((prev) => !prev)}
+              aria-expanded={moreOpen}
+              aria-haspopup="menu"
+              className="inline-flex h-8 items-center gap-1 rounded-[4px] border border-[var(--ao-edge)] bg-[var(--color-background-secondary)] px-2.5 text-[15px] font-medium text-[var(--color-text-primary)] transition-colors duration-[120ms] hover:border-[var(--color-accent-primary)]"
+            >
+              <span>{t('more')}</span>
+              <ChevronDown className="h-4 w-4" aria-hidden="true" />
+            </button>
+
+            {moreOpen && (
+              <div
+                role="menu"
+                aria-label="More pages"
+                className="absolute right-0 top-full z-50 mt-2 w-52 rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-1.5 shadow-lg"
+              >
+                <div className="hidden min-[860px]:block">
+                  {midMoreOrder.map(renderDropdownItem)}
+                </div>
+                <div className="block min-[860px]:hidden">
+                  {compactMoreOrder.map(renderDropdownItem)}
+                </div>
+                <a
+                  href="https://github.com/framerslab/agentos"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={closeAll}
+                  className="mt-1 flex w-full items-center gap-2 rounded-[4px] border-t border-[var(--color-border-primary)] px-3 pt-2.5 pb-2 text-[15px] text-[var(--color-text-secondary)] transition-colors duration-[120ms] hover:bg-[var(--color-background-tertiary)] hover:text-[var(--color-text-primary)]"
+                >
+                  <Github className="h-4 w-4" aria-hidden="true" />
+                  <span>{t('github')}</span>
+                </a>
+              </div>
+            )}
+          </div>
+
+          {/* Search (>=600px) */}
           <DocSearch
-            triggerClassName="hidden sm:inline-flex items-center justify-center p-1.5 rounded-lg text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-white/10 transition-colors duration-200"
+            triggerClassName="hidden min-[600px]:inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-transparent text-[var(--color-text-secondary)] hover:border-[var(--ao-edge)] hover:text-[var(--color-text-primary)] transition-colors duration-[120ms]"
             triggerLabel=""
           />
 
-          {/* GitHub — desktop only */}
+          {/* GitHub (>=1120px) */}
           <a
             href="https://github.com/framerslab/agentos"
-            className="relative hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--color-border-subtle)] bg-white/60 dark:bg-white/[0.04] text-[13px] text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors duration-200 group"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Open AgentOS on GitHub"
             title="Open AgentOS on GitHub"
+            className="hidden min-[1120px]:inline-flex h-8 items-center gap-1.5 rounded-[4px] border border-[var(--ao-edge)] bg-[var(--color-background-secondary)] px-2.5 text-[15px] font-medium text-[var(--color-text-primary)] transition-colors duration-[120ms] hover:border-[var(--color-accent-primary)]"
           >
-            <Github className="w-3.5 h-3.5" aria-hidden="true" />
-            <span className="font-semibold">{t('github')}</span>
+            <Github className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className="hidden min-[1260px]:inline">{t('github')}</span>
           </a>
 
-          {/* Theme controls — hidden on mobile, shown in mobile menu instead */}
-          <div className="hidden sm:flex items-center gap-1.5">
+          {/* Desktop/Tablet Theme & Language controls (>=600px) */}
+          <div className="hidden min-[600px]:flex items-center gap-1.5">
             <ThemeSelector />
             <ModeToggle />
             <LanguageSwitcher />
           </div>
 
-          {/* Dark/light toggle — mobile only (compact) */}
-          <div className="flex sm:hidden items-center">
+          {/* Phone (<600px): Docs, Light/Dark switch, and Menu button (`DECISIONS.md` 4.1) */}
+          <div className="flex min-[600px]:hidden items-center gap-1.5">
+            <a
+              href="https://docs.agentos.sh/"
+              className="inline-flex h-8 items-center px-2 text-[15px] font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
+            >
+              Docs
+            </a>
             <ModeToggle />
+            <button
+              type="button"
+              aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-menu"
+              onClick={() => setMenuOpen((prev) => !prev)}
+              className="inline-flex h-9 items-center justify-center gap-1 rounded-[4px] border border-[var(--ao-edge)] bg-[var(--color-background-secondary)] px-2.5 text-[15px] font-medium text-[var(--color-text-primary)] transition-colors duration-[120ms] hover:border-[var(--color-accent-primary)]"
+            >
+              {menuOpen ? <X className="h-4 w-4" aria-hidden="true" /> : <Menu className="h-4 w-4" aria-hidden="true" />}
+              <span>{t('menu')}</span>
+            </button>
           </div>
-
-          {/* Mobile menu button — pinned far right */}
-          <button
-            type="button"
-            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            aria-expanded={menuOpen}
-            aria-controls="mobile-menu"
-            onClick={() => setMenuOpen((open) => !open)}
-            className="inline-flex items-center justify-center p-1.5 rounded-lg border border-[var(--color-border-subtle)] bg-white/60 dark:bg-white/[0.04] hover:border-[var(--color-accent-primary)] transition-colors xl:hidden min-h-[38px] min-w-[38px]"
-          >
-            {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
         </div>
       </div>
-      </div>
 
-      {/* Mobile menu. It fits the screen below the 4.25rem (68px) bar: on a
-          short screen the link card scrolls, and the theme and language
-          controls stay in view under it. A screen 20rem (320px) tall or less
-          has no room for both, so there the card keeps its full height and
-          the whole menu scrolls as one list, from a swipe anywhere on it. */}
+      {/* Phone (<600px) full navigation panel */}
       <div
         ref={menuRef}
-        className={`xl:hidden flex-col max-h-[calc(100dvh-3.5rem)] [@media(max-height:20rem)]:overflow-y-auto [@media(max-height:20rem)]:overscroll-contain transition-all duration-200 ${menuOpen ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4 pointer-events-none'}`}
         id="mobile-menu"
+        className="min-[600px]:hidden flex-col border-t border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] max-h-[calc(100dvh-52px)] overflow-y-auto overscroll-contain"
         style={{ display: menuOpen ? 'flex' : 'none' }}
       >
-        <div className="mx-4 mt-2 min-h-0 overflow-y-auto overscroll-contain rounded-2xl glass-morphism shadow-modern [@media(max-height:20rem)]:shrink-0 [@media(max-height:20rem)]:overscroll-auto">
-          <nav className="flex flex-col" aria-label="Mobile navigation">
-            {NAV_LINKS.map((link) => {
-              const localizedHref = localizeHref(link.href);
-              const isExternal = localizedHref.startsWith('http');
-              const hasHash = localizedHref.includes('#');
-              if (isExternal || hasHash) {
-                return (
-                  <a
-                    key={link.href}
-                    href={localizedHref}
-                    onClick={hasHash && !isExternal ? (e) => handleHashClick(e, localizedHref) : closeMenu}
-                    className="px-6 py-4 text-base font-bold text-[var(--color-text-primary)] hover:text-[var(--color-accent-primary)] hover:bg-violet-500/10 transition-all duration-300 ease-out block border-b border-[var(--color-border-subtle)] last:border-0"
-                  >
-                    {link.label}
-                  </a>
-                );
-              }
+        <nav className="flex flex-col divide-y divide-[var(--color-border-primary)] px-4" aria-label="Mobile navigation">
+          {mobileMenuOrder.map((item) => {
+            const active = isItemActive(item);
+            const cls = `flex min-h-[44px] items-center justify-between py-2.5 text-[16px] ${
+              active
+                ? 'font-semibold text-[var(--color-accent-primary)]'
+                : 'font-medium text-[var(--color-text-primary)]'
+            }`;
+            if (item.external) {
               return (
-                <Link
-                  key={link.href}
-                  href={localizedHref as Route}
-                  onClick={closeMenu}
-                  className="px-6 py-4 text-base font-bold text-[var(--color-text-primary)] hover:text-accent-primary hover:bg-accent-primary/5 transition-all duration-300 ease-out block border-b border-border-subtle/20 last:border-0"
-                >
-                  {link.label}
-                </Link>
+                <a key={item.id} href={item.href} onClick={closeAll} className={cls}>
+                  <span>{item.label}</span>
+                </a>
               );
-            })}
-            <a
-              href="https://github.com/framerslab/agentos"
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={closeMenu}
-              className="px-6 py-4 text-base font-bold text-[var(--color-text-primary)] hover:text-[var(--color-accent-primary)] hover:bg-violet-500/10 transition-all duration-300 ease-out flex items-center gap-2 border-b border-[var(--color-border-subtle)] last:border-0"
-            >
-              <Github className="w-5 h-5" aria-hidden="true" />
-              {t('github')}
-            </a>
-          </nav>
-        </div>
-        {/* Theme & language controls — mobile only.
-            Rendered OUTSIDE the scrolling nav card, and kept from
-            shrinking, so they stay on screen and the card does not
-            clip the ThemeSelector and LanguageSwitcher dropdowns. */}
-        <div className="mx-4 mb-4 mt-2 flex shrink-0 items-center justify-center gap-3 rounded-2xl glass-morphism shadow-modern px-6 py-3 sm:hidden">
-          <ModeToggle />
-          <ThemeSelector />
+            }
+            return (
+              <Link
+                key={item.id}
+                href={item.href as Route}
+                aria-current={active ? 'page' : undefined}
+                onClick={closeAll}
+                className={cls}
+              >
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+          <a
+            href="https://github.com/framerslab/agentos"
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={closeAll}
+            className="flex min-h-[44px] items-center gap-2 py-2.5 text-[16px] font-medium text-[var(--color-text-primary)]"
+          >
+            <Github className="h-4 w-4" aria-hidden="true" />
+            <span>{t('github')}</span>
+          </a>
+        </nav>
+
+        <div className="flex items-center justify-between gap-3 border-t border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)] px-4 py-3">
+          <div className="flex items-center gap-2">
+            <DocSearch
+              triggerClassName="inline-flex h-9 items-center gap-1.5 rounded-[4px] border border-[var(--ao-edge)] bg-[var(--color-background-secondary)] px-3 text-[15px] font-medium text-[var(--color-text-primary)]"
+              triggerLabel="Search"
+            />
+            <ThemeSelector />
+          </div>
           <LanguageSwitcher />
         </div>
       </div>

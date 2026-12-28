@@ -1,7 +1,7 @@
 ---
 title: "Build a TypeScript agent with memory in AgentOS"
 date: "2026-04-12"
-updated: "2026-12-20"
+updated: "2026-12-28"
 excerpt: "In one example a TypeScript assistant recalls what Sarah told it in a previous session. In another it compares the claims in an answer with retrieved passages."
 author: "AgentOS Team"
 category: "Tutorial"
@@ -29,7 +29,7 @@ export OPENAI_API_KEY=sk-your-key
 # or ANTHROPIC_API_KEY, GEMINI_API_KEY, GROQ_API_KEY, etc.
 ```
 
-The first script asks for `provider: 'openai'` and reads `OPENAI_API_KEY`. AgentOS ships with [14 LLM providers](https://github.com/framerslab/agentos/blob/master/src/core/llm/providers/AIModelProviderManager.ts). The table shows how to configure each one and which model it uses by default.
+The first script asks for `provider: 'openai'` and reads `OPENAI_API_KEY`. AgentOS ships with [15 text model providers](https://github.com/framerslab/agentos/blob/master/src/api/runtime/provider-defaults.ts). The table shows 14 common provider configurations and which model each uses by default.
 
 | Provider | API Key Variable | Default model |
 |----------|-----------------|---------------|
@@ -65,6 +65,8 @@ console.log(result.text);
 That's one model call. `result.text` holds the explanation you print to the console.
 
 ## Step 3: Add Personality and Memory
+
+Sarah tells the assistant her name and her field in a Monday session. On Friday she opens a new one and asks what to read next, so the assistant needs Monday’s message to answer.
 
 ```typescript
 import { agent } from '@framers/agentos';
@@ -102,7 +104,7 @@ AgentOS can get embeddings from OpenAI, Gemini or Ollama. If you use Anthropic, 
 
 ### How Personality Works
 
-[HEXACO personality traits](https://docs.agentos.sh/features/cognitive-memory-guide) shape how the agent talks. They come from the [six-factor model from personality psychology](https://hexaco.org/hexaco-inventory) ([Ashton & Lee, 2007](https://doi.org/10.1177/1088868306294907)). Each trait above 0.65 or below 0.35 adds one instruction to the system prompt. Values in between leave the prompt alone. On the GMI runtime, those same traits also tune seven of the eight memory mechanisms. One study found that [LLMs can reliably simulate HEXACO personality structures](https://arxiv.org/abs/2508.00742) with coherent factor recovery.
+[HEXACO personality traits](https://docs.agentos.sh/features/cognitive-memory-guide) shape how the agent talks. They come from the [six-factor model from personality psychology](https://hexaco.org/hexaco-inventory) ([Ashton & Lee, 2007](https://doi.org/10.1177/1088868306294907)). Each trait above 0.65 or below 0.35 adds one instruction to the system prompt. Values in between leave the prompt alone. On the GMI runtime, those same traits also tune seven of the eight memory mechanisms. One [survey of GPT-4-powered agents](https://arxiv.org/abs/2508.00742) found a coherent personality structure in partial alignment with HEXACO, and other models gave different profiles.
 
 | Trait | High Value Effect | Low Value Effect |
 |-------|------------------|-----------------|
@@ -115,7 +117,7 @@ AgentOS can get embeddings from OpenAI, Gemini or Ollama. If you use Anthropic, 
 
 ### How Memory Works
 
-[Cognitive memory](https://docs.agentos.sh/features/cognitive-memory) goes beyond chat history. [8 mechanisms modeled on published memory research](https://docs.agentos.sh/api/classes/CognitiveMechanismsEngine) run on top of a decay model that every trace follows:
+[Cognitive memory](https://docs.agentos.sh/features/cognitive-memory) runs [8 mechanisms modeled on published memory research](https://docs.agentos.sh/api/classes/CognitiveMechanismsEngine) on top of a decay model that every trace follows. The list gives the decay model, two of the mechanisms and the types of memory:
 
 - **[Ebbinghaus decay](https://en.wikipedia.org/wiki/Forgetting_curve)** is the model all eight use. Memories fade exponentially over time (R = e^(-t/S)), a finding [replicated and validated by Murre & Dros (2015)](https://pmc.ncbi.nlm.nih.gov/articles/PMC4492928/). Memories of emotionally intense events decay more slowly. Above an intensity of 0.8, a memory is encoded as a flashbulb memory with five times the stability.
 - **[Reconsolidation](https://doi.org/10.1038/35021052)**: retrieved memories drift toward the agent's current emotional context ([Nader et al., 2000](https://doi.org/10.1038/35021052)).
@@ -221,7 +223,7 @@ If you pass `guardrails` or `security` to `agent()`, it logs a warning naming th
 
 ## Two calls in one TypeScript file
 
-The agent has citation checking enabled. The session call shows how to use memory. For the `generate()` call we also print each claim beside the start of its closest source and the URL, when available. Read the passage before you trust the similarity score. This example has no `nliFn`, so it can miss [a contradiction in an otherwise close match](/blog/checking-ai-citations-against-source-records/).
+The session call uses memory. Sessions on the GMI runtime skip the citation check, so only the `generate()` call is checked. For the `generate()` call we also print each claim beside the start of its closest source and the URL, when available. Read the passage before you trust the similarity score. This example has no `nliFn`, so it can miss [a contradiction in an otherwise close match](/blog/checking-ai-citations-against-source-records/).
 
 ```typescript
 import { agent, embedText } from '@framers/agentos';
@@ -301,7 +303,7 @@ await myAgent.close();
 
 - **[Deploy to messaging channels](https://docs.agentos.sh/features/channels)**: [37 adapters](https://docs.agentos.sh/features/channels) including Telegram, WhatsApp, Discord, Slack
 - **[Add voice](https://docs.agentos.sh/features/voice-pipeline)**: [11 STT providers](https://docs.agentos.sh/features/voice-pipeline), [10 TTS providers](https://docs.agentos.sh/features/voice-pipeline), VAD, and [telephony](https://docs.agentos.sh/features/telephony-providers) via Twilio, Telnyx, Plivo
-- **[Build multi-agent teams](https://docs.agentos.sh/features/agency-api)**: [6 coordination strategies](https://docs.agentos.sh/features/agency-collaboration) with [emergent tool forging](https://docs.agentos.sh/features/emergent-capabilities)
+- **[Build multi-agent teams](https://docs.agentos.sh/features/agency-api)**: [7 coordination strategies](https://docs.agentos.sh/features/agency-collaboration) with [emergent tool forging](https://docs.agentos.sh/features/emergent-capabilities)
 - **[Graph-based orchestration](https://docs.agentos.sh/features/workflow-dsl)**: `workflow()`, `AgentGraph`, and `mission()` for complex pipelines
 - **[Full documentation](https://docs.agentos.sh)**: guides, [API reference](https://docs.agentos.sh/api), and architecture
 

@@ -1,17 +1,15 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import Link from 'next/link';
+import type { Route } from 'next';
 import { getTranslations } from 'next-intl/server';
-import { ExternalLink, BookOpen, Cpu, Rocket, Building2, GraduationCap } from 'lucide-react';
+import { ArrowRight, ExternalLink } from 'lucide-react';
 import type { Locale } from '../../../i18n';
 import { canonical } from '@/lib/seo/canonical';
 import { hreflangAlternates } from '@/lib/seo/hreflang';
-import { DiscordCTA } from '@/components/sections/discord-cta';
 import { CodeSnippet } from '@/components/ui/CodeSnippet';
+import { HomeBottomInstallRow } from '@/components/sections/HomeBottomInstallRow';
 
-/**
- * Map of inline citation text (as it appears in prose) to its DOI/URL.
- * Keys must match the parenthetical citation exactly, including surrounding parens.
- */
 const CITATION_URLS: Record<string, string> = {
   '(Ebbinghaus, 1885)': 'https://psychclassics.yorku.ca/Ebbinghaus/index.htm',
   '(Baddeley, 2000)': 'https://doi.org/10.1016/S1364-6613(00)01538-2',
@@ -23,21 +21,11 @@ const CITATION_URLS: Record<string, string> = {
   '(Berntsen, 2010)': 'https://doi.org/10.1177/0963721410370301',
 };
 
-/**
- * Escapes special regex characters so a literal string can be used in a
- * `new RegExp()` constructor safely.
- */
 function escapeRegExp(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-/**
- * Splits a plain-text string on known academic citation patterns and returns
- * an array of React nodes where each citation is wrapped in an `<a>` tag
- * linking to its DOI / source URL. Non-citation segments remain as plain text.
- */
 function linkCitations(text: string): ReactNode[] {
-  /* Build a single regex that matches any known citation. */
   const pattern = new RegExp(
     `(${Object.keys(CITATION_URLS).map(escapeRegExp).join('|')})`,
     'g',
@@ -71,19 +59,21 @@ type Props = {
 
 export async function generateMetadata({ params: { locale } }: Props): Promise<Metadata> {
   const t = await getTranslations({ locale, namespace: 'faq' });
+  const title = t('metaTitle');
+  const description = t('metaDescription');
   const path = '/faq';
   const url = canonical(locale, path);
 
   return {
-    title: `${t('title')} | AgentOS - TypeScript AI Agent Framework`,
-    description: t('subtitle'),
+    title,
+    description,
     alternates: {
       canonical: url,
       languages: hreflangAlternates(path),
     },
     openGraph: {
-      title: `${t('title')} | AgentOS - TypeScript AI Agent Framework`,
-      description: t('subtitle'),
+      title,
+      description,
       url,
       siteName: 'AgentOS',
       images: [{ url: '/og-image-v2.png' }],
@@ -91,32 +81,26 @@ export async function generateMetadata({ params: { locale } }: Props): Promise<M
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${t('title')} | AgentOS - TypeScript AI Agent Framework`,
-      description: t('subtitle'),
+      title,
+      description,
     },
-    authors: [{ name: 'Frame.dev', url: 'https://frame.dev' }],
+    authors: [{ name: 'Framers Lab', url: 'https://frame.dev' }],
   };
 }
 
-/** Structured data for SEO — Google-compatible FAQPage schema. */
-function FAQJsonLd({ locale: _locale }: { locale: string }) {
-  /**
-   * We hardcode the structured data to avoid runtime translation calls in a
-   * non-client component. These mirror the en.json FAQ content for the
-   * default locale; Google reads the rendered HTML regardless of locale.
-   */
+function FAQJsonLd() {
   const faqs = [
     {
       q: 'What is AgentOS?',
-      a: 'AgentOS is an open-source TypeScript runtime for building production AI agents with multi-agent orchestration, cognitive memory, multimodal RAG, opt-in safety guardrails, voice pipelines, 37 channel adapters, and 14 LLM providers.',
+      a: 'AgentOS is an open-source TypeScript runtime for AI agents that runs inside your Node app, with persistent SQLite or Postgres memory, a history check on disputed claims, seven team strategies, streaming voice and 15 model providers.',
     },
     {
       q: 'Is AgentOS free and open source?',
-      a: 'Yes. The runtime, the curated extensions, the guardrail packs and the curated skills are all licensed under Apache 2.0.',
+      a: 'Yes. The runtime, extensions, guardrail packs and skills are licensed under Apache-2.0.',
     },
     {
       q: 'What LLM providers are supported?',
-      a: 'AgentOS supports 14 LLM providers: OpenAI, Anthropic, Google Gemini, Groq, Together AI, Mistral, xAI, OpenRouter, Requesty, LiteLLM, Ollama, MiniMax, Claude Code CLI and Gemini CLI.',
+      a: 'AgentOS supports 15 model providers: OpenAI, Anthropic, Google Gemini, Groq, Together AI, Mistral, xAI, OpenRouter, Requesty, LiteLLM, Ollama, MiniMax, DeepSeek, Claude Code CLI and Gemini CLI.',
     },
     {
       q: 'How does cognitive memory work?',
@@ -124,35 +108,19 @@ function FAQJsonLd({ locale: _locale }: { locale: string }) {
     },
     {
       q: 'How do I install AgentOS?',
-      a: 'Install via npm: npm install @framers/agentos. Requires Node.js 22 or higher.',
+      a: 'Install from npm with npm install @framers/agentos on Node.js 22 or newer.',
     },
     {
       q: 'Does AgentOS work offline?',
-      a: 'Yes. AgentOS works fully offline when paired with Ollama for local LLM inference.',
+      a: 'Yes. AgentOS runs offline when paired with Ollama and local SQLite storage.',
     },
     {
-      q: 'Is AgentOS production-ready?',
-      a: 'Yes. AgentOS ships opt-in guardrail packs that redact personal data, moderate content and check answers against sources, plus approval gates for tool calls, spend budgets and provider circuit breakers.',
+      q: 'What safeguards does AgentOS include for live apps?',
+      a: 'AgentOS ships opt-in guardrail packs for PII and secret redaction, PremiseContradictionGuardrail for checking disputed claims against saved chat history, approval gates for tool calls, spend caps and provider circuit breakers.',
     },
     {
-      q: 'Is there enterprise support?',
-      a: 'Yes. Contact team@frame.dev for production deployments, enterprise licensing, and dedicated support.',
-    },
-    {
-      q: 'What is adaptive intelligence?',
-      a: 'Adaptive intelligence in AgentOS means agents adjust their behavior without retraining, through per-turn prompt assembly, self-evaluation, HEXACO personality-modulated memory, memory consolidation and tiered query routing.',
-    },
-    {
-      q: 'What are emergent behaviors?',
-      a: 'Emergent behaviors are capabilities agents develop at runtime: runtime tool forging, self-adjusting personality traits, dynamic skill management, composable workflow creation, and tiered tool promotion from session to agent.',
-    },
-    {
-      q: 'Can I use an LLM as a judge instead of a human?',
-      a: 'Yes. AgentOS supports LLM-as-judge approval flows through hitl.llmJudge() at the agency level and the judge option on humanNode() in graph orchestration.',
-    },
-    {
-      q: 'Can guardrails override HITL approvals?',
-      a: 'Yes. When hitl.guardrailOverride is enabled, post-approval guardrails such as code-safety and pii-redaction can still block an action after HITL approval.',
+      q: 'Is there commercial support?',
+      a: 'Yes. Write to team@frame.dev for architecture reviews, custom integrations and support.',
     },
   ];
 
@@ -177,55 +145,44 @@ function FAQJsonLd({ locale: _locale }: { locale: string }) {
   );
 }
 
-/** Section wrapper with an icon badge and collapsible group of Q&A items. */
 function FAQSection({
-  icon,
   title,
   children,
 }: {
-  icon: ReactNode;
   title: string;
   children: ReactNode;
 }) {
   return (
-    <section className="space-y-6">
-      <div className="flex items-center gap-3">
-        <span
-          className="inline-flex items-center justify-center w-10 h-10 rounded-xl"
-          style={{
-            background: 'linear-gradient(135deg, color-mix(in oklab, var(--color-accent-primary) 20%, transparent), color-mix(in oklab, var(--color-accent-secondary) 14%, transparent))',
-          }}
-        >
-          {icon}
-        </span>
-        <h2 className="text-2xl md:text-3xl font-bold text-[var(--color-text-primary)]">{title}</h2>
+    <section className="space-y-4">
+      <h2 className="text-[22px] sm:text-[26px] font-semibold tracking-tight text-[var(--color-text-primary)]">
+        {title}
+      </h2>
+      <div className="divide-y divide-[var(--color-border-primary)] rounded border border-[var(--color-border-primary)] bg-[var(--color-background-card)]">
+        {children}
       </div>
-      <div className="space-y-5 ml-0 md:ml-13">{children}</div>
     </section>
   );
 }
 
-/** Single FAQ item rendered as a details/summary element for native expand/collapse. */
 function FAQItem({ question, children }: { question: string; children: ReactNode }) {
   return (
-    <details className="group rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] shadow-sm transition-shadow hover:shadow-md">
-      <summary className="cursor-pointer select-none list-none px-6 py-5 text-lg font-semibold text-[var(--color-text-primary)] flex items-center justify-between gap-4">
+    <details className="group">
+      <summary className="flex cursor-pointer select-none list-none items-center justify-between gap-4 px-5 py-4 text-[17px] font-semibold text-[var(--color-text-primary)] hover:text-[var(--color-text-link)]">
         <span>{question}</span>
         <span
-          className="shrink-0 w-7 h-7 flex items-center justify-center rounded-full border border-[var(--color-border-primary)] text-[var(--color-text-secondary)] transition-transform group-open:rotate-45"
+          className="shrink-0 font-mono text-[18px] text-[var(--color-text-secondary)] transition-transform duration-[120ms] group-open:rotate-45"
           aria-hidden="true"
         >
           +
         </span>
       </summary>
-      <div className="px-6 pb-6 text-base text-[var(--color-text-secondary)] leading-relaxed space-y-3">
+      <div className="px-5 pb-5 text-[16px] leading-[1.65] text-[var(--color-text-secondary)] space-y-3">
         {children}
       </div>
     </details>
   );
 }
 
-/** A single academic reference row with a DOI/URL link. */
 function ReferenceItem({
   label,
   title,
@@ -238,17 +195,18 @@ function ReferenceItem({
   url: string;
 }) {
   return (
-    <li className="rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-5 space-y-1.5">
-      <p className="text-base font-semibold text-[var(--color-text-primary)]">{label}</p>
-      <p className="text-sm italic text-[var(--color-text-secondary)]">{title}</p>
-      <p className="text-sm text-[var(--color-text-muted)]">{detail}</p>
+    <li className="rounded border border-[var(--color-border-primary)] bg-[var(--color-background-card)] p-5 space-y-1.5">
+      <p className="text-[16px] font-semibold text-[var(--color-text-primary)]">{label}</p>
+      <p className="text-[14.5px] italic text-[var(--color-text-secondary)]">{title}</p>
+      <p className="text-[14px] text-[var(--color-text-muted)]">{detail}</p>
       <a
         href={url}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center gap-1 text-sm font-semibold text-[var(--color-text-link)] hover:underline mt-1"
+        className="inline-flex items-center gap-1 pt-1 text-[14px] font-semibold text-[var(--color-text-link)] hover:underline"
       >
-        View source <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+        <span>View source</span>
+        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
       </a>
     </li>
   );
@@ -256,6 +214,8 @@ function ReferenceItem({
 
 export default async function FAQPage({ params: { locale } }: Props) {
   const t = await getTranslations({ locale: locale as Locale, namespace: 'faq' });
+  const prefix = locale === 'en' ? '' : `/${locale}`;
+  const contactHref = `${prefix}/contact/`;
 
   const PAPER_KEYS = [
     'ebbinghaus',
@@ -269,8 +229,8 @@ export default async function FAQPage({ params: { locale } }: Props) {
   ] as const;
 
   return (
-    <div className="relative overflow-x-clip bg-[var(--color-background-primary)] text-[var(--color-text-primary)]">
-      <FAQJsonLd locale={locale} />
+    <div className="min-h-screen overflow-x-clip bg-[var(--color-background-primary)] text-[var(--color-text-primary)]">
+      <FAQJsonLd />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -285,249 +245,188 @@ export default async function FAQPage({ params: { locale } }: Props) {
         }}
       />
 
-      {/* Subtle gradient backdrop matching the about page */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 via-transparent to-cyan-500/10" />
-        <div className="absolute inset-y-0 right-0 w-1/2 bg-gradient-to-l from-violet-500/10 to-transparent blur-3xl opacity-40" />
-      </div>
-
-      <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-24 space-y-16">
-        {/* Hero */}
-        <header className="space-y-4 text-center">
-          <h1 className="text-4xl sm:text-5xl font-extrabold leading-tight gradient-text">
+      {/* Hero (`COPY_AND_BLOG_AUDIT.md` Part 1 #9) */}
+      <section className="border-b border-[var(--color-border-primary)] pt-12 pb-12 sm:pt-16 sm:pb-14">
+        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
+          <h1 className="max-w-[30ch] text-[32px] font-bold tracking-[-0.025em] text-[var(--color-text-primary)] sm:text-[46px] leading-[1.12]">
             {t('title')}
           </h1>
-          <p className="text-lg text-[var(--color-text-secondary)] max-w-2xl mx-auto">
+          <p className="mt-5 max-w-[66ch] text-[18px] sm:text-[19px] leading-[1.65] text-[var(--color-text-secondary)]">
             {t('subtitle')}
           </p>
-        </header>
 
-        <DiscordCTA variant="section" className="!py-0" />
+          <div className="mt-7 flex flex-wrap items-center gap-3">
+            <Link
+              href={contactHref as Route}
+              className="btn-primary inline-flex min-h-[42px] items-center gap-2 rounded px-4 py-2 text-[15px] font-semibold"
+            >
+              <span>{t('primaryCta')}</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
 
-        {/* ---------------------------------------------------------------- */}
-        {/*  General                                                         */}
-        {/* ---------------------------------------------------------------- */}
-        <FAQSection
-          icon={<BookOpen className="w-5 h-5 text-[var(--color-accent-primary)]" />}
-          title={t('sections.general')}
-        >
-          <FAQItem question={t('general.whatIsAgentOS.question')}>
-            <p>{t('general.whatIsAgentOS.answer')}</p>
-          </FAQItem>
-          <FAQItem question={t('general.isOpenSource.question')}>
-            <p>{t('general.isOpenSource.answer')}</p>
-          </FAQItem>
-          <FAQItem question={t('general.llmProviders.question')}>
-            <p>{t('general.llmProviders.answer')}</p>
-          </FAQItem>
-          <FAQItem question={t('general.language.question')}>
-            <p>{t('general.language.answer')}</p>
-          </FAQItem>
-          <FAQItem question={t('general.comparison.question')}>
-            <p>{t('general.comparison.answer')}</p>
-          </FAQItem>
-          <FAQItem question={t('general.whatIsParacosm.question')}>
-            <p>{t('general.whatIsParacosm.answer')}</p>
-          </FAQItem>
-          <FAQItem question={t('general.whatIsWildsAi.question')}>
-            <p>{t('general.whatIsWildsAi.answer')}</p>
-          </FAQItem>
-          <FAQItem question={t('general.whatIsWunderland.question')}>
-            <p>{t('general.whatIsWunderland.answer')}</p>
-          </FAQItem>
-        </FAQSection>
+          <p className="mt-5 text-[15px] text-[var(--color-text-secondary)]">
+            {t('trustLine')}
+          </p>
+        </div>
+      </section>
 
-        {/* ---------------------------------------------------------------- */}
-        {/*  Technical                                                       */}
-        {/* ---------------------------------------------------------------- */}
-        <FAQSection
-          icon={<Cpu className="w-5 h-5 text-[var(--color-accent-primary)]" />}
-          title={t('sections.technical')}
-        >
-          <FAQItem question={t('technical.whatIsGMI.question')}>
-            <p>{t('technical.whatIsGMI.answer')}</p>
-          </FAQItem>
-          <FAQItem question={t('technical.hexaco.question')}>
-            <p>{linkCitations(t('technical.hexaco.answer'))}</p>
-          </FAQItem>
-          <FAQItem question={t('technical.cognitiveMemory.question')}>
-            <p>{linkCitations(t('technical.cognitiveMemory.answer'))}</p>
-          </FAQItem>
-          <FAQItem question={t('technical.guardrails.question')}>
-            <p>{t('technical.guardrails.answer')}</p>
-          </FAQItem>
-          <FAQItem question={t('technical.capabilityDiscovery.question')}>
-            <p>{t('technical.capabilityDiscovery.answer')}</p>
-          </FAQItem>
-          <FAQItem question={t('technical.queryRouter.question')}>
-            <p>{t('technical.queryRouter.answer')}</p>
-          </FAQItem>
-          <FAQItem question={t('technical.adaptiveIntelligence.question')}>
-            <p>{t('technical.adaptiveIntelligence.answer')}</p>
-          </FAQItem>
-          <FAQItem question={t('technical.emergentBehaviors.question')}>
-            <p>{t('technical.emergentBehaviors.answer')}</p>
-          </FAQItem>
-          <FAQItem question={t('technical.llmJudge.question')}>
-            <p>{t('technical.llmJudge.answer')}</p>
-          </FAQItem>
-          <FAQItem question={t('technical.guardrailOverride.question')}>
-            <p>{t('technical.guardrailOverride.answer')}</p>
-          </FAQItem>
-        </FAQSection>
+      <div className="mx-auto w-full max-w-[1200px] px-4 py-14 sm:px-6 sm:py-16 space-y-12">
+        <div className="max-w-4xl space-y-12">
+          {/* General */}
+          <FAQSection title={t('sections.general')}>
+            <FAQItem question={t('general.whatIsAgentOS.question')}>
+              <p>{t('general.whatIsAgentOS.answer')}</p>
+            </FAQItem>
+            <FAQItem question={t('general.isOpenSource.question')}>
+              <p>{t('general.isOpenSource.answer')}</p>
+            </FAQItem>
+            <FAQItem question={t('general.llmProviders.question')}>
+              <p>{t('general.llmProviders.answer')}</p>
+            </FAQItem>
+            <FAQItem question={t('general.language.question')}>
+              <p>{t('general.language.answer')}</p>
+            </FAQItem>
+            <FAQItem question={t('general.comparison.question')}>
+              <p>{t('general.comparison.answer')}</p>
+            </FAQItem>
+            <FAQItem question={t('general.whatIsParacosm.question')}>
+              <p>{t('general.whatIsParacosm.answer')}</p>
+            </FAQItem>
+            <FAQItem question={t('general.whatIsWildsAi.question')}>
+              <p>{t('general.whatIsWildsAi.answer')}</p>
+            </FAQItem>
+          </FAQSection>
 
-        {/* ---------------------------------------------------------------- */}
-        {/*  Getting Started                                                 */}
-        {/* ---------------------------------------------------------------- */}
-        <FAQSection
-          icon={<Rocket className="w-5 h-5 text-[var(--color-accent-primary)]" />}
-          title={t('sections.gettingStarted')}
-        >
-          <FAQItem question={t('gettingStarted.install.question')}>
-            <p>{t('gettingStarted.install.answer')}</p>
-            <CodeSnippet code="npm install @framers/agentos" language="bash" className="mt-3" />
-          </FAQItem>
-          <FAQItem question={t('gettingStarted.firstAgent.question')}>
-            <p>Import the <code className="px-1.5 py-0.5 rounded bg-[var(--color-background-tertiary)] text-sm font-mono">agent</code> function and configure it with a provider, instructions, and optional personality traits:</p>
-            <CodeSnippet
-              language="typescript"
-              className="mt-3"
-              code={`import { agent } from '@framers/agentos'
+          {/* Technical */}
+          <FAQSection title={t('sections.technical')}>
+            <FAQItem question={t('technical.whatIsGMI.question')}>
+              <p>{t('technical.whatIsGMI.answer')}</p>
+            </FAQItem>
+            <FAQItem question={t('technical.hexaco.question')}>
+              <p>{linkCitations(t('technical.hexaco.answer'))}</p>
+            </FAQItem>
+            <FAQItem question={t('technical.cognitiveMemory.question')}>
+              <p>{linkCitations(t('technical.cognitiveMemory.answer'))}</p>
+            </FAQItem>
+            <FAQItem question={t('technical.guardrails.question')}>
+              <p>{t('technical.guardrails.answer')}</p>
+            </FAQItem>
+            <FAQItem question={t('technical.capabilityDiscovery.question')}>
+              <p>{t('technical.capabilityDiscovery.answer')}</p>
+            </FAQItem>
+            <FAQItem question={t('technical.queryRouter.question')}>
+              <p>{t('technical.queryRouter.answer')}</p>
+            </FAQItem>
+            <FAQItem question={t('technical.adaptiveIntelligence.question')}>
+              <p>{t('technical.adaptiveIntelligence.answer')}</p>
+            </FAQItem>
+            <FAQItem question={t('technical.emergentBehaviors.question')}>
+              <p>{t('technical.emergentBehaviors.answer')}</p>
+            </FAQItem>
+            <FAQItem question={t('technical.llmJudge.question')}>
+              <p>{t('technical.llmJudge.answer')}</p>
+            </FAQItem>
+            <FAQItem question={t('technical.guardrailOverride.question')}>
+              <p>{t('technical.guardrailOverride.answer')}</p>
+            </FAQItem>
+          </FAQSection>
+
+          {/* Getting Started */}
+          <FAQSection title={t('sections.gettingStarted')}>
+            <FAQItem question={t('gettingStarted.install.question')}>
+              <p>{t('gettingStarted.install.answer')}</p>
+              <CodeSnippet code="npm install @framers/agentos" language="bash" className="mt-3" />
+            </FAQItem>
+            <FAQItem question={t('gettingStarted.firstAgent.question')}>
+              <p>
+                Import the{' '}
+                <code className="rounded bg-[var(--color-background-tertiary)] px-1.5 py-0.5 font-mono text-[14px]">
+                  agent
+                </code>{' '}
+                function and pass a provider, instructions and optional personality traits:
+              </p>
+              <CodeSnippet
+                language="typescript"
+                className="mt-3"
+                code={`import { agent } from '@framers/agentos';
 
 const myAgent = agent({
   provider: 'openai',
-  instructions: 'You are a helpful assistant.',
+  instructions: 'You are a concise backend engineer.',
   personality: {
     openness: 0.8,
     conscientiousness: 0.9,
   },
-})
+});
 
-const reply = await myAgent.generate('Hello!')
-console.log(reply.text)`}
-            />
-          </FAQItem>
-          <FAQItem question={t('gettingStarted.voice.question')}>
-            <p>{t('gettingStarted.voice.answer')}</p>
-          </FAQItem>
-          <FAQItem question={t('gettingStarted.deploy.question')}>
-            <p>{t('gettingStarted.deploy.answer')}</p>
-          </FAQItem>
-          <FAQItem question={t('gettingStarted.offline.question')}>
-            <p>{t('gettingStarted.offline.answer')}</p>
-          </FAQItem>
-        </FAQSection>
+const reply = await myAgent.generate('Hello!');
+console.log(reply.text);`}
+              />
+            </FAQItem>
+            <FAQItem question={t('gettingStarted.voice.question')}>
+              <p>{t('gettingStarted.voice.answer')}</p>
+            </FAQItem>
+            <FAQItem question={t('gettingStarted.deploy.question')}>
+              <p>{t('gettingStarted.deploy.answer')}</p>
+            </FAQItem>
+            <FAQItem question={t('gettingStarted.offline.question')}>
+              <p>{t('gettingStarted.offline.answer')}</p>
+            </FAQItem>
+          </FAQSection>
 
-        {/* ---------------------------------------------------------------- */}
-        {/*  Enterprise                                                      */}
-        {/* ---------------------------------------------------------------- */}
-        <FAQSection
-          icon={<Building2 className="w-5 h-5 text-[var(--color-accent-primary)]" />}
-          title={t('sections.enterprise')}
-        >
-          <FAQItem question={t('enterprise.productionReady.question')}>
-            <p>{t('enterprise.productionReady.answer')}</p>
-          </FAQItem>
-          <FAQItem question={t('enterprise.compliance.question')}>
-            <p>{t('enterprise.compliance.answer')}</p>
-          </FAQItem>
-          <FAQItem question={t('enterprise.support.question')}>
-            <p>{t('enterprise.support.answer')}</p>
-            <p className="mt-2">
-              <a
-                href="mailto:team@frame.dev"
-                className="inline-flex items-center gap-1 font-semibold text-[var(--color-accent-primary)] hover:underline"
-              >
-                team@frame.dev <ExternalLink className="w-3.5 h-3.5" />
-              </a>
-            </p>
-          </FAQItem>
-          <FAQItem question={t('enterprise.selfHosted.question')}>
-            <p>{t('enterprise.selfHosted.answer')}</p>
-          </FAQItem>
-        </FAQSection>
+          {/* Hosting & Licensing */}
+          <FAQSection title={t('sections.enterprise')}>
+            <FAQItem question={t('enterprise.productionReady.question')}>
+              <p>{t('enterprise.productionReady.answer')}</p>
+            </FAQItem>
+            <FAQItem question={t('enterprise.compliance.question')}>
+              <p>{t('enterprise.compliance.answer')}</p>
+            </FAQItem>
+            <FAQItem question={t('enterprise.support.question')}>
+              <p>{t('enterprise.support.answer')}</p>
+              <p className="mt-2">
+                <a
+                  href="mailto:team@frame.dev"
+                  className="inline-flex items-center gap-1 font-semibold text-[var(--color-text-link)] hover:underline"
+                >
+                  <span>team@frame.dev</span>
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              </p>
+            </FAQItem>
+            <FAQItem question={t('enterprise.selfHosted.question')}>
+              <p>{t('enterprise.selfHosted.answer')}</p>
+            </FAQItem>
+          </FAQSection>
 
-        {/* ---------------------------------------------------------------- */}
-        {/*  Academic References                                             */}
-        {/* ---------------------------------------------------------------- */}
-        <section className="space-y-6">
-          <div className="flex items-center gap-3">
-            <span
-              className="inline-flex items-center justify-center w-10 h-10 rounded-xl"
-              style={{
-                background: 'linear-gradient(135deg, color-mix(in oklab, var(--color-accent-primary) 20%, transparent), color-mix(in oklab, var(--color-accent-secondary) 14%, transparent))',
-              }}
-            >
-              <GraduationCap className="w-5 h-5 text-[var(--color-accent-primary)]" />
-            </span>
+          {/* Academic References */}
+          <section className="space-y-4">
             <div>
-              <h2 className="text-2xl md:text-3xl font-bold text-[var(--color-text-primary)]">
+              <h2 className="text-[22px] sm:text-[26px] font-semibold tracking-tight text-[var(--color-text-primary)]">
                 {t('references.title')}
               </h2>
-              <p className="text-sm text-[var(--color-text-secondary)]">
+              <p className="mt-1 text-[15px] text-[var(--color-text-secondary)]">
                 {t('references.subtitle')}
               </p>
             </div>
-          </div>
-          <ul className="grid gap-4 md:grid-cols-2 ml-0 md:ml-13">
-            {PAPER_KEYS.map((key) => (
-              <ReferenceItem
-                key={key}
-                label={t(`references.papers.${key}.label`)}
-                title={t(`references.papers.${key}.title`)}
-                detail={t(`references.papers.${key}.detail`)}
-                url={t(`references.papers.${key}.url`)}
-              />
-            ))}
-          </ul>
-        </section>
+            <ul className="grid gap-4 md:grid-cols-2">
+              {PAPER_KEYS.map((key) => (
+                <ReferenceItem
+                  key={key}
+                  label={t(`references.papers.${key}.label`)}
+                  title={t(`references.papers.${key}.title`)}
+                  detail={t(`references.papers.${key}.detail`)}
+                  url={t(`references.papers.${key}.url`)}
+                />
+              ))}
+            </ul>
+          </section>
+        </div>
 
-        {/* ---------------------------------------------------------------- */}
-        {/*  See Also                                                        */}
-        {/* ---------------------------------------------------------------- */}
-        <section className="rounded-3xl bg-gradient-to-r from-violet-500/10 via-transparent to-cyan-500/10 p-8 border border-[var(--color-border-subtle)]">
-          <h2 className="text-2xl font-bold mb-4 text-[var(--color-text-primary)]">{t('seeAlso')}</h2>
-          <ul className="grid gap-3 sm:grid-cols-2">
-            <li>
-              <a
-                href={locale === 'en' ? '/evals/' : `/${locale}/evals/`}
-                className="flex items-center gap-2 text-[var(--color-text-link)] hover:underline font-semibold"
-              >
-                Evaluations &amp; Benchmarks
-              </a>
-            </li>
-            <li>
-              <a
-                href="https://docs.agentos.sh/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 text-[var(--color-text-link)] hover:underline font-semibold"
-              >
-                Documentation <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-              </a>
-            </li>
-            <li>
-              <a
-                href="https://github.com/framerslab/agentos"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 text-[var(--color-text-link)] hover:underline font-semibold"
-              >
-                GitHub Repository <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-              </a>
-            </li>
-            <li>
-              <a
-                href="https://frame.dev"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 text-[var(--color-text-link)] hover:underline font-semibold"
-              >
-                {t('links.frameDev')} <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-              </a>
-            </li>
-          </ul>
-        </section>
+        <div className="border-t border-[var(--color-border-primary)] pt-10">
+          <HomeBottomInstallRow />
+        </div>
       </div>
     </div>
   );

@@ -1,8 +1,9 @@
 ---
 title: "Playtesting Drug Wars with five AI player profiles"
 date: "2026-11-17"
-updated: "2026-12-20"
-featured: false
+updated: "2026-12-28"
+featured:
+  false
 excerpt: "Our simulated guest ended the week $62,916 in debt. A model playing the same role in a browser paid it off. We’d left a $50,000 payout out of the simulation."
 author: "AgentOS Team"
 category: "Case Study"
@@ -12,7 +13,7 @@ heroBrand: "Paracosm"
 keywords: "Drug Wars 1984, Paracosm, digital twin playtesting, AI players, wilds.ai"
 ---
 
-When we wrote down the rules for [Drug Wars: 1984](https://wilds.ai/@wildsai/drug-wars-1984), we missed an achievement. It paid enough to clear the entire starting loan.
+[Drug Wars: 1984](https://wilds.ai/@wildsai/drug-wars-1984) is a trading game on wilds.ai set in New York. The player starts with $2,000 in cash and owes a loan shark $50,000. When we wrote down the rules for our simulation, we missed an achievement that paid enough to clear the entire starting loan.
 
 We’d given five [Paracosm](https://github.com/framerslab/paracosm) players a description of the game. We also had a model play those five roles in a browser on [wilds.ai](https://wilds.ai). The guest who could see the screen collected the money. The guest who had to go by what we’d written finished the week $62,916 in debt.
 
@@ -28,7 +29,7 @@ We’d given five [Paracosm](https://github.com/framerslab/paracosm) players a d
 
 Every player line in this post is simulated. No real player took part, and the twins never touched the game's screens.
 
-## What can a digital twin of a player tell a game team?
+## What a digital twin of a player can tell a game team
 
 You give a player twin a temperament, goals, reasons to leave and a description of your game. It can simulate a week of visits in minutes and record why it made each choice. You can use that record to decide what to test first. The twin has only the details you give it, so it has no access to the screens, key presses or hidden price rules. Its choices tell you how that simulation went.
 
@@ -157,7 +158,14 @@ Our script uses a helper outside the package's public exports to turn the hand-w
 
 The six numbers are a [HEXACO](https://hexaco.org/scaledescriptions) profile on Paracosm's 0 to 1 scale. The names are invented.
 
-We drew the player types from what gamers wrote in app store reviews, Steam discussions, Reddit threads and review sites. In a separate pass, we checked 1,413 quoted strings against their sources. We confirmed 1,135, couldn't reach 236 (226 of them on Reddit), found 26 with no URL, and found 3 that were wrong and 13 that came from the research files themselves. We reprint none of those quotes here.
+We drew the player types from what gamers wrote in app store reviews, Steam discussions, Reddit threads and review sites. In a separate pass, we checked 1,413 quoted strings against their sources. We confirmed 1,135, about four in five. We reprint none of those quotes here.
+
+<details>
+<summary>The quotes we could not confirm</summary>
+
+Of the remaining quotes, we could not reach `236` (`226` of them on Reddit), found `26` with no URL, found `3` that were wrong, and found `13` that came from our own research files.
+
+</details>
 
 ## What came out
 
@@ -185,6 +193,8 @@ The event titles and quoted choices come straight from the engine. The event dir
 
 ### First-time guest
 
+Our first-time guest has twenty minutes at lunch and half remembers Dope Wars from a TI-83. The debt to the loan shark, Big Tony, jumps on visit 4, and that is where the guest's wish to come back drops most.
+
 **Visit 1: First Visit: The Bronx Pavement and the Loan Shark's Ledger.** Intent 63.3, fun 40.4, debt $50,000.
 
 > Simulated choice: "Trade small and watch the board: make modest first buys in one or two low-priced goods, log price ranges across boroughs, keep each sale under 40 units and under $5,000, and hold most cash in reserve. Do not pay down the debt yet and do not chase the rumored spike."
@@ -210,6 +220,8 @@ The event titles and quoted choices come straight from the engine. The event dir
 > Simulated choice: "Split the close: sell enough inventory to cover most of the debt and keep a small position for the final price update. Keep the cash reserve, avoid any wager or sale of $5,000 or more, and stop for today. Use the plain-text fallback score so the settlement figures survive a RENDER ERROR."
 
 ### Dope Wars veteran
+
+The veteran knows the old Dope Wars and wants to see whether this one is the real thing. The worst visit is the fourth, when a contact menu asks the same question again.
 
 **Visit 1: First Visit: The Bronx Pavement and the Loan Shark's Ledger.** Intent 63.3, fun 40.1, debt $50,000.
 
@@ -239,7 +251,7 @@ The event titles and quoted choices come straight from the engine. The event dir
 
 We also had a model play the game through a browser as the same five kinds of player. It worked from what it could see on screen and took up to 200 actions per persona. These were simulated players, too. [How wilds.ai runs AI playtests with personas and real browsers](https://wilds.ai/blog/ai-playtesting) covers that test setup. Each row uses the first, careful persona from its browser group, whose HEXACO profile matches the twin's.
 
-| Kind of player | Twin at the end of the week | Browser play | Browser: would have left at | Browser: return? |
+| Kind of player | Twin at the end of the week | Browser play | Browser exit point | Browser return? |
 |---|---|---|---|---|
 | First-time guest | Intent 55.3, fun 61.8, net -$61,187 | Normal, day 3, debt cleared, net +$7,949. Fun 5 of 10, difficulty 4 of 10 | Action 96, lunch over | Maybe once |
 | Dope Wars veteran | Intent 52.4, fun 35.1, net -$53,383 | Hard, day 4, net -$119,949. Fun 2, difficulty 9 | Action 78, the day 2 interest | No |
@@ -259,7 +271,14 @@ The browser guest earned $50,000 from an achievement and was debt-free by the da
 
 The optimizer twin ended the week most willing to return. The browser optimizer played on Nightmare and found no profitable trade. The seed left out that preset's buy and sell markup, so the two optimizer runs tell us as much about the setup as they do about the persona.
 
-The clock differs too. At 12% a day, six game days would take $50,000 to about $98,700. The twins' debts ended between $54,453 and $63,118 and their game day reached only 1.00 to 1.36, so their debts do not track the game's real interest.
+The clock differs too. The twins' game day never got past 1.36 in six visits, so their debts do not track the game's real interest.
+
+<details>
+<summary>Compounding debt calculation</summary>
+
+At 12% a day, six game days would take $50,000 to about $98,700. Because the twins' game day stayed between 1.00 and 1.36, their debts ended between $54,453 and $63,118.
+
+</details>
 
 | What the test can see | Digital twin | Browser play |
 |---|---|---|
@@ -280,7 +299,13 @@ The clock differs too. At 12% a day, six game days would take $50,000 to about $
 | Casual phone sim player | $1.69 | 571 s | 113 |
 | **All five** | **$7.57** | **2,402 s** | **552** |
 
-Each row and the total are rounded separately. That averages $1.51 and 8 minutes a person. Claude Sonnet 5.5 ran the five inner voices and took $7.27 of the spend. Claude Haiku 5.5 ran the decision, the event director, the judge and the city's reactions for $0.30. Compiling the scenario on Sonnet cost another $0.13.
+Each row and the total are rounded separately. That averages $1.51 and 8 minutes a person. Nearly all of the spend went on Claude Sonnet 5.5, which ran the five inner voices.
+
+| Stage | Model | Spend |
+| --- | --- | ---: |
+| Five inner voices (departments) | Claude Sonnet 5.5 | $7.27 |
+| Decision, event director, judge, reactions | Claude Haiku 5.5 | $0.30 |
+| Scenario compilation | Claude Sonnet 5.5 | $0.13 |
 
 We spent $11.59 in all, including $3.89 on attempts we tossed. One attempt's process died during its first person. The others were the game studio framing and a scenario drafted from a prompt that set starting cash and debt to $1,000,000 by default. Pinning a hand-written draft fixed that last one.
 
@@ -302,12 +327,19 @@ The browser side of our testing, including persona players, rule checks and phon
 
 On November 17 the five browser personas averaged 3.8 out of 10 for fun in [Drug Wars: 1984](https://wilds.ai/app/world/drug-wars-1984). The veteran ruled out returning. The optimizer had played on Nightmare and would try Normal once.
 
-We shipped four waves against those notes, live on production commit `f99b498a4782`:
+We made four sets of changes in answer to those notes, and they were live on December 12:
 
-- **Attache-case pack and field crafting (`#7180`, `#7202`):** A 10-cell pack bar, MELEE, RANGED, and ARMOR loadout slots, filterable tabs, and field-crafted survival items (Glass Bottle + Beer Can into a Molotov Cocktail, Bandages + Painkillers into a Trauma Kit).
-- **Always-visible combat pack and item FX (`#7180`, `#7202`):** Mid-fight weapon and armor swaps plus distinct animated item beats without leaving the fight screen.
-- **1984 night horror and base raids (`#7204`, `#7202`):** After 10:00 PM, UHF static climbs across the boroughs, Blue-Label splicers stalk dark blocks and raid fortified bases, daytime chatter foreshadows the night shift, and three cut-paper horror plates (`payphone-static`, `subway-wraith`, `tenement-crt`) intersplice with the board.
-- **Borough compass exploration and curfew extraction (`#7226`):** Six daytime cut-paper street plates paired above an N/S/E/W compass and a two-column IN, OUT, UP, and DOWN pad, plus a Stalker Pressure meter and sprint-home curfew loop.
+- **Attache-case pack and field crafting:** A 10-cell pack bar, MELEE, RANGED, and ARMOR loadout slots, filterable tabs, and field-crafted survival items (Glass Bottle + Beer Can into a Molotov Cocktail, Bandages + Painkillers into a Trauma Kit).
+- **Combat pack always in view:** Players can swap weapons and armor mid-fight, and each item has its own animation, without leaving the fight screen.
+- **1984 night horror and base raids:** After 10:00 PM, UHF static climbs across the boroughs, Blue-Label splicers stalk dark blocks and raid fortified bases, daytime chatter foreshadows the night shift, and three cut-paper horror scenes intersplice with the board.
+- **Borough compass and the curfew run home:** Six daytime cut-paper street scenes paired above an N/S/E/W compass and a two-column IN, OUT, UP, and DOWN pad, plus a Stalker Pressure meter and sprint-home curfew loop.
+
+<details>
+<summary>December 12 pull requests and plate identifiers</summary>
+
+The four waves shipped on production commit `f99b498a4782`: Attache-case pack, combat pack, and field crafting (`#7180`, `#7202`), 1984 night horror and base raids (`#7204`, `#7202`, horror plates `payphone-static`, `subway-wraith`, and `tenement-crt`), and borough compass exploration and curfew extraction (`#7226`).
+
+</details>
 
 On December 12 we showed the same five persona profiles screenshots of the new build at `1440x900` and `390x844`. The November test involved actions in the browser. The December scores came from reviewing captures. We can compare the comments, but the change in scores mixes a new build with a different test.
 
@@ -348,7 +380,7 @@ The five profiles averaged 6.9 out of 10 for fun in the December screenshot revi
 
 <img src="/img/blog/paracosm/drug-wars-1984-night-horror-2026-12-12.png" alt="Drug Wars: 1984 Night Shift after 10:00 PM showing the Dead-Channel payphone horror plate, Stalker Pressure meter, and stacked bulletin toasts overlapping the lower-right compass footer." style="width:100%;border-radius:8px;margin:1.5rem 0;" />
 
-*In Night Shift after 10:00 PM, the Dead-Channel payphone horror plate and Stalker Pressure HUD went over well. The cold panel immediately flagged the bulletin toasts stacked at the bottom right, where they covered the compass footer.*
+*In Night Shift after 10:00 PM, the Dead-Channel payphone horror plate and Stalker Pressure HUD went over well. The review also flagged the bulletin messages stacked at the bottom right, where they covered the compass footer.*
 
 <img src="/img/blog/paracosm/drug-wars-1984-phone-compass-2026-12-12.png" alt="Drug Wars: 1984 on a 390x844 phone showing the collapsed Bronx map pill, Grand Concourse street painting, N/S/E/W compass, and IN/OUT/UP/DOWN buttons fitting on one screen." style="width:100%;max-width:420px;border-radius:8px;margin:1.5rem auto;display:block;" />
 
@@ -360,7 +392,7 @@ The five profiles averaged 6.9 out of 10 for fun in the December screenshot revi
 - The twins know the game only through the seed, the scenario draft and six scripted beats.
 - The five are alike. All score 0.85 or 0.90 on conscientiousness, the trait HEXACO's authors tie to people who ["deliberate carefully when making decisions"](https://hexaco.org/scaledescriptions). The impatient and anxious people from the browser groups have no twin here.
 - With one seed, visits 1 and 4 ended as "conservative failure" for all five, and much of the week matched.
-- We wrote the table of score changes, and the engine scales it. The size of every fall reflects that table, the falls of about 8.7 points at visit 4 included, so read them as direction and never as measurement.
+- We wrote the table of score changes, and the engine scales it. The size of every fall reflects that table, the falls of about 8.7 points at visit 4 included, so use them only to see which way a score moved.
 - The event director invents. Some of its offers include part payments on a debt the game takes only in full, and several twins noticed that rule and refused.
 - Two scores barely worked. The in-game day stayed between 1.00 and 1.36, and minutes played stayed at 0 for the run-game player. We draw no finding from either.
 - The simulated city residents came out with staff-style roles such as "Lead Money sense Specialist", so we use none of their reactions.

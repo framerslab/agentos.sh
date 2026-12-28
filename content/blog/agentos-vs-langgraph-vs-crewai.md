@@ -1,7 +1,7 @@
 ---
 title: "Six AI agent frameworks for TypeScript developers"
 date: "2026-04-12"
-updated: "2026-12-20"
+updated: "2026-12-28"
 excerpt: "We looked at AgentOS, LangGraph, CrewAI, Mastra, VoltAgent and the OpenAI Agents SDK. The examples show how to wire up search in TypeScript and Python."
 author: "AgentOS Team"
 category: "Comparison"
@@ -12,11 +12,9 @@ keywords: "TypeScript AI agent frameworks, LangGraph, CrewAI, Mastra, VoltAgent,
 
 What caused the 2008 financial crisis? We used that question to see how you’d give a research agent a search tool. Some examples are in Python. We wanted to see which parts of the job you’d have to write yourself if your app was in TypeScript.
 
-The [AgentOS LongMemEval runs](/en/blog/agentos-memory-sota-longmemeval/) show why we care which model answered the questions. We changed the reader and got different scores with the same retrieval setup.
+The [AgentOS LongMemEval runs](/blog/agentos-memory-sota-longmemeval/) show why we care which model answered the questions. We changed the reader and got different scores with the same retrieval setup.
 
-The examples cover the setup for search. We didn’t time the frameworks against each other.
-
-<div id="the-ai-agent-framework-landscape-in-2026" class="scroll-mt-24"></div>
+The examples in this post cover the setup for search. We didn’t time these snippets against each other.
 
 ## Six frameworks as of October 2026
 
@@ -31,22 +29,22 @@ We built [AgentOS](https://agentos.sh). The table reflects the October 2026 comp
 | **Language** | TypeScript | Python + JS | Python | TypeScript | TypeScript | TypeScript |
 | **Architecture** | GMI (cognitive entities) | State graphs | Role-based crews | Agents + workflows | Supervisor agents | Lightweight agents |
 | **Memory** | Cognitive ([Ebbinghaus decay](https://en.wikipedia.org/wiki/Forgetting_curve), [8 mechanisms](https://docs.agentos.sh/features/cognitive-memory)) | Conversation + checkpoints | Short/long-term + entity | History, working memory, semantic recall, observational memory | Conversation + RAG | Conversation |
-| **LLM Providers** | [14](https://github.com/framerslab/agentos/blob/master/src/core/llm/providers/AIModelProviderManager.ts) (OpenAI, Anthropic, Gemini, Ollama, etc.) | Via LangChain | OpenAI, Anthropic, Mistral + more | 40+ via [AI SDK](https://sdk.vercel.ai/) | Multi-provider | OpenAI; others through an [AI SDK adapter](https://openai.github.io/openai-agents-js/extensions/ai-sdk/) |
+| **LLM Providers** | [15](https://github.com/framerslab/agentos/blob/master/src/api/runtime/provider-defaults.ts) (OpenAI, Anthropic, Gemini, Ollama, etc.) | Via LangChain | OpenAI, Anthropic, Mistral + more | 40+ via [AI SDK](https://sdk.vercel.ai/) | Multi-provider | OpenAI; others through an [AI SDK adapter](https://openai.github.io/openai-agents-js/extensions/ai-sdk/) |
 | **Guardrails** | [6 packs](https://docs.agentos.sh/features/guardrails) (PII, toxicity and NSFW classifiers, code safety, grounding, content policy, topicality) | Content moderation middleware | Basic output validation | [Guardrail processors](https://mastra.ai/docs/agents/guardrails) | Guardrails module | [Input, output and tool guardrails](https://openai.github.io/openai-agents-js/guides/guardrails/) |
-| **Multi-Agent** | [6 strategies](https://docs.agentos.sh/features/agency-api) + emergent teams | State graph orchestration | Role-based crew orchestration | Workflow engine | [Supervisor orchestration](https://voltagent.dev/) | Handoffs |
+| **Multi-Agent** | [7 strategies](https://docs.agentos.sh/features/agency-api) + emergent teams | State graph orchestration | Role-based crew orchestration | Workflow engine | [Supervisor orchestration](https://voltagent.dev/) | Handoffs |
 | **Channels** | [37 adapters](https://docs.agentos.sh/features/channels) (Telegram, WhatsApp, Discord, Slack, etc.) | None built-in | None built-in | [Slack, Discord, Telegram, WhatsApp and more](https://mastra.ai/docs/channels) | None built-in | None built-in |
 | **Voice** | Full pipeline ([STT, TTS, VAD](https://docs.agentos.sh/features/voice-pipeline)) | None built-in | None built-in | [TTS, STT, speech-to-speech](https://mastra.ai/reference/voice/overview) | [TTS, STT](https://voltagent.dev/docs/agents/voice/) | [Realtime voice agents](https://openai.github.io/openai-agents-js/guides/voice-agents/) |
 | **Personality** | [HEXACO trait system](https://docs.agentos.sh/features/cognitive-memory-guide) | None | Role descriptions | None | None | None |
 | **Tool Forging** | [Runtime tool creation](https://docs.agentos.sh/features/emergent-capabilities) | None | None | None | None | None |
 | **Self-Hosted** | Yes (`npm install`) | Yes | Yes | Yes | Yes | Yes |
 | **License** | Apache 2.0 | MIT | MIT | MIT + Enterprise | MIT | MIT |
-| **GitHub Stars** | [71](https://github.com/framerslab/agentos) | [~29,000](https://github.com/langchain-ai/langgraph) | [~48,600](https://github.com/crewAIInc/crewAI) | [~22,900](https://github.com/mastra-ai/mastra) | [~7,900](https://github.com/VoltAgent/voltagent) | [~3,200](https://github.com/openai/openai-agents-js) |
+| **GitHub stars, April 2026** | [71](https://github.com/framerslab/agentos) | [~29,000](https://github.com/langchain-ai/langgraph) | [~48,600](https://github.com/crewAIInc/crewAI) | [~22,900](https://github.com/mastra-ai/mastra) | [~7,900](https://github.com/VoltAgent/voltagent) | [~3,200](https://github.com/openai/openai-agents-js) |
 
 <div id="code-comparison-same-task-five-frameworks" class="scroll-mt-24"></div>
 
 ## How five frameworks connect an agent to search
 
-The task is to give a research agent a web search tool and ask it what caused the 2008 financial crisis. AgentOS and LangGraph use Tavily. CrewAI assigns the question to a research analyst with Serper. The Mastra snippet calls the agent and leaves the search tool’s implementation as a placeholder. The VoltAgent snippet stops at registering the researcher with its search tool.
+The task is to give a research agent a web search tool and ask it what caused the 2008 financial crisis. AgentOS and LangGraph use Tavily. CrewAI assigns the question to a research analyst with Serper. The Mastra snippet calls the agent and leaves the search tool’s implementation as a placeholder. The VoltAgent snippet stops at registering the researcher with its search tool. We have no OpenAI Agents SDK snippet here.
 
 ### AgentOS
 
@@ -104,7 +102,7 @@ from crewai_tools import SerperDevTool
 
 researcher = Agent(
     role="Research Analyst",
-    goal="Find comprehensive information",
+    goal="Find sourced background information",
     backstory="You are a thorough research analyst.",
     tools=[SerperDevTool()],
 )
@@ -138,6 +136,8 @@ const result = await agent.generate('What caused the 2008 financial crisis?');
 
 ### VoltAgent
 
+This sketch assumes you’ve imported `VercelAIProvider` and defined `webSearchTool` in your app. It registers the researcher and stops before asking the question.
+
 ```typescript
 import { Agent, VoltAgent } from "@voltagent/core";
 
@@ -165,9 +165,9 @@ What AgentOS ships:
 - **[37 channel adapters](https://docs.agentos.sh/features/channels)**: Telegram, WhatsApp, Discord, Slack, email, and 32 more
 - **[Voice pipeline](https://docs.agentos.sh/features/voice-pipeline)**: 11 STT + 10 TTS providers, VAD, speaker diarization, [telephony](https://docs.agentos.sh/features/telephony-providers)
 - **[6 guardrail packs](https://docs.agentos.sh/features/guardrails)**: PII redaction, toxicity and NSFW classification, code safety, grounding verification, content policy, topicality enforcement
-- **[6 multi-agent strategies](https://docs.agentos.sh/features/agency-api)**: sequential, parallel, debate, review loop, hierarchical, graph DAG
+- **[7 multi-agent strategies](https://docs.agentos.sh/features/agency-api)**: sequential, parallel, debate, review loop, hierarchical, graph DAG, panel
 
-We built AgentOS for long-running agents with distinct personalities, bots that run across messaging channels, voice apps, and simulations. The guardrail packs cover safety checks you can use in production.
+We built AgentOS for long-running agents with distinct personalities, bots that run across messaging channels, voice apps, and simulations. The guardrail packs run on the full runtime you start with `AgentOS.create()`. `agent()` and `agency()` leave them unapplied.
 
 ### LangGraph: Complex Deterministic Workflows
 
@@ -207,18 +207,18 @@ If you already use OpenAI models and need a simple workflow, the SDK gives you a
 
 ## When NOT to Use AgentOS
 
-- **Community.** Our April snapshot counts GitHub stars. If you’re looking for help with an integration, check the examples and issues for the particular library you need.
+- **Community.** AgentOS has the smallest community of the six. In April it had 71 GitHub stars and CrewAI had about 48,600.
 - **You're a Python team.** AgentOS is TypeScript-first. Use LangGraph or CrewAI.
 - **You want the most LLM providers through one interface.** Mastra's AI SDK integration covers 40+ providers.
 - **You need enterprise support with SLAs today.** CrewAI and LangChain have enterprise tiers.
 
 ## When AgentOS Is the Right Choice
 
-- Your agent needs a **consistent personality** across thousands of conversations
+- You want to set your agent’s **personality** as trait values and keep them across sessions
 - **Memory.** You want to recall facts across chats and control how older memories fade or change.
 - You deploy to **messaging channels**: Telegram, WhatsApp, Discord, Slack out of the box
-- **Safety is non-negotiable**: 6 guardrail packs covering PII, toxicity, generated code, grounding, content policy and topicality
-- You're building in **TypeScript** and want a cognitive runtime that goes beyond orchestration
+- **You need safety checks** and can run the full runtime: 6 guardrail packs covering PII, toxicity, generated code, grounding, content policy and topicality
+- You're building in **TypeScript** and want memory and personality in the same runtime as orchestration
 - **Voice is part of the product**: built-in STT, TTS, VAD, telephony
 - You want **one framework** for tools, memory, channels, guardrails, and orchestration
 - You're building **agent simulations** where agents need distinct personalities and emergent behaviors
@@ -268,7 +268,14 @@ The [`IProvider` interface](https://github.com/framerslab/agentos/blob/master/sr
 
 ### Where does AgentOS lose to a competitor?
 
-In the October 2026 comparison, LangGraph gives Python teams mature LangChain integrations. Mastra Cloud offers a hosted control plane and a UI where non-engineers can build flows. The OpenAI Agents SDK keeps a simple wrapper around the OpenAI Responses API short.
+In the October 2026 comparison, LangGraph gives Python teams mature LangChain integrations. Mastra Cloud offers a hosted control plane and a UI where non-engineers can build flows. The OpenAI Agents SDK keeps a simple wrapper around the OpenAI Responses API short. On long-chat recall, Mastra publishes 94.87% on LongMemEval-S for Observational Memory with `gpt-5-mini` (alongside `agentmemory` at 96.2% on Claude Opus 4.6, Mem0 at 94.4% cloud, and Supermemory at 94.0%), while our best run scored 87.8% with `gpt-6.3-astra` and a reranker.
+
+In our own matched-harness evaluations ([`framerslab/agentos-bench`](https://github.com/framerslab/agentos-bench)), peers also lead on two plain-recall tests:
+
+| Open evaluation (`agentos-bench`) | Peer lead | AgentOS | Other peers |
+| --- | --- | --- | --- |
+| LongMemEval-S, 20 unseen questions (`gpt-4o-mini`) | Mastra `semanticRecall` **19/20** | **18/20** | ElizaOS 18/20, Mem0 13/20 |
+| LoCoMo two-speaker recall (`N = 100`, `gpt-4o`, no reranker) | ElizaOS **63/100** (`1.9 min` load) | **56/100** (`23.9 min` load) | Mastra 45/100 (`10.3 min`), Mem0 45/100 (`81.1 min`) |
 
 The research example starts with one question and a search tool. We reach for AgentOS when the job also calls for memory, personality, tools the agent can create as it runs, and guardrails.
 

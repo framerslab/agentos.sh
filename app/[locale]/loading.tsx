@@ -56,7 +56,7 @@ export default function Loading() {
             {Array.from({ length: 4 }).map((_, index) => (
               <div
                 key={`feature-card-${index}`}
-                className="holographic-card p-6 space-y-4"
+                className="rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-6 space-y-4"
                 aria-hidden="true"
               >
                 <div className="skeleton h-12 w-12 rounded-2xl" />

@@ -1,45 +1,120 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
-import { BookOpen, ChevronRight, Clock, Layers, Cpu, Database, Settings, Sparkles, FileText } from 'lucide-react';
+import { ArrowRight, Clock, ExternalLink } from 'lucide-react';
 import { getAllGuides, getGuideCategories } from '../../../lib/guides';
 import { canonical } from '@/lib/seo/canonical';
 import { hreflangAlternates } from '@/lib/seo/hreflang';
 import { estimateReadingTimeMinutes, formatUtcDate } from '@/lib/format-date';
+import { HomeBottomInstallRow } from '@/components/sections/HomeBottomInstallRow';
 
-const categoryIcons: Record<string, typeof BookOpen> = {
-  Core: Layers,
-  Features: Sparkles,
-  Integration: Database,
-  Operations: Settings,
-  Advanced: Cpu,
-  Reference: FileText,
-  Other: BookOpen
-};
+interface GuideLinkItem {
+  title: string;
+  description: string;
+  href: string;
+}
 
-const categoryColors: Record<string, string> = {
-  Core: 'from-violet-500 to-purple-600',
-  Features: 'from-pink-500 to-rose-600',
-  Integration: 'from-blue-500 to-cyan-600',
-  Operations: 'from-amber-500 to-orange-600',
-  Advanced: 'from-emerald-500 to-teal-600',
-  Reference: 'from-slate-500 to-gray-600',
-  Other: 'from-gray-500 to-slate-600'
-};
+interface GuideJourneyGroup {
+  step: string;
+  heading: string;
+  items: ReadonlyArray<GuideLinkItem>;
+}
 
-/**
- * Guide pages on docs.agentos.sh. The standalone build of this site has no
- * guide files (lib/guides.ts finds packages/agentos/docs only inside the
- * monorepo), so the page links to these instead of listing local guides.
- */
-const DOCS_SITE_GUIDES: { title: string; description: string; href: string }[] = [
-  { title: 'Getting Started', description: 'Install the package and run a first agent.', href: 'https://docs.agentos.sh/getting-started' },
-  { title: 'Architecture Overview', description: 'The system architecture and how a request moves through it.', href: 'https://docs.agentos.sh/architecture/system-architecture' },
-  { title: 'Planning Engine', description: 'How agents plan and run multi-step tasks.', href: 'https://docs.agentos.sh/features/planning-engine' },
-  { title: 'Human-in-the-Loop', description: 'Approval gates and human review of agent actions.', href: 'https://docs.agentos.sh/features/human-in-the-loop' },
-  { title: 'RAG & Memory', description: 'Retrieval and memory configuration.', href: 'https://docs.agentos.sh/features/rag-memory' },
-  { title: 'Cognitive Memory', description: 'Memory types, decay and the eight memory mechanisms.', href: 'https://docs.agentos.sh/features/cognitive-memory' },
-  { title: 'Agent Communication', description: 'Messages between agents on the communication bus.', href: 'https://docs.agentos.sh/features/agent-communication' },
-  { title: 'Guardrails', description: 'The guardrail packs and how to enable them.', href: 'https://docs.agentos.sh/features/guardrails' },
-  { title: 'Voice Pipeline', description: 'Streaming speech-to-text, the agent and text-to-speech in one loop.', href: 'https://docs.agentos.sh/features/voice-pipeline' },
+const GUIDE_JOURNEY_GROUPS: ReadonlyArray<GuideJourneyGroup> = [
+  {
+    step: '1',
+    heading: 'Start',
+    items: [
+      {
+        title: 'Getting Started',
+        description: 'Install @framers/agentos, pick a model provider and get a first reply from one TypeScript file.',
+        href: 'https://docs.agentos.sh/getting-started',
+      },
+      {
+        title: 'System Architecture',
+        description: 'How agent(), gmi(),agency(), memory storage and guardrails fit together in a Node app.',
+        href: 'https://docs.agentos.sh/architecture/system-architecture',
+      },
+    ],
+  },
+  {
+    step: '2',
+    heading: 'Add memory',
+    items: [
+      {
+        title: 'RAG and Memory Storage',
+        description: 'Keep conversation history and embeddings in your own SQLite or Postgres database.',
+        href: 'https://docs.agentos.sh/features/rag-memory',
+      },
+      {
+        title: 'Cognitive Memory and GMIs',
+        description: 'Character files, shifting mood, Ebbinghaus decay and speaker-tagged memory traces across sessions.',
+        href: 'https://docs.agentos.sh/features/cognitive-memory',
+      },
+    ],
+  },
+  {
+    step: '3',
+    heading: 'Add the history check',
+    items: [
+      {
+        title: 'Premise Contradiction Guardrail',
+        description: 'Look up what was really agreed when a user writes “as we agreed,” in AgentOS or standalone with createPremiseGuard().',
+        href: 'https://docs.agentos.sh/features/premise-contradiction-guardrail',
+      },
+      {
+        title: 'Guardrail Packs',
+        description: 'Streaming secret and PII redaction, tool-call checks and content rules.',
+        href: 'https://docs.agentos.sh/features/guardrails',
+      },
+      {
+        title: 'GUARDS.md Standard',
+        description: 'Enforce file-read boundaries and split-chunk credential scrubbing outside the model.',
+        href: 'https://guards.md/',
+      },
+    ],
+  },
+  {
+    step: '4',
+    heading: 'Build a team',
+    items: [
+      {
+        title: 'Agent Teams and Communication',
+        description: 'Run agents across sequential, parallel, debate, review-loop, hierarchical, graph and panel strategies.',
+        href: 'https://docs.agentos.sh/features/agent-communication',
+      },
+      {
+        title: 'Planning Engine',
+        description: 'Break multi-step work into checked steps and spawn temporary specialists when needed.',
+        href: 'https://docs.agentos.sh/features/planning-engine',
+      },
+      {
+        title: 'Human-in-the-Loop and LLM Judges',
+        description: 'Require human sign-off or hitl.llmJudge() approval before an agent runs sensitive tools.',
+        href: 'https://docs.agentos.sh/features/human-in-the-loop',
+      },
+    ],
+  },
+  {
+    step: '5',
+    heading: 'Ship',
+    items: [
+      {
+        title: 'Streaming Voice Pipeline',
+        description: 'Connect speech-to-text, a running agent and text-to-speech with interruption handling.',
+        href: 'https://docs.agentos.sh/features/voice-pipeline',
+      },
+      {
+        title: 'TypeDoc API Reference',
+        description: 'Every exported function, option and TypeScript interface in @framers/agentos.',
+        href: 'https://docs.agentos.sh/api/',
+      },
+      {
+        title: 'Benchmarks and Reproducible Harness',
+        description: 'Recall, false-claim and cost evaluations with JSON receipts in agentos-bench.',
+        href: 'https://docs.agentos.sh/benchmarks',
+      },
+    ],
+  },
 ];
 
 type Props = {
@@ -48,23 +123,32 @@ type Props = {
   };
 };
 
-export async function generateMetadata({ params: { locale } }: Props) {
+export async function generateMetadata({ params: { locale } }: Props): Promise<Metadata> {
+  const title = 'AgentOS Guides: Build AI Agents in TypeScript';
+  const description =
+    'AgentOS guides in the order you need them, from a first agent in TypeScript to memory across chats, the history check, a team of agents and going live.';
   const path = '/guides';
   const url = canonical(locale, path);
+
   return {
-    title: 'Guides | AgentOS Documentation',
-    description: 'AgentOS guides on architecture, planning, human-in-the-loop approvals, RAG and memory, agent communication, guardrails and voice, with the API reference.',
+    title,
+    description,
     alternates: {
       canonical: url,
       languages: hreflangAlternates(path),
     },
     openGraph: {
-      title: 'Guides | AgentOS Documentation',
-      description: 'AgentOS guides on architecture, planning, memory, guardrails and voice.',
+      title,
+      description,
       url,
       siteName: 'AgentOS',
       images: [{ url: '/og-image-v2.png' }],
       type: 'website',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
     },
   };
 }
@@ -74,7 +158,7 @@ export default function GuidesPage({ params }: Props) {
   const categories = getGuideCategories();
 
   return (
-    <div className="min-h-screen bg-[var(--color-background-primary)]">
+    <div className="min-h-screen overflow-x-clip bg-[var(--color-background-primary)] text-[var(--color-text-primary)]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -88,158 +172,107 @@ export default function GuidesPage({ params }: Props) {
           }),
         }}
       />
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-16">
-        {/* Header */}
-        <header className="mb-12 text-center">
-          <h1 className="text-4xl sm:text-5xl font-extrabold gradient-text mb-4">Guides &amp; Tutorials</h1>
-          <p className="text-lg text-[var(--color-text-secondary)] max-w-2xl mx-auto">
-            In-depth guides covering architecture, features, integrations, and best practices for building with AgentOS.
+
+      {/* Hero (`COPY_AND_BLOG_AUDIT.md` Part 1 #8) */}
+      <section className="border-b border-[var(--color-border-primary)] pt-12 pb-12 sm:pt-16 sm:pb-14">
+        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
+          <h1 className="max-w-[30ch] text-[32px] font-bold tracking-[-0.025em] text-[var(--color-text-primary)] sm:text-[46px] leading-[1.12]">
+            Build your first AgentOS agent in TypeScript, then give it memory
+          </h1>
+          <p className="mt-5 max-w-[66ch] text-[18px] sm:text-[19px] leading-[1.65] text-[var(--color-text-secondary)]">
+            Guides in the order you need them, from a first reply to memory across chats, the history check, a team of agents and going live. They open on docs.agentos.sh.
           </p>
-        </header>
 
-        {/* Quick Stats (only when this build has guide files) */}
-        {guides.length > 0 && (
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-12">
-            <div className="holographic-card p-4 text-center">
-              <div className="text-2xl font-bold text-[var(--color-accent-primary)]">{guides.length}</div>
-              <div className="text-sm text-[var(--color-text-secondary)]">Total Guides</div>
-            </div>
-            <div className="holographic-card p-4 text-center">
-              <div className="text-2xl font-bold text-[var(--color-accent-primary)]">{categories.length}</div>
-              <div className="text-sm text-[var(--color-text-secondary)]">Categories</div>
-            </div>
-            <div className="holographic-card p-4 text-center">
-              <div className="text-2xl font-bold text-[var(--color-accent-primary)]">TypeDoc</div>
-              <div className="text-sm text-[var(--color-text-secondary)]">API Reference</div>
-            </div>
+          <div className="mt-7 flex flex-wrap items-center gap-3">
+            <a
+              href="https://docs.agentos.sh/getting-started"
+              className="btn-primary inline-flex min-h-[42px] items-center gap-2 rounded px-4 py-2 text-[15px] font-semibold"
+            >
+              <span>Start with the first agent</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </a>
           </div>
-        )}
 
-        {/* Without local guide files, link to the guides on docs.agentos.sh */}
-        {guides.length === 0 && (
-          <section className="mb-12" aria-label="AgentOS guides">
-            <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-              <a
-                href="https://guards.md/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group holographic-card flex flex-col p-6 transition-all hover:-translate-y-0.5 hover:shadow-lg"
-              >
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex-1 min-w-0">
-                    <h2 className="text-lg font-bold text-[var(--color-text-primary)] group-hover:text-[var(--color-text-link)] transition-colors mb-2">
-                      GUARDS.md Standard
-                    </h2>
-                    <p className="text-sm leading-relaxed text-[var(--color-text-secondary)]">
-                      Framers Lab, Inc. streaming PII redaction, credential scrubbing, and memory write-check policy standard.
-                    </p>
-                  </div>
-                  <ChevronRight className="w-5 h-5 text-[var(--color-text-muted)] group-hover:text-[var(--color-text-link)] group-hover:translate-x-1 transition-all flex-shrink-0 mt-0.5" aria-hidden="true" />
-                </div>
-              </a>
-              {DOCS_SITE_GUIDES.map(guide => (
+          <p className="mt-5 text-[15px] text-[var(--color-text-secondary)]">
+            Node 22 or newer · Apache-2.0 · Samples in TypeScript
+          </p>
+        </div>
+      </section>
+
+      <div className="mx-auto w-full max-w-[1200px] px-4 py-14 sm:px-6 sm:py-16 space-y-12">
+        {/* 5 Reader-Journey Groups (`DECISIONS.md` Section 5.6) */}
+        {GUIDE_JOURNEY_GROUPS.map((group) => (
+          <section key={group.heading} className="space-y-4">
+            <h2 className="text-[22px] sm:text-[24px] font-semibold tracking-tight text-[var(--color-text-primary)]">
+              {group.step}. {group.heading}
+            </h2>
+            <div className="divide-y divide-[var(--color-border-primary)] rounded border border-[var(--color-border-primary)] bg-[var(--color-background-card)]">
+              {group.items.map((guide) => (
                 <a
                   key={guide.href}
                   href={guide.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group holographic-card flex flex-col p-6 transition-all hover:-translate-y-0.5 hover:shadow-lg"
+                  className="group flex flex-col gap-1 px-5 py-4 transition-colors hover:bg-[var(--color-background-secondary)] sm:flex-row sm:items-baseline sm:justify-between sm:gap-6"
                 >
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex-1 min-w-0">
-                      <h2 className="text-lg font-bold text-[var(--color-text-primary)] group-hover:text-[var(--color-text-link)] transition-colors mb-2">
-                        {guide.title}
-                      </h2>
-                      <p className="text-sm leading-relaxed text-[var(--color-text-secondary)]">
-                        {guide.description}
-                      </p>
+                  <div className="min-w-0">
+                    <div className="inline-flex items-center gap-2 text-[17px] font-semibold text-[var(--color-text-primary)] group-hover:text-[var(--color-text-link)]">
+                      <span>{guide.title}</span>
+                      <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[var(--color-text-muted)]" aria-hidden="true" />
                     </div>
-                    <ChevronRight className="w-5 h-5 text-[var(--color-text-muted)] group-hover:text-[var(--color-text-link)] group-hover:translate-x-1 transition-all flex-shrink-0 mt-0.5" aria-hidden="true" />
+                    <p className="mt-1 max-w-3xl text-[15.5px] leading-[1.55] text-[var(--color-text-secondary)]">
+                      {guide.description}
+                    </p>
                   </div>
+                  <span className="shrink-0 font-mono text-[14px] text-[var(--color-text-link)] group-hover:underline">
+                    Read guide →
+                  </span>
                 </a>
               ))}
             </div>
           </section>
-        )}
+        ))}
 
-        {/* Guides by Category */}
-        {categories.map(category => {
-          const categoryGuides = guides.filter(g => g.category === category);
-          const Icon = categoryIcons[category] || BookOpen;
-          const colorClass = categoryColors[category] || categoryColors.Other;
-
-          return (
-            <section key={category} className="mb-12">
-              <div className="flex items-center gap-3 mb-6">
-                <div className={`p-2 rounded-lg bg-gradient-to-br ${colorClass} text-white`}>
-                  <Icon className="w-5 h-5" />
-                </div>
-                <h2 className="text-2xl font-bold text-[var(--color-text-primary)]">{category}</h2>
-                <span className="text-sm text-[var(--color-text-muted)]">({categoryGuides.length} guides)</span>
-              </div>
-
-              <div className="grid gap-4 md:grid-cols-2">
-                {categoryGuides.map(guide => (
-                  <Link
-                    key={guide.slug}
-                    href={`/${params.locale}/guides/${guide.slug}`}
-                    className="group holographic-card p-6 transition-all hover:scale-[1.02] hover:shadow-lg"
-                  >
-                    <div className="flex items-start justify-between gap-4">
-                      <div className="flex-1 min-w-0">
-                        <h3 className="text-lg font-semibold text-[var(--color-text-primary)] group-hover:text-[var(--color-accent-primary)] transition-colors mb-2">
-                          {guide.title}
-                        </h3>
-                        <p className="text-sm text-[var(--color-text-secondary)] line-clamp-2">
-                          {guide.description}
-                        </p>
-                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-3 text-sm text-[var(--color-text-secondary)] tabular-nums">
-                          <span className="inline-flex items-center gap-1.5 font-medium">
-                            <Clock className="w-3.5 h-3.5 text-[var(--color-text-link)]" aria-hidden="true" />
-                            <span>{estimateReadingTimeMinutes(guide.content)} min read</span>
-                          </span>
-                          {guide.lastModified && (
-                            <span className="text-[var(--color-text-muted)]">
-                              Updated {formatUtcDate(guide.lastModified, 'short')}
-                            </span>
-                          )}
-                        </div>
+        {/* Local monorepo guide files, if present */}
+        {guides.length > 0 &&
+          categories.map((category) => {
+            const categoryGuides = guides.filter((g) => g.category === category);
+            return (
+              <section key={category} className="space-y-4">
+                <h2 className="text-[22px] font-semibold text-[var(--color-text-primary)]">
+                  {category} ({categoryGuides.length})
+                </h2>
+                <div className="grid gap-4 md:grid-cols-2">
+                  {categoryGuides.map((guide) => (
+                    <Link
+                      key={guide.slug}
+                      href={`/${params.locale}/guides/${guide.slug}`}
+                      className="group rounded border border-[var(--color-border-primary)] bg-[var(--color-background-card)] p-5 transition-colors hover:border-[var(--color-accent-primary)]"
+                    >
+                      <h3 className="text-[17px] font-semibold text-[var(--color-text-primary)] group-hover:text-[var(--color-text-link)]">
+                        {guide.title}
+                      </h3>
+                      <p className="mt-1.5 text-[15px] text-[var(--color-text-secondary)] line-clamp-2">
+                        {guide.description}
+                      </p>
+                      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-[var(--color-text-muted)] tabular-nums">
+                        <span className="inline-flex items-center gap-1.5">
+                          <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>{estimateReadingTimeMinutes(guide.content)} min read</span>
+                        </span>
+                        {guide.lastModified && (
+                          <span>Updated {formatUtcDate(guide.lastModified, 'short')}</span>
+                        )}
                       </div>
-                      <ChevronRight className="w-5 h-5 text-[var(--color-text-muted)] group-hover:text-[var(--color-accent-primary)] group-hover:translate-x-1 transition-all flex-shrink-0" />
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </section>
-          );
-        })}
+                    </Link>
+                  ))}
+                </div>
+              </section>
+            );
+          })}
 
-        {/* API Reference CTA */}
-        <div className="mt-16 holographic-card p-8 text-center">
-          <h3 className="text-2xl font-bold text-[var(--color-text-primary)] mb-3">Looking for API Reference?</h3>
-          <p className="text-[var(--color-text-secondary)] mb-6 max-w-xl mx-auto">
-            The TypeDoc reference lists the classes, functions and interfaces that @framers/agentos exports, generated from the TypeScript source.
-          </p>
-          <div className="flex flex-wrap gap-4 justify-center">
-            <a
-              href="https://docs.agentos.sh/api"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[linear-gradient(135deg,#0e7490_0%,#6d28d9_52%,#a21caf_100%)] text-white border border-white/15 shadow-[0_4px_18px_rgba(109,40,217,0.32)] font-semibold hover:brightness-110 transition-all"
-            >
-              <BookOpen className="w-4 h-4" />
-              API Reference
-            </a>
-            <a
-              href="https://github.com/framerslab/agentos/tree/master/docs"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-lg border-2 border-[var(--color-border-primary)] text-[var(--color-text-primary)] font-semibold hover:border-[var(--color-accent-primary)] hover:text-[var(--color-accent-primary)] transition-all"
-            >
-              View on GitHub
-              <ChevronRight className="w-4 h-4" />
-            </a>
-          </div>
+        <div className="border-t border-[var(--color-border-primary)] pt-10">
+          <HomeBottomInstallRow />
         </div>
       </div>
     </div>

@@ -39,7 +39,7 @@
 <circle cx="718" cy="111" r="12" fill="#064E3B" stroke="none" class="pulse" style="animation-delay:-2.3s"/>
 <circle cx="718" cy="111" r="6" fill="#FFFFFF" stroke="#047857" stroke-width="2"/>
 <circle cx="718" cy="111" r="2.5" fill="#064E3B" stroke="none" />
-<text x="734" y="116" font-size="15" fill="#0F172A" font-weight="700" text-anchor="start" >Pre-commit rewrite</text>
+<text x="734" y="116" font-size="15" fill="#0F172A" font-weight="700" text-anchor="start" >Checked reply</text>
 <g transform="translate(268 111)" >
 <path d="M0 0H59m-6-5 6 5-6 5" stroke="#6D28D9" stroke-width="1.7" fill="none" />
 <path d="M0 0H56" stroke="#047857" stroke-width="3" fill="none" class="flow" style="animation-delay:0s"/>

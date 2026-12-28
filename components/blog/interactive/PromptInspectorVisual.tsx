@@ -489,7 +489,7 @@ export function PromptInspectorVisual({
                     <summary className="cursor-pointer text-sm font-semibold text-[var(--color-text-link)] hover:underline">
                       Show technical details
                     </summary>
-                    <p className="mt-1.5 m-0 font-mono text-[13.5px] leading-relaxed text-[var(--color-text-secondary)]">
+                    <p className="mt-1.5 m-0 font-mono text-[14px] leading-relaxed text-[var(--color-text-secondary)]">
                       {activeBug.technicalDetail}
                     </p>
                   </details>

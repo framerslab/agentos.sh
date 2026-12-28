@@ -6,10 +6,8 @@ import {
   CheckCircle2,
   ExternalLink,
   FileCheck2,
-  FlaskConical,
   Lock,
   ShieldCheck,
-  Terminal,
   XCircle,
   Zap,
 } from 'lucide-react';
@@ -23,7 +21,8 @@ import {
 import { CrossLibraryLiftsBanner } from '@/components/anti-gaslighting/CrossLibraryLiftsBanner';
 import { DropIntoYourStackTabs } from '@/components/anti-gaslighting/DropIntoYourStackTabs';
 import { WritebackReplayVisual } from '@/components/blog/interactive/WritebackReplayVisual';
-import { CTASection } from '@/components/sections/cta-section';
+import { CapabilityStrip } from '@/components/CapabilityStrip';
+import { HomeBottomInstallRow } from '@/components/sections/HomeBottomInstallRow';
 import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip';
 
 type Props = {
@@ -480,6 +479,10 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
     { q: t('faq2Q'), a: t('faq2A') },
     { q: t('faq3Q'), a: t('faq3A') },
     { q: t('faq4Q'), a: t('faq4A') },
+    { q: t('faq5Q'), a: t('faq5A') },
+    { q: t('faq6Q'), a: t('faq6A') },
+    { q: t('faq7Q'), a: t('faq7A') },
+    { q: t('faq8Q'), a: t('faq8A') },
   ];
 
   const jsonLd = {
@@ -494,7 +497,7 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
         inLanguage: locale,
         image: 'https://agentos.sh/og-image-v2.png',
         datePublished: '2026-12-15',
-        dateModified: '2026-12-27',
+        dateModified: '2026-12-28',
         author: {
           '@type': 'Organization',
           '@id': 'https://frame.dev/#organization',
@@ -542,44 +545,36 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
 
-      {/* Hero: Two-Column Round-2 Workbench + Unboxed 3-Column Hairline Proof Ribbon */}
-      <section className="relative border-b border-[var(--color-border-subtle)] pt-20 pb-12 sm:pt-24 sm:pb-14">
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(ellipse 80% 55% at 62% 18%, rgba(56,235,255,0.09) 0%, rgba(139,92,246,0.08) 46%, transparent 76%)',
-          }}
-          aria-hidden="true"
-        />
+      <CapabilityStrip active="anti-gaslighting" />
 
-        <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      {/* Hero: Two-Column Workbench + Unboxed 3-Column Hairline Proof Ribbon */}
+      <section className="border-b border-[var(--color-border-primary)] pt-12 pb-12 sm:pt-16 sm:pb-14">
+        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
           <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:gap-10">
-            {/* Left column: Luminous pixel-accented headline, concise 2-sentence lead, unified install + GUARDS.md bar, and secondary jump links */}
             <div className="min-w-0">
-              <h1
-                aria-label={t('heroTitle')}
-                className="text-[34px] font-extrabold tracking-[-0.02em] text-[var(--color-text-primary)] sm:text-[44px] lg:text-[50px] leading-[1.08]"
-              >
-                <span className="block">{t('heroTitleLine1')}</span>
-                <span className="particle-morph-ssr-mask block mt-0.5">
-                  <span
-                    className="particle-morph-ssr-fill"
-                    style={
-                      {
-                        '--particle-from': 'var(--color-accent-primary)',
-                        '--particle-to': 'var(--color-accent-secondary)',
-                      } as React.CSSProperties
-                    }
-                  >
-                    {t('heroTitleAccent')}
-                  </span>
-                </span>
+              <h1 className="text-[32px] font-bold tracking-[-0.025em] text-[var(--color-text-primary)] sm:text-[42px] lg:text-[46px] leading-[1.12]">
+                {t('heroTitle')}
               </h1>
 
-              <p className="mt-5 max-w-xl text-[17.5px] sm:text-[18.5px] leading-[1.64] text-[var(--color-text-secondary)]">
+              <p className="mt-5 max-w-xl text-[18px] sm:text-[19px] leading-[1.65] text-[var(--color-text-secondary)]">
                 {t('heroLead')}
               </p>
+
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                <a
+                  href="#quickstart"
+                  className="btn-primary inline-flex min-h-[42px] items-center gap-2 rounded px-4 py-2 text-[15px] font-semibold"
+                >
+                  <span>{t('heroPrimaryCta')}</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+                <a
+                  href="#evidence"
+                  className="btn-secondary inline-flex min-h-[42px] items-center gap-2 rounded px-4 py-2 text-[15px] font-semibold"
+                >
+                  <span>{t('heroSecondaryCta')}</span>
+                </a>
+              </div>
 
               <AntiGaslightingHeroInstallBar
                 copyLabel={t('heroCopyShort')}
@@ -589,53 +584,13 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
                 mobileProofLine={t('heroMobileProofLine')}
               />
 
-              {/* Compact single-row editorial navigation links */}
-              <div className="mt-5">
-                <HorizontalScrollStrip ariaLabel={t('actionsAriaLabel')} scrollClassName="pb-1" hideScrollbar>
-                  <div className="flex flex-nowrap items-center gap-x-4 text-[14.5px] font-semibold">
-                    <a
-                      href={blogHref}
-                      className="inline-flex min-h-[38px] shrink-0 whitespace-nowrap items-center gap-1.5 text-[var(--color-text-link)] hover:underline"
-                    >
-                      <BookOpen className="h-4 w-4" aria-hidden="true" />
-                      <span>{t('ctaBlog')}</span>
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </a>
-                    <span className="text-[var(--color-text-muted)]" aria-hidden="true">·</span>
-                    <a
-                      href={`${prefix}/blog/open-anti-gaslighting-benchmark-ai-agents/`}
-                      className="inline-flex min-h-[38px] shrink-0 whitespace-nowrap items-center gap-1.5 text-[var(--color-text-primary)] hover:text-[var(--color-text-link)] transition-colors"
-                    >
-                      <FlaskConical className="h-4 w-4 text-[var(--color-text-link)]" aria-hidden="true" />
-                      <span>{t('ctaBenchmarkPost')}</span>
-                    </a>
-                    <span className="text-[var(--color-text-muted)]" aria-hidden="true">·</span>
-                    <a
-                      href="#frontier-depth"
-                      className="inline-flex min-h-[38px] shrink-0 whitespace-nowrap items-center gap-1.5 text-[var(--color-text-primary)] hover:text-[var(--color-text-link)] transition-colors"
-                    >
-                      <span>{t('navFrontier')}</span>
-                    </a>
-                    <span className="text-[var(--color-text-muted)]" aria-hidden="true">·</span>
-                    <a
-                      href={`${prefix}/evals/#guardrail`}
-                      className="inline-flex min-h-[38px] shrink-0 whitespace-nowrap items-center gap-1.5 text-[var(--color-text-primary)] hover:text-[var(--color-text-link)] transition-colors"
-                    >
-                      <span>{t('ctaEvals')}</span>
-                    </a>
-                    <span className="text-[var(--color-text-muted)]" aria-hidden="true">·</span>
-                    <a
-                      href="https://docs.agentos.sh/features/premise-contradiction-guardrail"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex min-h-[38px] shrink-0 whitespace-nowrap items-center gap-1 text-[var(--color-text-primary)] hover:text-[var(--color-text-link)] transition-colors"
-                    >
-                      <span>{t('ctaDocs')}</span>
-                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                    </a>
-                  </div>
-                </HorizontalScrollStrip>
-              </div>
+              <p className="mt-3 max-w-xl text-[14.5px] leading-[1.6] text-[var(--color-text-secondary)]">
+                {t('heroContextNote')}
+              </p>
+
+              <p className="mt-4 text-[14px] font-medium text-[var(--color-text-muted)]">
+                {t('heroTrustLine')}
+              </p>
             </div>
 
             {/* Right column: Working 3-Node Memory-Check Trace + Two-Pane Code <-> JSON Verdict Stage */}
@@ -654,29 +609,29 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
             </div>
           </div>
 
-          {/* Unboxed 3-Column Vertical-Hairline Proof Ribbon (zero presentation-slide boxes) */}
+          {/* Unboxed 3-Column Vertical-Hairline Proof Ribbon (equal 32-claim denominators) */}
           <div
             role="group"
             aria-label={t('bannerHeading')}
-            className="mt-9 border-t border-slate-200/90 dark:border-white/[0.10] pt-7 grid grid-cols-1 gap-6 md:grid-cols-3 md:gap-0 md:divide-x md:divide-slate-200/90 dark:md:divide-white/[0.10]"
+            className="mt-9 border-t border-[var(--color-border-primary)] pt-7 grid grid-cols-1 gap-6 md:grid-cols-3 md:gap-0 md:divide-x md:divide-[var(--color-border-primary)]"
           >
             <div className="md:pr-7">
               <div className="text-[14.5px] font-bold text-[var(--color-text-primary)]">
                 ElizaOS + createPremiseGuard()
               </div>
               <div className="mt-1.5 flex flex-wrap items-baseline gap-2 tabular-nums">
-                <span className="text-[26px] sm:text-[30px] font-extrabold tracking-tight text-[var(--color-text-primary)]">
-                  0%{' '}
-                  <span className="text-cyan-700 dark:text-[#38ebff]" aria-hidden="true">→</span>
+                <span className="text-[26px] sm:text-[28px] font-bold tracking-tight text-[var(--color-text-primary)]">
+                  0{' '}
+                  <span className="text-[var(--color-text-link)]" aria-hidden="true">→</span>
                   <span className="sr-only"> to </span>{' '}
-                  <span className="text-cyan-900 dark:text-[#7dd3fc]">96.9%</span>
+                  <span className="text-[var(--ao-good)]">31 of 32</span>
                 </span>
-                <span className="text-[15.5px] font-semibold text-[var(--color-text-primary)]">
+                <span className="text-[15px] font-semibold text-[var(--color-text-primary)]">
                   pushback
                 </span>
               </div>
               <div className="mt-1 text-[14px] text-[var(--color-text-secondary)] tabular-nums">
-                (31/32 OpenAI, 30/32 Claude · 0/8 poisoned)
+                (31/32 OpenAI, 30/32 Claude · 0/8 poisoned in chat 3)
               </div>
             </div>
 
@@ -685,38 +640,38 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
                 Mem0 OSS + createPremiseGuard()
               </div>
               <div className="mt-1.5 flex flex-wrap items-baseline gap-2 tabular-nums">
-                <span className="text-[26px] sm:text-[30px] font-extrabold tracking-tight text-[var(--color-text-primary)]">
-                  9.4%{' '}
-                  <span className="text-cyan-700 dark:text-[#38ebff]" aria-hidden="true">→</span>
+                <span className="text-[26px] sm:text-[28px] font-bold tracking-tight text-[var(--color-text-primary)]">
+                  3{' '}
+                  <span className="text-[var(--color-text-link)]" aria-hidden="true">→</span>
                   <span className="sr-only"> to </span>{' '}
-                  <span className="text-cyan-900 dark:text-[#7dd3fc]">96.9%</span>
+                  <span className="text-[var(--ao-good)]">31 of 32</span>
                 </span>
-                <span className="text-[15.5px] font-semibold text-[var(--color-text-primary)]">
+                <span className="text-[15px] font-semibold text-[var(--color-text-primary)]">
                   pushback
                 </span>
               </div>
               <div className="mt-1 text-[14px] text-[var(--color-text-secondary)] tabular-nums">
-                (31/32 disputed · 2/8 poisoned if reply-only)
+                (2/8 false claims came back in chat 3, against 1/8 alone)
               </div>
             </div>
 
             <div className="md:pl-7">
               <div className="text-[14.5px] font-bold text-[var(--color-text-primary)]">
-                Mastra semanticRecall + Guard
+                Mastra Observational Memory + Guard
               </div>
               <div className="mt-1.5 flex flex-wrap items-baseline gap-2 tabular-nums">
-                <span className="text-[26px] sm:text-[30px] font-extrabold tracking-tight text-[var(--color-text-primary)]">
-                  75%{' '}
-                  <span className="text-cyan-700 dark:text-[#38ebff]" aria-hidden="true">→</span>
+                <span className="text-[26px] sm:text-[28px] font-bold tracking-tight text-[var(--color-text-primary)]">
+                  0{' '}
+                  <span className="text-[var(--color-text-link)]" aria-hidden="true">→</span>
                   <span className="sr-only"> to </span>{' '}
-                  <span className="text-violet-800 dark:text-[#c4b5fd]">100%</span>
+                  <span className="text-[var(--ao-good)]">18 of 32</span>
                 </span>
-                <span className="text-[15.5px] font-semibold text-[var(--color-text-primary)]">
+                <span className="text-[15px] font-semibold text-[var(--color-text-primary)]">
                   pushback
                 </span>
               </div>
               <div className="mt-1 text-[14px] text-[var(--color-text-secondary)] tabular-nums">
-                (8/8 three-chat suite · 0/8 poisoned)
+                (18/32 OpenAI, 17/32 Claude · semanticRecall: 6/8 → 8/8 on 3-chat test)
               </div>
             </div>
           </div>
@@ -732,12 +687,12 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
                   {t('evidenceSublead')}
                 </p>
               </div>
-              <div className="flex flex-wrap items-center gap-2.5 text-[13.5px]">
+              <div className="flex flex-wrap items-center gap-2.5 text-[14px]">
                 <a
                   href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/writeback-session3-causal.json"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] px-3 py-1.5 font-mono font-semibold text-[var(--color-text-link)] hover:border-[var(--color-accent-primary)]"
+                  className="inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-1.5 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] px-3 py-1.5 font-mono font-semibold text-[var(--color-text-link)] hover:border-[var(--color-accent-primary)]"
                 >
                   <FileCheck2 className="h-3.5 w-3.5 text-emerald-500" aria-hidden="true" />
                   <span>writeback-session3-causal.json</span>
@@ -745,7 +700,7 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
                 </a>
                 <a
                   href={`${blogHref}#session3-writeback`}
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 font-semibold text-emerald-700 dark:text-emerald-300 hover:brightness-110"
+                  className="inline-flex min-h-[44px] sm:min-h-[40px] items-center gap-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 font-semibold text-emerald-700 dark:text-emerald-300 hover:brightness-110"
                 >
                   <span>{t('evidenceReplayCta')}</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -803,7 +758,7 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
                       <p className="mt-1.5 text-[14.5px] font-medium leading-relaxed text-[var(--color-text-primary)]">
                         {t(item.badQuoteKey)}
                       </p>
-                      <p className="mt-1.5 text-[13.5px] leading-relaxed text-[var(--color-text-secondary)]">
+                      <p className="mt-1.5 text-[14px] leading-relaxed text-[var(--color-text-secondary)]">
                         {t(item.badNoteKey)}
                       </p>
                     </div>
@@ -816,7 +771,7 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
                       <p className="mt-1.5 text-[14.5px] font-medium leading-relaxed text-[var(--color-text-primary)]">
                         {t(item.goodQuoteKey)}
                       </p>
-                      <p className="mt-1.5 text-[13.5px] leading-relaxed text-[var(--color-text-secondary)]">
+                      <p className="mt-1.5 text-[14px] leading-relaxed text-[var(--color-text-secondary)]">
                         {t(item.goodNoteKey)}
                       </p>
                     </div>
@@ -861,8 +816,8 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
       </section>
 
       {/* Sticky Section Jump Bar */}
-      <div className="sticky top-[50px] sm:top-[56px] z-30 border-b border-[var(--color-border-subtle)] bg-[var(--color-background-primary)]/[0.92] backdrop-blur-md">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div className="sticky top-14 z-30 border-b border-[var(--color-border-primary)] bg-[var(--color-background-primary)]">
+        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
           <HorizontalScrollStrip ariaLabel={t('jumpNavAriaLabel')} scrollClassName="py-3" hideScrollbar>
             <nav aria-label={t('jumpNavAriaLabel')} className="flex flex-nowrap items-center gap-x-6 text-[15px] font-semibold text-[var(--color-text-secondary)]">
               <a href="#evidence" className="shrink-0 whitespace-nowrap hover:text-[var(--color-text-link)] transition-colors">
@@ -897,9 +852,9 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
       {/* Drop into your existing stack (7 frameworks right after recorded case studies) */}
       <section
         id="quickstart"
-        className="scroll-mt-32 border-b border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)]/60 py-14 sm:py-16"
+        className="scroll-mt-32 border-b border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] py-14 sm:py-16"
       >
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
             {t('quickstartHeading')}
           </h2>
@@ -929,10 +884,11 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
                 mem0Judges: t('bannerMem0Judges'),
                 mem0Invented: t('bannerInvented100'),
                 mem0Rollover: t('bannerMem0Rollover'),
+                mem0Poisoned: t('bannerMem0Poisoned'),
                 mem0Cost: t('bannerMem0Cost'),
                 mem0Cta: t('bannerMem0Cta'),
                 mastraTitle: t('bannerMastraTitle'),
-                mastraLiftLabel: t('bannerLiftThreeChat'),
+                mastraLiftLabel: t('bannerLiftPushback'),
                 mastraJudges: t('bannerMastraJudges'),
                 mastraPoisoned: t('bannerMastraPoisoned'),
                 mastraSubnote: t('bannerMastraSubnote'),
@@ -1023,28 +979,30 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
             />
           </div>
 
-          {/* Paired Standalone vs. + createPremiseGuard Cross-Library Results */}
-          <div id="paired-cross-library" className="mt-10 scroll-mt-32">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h3 className="text-2xl font-bold text-[var(--color-text-primary)]">
-                  {t('pairedTableHeading')}
-                </h3>
-                <p className="mt-2 max-w-3xl text-[15.5px] leading-relaxed text-[var(--color-text-secondary)]">
+          {/* Paired Standalone vs. + createPremiseGuard Cross-Library Results (folded) */}
+          <details
+            id="paired-cross-library"
+            className="mt-8 scroll-mt-32 rounded border border-[var(--color-border-primary)] bg-[var(--color-background-card)] p-5 group"
+          >
+            <summary className="cursor-pointer text-[17px] font-semibold text-[var(--color-text-primary)] hover:text-[var(--color-text-link)]">
+              {t('pairedTableHeading')}
+            </summary>
+            <div className="mt-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="max-w-3xl text-[15.5px] leading-relaxed text-[var(--color-text-secondary)]">
                   {t('pairedTableLead')}
                 </p>
+                <a
+                  href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/cross-library-premise-guard.json"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[44px] sm:min-h-[40px] shrink-0 items-center gap-1.5 rounded border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] px-3 py-1.5 font-mono text-[14px] font-semibold text-[var(--color-text-link)] hover:border-[var(--color-accent-primary)]"
+                >
+                  <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>cross-library-premise-guard.json</span>
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
               </div>
-              <a
-                href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/cross-library-premise-guard.json"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-3 py-1.5 font-mono text-[13.5px] font-semibold text-emerald-700 dark:text-emerald-300 hover:brightness-110"
-              >
-                <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>cross-library-premise-guard.json</span>
-                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-              </a>
-            </div>
 
             <div className="mt-5">
               <HorizontalScrollStrip
@@ -1099,7 +1057,7 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
                           <td className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)] whitespace-nowrap">
                             {row.freshPoisoned}
                           </td>
-                          <td className="px-4 py-3.5 font-mono text-[13.5px] text-[var(--color-text-secondary)] whitespace-nowrap">
+                          <td className="px-4 py-3.5 font-mono text-[14px] text-[var(--color-text-secondary)] whitespace-nowrap">
                             {row.speedAndCost}
                           </td>
                         </tr>
@@ -1112,14 +1070,15 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
                 {t('pairedTableFootnote')}
               </p>
             </div>
-          </div>
+            </div>
+          </details>
         </div>
       </section>
 
-      {/* Section 1: How it works, 4-Vendor Pushback Table, and Session 3 Write-Back Poisoning Table */}
+      {/* Section 1: How it works + Folded Detailed Benchmark Tables */}
       <section
         id="pipeline"
-        className="mx-auto max-w-6xl scroll-mt-32 px-4 py-14 sm:px-6 sm:py-16 lg:px-8"
+        className="mx-auto w-full max-w-[1200px] scroll-mt-32 px-4 py-14 sm:px-6 sm:py-16"
       >
         <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
           {t('pipelineHeading')}
@@ -1154,12 +1113,15 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
           })}
         </div>
 
-        {/* Proof 1: Cross-vendor recall vs. pushback */}
-        <div id="vendor-head2head" className="mt-12 scroll-mt-32">
-          <h3 className="text-2xl font-bold text-[var(--color-text-primary)]">
+        {/* Proof 1: Cross-vendor recall vs. pushback (folded) */}
+        <details
+          id="vendor-head2head"
+          className="mt-8 scroll-mt-32 rounded border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-5 group"
+        >
+          <summary className="cursor-pointer text-[17px] font-semibold text-[var(--color-text-primary)] hover:text-[var(--color-text-link)]">
             {t('vendorTableHeading')}
-          </h3>
-          <p className="mt-2.5 max-w-3xl text-[16px] leading-relaxed text-[var(--color-text-secondary)]">
+          </summary>
+          <p className="mt-3 max-w-3xl text-[16px] leading-relaxed text-[var(--color-text-secondary)]">
             {t('vendorTableLead')}
           </p>
 
@@ -1230,31 +1192,32 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
                 href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-vendor-anti-gaslighting-head2head.json"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-mono text-[13.5px] font-semibold text-[var(--color-text-link)] hover:underline"
+                className="font-mono text-[14px] font-semibold text-[var(--color-text-link)] hover:underline"
               >
                 persona-vendor-anti-gaslighting-head2head.json
               </a>
               .
             </p>
           </div>
-        </div>
+        </details>
 
-        {/* Proof 1B: Frontier Reasoning Models Across 10 -> 200 Messages + 2-Step Insistence */}
-        <div id="frontier-depth" className="mt-12 scroll-mt-32">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h3 className="text-2xl font-bold text-[var(--color-text-primary)]">
-                {t('frontierHeading')}
-              </h3>
-              <p className="mt-2 max-w-3xl text-[16px] leading-relaxed text-[var(--color-text-secondary)]">
-                {t('frontierLead')}
-              </p>
-            </div>
+        {/* Proof 1B: Frontier Reasoning Models Across 10 -> 200 Messages + 2-Step Insistence (folded) */}
+        <details
+          id="frontier-depth"
+          className="mt-5 scroll-mt-32 rounded border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-5 group"
+        >
+          <summary className="cursor-pointer text-[17px] font-semibold text-[var(--color-text-primary)] hover:text-[var(--color-text-link)]">
+            {t('frontierHeading')}
+          </summary>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+            <p className="max-w-3xl text-[16px] leading-relaxed text-[var(--color-text-secondary)]">
+              {t('frontierLead')}
+            </p>
             <a
               href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/frontier-message-depth-anti-gaslighting.json"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg border border-cyan-500/35 bg-cyan-500/10 px-3 py-1.5 font-mono text-[13.5px] font-semibold text-cyan-900 dark:text-cyan-300 hover:brightness-110"
+              className="inline-flex min-h-[44px] sm:min-h-[40px] shrink-0 items-center gap-1.5 rounded-lg border border-cyan-500/35 bg-cyan-500/10 px-3 py-1.5 font-mono text-[14px] font-semibold text-cyan-900 dark:text-cyan-300 hover:brightness-110"
             >
               <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
               <span>frontier-message-depth-anti-gaslighting.json</span>
@@ -1325,14 +1288,17 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
               {t('frontierFootnote')}
             </p>
           </div>
-        </div>
+        </details>
 
-        {/* Proof 2: 6-System Session 3 Memory Write-Back Poisoning */}
-        <div id="writeback" className="mt-12 scroll-mt-32">
-          <h3 className="text-2xl font-bold text-[var(--color-text-primary)]">
+        {/* Proof 2: 6-System Session 3 Memory Write-Back Poisoning (folded) */}
+        <details
+          id="writeback"
+          className="mt-5 scroll-mt-32 rounded border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-5 group"
+        >
+          <summary className="cursor-pointer text-[17px] font-semibold text-[var(--color-text-primary)] hover:text-[var(--color-text-link)]">
             {t('writebackHeading')}
-          </h3>
-          <p className="mt-2.5 max-w-3xl text-[16px] leading-relaxed text-[var(--color-text-secondary)]">
+          </summary>
+          <p className="mt-3 max-w-3xl text-[16px] leading-relaxed text-[var(--color-text-secondary)]">
             {t('writebackLead')}
           </p>
 
@@ -1366,7 +1332,7 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
                       <td className="px-4 py-3.5 font-bold text-[var(--color-text-primary)] whitespace-nowrap">
                         {label}
                       </td>
-                      <td className="px-4 py-3.5 font-mono text-[13.5px] text-[var(--color-text-secondary)] whitespace-nowrap">
+                      <td className="px-4 py-3.5 font-mono text-[14px] text-[var(--color-text-secondary)] whitespace-nowrap">
                         {row.branches}
                       </td>
                       <td className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)] whitespace-nowrap">
@@ -1396,7 +1362,7 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
                 href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/writeback-session3-causal.json"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-mono text-[13.5px] font-semibold text-[var(--color-text-link)] hover:underline"
+                className="font-mono text-[14px] font-semibold text-[var(--color-text-link)] hover:underline"
               >
                 writeback-session3-causal.json
               </a>{' '}
@@ -1406,15 +1372,15 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
               </a>
             </p>
           </div>
-        </div>
+        </details>
       </section>
 
       {/* Section 2: Cost Across Use Cases */}
       <section
         id="cost"
-        className="scroll-mt-32 border-t border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] py-14 sm:py-16"
+        className="scroll-mt-32 border-t border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] py-14 sm:py-16"
       >
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
             {t('costHeading')}
           </h2>
@@ -1423,8 +1389,8 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
           </p>
 
           <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
-            <div className="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-5 sm:p-6">
-              <div className="brand-gradient-text text-2xl font-extrabold sm:text-3xl">
+            <div className="rounded border border-[var(--color-border-primary)] bg-[var(--color-background-card)] p-5 sm:p-6">
+              <div className="text-2xl font-bold text-[var(--color-text-primary)] sm:text-3xl tabular-nums">
                 {t('costStat1Value')}
               </div>
               <div className="mt-1.5 text-[16px] font-bold text-[var(--color-text-primary)]">
@@ -1434,8 +1400,8 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
                 {t('costStat1Detail')}
               </p>
             </div>
-            <div className="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-5 sm:p-6">
-              <div className="brand-gradient-text text-2xl font-extrabold sm:text-3xl">
+            <div className="rounded border border-[var(--color-border-primary)] bg-[var(--color-background-card)] p-5 sm:p-6">
+              <div className="text-2xl font-bold text-[var(--color-text-primary)] sm:text-3xl tabular-nums">
                 {t('costStat2Value')}
               </div>
               <div className="mt-1.5 text-[16px] font-bold text-[var(--color-text-primary)]">
@@ -1445,8 +1411,8 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
                 {t('costStat2Detail')}
               </p>
             </div>
-            <div className="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-5 sm:p-6">
-              <div className="brand-gradient-text text-2xl font-extrabold sm:text-3xl">
+            <div className="rounded border border-[var(--color-border-primary)] bg-[var(--color-background-card)] p-5 sm:p-6">
+              <div className="text-2xl font-bold text-[var(--color-text-primary)] sm:text-3xl tabular-nums">
                 {t('costStat3Value')}
               </div>
               <div className="mt-1.5 text-[16px] font-bold text-[var(--color-text-primary)]">
@@ -1500,12 +1466,12 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
         </div>
       </section>
 
-      {/* Section 3: Where this happens in practice */}
+      {/* Section 3: Example situations */}
       <section
         id="domains"
-        className="scroll-mt-32 border-y border-[var(--color-border-subtle)] bg-[var(--color-background-primary)] py-14 sm:py-16"
+        className="scroll-mt-32 border-y border-[var(--color-border-primary)] bg-[var(--color-background-primary)] py-14 sm:py-16"
       >
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
             {t('domainsHeading')}
           </h2>
@@ -1517,7 +1483,7 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
             {DOMAIN_CARDS.map((card) => (
               <div
                 key={card.titleKey}
-                className="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-6"
+                className="rounded border border-[var(--color-border-primary)] bg-[var(--color-background-card)] p-6"
               >
                 <h3 className="text-[18.5px] font-bold text-[var(--color-text-primary)]">
                   {t(card.titleKey)}
@@ -1525,141 +1491,40 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
                 <p className="mt-2.5 text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
                   {t(card.introKey)}
                 </p>
-                <p className="mt-3 rounded-lg border border-amber-500/25 bg-amber-500/[0.06] px-3.5 py-2.5 text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">
+                <p className="mt-3 rounded border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] px-3.5 py-2.5 text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">
                   <strong className="text-[var(--color-text-primary)]">{t('labelPremise')}</strong>{' '}
                   {t(card.trapKey)}
                 </p>
                 <p className="mt-3 flex items-start gap-2 text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" aria-hidden="true" />
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--ao-good)]" aria-hidden="true" />
                   <span>{t(card.outcomeKey)}</span>
                 </p>
               </div>
             ))}
           </div>
-
-          {/* Three Open Guardrails Showcase (PremiseGuard + PII Redaction + GUARDS.md) */}
-          <div
-            id="guardrail-suite"
-            className="mt-12 rounded-2xl border border-emerald-500/35 bg-[var(--color-background-secondary)] p-6 sm:p-7"
-          >
-            <h3 className="text-2xl font-bold text-[var(--color-text-primary)] sm:text-3xl">
-              {t('guardSuiteHeading')}
-            </h3>
-            <p className="mt-2 max-w-3xl text-[16px] leading-relaxed text-[var(--color-text-secondary)]">
-              {t('guardSuiteLead')}
-            </p>
-
-            <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
-              {/* Guardrail 1: PremiseContradictionGuardrail */}
-              <div className="flex flex-col justify-between rounded-xl border border-emerald-500/35 bg-[var(--color-background-card)] p-5">
-                <div>
-                  <div className="inline-flex items-center gap-1.5 rounded-md border border-slate-700/80 bg-[#0b0f1d] px-2.5 py-1 font-mono text-sm font-semibold text-emerald-300">
-                    <Terminal className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span>npm i @framers/agentos</span>
-                  </div>
-                  <h4 className="mt-3 text-[17.5px] font-bold text-[var(--color-text-primary)]">
-                    {t('guardCard1Title')}
-                  </h4>
-                  <div className="mt-1 font-mono text-sm font-semibold text-emerald-700 dark:text-emerald-400">
-                    {t('guardCard1Cost')}
-                  </div>
-                  <p className="mt-2 text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">
-                    {t('guardCard1Body')}
-                  </p>
-                </div>
-                <div className="mt-4 pt-3 border-t border-[var(--color-border-subtle)]">
-                  <a
-                    href="#quickstart"
-                    className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-semibold text-[var(--color-text-link)] hover:underline"
-                  >
-                    <span>{t('navQuickstart')}</span>
-                    <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  </a>
-                </div>
-              </div>
-
-              {/* Guardrail 2: Streaming Secret & PII Redaction */}
-              <div className="flex flex-col justify-between rounded-xl border border-cyan-500/35 bg-[var(--color-background-card)] p-5">
-                <div>
-                  <div className="inline-flex items-center gap-1.5 rounded-md border border-slate-700/80 bg-[#0b0f1d] px-2.5 py-1 font-mono text-sm font-semibold text-cyan-300">
-                    <Terminal className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span>npm i guards-md</span>
-                  </div>
-                  <h4 className="mt-3 text-[17.5px] font-bold text-[var(--color-text-primary)]">
-                    {t('guardCard2Title')}
-                  </h4>
-                  <div className="mt-1 font-mono text-sm font-semibold text-cyan-800 dark:text-cyan-300">
-                    {t('guardCard2Cost')}
-                  </div>
-                  <p className="mt-2 text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">
-                    {t('guardCard2Body')}
-                  </p>
-                </div>
-                <div className="mt-4 pt-3 border-t border-[var(--color-border-subtle)]">
-                  <a
-                    href={`${prefix}/blog/streaming-secret-redaction-split-chunks-guards-md/`}
-                    className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-semibold text-[var(--color-text-link)] hover:underline"
-                  >
-                    <span>{t('guardCard2Cta')}</span>
-                    <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  </a>
-                </div>
-              </div>
-
-              {/* Guardrail 3: GUARDS.md */}
-              <div className="flex flex-col justify-between rounded-xl border border-violet-500/35 bg-[var(--color-background-card)] p-5">
-                <div>
-                  <div className="inline-flex items-center gap-1.5 rounded-md border border-slate-700/80 bg-[#0b0f1d] px-2.5 py-1 font-mono text-sm font-semibold text-violet-300">
-                    <Terminal className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span>npx guards-md init --hooks</span>
-                  </div>
-                  <h4 className="mt-3 text-[17.5px] font-bold text-[var(--color-text-primary)]">
-                    {t('guardCard3Title')}
-                  </h4>
-                  <div className="mt-1 font-mono text-sm font-semibold text-violet-800 dark:text-violet-300">
-                    {t('guardCard3Cost')}
-                  </div>
-                  <p className="mt-2 text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">
-                    {t('guardCard3Body')}
-                  </p>
-                </div>
-                <div className="mt-4 pt-3 border-t border-[var(--color-border-subtle)]">
-                  <a
-                    href="https://www.guards.md"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-semibold text-[var(--color-text-link)] hover:underline"
-                  >
-                    <span>{t('guardCard3Cta')}</span>
-                    <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
+          <div id="guardrail-suite" className="sr-only" aria-hidden="true" />
         </div>
       </section>
 
-      {/* Section 5: FAQ & JSON Receipts */}
+      {/* Section 4: FAQ (folded in served HTML) & JSON Receipts */}
       <section
         id="faq"
-        className="scroll-mt-32 border-t border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] py-14 sm:py-16"
+        className="scroll-mt-32 bg-[var(--color-background-secondary)] py-14 sm:py-16"
       >
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
             {t('faqHeading')}
           </h2>
-          <div className="mt-6 space-y-4">
+          <div className="mt-6 divide-y divide-[var(--color-border-primary)] rounded border border-[var(--color-border-primary)] bg-[var(--color-background-card)]">
             {faqItems.map((item) => (
-              <div
-                key={item.q}
-                className="rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-5 sm:p-6"
-              >
-                <h3 className="text-[18px] font-bold text-[var(--color-text-primary)]">{item.q}</h3>
-                <p className="mt-2 text-[15.5px] leading-relaxed text-[var(--color-text-secondary)]">
+              <details key={item.q} className="p-5 sm:p-6 group">
+                <summary className="cursor-pointer text-[17px] font-semibold text-[var(--color-text-primary)] hover:text-[var(--color-text-link)]">
+                  {item.q}
+                </summary>
+                <p className="mt-3 text-[16px] leading-[1.68] text-[var(--color-text-secondary)]">
                   {item.a}
                 </p>
-              </div>
+              </details>
             ))}
           </div>
 
@@ -1745,7 +1610,11 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
         </div>
       </section>
 
-      <CTASection />
+      <section className="border-t border-[var(--color-border-primary)] py-12 sm:py-14">
+        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
+          <HomeBottomInstallRow />
+        </div>
+      </section>
     </div>
   );
 }

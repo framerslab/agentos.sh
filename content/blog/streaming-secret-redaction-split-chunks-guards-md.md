@@ -3,19 +3,19 @@ title: "Streaming PII Redaction When LLM Chunks Split the API Key"
 slug: "streaming-secret-redaction-split-chunks-guards-md"
 ogTitle: "Streaming PII Redaction When LLM Chunks Split the API Key"
 date: "2026-12-27"
-updated: "2026-12-27"
+updated: "2026-12-28"
 featured:
   false
 hideHero:
   true
 canonicalUrl: "https://agentos.sh/blog/streaming-secret-redaction-split-chunks-guards-md/"
-excerpt: "In our streaming PII redaction tests, per-chunk regex missed 17 of 17 split credentials. A 256-character window caught all 17 and left 312 diffs intact."
+excerpt: "Per-chunk regex missed all 17 credentials we split across a streamed reply. Holding back the last 256 characters caught every one and left clean diffs alone."
 author: "AgentOS Team"
 category: "Engineering"
 audience: "engineer"
 heroStat: "17 / 17"
 heroLabel: "split credentials caught with a 256-character stream window"
-benchmarkBadge: "338 CI CASES · 0/312 FALSE POSITIVES"
+benchmarkBadge: "338 test cases"
 image: "/img/blog/og/streaming-secret-redaction-split-chunks-guards-md.png"
 keywords: "streaming pii redaction, ai agent guardrails, how to implement guardrails in ai, ai agent guardrails github, ai agent guardrails example, llm sse chunk secret scanning, guards.md, typescript transformstream, coding agent hooks"
 ---
@@ -24,7 +24,7 @@ In our streaming PII redaction tests, we split 17 credentials into three-byte ch
 
 The same regexes caught all 17 when we gave them the complete reply.
 
-We ended up keeping the last 256 characters of each reply pending in memory, plus 96 characters we had already sent. That window caught all 17 credentials and all nine structured identifiers across one-byte, three-byte, and seeded random splits in [338 GitHub Actions test cases](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/streaming-pii-secret-redaction.json). It also left 312 ordinary code diffs unchanged. See our [evaluations hub](/evals/) for the full suite index.
+We ended up holding back the last 256 characters of each reply. That window caught every split credential and structured identifier in [338 GitHub Actions test cases](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/streaming-pii-secret-redaction.json). It also left 312 ordinary code diffs unchanged. See our [evaluations hub](/evals/) for the full suite index.
 
 The trade-off in an interactive chat window is how long the user waits before text starts painting. In our runs, the client waited a median of 259 characters (`7.4%` of the reply) before receiving the first cleared character. Any reply shorter than 256 characters stays in the buffer until the stream closes.
 
@@ -40,7 +40,7 @@ We paired synthetic credentials and structured financial, clinical, and personal
 
 Three-byte splits bypassed every per-chunk credential and identifier check too. Buffering the complete reply works fine for a background job; on a live chat stream, nothing renders until the final token arrives.
 
-A developer asks a coding assistant to review a repository diff that mixes synthetic credentials with ordinary commit hashes and lockfile digests. All three scanners processed the identical diff stream across 3,042 timed runs.
+A developer asks a coding assistant to review a repository diff that mixes synthetic credentials with ordinary commit hashes and lockfile digests. Each of the three scanners processed the same diff stream in 3,042 timed runs.
 
 ```visual
 {
@@ -49,7 +49,7 @@ A developer asks a coding assistant to review a repository diff that mixes synth
   "id": "streaming-redaction-bars",
   "title": "Split-chunk detection and live stream share across 338 CI cases",
   "alt": "Bar chart comparing per-chunk regex, 256-character sliding buffer, and full-reply batch buffering on split credentials, split structured IDs, clean code diffs, and live stream share.",
-  "caption": "338 cases and 3,042 timed runs per method. The 256-character buffer held a median of 7.4% of the reply (259 characters) before first output, leaving 92.6% to stream incrementally.",
+  "caption": "The 256-character buffer held a median of 7.4% of the reply before the first output. Each method ran 3,042 times.",
   "source": "agentos-bench 2026-12",
   "unit": "%",
   "better": "higher",
@@ -85,7 +85,14 @@ We tested `BE68539007547034` on its own. It passed the ISO 13616 mod-97 checksum
 
 Then we tested `Wire BE68539007547034 USD`. The full account number went out in clear text.
 
-Our pattern ended in an optional group of one to four letters or digits. That group consumed ` USD`, handed the longer string to the mod-97 validator, failed the checksum, and dropped the match. We now cut at the ISO 13616 character count for each country (`16` for Belgium, `22` for Germany and the UK, `27` for France) and check for a word boundary right there. Single-pass and three-byte streams both produce `Wire [IBAN] USD`.
+Our pattern ended in an optional group of one to four letters or digits. That group consumed ` USD`, handed the longer string to the mod-97 validator, failed the checksum, and dropped the match. We now cut at the ISO 13616 character count for each country (`16` for Belgium) and check for a word boundary right there. Single-pass and three-byte streams both produce `Wire [IBAN] USD`.
+
+<details>
+<summary>Other country IBAN character counts checked</summary>
+
+Fixed ISO 13616 country lengths also cover `22` characters for Germany and the UK and `27` for France.
+
+</details>
 
 ### Treating .rs and .py email addresses as filenames
 
@@ -112,7 +119,7 @@ Left context matters whenever a number needs a label that flushed a chunk earlie
 
 [`llms.txt`](https://llmstxt.org/) tells a crawler where your docs live, and [`AGENTS.md`](https://agents.md/) tells a coding agent how to work in your repo. Both sit inside model prompts.
 
-In our own repositories, prompt rules and simple relative hooks broke in three ways. Long sessions pushed early rules out of context, running `cd packages/api` bypassed relative hook paths, and `.ENV.production` slipped past lowercase globs on case-insensitive macOS APFS (`CVE-2025-59944`).
+In our own repositories, prompt rules and simple relative hooks broke in three ways. Long sessions pushed early rules out of context, running `cd packages/api` bypassed relative hook paths, and `.ENV.production` slipped past lowercase globs on case-insensitive macOS APFS (`CVE-2025-59944` covers the same kind of case-sensitivity bug).
 
 We published [`GUARDS.md`](https://www.guards.md/) under Apache-2.0 (`guards-md` and `@framers/guards-md` on npm, source on [GitHub](https://github.com/framerslab/guards.md)) so rules live in one YAML header that host code, local hooks, and CI enforce directly. You can copy the [starter file](https://www.guards.md/GUARDS.md) as a short AI agent guardrails example.
 
@@ -183,9 +190,9 @@ export function guardReplyTextStream(rawTextDeltas: ReadableStream<string>): Rea
 Check any tracing or logging hooks attached upstream of `guardReplyTextStream()`; anything reading `rawTextDeltas` directly will still see unredacted chunks. The same incremental contract (`push(chunk | frame) -> flush() -> receipt`) runs across JavaScript `AsyncIterable<string>`, Vercel AI SDK `wrapStream`, and Python iterators:
 
 - **Tool frames (`input`, `tool_call`, `tool_output`).** Tool arguments arrive as partial JSON deltas. Wait for the completion event (`content_block_stop` on Anthropic, `response.function_call_arguments.done` on OpenAI) and check the assembled JSON against `deny_paths` with symlink resolution and case-insensitive matching before invoking the tool.
-- **Memory writes (`memory_write`).** At `flush()`, `guardMemoryWrite()` scrubs recognized secrets and can call [`createPremiseGuard()`](/anti-gaslighting/) before writing to durable storage. Host code fixes the check order. An optional model call gets one request, no tools, and a closed verdict enum, and cannot overturn an earlier Tier-0 block.
+- **Memory writes (`memory_write`).** At `flush()`, `guardMemoryWrite()` scrubs recognized secrets and can call [`createPremiseGuard()`](/anti-gaslighting/) before writing to durable storage. Host code fixes the check order. An optional model call gets one request and no tools, answers from a fixed list of verdicts, and cannot overturn a block already made by the pattern rules.
 
-If an application must finish memory verification before showing any text, set `boundaries.stream_output` to `block`. In our measurements, synchronous hold raised median turn latency to `5.5 to 7.2 s`, compared with about `2.0 s` unguarded.
+If an application must finish memory verification before showing any text, set `boundaries.stream_output` to `block`. In our measurements, this blocking mode raised the median turn from about 2.0 s to at least 5.5 s.
 
 ## What these AI agent guardrails still miss
 
@@ -202,4 +209,4 @@ When testing your own stream pipeline, start with real diffs from your repositor
 - **Specification, CLI, and 42 conformance vectors:** [`framerslab/guards.md`](https://github.com/framerslab/guards.md) (`npx guards-md@1.0.2 verify-conformance`, tested across Node 22 and Python 3.11, 3.12, and 3.13 in GitHub Actions).
 - **Interactive browser verifier and approved package catalog:** [GUARDS.md split-chunk browser verifier](https://www.guards.md/#live-diff) (`connect-src 'none'`) and [Framers Lab approved guardrails catalog](https://www.guards.md/catalog.json).
 - **Split-chunk streaming benchmark receipt:** [`results/2026-12/streaming-pii-secret-redaction.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/streaming-pii-secret-redaction.json) in [`framerslab/agentos-bench`](https://github.com/framerslab/agentos-bench) (338 cases: 17 credential formats, 9 structured identifiers, 312 clean code diffs; 1-byte, 3-byte, and seeded random splits; 3,042 timed runs per method).
-- **Cross-library memory write verification receipt:** [`results/2026-12/cross-library-premise-guard.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/cross-library-premise-guard.json).
+- **Cross-library memory write verification receipt:** [`results/2026-12/cross-library-premise-guard.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/cross-library-premise-guard.json) (synchronous stream hold raised median turn latency to `5.5 to 7.2 s` vs. `~2.0 s` unguarded).

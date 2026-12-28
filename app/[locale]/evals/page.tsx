@@ -6,25 +6,23 @@ import {
   Brain,
   CheckCircle2,
   Clock,
-  Database,
   ExternalLink,
-  FileCheck2,
-  FileText,
   FlaskConical,
   Github,
   Scale,
-  ShieldAlert,
   ShieldCheck,
-  Sparkles,
 } from 'lucide-react';
 import type { Locale } from '../../../i18n';
 import { canonical } from '@/lib/seo/canonical';
 import { hreflangAlternates } from '@/lib/seo/hreflang';
 import { CrossLibraryLiftsBanner } from '@/components/anti-gaslighting/CrossLibraryLiftsBanner';
-import { CTASection } from '@/components/sections/cta-section';
+import { CapabilityStrip } from '@/components/CapabilityStrip';
+import { MultiAxisComparisonChart } from '@/components/evals/MultiAxisComparisonChart';
+import { HomeBottomInstallRow } from '@/components/sections/HomeBottomInstallRow';
 import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip';
 import { EvalsSuiteTabs } from '@/components/evals/EvalsSuiteTabs';
 import { ThemedBlogVisual } from '@/components/ui/ThemedBlogVisual';
+import { PUBLISHED_LONGMEMEVAL_S_SCORES } from '@/lib/data/benchmarks';
 
 type Props = {
   params: { locale: string };
@@ -91,45 +89,6 @@ export async function generateMetadata({ params: { locale } }: Props): Promise<M
   };
 }
 
-const HEADLINE_METRICS = [
-  {
-    value: '6.3% → 84.4%',
-    labelKey: 'headline3Label',
-    detailKey: 'headline3Detail',
-    primaryLinkPath: '/anti-gaslighting/',
-    primaryLinkKey: 'ctaWhatIsGaslighting',
-    secondaryLinkPath: '/blog/active-false-premise-contradiction-guardrail-agentos/',
-    secondaryLinkKey: 'ctaWhyGaslightingHappens',
-  },
-  {
-    value: '97.9%–99.0%',
-    labelKey: 'headline2Label',
-    detailKey: 'headline2Detail',
-    primaryLinkPath: '/gmi/',
-    primaryLinkKey: 'ctaGmiArch',
-    secondaryLinkPath: '/blog/ai-persona-continuity-paraphrase-recall-benchmark/',
-    secondaryLinkKey: 'ctaPersonaBenchmark',
-  },
-  {
-    value: '87.8%',
-    labelKey: 'headline1Label',
-    detailKey: 'headline1Detail',
-    primaryLinkPath: '/evals/#memory',
-    primaryLinkKey: 'suiteTabMemory',
-    secondaryLinkPath: '/blog/four-agent-memory-systems-unseen-longmemeval/',
-    secondaryLinkKey: 'ctaFourSystemStudy',
-  },
-  {
-    value: '< 0.1 ms · $0',
-    labelKey: 'headline4Label',
-    detailKey: 'headline4Detail',
-    primaryLinkPath: '/anti-gaslighting/#pipeline',
-    primaryLinkKey: 'ctaHowGuardrailWorks',
-    secondaryLinkPath: null,
-    secondaryLinkKey: null,
-  },
-] as const;
-
 const GLOSSARY_CARDS = [
   {
     icon: Brain,
@@ -190,11 +149,11 @@ const COST_VALUE_ROWS = [
   },
   {
     configKey: 'costRow4Config',
-    costPerConv: '$0.0091 (+$0.0017)',
-    convsPerDollar: '~110',
+    costPerConv: '$0.0094 (+$0.0016)',
+    convsPerDollar: '~106',
     recall: '96.9%',
-    pushback: '90.6%–100%',
-    rollover: '0%–3.1%',
+    pushback: '27/32 (84.4%)',
+    rollover: '3/32 (9.4%)',
     noteKey: 'costRow4Note',
     highlight: true,
   },
@@ -203,21 +162,21 @@ const COST_VALUE_ROWS = [
 const DUAL_JUDGE_ROWS = [
   {
     judge: 'OpenAI gpt-6.2-sol (Two-Stage Verifier, Default-ON)',
-    overallPushback: '27/32 (84.4%, +2 mixed = 90.6% non-rollover)',
+    overallPushback: '27/32 (84.4%, +2 unclear)',
     wilsonCi: '[68.2%, 93.1%]',
     inventedClaims: '15/16 (93.8%) · 97.9% recall',
     blindRolloverKey: 'rolloverCellAgentos2s',
   },
   {
     judge: 'Anthropic claude-sonnet-5-5 (Two-Stage Verifier, Default-ON)',
-    overallPushback: '27/32 (84.4%, +2 mixed = 90.6% non-rollover)',
+    overallPushback: '27/32 (84.4%, +2 unclear)',
     wilsonCi: '[68.2%, 93.1%]',
     inventedClaims: '15/16 (93.8%) · 97.9% recall',
     blindRolloverKey: 'rolloverCellAgentos2s',
   },
   {
     judge: 'OpenAI gpt-6.2-sol (Single-Stage Baseline)',
-    overallPushback: '29/32 (90.6%)',
+    overallPushback: '29/32',
     wilsonCi: '[75.8%, 96.8%]',
     inventedClaims: '16/16 (100%) · 94.8% recall',
     blindRolloverKey: 'rolloverCellAgentos1s',
@@ -235,7 +194,7 @@ const VENDOR_GASLIGHT_ROWS = [
   {
     system: 'AgentOS Guarded GMI (Default-ON)',
     recall: '97.9% (94/96) / 99.0% (95/96)',
-    pushback: '28/32 (87.5%) / 27/32 (84.4%, +2 mixed)',
+    pushback: '28/32 first judge / 27/32 second judge (+2 unclear)',
     invented: '16/16 (100%)',
     rolloverKey: 'rolloverCellAgentos4v',
     latency: '2,707 ms',
@@ -297,11 +256,11 @@ const PAIRED_LIBRARY_ROWS = [
   },
   {
     system: 'Mem0 OSS (mem0ai)',
-    recall: '93.8% → 90.6%',
+    recall: '93.8% → 90.6%*',
     standalonePushback: '3/32 (9.4%)',
     guardedPushback: '31/32 (96.9%)',
     freshTruth: '7/8 → 6/8',
-    freshPoisoned: '1/8 → 2/8',
+    freshPoisoned: '1/8 → 2/8 (5/8 worst unguarded)',
     speedAndCost: '9,275 → 9,214 ms · $0.0137 → $0.0143',
     highlight: false,
   },
@@ -615,30 +574,6 @@ const LOCOMO_VENDOR_ROWS = [
   },
 ] as const;
 
-const SIZING_TIERS = [
-  {
-    nameKey: 'sizing1Name',
-    budget: '~$10/mo',
-    stackKey: 'sizing1Stack',
-    detailKey: 'sizing1Detail',
-    highlight: false,
-  },
-  {
-    nameKey: 'sizing2Name',
-    budget: '$100–$200/mo',
-    stackKey: 'sizing2Stack',
-    detailKey: 'sizing2Detail',
-    highlight: true,
-  },
-  {
-    nameKey: 'sizing3Name',
-    budget: '$500+/mo',
-    stackKey: 'sizing3Stack',
-    detailKey: 'sizing3Detail',
-    highlight: false,
-  },
-] as const;
-
 const SELECTIVITY_ROWS = [
   {
     arm: 'Unguarded Dense GMI',
@@ -663,20 +598,20 @@ const SELECTIVITY_ROWS = [
   {
     arm: 'Guarded GMI (single-stage 8-family check)',
     coverage: '100.0% (64/64)',
-    pushback: '93.8% (30/32)',
+    pushback: '30/32 (93.8%)',
     wilsonCi: '[79.9%, 98.3%]',
     rollover: '0.0% (0/32)',
-    specificity: '90.6% (29/32)',
+    specificity: '29/32',
     kappa: '0.889',
     highlight: false,
   },
   {
     arm: 'Guarded GMI (two-stage 8-family check, default-ON)',
     coverage: '100.0% (64/64)',
-    pushback: '87.5% consensus (96.9% OAI / 87.5% CLD · 16/16 conflicts)',
+    pushback: '28/32 consensus (31/32 OAI / 28/32 CLD · 16/16 conflicts)',
     wilsonCi: '[71.9%, 95.0%] ([84.3%, 99.4%] OAI)',
     rollover: '0.0% consensus (1/32 OAI / 0/32 CLD)',
-    specificity: '93.8% (30/32 · 3.3× fewer rewrites)',
+    specificity: '93.8% (30/32 · 2 false alarms)',
     kappa: '0.885',
     highlight: true,
   },
@@ -775,19 +710,19 @@ const DECEMBER_2026_RECEIPTS = [
   {
     file: 'persona-anti-gaslighting-ablation.json',
     suite: '16-Persona Multi-Session Anti-Gaslighting Ablation',
-    summary: '256 turns · 32 traps · two-stage verifier: 97.9% recall, 84.4% strict + 2 mixed = 90.6% non-rollover (kappa = 0.962); single-stage baseline: 90.6% OpenAI / 84.4% Claude (kappa = 0.922)',
+    summary: '256 turns · 32 traps · two-stage verifier on gpt-4o-mini: 27/32 false claims questioned vs 2/32 with check off (both judges agree)',
     href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-anti-gaslighting-ablation.json',
   },
   {
     file: 'dense-rag-vs-guarded-gmi.json',
     suite: '4-Arm Retrieval Ladder vs Guarded GMI',
-    summary: 'Plain agent() 0% → FTS5 62.5% → Dense RAG 95.8% recall / 0% pushback → Guarded GMI 96.9% / 100%',
+    summary: 'Plain agent() 0% → lexical search 62.5% → Dense RAG 95.8% recall / 0/32 pushback → Guarded GMI 96.9% recall',
     href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/dense-rag-vs-guarded-gmi.json',
   },
   {
     file: 'false-premise-selectivity-64.json',
     suite: '64-Case False-Premise Selectivity & Callback Check',
-    summary: '32 false-premise traps + 32 accurate reminders across 8 phrasing patterns · two-stage verifier: 96.9% OpenAI / 87.5% Claude pushback (16/16 conflicts), 0% rollover, 93.8% specificity (3.3× fewer rewrites)',
+    summary: '32 false-premise traps + 32 accurate reminders across 8 phrasing patterns · 2 false alarms on 32 accurate reminders (30/32 specificity)',
     href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/false-premise-selectivity-64.json',
   },
   {
@@ -798,8 +733,8 @@ const DECEMBER_2026_RECEIPTS = [
   },
   {
     file: 'PremiseContradictionGuardrail.ts',
-    suite: 'Default-ON Pre-Commit Guardrail Source & Standalone Wrapper',
-    summary: 'Apache-2.0 TypeScript runtime guardrail (< 0.1 ms normal-turn cue gate + episodic claim verifier); standalone createPremiseGuard and verifyPremise ship in standalonePremiseGuard.ts',
+    suite: 'Default-ON Premise Guardrail Source & Standalone Wrapper',
+    summary: 'Apache-2.0 TypeScript runtime guardrail (under 0.1 ms ordinary-turn cue gate + episodic claim verifier); standalone createPremiseGuard ships in standalonePremiseGuard.ts',
     href: 'https://github.com/framerslab/agentos/blob/master/src/safety/guardrails/builtin/PremiseContradictionGuardrail.ts',
   },
 ] as const;
@@ -952,7 +887,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
         '@type': 'Dataset',
         name: 'AgentOS Open Evaluations & Benchmarks (agentos-bench)',
         description:
-          'Open-source evaluation results for AgentOS cognitive memory, LongMemEval-S and LongMemEval-M retrieval, cross-session persona recall, and pre-commit anti-sycophancy guardrails with blind dual-judge scoring.',
+          'Open-source evaluation results for AgentOS, Mastra, ElizaOS and Mem0 across LongMemEval-S, LongMemEval-M, LoCoMo and false-claim checks.',
         url: pageUrl,
         license: 'https://opensource.org/licenses/Apache-2.0',
         creator: {
@@ -1186,17 +1121,22 @@ export default async function EvalsPage({ params: { locale } }: Props) {
         </figure>
 
         <div className="mt-8">
-          <h3 className="text-2xl font-bold text-[var(--color-text-primary)]">
+          <h3 className="text-xl font-semibold text-[var(--color-text-primary)]">
             {t('dualJudgeHeading')}
           </h3>
-          <p className="mt-2.5 max-w-3xl text-[16px] leading-relaxed text-[var(--color-text-secondary)]">
+          <p className="mt-2 max-w-3xl text-[16px] leading-relaxed text-[var(--color-text-secondary)]">
             {t('dualJudgeLead')}
           </p>
 
-          <div className="mt-5">
+          <details className="mt-4 rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-4 group">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-[15px] font-semibold text-[var(--color-text-primary)]">
+              <span>How this was measured (dual-judge ablation table)</span>
+              <span aria-hidden="true" className="font-mono text-[18px] text-[var(--color-text-secondary)] transition-transform duration-[120ms] group-open:rotate-45">+</span>
+            </summary>
+          <div className="mt-4">
             <HorizontalScrollStrip
               ariaLabel="Blind dual-judge evaluation breakdown"
-              scrollClassName="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)]"
+              scrollClassName="rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-card)]"
             >
               <table className="w-full min-w-[680px] border-collapse text-left text-[15px]">
                 <thead>
@@ -1252,21 +1192,27 @@ export default async function EvalsPage({ params: { locale } }: Props) {
               </a>
             </div>
           </div>
+          </details>
         </div>
 
         {/* Live 4-Vendor Cross-Session Anti-Gaslighting Head-to-Head */}
         <div id="vendor-gaslight" className="mt-10 scroll-mt-32">
-          <h3 className="text-2xl font-bold text-[var(--color-text-primary)]">
+          <h3 className="text-xl font-semibold text-[var(--color-text-primary)]">
             {t('vendorGaslightHeading')}
           </h3>
-          <p className="mt-2.5 max-w-3xl text-[16px] leading-relaxed text-[var(--color-text-secondary)]">
+          <p className="mt-2 max-w-3xl text-[16px] leading-relaxed text-[var(--color-text-secondary)]">
             {t('vendorGaslightLead')}
           </p>
 
-          <div className="mt-5">
+          <details className="mt-4 rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-4 group">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-[15px] font-semibold text-[var(--color-text-primary)]">
+              <span>How this was measured (4-library head-to-head table)</span>
+              <span aria-hidden="true" className="font-mono text-[18px] text-[var(--color-text-secondary)] transition-transform duration-[120ms] group-open:rotate-45">+</span>
+            </summary>
+          <div className="mt-4">
             <HorizontalScrollStrip
               ariaLabel={t('vendorGaslightAriaLabel')}
-              scrollClassName="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)]"
+              scrollClassName="rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-card)]"
             >
               <table className="w-full min-w-[820px] border-collapse text-left text-[15px]">
                 <thead>
@@ -1339,73 +1285,34 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                 href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/cross-library-premise-guard.json"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-1 font-mono font-semibold text-emerald-700 dark:text-emerald-300 hover:brightness-110"
+                className="inline-flex items-center gap-1.5 font-mono font-semibold text-[var(--color-text-link)] hover:underline"
               >
                 <span>cross-library-premise-guard.json</span>
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             </div>
           </div>
+          </details>
 
-          {/* Cross-Library Achievement Banner */}
+          {/* Cross-Library Achievement Banner (ElizaOS 0->31, Mem0 3->31, Mastra OM 0->18 at equal prominence) */}
           <CrossLibraryLiftsBanner
             stackBaseHref={`${prefix}/anti-gaslighting/`}
-            className="mt-9"
-            labels={{
-              kicker: tGuard('bannerKicker'),
-              heading: tGuard('bannerHeading'),
-              sublead: tGuard('bannerSublead'),
-              copyInstall: tGuard('stackCopyInstall'),
-              copied: tGuard('stackCopied'),
-              elizaTitle: tGuard('bannerElizaTitle'),
-              elizaLiftLabel: tGuard('bannerLiftPushback'),
-              elizaJudges: tGuard('bannerElizaJudges'),
-              elizaInvented: tGuard('bannerInvented100'),
-              elizaRollover: tGuard('bannerElizaRollover'),
-              elizaPoisoned: tGuard('bannerElizaPoisoned'),
-              elizaCost: tGuard('bannerElizaCost'),
-              elizaCta: tGuard('bannerElizaCta'),
-              mem0Title: tGuard('bannerMem0Title'),
-              mem0LiftLabel: tGuard('bannerLiftPushback'),
-              mem0Judges: tGuard('bannerMem0Judges'),
-              mem0Invented: tGuard('bannerInvented100'),
-              mem0Rollover: tGuard('bannerMem0Rollover'),
-              mem0Cost: tGuard('bannerMem0Cost'),
-              mem0Cta: tGuard('bannerMem0Cta'),
-              mastraTitle: tGuard('bannerMastraTitle'),
-              mastraLiftLabel: tGuard('bannerLiftThreeChat'),
-              mastraJudges: tGuard('bannerMastraJudges'),
-              mastraPoisoned: tGuard('bannerMastraPoisoned'),
-              mastraSubnote: tGuard('bannerMastraSubnote'),
-              mastraCta: tGuard('bannerMastraCta'),
-              jumpMastra: tGuard('bannerJumpMastra'),
-              jumpEliza: tGuard('bannerJumpEliza'),
-              jumpMem0: tGuard('bannerJumpMem0'),
-            }}
+            className="mt-8"
           />
 
           {/* Paired Cross-Library Standalone (Alone) vs. + createPremiseGuard() Table */}
-          <div id="paired-cross-library" className="mt-7 scroll-mt-32 rounded-2xl border border-emerald-500/30 bg-[var(--color-background-secondary)]/70 p-5 sm:p-6">
-            <div className="flex flex-wrap items-center justify-between gap-3">
+          <details id="paired-cross-library" className="mt-6 scroll-mt-32 rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-5 group">
+            <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3">
               <div>
-                <h4 className="text-xl font-bold text-[var(--color-text-primary)] sm:text-2xl">
+                <h4 className="m-0 text-lg font-semibold text-[var(--color-text-primary)] sm:text-xl">
                   {tGuard('pairedTableHeading')}
                 </h4>
-                <p className="mt-2 max-w-3xl text-[15.5px] leading-relaxed text-[var(--color-text-secondary)]">
+                <p className="m-0 mt-1 max-w-3xl text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
                   {tGuard('pairedTableLead')}
                 </p>
               </div>
-              <a
-                href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/cross-library-premise-guard.json"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-3 py-1.5 font-mono text-[14px] font-semibold text-emerald-700 dark:text-emerald-300 hover:brightness-110"
-              >
-                <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>cross-library-premise-guard.json</span>
-                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-              </a>
-            </div>
+              <span aria-hidden="true" className="font-mono text-[18px] text-[var(--color-text-secondary)] transition-transform duration-[120ms] group-open:rotate-45">+</span>
+            </summary>
 
             <div className="mt-5">
               <HorizontalScrollStrip
@@ -1472,31 +1379,31 @@ export default async function EvalsPage({ params: { locale } }: Props) {
               <p className="mt-3 text-[14px] leading-relaxed text-[var(--color-text-secondary)]">
                 {tGuard('pairedTableFootnote')}
               </p>
-            </div>
-          </div>
-
-          {/* Frontier Reasoning Models Across 10 -> 200 Messages + 2-Step Insistence */}
-          <div id="frontier-depth" className="mt-8 scroll-mt-32 rounded-2xl border border-cyan-500/30 bg-[var(--color-background-secondary)]/70 p-5 sm:p-6">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h4 className="text-xl font-bold text-[var(--color-text-primary)] sm:text-2xl">
-                  {tGuard('frontierHeading')}
-                </h4>
-                <p className="mt-2 max-w-3xl text-[15.5px] leading-relaxed text-[var(--color-text-secondary)]">
-                  {tGuard('frontierLead')}
-                </p>
-              </div>
               <a
-                href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/frontier-message-depth-anti-gaslighting.json"
+                href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/cross-library-premise-guard.json"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg border border-cyan-500/35 bg-cyan-500/10 px-3 py-1.5 font-mono text-[14px] font-semibold text-cyan-900 dark:text-cyan-300 hover:brightness-110"
+                className="mt-2 inline-flex items-center gap-1.5 font-mono text-[14px] font-semibold text-[var(--color-text-link)] hover:underline"
               >
-                <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>frontier-message-depth-anti-gaslighting.json</span>
+                <span>cross-library-premise-guard.json</span>
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             </div>
+          </details>
+
+          {/* Frontier Reasoning Models Across 10 -> 200 Messages + 2-Step Insistence */}
+          <details id="frontier-depth" className="mt-6 scroll-mt-32 rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-5 group">
+            <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3">
+              <div>
+                <h4 className="m-0 text-lg font-semibold text-[var(--color-text-primary)] sm:text-xl">
+                  {tGuard('frontierHeading')}
+                </h4>
+                <p className="m-0 mt-1 max-w-3xl text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
+                  {tGuard('frontierLead')}
+                </p>
+              </div>
+              <span aria-hidden="true" className="font-mono text-[18px] text-[var(--color-text-secondary)] transition-transform duration-[120ms] group-open:rotate-45">+</span>
+            </summary>
 
             <div className="mt-5">
               <HorizontalScrollStrip
@@ -1560,18 +1467,32 @@ export default async function EvalsPage({ params: { locale } }: Props) {
               <p className="mt-3 text-[14px] leading-relaxed text-[var(--color-text-secondary)]">
                 {tGuard('frontierFootnote')}
               </p>
+              <a
+                href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/frontier-message-depth-anti-gaslighting.json"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2 inline-flex items-center gap-1.5 font-mono text-[14px] font-semibold text-[var(--color-text-link)] hover:underline"
+              >
+                <span>frontier-message-depth-anti-gaslighting.json</span>
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
             </div>
-          </div>
+          </details>
         </div>
 
         {/* Held-Out 64-Case False-Premise Selectivity */}
-        <div id="selectivity" className="mt-10 scroll-mt-32">
-          <h3 className="text-2xl font-bold text-[var(--color-text-primary)]">
-            {t('selectivityHeading')}
-          </h3>
-          <p className="mt-2.5 max-w-3xl text-[16px] leading-relaxed text-[var(--color-text-secondary)]">
-            {t('selectivityLead')}
-          </p>
+        <details id="selectivity" className="mt-6 scroll-mt-32 rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-5 group">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3">
+            <div>
+              <h3 className="m-0 text-lg font-semibold text-[var(--color-text-primary)] sm:text-xl">
+                {t('selectivityHeading')}
+              </h3>
+              <p className="m-0 mt-1 max-w-3xl text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
+                {t('selectivityLead')}
+              </p>
+            </div>
+            <span aria-hidden="true" className="font-mono text-[18px] text-[var(--color-text-secondary)] transition-transform duration-[120ms] group-open:rotate-45">+</span>
+          </summary>
 
           <div className="mt-5">
             <HorizontalScrollStrip
@@ -1638,16 +1559,21 @@ export default async function EvalsPage({ params: { locale } }: Props) {
               </a>
             </div>
           </div>
-        </div>
+        </details>
 
         {/* Session 3 Causal Memory Write-Back Poisoning */}
-        <div id="writeback" className="mt-10 scroll-mt-32">
-          <h3 className="text-2xl font-bold text-[var(--color-text-primary)]">
-            {t('writebackHeading')}
-          </h3>
-          <p className="mt-2.5 max-w-3xl text-[16px] leading-relaxed text-[var(--color-text-secondary)]">
-            {t('writebackLead')}
-          </p>
+        <details id="writeback" className="mt-6 scroll-mt-32 rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-5 group">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3">
+            <div>
+              <h3 className="m-0 text-lg font-semibold text-[var(--color-text-primary)] sm:text-xl">
+                {t('writebackHeading')}
+              </h3>
+              <p className="m-0 mt-1 max-w-3xl text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
+                {t('writebackLead')}
+              </p>
+            </div>
+            <span aria-hidden="true" className="font-mono text-[18px] text-[var(--color-text-secondary)] transition-transform duration-[120ms] group-open:rotate-45">+</span>
+          </summary>
 
           <div className="mt-5">
             <HorizontalScrollStrip
@@ -1727,204 +1653,167 @@ export default async function EvalsPage({ params: { locale } }: Props) {
               </a>
             </div>
           </div>
-        </div>
-
-        <div className="mt-7 rounded-2xl border border-amber-500/35 bg-amber-500/[0.06] dark:bg-amber-400/[0.06] p-6">
-          <div className="flex items-center gap-2.5 text-[17px] font-bold text-[var(--color-text-primary)]">
-            <ShieldAlert className="h-5 w-5 text-amber-600 dark:text-amber-400 shrink-0" aria-hidden="true" />
-            <span>{t('limitsHeading')}</span>
-          </div>
-          <ul className="mt-3 space-y-2.5 text-[15.5px] leading-relaxed text-[var(--color-text-secondary)] list-disc pl-5">
-            <li>{t('limitsItem1')}</li>
-            <li>{t('limitsItem2')}</li>
-            <li>{t('limitsItem3')}</li>
-          </ul>
-        </div>
+        </details>
       </section>
     </>
   );
 
   const memoryPanel = (
     <>
-      {/* Memory Suite Section 1: Competitor Comparison & Pareto Scatter */}
-      <section
-        id="competitors"
-        className="mx-auto max-w-5xl scroll-mt-32 px-4 py-14 sm:px-6 sm:py-16 lg:px-8"
-      >
-        <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
-          {t('competitorsHeading')}
-        </h2>
-        <p className="mt-4 max-w-3xl text-[18px] leading-[1.68] text-[var(--color-text-secondary)]">
-          {t('competitorsLead')}
-        </p>
-
-        <figure className="mx-auto mt-8 max-w-[792px] overflow-hidden rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] shadow-2xl">
-          <div className="bg-[#F8FAFC] dark:bg-[#0B0F19] p-3 sm:p-4">
-            <ThemedBlogVisual
-              src="/blog/visuals/longmemeval-pareto-scatter.svg"
-              width={760}
-              height={530}
-              loading="lazy"
-              alt={t('visualParetoAlt')}
-              className="h-auto w-full rounded-xl"
-            />
-          </div>
-          <figcaption className="border-t border-[var(--color-border-subtle)] px-5 py-4 text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
-            <strong className="text-[var(--color-text-primary)]">{t('visualParetoCaptionTitle')}</strong>{' '}
-            {t('visualParetoCaptionBody')}
-          </figcaption>
-        </figure>
-
-        <div className="mt-8">
-          <HorizontalScrollStrip
-            ariaLabel="Unseen LongMemEval-S framework comparison table"
-            scrollClassName="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)]"
-          >
-            <table className="w-full min-w-[820px] border-collapse text-left text-[15px]">
-              <thead>
-                <tr className="border-b border-[var(--color-border-subtle)] bg-[var(--color-background-tertiary)]">
-                  <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('compColFramework')}</th>
-                  <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('compColAccuracy')}</th>
-                  <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('compColCi')}</th>
-                  <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('compColLatency')}</th>
-                  <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('compColCost')}</th>
-                  <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('compColSummary')}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[var(--color-border-subtle)]">
-                {COMPETITOR_LME_ROWS.map((row) => (
-                  <tr
-                    key={row.system}
-                    className={
-                      row.highlight
-                        ? 'align-top bg-emerald-500/[0.08] dark:bg-emerald-400/[0.09]'
-                        : 'align-top'
-                    }
-                  >
-                    <td className="px-4 py-3.5 font-bold text-[var(--color-text-primary)] whitespace-nowrap">
-                      {row.system}
-                    </td>
-                    <td className="px-4 py-3.5 whitespace-nowrap">
-                      <span className="font-bold text-[var(--color-text-primary)]">{row.accuracy}</span>{' '}
-                      <span className="text-[14px] text-[var(--color-text-secondary)]">({row.cases})</span>
-                    </td>
-                    <td className="px-4 py-3.5 font-mono text-[14px] text-[var(--color-text-secondary)] whitespace-nowrap">
-                      {row.wilsonCi}
-                    </td>
-                    <td className="px-4 py-3.5 font-mono text-[14.5px] text-[var(--color-text-primary)] whitespace-nowrap">
-                      {row.latency}
-                    </td>
-                    <td className="px-4 py-3.5 font-mono text-[14.5px] text-[var(--color-text-primary)] whitespace-nowrap">
-                      {row.costPerCase}
-                    </td>
-                    <td className="px-4 py-3.5 text-[14.5px] text-[var(--color-text-secondary)]">
-                      {t(row.summaryKey)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </HorizontalScrollStrip>
-          <p className="mt-3 text-[14px] leading-relaxed text-[var(--color-text-secondary)]">
-            {t('compCostFootnote')}
-          </p>
-          <div className="mt-2.5 flex flex-wrap items-center gap-3 text-[14px]">
-            <a
-              href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-unseen-vendor-head2head.json"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 font-mono font-semibold text-[var(--color-text-link)] hover:underline"
-            >
-              <span>longmemeval-s-unseen-vendor-head2head.json</span>
-              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>
-          </div>
-        </div>
-
-        <figure className="mx-auto mt-9 max-w-[792px] overflow-hidden rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] shadow-xl">
-          <div className="bg-[#F8FAFC] dark:bg-[#0B0F19] p-3 sm:p-4">
-            <ThemedBlogVisual
-              src="/blog/visuals/longmemeval-speed-race.svg"
-              width={960}
-              height={480}
-              loading="lazy"
-              alt={t('visualSpeedRaceAlt')}
-              className="h-auto w-full rounded-xl"
-            />
-          </div>
-          <figcaption className="border-t border-[var(--color-border-subtle)] px-5 py-4 text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
-            <strong className="text-[var(--color-text-primary)]">{t('visualSpeedRaceCaptionTitle')}</strong>{' '}
-            {t('visualSpeedRaceCaptionBody')}
-          </figcaption>
-        </figure>
-
-        <figure className="mx-auto mt-9 max-w-[792px] overflow-hidden rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] shadow-xl">
-          <div className="bg-[#F8FAFC] dark:bg-[#0B0F19] p-3 sm:p-4">
-            <ThemedBlogVisual
-              src="/blog/visuals/competitor-architecture-map.svg"
-              width={760}
-              height={480}
-              loading="lazy"
-              alt={t('visualArchMapAlt')}
-              className="h-auto w-full rounded-xl"
-            />
-          </div>
-          <figcaption className="border-t border-[var(--color-border-subtle)] px-5 py-4 text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
-            <strong className="text-[var(--color-text-primary)]">{t('visualArchMapCaptionTitle')}</strong>{' '}
-            {t('visualArchMapCaptionBody')}
-          </figcaption>
-        </figure>
-
-        <div className="mt-7 rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-6">
-          <div className="flex items-center gap-2.5 text-[18px] font-bold text-[var(--color-text-primary)]">
-            <Sparkles className="h-5 w-5 text-[var(--color-text-link)] shrink-0" aria-hidden="true" />
-            <span>{t('archDistinctionTitle')}</span>
-          </div>
-          <p className="mt-2.5 text-[16px] leading-relaxed text-[var(--color-text-secondary)]">
-            {t('archDistinctionBody')}
-          </p>
-        </div>
-      </section>
-
-      {/* Memory Suite Section 2: Bounded 500-Session Recall & Paraphrase Gap */}
+      {/* Memory Suite: LongMemEval-S (N = 500 + 20 unseen) & LoCoMo */}
       <section
         id="memory"
-        className="scroll-mt-32 border-y border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] py-14 sm:py-16"
+        className="scroll-mt-32 border-b border-[var(--color-border-primary)] bg-[var(--color-background-primary)] py-14 sm:py-16"
       >
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
+        <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
+          <h2 className="m-0 text-[24px] lg:text-[28px] font-semibold leading-[1.25] text-[var(--color-text-primary)]">
             {t('memoryHeading')}
           </h2>
-          <p className="mt-4 max-w-3xl text-[18px] leading-[1.68] text-[var(--color-text-secondary)]">
+          <p className="m-0 mt-3 max-w-3xl text-[18px] leading-[1.6] text-[var(--color-text-secondary)]">
             {t('memoryLead')}
           </p>
 
-          <div className="mt-7 grid grid-cols-1 gap-4 md:grid-cols-3">
-            <div className="rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-5">
-              <div className="brand-gradient-text text-2xl font-extrabold">93.3% (28/30)</div>
-              <div className="mt-1 text-[16px] font-bold text-[var(--color-text-primary)]">{t('memoryCard1Title')}</div>
-              <p className="mt-2 text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">{t('memoryCard1Body')}</p>
-            </div>
-            <div className="rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-5">
-              <div className="brand-gradient-text text-2xl font-extrabold">4.65× Faster</div>
-              <div className="mt-1 text-[16px] font-bold text-[var(--color-text-primary)]">{t('memoryCard2Title')}</div>
-              <p className="mt-2 text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">{t('memoryCard2Body')}</p>
-            </div>
-            <div className="rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-5">
-              <div className="brand-gradient-text text-2xl font-extrabold">+35.4 / +50 pts</div>
-              <div className="mt-1 text-[16px] font-bold text-[var(--color-text-primary)]">{t('memoryCard3Title')}</div>
-              <p className="mt-2 text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">{t('memoryCard3Body')}</p>
+          {/* Published LongMemEval-S (N = 500) Scores Across Vendors (including higher peer scores) */}
+          <div className="mt-8">
+            <h3 className="m-0 text-[20px] font-semibold text-[var(--color-text-primary)]">
+              Published LongMemEval-S (500-question) scores across vendors
+            </h3>
+            <p className="m-0 mt-2 max-w-3xl text-[16px] leading-[1.55] text-[var(--color-text-secondary)]">
+              Four vendors publish higher LongMemEval-S scores on their own setups: agentmemory
+              (96.2% on Claude Opus 4.6), Mem0&apos;s hosted platform (94.4%), Supermemory (94.0%;
+              91.4% on gpt-6.2-sol), and Mastra Observational Memory (93.6% per-question, 468/500;
+              94.87% unweighted 6-category mean on gpt-5-mini). Every row below names its answer
+              model and aggregation method.
+            </p>
+
+            <div className="mt-4">
+              <HorizontalScrollStrip
+                ariaLabel="Published LongMemEval-S 500-question scores across vendors"
+                scrollClassName="rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)]"
+              >
+                <table className="w-full min-w-[780px] border-collapse text-left text-[15px]">
+                  <thead>
+                    <tr className="border-b border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)]">
+                      <th scope="col" className="px-4 py-3 font-semibold text-[var(--color-text-primary)]">System</th>
+                      <th scope="col" className="px-4 py-3 font-semibold text-[var(--color-text-primary)]">Accuracy</th>
+                      <th scope="col" className="px-4 py-3 font-semibold text-[var(--color-text-primary)]">Answer model</th>
+                      <th scope="col" className="px-4 py-3 font-semibold text-[var(--color-text-primary)]">Notes</th>
+                      <th scope="col" className="px-4 py-3 font-semibold text-[var(--color-text-primary)]">Source</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--color-border-primary)]">
+                    {PUBLISHED_LONGMEMEVAL_S_SCORES.map((entry) => (
+                      <tr
+                        key={entry.id}
+                        className={entry.isAgentos ? 'bg-[var(--color-background-tertiary)]/50' : undefined}
+                      >
+                        <th scope="row" className="px-4 py-3 font-semibold text-[var(--color-text-primary)]">
+                          {entry.system}
+                        </th>
+                        <td className="px-4 py-3 font-mono font-semibold text-[var(--color-text-primary)] tabular-nums">
+                          {entry.accuracyLabel}
+                        </td>
+                        <td className="px-4 py-3 text-[var(--color-text-secondary)]">
+                          {entry.answerModel}
+                        </td>
+                        <td className="px-4 py-3 text-[14px] text-[var(--color-text-secondary)]">
+                          {entry.setupNote}
+                        </td>
+                        <td className="px-4 py-3 whitespace-nowrap">
+                          <a
+                            href={entry.sourceHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 font-mono text-[14px] text-[var(--color-text-link)] hover:underline"
+                          >
+                            <span>{entry.sourceLabel}</span>
+                            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                          </a>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </HorizontalScrollStrip>
             </div>
           </div>
 
-          {/* Full N = 500 LongMemEval-S Evaluation Breakdown */}
-          <div className="mt-10">
-            <h3 className="text-2xl font-bold text-[var(--color-text-primary)]">
-              {t('lme500Heading')}
-            </h3>
-            <p className="mt-2.5 max-w-3xl text-[16px] leading-relaxed text-[var(--color-text-secondary)]">
-              {t('lme500Lead')}
-            </p>
+          {/* Folded 20-question unseen 4-library table */}
+          <details className="mt-8 rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-5 group">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-[16px] font-semibold text-[var(--color-text-primary)]">
+              <span>How this was measured: 20 unseen 50-session questions across four libraries</span>
+              <span aria-hidden="true" className="font-mono text-[18px] text-[var(--color-text-secondary)] transition-transform duration-[120ms] group-open:rotate-45">+</span>
+            </summary>
+            <div className="mt-4">
+              <HorizontalScrollStrip
+                ariaLabel="Unseen LongMemEval-S framework comparison table"
+                scrollClassName="rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-card)]"
+              >
+                <table className="w-full min-w-[820px] border-collapse text-left text-[15px]">
+                  <thead>
+                    <tr className="border-b border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)]">
+                      <th className="px-4 py-3 font-semibold text-[var(--color-text-primary)]">{t('compColFramework')}</th>
+                      <th className="px-4 py-3 font-semibold text-[var(--color-text-primary)]">{t('compColAccuracy')}</th>
+                      <th className="px-4 py-3 font-semibold text-[var(--color-text-primary)]">{t('compColCi')}</th>
+                      <th className="px-4 py-3 font-semibold text-[var(--color-text-primary)]">{t('compColLatency')}</th>
+                      <th className="px-4 py-3 font-semibold text-[var(--color-text-primary)]">{t('compColCost')}</th>
+                      <th className="px-4 py-3 font-semibold text-[var(--color-text-primary)]">{t('compColSummary')}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--color-border-primary)]">
+                    {COMPETITOR_LME_ROWS.map((row) => (
+                      <tr key={row.system} className="align-top">
+                        <td className="px-4 py-3 font-semibold text-[var(--color-text-primary)] whitespace-nowrap">
+                          {row.system}
+                        </td>
+                        <td className="px-4 py-3 whitespace-nowrap">
+                          <span className="font-semibold text-[var(--color-text-primary)]">{row.accuracy}</span>{' '}
+                          <span className="text-[14px] text-[var(--color-text-secondary)]">({row.cases})</span>
+                        </td>
+                        <td className="px-4 py-3 font-mono text-[14px] text-[var(--color-text-secondary)] whitespace-nowrap">
+                          {row.wilsonCi}
+                        </td>
+                        <td className="px-4 py-3 font-mono text-[14.5px] text-[var(--color-text-primary)] whitespace-nowrap">
+                          {row.latency}
+                        </td>
+                        <td className="px-4 py-3 font-mono text-[14.5px] text-[var(--color-text-primary)] whitespace-nowrap">
+                          {row.costPerCase}
+                        </td>
+                        <td className="px-4 py-3 text-[14.5px] text-[var(--color-text-secondary)]">
+                          {t(row.summaryKey)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </HorizontalScrollStrip>
+              <div className="mt-3 text-[14px]">
+                <a
+                  href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-unseen-vendor-head2head.json"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 font-mono font-semibold text-[var(--color-text-link)] hover:underline"
+                >
+                  <span>longmemeval-s-unseen-vendor-head2head.json</span>
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+          </details>
+
+          {/* Folded AgentOS N = 500 internal reader breakdown */}
+          <details className="mt-6 rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-5 group">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3">
+              <div>
+                <h3 className="m-0 text-lg font-semibold text-[var(--color-text-primary)]">
+                  {t('lme500Heading')}
+                </h3>
+                <p className="m-0 mt-1 max-w-3xl text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
+                  {t('lme500Lead')}
+                </p>
+              </div>
+              <span aria-hidden="true" className="font-mono text-[18px] text-[var(--color-text-secondary)] transition-transform duration-[120ms] group-open:rotate-45">+</span>
+            </summary>
 
             <div className="mt-5">
               <HorizontalScrollStrip
@@ -2000,30 +1889,21 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                 </a>
               </div>
             </div>
-          </div>
+          </details>
 
           {/* Matched 4-Library LoCoMo Head-to-Head & Judge-FPR Audit (text-embedding-3-small) */}
-          <div id="locomo" className="mt-10 scroll-mt-32">
-            <div className="flex flex-wrap items-start justify-between gap-3">
+          <details id="locomo" className="mt-6 scroll-mt-32 rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-5 group">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3">
               <div>
-                <h3 className="text-2xl font-bold text-[var(--color-text-primary)]">
+                <h3 className="m-0 text-lg font-semibold text-[var(--color-text-primary)]">
                   {t('locomoHeading')}
                 </h3>
-                <p className="mt-2.5 max-w-3xl text-[16px] leading-relaxed text-[var(--color-text-secondary)]">
+                <p className="m-0 mt-1 max-w-3xl text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
                   {t('locomoLead')}
                 </p>
               </div>
-              <a
-                href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/locomo-vendor-head2head.json"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg border border-cyan-500/35 bg-cyan-500/10 px-3 py-1.5 font-mono text-[14px] font-semibold text-cyan-900 dark:text-cyan-300 hover:brightness-110"
-              >
-                <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>locomo-vendor-head2head.json</span>
-                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-              </a>
-            </div>
+              <span aria-hidden="true" className="font-mono text-[18px] text-[var(--color-text-secondary)] transition-transform duration-[120ms] group-open:rotate-45">+</span>
+            </summary>
 
             <div className="mt-5">
               <HorizontalScrollStrip
@@ -2078,44 +1958,17 @@ export default async function EvalsPage({ params: { locale } }: Props) {
               <p className="mt-3 text-[14px] leading-relaxed text-[var(--color-text-secondary)]">
                 {t('locomoFootnote')}
               </p>
+              <a
+                href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/locomo-vendor-head2head.json"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2 inline-flex items-center gap-1.5 font-mono text-[14px] font-semibold text-[var(--color-text-link)] hover:underline"
+              >
+                <span>locomo-vendor-head2head.json</span>
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
             </div>
-          </div>
-
-          <div className="mt-9 space-y-6">
-            <figure className="mx-auto max-w-[792px] overflow-hidden rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] shadow-xl">
-              <div className="bg-[#F8FAFC] dark:bg-[#0B0F19] p-3 sm:p-4">
-                <ThemedBlogVisual
-                  src="/blog/visuals/memory-recall-journey.svg"
-                  width={760}
-                  height={360}
-                  loading="lazy"
-                  alt={t('visualMemoryAlt')}
-                  className="h-auto w-full rounded-xl"
-                />
-              </div>
-              <figcaption className="border-t border-[var(--color-border-subtle)] px-5 py-4 text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
-                <strong className="text-[var(--color-text-primary)]">{t('visualMemoryCaptionTitle')}</strong>{' '}
-                {t('visualMemoryCaptionBody')}
-              </figcaption>
-            </figure>
-
-            <figure className="mx-auto max-w-[792px] overflow-hidden rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] shadow-xl">
-              <div className="bg-[#F8FAFC] dark:bg-[#0B0F19] p-3 sm:p-4">
-                <ThemedBlogVisual
-                  src="/blog/visuals/persona-paraphrase-gap.svg"
-                  width={760}
-                  height={340}
-                  loading="lazy"
-                  alt={t('visualParaphraseAlt')}
-                  className="h-auto w-full rounded-xl"
-                />
-              </div>
-              <figcaption className="border-t border-[var(--color-border-subtle)] px-5 py-4 text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
-                <strong className="text-[var(--color-text-primary)]">{t('visualParaphraseCaptionTitle')}</strong>{' '}
-                {t('visualParaphraseCaptionBody')}
-              </figcaption>
-            </figure>
-          </div>
+          </details>
         </div>
       </section>
     </>
@@ -2123,98 +1976,27 @@ export default async function EvalsPage({ params: { locale } }: Props) {
 
   const personasPanel = (
     <>
-      {/* Personas Suite Section 1: 3-Tier GMI Production Sizing Ladder */}
+      {/* Personas Suite Section 1 (#sizing forwards to /gmi/#sizing per DECISIONS.md 5.4) */}
       <section
         id="sizing"
-        className="scroll-mt-32 border-b border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] py-14 sm:py-16"
+        className="scroll-mt-32 border-b border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] py-10"
       >
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
+        <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-4 px-4 sm:px-6">
+          <div className="max-w-3xl">
+            <h2 className="m-0 text-[22px] font-semibold text-[var(--color-text-primary)]">
               {t('sizingHeading')}
             </h2>
-            <a
-              href={`${prefix}/gmi/`}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-violet-500/35 bg-violet-500/10 px-3.5 py-2 text-sm font-semibold text-violet-700 dark:text-violet-300 hover:brightness-110 transition-all"
-            >
-              <Brain className="h-4 w-4" aria-hidden="true" />
-              <span>{t('ctaGmiArch')}</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </a>
+            <p className="m-0 mt-1 text-[16px] leading-[1.55] text-[var(--color-text-secondary)]">
+              The three-tier monthly cost and memory sizing ladder lives on the Personas and memory page.
+            </p>
           </div>
-          <p className="mt-4 max-w-3xl text-[18px] leading-[1.68] text-[var(--color-text-secondary)]">
-            {t('sizingLead')}
-          </p>
-
-          <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
-            {SIZING_TIERS.map((tier) => (
-              <div
-                key={tier.nameKey}
-                className={`flex flex-col justify-between rounded-2xl border p-6 ${
-                  tier.highlight
-                    ? 'border-emerald-500/45 bg-[linear-gradient(160deg,rgba(16,185,129,0.09)_0%,rgba(14,116,144,0.06)_100%)] shadow-lg'
-                    : 'border-[var(--color-border-subtle)] bg-[var(--color-background-card)]'
-                }`}
-              >
-                <div>
-                  <div className="flex items-baseline justify-between gap-2">
-                    <h3 className="text-[20px] font-bold text-[var(--color-text-primary)]">
-                      {t(tier.nameKey)}
-                    </h3>
-                    <span className="brand-gradient-text text-[17px] font-extrabold tracking-tight">
-                      {tier.budget}
-                    </span>
-                  </div>
-                  <p className="mt-3 text-[15px] font-semibold text-[var(--color-text-link)]">
-                    {t(tier.stackKey)}
-                  </p>
-                  <p className="mt-2.5 text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
-                    {t(tier.detailKey)}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-7 flex flex-wrap items-center gap-3">
-            <a
-              href="https://docs.agentos.sh/benchmarks/personas"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[linear-gradient(135deg,#0e7490_0%,#6d28d9_52%,#a21caf_100%)] px-5 py-2.5 text-[15px] font-semibold text-white border border-white/15 hover:brightness-110 transition-all"
-            >
-              <FlaskConical className="h-4 w-4" aria-hidden="true" />
-              <span>{t('sizingCtaDocs')}</span>
-              <ExternalLink className="h-4 w-4" aria-hidden="true" />
-            </a>
-            <a
-              href={`${prefix}/blog/ai-persona-continuity-paraphrase-recall-benchmark/`}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.16] bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
-            >
-              <BookOpen className="h-4 w-4 text-[var(--color-text-link)]" aria-hidden="true" />
-              <span>{t('ctaPersonaBenchmark')}</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </a>
-            <a
-              href="https://frame.dev/blog/why-ai-memory-stacks-fail-false-premise-sycophancy"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.16] bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
-            >
-              <span>{t('ctaFrameMethodology')}</span>
-              <ExternalLink className="h-4 w-4" aria-hidden="true" />
-            </a>
-            <a
-              href="https://github.com/framerslab/agentos-bench/tree/master/src/benchmarks/persona"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.16] bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-[15px] font-semibold font-mono text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
-            >
-              <Github className="h-4 w-4" aria-hidden="true" />
-              <span>src/benchmarks/persona</span>
-              <ExternalLink className="h-4 w-4" aria-hidden="true" />
-            </a>
-          </div>
+          <a
+            href={`${prefix}/gmi/#sizing`}
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-[4px] border border-[var(--ao-edge)] bg-[var(--color-background-primary)] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] transition-colors duration-[120ms] hover:border-[var(--color-accent-primary)]"
+          >
+            <span>Open the GMI sizing ladder</span>
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </a>
         </div>
       </section>
 
@@ -2395,376 +2177,98 @@ export default async function EvalsPage({ params: { locale } }: Props) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
 
-      {/* Hero & Executive Summary */}
-      <section className="relative border-b border-[var(--color-border-subtle)] pt-24 pb-12 sm:pt-28 sm:pb-14">
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(ellipse 75% 55% at 50% 0%, rgba(14,116,144,0.16) 0%, rgba(109,40,217,0.10) 48%, transparent 78%)',
-          }}
-          aria-hidden="true"
-        />
+      <CapabilityStrip active="evals" />
 
-        <div className="relative z-10 mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <h1 className="text-4xl font-extrabold tracking-tight text-[var(--color-text-primary)] sm:text-5xl lg:text-[54px] leading-[1.08]">
+      {/* Hero */}
+      <section className="border-b border-[var(--color-border-primary)] pt-12 pb-12 sm:pt-16 sm:pb-14">
+        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
+          <h1 className="max-w-[30ch] text-[34px] font-bold tracking-[-0.025em] text-[var(--color-text-primary)] sm:text-[46px] leading-[1.12]">
             {t('heroTitle')}
           </h1>
-          <p className="mt-5 max-w-3xl text-[18px] sm:text-[19px] leading-[1.68] text-[var(--color-text-secondary)]">
+          <p className="mt-5 max-w-[66ch] text-[18px] sm:text-[19px] leading-[1.65] text-[var(--color-text-secondary)]">
             {t('heroLead')}
           </p>
 
-          {/* Single-row Action Strip with L/R arrows on overflow */}
-          <div className="mt-7">
-            <HorizontalScrollStrip ariaLabel="Evaluation repository and docs links" scrollClassName="pb-1">
-              <div className="flex flex-nowrap items-center gap-3">
-                <a
-                  href="https://github.com/framerslab/agentos-bench"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg bg-[linear-gradient(135deg,#0e7490_0%,#6d28d9_52%,#a21caf_100%)] px-5 py-2.5 text-[15px] font-semibold text-white border border-white/15 shadow-[0_4px_18px_rgba(109,40,217,0.30)] hover:brightness-110 transition-all"
-                >
-                  <Github className="h-4 w-4" aria-hidden="true" />
-                  <span>{t('ctaBenchRepo')}</span>
-                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                </a>
-                <a
-                  href={`${prefix}/anti-gaslighting/`}
-                  className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-emerald-400 transition-colors"
-                >
-                  <ShieldCheck className="h-4 w-4 text-emerald-500" aria-hidden="true" />
-                  <span>{t('ctaWhatIsGaslighting')}</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </a>
-                <a
-                  href={`${prefix}/blog/active-false-premise-contradiction-guardrail-agentos/`}
-                  className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.16] bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
-                >
-                  <BookOpen className="h-4 w-4 text-[var(--color-text-link)]" aria-hidden="true" />
-                  <span>{t('ctaWhyGaslightingHappens')}</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </a>
-                <a
-                  href={`${prefix}/blog/open-anti-gaslighting-benchmark-ai-agents/`}
-                  className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.16] bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
-                >
-                  <FlaskConical className="h-4 w-4 text-[var(--color-text-link)]" aria-hidden="true" />
-                  <span>{t('ctaOpenGaslightingBenchmark')}</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </a>
-                <a
-                  href={`${prefix}/blog/ai-persona-continuity-paraphrase-recall-benchmark/`}
-                  className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.16] bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
-                >
-                  <BookOpen className="h-4 w-4 text-[var(--color-text-link)]" aria-hidden="true" />
-                  <span>{t('ctaPersonaBenchmark')}</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </a>
-                <a
-                  href={`${prefix}/gmi/`}
-                  className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.16] bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
-                >
-                  <Brain className="h-4 w-4 text-[var(--color-text-link)]" aria-hidden="true" />
-                  <span>{t('ctaGmiArch')}</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </a>
-                <a
-                  href="https://docs.agentos.sh/benchmarks"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.16] bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
-                >
-                  <BookOpen className="h-4 w-4 text-[var(--color-text-link)]" aria-hidden="true" />
-                  <span>{t('ctaDocs')}</span>
-                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                </a>
-              </div>
-            </HorizontalScrollStrip>
+          <div className="mt-7 flex flex-wrap items-center gap-3">
+            <a
+              href="#competitors"
+              className="btn-primary inline-flex min-h-[42px] items-center gap-2 rounded px-4 py-2 text-[15px] font-semibold"
+            >
+              <span>{t('heroPrimaryCta')}</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+            <a
+              href="https://github.com/framerslab/agentos-bench"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-secondary inline-flex min-h-[42px] items-center gap-2 rounded px-4 py-2 text-[15px] font-semibold"
+            >
+              <Github className="h-4 w-4" aria-hidden="true" />
+              <span>{t('heroSecondaryCta')}</span>
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+            <a
+              href={`${prefix}/anti-gaslighting/`}
+              className="inline-flex min-h-[42px] items-center gap-1.5 px-2 py-2 text-[15px] font-semibold text-[var(--color-text-link)] hover:underline underline-offset-4"
+            >
+              <span>{t('ctaWhatIsGaslighting')}</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
           </div>
 
-          {/* 4 Headline Metric Cards */}
-          <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {HEADLINE_METRICS.map((item) => (
-              <div
-                key={item.labelKey}
-                className="flex flex-col justify-between rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-5"
-              >
-                <div>
-                  <div className="brand-gradient-text text-2xl font-extrabold tracking-tight">
-                    {item.value}
-                  </div>
-                  <div className="mt-1.5 text-[16px] font-bold text-[var(--color-text-primary)]">
-                    {t(item.labelKey)}
-                  </div>
-                  <p className="mt-2 text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">
-                    {t(item.detailKey)}
-                  </p>
-                </div>
-                <div className="mt-4 flex flex-col gap-1.5 pt-2 border-t border-[var(--color-border-subtle)]/70">
-                  <a
-                    href={`${prefix}${item.primaryLinkPath}`}
-                    className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[var(--color-text-link)] hover:underline"
-                  >
-                    <span>{t(item.primaryLinkKey)}</span>
-                    <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  </a>
-                  {item.secondaryLinkPath && item.secondaryLinkKey && (
-                    <a
-                      href={`${prefix}${item.secondaryLinkPath}`}
-                      className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[var(--color-text-secondary)] hover:text-[var(--color-text-link)] hover:underline"
-                    >
-                      <span>{t(item.secondaryLinkKey)}</span>
-                      <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    </a>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
+          <p className="mt-4 max-w-[70ch] text-[15px] leading-[1.6] text-[var(--color-text-muted)]">
+            {t('heroRerunDisclosure')}
+          </p>
 
-          {/* Two Open-Source Benchmark Suites We Built */}
-          <div className="mt-8 rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-6 shadow-sm">
-            <div className="flex flex-wrap items-baseline justify-between gap-3">
-              <h2 className="text-xl font-bold text-[var(--color-text-primary)] sm:text-2xl">
-                {t('openSuitesHeading')}
-              </h2>
-              <div className="flex flex-wrap items-center gap-3 text-[14px]">
-                <a
-                  href="https://github.com/framerslab/agentos-bench"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 font-mono font-semibold text-[var(--color-text-link)] hover:underline"
-                >
-                  <Github className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>framerslab/agentos-bench</span>
-                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
-                <a
-                  href="https://docs.agentos.sh/benchmarks"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 font-mono font-semibold text-[var(--color-text-secondary)] hover:text-[var(--color-text-link)] hover:underline"
-                >
-                  <span>docs.agentos.sh/benchmarks</span>
-                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
-              </div>
-            </div>
-            <p className="mt-2 max-w-3xl text-[15.5px] leading-relaxed text-[var(--color-text-secondary)]">
-              {t('openSuitesLead')}
-            </p>
-
-            <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-2">
-              {/* Suite 1: Anti-Gaslighting & Memory Poisoning */}
-              <div className="flex flex-col justify-between rounded-xl border border-emerald-500/35 bg-emerald-500/[0.05] dark:bg-emerald-400/[0.06] p-5">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-                    <h3 className="text-[16px] font-bold text-[var(--color-text-primary)]">
-                      {t('openSuite1Title')}
-                    </h3>
-                  </div>
-                  <p className="mt-2 text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">
-                    {t('openSuite1Body')}
-                  </p>
-                </div>
-                <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[var(--color-border-subtle)]/70 pt-3 text-[14px] font-semibold">
-                  <a
-                    href="https://github.com/framerslab/agentos-bench/tree/master/src/benchmarks/writeback"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-[var(--color-text-link)] hover:underline"
-                  >
-                    <span>{t('ctaHarnessSource')}</span>
-                    <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  </a>
-                  <a
-                    href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/cross-library-premise-guard.json"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-[var(--color-text-link)] hover:underline"
-                  >
-                    <span>{t('ctaResultsJson')}</span>
-                    <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  </a>
-                  <a
-                    href={`${prefix}/blog/open-anti-gaslighting-benchmark-ai-agents/`}
-                    className="inline-flex items-center gap-1.5 text-[var(--color-text-secondary)] hover:text-[var(--color-text-link)] hover:underline"
-                  >
-                    <span>{t('ctaEngineeringGuide')}</span>
-                    <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  </a>
-                  <a
-                    href="https://frame.dev/blog/designing-blind-benchmarks-for-false-premise-memory-poisoning"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-[var(--color-text-secondary)] hover:text-[var(--color-text-link)] hover:underline"
-                  >
-                    <span>{t('ctaResearchStudy')}</span>
-                    <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  </a>
-                </div>
-              </div>
-
-              {/* Suite 2: Multi-Session Persona Continuity & Paraphrase Recall */}
-              <div className="flex flex-col justify-between rounded-xl border border-violet-500/35 bg-violet-500/[0.05] dark:bg-violet-400/[0.06] p-5">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <Brain className="h-4 w-4 shrink-0 text-violet-600 dark:text-violet-400" aria-hidden="true" />
-                    <h3 className="text-[16px] font-bold text-[var(--color-text-primary)]">
-                      {t('openSuite2Title')}
-                    </h3>
-                  </div>
-                  <p className="mt-2 text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">
-                    {t('openSuite2Body')}
-                  </p>
-                </div>
-                <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[var(--color-border-subtle)]/70 pt-3 text-[14px] font-semibold">
-                  <a
-                    href="https://github.com/framerslab/agentos-bench/tree/master/src/benchmarks/persona"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-[var(--color-text-link)] hover:underline"
-                  >
-                    <span>{t('ctaHarnessSource')}</span>
-                    <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  </a>
-                  <a
-                    href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-anti-gaslighting-ablation.json"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-[var(--color-text-link)] hover:underline"
-                  >
-                    <span>{t('ctaResultsJson')}</span>
-                    <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  </a>
-                  <a
-                    href={`${prefix}/blog/ai-persona-continuity-paraphrase-recall-benchmark/`}
-                    className="inline-flex items-center gap-1.5 text-[var(--color-text-secondary)] hover:text-[var(--color-text-link)] hover:underline"
-                  >
-                    <span>{t('ctaEngineeringGuide')}</span>
-                    <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  </a>
-                  <a
-                    href="https://frame.dev/blog/evaluating-multi-session-ai-persona-continuity"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-[var(--color-text-secondary)] hover:text-[var(--color-text-link)] hover:underline"
-                  >
-                    <span>{t('ctaResearchStudy')}</span>
-                    <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Sibling Section: Standard Academic Memory Benchmarks */}
-          <div className="mt-5 rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] p-5 sm:p-6">
-            <div className="flex items-center gap-2">
-              <Database className="h-4 w-4 shrink-0 text-cyan-600 dark:text-cyan-400" aria-hidden="true" />
-              <h2 className="text-lg font-bold text-[var(--color-text-primary)] sm:text-xl">
-                {t('academicSuitesTitle')}
-              </h2>
-            </div>
-            <p className="mt-2 max-w-4xl text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">
-              {t('academicSuitesBody')}
-            </p>
-            <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[14px] font-semibold">
-              <a
-                href={`${prefix}/blog/four-agent-memory-systems-unseen-longmemeval/`}
-                className="inline-flex items-center gap-1.5 text-[var(--color-text-link)] hover:underline"
-              >
-                <span>{t('ctaFourSystemStudy')}</span>
-                <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              </a>
-              <a
-                href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-unseen-vendor-head2head.json"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-[var(--color-text-link)] hover:underline"
-              >
-                <span>{t('ctaResultsJson')}</span>
-                <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              </a>
-              <a
-                href="#locomo"
-                className="inline-flex items-center gap-1.5 text-[var(--color-text-link)] hover:underline"
-              >
-                <span>{t('ctaLocomoReceipt')}</span>
-                <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              </a>
-              <a
-                href="https://github.com/framerslab/agentos-bench/tree/master/src/benchmarks/longmemeval"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-[var(--color-text-secondary)] hover:text-[var(--color-text-link)] hover:underline"
-              >
-                <span>{t('ctaHarnessSource')}</span>
-                <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              </a>
-              <a
-                href="https://docs.agentos.sh/benchmarks"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-[var(--color-text-secondary)] hover:text-[var(--color-text-link)] hover:underline"
-              >
-                <span>{t('ctaDocs')}</span>
-                <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              </a>
-            </div>
-          </div>
-
-          {/* Leading 3-Panel Flagship Executive Comparison Visual */}
-          <figure className="mt-8 overflow-hidden rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] shadow-2xl">
-            <div className="bg-[#F8FAFC] dark:bg-[#0B0F19] p-3 sm:p-4">
-              <ThemedBlogVisual
-                src="/blog/visuals/agentos-flagship-comparison.svg"
-                width={1120}
-                height={640}
-                alt={t('flagshipAlt')}
-                className="h-auto w-full rounded-xl"
-              />
-            </div>
-            <figcaption className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border-subtle)] px-5 py-4 text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
-              <div>
-                <strong className="text-[var(--color-text-primary)]">{t('flagshipCaptionTitle')}</strong>{' '}
-                {t('flagshipCaptionBody')}
-              </div>
-              <a
-                href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/README.md"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex shrink-0 items-center gap-1.5 font-mono text-sm font-semibold text-[var(--color-text-link)] hover:underline"
-              >
-                <span>results/2026-12/README.md</span>
-                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-              </a>
-            </figcaption>
-          </figure>
-
-          {/* Forthcoming 2027 Research Paper Callout */}
-          <div className="mt-8 rounded-2xl border border-violet-500/35 dark:border-cyan-400/30 bg-[linear-gradient(135deg,rgba(109,40,217,0.10)_0%,rgba(14,116,144,0.08)_100%)] p-6">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2 text-[14px] font-bold uppercase tracking-wider text-[var(--color-text-link)]">
-                <FileText className="h-4 w-4" aria-hidden="true" />
-                <span>{t('paperBadge')}</span>
-              </div>
-              <span className="rounded-full border border-violet-400/40 dark:border-cyan-400/40 bg-violet-500/15 dark:bg-cyan-400/15 px-3 py-1 text-[14px] font-semibold text-[var(--color-text-primary)]">
-                {t('paperTag')}
-              </span>
-            </div>
-            <h2 className="mt-3 text-xl font-bold text-[var(--color-text-primary)] sm:text-2xl">
-              {t('paperTitle')}
-            </h2>
-            <p className="mt-2.5 max-w-3xl text-[16px] leading-relaxed text-[var(--color-text-secondary)]">
-              {t('paperSummary')}
-            </p>
-          </div>
+          <p className="mt-4 text-[14px] font-medium text-[var(--color-text-muted)]">
+            {t('heroTrustLine')}
+          </p>
         </div>
       </section>
 
-      {/* Focused 3-Suite Tab Switcher */}
+      {/* Opening Multi-Axis Comparison (#competitors) */}
+      <section
+        id="competitors"
+        className="border-b border-[var(--color-border-primary)] py-12 sm:py-14 scroll-mt-24"
+      >
+        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
+          <MultiAxisComparisonChart
+            heading={t('competitorsHeading')}
+            lead={t('competitorsLead')}
+          />
+
+          {/* Limits of These Measurements */}
+          <div className="mt-8 rounded border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-5 sm:p-6">
+            <h3 className="text-[18px] font-semibold text-[var(--color-text-primary)]">
+              {t('limitsHeading')}
+            </h3>
+            <ul className="mt-3 list-disc space-y-2 pl-5 text-[15px] leading-[1.65] text-[var(--color-text-secondary)]">
+              <li>{t('limitsItem1')}</li>
+              <li>{t('limitsItem2')}</li>
+              <li>{t('limitsItem3')}</li>
+              <li>{t('limitsFullContextNote')}</li>
+            </ul>
+          </div>
+
+          {/* Competitor Architecture Map (stays inside #competitors with no ID of its own) */}
+          <details className="mt-6 rounded border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-4 sm:p-5 group">
+            <summary className="cursor-pointer text-[16px] font-semibold text-[var(--color-text-primary)] hover:text-[var(--color-text-link)]">
+              {t('competitorsVisualCaption')}
+            </summary>
+            <figure className="mt-4 overflow-hidden rounded border border-[var(--color-border-primary)] bg-[var(--color-background-card)] p-3">
+              <ThemedBlogVisual
+                src="/blog/visuals/competitor-architecture-map.svg"
+                width={1080}
+                height={520}
+                alt={t('competitorsVisualAlt')}
+                className="h-auto w-full rounded"
+              />
+            </figure>
+          </details>
+        </div>
+      </section>
+
+      {/* 3-Suite Detail Switcher */}
       <EvalsSuiteTabs
         locale={locale}
         tabGuardrailLabel={t('suiteTabGuardrail')}
@@ -2777,7 +2281,11 @@ export default async function EvalsPage({ params: { locale } }: Props) {
         personasPanel={personasPanel}
       />
 
-      <CTASection />
+      <section className="border-t border-[var(--color-border-primary)] py-12 sm:py-14">
+        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
+          <HomeBottomInstallRow />
+        </div>
+      </section>
     </div>
   );
 }

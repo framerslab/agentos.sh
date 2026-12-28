@@ -18,19 +18,18 @@ const SiteHeaderDynamic = dynamic(
   { 
     ssr: true,
     loading: () => (
-      <header className="sticky top-0 z-50 w-full border-b border-[var(--color-border-subtle)] bg-[var(--color-background-primary)] backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <header className="fixed top-0 z-50 w-full border-b border-[var(--color-border-primary)] bg-[var(--color-background-primary)]">
+        <div className="mx-auto flex h-[52px] min-[600px]:h-14 max-w-[1200px] items-center justify-between px-4 sm:px-6">
           <div className="flex items-center gap-2">
-            <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-violet-500 to-cyan-500 animate-pulse" />
-            <div className="h-5 w-24 rounded bg-[var(--color-background-secondary)] animate-pulse" />
+            <div className="h-7 w-32 rounded bg-[var(--color-background-tertiary)] animate-pulse" />
           </div>
-          <div className="hidden lg:flex items-center gap-6">
-            {[1, 2, 3, 4].map(i => (
-              <div key={i} className="h-4 w-16 rounded bg-[var(--color-background-secondary)] animate-pulse" />
+          <div className="hidden min-[1120px]:flex items-center gap-4">
+            {[1, 2, 3, 4, 5].map(i => (
+              <div key={i} className="h-4 w-14 rounded bg-[var(--color-background-tertiary)] animate-pulse" />
             ))}
           </div>
-          <div className="flex items-center gap-2">
-            <div className="h-9 w-9 rounded-full bg-[var(--color-background-secondary)] animate-pulse" />
+          <div className="flex items-center gap-1.5">
+            <div className="h-8 w-8 rounded-[4px] bg-[var(--color-background-tertiary)] animate-pulse" />
           </div>
         </div>
       </header>
@@ -202,7 +201,7 @@ export default async function LocaleLayout({
               '@type': 'SoftwareApplication',
               name: 'AgentOS',
               alternateName: ['AgentOS Framework', 'AgentOS Runtime', 'AgentOS by Frame'],
-              description: 'Open-source TypeScript AI agent framework. Build autonomous agents with cognitive memory, runtime tool generation, multi-agent orchestration, multimodal RAG, voice pipelines, and 14 LLM providers.',
+              description: 'Open-source TypeScript AI agent framework. Build agents that remember past chats, check what was said before agreeing, write tools, and work in teams across 15 LLM providers.',
               url: 'https://agentos.sh',
               applicationCategory: 'DeveloperApplication',
               applicationSubCategory: 'AI Agent Framework',
@@ -228,18 +227,19 @@ export default async function LocaleLayout({
               screenshot: 'https://agentos.sh/og-image-v2.png',
               featureList: [
                 'TypeScript-first AI agent framework',
-                'Multi-agent orchestration with 6 collaboration strategies',
-                'Cognitive memory with Ebbinghaus decay and reconsolidation',
-                'Runtime tool generation: agents write their own functions mid-task',
-                'Specialist spawning: spawn_specialist mints new agents at runtime',
+                'Multi-agent orchestration with 7 collaboration strategies',
+                'Cognitive memory with SQLite or Postgres storage',
+                'Premise check against earlier chats before agreeing',
+                'Runtime tool generation: agents write JavaScript functions during a run',
+                'Specialist spawning: spawn_specialist adds agents while work is under way',
                 'Multimodal RAG (text, images, audio)',
-                '14 LLM providers (OpenAI, Anthropic, Google Gemini, Ollama, OpenRouter and more)',
+                '15 LLM providers (OpenAI, Anthropic, Google Gemini, Ollama, OpenRouter and more)',
                 '37 channel adapters (Telegram, WhatsApp, Discord, Slack)',
                 'Opt-in guardrail packs: PII redaction, content moderation, grounding checks',
                 'HEXACO personality system',
                 'Voice pipeline (STT, TTS, VAD)',
                 '88 curated skills and 100+ curated extensions',
-                'Self-hostable, production-ready, Apache 2.0',
+                'Self-hostable, Apache-2.0',
               ],
               sameAs: [
                 'https://github.com/framerslab/agentos',
@@ -319,20 +319,33 @@ export default async function LocaleLayout({
             theme reactive to subsequent toggles. The old 'theme'
             localStorage key is no longer used. */}
 
-        {/* Scroll to hash target after lazy sections mount */}
+        {/* Scroll to hash target (and auto-open ancestor <details> folds) */}
         <script
           dangerouslySetInnerHTML={{
             __html: `
               try {
-                if (window.location.hash) {
-                  var id = window.location.hash.slice(1);
+                function openAndScrollHash() {
+                  if (!window.location.hash) return false;
+                  var raw = window.location.hash.slice(1);
+                  if (!raw || raw.indexOf('=') !== -1) return false;
+                  var el = document.getElementById(raw);
+                  if (!el) return false;
+                  var cur = el;
+                  while (cur && cur !== document.body) {
+                    if (cur.tagName === 'DETAILS') cur.open = true;
+                    cur = cur.parentElement;
+                  }
+                  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                  el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+                  return true;
+                }
+                if (window.location.hash && !openAndScrollHash()) {
                   var attempts = 0;
                   var poll = setInterval(function() {
-                    var el = document.getElementById(id);
-                    if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); clearInterval(poll); }
-                    if (++attempts >= 20) clearInterval(poll);
+                    if (openAndScrollHash() || ++attempts >= 15) clearInterval(poll);
                   }, 200);
                 }
+                window.addEventListener('hashchange', openAndScrollHash);
               } catch(e) {}
             `
           }}
@@ -340,88 +353,91 @@ export default async function LocaleLayout({
 
         <main id="main-content" tabIndex={-1} className="focus:outline-none scroll-mt-24">{children}</main>
         <ScrollToTopButton />
-        <footer className="border-t border-purple-200/30 dark:border-purple-500/20 bg-gradient-to-br from-white/90 via-purple-50/30 to-pink-50/30 dark:from-black/80 dark:via-purple-950/40 dark:to-pink-950/40 backdrop-blur-lg py-12">
-          <div className="mx-auto w-full max-w-6xl px-6">
-            <div className="grid md:grid-cols-4 gap-8 mb-8">
-              <div>
-                <h3 className="font-bold text-text-primary mb-3">AgentOS</h3>
-                <p className="text-sm text-text-secondary mb-3">
-                  {tFooter('tagline')}
-                </p>
-                <div className="flex gap-3">
-                  <a href="https://github.com/framerslab" target="_blank" rel="noopener noreferrer" className="text-text-secondary hover:text-accent-primary transition-colors" aria-label="FramersLab on GitHub">
-                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
-                    <span className="sr-only">GitHub</span>
-                  </a>
-                  <a href="https://www.linkedin.com/company/framerslab/" target="_blank" rel="noopener noreferrer" className="text-text-secondary hover:text-accent-primary transition-colors" aria-label="Framers Lab on LinkedIn">
-                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
-                    <span className="sr-only">LinkedIn</span>
-                  </a>
-                  <a href="https://twitter.com/framerslab" target="_blank" rel="noopener noreferrer" className="text-text-secondary hover:text-accent-primary transition-colors" aria-label="FramersLab on Twitter">
-                    <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/></svg>
-                    <span className="sr-only">Twitter</span>
-                  </a>
-                </div>
-              </div>
-              <div>
-                <h3 className="font-bold text-text-primary mb-3">{tFooter('resources')}</h3>
-                <ul className="space-y-2 text-sm">
-                  <li><a href="https://docs.agentos.sh" target="_blank" rel="noopener noreferrer" className="text-text-secondary hover:text-accent-primary transition-colors">{tFooter('docsGuides')}</a></li>
-                  <li><a href="https://docs.agentos.sh/api" target="_blank" rel="noopener noreferrer" className="text-text-secondary hover:text-accent-primary transition-colors">{tFooter('apiReferenceTSDoc')}</a></li>
-                  <li><a href={locale === 'en' ? '/gmi/' : `/${locale}/gmi/`} className="text-text-secondary hover:text-accent-primary transition-colors">{tNav('gmis')}</a></li>
-                  <li><a href="https://guards.md/" target="_blank" rel="noopener noreferrer" className="text-text-secondary hover:text-accent-primary transition-colors">{tFooter('guardsStandard')}</a></li>
-                  <li><a href={locale === 'en' ? '/anti-gaslighting/' : `/${locale}/anti-gaslighting/`} className="text-text-secondary hover:text-accent-primary transition-colors">{tFooter('antiGaslighting')}</a></li>
-                  <li><a href={locale === 'en' ? '/evals/' : `/${locale}/evals/`} className="text-text-secondary hover:text-accent-primary transition-colors">{tFooter('evals')}</a></li>
-                  <li><a href="https://docs.agentos.sh/benchmarks/gmi-vs-agent" target="_blank" rel="noopener noreferrer" className="text-text-secondary hover:text-accent-primary transition-colors">{tFooter('gmiVsAgentStudy')}</a></li>
-                  <li><a href={`/${locale}/guides`} className="text-text-secondary hover:text-accent-primary transition-colors">{tNav('guides') || 'Guides'}</a></li>
-                  <li><a href={`/${locale}/#code`} className="text-text-secondary hover:text-accent-primary transition-colors">{tFooter('examples')}</a></li>
-                  <li><a href="https://github.com/framerslab/agentos/releases" target="_blank" rel="noopener noreferrer" className="text-text-secondary hover:text-accent-primary transition-colors">{tFooter('releaseNotes')}</a></li>
-                  <li><a href="https://github.com/framerslab/agentos" target="_blank" rel="noopener noreferrer" className="text-text-secondary hover:text-accent-primary transition-colors">{tNav('github')}</a></li>
-                  <li><a href="https://wilds.ai/discord" target="_blank" rel="noopener noreferrer" className="text-text-secondary hover:text-accent-primary transition-colors">{tFooter('discord')}</a></li>
-                </ul>
-              </div>
-              <div>
-                <h3 className="font-bold text-text-primary mb-3">{tFooter('company')}</h3>
-                <ul className="space-y-2 text-sm">
-                  <li><a href="https://frame.dev" target="_blank" rel="noopener noreferrer" className="text-text-secondary hover:text-accent-primary transition-colors">Frame.dev</a></li>
-                  <li><a href="https://wilds.ai" target="_blank" rel="noopener noreferrer" className="text-text-secondary hover:text-accent-primary transition-colors">Wilds.ai</a></li>
-                  <li><a href="https://paracosm.agentos.sh" target="_blank" rel="noopener noreferrer" className="text-text-secondary hover:text-accent-primary transition-colors">Paracosm</a></li>
-                  <li><a href="https://wunderland.sh" target="_blank" rel="noopener noreferrer" className="text-text-secondary hover:text-accent-primary transition-colors">Wunderland</a></li>
-                  <li><a href={`/${locale}/about`} className="text-text-secondary hover:text-accent-primary transition-colors">{tNav('about')}</a></li>
-                  <li><a href={`/${locale}/faq`} className="text-text-secondary hover:text-accent-primary transition-colors">{tNav('faq')}</a></li>
-                  <li><a href={`/${locale}/contact`} className="text-text-secondary hover:text-accent-primary transition-colors">{tFooter('contact')}</a></li>
-                </ul>
-              </div>
-              <div>
-                <h3 className="font-bold text-text-primary mb-3">{tFooter('legal')}</h3>
-                <ul className="space-y-2 text-sm">
-                  <li><a href={`/${locale}/legal/terms`} className="text-text-secondary hover:text-accent-primary transition-colors">{tFooter('terms')}</a></li>
-                  <li><a href={`/${locale}/legal/privacy`} className="text-text-secondary hover:text-accent-primary transition-colors">{tFooter('privacy')}</a></li>
-                  <li><a href={`/${locale}/legal/security`} className="text-text-secondary hover:text-accent-primary transition-colors">Security</a></li>
-                  <li><a href={`/${locale}/legal/cookies`} className="text-text-secondary hover:text-accent-primary transition-colors">Cookies</a></li>
-                  <li><button type="button" data-analytics-choices className="text-text-secondary hover:text-accent-primary transition-colors">Analytics choices</button></li>
-                  <li><span className="text-text-secondary">{tFooter('license')}</span></li>
-                </ul>
-              </div>
-            </div>
-            <div className="pt-6 border-t border-purple-200/30 dark:border-purple-500/20 text-center">
-              <p className="text-text-secondary">{tFooter('copyright', { 
-                year: new Date().getFullYear() 
-              })}</p>
-              <p className="text-text-secondary text-sm mt-2">
-                {tFooter.rich('backedBy', {
-                  deepgramLink: (chunks: ReactNode) => (
-                    <a href="https://deepgram.com/startup-program" target="_blank" rel="noopener noreferrer" className="text-accent-primary hover:underline">
-                      {chunks}
-                    </a>
-                  ),
-                  nvidiaLink: (chunks: ReactNode) => (
-                    <a href="https://www.nvidia.com/en-us/startups/" target="_blank" rel="noopener noreferrer" className="text-accent-primary hover:underline">
-                      {chunks}
-                    </a>
-                  ),
-                })}
-              </p>
+        <footer className="border-t border-[var(--color-border-primary)] bg-[var(--color-background-primary)] py-10">
+          <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
+            <nav
+              aria-label="Footer navigation"
+              className="flex flex-wrap items-center gap-x-5 gap-y-2.5 text-[15px] text-[var(--color-text-secondary)]"
+            >
+              <a
+                href="https://docs.agentos.sh/"
+                className="hover:text-[var(--color-text-primary)] transition-colors duration-[120ms]"
+              >
+                Docs
+              </a>
+              <a
+                href="https://github.com/framerslab/agentos"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-[var(--color-text-primary)] transition-colors duration-[120ms]"
+              >
+                {tNav('github')}
+              </a>
+              <a
+                href="https://www.npmjs.com/package/@framers/agentos"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-[var(--color-text-primary)] transition-colors duration-[120ms]"
+              >
+                npm
+              </a>
+              <a
+                href="https://wilds.ai/discord"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-[var(--color-text-primary)] transition-colors duration-[120ms]"
+              >
+                {tFooter('discord')}
+              </a>
+              <a
+                href={locale === 'en' ? '/about/' : `/${locale}/about/`}
+                className="hover:text-[var(--color-text-primary)] transition-colors duration-[120ms]"
+              >
+                {tNav('about')}
+              </a>
+              <a
+                href={locale === 'en' ? '/contact/' : `/${locale}/contact/`}
+                className="hover:text-[var(--color-text-primary)] transition-colors duration-[120ms]"
+              >
+                {tFooter('contact')}
+              </a>
+              <a
+                href={locale === 'en' ? '/legal/terms/' : `/${locale}/legal/terms/`}
+                className="hover:text-[var(--color-text-primary)] transition-colors duration-[120ms]"
+              >
+                {tFooter('terms')}
+              </a>
+              <a
+                href={locale === 'en' ? '/legal/privacy/' : `/${locale}/legal/privacy/`}
+                className="hover:text-[var(--color-text-primary)] transition-colors duration-[120ms]"
+              >
+                {tFooter('privacy')}
+              </a>
+              <button
+                type="button"
+                data-analytics-choices
+                className="text-left hover:text-[var(--color-text-primary)] transition-colors duration-[120ms]"
+              >
+                {tFooter('cookieChoices')}
+              </button>
+              <a
+                href={locale === 'en' ? '/legal/security/' : `/${locale}/legal/security/`}
+                className="hover:text-[var(--color-text-primary)] transition-colors duration-[120ms]"
+              >
+                {tFooter('security')}
+              </a>
+            </nav>
+
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-[14px] text-[var(--color-text-secondary)]">
+              <p className="m-0">{tFooter('builtByLine')}</p>
+              <a
+                href="https://frame.dev"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[var(--color-text-link)] hover:underline underline-offset-4"
+              >
+                {tFooter('weAreFramers')}
+              </a>
             </div>
           </div>
         </footer>

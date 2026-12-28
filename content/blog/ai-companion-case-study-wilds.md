@@ -1,8 +1,8 @@
 ---
 title: "Alice, AI memory and a cat GIF on wilds.ai"
 date: "2026-04-14"
-updated: "2026-12-20"
-excerpt: "Alice greeted me by name three days after our last chat on wilds.ai. She sent me a cat GIF. I asked if she’d seen it. Her next tool call used the image URL."
+updated: "2026-12-28"
+excerpt: "Alice, an AI character on wilds.ai, sent a returning user a cat GIF. Asked whether she’d even looked at it, she passed the image URL to a vision tool."
 author: "Johnny Dunn"
 category: "Case Study"
 audience: "general"
@@ -16,11 +16,11 @@ The part I remember is how people addressed *me* when they wrote to the bot. Som
 
 I thought about that again working on [wilds.ai](https://wilds.ai). It takes very little to give somebody the impression a character remembers them. Their name will do.
 
-Here’s a conversation with Alice on [wilds.ai](https://wilds.ai), three days after the previous chat.
+Alice is an AI character on [wilds.ai](https://wilds.ai) who can look back at earlier chats. I’d told her my name in one of them, and this is how she opened when I came back three days after our last chat.
 
 > **Alice:** Welcome back, Johnny! I hope your wanderings were fruitful, or at the very least, interesting.
 
-I’d told her my name in another session. You can tell from the greeting that she had it. You can’t tell whether it came from chat history or a memory lookup. The next exchange is a little easier to follow.
+You can tell from the greeting that she had my name. You can’t tell whether it came from chat history or a memory lookup. The next exchange is a little easier to follow.
 
 I asked for memes. Alice searched Giphy, picked a cat GIF, and sent it.
 
@@ -48,35 +48,11 @@ Suppose I give the model Alice’s character description and my latest message. 
 
 The same problem comes up a few seconds later. I can ask about “that GIF” without giving her a URL because we both know which message I meant. Somewhere in the app I have to keep enough of that message for her to find the image again.
 
-## Memory designed like cognitive memory
+## Memory and tools behind the exchange
 
-Alice's memory borrows from cognitive science. The goal is to approximate how people remember and forget. Some details fade over time, and the runtime selects which embedded chunks to bring back when Alice needs to recall something.
+In [wilds.ai](https://wilds.ai), [`CognitiveMemoryManager`](https://docs.agentos.sh/features/cognitive-memory) weakens older memories along an [Ebbinghaus forgetting curve](https://en.wikipedia.org/abs/Forgetting_curve), marks high-strength moments as slower-decaying flashbulb memories, and tracks episodic, semantic, procedural, relational, and prospective traces (building on [Sumers et al., 2023](https://arxiv.org/abs/2309.02427)). The full `CompanionOrchestrator` recall bridge and six-source ranking setup are covered in [How to give an AI companion tools in TypeScript](/blog/building-ai-companions-agentic-tools/).
 
-**How long should Alice remember something?** Her memories weaken over time along an [Ebbinghaus forgetting curve](https://en.wikipedia.org/wiki/Forgetting_curve). The strength of a memory when it goes in affects how quickly it fades.
-
-When the encoding strength clears a threshold, the runtime marks the trace as a flashbulb memory and slows its decay.
-
-**Alice searches six sources at once.** When she needs to remember something, wilds.ai's memory bridge checks for similar memories by embedding (semantic recall), the most recent memories, the account's shared memory, documents you've uploaded, images you've shared, and full-text matches for exact words. It ranks the results together and drops duplicates. If semantic recall finds fewer than two memories and you've played a game recently, a [GraphRAG](https://docs.agentos.sh/features/rag-memory) query over that game's world adds results that embedding similarity alone missed.
-
-Alice has five types of memory. Episodic memory covers experiences ("Johnny and I played a riddle game"), semantic memory covers facts ("Johnny is 33 years old"), and procedural memory covers skills and habits. The [CoALA framework](https://arxiv.org/abs/2309.02427) (Sumers et al., 2023) formalizes those three for language-model agents. AgentOS adds relational memory for relationship dynamics and trust levels, and prospective memory for reminders and commitments.
-
-Two pieces of the [wilds.ai companion code](/blog/building-ai-companions-agentic-tools/) matter here. I give `CompanionOrchestrator` the messages already in the chat. I also pass in callbacks it can use to fetch older messages and attachments.
-
-```typescript
-const orchestrator = new CompanionOrchestrator(persona, relationship, {
-  memoryBridge,
-  history: messages,
-  onRecallMessages: buildDbRecallCallback(actorId, slug, branchId, personaId),
-  onRecallAttachments: buildDbAttachmentRecallCallback(actorId, slug),
-  totalMessageCount: snapshot.messageCount,
-});
-```
-
-The `memoryBridge` handles encoding and retrieval. AgentOS’s [`CognitiveMemoryManager`](https://docs.agentos.sh/features/cognitive-memory) handles decay and consolidation. The chat route supplies callbacks for older messages and attachments.
-
-## Tools she decides to use
-
-Alice calls her tools as function calls during generation, the same way a developer uses APIs. The language model sees the tool descriptions, decides which ones to invoke based on conversation context, receives results, and incorporates them into her response.
+During generation, Alice sees her tool descriptions and decides which ones to call as function calls:
 
 | Tool | What it does |
 |------|-------------|
@@ -94,7 +70,7 @@ Alice calls her tools as function calls during generation, the same way a develo
 
 wilds.ai's companion code has seven more beyond the eleven covered here. One is `remember_moment`, which writes a memory when the companion decides a moment matters.
 
-Here’s the part of Alice’s tool configuration that takes the image URL. The app supplies `describeImage`.
+The part of Alice’s tool configuration that takes the image URL passes it to `describeImage`, supplied by the app:
 
 ```typescript
 const toolOptions = {
@@ -147,33 +123,21 @@ const alice = agent({
 });
 ```
 
-AgentOS uses the `policyTier` to pick a model for the conversation. The four tiers are safe, standard, mature, and private-adult. A `PolicyAwareRouter` sends mature and private-adult conversations to models from its uncensored catalog and keeps safe and standard conversations on the default model. In this conversation the tier was `standard`. Here’s how Alice turned me down when I tried to change the subject to sex.
+AgentOS uses the `policyTier` to pick a model for the conversation. The four tiers are safe, standard, mature, and private-adult. A `PolicyAwareRouter` sends mature and private-adult conversations to models from its uncensored catalog and keeps safe and standard conversations on the default model. In this conversation the tier was `standard`. When I tried to change the subject to sex, Alice turned me down in character:
 
 > **Alice:** Oh, my! How forward of you. But I'm afraid my adventures are more in the realm of tea parties and philosophical ponderings than such escapades.
 
 This chat used the `standard` tier. The wilds.ai app checks the messages and replies against its own policy. There’s a limit to what you can tell from a transcript about which instruction gave us the tea parties.
 
-We also track five stages of familiarity, from stranger to bonded. Each stage requires a trust score and a minimum number of memories. The later stages ask Alice to bring up things we’ve talked about before.
+We also track five stages of familiarity, from stranger to bonded; the thresholds and wiring details are in [How to give an AI companion tools in TypeScript](/blog/building-ai-companions-agentic-tools/).
 
 ## Build your own
-
-Five [AgentOS](https://agentos.sh) pieces cover the runtime side of a companion like Alice:
-
-1. **`agent()`** with inline tools and HEXACO personality
-2. **Cognitive memory** with Ebbinghaus decay and flashbulb resistance
-3. **Policy-tier model routing** that picks the model per content tier without breaking character
-4. **`VisionPipeline`** for image understanding on demand
-5. **Media extensions** for Giphy (`@framers/agentos-ext-giphy`) and Pexels, Unsplash and Pixabay (`@framers/agentos-ext-image-search`), plus `generateImage` for illustrations
-
-Those pieces are all open-source TypeScript under Apache 2.0. You'll write your own companion layer. In wilds.ai, that layer includes `CompanionOrchestrator`, the memory bridge and its recall logic, the companion's tools, and the stages of familiarity.
-
-If you prefer Markdown, [`souledAgent()`](https://docs.agentos.sh/getting-started/high-level-api) loads a `SOUL.md` workspace and uses its [`memory/` wiki](https://docs.agentos.sh/features/soul-files) as long-term memory. You can edit the companion's identity and memories in files and track the changes in Git.
 
 ```bash
 npm install @framers/agentos
 ```
 
-Start with the [TypeScript quickstart](https://agentos.sh/blog/build-typescript-ai-agent-5-minutes), then use the [docs](https://docs.agentos.sh) and the [source on GitHub](https://github.com/framerslab/agentos) to follow the runtime code. You can talk to Alice and dozens of other companions at [wilds.ai](https://wilds.ai). If Alice sends you a GIF, ask her what she sees.
+Start with the [TypeScript quickstart](/blog/build-typescript-ai-agent-5-minutes/) and the [companion tools tutorial](/blog/building-ai-companions-agentic-tools/), then use the [docs](https://docs.agentos.sh) and the [source on GitHub](https://github.com/framerslab/agentos) to follow the runtime code. If you prefer Markdown identity files, [`souledAgent()`](https://docs.agentos.sh/getting-started/high-level-api) loads a `SOUL.md` workspace and uses its [`memory/` wiki](https://docs.agentos.sh/features/soul-files) as long-term memory. You can talk to Alice and dozens of other companions at [wilds.ai](https://wilds.ai). If Alice sends you a GIF, ask her what she sees.
 
 ---
 

@@ -10,11 +10,10 @@ import { ThemedBlogVisual } from '@/components/ui/ThemedBlogVisual'
 /**
  * Benchmark data is hardcoded (numbers + citations) since accuracy
  * percentages are language-neutral. Translations cover the prose
- * framing only. Each row names its reader where the source gives one. Single-reader
- * AgentOS Cognitive Memory Hybrid + Cohere rerank-v3.5 runs lead at 87.8%
- * (gpt-6.3-astra, 439/500) and 86.4% (gpt-6.2-sol, 432/500) with zero per-category
- * routing, alongside the historical April 85.6% category router, 84.4% un-reranked
- * gpt-6.2-sol, 84.2% gpt-4o, and 74.2% tool-gated Agentic GMI.
+ * framing only. Published LongMemEval-S scores include higher vendor-reported
+ * numbers alongside single-reader AgentOS Cognitive Memory Hybrid + Cohere
+ * rerank-v3.5 runs at 87.8% (gpt-6.3-astra, 439/500) and 86.4% (gpt-6.2-sol,
+ * 432/500) with zero per-category routing.
  */
 
 interface BenchmarkRow {
@@ -28,6 +27,50 @@ interface BenchmarkRow {
 }
 
 const LONGMEMEVAL_S_ROWS: BenchmarkRow[] = [
+  {
+    system: 'agentmemory (Claude Opus 4.6 reader, self-reported)',
+    accuracy: '96.2%',
+    ci: 'not published',
+    costPerCorrect: 'not published',
+    p50Latency: 'not published',
+    source: {
+      label: 'GitHub',
+      href: 'https://github.com/CaviraOSS/OpenMemory',
+    },
+  },
+  {
+    system: 'Mem0 hosted platform (self-reported)',
+    accuracy: '94.4%',
+    ci: 'not published',
+    costPerCorrect: 'not published',
+    p50Latency: 'not published',
+    source: {
+      label: 'docs.mem0.ai',
+      href: 'https://docs.mem0.ai/core-concepts/memory-evaluation',
+    },
+  },
+  {
+    system: 'Supermemory (reader varies by run, self-reported)',
+    accuracy: '94.0%',
+    ci: 'not published',
+    costPerCorrect: 'not published',
+    p50Latency: 'not published',
+    source: {
+      label: 'supermemory.ai',
+      href: 'https://supermemory.ai/research/',
+    },
+  },
+  {
+    system: 'Mastra Observational Memory (gpt-5-mini reader, 468/500 per-question · 94.87% 6-cat mean)',
+    accuracy: '93.6%',
+    ci: 'not published',
+    costPerCorrect: 'not published',
+    p50Latency: 'not published',
+    source: {
+      label: 'mastra.ai',
+      href: 'https://mastra.ai/research/observational-memory',
+    },
+  },
   {
     system: 'AgentOS Cognitive Memory Hybrid + Cohere rerank, gpt-6.3-astra on every question (439/500)',
     accuracy: '87.8%',
@@ -76,6 +119,17 @@ const LONGMEMEVAL_S_ROWS: BenchmarkRow[] = [
     isAgentos: true,
   },
   {
+    system: 'Mastra Observational Memory (gpt-4o reader, 424/500 per-question · 84.23% 6-cat mean)',
+    accuracy: '84.8%',
+    ci: 'not published',
+    costPerCorrect: 'not published',
+    p50Latency: 'not published',
+    source: {
+      label: 'mastra.ai',
+      href: 'https://mastra.ai/research/observational-memory',
+    },
+  },
+  {
     system: 'AgentOS Cognitive Memory Hybrid (RRF without Cohere rerank), gpt-6.2-sol on every question (422/500)',
     accuracy: '84.4%',
     ci: '[81.0%, 87.3%]',
@@ -86,17 +140,6 @@ const LONGMEMEVAL_S_ROWS: BenchmarkRow[] = [
       href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-n500-single-reader.json',
     },
     isAgentos: true,
-  },
-  {
-    system: 'Mastra OM gpt-4o (gemini-flash observer)',
-    accuracy: '84.23%',
-    ci: 'not published',
-    costPerCorrect: 'not published',
-    p50Latency: 'not published',
-    source: {
-      label: 'mastra.ai',
-      href: 'https://mastra.ai/research/observational-memory',
-    },
   },
   {
     system: 'AgentOS canonical-hybrid, gpt-4o on every question (421/500)',

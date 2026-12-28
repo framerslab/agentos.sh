@@ -1,7 +1,7 @@
 ---
 title: "A radiation calculator for Mars Genesis"
 date: "2026-04-17"
-updated: "2026-12-20"
+updated: "2026-12-28"
 excerpt: "In the Mars Genesis colony simulation, the doctor wrote a function during a solar storm. We followed it through review and checked who could use it next."
 author: "AgentOS Team"
 category: "Engineering"
@@ -9,6 +9,8 @@ audience: "evaluator"
 image: "/img/blog/og/inside-mars-genesis-ai-colony-simulation.png"
 keywords: "Mars Genesis, Paracosm, AI agent simulation, HEXACO, runtime tools, AgentOS"
 ---
+
+Mars Genesis is a simulated Mars colony of a hundred people, run by an AI commander and five AI departments. We ran it twice from the same start with two different commanders, Aria Chen and Dietrich Voss.
 
 On turn three of Mars Genesis, a solar storm put the outdoor crew at risk. Dr. Priya Singh needed to estimate their radiation dose. We hadn’t given the medical department a calculator for that, so her agent wrote one.
 
@@ -18,11 +20,11 @@ We started both simulated colonies with the same hundred people and the same res
 
 [The long-form Paracosm launch post](/blog/paracosm-launch) explains the structured world model and serves as a reference for the engine. Here we follow what happened in the Mars runs.
 
+The video below shows the same engine running a different world. It's a dashboard recording of a digital-twin run of Atlas Lab, a fictional AI lab, testing a 90-day release delay over two turns.
+
 <video autoplay loop muted playsinline controls preload="metadata" poster="/img/blog/paracosm/digital-twin-atlas-lab-poster.jpg" style="width:100%;border-radius:8px;margin:1.5rem 0;">
   <source src="/img/blog/paracosm/digital-twin-atlas-lab-hero.mp4" type="video/mp4">
 </video>
-
-The video above shows the same engine running a different world. It's a dashboard recording of a digital-twin run of Atlas Lab, a fictional AI lab, testing a 90-day release delay over two turns.
 
 ## The moment a colonist writes a tool
 
@@ -30,7 +32,7 @@ The storm hits the newly settled colony on turn three, in 2051. The outdoor crew
 
 Singh checks the shared toolbox first. The function from turn one, `landing_site_suitability_index`, tells her where to put the colony. She needs a dose estimate.
 
-She outputs a JSON object for a radiation dose calculator with an input schema, a JavaScript function, three test cases, and an expected output shape. Before anything runs, a static check rejects `eval`, `Function`, `require`, `import`, `process` and `child_process`, along with `fetch`, `fs` and `crypto`, because paracosm gives forged tools access to none of them. The test cases run in a `node:vm` context inside the host process. Paracosm gives them 10 seconds of wall time (AgentOS defaults to 5) and a 128 MB budget. AgentOS measures memory use without enforcing the budget. Node's own documentation warns against relying on `node:vm` for security, and AgentOS marks this executor `isolates: false`. An [LLM-as-judge](https://arxiv.org/abs/2306.05685) reviews the code and test runs for safety, correctness, determinism and boundedness. It approves the tool with confidence 0.87. The calculator takes the storm's numbers and returns a projected exposure. By turn four, every other department in the session can call the same tool without another judge review because `call_forged_tool` dispatches straight to it.
+She outputs a JSON object for a radiation dose calculator with an input schema, a JavaScript function, three test cases, and an expected output shape. Before anything runs, a static check rejects `eval`, `Function`, `require`, `import`, `process` and `child_process`, along with `fetch`, `fs` and `crypto`, because paracosm gives forged tools access to none of them. The test cases run in a `node:vm` context inside the host process. Paracosm stops a test after 10 seconds. AgentOS measures memory use without capping it. Node's own documentation warns against relying on `node:vm` for security, and AgentOS marks this executor `isolates: false`. An [LLM-as-judge](https://arxiv.org/abs/2306.05685) reviews the code and test runs for safety, correctness, determinism and boundedness. It approves the tool with confidence 0.87. The calculator takes the storm's numbers and returns a projected exposure. By turn four, every other department in the session can call the same tool without another judge review because `call_forged_tool` dispatches straight to it.
 
 We ran [Mars Genesis](https://paracosm.agentos.sh), the reference scenario for the [Paracosm](https://paracosm.agentos.sh) multi-agent simulation engine, which is built on [AgentOS](https://agentos.sh). The two commanders share a seed, and their opposing HEXACO profiles go into the model prompts. The model calls can give the deterministic kernel different inputs over the course of the run.
 
@@ -51,7 +53,7 @@ The kernel is deterministic. Given identical seed, identical roster, identical s
 5. OUTCOME             det.  Seeded RNG + option risk probability
 6. EFFECTS             det.  Colony deltas via the EffectRegistry
 7. PERSONALITY DRIFT   det.  HEXACO traits shift under three forces
-8. AGENT REACTIONS     LLM   Every alive agent reacts in parallel
+8. AGENT REACTIONS     LLM   All react on turn one, then up to 30
 9. MEMORY              det.  Short-term consolidates, stances drift
 ```
 
@@ -206,7 +208,14 @@ sequenceDiagram
     end
 ```
 
-There are two forge modes. **Compose mode** maps outputs to inputs to chain existing tools without running new code. **Sandbox mode** runs agent-written JavaScript on AgentOS's default executor, a [`node:vm`](https://nodejs.org/api/vm.html) context inside the host process. Node's documentation warns against relying on `node:vm` for security, and AgentOS marks the executor `isolates: false`. The context shares the host's heap, so AgentOS measures memory as a heap delta and leaves it uncapped. AgentOS also has a QuickJS executor behind two optional peer dependencies. It gives each call its own WebAssembly memory, capped at the call's budget. Paracosm uses the default executor. AgentOS defaults to a 5-second wall-clock limit (paracosm passes 10) and a 128 MB budget. A forged tool starts with no permissions. It needs an explicit grant for `fetch` (optionally limited to listed domains), file reads (1 MB, inside configured roots), file writes and deletes, and `crypto` (hash and HMAC only). Paracosm grants none of these. Before any of the code runs, static validation in `SandboxedToolForge.validateCode` rejects known-dangerous patterns (`eval`, `Function`, `require`, dynamic `import`, `process`, `child_process`, destructive `fs.*`).
+There are two forge modes. **Compose mode** maps outputs to inputs to chain existing tools without running new code. **Sandbox mode** runs agent-written JavaScript on AgentOS's default executor, a [`node:vm`](https://nodejs.org/api/vm.html) context inside the host process. Node's documentation warns against relying on `node:vm` for security, and AgentOS marks the executor `isolates: false`. The context shares the host's heap, so AgentOS measures memory as a heap delta and leaves it uncapped. AgentOS also has a QuickJS executor behind two optional peer dependencies. It gives each call its own WebAssembly memory, capped at the call's budget. Paracosm uses the default executor. A forged tool starts with no permissions: Network, file and `crypto` access each need an explicit grant, and Paracosm gives none. Before any of the code runs, static validation in `SandboxedToolForge.validateCode` rejects known-dangerous patterns (`eval`, `Function`, `require`, dynamic `import`, `process`, `child_process`, destructive `fs.*`).
+
+<details>
+<summary>Sandbox timeouts, budget defaults, and permission grants</summary>
+
+AgentOS defaults to a 5-second wall-clock limit (paracosm passes 10 seconds) and a 128 MB budget. When host permissions are enabled, explicit grants can allow `fetch` (optionally limited to listed domains), file reads (1 MB, inside configured roots), file writes and deletes, and `crypto` (hash and HMAC only).
+
+</details>
 
 Every forged tool in paracosm needs an input schema, an output schema, and at least two test cases. AgentOS's `forge_tool` declares what a request looks like on the meta-tool itself (see `inputSchema` in [ForgeToolMetaTool.ts](https://github.com/framerslab/agentos/blob/master/src/cognition/emergent/ForgeToolMetaTool.ts)). Before the judge sees the request, paracosm's `wrapForgeTool` rejects it if a schema declares no properties or the request includes fewer than two test cases. The model has to describe the tool as well as write it. When AgentOS asks the model for a structured payload, [api/generateObject.ts](https://github.com/framerslab/agentos/blob/master/src/api/generateObject.ts) validates it with a [Zod](https://zod.dev/) schema. If the model returns invalid JSON, AgentOS adds the validation error to the conversation and retries so the model can correct it. The engine runs the declared tests. A function can match its schema and still get the arithmetic wrong. The judge can approve a plausible implementation even when a test expectation differs from the output.
 
@@ -216,11 +225,16 @@ On judge approval the tool registers at the `session` tier, under paracosm's 50-
 
 ### Calling a tool another department wrote
 
-`forge_tool` is only half the loop. The other half is `call_forged_tool`, a meta-tool that lets a department in a later turn execute an already-approved forge on new inputs. No second judge review, no re-forging, no re-allocating sandbox time. A dose calculator approved on turn three returns a fresh number on turn four when the situation calls for it.
+`forge_tool` is only half the loop. The other half is `call_forged_tool`, a meta-tool that lets a department in a later turn execute an already-approved forge on new inputs. A reused tool skips the forge and the judge review. It still runs in the same `node:vm` context with the same time limit. A dose calculator approved on turn three returns a fresh number on turn four when the situation calls for it.
 
 The machinery is small. The `onToolForged` callback pushes every approved tool's executable into a shared `Map<string, ITool>`. The `call_forged_tool` meta-tool closes over that map and dispatches by name. Every department sees an ALREADY-FORGED TOOLS block in its system context listing the current session inventory with last outputs, and the HEXACO-aware system prompt tells each profile when to reach for reuse versus when to forge fresh.
 
-In a live six-turn run on the default seed, each colony produced three unique tools. Aria accepted first-pass tools and invoked them ten times through `call_forged_tool`. Dietrich, with Conscientiousness at 0.97, asked for more evidence. One of his three forges failed the judge's review outright. He reforged three times and reused tools seven times.
+In a live six-turn run on the default seed, each colony produced three unique tools. Aria reused forged tools ten times and Dietrich seven. One of Dietrich's forges failed the judge's review outright.
+
+| Commander (seed `950`, 6 turns) | Conscientiousness | Unique tools forged | Failed judge review | Reforges | Reuses (`call_forged_tool`) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Aria Chen (The Visionary) | 0.35 | 3 | 0 | 0 | 10 |
+| Dietrich Voss (The Engineer) | 0.97 | 3 | 1 | 3 | 7 |
 
 Creating a new function costs a judge call and a test run. Using `call_forged_tool` again skips that review. The dashboard lists the judge cost separately. With one pair of colonies we can count the calls, but we can’t say whose analysis was better.
 
@@ -236,7 +250,14 @@ Carrying a tool across processes and sessions takes an explicit, one-way export.
 
 Paracosm ships as open source and is hosted at [paracosm.agentos.sh](https://paracosm.agentos.sh) for public access. A visitor who opens the site and clicks Run burns LLM credits. Keeping that footprint predictable takes three guards wired into the runtime.
 
-**Hosted demo limits.** When the host sets `PARACOSM_HOSTED_DEMO=true`, every request without a session API key uses the host's credentials. The server caps those requests at 6 turns (configurable via `PARACOSM_DEMO_MAX_TURNS`), 30 colonists, and 3 active departments, and runs them on paracosm's economy models. On OpenAI, the departments and the judge use `gpt-5.4-mini` and the rest use `gpt-5.4-nano`. On Anthropic, everything uses `claude-haiku-4-5`. In the dashboard's Settings panel, the Turns and Population inputs lock with a `demo:N` label. With a personal provider key configured, the user can edit both fields. Changing the turn cap takes an environment variable and a restart, with no code push. The server applies the same caps regardless of what the request sends.
+**Hosted demo limits.** When the host sets `PARACOSM_HOSTED_DEMO=true`, every request without a session API key uses the host's credentials. The server caps those requests at 6 turns, with a smaller colony and fewer departments, and runs them on paracosm's economy models. In the dashboard's Settings panel, the Turns and Population inputs lock with a `demo:N` label. With a personal provider key configured, the user can edit both fields. Changing the turn cap takes an environment variable and a restart, with no code push. The server applies the same caps regardless of what the request sends.
+
+| Demo setting | Hosted cap / model |
+| --- | --- |
+| Turns | 6 (`PARACOSM_DEMO_MAX_TURNS`) |
+| Population & departments | 30 colonists, 3 active departments |
+| OpenAI models | `gpt-5.4-mini` (departments & judge), `gpt-5.4-nano` (other calls) |
+| Anthropic model | `claude-haiku-4-5` |
 
 **Per-IP rate limit, persistent.** One simulation per IP per day for demo-mode requests (the `RATE_LIMIT` default), tracked in a JSON file that survives pm2 restarts. The host's keys pay for at most one demo run per distinct IP a day. Users who want more runs paste their own key and bypass the limit entirely.
 
@@ -262,9 +283,25 @@ The dashboard's colony visualization clusters survivors into family pods, floats
 
 ## Deaths have causes
 
-The Paracosm kernel simulates six independent causes of death and records what killed each colonist. For colonists over 60, the odds of dying from natural causes rise in steps by age. Radiation cancer can kill colonists over 30 once their cumulative exposure passes 1000 mSv. The risk rises above 2000 and again above 3500. When food reserves drop below one month, everyone in the colony shares the risk of starvation. Despair can kill colonists with psychological scores below 0.2. The odds are weighted by Emotionality because high-Em colonists feel isolation more keenly. Fatal fractures can kill Mars-born crew over 40 whose bone density is below 60 percent. Accidents have a small baseline chance, weighted by department because engineering and medical staff take more hazardous positions than governance staff.
+The Paracosm kernel simulates six independent causes of death and records what killed each colonist. Radiation cancer can kill colonists over 30 once their cumulative exposure passes 1000 mSv, and the risk rises with further exposure.
 
-The event stream records the cause of every death as a string. The stats bar's DEATHS pill shows both leaders' counts, then their top causes, with leader A's causes before the slash (`(3 radiation · 2 accident · 1 despair / 5 age)`). At the end of the run, the verdict LLM sees the breakdown for each leader and writes about how their crew died. A Visionary who loses crew to accidents gets a different verdict from an Engineer who loses crew to despair. During progression, unpartnered adults can pair up if their affinity (HEXACO similarity, discounted for the age gap) clears 0.4. That happens more often when morale is above 0.35. Partners have children at three times the base birth rate, capped at 0.6 a turn. Unpartnered pairs have children at three tenths of the base rate. Conditions clear at different rates depending on severity. What happens to the population after those HEXACO-driven decisions is the story.
+| Cause of death | Gate and scaling rule |
+| --- | --- |
+| Natural causes | Age over 60; probability rises in age steps |
+| Radiation cancer | Age over 30 and cumulative exposure above 1000 mSv (higher steps above 2000 and 3500 mSv) |
+| Starvation | Food reserves below 1 month; shared across the colony |
+| Despair | Psychological score below 0.2; weighted by Emotionality |
+| Fatal fracture | Mars-born crew over 40 with bone density below 60% |
+| Accident | Small baseline rate (`0.003 * timeDelta`), weighted by department hazard |
+
+The event stream records the cause of every death as a string. The stats bar's DEATHS pill shows both leaders' counts, then their top causes, with leader A's causes before the slash (`(3 radiation · 2 accident · 1 despair / 5 age)`). At the end of the run, the verdict LLM sees the breakdown for each leader and writes about how their crew died. A Visionary who loses crew to accidents gets a different verdict from an Engineer who loses crew to despair. Couples have children more often than unpartnered pairs, and conditions clear at different rates depending on severity. The run artifact keeps the cause of every death, so the two colonies can be compared in code.
+
+<details>
+<summary>Partnership and birth coefficients</summary>
+
+During progression, unpartnered adults can pair up if their affinity (HEXACO similarity, discounted for the age gap) clears `0.4`, which happens more often when morale is above `0.35`. Partners have children at three times the base birth rate (capped at `0.6` a turn), while unpartnered pairs have children at three tenths of the base rate.
+
+</details>
 
 ## Reproduce this yourself
 
@@ -328,7 +365,7 @@ With the same seed and colony state, the kernel produces the same death rolls, c
 
 **How much does a run cost?** It depends on the provider, the models and how many tools get forged. The dashboard shows what each stage costs as the run goes, and the hosted demo uses paracosm's economy models. Forging a new tool takes a proposal and a judge call. Reusing one takes a tool call during the department's own turn.
 
-**What's "leader-pull" and how is it different from prompting?** At each turn boundary, the kernel nudges department heads' HEXACO trait vectors toward their commander's profile. It uses those numbers to bias later decisions, and the changes carry across turns. Personality supplied only in the prompt fades under pressure.
+**What's "leader-pull" and how is it different from prompting?** At each turn boundary, the kernel nudges department heads' HEXACO trait vectors toward their commander's profile. It uses those numbers to bias later decisions, and the changes carry across turns. A trait written only into the prompt would keep the same value on every turn.
 
 **Can I see the full artifact?** Yes. Every run writes a `RunArtifact` JSON object with the scenario, leader, seed, turns, decisions, forges, judge verdicts, mortality events, citations, and cost. The dashboard renders it. The schema is exported via Zod and can be re-exported as JSON Schema for non-TypeScript consumers.
 
@@ -393,7 +430,7 @@ Two open-source multi-agent simulation frameworks shipped in early 2026. Both de
 |---|---|---|
 | Owns truth | Knowledge graph | Deterministic kernel |
 | Personality model | MBTI (categorical, static) | HEXACO (continuous, drift each turn) |
-| Agent scale | Thousands to millions | ~107 per turn (commander + 5 departments + director + ~100 colonists) |
+| Agent scale | Thousands to millions | ~107 on turn one, up to 37 from turn two (commander + 5 departments + director + colonists) |
 | Determinism | Stochastic | Seeded kernel + stochastic agents |
 | Output | Prediction reports | Side-by-side civilization comparison |
 | Stack | Python + Vue + Flask + Docker, file-system IPC | TypeScript single-process, in-process SSE streaming |

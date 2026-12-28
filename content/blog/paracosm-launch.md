@@ -1,10 +1,12 @@
 ---
-title: "Why I built Paracosm to replay AI decisions"
+title: "How Paracosm replays and forks AI decisions"
+ogTitle: "How Paracosm replays and forks AI decisions"
 date: "2026-05-05"
-updated: "2026-12-20"
-featured: true
-excerpt: "Two characters in a game on wilds.ai locked themselves in a vault to get away from me. I wanted a simulation where I could follow both sides of a decision."
-author: "Johnny Dunn"
+updated: "2026-12-28"
+featured:
+  true
+excerpt: "Give Paracosm a brief and it runs AI leaders through the same simulated world. We show how a turn works and how to replay or fork a decision later."
+author: "AgentOS Team"
 category: "Engineering"
 audience: "general"
 image: "/img/blog/paracosm/sim-poster.jpg"
@@ -12,41 +14,41 @@ heroBrand: "Paracosm"
 keywords: "Paracosm, AI simulation, world model, agent decisions, AgentOS, wilds.ai"
 ---
 
-Less than 15 minutes into *Dead Air*, I’d managed to make the only two people I knew in the world lock themselves in a vault to get away from me.
+Less than 15 minutes into a playtest of *Dead Air*, we’d managed to make the only two people our character knew in the world lock themselves in a vault to get away from us.
 
-I was trying to break a game on [wilds.ai](https://wilds.ai), the roleplaying platform I work on.
+We were trying to break a game on [wilds.ai](https://wilds.ai), the roleplaying platform we build.
 
-I wrote the seed prompt for *Dead Air*, and Opus generated the NPCs, objectives, environments, and lore. Every run starts from that same setting. You play a radio host looking for survivors in a post-apocalyptic world. The idea is to get their stories on the air and keep a little art going while everything else falls apart.
+We wrote the seed prompt for *Dead Air*, and Opus generated the NPCs, objectives, environments, and lore. Every run starts from that same setting. You play a radio host looking for survivors in a post-apocalyptic world. The idea is to get their stories on the air and keep a little art going while everything else falls apart.
 
-I wanted to mix interactive journaling in the vein of [Thousand Year Old Vampire](https://thousandyearoldvampire.com/) with a roleplaying game that had combat, survival mechanics, and room for you to take the story wherever you could imagine. An LLM acts as the game director. It judges which actions are feasible and resolves them, roughly the job dice do in a DnD-style game.
+We wanted to mix interactive journaling in the vein of [Thousand Year Old Vampire](https://thousandyearoldvampire.com/) with a roleplaying game that had combat, survival mechanics, and room for you to take the story wherever you could imagine. An LLM acts as the game director. It judges which actions are feasible and resolves them, roughly the job dice do in a DnD-style game.
 
-I spawned in a desert where I could see for miles. The only people I'd found in the region were a hardened combat vet and the older woman traveling with him. There might have been others farther out, but these two were close enough to talk to.
+Our character spawned in a desert where they could see for miles. The only people nearby were a hardened combat vet and the older woman traveling with him. There might have been others farther out, but these two were close enough to talk to.
 
-I told the game director I wanted to attack. It warned me I could change the outcome of the game. I thought of [Fallout](https://fallout.bethesda.net/) and [Morrowind](https://elderscrolls.bethesda.net/en/morrowind), where you can get yourself locked out of a mission by killing the wrong NPC. I went ahead anyway.
+We told the game director our character wanted to attack. It warned us that attacking could change the outcome of the game. Thinking of [Fallout](https://fallout.bethesda.net/) and [Morrowind](https://elderscrolls.bethesda.net/en/morrowind), where you can get yourself locked out of a mission by killing the wrong NPC, we went ahead anyway.
 
-The vet hurt me, told me to knock it off and let me live. I explained that my party had been attacked and I was a little on edge. They bought it. They offered to take me back to their camp for food and shelter.
+The vet hurt our character, told them to knock it off and let them live. We had our character explain that their party had been attacked and they were a little on edge. The two survivors bought it and offered to take our character back to their camp for food and shelter.
 
-Once we were inside a cavern, I wrote that I'd attack again while their guard was down. The game director gave me the advantage of surprise. The vet had no chance to fight back, but he had enough skill and luck to get himself and his companion through a vault door I hadn't seen and seal it behind them.
+Once inside a cavern, we wrote that our character would attack again while their guard was down. The game director gave our character the advantage of surprise. The vet had no chance to fight back, yet he had enough skill and luck to get himself and his companion through a vault door we hadn't seen and seal it behind them.
 
-I couldn't get in, hear anything through the door, or make myself heard. I stuck with the bastard playthrough. I made threats, left booby traps around the vault, and waited while my hunger and thirst meters ticked away. Nobody came out. For all I knew, the two of them were starving too. The vault might also have led to rooms I couldn't see.
+Our character couldn't get in, hear anything through the door, or make themselves heard. Sticking with the hostile playthrough, we made threats, left booby traps around the vault, and waited while the hunger and thirst meters ticked away. Nobody came out. For all we knew, the two of them were starving too, or the vault led to rooms we couldn't see.
 
-Outside the cavern, there was nobody in sight. I had no supplies, food, water, or way to get anywhere. If I'd kept playing, I'd probably have died unless I talked the game director into conjuring a rescue. I'd taken the easiest option twice and left myself with very little game to play. Each step made sense given the characters, the rules, and what we had on hand.
+Outside the cavern, there was nobody in sight. Our character had no supplies, food, water, or way to get anywhere. Keeping the run going would probably have ended in starvation unless we talked the game director into conjuring a rescue. Taking the aggressive option twice had left very little game to play, and each step made sense given the characters, the rules, and what was on hand.
 
-My best guess is that the vet took the risk of starving in the vault to get away from my sword. I was probably on a shorter clock outside, with what little I had left. We were both stuck with the consequences of the same fight. They might have found another exit or known how to reopen the door. I never found out.
+Our best guess is that the vet took the risk of starving in the vault to get away from our character's sword, while our character was on a shorter clock outside with almost nothing left. Both sides were stuck with the consequences of the same fight. They might have found another exit or known how to reopen the door. We never found out.
 
-What I wanted, at that point, was to leave my character standing outside the vault and go see what the hell the other two were doing in there.
+What we wanted, at that point, was to leave our character standing outside the vault and go see what the other two were doing in there.
 
-That’s the sort of thing I wanted to be able to inspect with [Paracosm](https://github.com/framerslab/paracosm). You describe a scenario in plain English. Paracosm turns it into a world with people, resources and rules for how they change. The models decide what to do each turn. The engine records their decisions and applies the rules. You can replay that record or fork the world and ask the models to decide again.
+That’s the sort of thing we wanted to be able to inspect with [Paracosm](https://github.com/framerslab/paracosm). You describe a scenario in plain English. Paracosm turns it into a world with people, resources and rules for how they change. The models decide what to do each turn. The engine records their decisions and applies the rules. You can replay that record or fork the world and ask the models to decide again.
 
-I built [Paracosm](https://paracosm.agentos.sh) on [AgentOS](https://github.com/framerslab/agentos). You can [run two Mars Genesis commanders side by side](https://paracosm.agentos.sh/sim) or install the Apache-2.0 package with `npm install paracosm`.
+Mars Genesis is the example scenario that ships with Paracosm. Two AI commanders, Aria Chen and Dietrich Voss, each run their own copy of the same hundred-person Mars colony from the same starting state. We built [Paracosm](https://paracosm.agentos.sh) on [AgentOS](https://github.com/framerslab/agentos). You can [run two Mars Genesis commanders side by side](https://paracosm.agentos.sh/sim) or install the Apache-2.0 package with `npm install paracosm`.
 
 ![Aria Chen and Dietrich Voss face the Landfall event in two Mars Genesis runs with the same seed.](/img/blog/paracosm/sim-poster.jpg)
 
-A chat can carry a story forward. I wanted a simulation I could stop, fork, and inspect after the fact. That puts Paracosm on one side of a split in how people use the term "world model."
+A chat can carry a story forward. We wanted a simulation we could stop, fork, and inspect after the fact. That puts Paracosm on one side of a split in how people use the term "world model."
 
 ## Two world models, one word
 
-The [2025 ACM survey on world models](https://dl.acm.org/doi/full/10.1145/3746449) distinguishes between understanding a world and predicting what it’ll do next. To work out what happened behind that door I’d want a little of both.
+The [2025 ACM survey on world models](https://dl.acm.org/doi/full/10.1145/3746449) distinguishes between understanding a world and predicting what it’ll do next. Working out what happened behind that vault door would take a little of both.
 
 **Understanding-world models** lay out possible actions so an agent can decide what to do. This is the older meaning of the term, from [Ha and Schmidhuber's 2018 paper](https://arxiv.org/abs/1803.10122), which gave the field its name. The agent uses an internal simulator to imagine future states before it acts. The simulation can run without pixels or video. There are three working branches, and popular discussions keep overlooking the first two.
 
@@ -58,13 +60,13 @@ The [2025 ACM survey on world models](https://dl.acm.org/doi/full/10.1145/374644
 
 Say you’re watching a video of a truck three lanes over. What are the odds the driver’s about to merge? The video gives you a few things to go on. It doesn’t give you a driver whose next move you can query. [Yann LeCun](https://x.com/ylecun/status/1763354534246592770) and the authors of [a survey on Sora and world models](https://arxiv.org/html/2405.03520v1) get at different parts of that distinction.
 
-If you’re interested in where the definitions part company, I’d start with [*Critiques of World Models*](https://arxiv.org/abs/2507.05169). The surveys on [embodied AI](https://arxiv.org/html/2510.16732v1) and [robot learning](https://arxiv.org/html/2605.00080v1) get into what a model has to predict when a machine can act on the world.
+If you’re interested in where the definitions part company, a good place to start is [*Critiques of World Models*](https://arxiv.org/abs/2507.05169). The surveys on [embodied AI](https://arxiv.org/html/2510.16732v1) and [robot learning](https://arxiv.org/html/2605.00080v1) get into what a model has to predict when a machine can act on the world.
 
-<img src="/img/diagrams/paracosm-world-model-split.svg" alt="Two paths the term 'world model' has taken: understanding-world (latent dynamics, physics simulation, structured/LLM) vs predicting-future (generative video)." style="width:100%;border-radius:8px;margin:1.5rem 0;" />
+<img src="/img/diagrams/paracosm-world-model-split.svg" alt="Two paths the term 'world model' has taken: Understanding-world (latent dynamics, physics simulation, structured/LLM) vs predicting-future (generative video)." style="width:100%;border-radius:8px;margin:1.5rem 0;" />
 
 *People watch pixels. Agents reason over typed state. Both have their uses, and they mostly serve different customers.*
 
-Paracosm uses structured state and LLMs to model what's happening in a world. The engine generates a typed scenario contract, a deterministic kernel, events based on research and coordinated by an LLM-as-judge, and responses from AI agents. Optional HEXACO personality vectors or specific directives shape what those agents, called `actors`, decide to do and how they lead the subagents and swarms that get spawned. The engine returns JSON without generating pixels or video. The output can be reproduced, forked, replayed, and compared across actors (leader agents).
+Paracosm uses structured state and LLMs to model what's happening in a world. The engine generates a typed scenario contract, a deterministic kernel, events based on research and coordinated by an LLM-as-judge, and responses from AI agents. Optional HEXACO personality vectors or specific directives shape what those agents, called `actors`, decide to do and how they lead the subagents and swarms that get spawned. The engine returns JSON without generating pixels or video. A saved run can be replayed or forked, and runs can be compared across actors (leader agents). A fresh run calls the models again and can differ.
 
 Language is what gives rise to legible thinking (Sapir and Whorf), though it may not always involve text and words as we and LLMs know of it.
 
@@ -102,31 +104,29 @@ Paracosm can give each leader a HEXACO profile ([Ashton & Lee, 2007](https://doi
 
 Same world, same kernel, same seed, divergent events, divergent futures.
 
-<img src="/img/diagrams/paracosm-divergence.svg" alt="Same Mars Genesis seed routed through two HEXACO profiles produces divergent trajectories and different final-state metrics: The Visionary ends with a wider toolbox and bolder population growth; The Engineer ends with fewer casualties, fewer tools, and a higher reuse ratio." style="width:100%;border-radius:8px;margin:1.5rem 0;" />
+In Mars Genesis on seed 950, the Visionary (high openness, low conscientiousness) and the Engineer (the inverse) start from identical state and end up with measurably different colonies. In one recorded six-turn run on this seed, each colony produced three unique tools. The Visionary called forged tools again ten times and the Engineer seven.
 
-*In Mars Genesis on seed 950, the Visionary (high openness, low conscientiousness) and the Engineer (the inverse) start from identical state and end up with measurably different colonies. The gaps widen with each turn. By the end, population, casualty count, forged-tool count, and reuse ratio all differ.*
+## Why game designers built it
 
-## Why a game designer wrote it
+Our team builds games as well as applied AI runtimes, and we've spent enough hours in [Crusader Kings](https://www.paradoxinteractive.com/games/crusader-kings-iii/about), [RimWorld](https://rimworldgame.com/), and [Dwarf Fortress](https://www.bay12games.com/dwarves/) to know what keeps a run worth watching. An overzealous knight murders the wrong courtier and ends an ironman run. A colonist quietly starves because your stockpile priorities were three steps out of date. A fortress collapses because of a cat. Game designers have been building structured, replayable simulations around decisions for forty years. The best part is looking back through the run and seeing what a decision actually did.
 
-I'm a game designer as well as an applied AI engineer. I've spent enough hours in [Crusader Kings](https://www.paradoxinteractive.com/games/crusader-kings-iii/about), [RimWorld](https://rimworldgame.com/), and [Dwarf Fortress](https://www.bay12games.com/dwarves/) to know what keeps me watching. An overzealous knight murders the wrong courtier and ends an ironman run. A colonist quietly starves because your stockpile priorities were three steps out of date. A fortress collapses because of a cat. Game designers have been building structured, replayable simulations around decisions for forty years. The part I like is looking back through the run and seeing what a decision actually did.
+We came across [MiroFish](https://github.com/666ghj/MiroFish), which uses [OASIS](https://github.com/camel-ai/oasis) from CAMEL-AI to run open-ended simulations on networks modeled on social media. It can run up to a million LLM-driven agents and report an aggregate prediction from their interactions.
 
-I came across [MiroFish](https://github.com/666ghj/MiroFish), which uses [OASIS](https://github.com/camel-ai/oasis) from CAMEL-AI to run open-ended simulations on networks modeled on social media. It can run up to a million LLM-driven agents and report an aggregate prediction from their interactions.
+We wanted to follow a single leader's decisions, the way you can in Crusader Kings. The leader makes a call, and a group of specialists and about 100 agents with their own personality profiles respond. The kernel applies the decision as a bounded numerical effect. Then we can compare runs and see where a leader's traits or goals changed a decision, and what the world threw at them afterward.
 
-I wanted to follow a single leader's decisions, the way I can in Crusader Kings. The leader makes a call, and a group of specialists and about 100 agents with their own personality profiles respond. The kernel applies the decision as a bounded numerical effect. Then I can compare runs and see where a leader's traits or goals changed a decision, and what the world threw at them afterward.
-
-In Paracosm I start with a decision I can change. If I give two commanders the same food reserves, the same crew and the same weather report, do they send a team out? The simulation can follow the consequences I’ve given it a way to model.
+In Paracosm we start with a decision we can change. If we give two commanders the same food reserves, the same crew and the same weather report, do they send a team out? The simulation can follow the consequences we’ve given it a way to model.
 
 ## What those NPCs were doing in the vault
 
-I have no idea. I was outside.
+We have no idea. Our character was outside.
 
-I could tell you why I thought the vet did it. He’d given me a second chance and I’d tried to kill him again. He had just enough time to get the two of them behind a door.
+We could guess why the vet shut the door: He’d given our character a second chance and we’d tried to kill him again, leaving him just enough time to get the two of them behind a door.
 
-What I couldn’t do was switch to his side of the game. Were they looking for a way out? Had I just condemned all three of us to starve? For all I knew, nothing was happening in there at all.
+What we couldn’t do was switch to his side of the game. Were they looking for a way out? Had our attack condemned all three characters to starve? For all we knew, nothing was happening in there at all.
 
-That’s the distinction I care about when I say replay. I can read a record of the decisions the simulation actually made. If I fork the run just before the attack and change the vet’s temperament, I get a new set of decisions. That experiment can’t tell me what happened in the original game of *Dead Air*.
+That’s the distinction we care about when we say replay. You can read a record of the decisions the simulation actually made. If you fork the run just before the attack and change the vet’s temperament, you get a new set of decisions. That experiment can’t tell us what happened in the original game of *Dead Air*.
 
-In Paracosm, I can save a turn, start from that snapshot with a different leader, and compare what happened in each run.
+In Paracosm, you can save a turn, start from that snapshot with a different leader, and compare what happened in each run.
 
 ## How a turn runs
 
@@ -149,7 +149,9 @@ The turn loop is the only piece of Paracosm interesting at the engineering level
 
 The clever parts (research grounding, tool forging, personality drift) exist because the simulation without them tells boring stories.
 
-<img src="/img/blog/paracosm/compare-view.png" alt="Paracosm Compare bundle modal: 'crow-village · 2 actors' header, total cost $0.52, mean run time 3m 8s, a trajectory overlay charting both runs, and two side-by-side leader cards — Dietrich Voss (The Engineer, $0.23, 187s) on the left and Aria Chen (The Visionary, $0.29, 189s) on the right." style="width:100%;border-radius:8px;margin:1.5rem 0;" />
+The same two leaders, Dietrich Voss and Aria Chen, also ran a second scenario called `crow-village`. The Compare view below puts those two runs side by side.
+
+<img src="/img/blog/paracosm/compare-view.png" alt="Paracosm Compare bundle modal: 'crow-village · 2 actors' header, total cost $0.52, mean run time 3m 8s, a trajectory overlay charting both runs, and two side-by-side leader cards, Dietrich Voss (The Engineer, $0.23, 187s) on the left and Aria Chen (The Visionary, $0.29, 189s) on the right." style="width:100%;border-radius:8px;margin:1.5rem 0;" />
 
 *Compare bundle modal. Same scenario, same kernel, two leaders. The overlay normalizes a representative metric (population → morale → first-available) across both runs so you can see where they diverge at a glance. Each actor's card shows its artifacts. The Library tab fills this view from any saved bundle.*
 
@@ -161,15 +163,15 @@ So at compile time an LLM reads the seed and picks search queries, and the engin
 
 Each department gets a packet of research with the prompt. On Mars that might include a paper on radiation exposure. The department can cite the paper in its report.
 
-There’s a catch when you read a `RunArtifact`. If the model returns an empty citation list and the packet contains facts, the engine attaches up to five of them to the report. That tells me which references were available. I can’t tell from the list alone which ones the model relied on.
+There’s a catch when you read a `RunArtifact`. If the model returns an empty citation list and the packet contains facts, the engine attaches up to five of them to the report. That tells you which references were available. The list alone does not show which ones the model relied on.
 
-I still have to open the paper. A dose measured on the way to Mars and a dose measured on the surface answer two different questions.
+You still have to open the paper. A dose measured on the way to Mars and a dose measured on the surface answer two different questions.
 
 <div id="what-the-llm-actually-reads-each-turn" class="scroll-mt-24"></div>
 
 ## What the model reads on each turn
 
-A turn can call a model to write an event, prepare department reports, make a commander’s decision, review a tool or get a reaction from a colonist. Several people can react to one event. I’ve included the prompt templates and their builders below.
+A turn can call a model to write an event, prepare department reports, make a commander’s decision, review a tool or get a reaction from a colonist. Several people can react to one event. The prompt templates and their builders are below.
 
 ### The Event Director
 
@@ -232,7 +234,7 @@ Two lines in there cost runs to get right.
 
 Before `Use this profile to colour (not determine) the next event`, the Director rigged Visionary runs with events that favored high Openness ("a creative breakthrough opportunity arrives"). The Engineer got the reverse. The differences read like caricatures. That line kept the bias without rigging the runs.
 
-`MUST be exactly one of these` for the category. Earlier said "prefer". Model picked "founding" and "legacy", which don't exist in the scenario's effects map, silently bypassing every metric update. Three runs of unchanged metrics over six turns before I traced it.
+`MUST be exactly one of these` for the category. Earlier said "prefer". Model picked "founding" and "legacy", which don't exist in the scenario's effects map, silently bypassing every metric update. Three runs showed unchanged metrics over six turns before we traced it.
 
 ### The Department Analysis
 
@@ -297,7 +299,7 @@ the reasoning into a single paragraph for default UI display; the "reasoning"
 field stores the full working.
 ```
 
-The [prompting technique goes back to Wei et al.](https://arxiv.org/abs/2201.11903). I ask the model to fill in `reasoning` before it chooses a `selectedOptionId`. The Zod schema actually lists it after `selectedOptionId`, `decision` and `rationale` and defaults it to an empty string. [Turpin et al.](https://arxiv.org/abs/2305.04388) describe how a model can come up with a perfectly plausible explanation after picking an answer for some other reason. The order I ask for in a prompt can’t rule that out.
+The [prompting technique goes back to Wei et al.](https://arxiv.org/abs/2201.11903). We ask the model to fill in `reasoning` before it chooses a `selectedOptionId`. The Zod schema actually lists it after `selectedOptionId`, `decision` and `rationale` and defaults it to an empty string. [Turpin et al.](https://arxiv.org/abs/2305.04388) describe how a model can come up with a perfectly plausible explanation after picking an answer for some other reason. The order we ask for in a prompt can’t rule that out.
 
 `reasoning` threads into the artifact. Dashboard renders it behind a "Show full analysis" expand on the decision card, so the audit covers which forged-tool output the commander cited, which dept they overrode, which trait pole they referenced.
 
@@ -327,19 +329,17 @@ SITUATION block. Return ONLY a JSON object matching this shape:
 }
 ```
 
-I added `Do NOT start any reaction with "I can't believe"` after a run where all 30 colonists opened with "I can't believe". It sounded like a Greek chorus. The models I was using in 2025 reached for that line a lot. The instruction usually works, though the Visionary's colonists still sound like Hallmark cards sometimes. There's still some prompt tuning to do there.
+We added `Do NOT start any reaction with "I can't believe"` after a run where all 30 colonists opened with "I can't believe". It sounded like a Greek chorus. The models we were using in 2025 reached for that line a lot. The instruction usually works, though the Visionary's colonists still sound like Hallmark cards sometimes. There's still some prompt tuning to do there.
 
 The split is for prompt caching. The system block is marked as a cache breakpoint, and the context that changes each turn goes in the user prompt so the cached prefix stays the same. The default Anthropic setup gets no cache hit. The reaction system block and the schema instruction AgentOS `generateObject` appends add up to a few hundred tokens. Anthropic requires at least [4,096 tokens](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) to cache on `claude-haiku-4-5`, paracosm's default Anthropic reactions model. A turn's batches also go out together, and the cache entry only becomes available once the first response has begun.
 
-<div id="hexaco-is-the-leverage" class="scroll-mt-24"></div>
+## What changes between commanders
 
-## What I change between commanders
+Six factors: Honesty-Humility, Emotionality, Extraversion, Agreeableness, Conscientiousness, Openness. Ashton and Lee described HEXACO in their 2007 *Personality and Social Psychology Review* paper ([doi:10.1177/1088868306294907](https://doi.org/10.1177/1088868306294907)) as a six-factor extension of the Big Five with Honesty-Humility split out as a separate axis because the data demanded it.
 
-Six factors: Honesty-Humility, Emotionality, Extraversion, Agreeableness, Conscientiousness, Openness. Lee and Ashton introduced HEXACO in their 2007 *Personality and Social Psychology Review* paper ([doi:10.1177/1088868306294907](https://doi.org/10.1177/1088868306294907)) as a six-factor extension of the Big Five with Honesty-Humility split out as a separate axis because the data demanded it.
+We use HEXACO to vary traits like Openness and Conscientiousness between commanders. In the Mars example we changed several traits at the same time. We can show you where the runs diverged. We can’t tell you which slider did it.
 
-I use HEXACO to vary traits like Openness and Conscientiousness between commanders. In the Mars example I changed several traits at the same time. I can show you where the runs diverged. I can’t tell you which slider did it.
-
-HEXACO is opt-in. Many Paracosm scenarios skip personality altogether. You can simulate a financial market without giving it a Big Six profile. When personality is on, it biases which specialists get consulted, which decisions get accepted and which tools get forged. The kernel handles personality drift (leader-pull, role-activation, outcome-reinforcement). Personality fades under context pressure if it lives only in the prompt. It holds up when the kernel encodes it.
+HEXACO is opt-in. Many Paracosm scenarios skip personality altogether. You can simulate a financial market without giving it a Big Six profile. When personality is on, it biases which specialists get consulted, which decisions get accepted and which tools get forged. The kernel handles personality drift (leader-pull, role-activation, outcome-reinforcement). The kernel stores each trait as a number, so the next turn's prompt starts from the updated value.
 
 In agentos-bench, [`HexacoEncodingBias`](https://github.com/framerslab/agentos-bench/blob/master/src/micro/HexacoEncodingBias.ts) asserts that each HEXACO trait shifts encoding in the direction the literature predicts. The source gives the pass criterion.
 
@@ -348,9 +348,9 @@ In agentos-bench, [`HexacoEncodingBias`](https://github.com/framerslab/agentos-b
 A scenario starts with the key personnel seeded by the user or compiler. The engine fills out the roster using [`agent-generator.ts:63`](https://github.com/framerslab/paracosm/blob/master/src/engine/core/agent-generator.ts#L63). It draws from a fixed pool of names, weights department assignments toward life-critical roles and samples HEXACO in [0.2, 0.8] so no agent starts pinned to a pole. Boring on purpose. The per-turn loop is in [`progression.ts`](https://github.com/framerslab/paracosm/blob/master/src/engine/core/progression.ts).
 
 1. **Aging.** Birthdays accumulate. Over 60 hits an age-stepped natural-causes probability.
-2. **Cause of death.** The simulation records natural causes, radiation cancer, starvation, despair, fatal fractures and accidents separately. That lets me check how many deaths in a run were due to accidents and how many were due to age.
+2. **Cause of death.** The simulation records natural causes, radiation cancer, starvation, despair, fatal fractures and accidents separately. That lets us check how many deaths in a run were due to accidents and how many were due to age.
 3. **Partnership formation.** Unpartnered adults aged 20–60, HEXACO compatibility above 0.4 (six-axis distance scaled by age delta, Extraversion boost on initiator), morale-gated probability. ([`progression.ts:344`](https://github.com/framerslab/paracosm/blob/master/src/engine/core/progression.ts#L344-L378))
-4. **Births.** Partnered couples reproduce at 3× the unpartnered base rate when morale > 40% and food reserves > 6 months. Child HEXACO is mid-parent + `±0.05` jitter per trait, Mars-born, clamped [0.05, 0.95]. Heritability with mutation. ([`progression.ts:419`](https://github.com/framerslab/paracosm/blob/master/src/engine/core/progression.ts#L419-L446))
+4. **Births.** Partnered couples have children at 3× the base birth rate, and the base rate itself is higher when morale > 40% and food reserves > 6 months. Child HEXACO is mid-parent + `±0.05` jitter per trait, Mars-born, clamped [0.05, 0.95]. Heritability with mutation. ([`progression.ts:419`](https://github.com/framerslab/paracosm/blob/master/src/engine/core/progression.ts#L419-L446))
 5. **Career progression.** Junior → Senior after 5 years and Senior → Lead after 12. Each promotion depends on a roll scaled by the turn's length (`0.15 * timeDelta` and `0.08 * timeDelta`). On Mars's 8-year turns, the first is certain and the second has a 64% chance. Promotion events go out on the SSE stream.
 6. **Psych effects.** Partner death costs 0.25 psych, child death 0.35, friend 0.08 each. Partnered colonists regenerate slowly. Isolation (no partner, no friends, no Earth contacts) drains.
 
@@ -366,7 +366,7 @@ Most readers see "Deterministic" and hear "scripted in advance", so the changes 
 
 Given identical inputs, the kernel draws from a Mulberry32 [`SeededRng`](https://github.com/framerslab/paracosm/blob/master/src/engine/core/rng.ts) in a fixed order. That reproduces the sequence of deaths, births, partnerships, promotions, and outcome rolls. Fork a snapshot at turn three and both runs share a byte-equal history through turn three. The new commander's decisions can change what happens from there. That shared history is what replay, the compare modal, and the benchmark rely on.
 
-**Narrative causality** is the other axis. Did *this specific death* happen because of *that specific event*? In Paracosm the answer is sometimes yes and sometimes no, and the architecture doesn't let me pretend otherwise.
+**Narrative causality** is the other axis. Did *this specific death* happen because of *that specific event*? In Paracosm the answer is sometimes yes and sometimes no, and we don't pretend otherwise.
 
 Three rolls in [`progression.ts`](https://github.com/framerslab/paracosm/blob/master/src/engine/core/progression.ts) are honest background noise:
 
@@ -387,13 +387,13 @@ if (metrics.foodMonthsReserve < 1.0) {
 
 Food reserves don't drop on their own. They drop because the commander picked `option_b` on a turn-three resource event and the [`EffectRegistry`](https://github.com/framerslab/paracosm/blob/master/src/engine/registries/effects.ts) subtracted eight months from reserves. Or because dept agents forged six tools in one event, every forge cost 1.2 kW of power, hydroponics ran short, food production fell behind. The starvation roll *is* a probability. But the gate that opens the roll is the cumulative residue of every LLM decision so far. Same shape for despair (gated on `psychScore < 0.2`, only fires after grief cascades from prior named deaths plus isolation), radiation cancer (`cumulativeRadiationMsv > 1000`, only true after multiple turns of no shielding decisions), fatal fractures (`boneDensityPct < 60`, only true after the Mars progression hook chips away at low-G for decades).
 
-When the kernel resolves a death it writes the cause into the run record. In this example Aria Chen dies of despair after losing her partner on turn three. Follow that entry back and you’ll find a radiation event marked `risky_failure`, the commander’s decision and the roll that resolved it. You can inspect all three. You can’t tell from that record whether changing Openness alone would have saved her partner.
+When the kernel resolves a death it writes the cause into the run record. Take one death in a Mars Genesis run record: A colonist loses her partner to a radiation event on turn three and later dies of despair, and we want to know which decisions led there. Follow that entry back and you’ll find a radiation event marked `risky_failure`, the commander’s decision and the roll that resolved it. You can inspect all three. You can’t tell from that record whether changing Openness alone would have saved her partner.
 
 **The kernel never asks an LLM a question, and the LLM lane reaches kernel state only through typed JSON contracts.** Most contracts carry decisions and their effects. A department report's `featuredAgentUpdates` reaches a featured colonist directly, setting their psych score and conditions mid-turn through `kernel.applyAgentUpdates`. A psych score under 0.2 opens the despair roll. An LLM can push a named colonist toward despair, and the seeded roll decides whether they die. The kernel can't single out the engineer who chose the bad bypass and kill him "for narrative reasons". By design, no turn-time contract carries a death, and deaths happen only in the kernel's between-turn progression.
 
-A bottom-up model like [MiroFish](https://github.com/666ghj/MiroFish), which runs on [OASIS](https://github.com/camel-ai/oasis) and follows the [Stanford Generative Agents](https://arxiv.org/abs/2304.03442) lineage, gives every cell narrative agency at roughly 100× the LLM spend. Once you scale past a few thousand actors, the trajectory stops being reproducible. Paracosm uses a directed swarm. The commander and dept heads get individual agency, and the ~100 cells get statistical agency based on their state. The kernel handles those calculations.
+A bottom-up model like [MiroFish](https://github.com/666ghj/MiroFish), which runs on [OASIS](https://github.com/camel-ai/oasis) and follows the [Stanford Generative Agents](https://arxiv.org/abs/2304.03442) lineage, lets agents act through their own model calls and can run up to a million of them. That suits questions about crowds and social networks. Paracosm uses a directed swarm. The commander and dept heads get individual agency, and the ~100 cells get statistical agency based on their state. The kernel handles those calculations.
 
-When someone asks "isn't this just random?" the answer is partly. Three rolls are random. The other twelve look random from turn to turn, but they're state-driven cascades. Read the artifact end to end and you can trace each one to a specific LLM decision. The same seed produces the same sequence. That's what makes the cascades worth running, and it also limits the kernel's role in shaping the story. I'd take a run I can replay over a colony that hand-writes whose death matters.
+When someone asks "isn't this just random?" the answer is partly. Three rolls are random. The other twelve look random from turn to turn, but they're state-driven cascades. Read the artifact end to end and you can trace each one to a specific LLM decision. The same seed and the same recorded decisions produce the same sequence, so a saved run can be replayed and checked.
 
 ## Tool forging at runtime
 
@@ -416,7 +416,7 @@ LLM judge: safety, correctness (tests ran, outputs fit the schema), determinism,
 
 Forging takes the full LLM token spend for the proposal, the body, the test scaffolding, and the judge. Dispatching a tool that's already been forged takes tens of tokens. After turn three of a typical run, most decisions use at least one tool that's already been forged, and the total cost stops rising linearly. How often the run hits a situation that none of its existing tools cover determines where the cost curve levels off.
 
-Reuse turned out to be the largest cost lever in the system, which I did not predict. I designed for forge-on-demand and assumed reuse would be a nice-to-have.
+Reuse turned out to be the largest cost lever in the system, which we did not predict. We designed for forge-on-demand and assumed reuse would be a nice-to-have.
 
 ### What the judge actually checks
 
@@ -471,9 +471,9 @@ Respond ONLY with JSON:
  "confidence":0.0-1.0,"approved":true,"reasoning":""}
 ```
 
-The `Do NOT reject because` rules are there because the first version ran ~60% rejection on Mars Genesis even when the forged tools were fine. Judge would reject for "I can't fully verify the calculation under all edge cases", "would prefer additional test coverage", "stylistic concerns about error handling". Not safety violations. Wishes. Naming each anti-pattern explicitly dropped false-reject to 5–15% depending on model.
+The `Do NOT reject because` rules are there because the first version ran ~60% rejection on Mars Genesis even when the forged tools were fine. The judge rejected tools for "I can't fully verify the calculation under all edge cases", "would prefer additional test coverage", and "stylistic concerns about error handling". None of those is a safety violation. After we named each one in the prompt, false rejections fell to 5–15%, depending on the model.
 
-On turn three of a Mars Genesis run with seed 950, Dietrich's chief medical officer forged `radiation_dose_calculator`.
+Dietrich Voss commands one of the two Mars colonies. On turn three of a Mars Genesis run with seed 950, a solar storm exposes his outdoor crew, his chief medical officer forges `radiation_dose_calculator`, and the judge returns the verdict below.
 
 ```json
 {
@@ -495,7 +495,7 @@ On turn three of a Mars Genesis run with seed 950, Dietrich's chief medical offi
 
 The judge approved it at 0.87. On turn four, every other dept could call the tool for tens of tokens per dispatch. The 0.87 is the judge's confidence in its verdict and serves as the tool's initial score. From the first use on, the registry scores the tool by its success rate (`successCount / totalUses`). After five uses with a success rate of at least 0.8, the tool goes to a two-judge panel for promotion from `session` tier to `agent` tier. The safety prompt is at [line 493](https://github.com/framerslab/agentos/blob/d4d3c6dcb7e59df3030e60210e70d48c7a05ebb7/src/cognition/emergent/EmergentJudge.ts#L493) and the correctness prompt is at [line 517](https://github.com/framerslab/agentos/blob/d4d3c6dcb7e59df3030e60210e70d48c7a05ebb7/src/cognition/emergent/EmergentJudge.ts#L517). Both judges have to approve.
 
-Two turns later another department submitted a function that called `Math.random`. The model returned `approved: false`. The [version of `reviewCreation` we used](https://github.com/framerslab/agentos/blob/d4d3c6dcb7e59df3030e60210e70d48c7a05ebb7/src/cognition/emergent/EmergentJudge.ts#L272-L291) checked the safety and correctness scores for registration. It let that function through. That matters if you rerun the code. Even with a fixed simulation seed, the function can return a different value.
+Two turns later another department submits a tool that calls `Math.random`. The judge answers `approved: false`, and the [version of `reviewCreation` we used](https://github.com/framerslab/agentos/blob/d4d3c6dcb7e59df3030e60210e70d48c7a05ebb7/src/cognition/emergent/EmergentJudge.ts#L272-L291) registered the tool anyway because it only looked at the safety and correctness scores. That matters if you rerun the code: Even with a fixed simulation seed, the function can return a different value.
 
 ```json
 {
@@ -512,13 +512,15 @@ Two turns later another department submitted a function that called `Math.random
 }
 ```
 
-When a forge fails safety or correctness, `forgeAttempts` records it with the first 240 characters of the judge's reasoning so the dashboard can show which tool failed and why. The cost modal counts what the judge spent on rejections and counts each reforge too. Engineer profiles get more rejections because their dept heads require stronger evidence from tools. That's the difference HEXACO is supposed to produce, and it shows up in the cost line.
+When a forge fails safety or correctness, `forgeAttempts` records it with the first 240 characters of the judge's reasoning so the dashboard can show which tool failed and why. The cost modal counts what the judge spent on rejections and counts each reforge too. In our recorded Mars Genesis run, one of the Engineer's three forges failed the judge's review. With one pair of runs we can't say that his personality profile caused it.
 
 <div id="run-a-simulation-in-five-minutes" class="scroll-mt-24"></div>
 
 <div id="run-the-mars-simulation" class="scroll-mt-24"></div>
 
 ## Run a fishing town simulation
+
+A coastal fishing town has to respond to a ban on certain nets. The code below runs three leaders with different personality traits through that town from the same seed, so you can compare what each one decides.
 
 ```bash
 npm install paracosm
@@ -537,9 +539,9 @@ runs.forEach(({ actor, artifact }) => {
 });
 ```
 
-The town has to respond to a ban on certain fishing nets. The seed stays at 42 for all three runs. Each actor gets a different set of HEXACO traits. To compare their decisions, open the three run artifacts.
+The seed stays at 42 for all three runs. Each actor gets a different set of HEXACO traits. To compare their decisions, open the three run artifacts.
 
-For the deeper case where you want to fork the world from a specific turn and rerun with a different leader:
+In the next example two AI labs have six weeks of safety review left on one frontier model. A cautious leader called Atlas plays the run first, then we go back to turn 3 and let an ambitious leader called Maria take over:
 
 ```ts
 import { WorldModel } from 'paracosm';
@@ -593,13 +595,13 @@ Each run returns its own artifact. Look at the branch’s parent run ID and fork
 
 ## What you can do with it
 
-**Decision support and digital twins for real life.** Type a scenario about a decision you actually have to make. A career switch with a deadline and three departments of input. A clinical-trial protocol decision. A pricing change for a product you ship. Paracosm compiles the scenario, runs three AI commanders with different HEXACO profiles, and shows you what each personality does to the trajectory. It is not a fortune teller. It is a counterfactual generator. You read the trajectories side by side and you get something back that is not "what GPT thinks." It is "what three different personalities consistently optimize for, and what each one breaks when they over-optimize." Lukas Kirfel's group at UCL published [a paper in *AI and Ethics*](https://link.springer.com/article/10.1007/s43681-025-00718-4) on counterfactual world simulation as a moral reasoning aid. The argument is that imagining counterfactuals is part of how humans make difficult decisions and an LLM that only gives one answer is a worse adviser than one that helps you enumerate the alternatives.
+**Decision support and digital twins for real life.** Type a scenario about a decision you actually have to make. A career switch with a deadline and three departments of input. A clinical-trial protocol decision. A pricing change for a product you ship. Paracosm compiles the scenario, runs three AI commanders with different HEXACO profiles, and shows you what each personality does to the trajectory. You read the three trajectories side by side and see what each personality favored and what it gave up. The runs show how the simulation responds to a choice and make no forecast about your own life. [A 2025 paper in *AI and Ethics*](https://link.springer.com/article/10.1007/s43681-025-00718-4) discusses counterfactual world simulation as a moral reasoning aid: Imagining counterfactuals is part of how humans make difficult decisions, and an LLM that only gives one answer is a narrower adviser than one that helps you enumerate the alternatives.
 
 **Game and game-engine experiments.** For sim games, you can use Paracosm as a game engine for designed experiences, or as a simulator that watches your existing game's world unfold under different leader personalities. The "is this game fair under HEXACO=high-emotionality" question is now testable. The "would a min-maxer or a pacifist produce a more interesting trajectory in this campaign" question is now testable.
 
-**Watching simulations come to life.** This is the one I did not expect to like as much as I do. The dashboard at [paracosm.agentos.sh/sim](https://paracosm.agentos.sh/sim) renders the run as a live cell grid (VIZ tab), a department-by-department divergence overlay, a tour of the constellation, a full Reports breakdown with citations. There is a Library of past runs. There is a Replay button on every saved session. You can fork a run at any turn and rerun it with a different leader. It is the closest thing I have to playing Crusader Kings as a researcher.
+**Watching simulations come to life.** The dashboard at [paracosm.agentos.sh/sim](https://paracosm.agentos.sh/sim) renders the run as a live cell grid (VIZ tab), a department-by-department divergence overlay, a tour of the constellation, and a full Reports breakdown with citations. There is a Library of past runs and a Replay button on every saved session. You can fork a run at any turn and rerun it with a different leader. Each forked run keeps its parent run ID and the turn it split from.
 
-<img src="/img/blog/paracosm/sim-current.png" alt="Paracosm SIM tab constellation view. Four actors arranged on a constellation graph (Captain Mara Voss at top, Aria Chen on the right, Ilya Soren on the left, Dr. Nia Calder at the bottom) with edges showing pairwise divergence. Below: a Distribution panel charting Morale and Population over six turns." style="width:100%;border-radius:8px;margin:1.5rem 0;" />
+<img src="/img/blog/paracosm/sim-current.png" alt="Paracosm SIM tab constellation view. Four actors arranged on a constellation graph (Captain Mara Voss at top, Aria Chen on the right, Ilya Soren on the left, Dr. Nia Calder at the bottom) with edges showing pairwise divergence. Below, a Distribution panel charts Morale and Population over six turns." style="width:100%;border-radius:8px;margin:1.5rem 0;" />
 
 *SIM tab, constellation view. Four actors run the same scenario. Each edge is weighted by how far the two actors diverge, and the Distribution panel charts morale and population over time. The view handles 2 → 50 actors. At higher counts it plots clusters based on trait similarity.*
 
@@ -613,9 +615,9 @@ Each run returns its own artifact. Look at the branch’s parent run ID and fork
 
 **Not a trained model.** AMI Labs, V-JEPA, I-JEPA train weights. Paracosm uses existing frontier LLMs (configurable per run) plus existing search APIs. No model weights produced.
 
-I can follow a decision back to the commander’s stated reasons, the department reports and the references attached to them. Where a citation includes a DOI, I can go straight to the paper. To find out whether the scenario predicts anything outside the simulation, I’d need to compare it with real events.
+You can follow a decision back to the commander’s stated reasons, the department reports and the references attached to them. Where a citation includes a DOI, you can go straight to the paper. To find out whether the scenario predicts anything outside the simulation, we would need to compare it with real events.
 
-**A top-down agent swarm.** Paracosm uses 1 commander, 5 specialist departments, and ~100 personality-typed cells. The seed fixes the kernel’s random draws for identical inputs. Fresh model calls can change those inputs. [OASIS](https://openreview.net/forum?id=JBzTculaVV) and [MiroFish](https://github.com/666ghj/MiroFish) operate at 1k to 1M agents. They use the dynamics that emerge from the bottom up as the output of their predictions. The [Inside Mars Genesis case study](/en/blog/inside-mars-genesis-ai-colony-simulation/) goes into how Paracosm's swarm is built.
+**A top-down agent swarm.** Paracosm uses 1 commander, 5 specialist departments, and ~100 personality-typed cells. The seed fixes the kernel’s random draws for identical inputs. Fresh model calls can change those inputs. [OASIS](https://openreview.net/forum?id=JBzTculaVV) and [MiroFish](https://github.com/666ghj/MiroFish) operate at 1k to 1M agents. They use the dynamics that emerge from the bottom up as the output of their predictions. The [Inside Mars Genesis case study](/blog/inside-mars-genesis-ai-colony-simulation/) goes into how Paracosm's swarm is built.
 
 **Paracosm keeps its output inside the simulation.** LangGraph, AutoGen, CrewAI, OpenAI Agents SDK, and Mastra carry out real tasks against real APIs. Their output reaches the outside world.
 
@@ -625,11 +627,11 @@ I can follow a decision back to the commander’s stated reasons, the department
 
 Three threads of recent literature triangulate the structured world model category and explain why Paracosm exists in its current shape.
 
-**How counterfactuals work in a simulator.** Kirfel, Manktelow, and Lagnado's [*Counterfactual World Simulation Models*](https://link.springer.com/article/10.1007/s43681-025-00718-4) (*AI and Ethics*, 2025) lays out the philosophy behind the approach. A CWSM replays an event with one variable changed, shows the effect, and sets explicit ethical limits on how the result gets used. [*Integrating Counterfactual Simulations with Language Models*](https://arxiv.org/abs/2505.17801) (May 2025) introduces AXIS, an LLM-driven framework that queries a simulator with `whatif` and `remove` prompts to explain multi-agent policies. AXIS is roughly what an API for a downstream tool using a Paracosm `RunArtifact` would look like. The artifact already has the structure that API would need.
+**How counterfactuals work in a simulator.** [A 2025 *AI and Ethics* paper on counterfactual world simulation models](https://link.springer.com/article/10.1007/s43681-025-00718-4) lays out the philosophy behind the approach. A counterfactual world simulation model replays an event with one variable changed, shows the effect, and sets explicit ethical limits on how the result gets used. [*Integrating Counterfactual Simulations with Language Models*](https://arxiv.org/abs/2505.17801) (May 2025) introduces AXIS, an LLM-driven framework that queries a simulator with `whatif` and `remove` prompts to explain multi-agent policies. AXIS is roughly what an API for a downstream tool using a Paracosm `RunArtifact` would look like. The artifact already has the structure that API would need.
 
-**Generative ABM is getting critical scrutiny.** The 2025 Springer review [*Validation is the central challenge for generative social simulation*](https://link.springer.com/article/10.1007/s10462-025-11412-6) makes the case bluntly: LLMs revive interest in agent-based models by enabling expressive generative agents, but stochasticity, cultural bias, and black-box behavior make calibration and validation harder than they were under classical Mesa, NetLogo, MASON, ABIDES, AnyLogic tooling. The [Nature HSSC 2024 survey on LLM-empowered ABM](https://www.nature.com/articles/s41599-024-03611-3) is the broader companion. [AgentSociety (SSRN 2026)](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5954414) and [WarAgent](https://github.com/agiresearch/WarAgent) are concrete examples at the population end. Paracosm runs ~100-agent civilizations specifically because the calibration problem is tractable at that scale and intractable at the millions-of-agents end.
+**Generative ABM is getting critical scrutiny.** The 2025 Springer review [*Validation is the central challenge for generative social simulation*](https://link.springer.com/article/10.1007/s10462-025-11412-6) makes the case bluntly: LLMs revive interest in agent-based models by enabling expressive generative agents, but stochasticity, cultural bias, and black-box behavior make calibration and validation harder than they were under classical Mesa, NetLogo, MASON, ABIDES, AnyLogic tooling. The [Nature HSSC 2024 survey on LLM-empowered ABM](https://www.nature.com/articles/s41599-024-03611-3) is the broader companion. [AgentSociety (SSRN 2026)](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5954414) and [WarAgent](https://github.com/agiresearch/WarAgent) are concrete examples at the population end. Paracosm runs about 100 agents per world, a scale at which we can trace a decision back to its reasons. We have not compared its outcomes with real events.
 
-[A January 2026 study](https://arxiv.org/html/2601.03905) found that agents sometimes ignored a simulation they could have used, or ran it once and stopped. When I fork a Paracosm run, the dashboard puts both records on screen. I can at least check where they started to differ.
+[A January 2026 study](https://arxiv.org/html/2601.03905) found that agents sometimes ignored a simulation they could have used, or ran it once and stopped. When you fork a Paracosm run, the dashboard puts both records on screen, so you can check where they started to differ.
 
 If the simulator hides its assumptions, an LLM agent will paper over the gaps. A structured world model needs to spell out how its world works with a schema, citations, tools, snapshots, and seeded transitions, then let the LLM reason from those.
 
@@ -637,9 +639,9 @@ The [LLM Agents Papers tracker](https://github.com/AGI-Edgerunners/LLM-Agents-Pa
 
 <div id="where-this-is-going" class="scroll-mt-24"></div>
 
-## What I’d change next
+## What we would like to try next
 
-I think structured world models could support tools that lay out alternative decisions, digital twins of teams, products, or lives, and games where the simulation is the gameplay. I'd like to run a hypothesis through a hundred forks and be able to read where they diverge. The ACM-CSUR survey calls these "understanding-world models." For me, that starts with being able to go back to the turn when the vet shut the vault door.
+We think structured world models could support tools that lay out alternative decisions, digital twins of teams, products, or lives, and games where the simulation is the gameplay. We would like to run a hypothesis through a hundred forks and be able to read where they diverge. The ACM-CSUR survey calls these "understanding-world models." That starts with something Paracosm does today: A run saved with snapshots can be forked at any turn.
 
 At [paracosm.agentos.sh/sim](https://paracosm.agentos.sh/sim), enter a scenario, run three actors, and compare their decisions and outcomes.
 
@@ -652,14 +654,14 @@ If you make something interesting, [send us a thought](https://agentos.sh/contac
 - [Paracosm source](https://github.com/framerslab/paracosm) (Apache-2.0, TypeScript, `npm install paracosm`)
 - [Run the simulation](https://paracosm.agentos.sh/sim)
 - [Paracosm API reference](https://paracosm.agentos.sh/docs)
-- Mars Genesis case study: [Inside Mars Genesis](/en/blog/inside-mars-genesis-ai-colony-simulation/)
+- Mars Genesis case study: [Inside Mars Genesis](/blog/inside-mars-genesis-ai-colony-simulation/)
 - [AgentOS source](https://github.com/framerslab/agentos) (Apache-2.0)
 - [AgentOS benchmark methodology](https://github.com/framerslab/agentos-bench)
 - [Play on wilds.ai](https://wilds.ai)
 
 ## References
 
-- HEXACO: Lee, K., & Ashton, M. C. (2007). *Empirical, theoretical, and practical advantages of the HEXACO model of personality structure.* *Personality and Social Psychology Review*, 11(2), 150-166. [doi:10.1177/1088868306294907](https://doi.org/10.1177/1088868306294907)
+- HEXACO: Ashton, M. C., & Lee, K. (2007). *Empirical, theoretical, and practical advantages of the HEXACO model of personality structure.* *Personality and Social Psychology Review*, 11(2), 150-166. [doi:10.1177/1088868306294907](https://doi.org/10.1177/1088868306294907)
 - World models, the original sense: Ha, D., & Schmidhuber, J. (2018). *World Models.* [arXiv:1803.10122](https://arxiv.org/abs/1803.10122)
 - Latent-dynamics world models: Hafner, D., et al. (2023). *Mastering Diverse Domains through World Models* (DreamerV3). [Project page](https://danijar.com/project/dreamer/).
 - Learned-model planning: Schrittwieser, J., et al. (2020). *Mastering Atari, Go, chess and shogi by planning with a learned model* (MuZero). *Nature*, 588(7839), 604-609.
@@ -670,12 +672,12 @@ If you make something interesting, [send us a thought](https://agentos.sh/contac
 - [Sora and world models](https://arxiv.org/html/2405.03520v1)
 - *A Review of Nine Physics Engines for Reinforcement Learning Research.* [arXiv:2407.08590](https://arxiv.org/html/2407.08590v1)
 - World models for decision making: Yang, Z., et al. (2025). *Evaluating World Models with LLM for Decision Making.* ICLR 2025. [arXiv:2411.08794](https://arxiv.org/abs/2411.08794)
-- Counterfactual simulation as moral reasoning aid: Kirfel, L., Manktelow, K., & Lagnado, D. (2025). *Counterfactual World Simulation Models.* *AI and Ethics*. [doi:10.1007/s43681-025-00718-4](https://link.springer.com/article/10.1007/s43681-025-00718-4)
+- Counterfactual simulation ethics: Kirfel, L., MacCoun, R. J., Icard, T., & Gerstenberg, T. (2025). *When AI Meets Counterfactuals: The Ethical Implications of Counterfactual World Simulation Models.* *AI and Ethics*, 5, 4593-4604. [doi:10.1007/s43681-025-00718-4](https://link.springer.com/article/10.1007/s43681-025-00718-4)
 - AXIS counterfactual API: Anonymous. (2025, May). *Integrating Counterfactual Simulations with Language Models.* [arXiv:2505.17801](https://arxiv.org/abs/2505.17801)
 - Generative ABM critique: Springer review (2025). *Validation is the central challenge for generative social simulation.* [doi:10.1007/s10462-025-11412-6](https://link.springer.com/article/10.1007/s10462-025-11412-6)
 - LLM-empowered ABM survey: *Nature Humanities and Social Sciences Communications* (2024). [s41599-024-03611-3](https://www.nature.com/articles/s41599-024-03611-3)
 - [How agents use world models to predict outcomes](https://arxiv.org/html/2601.03905)
-- MiroFish is a bottom-up agent swarm, and I'm definitely not competing with it. [github.com/666ghj/MiroFish](https://github.com/666ghj/MiroFish)
+- MiroFish is a bottom-up agent swarm that answers a different question from ours. [github.com/666ghj/MiroFish](https://github.com/666ghj/MiroFish)
 - OASIS (MiroFish's substrate): [CAMEL-AI](https://github.com/camel-ai/oasis)
 - LLM Agents Papers tracker: [AGI-Edgerunners/LLM-Agents-Papers](https://github.com/AGI-Edgerunners/LLM-Agents-Papers)
 - [World models reading list](https://github.com/leofan90/Awesome-World-Models)
