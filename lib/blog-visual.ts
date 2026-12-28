@@ -24,7 +24,8 @@ export type BlogVisualType =
   | 'prompt-inspector'
   | 'cue-inspector'
   | 'latency-budget'
-  | 'stack-integration';
+  | 'stack-integration'
+  | 'cross-library-lifts';
 
 export type StackIntegrationSpecId =
   | 'mem0'
@@ -118,6 +119,11 @@ export interface PipelineNode {
   id: string;
   label: string;
   detail?: string;
+  summary?: string;
+  description?: string;
+  metrics?: string[];
+  receiptLabel?: string;
+  receiptUrl?: string;
   tone?: VisualTone;
 }
 
@@ -197,6 +203,12 @@ export interface LatencyBudgetVisualSpec extends BlogVisualEnvelope {
 export interface StackIntegrationVisualSpec extends BlogVisualEnvelope {
   type: 'stack-integration';
   defaultStack?: StackIntegrationSpecId;
+  defaultTab?: StackIntegrationSpecId;
+}
+
+export interface CrossLibraryLiftsVisualSpec extends BlogVisualEnvelope {
+  type: 'cross-library-lifts';
+  stackBaseHref?: string;
 }
 
 export type BlogVisualSpec =
@@ -208,7 +220,8 @@ export type BlogVisualSpec =
   | PromptInspectorVisualSpec
   | CueInspectorVisualSpec
   | LatencyBudgetVisualSpec
-  | StackIntegrationVisualSpec;
+  | StackIntegrationVisualSpec
+  | CrossLibraryLiftsVisualSpec;
 
 export interface ParseBlogVisualFailure {
   ok: false;
@@ -339,6 +352,22 @@ export function isSafeText(value: unknown, maxLength: number, allowEmpty = false
   if (RAW_URL_RE.test(value)) return false;
   if (INLINE_ATTR_RE.test(value)) return false;
   return true;
+}
+
+const SAFE_HTTPS_URL_RE =
+  /^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(?:\/[A-Za-z0-9._~:/?#[\]@!$&'()*+,;=%-]*)?$/i;
+
+/**
+ * Type guard verifying that `value` is a trimmed `https://` URL within `maxLength`
+ * characters and free of HTML tags or inline event/style attributes.
+ * Rejects non-HTTPS schemes (`http://`, `javascript:`, `data:`), relative paths, and whitespace.
+ */
+export function isSafeHttpsUrl(value: unknown, maxLength: number): value is string {
+  if (typeof value !== 'string') return false;
+  const trimmed = value.trim();
+  if (trimmed.length === 0 || trimmed.length > maxLength) return false;
+  if (HTML_TAG_RE.test(trimmed) || INLINE_ATTR_RE.test(trimmed)) return false;
+  return SAFE_HTTPS_URL_RE.test(trimmed);
 }
 
 function isFiniteNumber(value: unknown): value is number {
@@ -982,7 +1011,17 @@ function validatePipeline(
     if (!isPlainObject(rawNode)) {
       return { ok: false, reason: `Pipeline node ${i} must be an object` };
     }
-    const nBadKey = findDisallowedKey(rawNode, ['id', 'label', 'detail', 'tone']);
+    const nBadKey = findDisallowedKey(rawNode, [
+      'id',
+      'label',
+      'detail',
+      'summary',
+      'description',
+      'metrics',
+      'receiptLabel',
+      'receiptUrl',
+      'tone',
+    ]);
     if (nBadKey !== null) {
       return { ok: false, reason: `Disallowed property "${nBadKey}" in pipeline node ${i}` };
     }
@@ -1006,6 +1045,56 @@ function validatePipeline(
       detail = rawNode.detail.trim();
     }
 
+    let summary: string | undefined;
+    if (rawNode.summary !== undefined) {
+      if (!isSafeText(rawNode.summary, 160)) {
+        return { ok: false, reason: `Invalid summary for pipeline node "${rawNode.id}"` };
+      }
+      summary = rawNode.summary.trim();
+    }
+
+    let description: string | undefined;
+    if (rawNode.description !== undefined) {
+      if (!isSafeText(rawNode.description, 800)) {
+        return { ok: false, reason: `Invalid description for pipeline node "${rawNode.id}"` };
+      }
+      description = rawNode.description.trim();
+    }
+
+    let metrics: string[] | undefined;
+    if (rawNode.metrics !== undefined) {
+      if (
+        !Array.isArray(rawNode.metrics) ||
+        rawNode.metrics.length < 1 ||
+        rawNode.metrics.length > 8
+      ) {
+        return { ok: false, reason: `Invalid metrics array for pipeline node "${rawNode.id}"` };
+      }
+      metrics = [];
+      for (const item of rawNode.metrics) {
+        if (!isSafeText(item, 80)) {
+          return { ok: false, reason: `Invalid metric pill in pipeline node "${rawNode.id}"` };
+        }
+        metrics.push(item.trim());
+      }
+    }
+
+    let receiptLabel: string | undefined;
+    if (rawNode.receiptLabel !== undefined) {
+      if (!isSafeText(rawNode.receiptLabel, 120)) {
+        return { ok: false, reason: `Invalid receiptLabel for pipeline node "${rawNode.id}"` };
+      }
+      receiptLabel = rawNode.receiptLabel.trim();
+    }
+
+    let receiptUrl: string | undefined;
+    if (rawNode.receiptUrl !== undefined) {
+      if (!isSafeHttpsUrl(rawNode.receiptUrl, 320)) {
+        return { ok: false, reason: `Invalid receiptUrl for pipeline node "${rawNode.id}"` };
+      }
+      receiptUrl = rawNode.receiptUrl.trim();
+    }
+
     let tone: VisualTone | undefined;
     if (rawNode.tone !== undefined) {
       if (!isVisualTone(rawNode.tone)) {
@@ -1018,6 +1107,11 @@ function validatePipeline(
       id: rawNode.id,
       label: rawNode.label.trim(),
       ...(detail !== undefined ? { detail } : {}),
+      ...(summary !== undefined ? { summary } : {}),
+      ...(description !== undefined ? { description } : {}),
+      ...(metrics !== undefined ? { metrics } : {}),
+      ...(receiptLabel !== undefined ? { receiptLabel } : {}),
+      ...(receiptUrl !== undefined ? { receiptUrl } : {}),
       ...(tone !== undefined ? { tone } : {}),
     });
   }
@@ -1456,6 +1550,7 @@ function validateStackIntegration(
     'caption',
     'source',
     'defaultStack',
+    'defaultTab',
   ]);
   if (badKey !== null) {
     return { ok: false, reason: `Disallowed property "${badKey}" in stack-integration spec` };
@@ -1470,12 +1565,61 @@ function validateStackIntegration(
     }
     defaultStack = obj.defaultStack as StackIntegrationSpecId;
   }
+  let defaultTab: StackIntegrationSpecId | undefined;
+  if (obj.defaultTab !== undefined) {
+    if (
+      typeof obj.defaultTab !== 'string' ||
+      !VALID_STACK_INTEGRATION_IDS.has(obj.defaultTab as StackIntegrationSpecId)
+    ) {
+      return { ok: false, reason: 'Invalid defaultTab in stack-integration spec' };
+    }
+    defaultTab = obj.defaultTab as StackIntegrationSpecId;
+  }
+  const resolvedDefault = defaultTab ?? defaultStack;
   return {
     ok: true,
     spec: {
       ...envelope,
       type: 'stack-integration',
-      ...(defaultStack !== undefined ? { defaultStack } : {}),
+      ...(resolvedDefault !== undefined ? { defaultStack: resolvedDefault } : {}),
+      ...(defaultTab !== undefined ? { defaultTab } : {}),
+    },
+  };
+}
+
+function validateCrossLibraryLifts(
+  obj: Record<string, unknown>,
+  envelope: BlogVisualEnvelope,
+): { ok: true; spec: CrossLibraryLiftsVisualSpec } | { ok: false; reason: string } {
+  const badKey = findDisallowedKey(obj, [
+    'v',
+    'type',
+    'id',
+    'title',
+    'alt',
+    'caption',
+    'source',
+    'stackBaseHref',
+  ]);
+  if (badKey !== null) {
+    return { ok: false, reason: `Disallowed property "${badKey}" in cross-library-lifts spec` };
+  }
+  let stackBaseHref: string | undefined;
+  if (obj.stackBaseHref !== undefined) {
+    if (
+      typeof obj.stackBaseHref !== 'string' ||
+      !/^\/(?![/\\])[a-z0-9/_-]*$/i.test(obj.stackBaseHref.trim())
+    ) {
+      return { ok: false, reason: 'Invalid stackBaseHref in cross-library-lifts spec' };
+    }
+    stackBaseHref = obj.stackBaseHref.trim();
+  }
+  return {
+    ok: true,
+    spec: {
+      ...envelope,
+      type: 'cross-library-lifts',
+      ...(stackBaseHref !== undefined ? { stackBaseHref } : {}),
     },
   };
 }
@@ -1589,6 +1733,10 @@ export function parseBlogVisual(raw: string): ParseBlogVisualResult {
       }
       case 'stack-integration': {
         const res = validateStackIntegration(parsed, envelope);
+        return res.ok ? res : { ok: false, reason: res.reason, ...fallback };
+      }
+      case 'cross-library-lifts': {
+        const res = validateCrossLibraryLifts(parsed, envelope);
         return res.ok ? res : { ok: false, reason: res.reason, ...fallback };
       }
       default:
@@ -1737,7 +1885,10 @@ export function extractVisualReadableText(raw: string): string {
     case 'pipeline':
       for (const node of spec.nodes) {
         parts.push(node.label);
-        if (node.detail) parts.push(node.detail);
+        if (node.summary) parts.push(node.summary);
+        if (node.description) parts.push(node.description);
+        else if (node.detail && node.detail !== node.summary) parts.push(node.detail);
+        if (node.metrics) parts.push(...node.metrics);
       }
       for (const edge of spec.edges) {
         if (edge.label) parts.push(edge.label);
@@ -1761,6 +1912,7 @@ export function extractVisualReadableText(raw: string): string {
     case 'cue-inspector':
     case 'latency-budget':
     case 'stack-integration':
+    case 'cross-library-lifts':
       parts.push(spec.alt);
       break;
   }

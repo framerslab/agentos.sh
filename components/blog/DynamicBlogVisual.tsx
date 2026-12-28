@@ -18,6 +18,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Cpu,
+  ExternalLink,
   Gauge,
   Pause,
   Play,
@@ -98,6 +99,14 @@ const LazyStackIntegrationVisual = dynamic(
   () =>
     import('@/components/anti-gaslighting/DropIntoYourStackTabs').then(
       (mod) => mod.DropIntoYourStackTabs,
+    ),
+  { loading: () => <InteractiveVisualFallback /> },
+);
+
+const LazyCrossLibraryLiftsVisual = dynamic(
+  () =>
+    import('@/components/anti-gaslighting/CrossLibraryLiftsBanner').then(
+      (mod) => mod.CrossLibraryLiftsBanner,
     ),
   { loading: () => <InteractiveVisualFallback /> },
 );
@@ -1002,7 +1011,10 @@ function PipelineVisual({
     );
   }, [dagResult, spec.edges]);
   const firstDetailed = useMemo(
-    () => spec.nodes.find((n) => Boolean(n.detail))?.id ?? spec.nodes[0]?.id ?? '',
+    () =>
+      spec.nodes.find((n) => Boolean(n.description || n.summary || n.detail))?.id ??
+      spec.nodes[0]?.id ??
+      '',
     [spec.nodes],
   );
   const [selectedNodeId, setSelectedNodeId] = useState(firstDetailed);
@@ -1070,7 +1082,13 @@ function PipelineVisual({
   if (!dagResult.ok) return null;
 
   const { columns } = dagResult.layout;
-  const selectedNode = spec.nodes.find((n) => n.id === selectedNodeId) ?? spec.nodes[0];
+  const selectedIndex = Math.max(
+    0,
+    spec.nodes.findIndex((n) => n.id === selectedNodeId),
+  );
+  const selectedNode = spec.nodes[selectedIndex] ?? spec.nodes[0];
+  const selectedTone = getToneStyle(selectedNode.tone, selectedIndex);
+  const inspectorBody = selectedNode.description ?? selectedNode.detail;
   const nodeLabelById = new Map(spec.nodes.map((n) => [n.id, n.label]));
   const incomingEdges = spec.edges.filter((e) => e.to === selectedNode.id);
   const outgoingEdges = spec.edges.filter((e) => e.from === selectedNode.id);
@@ -1202,6 +1220,7 @@ function PipelineVisual({
                 {colNodes.map((node, rowIdx) => {
                   const tone = getToneStyle(node.tone, colIdx + rowIdx);
                   const isSelected = node.id === selectedNode.id;
+                  const cardSummary = node.summary ?? node.detail;
                   return (
                     <button
                       key={node.id}
@@ -1215,7 +1234,7 @@ function PipelineVisual({
                       type="button"
                       onClick={() => setSelectedNodeId(node.id)}
                       aria-pressed={isSelected}
-                      className={`flex min-h-[56px] w-full flex-col items-start justify-center gap-1 rounded-xl border px-4 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)] ${
+                      className={`flex min-h-[56px] w-full flex-col items-start justify-center gap-1.5 rounded-xl border px-4 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)] ${
                         isSelected
                           ? `${tone.border} ${tone.bg} shadow-md ring-1 ring-[var(--color-border-interactive)]`
                           : 'border-[var(--color-border-primary)] bg-[var(--color-background-card)] hover:border-[var(--color-border-interactive)]'
@@ -1227,9 +1246,9 @@ function PipelineVisual({
                           <span>{node.label}</span>
                         </span>
                       </div>
-                      {node.detail ? (
-                        <span className="text-sm text-[var(--color-text-muted)]">
-                          {isSelected ? 'Details shown below' : 'Select for details'}
+                      {cardSummary ? (
+                        <span className="text-xs sm:text-[13px] leading-snug text-[var(--color-text-secondary)]">
+                          <InlineRichText text={cardSummary} />
                         </span>
                       ) : null}
                     </button>
@@ -1241,71 +1260,106 @@ function PipelineVisual({
         </div>
       </HorizontalScrollRail>
 
-      {/* Selected node details + full edge summary (accessible on mobile & screen readers) */}
+      {/* Selected stage inspector + edge flow pills (accessible on mobile & screen readers) */}
       <div
         aria-live="polite"
         className="rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] p-4 sm:p-5"
       >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h4 className="m-0 text-base font-semibold text-[var(--color-text-primary)]">
-            {selectedNode.label}
-          </h4>
-          <span className="font-mono text-sm text-[var(--color-text-muted)]">
-            node: {selectedNode.id}
-          </span>
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span
+              className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold tabular-nums ${selectedTone.border} ${selectedTone.bg} ${selectedTone.text}`}
+            >
+              Stage {selectedIndex + 1} of {spec.nodes.length}
+            </span>
+            <h4 className="m-0 text-base sm:text-[17px] font-semibold text-[var(--color-text-primary)]">
+              {selectedNode.label}
+            </h4>
+          </div>
+
+          {selectedNode.receiptUrl ? (
+            <a
+              href={selectedNode.receiptUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-card)] px-3 py-1 font-mono text-xs sm:text-[13px] font-semibold text-[var(--color-text-link)] transition-colors hover:border-[var(--color-accent-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
+            >
+              <span>{selectedNode.receiptLabel ?? 'View source'}</span>
+              <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            </a>
+          ) : null}
         </div>
 
-        {selectedNode.detail ? (
+        {inspectorBody ? (
           <p className="mt-2.5 mb-0 text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
-            <InlineRichText text={selectedNode.detail} />
+            <InlineRichText text={inspectorBody} />
           </p>
         ) : null}
 
+        {selectedNode.metrics && selectedNode.metrics.length > 0 ? (
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            {selectedNode.metrics.map((metric, idx) => (
+              <span
+                key={idx}
+                className="inline-flex items-center rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-card)] px-2.5 py-1 font-mono text-xs sm:text-[13px] font-semibold text-[var(--color-text-primary)] tabular-nums"
+              >
+                {metric}
+              </span>
+            ))}
+          </div>
+        ) : null}
+
         {incomingEdges.length > 0 || outgoingEdges.length > 0 ? (
-          <div className="mt-3.5 grid gap-3 sm:grid-cols-2">
+          <div className="mt-3.5 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[var(--color-border-subtle)] pt-3 text-sm">
             {incomingEdges.length > 0 ? (
-              <div className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-3">
-                <div className="mb-1.5 text-sm font-semibold text-[var(--color-text-primary)]">
-                  Incoming ({incomingEdges.length})
-                </div>
-                <ul className="m-0 list-none space-y-1.5 p-0 text-sm text-[var(--color-text-secondary)]">
-                  {incomingEdges.map((edge, idx) => {
-                    const meta = EDGE_PATH_META[edge.path ?? 'default'];
-                    return (
-                      <li key={idx} className="flex flex-wrap items-center gap-1.5 tabular-nums">
-                        <span className={`rounded border px-1.5 py-0 text-sm font-semibold ${meta.badgeClass}`}>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-semibold text-[var(--color-text-muted)]">Feeds from:</span>
+                {incomingEdges.map((edge, idx) => {
+                  const meta = EDGE_PATH_META[edge.path ?? 'default'];
+                  return (
+                    <button
+                      key={`in-${idx}`}
+                      type="button"
+                      onClick={() => setSelectedNodeId(edge.from)}
+                      className="inline-flex min-h-[32px] items-center gap-1.5 rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-card)] px-2.5 py-1 text-xs sm:text-[13px] font-medium text-[var(--color-text-primary)] transition-colors hover:border-[var(--color-border-interactive)] tabular-nums"
+                    >
+                      {edge.path && edge.path !== 'default' ? (
+                        <span className={`rounded border px-1.5 py-0 text-xs font-semibold ${meta.badgeClass}`}>
                           {meta.badge}
                         </span>
-                        <span>{nodeLabelById.get(edge.from) ?? edge.from}</span>
-                        {edge.label ? <span className="text-[var(--color-text-muted)]">({edge.label})</span> : null}
-                        {edge.latency ? <strong className="text-[var(--color-text-primary)]">{edge.latency}</strong> : null}
-                      </li>
-                    );
-                  })}
-                </ul>
+                      ) : null}
+                      <span>{nodeLabelById.get(edge.from) ?? edge.from}</span>
+                      {edge.label ? <span className="text-[var(--color-text-muted)]">· {edge.label}</span> : null}
+                      {edge.latency ? <strong className="text-[var(--color-text-primary)]">({edge.latency})</strong> : null}
+                    </button>
+                  );
+                })}
               </div>
             ) : null}
 
             {outgoingEdges.length > 0 ? (
-              <div className="rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-3">
-                <div className="mb-1.5 text-sm font-semibold text-[var(--color-text-primary)]">
-                  Outgoing ({outgoingEdges.length})
-                </div>
-                <ul className="m-0 list-none space-y-1.5 p-0 text-sm text-[var(--color-text-secondary)]">
-                  {outgoingEdges.map((edge, idx) => {
-                    const meta = EDGE_PATH_META[edge.path ?? 'default'];
-                    return (
-                      <li key={idx} className="flex flex-wrap items-center gap-1.5 tabular-nums">
-                        <span className={`rounded border px-1.5 py-0 text-sm font-semibold ${meta.badgeClass}`}>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-semibold text-[var(--color-text-muted)]">Feeds into:</span>
+                {outgoingEdges.map((edge, idx) => {
+                  const meta = EDGE_PATH_META[edge.path ?? 'default'];
+                  return (
+                    <button
+                      key={`out-${idx}`}
+                      type="button"
+                      onClick={() => setSelectedNodeId(edge.to)}
+                      className="inline-flex min-h-[32px] items-center gap-1.5 rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-card)] px-2.5 py-1 text-xs sm:text-[13px] font-medium text-[var(--color-text-primary)] transition-colors hover:border-[var(--color-border-interactive)] tabular-nums"
+                    >
+                      {edge.path && edge.path !== 'default' ? (
+                        <span className={`rounded border px-1.5 py-0 text-xs font-semibold ${meta.badgeClass}`}>
                           {meta.badge}
                         </span>
-                        <span>→ {nodeLabelById.get(edge.to) ?? edge.to}</span>
-                        {edge.label ? <span className="text-[var(--color-text-muted)]">({edge.label})</span> : null}
-                        {edge.latency ? <strong className="text-[var(--color-text-primary)]">{edge.latency}</strong> : null}
-                      </li>
-                    );
-                  })}
-                </ul>
+                      ) : null}
+                      <span>→ {nodeLabelById.get(edge.to) ?? edge.to}</span>
+                      {edge.label ? <span className="text-[var(--color-text-muted)]">· {edge.label}</span> : null}
+                      {edge.latency ? <strong className="text-[var(--color-text-primary)]">({edge.latency})</strong> : null}
+                    </button>
+                  );
+                })}
               </div>
             ) : null}
           </div>
@@ -1660,7 +1714,13 @@ export function DynamicBlogVisual({
         {spec.type === 'cue-inspector' ? <LazyCueInspectorVisual spec={spec} /> : null}
         {spec.type === 'latency-budget' ? <LazyLatencyBudgetVisual spec={spec} /> : null}
         {spec.type === 'stack-integration' ? (
-          <LazyStackIntegrationVisual defaultStack={spec.defaultStack} />
+          <LazyStackIntegrationVisual
+            defaultStack={spec.defaultStack}
+            defaultTab={spec.defaultTab}
+          />
+        ) : null}
+        {spec.type === 'cross-library-lifts' ? (
+          <LazyCrossLibraryLiftsVisual stackBaseHref={spec.stackBaseHref} />
         ) : null}
       </div>
 

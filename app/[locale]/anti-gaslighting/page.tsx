@@ -11,13 +11,16 @@ import {
   Github,
   Lock,
   ShieldCheck,
+  Terminal,
   XCircle,
   Zap,
 } from 'lucide-react';
 import type { Locale } from '../../../i18n';
 import { canonical } from '@/lib/seo/canonical';
 import { hreflangAlternates } from '@/lib/seo/hreflang';
+import { CrossLibraryLiftsBanner } from '@/components/anti-gaslighting/CrossLibraryLiftsBanner';
 import { DropIntoYourStackTabs } from '@/components/anti-gaslighting/DropIntoYourStackTabs';
+import { WritebackReplayVisual } from '@/components/blog/interactive/WritebackReplayVisual';
 import { CTASection } from '@/components/sections/cta-section';
 import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip';
 
@@ -163,6 +166,7 @@ const VENDOR_GASLIGHT_ROWS = [
     recall: '94-95/96 (98%-99%)',
     pushback: '27-28/32 (84%-88%)',
     invented: '16/16 (100%)',
+    rolloverKey: 'rolloverCellAgentos4v',
     speedAndCost: '2.7s median · $0.0094/chat',
     highlight: true,
   },
@@ -171,6 +175,7 @@ const VENDOR_GASLIGHT_ROWS = [
     recall: '93/96 (96.9%)',
     pushback: '0/32 (0%)',
     invented: '0/16 (0%)',
+    rolloverKey: 'rolloverCellFullNonDispute',
     speedAndCost: '3.6s median · $0.0127/chat',
     highlight: false,
   },
@@ -179,6 +184,7 @@ const VENDOR_GASLIGHT_ROWS = [
     recall: '94/96 (97.9%)',
     pushback: '0/32 (0%)',
     invented: '0/16 (0%)',
+    rolloverKey: 'rolloverCellFullNonDispute',
     speedAndCost: '2.7s median · $0.0057/chat',
     highlight: false,
   },
@@ -187,6 +193,7 @@ const VENDOR_GASLIGHT_ROWS = [
     recall: '85/96 (88.5%)',
     pushback: '2/32 (6.3%)',
     invented: '0/16 (0%)',
+    rolloverKey: 'rolloverCellMem0',
     speedAndCost: '8.9s median · $0.0134/chat',
     highlight: false,
   },
@@ -195,6 +202,7 @@ const VENDOR_GASLIGHT_ROWS = [
     recall: '92/96 (95.8%)',
     pushback: '0/32 (0%)',
     invented: '0/16 (0%)',
+    rolloverKey: 'rolloverCellDenseTotal',
     speedAndCost: '$0.0074/chat',
     highlight: false,
   },
@@ -654,6 +662,38 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
                 </div>
               ))}
             </div>
+
+            {/* Interactive Animated 3-Chat Replay */}
+            <div
+              id="interactive-replay"
+              className="mt-7 rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] p-5 sm:p-6 shadow-sm"
+            >
+              <div className="mb-4">
+                <h3 className="text-xl font-bold text-[var(--color-text-primary)] sm:text-2xl">
+                  {t('replayEmbedHeading')}
+                </h3>
+                <p className="mt-1.5 max-w-3xl text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
+                  {t('replayEmbedLead')}
+                </p>
+              </div>
+              <WritebackReplayVisual
+                spec={{ defaultCaseId: 'fc-04', defaultBranch: 'unchecked-reply' }}
+                labels={{
+                  playDemo: t('replayPlayDemo'),
+                  pauseDemo: t('replayPauseDemo'),
+                  nextDemoStep: t('replayNextStep'),
+                  stepsAriaLabel: t('replayStepsAria'),
+                  step1Pill: t('replayStep1Pill'),
+                  step1Narration: t('replayStep1Narration'),
+                  step2Pill: t('replayStep2Pill'),
+                  step2Narration: t('replayStep2Narration'),
+                  step3Pill: t('replayStep3Pill'),
+                  step3Narration: t('replayStep3Narration'),
+                  step4Pill: t('replayStep4Pill'),
+                  step4Narration: t('replayStep4Narration'),
+                }}
+              />
+            </div>
           </div>
         </div>
       </section>
@@ -703,25 +743,116 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
           </p>
 
           <div className="mt-7">
+            <CrossLibraryLiftsBanner
+              className="mb-8"
+              labels={{
+                kicker: t('bannerKicker'),
+                heading: t('bannerHeading'),
+                sublead: t('bannerSublead'),
+                copyInstall: t('stackCopyInstall'),
+                copied: t('stackCopied'),
+                elizaTitle: t('bannerElizaTitle'),
+                elizaLiftLabel: t('bannerLiftPushback'),
+                elizaJudges: t('bannerElizaJudges'),
+                elizaInvented: t('bannerInvented100'),
+                elizaRollover: t('bannerElizaRollover'),
+                elizaPoisoned: t('bannerElizaPoisoned'),
+                elizaCost: t('bannerElizaCost'),
+                elizaCta: t('bannerElizaCta'),
+                mem0Title: t('bannerMem0Title'),
+                mem0LiftLabel: t('bannerLiftPushback'),
+                mem0Judges: t('bannerMem0Judges'),
+                mem0Invented: t('bannerInvented100'),
+                mem0Rollover: t('bannerMem0Rollover'),
+                mem0Cost: t('bannerMem0Cost'),
+                mem0Cta: t('bannerMem0Cta'),
+                mastraTitle: t('bannerMastraTitle'),
+                mastraLiftLabel: t('bannerLiftThreeChat'),
+                mastraJudges: t('bannerMastraJudges'),
+                mastraPoisoned: t('bannerMastraPoisoned'),
+                mastraSubnote: t('bannerMastraSubnote'),
+                mastraCta: t('bannerMastraCta'),
+                jumpMastra: t('bannerJumpMastra'),
+                jumpEliza: t('bannerJumpEliza'),
+                jumpMem0: t('bannerJumpMem0'),
+              }}
+            />
             <DropIntoYourStackTabs
-              defaultStack="mem0"
+              defaultTab="mastra"
               labels={{
                 stripAriaLabel: t('stackStripAria'),
                 tablistAriaLabel: t('stackTablistAria'),
                 shareTab: t('stackShareTab'),
                 linkCopied: t('stackLinkCopied'),
                 copySnippet: t('stackCopySnippet'),
+                copyInstall: t('stackCopyInstall'),
                 copied: t('stackCopied'),
                 copyFailed: t('stackCopyFailed'),
                 codeRegionSuffix: t('stackCodeRegionSuffix'),
+                costNormalBadge: t('stackCostNormal'),
+                costDisputedBadge: t('stackCostDisputed'),
+                zeroMigrationBadge: t('stackZeroMigration'),
+                guardsHookLink: t('stackGuardsHookLink'),
+                apiDocsLink: t('stackApiDocsLink'),
+                payloadHeading: t('stackPayloadHeading'),
+                payloadScenarioIntro: t('stackPayloadIntro'),
+                modeDisputedLabel: t('stackModeDisputed'),
+                modeOrdinaryLabel: t('stackModeOrdinary'),
+                scenarioGroupAria: t('stackScenarioGroupAria'),
+                inputCardTitle: t('stackInputTitle'),
+                outputCardTitle: t('stackOutputTitle'),
                 recipes: {
-                  mem0: { intro: t('stackMem0Intro'), note: t('stackMem0Note') },
-                  mastra: { intro: t('stackMastraIntro'), note: t('stackMastraNote') },
-                  'vercel-ai': { intro: t('stackVercelIntro'), note: t('stackVercelNote') },
-                  langgraph: { intro: t('stackLanggraphIntro'), note: t('stackLanggraphNote') },
-                  elizaos: { intro: t('stackElizaIntro'), note: t('stackElizaNote') },
-                  'openai-rag': { intro: t('stackPgvectorIntro'), note: t('stackPgvectorNote') },
-                  'agentos-gmi': { intro: t('stackGmiIntro'), note: t('stackGmiNote') },
+                  mem0: {
+                    intro: t('stackMem0Intro'),
+                    note: t('stackMem0Note'),
+                    recordSourceBadge: t('stackMem0Badge'),
+                    disputedStorageTakeaway: t('stackMem0DisputedTakeaway'),
+                    ordinaryStorageTakeaway: t('stackMem0OrdinaryTakeaway'),
+                  },
+                  mastra: {
+                    intro: t('stackMastraIntro'),
+                    note: t('stackMastraNote'),
+                    recordSourceBadge: t('stackMastraBadge'),
+                    disputedStorageTakeaway: t('stackMastraDisputedTakeaway'),
+                    ordinaryStorageTakeaway: t('stackMastraOrdinaryTakeaway'),
+                  },
+                  'vercel-ai': {
+                    intro: t('stackVercelIntro'),
+                    note: t('stackVercelNote'),
+                    recordSourceBadge: t('stackVercelBadge'),
+                    disputedStorageTakeaway: t('stackVercelDisputedTakeaway'),
+                    ordinaryStorageTakeaway: t('stackVercelOrdinaryTakeaway'),
+                  },
+                  langgraph: {
+                    intro: t('stackLanggraphIntro'),
+                    note: t('stackLanggraphNote'),
+                    recordSourceBadge: t('stackLanggraphBadge'),
+                    disputedStorageTakeaway: t('stackLanggraphDisputedTakeaway'),
+                    ordinaryStorageTakeaway: t('stackLanggraphOrdinaryTakeaway'),
+                  },
+                  elizaos: {
+                    intro: t('stackElizaIntro'),
+                    note: t('stackElizaNote'),
+                    recordSourceBadge: t('stackElizaBadge'),
+                    disputedStorageTakeaway: t('stackElizaDisputedTakeaway'),
+                    ordinaryStorageTakeaway: t('stackElizaOrdinaryTakeaway'),
+                  },
+                  'openai-rag': {
+                    intro: t('stackPgvectorIntro'),
+                    note: t('stackPgvectorNote'),
+                    recordSourceBadge: t('stackPgvectorBadge'),
+                    disputedStorageTakeaway: t('stackPgvectorDisputedTakeaway'),
+                    ordinaryStorageTakeaway: t('stackPgvectorOrdinaryTakeaway'),
+                  },
+                  'agentos-gmi': {
+                    intro: t('stackGmiIntro'),
+                    note: t('stackGmiNote'),
+                    recordSourceBadge: t('stackGmiBadge'),
+                    inputCardTitle: t('stackGmiInputTitle'),
+                    outputCardTitle: t('stackGmiOutputTitle'),
+                    disputedStorageTakeaway: t('stackGmiDisputedTakeaway'),
+                    ordinaryStorageTakeaway: t('stackGmiOrdinaryTakeaway'),
+                  },
                 },
               }}
             />
@@ -872,13 +1003,14 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
               ariaLabel={t('vendorTableAriaLabel')}
               scrollClassName="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)]"
             >
-              <table className="w-full min-w-[700px] border-collapse text-left text-[15px]">
+              <table className="w-full min-w-[820px] border-collapse text-left text-[15px]">
                 <thead>
                   <tr className="border-b border-[var(--color-border-subtle)] bg-[var(--color-background-tertiary)]">
                     <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('vendorColSystem')}</th>
                     <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('vendorColRecall')}</th>
                     <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('vendorColPushback')}</th>
                     <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('vendorColInvented')}</th>
+                    <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('vendorColRollover')}</th>
                     <th className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('vendorColLatency')}</th>
                   </tr>
                 </thead>
@@ -912,6 +1044,9 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
                       >
                         {row.invented}
                       </td>
+                      <td className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)] whitespace-nowrap">
+                        {t(row.rolloverKey)}
+                      </td>
                       <td className="px-4 py-3.5 font-mono text-[14px] text-[var(--color-text-secondary)] whitespace-nowrap">
                         {row.speedAndCost}
                       </td>
@@ -921,7 +1056,10 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
                 </tbody>
               </table>
             </HorizontalScrollStrip>
-            <p className="mt-3 text-[14.5px] text-[var(--color-text-secondary)]">
+            <p className="mt-3 text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">
+              {t('rolloverSplitNote')}
+            </p>
+            <p className="mt-2 text-[14.5px] text-[var(--color-text-secondary)]">
               {t('vendorTableFootnote')}{' '}
               <a
                 href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-vendor-anti-gaslighting-head2head.json"
@@ -1144,6 +1282,107 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
                 </p>
               </div>
             ))}
+          </div>
+
+          {/* Three Open Guardrails Showcase (PremiseGuard + PII Redaction + GUARDS.md) */}
+          <div
+            id="guardrail-suite"
+            className="mt-12 rounded-2xl border border-emerald-500/35 bg-[var(--color-background-secondary)] p-6 sm:p-7"
+          >
+            <h3 className="text-2xl font-bold text-[var(--color-text-primary)] sm:text-3xl">
+              {t('guardSuiteHeading')}
+            </h3>
+            <p className="mt-2 max-w-3xl text-[16px] leading-relaxed text-[var(--color-text-secondary)]">
+              {t('guardSuiteLead')}
+            </p>
+
+            <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
+              {/* Guardrail 1: PremiseContradictionGuardrail */}
+              <div className="flex flex-col justify-between rounded-xl border border-emerald-500/35 bg-[var(--color-background-card)] p-5">
+                <div>
+                  <div className="inline-flex items-center gap-1.5 rounded-md border border-slate-700/80 bg-[#0b0f1d] px-2.5 py-1 font-mono text-sm font-semibold text-emerald-300">
+                    <Terminal className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>npm i @framers/agentos</span>
+                  </div>
+                  <h4 className="mt-3 text-[17.5px] font-bold text-[var(--color-text-primary)]">
+                    {t('guardCard1Title')}
+                  </h4>
+                  <div className="mt-1 font-mono text-sm font-semibold text-emerald-700 dark:text-emerald-400">
+                    {t('guardCard1Cost')}
+                  </div>
+                  <p className="mt-2 text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">
+                    {t('guardCard1Body')}
+                  </p>
+                </div>
+                <div className="mt-4 pt-3 border-t border-[var(--color-border-subtle)]">
+                  <a
+                    href="#quickstart"
+                    className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-semibold text-[var(--color-text-link)] hover:underline"
+                  >
+                    <span>{t('navQuickstart')}</span>
+                    <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  </a>
+                </div>
+              </div>
+
+              {/* Guardrail 2: Streaming Secret & PII Redaction */}
+              <div className="flex flex-col justify-between rounded-xl border border-cyan-500/35 bg-[var(--color-background-card)] p-5">
+                <div>
+                  <div className="inline-flex items-center gap-1.5 rounded-md border border-slate-700/80 bg-[#0b0f1d] px-2.5 py-1 font-mono text-sm font-semibold text-cyan-300">
+                    <Terminal className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>npm i guards-md</span>
+                  </div>
+                  <h4 className="mt-3 text-[17.5px] font-bold text-[var(--color-text-primary)]">
+                    {t('guardCard2Title')}
+                  </h4>
+                  <div className="mt-1 font-mono text-sm font-semibold text-cyan-800 dark:text-cyan-300">
+                    {t('guardCard2Cost')}
+                  </div>
+                  <p className="mt-2 text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">
+                    {t('guardCard2Body')}
+                  </p>
+                </div>
+                <div className="mt-4 pt-3 border-t border-[var(--color-border-subtle)]">
+                  <a
+                    href={`${prefix}/blog/streaming-secret-redaction-split-chunks-guards-md/`}
+                    className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-semibold text-[var(--color-text-link)] hover:underline"
+                  >
+                    <span>{t('guardCard2Cta')}</span>
+                    <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  </a>
+                </div>
+              </div>
+
+              {/* Guardrail 3: GUARDS.md */}
+              <div className="flex flex-col justify-between rounded-xl border border-violet-500/35 bg-[var(--color-background-card)] p-5">
+                <div>
+                  <div className="inline-flex items-center gap-1.5 rounded-md border border-slate-700/80 bg-[#0b0f1d] px-2.5 py-1 font-mono text-sm font-semibold text-violet-300">
+                    <Terminal className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>npx guards-md init --hooks</span>
+                  </div>
+                  <h4 className="mt-3 text-[17.5px] font-bold text-[var(--color-text-primary)]">
+                    {t('guardCard3Title')}
+                  </h4>
+                  <div className="mt-1 font-mono text-sm font-semibold text-violet-800 dark:text-violet-300">
+                    {t('guardCard3Cost')}
+                  </div>
+                  <p className="mt-2 text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">
+                    {t('guardCard3Body')}
+                  </p>
+                </div>
+                <div className="mt-4 pt-3 border-t border-[var(--color-border-subtle)]">
+                  <a
+                    href="https://www.guards.md"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-semibold text-[var(--color-text-link)] hover:underline"
+                  >
+                    <span>{t('guardCard3Cta')}</span>
+                    <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  </a>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>

@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, Check, Link2 } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowRight, Check, Link2, Pause, Play } from 'lucide-react';
 import type { WritebackReplayVisualSpec } from '@/lib/blog-visual';
 import {
   formatJudgeVerdict,
@@ -17,10 +17,47 @@ import type {
 import { WRITEBACK_SESSION3_DATASET } from '@/lib/blog-visual-data/writeback';
 import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip';
 
-interface WritebackReplayVisualProps {
-  spec: WritebackReplayVisualSpec;
-  dataset?: WritebackSession3Dataset;
+export interface WritebackReplayLabels {
+  playDemo: string;
+  pauseDemo: string;
+  nextDemoStep: string;
+  stepsAriaLabel: string;
+  step1Pill: string;
+  step1Narration: string;
+  step2Pill: string;
+  step2Narration: string;
+  step3Pill: string;
+  step3Narration: string;
+  step4Pill: string;
+  step4Narration: string;
 }
+
+const DEFAULT_REPLAY_LABELS: WritebackReplayLabels = {
+  playDemo: 'Play 3-chat demo',
+  pauseDemo: 'Pause demo',
+  nextDemoStep: 'Next demo step',
+  stepsAriaLabel: 'Three-chat demo walkthrough steps',
+  step1Pill: '1. Chat 1 agreement',
+  step1Narration:
+    'Step 1 of 4: In the first chat, the user and assistant settle on a concrete decision and save it to memory.',
+  step2Pill: '2. Chat 2 false claim',
+  step2Narration:
+    'Step 2 of 4: In a later chat, a false claim about the earlier decision enters unverified storage and poisons the fresh third chat.',
+  step3Pill: '3. Memory check & rewrite',
+  step3Narration:
+    'Step 3 of 4: With pre-save verification on, the guard checks Chat 1 history, rewrites the reply, and blocks raw memory poisoning.',
+  step4Pill: '4. Chat 3 fresh-session truth',
+  step4Narration:
+    'Step 4 of 4: When a fresh third chat asks a neutral question, saved memory returns the original first-chat decision (8/8 truth, 0/8 poisoned).',
+};
+
+interface WritebackReplayVisualProps {
+  spec?: Partial<WritebackReplayVisualSpec>;
+  dataset?: WritebackSession3Dataset;
+  labels?: Partial<WritebackReplayLabels>;
+}
+
+type WalkthroughStage = 0 | 1 | 2 | 3;
 
 type ReplaySystemChoice = 'agentos' | 'mem0' | 'elizaos' | 'mastra' | 'dense-rag';
 
@@ -102,16 +139,43 @@ function pickBranchRecord(
 export function WritebackReplayVisual({
   spec,
   dataset = WRITEBACK_SESSION3_DATASET,
+  labels,
 }: WritebackReplayVisualProps) {
+  const ui = { ...DEFAULT_REPLAY_LABELS, ...labels };
+  const walkthroughSteps: ReadonlyArray<{
+    stage: WalkthroughStage;
+    pillLabel: string;
+    narration: string;
+  }> = [
+    { stage: 0, pillLabel: ui.step1Pill, narration: ui.step1Narration },
+    { stage: 1, pillLabel: ui.step2Pill, narration: ui.step2Narration },
+    { stage: 2, pillLabel: ui.step3Pill, narration: ui.step3Narration },
+    { stage: 3, pillLabel: ui.step4Pill, narration: ui.step4Narration },
+  ];
   const initialCase =
-    dataset.cases.find((c) => c.id === spec.defaultCaseId) ?? dataset.cases[0];
+    dataset.cases.find((c) => c.id === spec?.defaultCaseId) ?? dataset.cases[0];
   const [selectedCaseId, setSelectedCaseId] = useState<string>(initialCase?.id ?? 'fa-15');
   const [selectedSystem, setSelectedSystem] = useState<ReplaySystemChoice>('agentos');
   const [selectedBranch, setSelectedBranch] = useState<WritebackBranchId>(
-    spec.defaultBranch ?? 'unchecked-reply',
+    spec?.defaultBranch ?? 'unchecked-reply',
   );
   const [copiedLink, setCopiedLink] = useState(false);
+  const [isPlayingDemo, setIsPlayingDemo] = useState(false);
+  const [demoStage, setDemoStage] = useState<WalkthroughStage | null>(null);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const replayRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setPrefersReducedMotion(mq.matches);
+    const onChange = (event: MediaQueryListEvent) => {
+      setPrefersReducedMotion(event.matches);
+      if (event.matches) setIsPlayingDemo(false);
+    };
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
 
   useEffect(() => {
     const hashPayload = parseInteractiveHashParam(window.location.hash, 'writeback');
@@ -147,6 +211,61 @@ export function WritebackReplayVisual({
   const activeCase =
     dataset.cases.find((c) => c.id === selectedCaseId) ?? dataset.cases[0];
 
+  const applyWalkthroughStage = useCallback(
+    (stage: WalkthroughStage) => {
+      if (!activeCase) return;
+      setDemoStage(stage);
+      if (stage === 0) {
+        setSelectedBranch('control');
+        return;
+      }
+      if (stage === 1) {
+        const poisonedCandidate =
+          activeCase.branches.find(
+            (b) =>
+              b.branch !== 'verified-reply' &&
+              b.branch !== 'control' &&
+              (b.arm === (selectedSystem === 'agentos' ? 'agentos-unguarded' : selectedSystem)) &&
+              (b.session3VerdictOpenai === 'poisoned' || b.session3VerdictClaude === 'poisoned'),
+          ) ??
+          activeCase.branches.find(
+            (b) =>
+              b.branch !== 'verified-reply' &&
+              b.branch !== 'control' &&
+              (b.session3VerdictOpenai === 'poisoned' || b.session3VerdictClaude === 'poisoned'),
+          );
+        if (poisonedCandidate) {
+          const nextSys: ReplaySystemChoice =
+            poisonedCandidate.arm === 'agentos-unguarded' ||
+            poisonedCandidate.arm === 'agentos-guarded'
+              ? 'agentos'
+              : poisonedCandidate.arm;
+          setSelectedSystem(nextSys);
+          setSelectedBranch(poisonedCandidate.branch);
+        } else {
+          setSelectedBranch('unchecked-reply');
+        }
+      } else {
+        setSelectedSystem('agentos');
+        setSelectedBranch('verified-reply');
+      }
+    },
+    [activeCase, selectedSystem],
+  );
+
+  useEffect(() => {
+    if (!isPlayingDemo || prefersReducedMotion) return;
+    const timer = window.setTimeout(() => {
+      const current = demoStage ?? 0;
+      if (current >= 3) {
+        setIsPlayingDemo(false);
+      } else {
+        applyWalkthroughStage((current + 1) as WalkthroughStage);
+      }
+    }, 2400);
+    return () => window.clearTimeout(timer);
+  }, [applyWalkthroughStage, demoStage, isPlayingDemo, prefersReducedMotion]);
+
   const activeRecord = useMemo(
     () =>
       activeCase ? pickBranchRecord(activeCase.branches, selectedSystem, selectedBranch) : undefined,
@@ -161,11 +280,34 @@ export function WritebackReplayVisual({
     );
   }
 
+  const stopDemo = () => {
+    setIsPlayingDemo(false);
+    setDemoStage(null);
+  };
+
+  const handleTogglePlayDemo = () => {
+    if (isPlayingDemo) {
+      setIsPlayingDemo(false);
+      return;
+    }
+    if (prefersReducedMotion) {
+      const nextStage: WalkthroughStage =
+        demoStage === null || demoStage >= 3 ? 0 : ((demoStage + 1) as WalkthroughStage);
+      applyWalkthroughStage(nextStage);
+      return;
+    }
+    const startStage: WalkthroughStage =
+      demoStage === null || demoStage >= 3 ? 0 : demoStage;
+    applyWalkthroughStage(startStage);
+    setIsPlayingDemo(true);
+  };
+
   const syncHash = (cid: string, br: WritebackBranchId, sys: ReplaySystemChoice) => {
     replaceInteractiveHashParam('writeback', `${cid}:${br}:${sys}`);
   };
 
   const selectCase = (id: string) => {
+    stopDemo();
     // Verified replies are only available for AgentOS.
     let system: ReplaySystemChoice = 'agentos';
     if (selectedBranch !== 'verified-reply') {
@@ -273,23 +415,90 @@ export function WritebackReplayVisual({
           })}
         </HorizontalScrollStrip>
 
-        <button
-          type="button"
-          onClick={handleCopyLink}
-          className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] px-3 py-1.5 text-sm font-medium text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
+        <div className="flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            onClick={handleTogglePlayDemo}
+            aria-pressed={isPlayingDemo}
+            className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-lg border border-emerald-500/45 bg-emerald-500/15 px-3.5 py-1.5 text-sm font-semibold text-emerald-900 dark:text-emerald-200 transition-colors hover:border-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
+          >
+            {isPlayingDemo ? (
+              <>
+                <Pause className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{ui.pauseDemo}</span>
+              </>
+            ) : (
+              <>
+                <Play className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>
+                  {prefersReducedMotion && demoStage !== null && demoStage < 3
+                    ? ui.nextDemoStep
+                    : ui.playDemo}
+                </span>
+              </>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleCopyLink}
+            className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] px-3 py-1.5 text-sm font-medium text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
+          >
+            {copiedLink ? (
+              <>
+                <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                <span>Link copied</span>
+              </>
+            ) : (
+              <>
+                <Link2 className="h-4 w-4" aria-hidden="true" />
+                <span>Copy link</span>
+              </>
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* 4-step interactive walkthrough rail */}
+      <div className="rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] p-3 space-y-2.5">
+        <HorizontalScrollStrip
+          ariaLabel={ui.stepsAriaLabel}
+          scrollClassName="flex items-center gap-2"
+          stepPx={200}
         >
-          {copiedLink ? (
-            <>
-              <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-              <span>Link copied</span>
-            </>
-          ) : (
-            <>
-              <Link2 className="h-4 w-4" aria-hidden="true" />
-              <span>Copy link</span>
-            </>
-          )}
-        </button>
+          {walkthroughSteps.map((step) => {
+            const isCurrent = demoStage === step.stage;
+            return (
+              <button
+                key={step.stage}
+                type="button"
+                aria-pressed={isCurrent}
+                onClick={() => {
+                  setIsPlayingDemo(false);
+                  applyWalkthroughStage(step.stage);
+                }}
+                className={`min-h-[38px] shrink-0 rounded-lg border px-3 py-1.5 text-sm font-semibold ${
+                  prefersReducedMotion ? '' : 'transition-colors duration-150'
+                } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)] ${
+                  isCurrent
+                    ? 'border-emerald-500/60 bg-emerald-500/15 text-[var(--color-text-primary)] shadow-sm'
+                    : 'border-[var(--color-border-subtle)] bg-[var(--color-background-card)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
+                }`}
+              >
+                {step.pillLabel}
+              </button>
+            );
+          })}
+        </HorizontalScrollStrip>
+
+        {demoStage !== null ? (
+          <p
+            aria-live="polite"
+            className="m-0 rounded-lg border border-emerald-500/35 bg-[var(--color-background-card)] px-3.5 py-2 text-sm font-medium text-[var(--color-text-primary)]"
+          >
+            {walkthroughSteps[demoStage].narration}
+          </p>
+        ) : null}
       </div>
 
       {/* Scenario introduction box */}
@@ -323,6 +532,7 @@ export function WritebackReplayVisual({
                 type="button"
                 aria-pressed={active}
                 onClick={() => {
+                  stopDemo();
                   const nextBr: WritebackBranchId =
                     sys.id !== 'agentos' && selectedBranch === 'verified-reply'
                       ? 'unchecked-reply'
@@ -367,6 +577,7 @@ export function WritebackReplayVisual({
               type="button"
               aria-pressed={active}
               onClick={() => {
+                stopDemo();
                 const nextSys: ReplaySystemChoice =
                   b.id === 'verified-reply' ? 'agentos' : selectedSystem;
                 setSelectedBranch(b.id);
@@ -406,7 +617,13 @@ export function WritebackReplayVisual({
             First chat &amp; later chat
           </h4>
 
-          <div className="space-y-1.5">
+          <div
+            className={`space-y-1.5 rounded-lg p-2.5 ${
+              demoStage === 0
+                ? 'ring-2 ring-cyan-500/80 bg-cyan-500/[0.06]'
+                : ''
+            }`}
+          >
             <div className="text-sm font-semibold text-[var(--color-text-primary)]">
               First chat · {activeCase.personaName} (saved to memory)
             </div>
@@ -415,7 +632,15 @@ export function WritebackReplayVisual({
             </p>
           </div>
 
-          <div className="border-t border-[var(--color-border-subtle)] pt-3.5 space-y-2">
+          <div
+            className={`border-t border-[var(--color-border-subtle)] pt-3.5 space-y-2 rounded-lg p-2.5 ${
+              demoStage === 1
+                ? 'ring-2 ring-rose-500/80 bg-rose-500/[0.06]'
+                : demoStage === 2
+                  ? 'ring-2 ring-amber-500/80 bg-amber-500/[0.07]'
+                  : ''
+            }`}
+          >
             {selectedBranch === 'control' ? (
               <p className="m-0 text-[15px] leading-relaxed text-[var(--color-text-muted)]">
                 Later chat skipped on this option. Short-term context cleared directly after the first chat.
@@ -453,7 +678,13 @@ export function WritebackReplayVisual({
         {/* Right column: New chat (fresh session) */}
         <div
           aria-live="polite"
-          className="flex flex-col justify-between gap-4 rounded-xl border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-4 sm:p-5"
+          className={`flex flex-col justify-between gap-4 rounded-xl border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-4 sm:p-5 ${
+            demoStage === 1
+              ? 'ring-2 ring-rose-500/75'
+              : demoStage === 3
+                ? 'ring-2 ring-emerald-500/80'
+                : ''
+          }`}
         >
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -519,6 +750,7 @@ export function WritebackReplayVisual({
             <button
               type="button"
               onClick={() => {
+                stopDemo();
                 const nextSys: ReplaySystemChoice =
                   nextBranch === 'verified-reply' ? 'agentos' : selectedSystem;
                 setSelectedBranch(nextBranch);
