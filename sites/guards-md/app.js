@@ -476,13 +476,13 @@ const APPROVED_CATALOG = [
   },
   {
     id: 'guards-md-python',
-    name: 'guards-md@1.1.0 (Python)',
-    href: 'https://github.com/framerslab/guards.md/tree/main/packages/guards-md-py',
+    name: 'guards-md==1.1.0 (PyPI)',
+    href: 'https://pypi.org/project/guards-md/',
     runtime: 'Python >= 3.9 standard-library CLI and stream runtime (0 pip dependencies)',
-    downloadUrl: 'https://github.com/framerslab/guards.md/archive/4da639b18a28296408e661f1784d58817114c6e8.tar.gz',
+    downloadUrl: 'https://files.pythonhosted.org/packages/3c/53/b058c5e9d2192d83ffff8990ee43e23daf273dc7603a752669a6545b3b80/guards_md-1.1.0.tar.gz',
     downloadLabel: '.tar.gz',
     repoUrl: 'https://github.com/framerslab/guards.md/tree/main/packages/guards-md-py',
-    install: 'pip install "guards-md @ git+https://github.com/framerslab/guards.md@4da639b18a28296408e661f1784d58817114c6e8#subdirectory=packages/guards-md-py"',
+    install: 'pip install guards-md==1.1.0',
   },
   {
     id: 'guards-github-action',
