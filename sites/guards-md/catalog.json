@@ -8,7 +8,7 @@
   "catalog_url": "https://www.guards.md/catalog.json",
   "updated_at": "2026-12-27",
   "lifecycle": {
-    "phase_1_setup": "One-time repository setup reviewed by a human maintainer. npm create guards (or npx guards-md init) inspects existing .gitignore, AGENTS.md, CLAUDE.md, and .mcp.json signals read-only and writes only GUARDS.md by default (--link-agents-md is an explicit fenced opt-in; --hooks installs PreToolUse hooks only for detected coding agents). The maintainer selects pinned runtime packages from this catalog and reviews the lockfile diff.",
+    "phase_1_setup": "One-time repository setup reviewed by a human maintainer. npm create guards (or npx guards-md init) inspects existing .gitignore, AGENTS.md, CLAUDE.md, and .mcp.json signals read-only and writes only GUARDS.md by default (--link-agents-md is an explicit fenced opt-in; --hooks installs integrations for detected coding agents, defaulting to Claude Code, Codex, and OpenCode when no agent config exists yet). The maintainer selects pinned runtime packages from this catalog and reviews the lockfile diff.",
     "phase_2_runtime": "Programmatic deterministic execution on every turn. Host application code parses GUARDS.md frontmatter once at startup and executes a fixed state machine across input, tool_call, tool_output, stream_output, and memory_write boundaries. The model never decides whether or when guardrails run."
   },
   "streaming_contract": {
@@ -174,7 +174,7 @@
       ],
       "install_command": "pip install \"guards-md @ git+https://github.com/framerslab/guards.md@v1.1.0#subdirectory=packages/guards-md-py\"",
       "setup_command": "guards-md init",
-      "verification_command": "guards-md verify-conformance"
+      "verification_command": "guards-md check . --json"
     },
     {
       "id": "guards-github-action",

@@ -167,15 +167,15 @@ async def stream_chat(prompt: str):
     code: `# 1. Read .gitignore / AGENTS.md / .mcp.json read-only and write GUARDS.md
 npm create guards
 
-# 2. Install PreToolUse hooks for detected repo coding agents (12 harnesses supported)
+# 2. Install hooks and ignore rules for detected repo coding agents (12 harnesses supported)
 npx guards-md init --hooks
 
-# 3. Wrap any stdio MCP server against deny_paths and secret leaks
-npx mcp-guards -- npx -y @modelcontextprotocol/server-filesystem .
+# 3. Preview stdio MCP firewall wrapping for .mcp.json (non-blocking config check)
+npx mcp-guards wrap-config .mcp.json --dry-run
 
 # 4. Verify zero policy or hook drift in CI
 npx guards-md sync --check && npx guards-md doctor --json`,
-    note: 'Writes only GUARDS.md by default (pass --link-agents-md to add an explicit AGENTS.md pointer). Pair with an OS or container sandbox for Bash.',
+    note: 'Installs PreToolUse / tool-execution hooks for Claude Code, Codex, Cursor, Gemini CLI, Copilot, Windsurf, OpenCode, Cline, and Continue, git pre-commit for Aider, and ignore/rule files for Roo Code and Goose. Pair with an OS or container sandbox for Bash.',
   },
   {
     id: 'go-proxy',
