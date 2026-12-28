@@ -103,6 +103,19 @@ describe('guardsPage i18n parity, hygiene, and browser Tier-0 streaming engine',
     expect(llmsTxt).toContain('https://agentos.sh/GUARDS.md');
     expect(llmsTxt).toMatch(/https:\/\/(?:www\.)?guards\.md\//);
 
+    const catalogJson = JSON.parse(readFileSync(path.join(rootDir, 'sites/guards-md/catalog.json'), 'utf8'));
+    expect(catalogJson.packages).toHaveLength(9);
+    expect(catalogJson.complementary_tools).toHaveLength(5);
+    for (const tool of catalogJson.complementary_tools) {
+      expect(tool.open_source).toBe(true);
+      expect(tool.requires_signup).toBe(false);
+      expect(tool.parses_guards_md_natively).toBe(false);
+      expect(tool.download_url).toMatch(/^https:\/\//);
+    }
+
+    const faviconSvg = readFileSync(path.join(rootDir, 'sites/guards-md/favicon.svg'), 'utf8');
+    expect(faviconSvg).toContain('prefers-color-scheme: dark');
+
     for (const jsRel of [
       'sites/guards-md/theme-init.js',
       'sites/guards-md/app.js',

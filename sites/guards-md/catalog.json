@@ -1,5 +1,5 @@
 {
-  "catalog_version": "1.1",
+  "catalog_version": "1.2",
   "guards_spec": "1.0",
   "issuer": "Framers Lab, Inc.",
   "jurisdiction": "Los Angeles, California",
@@ -273,6 +273,79 @@
       "install_command": "npm install --save-exact --ignore-scripts @framers/agentos-ext-pii-redaction@0.3.0",
       "setup_command": "npx guards-md@1.1.0 check . --json",
       "verification_command": "npx guards-md@1.1.0 check . --json"
+    }
+  ],
+  "complementary_tools": [
+    {
+      "id": "presidio-local-ner",
+      "name": "Presidio",
+      "version": "2.2.366",
+      "repository": "https://github.com/data-privacy-stack/presidio",
+      "license": "MIT",
+      "open_source": true,
+      "requires_signup": false,
+      "parses_guards_md_natively": false,
+      "adjacent_layer": "Local NLP and named-entity recognition for person names and entities in free-text prose",
+      "addresses_documented_limit": "free_text_pii_ner",
+      "download_url": "https://github.com/data-privacy-stack/presidio/archive/refs/tags/2.2.366.tar.gz",
+      "pairing_command": "pip install presidio-analyzer presidio-anonymizer"
+    },
+    {
+      "id": "gitleaks-git-history",
+      "name": "Gitleaks",
+      "version": "8.30.1",
+      "repository": "https://github.com/gitleaks/gitleaks",
+      "license": "MIT",
+      "open_source": true,
+      "requires_signup": false,
+      "parses_guards_md_natively": false,
+      "adjacent_layer": "Git commit history and pre-commit secret scanning at rest alongside runtime stream hooks",
+      "addresses_documented_limit": "git_history_at_rest",
+      "download_url": "https://github.com/gitleaks/gitleaks/archive/refs/tags/v8.30.1.tar.gz",
+      "pairing_command": "gitleaks git --redact ."
+    },
+    {
+      "id": "promptfoo-ci-eval",
+      "name": "Promptfoo",
+      "version": "0.128.0",
+      "repository": "https://github.com/promptfoo/promptfoo",
+      "license": "MIT",
+      "open_source": true,
+      "requires_signup": false,
+      "parses_guards_md_natively": false,
+      "adjacent_layer": "Offline CI regression and adversarial red-team evaluations against guarded endpoints",
+      "addresses_documented_limit": "ci_adversarial_regression_testing",
+      "download_url": "https://registry.npmjs.org/promptfoo/-/promptfoo-0.128.0.tgz",
+      "pairing_command": "npx promptfoo@0.128.0 eval --no-share"
+    },
+    {
+      "id": "nemo-guardrails-colang",
+      "name": "NeMo Guardrails",
+      "version": "0.25.0",
+      "repository": "https://github.com/NVIDIA-NeMo/Guardrails",
+      "license": "Apache-2.0",
+      "open_source": true,
+      "requires_signup": false,
+      "parses_guards_md_natively": false,
+      "adjacent_layer": "Colang conversational topic and dialog rails paired with Python guards-md stream redaction",
+      "addresses_documented_limit": "conversational_dialog_rails",
+      "download_url": "https://github.com/NVIDIA-NeMo/Guardrails/archive/refs/tags/v0.25.0.tar.gz",
+      "pairing_command": "pip install nemoguardrails==0.25.0"
+    },
+    {
+      "id": "bubblewrap-linux-sandbox",
+      "name": "Bubblewrap",
+      "version": "0.13.1",
+      "repository": "https://github.com/containers/bubblewrap",
+      "license": "LGPL-2.0-or-later",
+      "integration_mode": "out-of-process-cli",
+      "open_source": true,
+      "requires_signup": false,
+      "parses_guards_md_natively": false,
+      "adjacent_layer": "Linux unprivileged mount-namespace process sandbox isolating deny_paths from child shell scripts",
+      "addresses_documented_limit": "unrestricted_shell_execution",
+      "download_url": "https://github.com/containers/bubblewrap/releases/download/v0.13.1/bubblewrap-0.13.1.tar.xz",
+      "pairing_command": "bwrap --ro-bind / / --tmpfs \"$PWD/.env\" -- node agent.js"
     }
   ]
 }

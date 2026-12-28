@@ -12,7 +12,7 @@
 
 ## Raw Machine-Readable Files
 
-- [Open-Source Guardrails Catalog JSON](https://www.guards.md/catalog.json): Version-pinned catalog of Apache-2.0 open-source guardrail packages with direct public npm tarball and GitHub release download links and zero private signups (`application/json`).
+- [Open-Source Guardrails Catalog JSON](https://www.guards.md/catalog.json): Version-pinned catalog separating 9 conformant `GUARDS.md` 1.0 packages (`packages[]`, passing all 42 conformance fixtures) from 5 independent zero-signup open-source complementary tools (`complementary_tools[]`: `Presidio`, `Gitleaks`, `Promptfoo`, `NeMo Guardrails`, and `Bubblewrap`, with `parses_guards_md_natively: false` and direct public archive links).
 - [Raw GUARDS.md Template](https://www.guards.md/GUARDS.md): Apache-2.0 starter policy file served as `text/markdown`.
 - [Raw AGENTS.md Template](https://www.guards.md/AGENTS.md): Companion guidance file for coding agents served as `text/markdown`.
 - [JSON Schema (Draft 2020-12)](https://www.guards.md/schemas/guards-md-v1.schema.json): Strict frontmatter schema for IDE and CI validation (`guards.policy.schema.json` Draft-07 mirror also served).

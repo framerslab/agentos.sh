@@ -115,7 +115,7 @@ pre {
   margin-top: 0;
 }
 
-/* ---------------- Minimal Single-Row Specification Header ---------------- */
+/* ---------------- Sleek Single-Row Open-Protocol Header ---------------- */
 
 .site-header {
   position: static;
@@ -127,38 +127,61 @@ pre {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  min-height: 56px;
+  gap: 14px;
+  min-height: 62px;
 }
 
 .wordmark {
   display: inline-flex;
   align-items: center;
+  gap: 9px;
   min-height: 44px;
   font-family: var(--mono);
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 700;
+  letter-spacing: -0.02em;
   color: var(--text);
   text-decoration: none;
   white-space: nowrap;
   flex-shrink: 0;
 }
 
-.wordmark:hover {
-  text-decoration: underline;
+.wordmark-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  display: block;
 }
 
-.header-right {
+.wordmark:hover .wordmark-text {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.header-rail {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 6px;
   min-width: 0;
+  margin-left: auto;
+}
+
+.header-scroll {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.header-scroll::-webkit-scrollbar {
+  display: none;
 }
 
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 20px;
 }
 
 .nav-links a {
@@ -166,26 +189,37 @@ pre {
   align-items: center;
   min-height: 44px;
   font-size: 15px;
-  font-weight: 400;
-  color: var(--text);
+  font-weight: 500;
+  color: var(--muted);
   text-decoration: none;
   white-space: nowrap;
   border-bottom: 2px solid transparent;
+  transition: color 120ms ease-out, border-color 120ms ease-out;
 }
 
 .nav-links a:hover {
-  text-decoration: underline;
+  color: var(--text);
 }
 
 .nav-links a[aria-current='page'] {
   font-weight: 700;
+  color: var(--text);
   border-bottom-color: var(--text);
+}
+
+.header-sep {
+  width: 1px;
+  height: 18px;
+  background: var(--rule);
+  flex-shrink: 0;
 }
 
 .theme-switch {
   display: inline-flex;
   align-items: stretch;
   border: 1px solid var(--control);
+  border-radius: 6px;
+  overflow: hidden;
   flex-shrink: 0;
 }
 
@@ -193,14 +227,14 @@ pre {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 32px;
-  padding: 0 9px;
+  min-height: 34px;
+  padding: 0 10px;
   border: 0;
   border-radius: 0;
   background: none;
   color: var(--muted);
   font-size: 14px;
-  font-weight: 400;
+  font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
 }
@@ -218,6 +252,39 @@ pre {
   background: var(--text);
   color: var(--bg);
   font-weight: 700;
+}
+
+.github-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 13px;
+  border: 1px solid var(--control);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 130ms ease-out, color 130ms ease-out, border-color 130ms ease-out;
+}
+
+.github-cta svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+  flex-shrink: 0;
+}
+
+.github-cta:hover {
+  background: var(--text);
+  color: var(--bg);
+  border-color: var(--text);
+  text-decoration: none;
 }
 
 .nav-arrow {
@@ -292,6 +359,58 @@ h1 {
   font-size: 18px;
   line-height: 1.62;
   color: var(--text);
+}
+
+.cmd-tabs {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 8px;
+}
+
+.cmd-tab {
+  min-height: 32px;
+  padding: 2px 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  font-family: var(--mono);
+  font-size: 14px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.cmd-tab:hover {
+  color: var(--text);
+}
+
+.cmd-tab[aria-selected='true'] {
+  color: var(--text);
+  font-weight: 700;
+  border-bottom-color: var(--text);
+}
+
+.brand-showcase {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+  margin: 14px 0 18px;
+  padding: 16px 18px;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+}
+
+.brand-tile-preview {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 8px;
+  background: var(--text);
+  color: var(--bg);
+  flex-shrink: 0;
 }
 
 .cmd-box {
@@ -990,7 +1109,7 @@ h3 {
     gap: 8px;
   }
 
-  .header-right {
+  .header-scroll {
     gap: 12px;
   }
 
@@ -998,6 +1117,16 @@ h3 {
     gap: 14px;
   }
 
+  .nav-links a {
+    font-size: 14px;
+  }
+
+  .github-cta {
+    min-height: 44px;
+    padding: 0 10px;
+  }
+
+  .cmd-tab,
   .theme-opt,
   .plain-btn,
   .seg-btn,
@@ -1046,7 +1175,7 @@ h3 {
 
 @media (max-width: 359px) {
   .wrap {
-    padding-inline: 12px;
+    padding-inline: 10px;
   }
 
   .header-inner {
@@ -1055,28 +1184,26 @@ h3 {
 
   .wordmark {
     font-size: 14px;
+    gap: 6px;
   }
 
-  .header-right {
-    gap: 8px;
+  .wordmark-icon {
+    width: 18px;
+    height: 18px;
   }
 
-  .nav-links {
-    gap: 9px;
-  }
-
-  .nav-links a {
-    font-size: 14px;
-  }
-
-  .theme-opt {
-    font-size: 14px;
-    padding-inline: 6px;
+  .github-cta {
+    padding: 0 8px;
+    gap: 5px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .github-cta,
+  .nav-links a {
+    transition: none;
   }
 }

@@ -4,7 +4,7 @@ import {
   parseEditableGuardsPolicy,
   runAgentosGuardStream,
   runRandomCutEquivalence,
-} from './tier0-engine.js?v=20261228c';
+} from './tier0-engine.js?v=20261228d';
 
 const EDITABLE_DEFAULT_POLICY = `---
 guards_spec: "1.0"
@@ -516,6 +516,64 @@ const APPROVED_CATALOG = [
   },
 ];
 
+const COMPLEMENTARY_TOOLS = [
+  {
+    id: 'presidio-local-ner',
+    name: 'Presidio 2.2.366',
+    license: 'MIT',
+    href: 'https://github.com/data-privacy-stack/presidio',
+    layer: 'Local NLP and named-entity recognition for person names and entities in free-text prose',
+    downloadUrl: 'https://github.com/data-privacy-stack/presidio/archive/refs/tags/2.2.366.tar.gz',
+    downloadLabel: '.tar.gz',
+    repoUrl: 'https://github.com/data-privacy-stack/presidio',
+    command: 'pip install presidio-analyzer presidio-anonymizer',
+  },
+  {
+    id: 'gitleaks-git-history',
+    name: 'Gitleaks 8.30.1',
+    license: 'MIT',
+    href: 'https://github.com/gitleaks/gitleaks',
+    layer: 'Git commit history and pre-commit secret scanning at rest alongside runtime stream hooks',
+    downloadUrl: 'https://github.com/gitleaks/gitleaks/archive/refs/tags/v8.30.1.tar.gz',
+    downloadLabel: '.tar.gz',
+    repoUrl: 'https://github.com/gitleaks/gitleaks',
+    command: 'gitleaks git --redact .',
+  },
+  {
+    id: 'promptfoo-ci-eval',
+    name: 'Promptfoo 0.128.0',
+    license: 'MIT',
+    href: 'https://github.com/promptfoo/promptfoo',
+    layer: 'Offline CI regression and adversarial red-team evaluations against guarded endpoints',
+    downloadUrl: 'https://registry.npmjs.org/promptfoo/-/promptfoo-0.128.0.tgz',
+    downloadLabel: '.tgz',
+    repoUrl: 'https://github.com/promptfoo/promptfoo',
+    command: 'npx promptfoo@0.128.0 eval --no-share',
+  },
+  {
+    id: 'nemo-guardrails-colang',
+    name: 'NeMo Guardrails 0.25.0',
+    license: 'Apache-2.0',
+    href: 'https://github.com/NVIDIA-NeMo/Guardrails',
+    layer: 'Colang conversational topic and dialog rails paired with Python guards-md stream redaction',
+    downloadUrl: 'https://github.com/NVIDIA-NeMo/Guardrails/archive/refs/tags/v0.25.0.tar.gz',
+    downloadLabel: '.tar.gz',
+    repoUrl: 'https://github.com/NVIDIA-NeMo/Guardrails',
+    command: 'pip install nemoguardrails==0.25.0',
+  },
+  {
+    id: 'bubblewrap-linux-sandbox',
+    name: 'Bubblewrap 0.13.1',
+    license: 'LGPL-2.0+',
+    href: 'https://github.com/containers/bubblewrap',
+    layer: 'Linux unprivileged mount-namespace process sandbox isolating deny_paths from child shell scripts',
+    downloadUrl: 'https://github.com/containers/bubblewrap/releases/download/v0.13.1/bubblewrap-0.13.1.tar.xz',
+    downloadLabel: '.tar.xz',
+    repoUrl: 'https://github.com/containers/bubblewrap',
+    command: 'bwrap --ro-bind / / --tmpfs "$PWD/.env" -- node agent.js',
+  },
+];
+
 const PLACEHOLDER_RE = /(\[[A-Z]{2,}[A-Z0-9_]*(?:_[0-9a-f]{4}_\d+)?\])/g;
 
 function escapeHtml(s) {
@@ -564,6 +622,34 @@ function renderNaivePlainLine(line, guardedLine, leakedSecrets) {
   const changedVsGuarded = guardedLine !== undefined && line !== guardedLine;
   const prefix = changedVsGuarded ? '- ' : '  ';
   return `<span class="diff-line">${prefix}${html}</span>`;
+}
+
+function initHeroCmdTabs() {
+  const tabs = Array.from(document.querySelectorAll('[data-init-cmd]'));
+  const target = document.getElementById('init-cmd-text');
+  if (!tabs.length || !target) return;
+
+  const activate = (btn, moveFocus = false) => {
+    tabs.forEach((b) => {
+      const sel = b === btn;
+      b.setAttribute('aria-selected', String(sel));
+      b.setAttribute('tabindex', sel ? '0' : '-1');
+    });
+    target.setAttribute('aria-labelledby', btn.id);
+    target.textContent = btn.getAttribute('data-init-cmd') || 'npm create guards';
+    if (moveFocus) btn.focus();
+  };
+
+  tabs.forEach((btn, idx) => {
+    btn.addEventListener('click', () => activate(btn, false));
+    btn.addEventListener('keydown', (ev) => {
+      if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') {
+        ev.preventDefault();
+        const dir = ev.key === 'ArrowRight' ? 1 : -1;
+        activate(tabs[(idx + dir + tabs.length) % tabs.length], true);
+      }
+    });
+  });
 }
 
 function initHeroFileTabs() {
@@ -1076,6 +1162,71 @@ function initApprovedCatalog() {
   render();
 }
 
+function initComplementaryTools() {
+  const tbody = document.getElementById('complementary-table-body');
+  const sortBtns = Array.from(document.querySelectorAll('.sort-btn[data-comp-sort]'));
+  if (!tbody) return;
+  let sortKey = 'curated';
+  let sortDir = 1;
+
+  const render = () => {
+    const rows =
+      sortKey === 'curated'
+        ? [...COMPLEMENTARY_TOOLS]
+        : [...COMPLEMENTARY_TOOLS].sort(
+            (a, b) => String(a[sortKey]).localeCompare(String(b[sortKey]), 'en', { sensitivity: 'base' }) * sortDir,
+          );
+    sortBtns.forEach((btn) => {
+      const col = btn.dataset.compSort;
+      const th = btn.closest('th');
+      const ind = btn.querySelector('.sort-glyph');
+      if (col === sortKey) {
+        if (th) th.setAttribute('aria-sort', sortDir === 1 ? 'ascending' : 'descending');
+        if (ind) ind.textContent = sortDir === 1 ? '↑' : '↓';
+      } else {
+        if (th) th.setAttribute('aria-sort', 'none');
+        if (ind) ind.textContent = '↕';
+      }
+    });
+
+    tbody.innerHTML = rows.map((r) => `
+      <tr>
+        <th scope="row" class="mono-cell"><a href="${escapeHtml(r.href)}" target="_blank" rel="noopener noreferrer"><strong>${escapeHtml(r.name)}</strong></a> · ${escapeHtml(r.license)}</th>
+        <td>${escapeHtml(r.layer)}</td>
+        <td class="mono-cell"><a href="${escapeHtml(r.downloadUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(r.downloadLabel)}</a> · <a href="${escapeHtml(r.repoUrl)}" target="_blank" rel="noopener noreferrer">GitHub</a></td>
+        <td class="mono-cell cmd-cell"><code id="comp-cmd-${escapeHtml(r.id)}">${escapeHtml(r.command)}</code></td>
+        <td><button type="button" class="plain-btn" data-comp-copy="${escapeHtml(r.id)}">Copy</button></td>
+      </tr>
+    `).join('');
+
+    tbody.querySelectorAll('[data-comp-copy]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const el = document.getElementById(`comp-cmd-${btn.dataset.compCopy}`);
+        if (!el) return;
+        const orig = btn.textContent;
+        try {
+          await navigator.clipboard.writeText(el.textContent.trim());
+          btn.textContent = 'Copied';
+          window.setTimeout(() => { btn.textContent = orig; }, 1600);
+        } catch {
+          btn.textContent = 'Failed';
+          window.setTimeout(() => { btn.textContent = orig; }, 1600);
+        }
+      });
+    });
+  };
+
+  sortBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const col = btn.dataset.compSort;
+      if (col === sortKey) sortDir *= -1;
+      else { sortKey = col; sortDir = 1; }
+      render();
+    });
+  });
+  render();
+}
+
 function initTableScrollCarousels() {
   document.querySelectorAll('.table-scroll').forEach((track, idx) => {
     if (track.dataset.carouselBound === '1') return;
@@ -1137,10 +1288,13 @@ function initTableScrollCarousels() {
   });
 }
 
+initHorizontalCarousel('[data-header-carousel]', '[data-header-strip]', '[data-header-prev]', '[data-header-next]');
+initHeroCmdTabs();
 initHeroFileTabs();
 initCopyButtons();
 initLiveTool();
 initApprovedCatalog();
+initComplementaryTools();
 initStacks();
 initCategories();
 initTableScrollCarousels();
