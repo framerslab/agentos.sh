@@ -2030,15 +2030,15 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                 ariaLabel={t('locomoTableAria')}
                 scrollClassName="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)]"
               >
-                <table className="w-full min-w-[820px] border-collapse text-left text-[14.5px]">
+                <table className="w-full min-w-[840px] table-fixed border-collapse text-left text-[14.5px]">
                   <thead>
                     <tr className="border-b border-[var(--color-border-subtle)] bg-[var(--color-background-tertiary)]">
-                      <th scope="col" className="w-[21%] min-w-[165px] px-3 py-2.5 font-semibold text-[var(--color-text-primary)]">{t('locomoColSystem')}</th>
-                      <th scope="col" className="w-[10%] min-w-[86px] px-2.5 py-2.5 font-semibold text-[var(--color-text-primary)]">{t('locomoColAccuracy')}</th>
-                      <th scope="col" className="w-[13%] px-2.5 py-2.5 font-semibold text-[var(--color-text-primary)]">{t('compColCi')}</th>
-                      <th scope="col" className="w-[11%] min-w-[96px] px-2.5 py-2.5 font-semibold text-[var(--color-text-primary)]">{t('locomoColIngest')}</th>
-                      <th scope="col" className="w-[13%] min-w-[110px] px-2.5 py-2.5 font-semibold text-[var(--color-text-primary)]">{t('locomoColSpeedCost')}</th>
-                      <th scope="col" className="w-[32%] min-w-[230px] px-3 py-2.5 font-semibold text-[var(--color-text-primary)]">{t('locomoColProfile')}</th>
+                      <th scope="col" className="w-[19%] px-3 py-2.5 font-semibold text-[var(--color-text-primary)]">{t('locomoColSystem')}</th>
+                      <th scope="col" className="w-[10%] px-2.5 py-2.5 font-semibold text-[var(--color-text-primary)]">{t('locomoColAccuracy')}</th>
+                      <th scope="col" className="w-[15%] px-2.5 py-2.5 font-semibold text-[var(--color-text-primary)]">{t('compColCi')}</th>
+                      <th scope="col" className="w-[11%] px-2.5 py-2.5 font-semibold text-[var(--color-text-primary)]">{t('locomoColIngest')}</th>
+                      <th scope="col" className="w-[13%] px-2.5 py-2.5 font-semibold text-[var(--color-text-primary)]">{t('locomoColSpeedCost')}</th>
+                      <th scope="col" className="w-[32%] px-3 py-2.5 font-semibold text-[var(--color-text-primary)]">{t('locomoColProfile')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--color-border-subtle)]">
@@ -2051,7 +2051,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                             : 'align-top'
                         }
                       >
-                        <td className="px-3 py-2.5 font-bold leading-snug text-[var(--color-text-primary)]">
+                        <td className="break-words px-3 py-2.5 font-bold leading-snug text-[var(--color-text-primary)]">
                           {t(row.systemKey)}
                         </td>
                         <td className="px-2.5 py-2.5 tabular-nums">
