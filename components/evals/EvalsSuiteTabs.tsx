@@ -49,6 +49,19 @@ const LIVE_JSON_RECEIPTS: ReadonlyArray<{
   },
   {
     labels: {
+      en: 'LoCoMo 4-library',
+      de: 'LoCoMo 4-Systeme',
+      es: 'LoCoMo 4 librerías',
+      fr: 'LoCoMo 4 systèmes',
+      ja: 'LoCoMo 4ライブラリ比較',
+      ko: 'LoCoMo 4개 라이브러리',
+      pt: 'LoCoMo 4 bibliotecas',
+      zh: 'LoCoMo 4 库对比',
+    },
+    href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/locomo-vendor-head2head.json',
+  },
+  {
+    labels: {
       en: '4-vendor pushback',
       de: '4-Anbieter-Widerspruch',
       es: 'Rechazo en 4 sistemas',
@@ -165,6 +178,7 @@ const HASH_TO_SUITE = new Map<string, EvalSuiteId>([
   ['selectivity', 'guardrail'],
   ['memory', 'memory'],
   ['competitors', 'memory'],
+  ['locomo', 'memory'],
   ['personas', 'personas'],
   ['sizing', 'personas'],
   ['metrics', 'personas'],

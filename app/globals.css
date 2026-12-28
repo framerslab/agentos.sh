@@ -1098,23 +1098,6 @@
 /*  WCAG AAA Syntax Highlighting Palette (Dark & Light, never purged) */
 /*  Every token color exceeds 7:1 contrast on #0b0f1d / #f8fafc.      */
 /* ------------------------------------------------------------------ */
-.syntax-dark {
-  --syn-plain: #f1f5f9;
-  --syn-comment: #94a3b8;
-  --syn-string: #5eead4;
-  --syn-keyword: #d8b4fe;
-  --syn-function: #38ebff;
-  --syn-type: #fde047;
-  --syn-property: #7dd3fc;
-  --syn-number: #fdba74;
-  --syn-builtin: #fda4af;
-  --syn-operator: #f0abfc;
-  --syn-command: #38ebff;
-  --syn-flag: #c4b5fd;
-  --syn-env: #fde047;
-  --syn-punctuation: #94a3b8;
-  --syn-gutter: #94a3b8;
-}
 .syntax-light {
   --syn-plain: #0f172a;
   --syn-comment: #475569;
@@ -1131,6 +1114,25 @@
   --syn-env: #78350f;
   --syn-punctuation: #475569;
   --syn-gutter: #475569;
+}
+.syntax-dark,
+.dark .syntax-theme,
+[data-theme="dark"] .syntax-theme {
+  --syn-plain: #f1f5f9;
+  --syn-comment: #94a3b8;
+  --syn-string: #5eead4;
+  --syn-keyword: #d8b4fe;
+  --syn-function: #38ebff;
+  --syn-type: #fde047;
+  --syn-property: #7dd3fc;
+  --syn-number: #fdba74;
+  --syn-builtin: #fda4af;
+  --syn-operator: #f0abfc;
+  --syn-command: #38ebff;
+  --syn-flag: #c4b5fd;
+  --syn-env: #fde047;
+  --syn-punctuation: #94a3b8;
+  --syn-gutter: #94a3b8;
 }
 .code-line-num::before {
   content: attr(data-line);

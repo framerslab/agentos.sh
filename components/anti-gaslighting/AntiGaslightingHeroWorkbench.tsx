@@ -222,7 +222,7 @@ export function AntiGaslightingHeroInstallBar({
           type="button"
           onClick={handleCopy}
           aria-label={copied ? copiedLabel : `${copyLabel}: ${INSTALL_CMD}`}
-          className="flex min-h-[46px] flex-1 items-center justify-between gap-3 px-3.5 py-2 text-left font-mono text-[14px] sm:text-[14.5px] text-[var(--color-text-primary)] transition-colors hover:bg-slate-900/[0.05] dark:hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-accent-primary)]"
+          className="flex min-h-[46px] min-w-0 flex-1 items-center justify-between gap-2 sm:gap-3 px-3 sm:px-3.5 py-2 text-left font-mono text-[13.5px] sm:text-[14.5px] text-[var(--color-text-primary)] transition-colors hover:bg-slate-900/[0.05] dark:hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-accent-primary)]"
         >
           <span className="truncate">
             <span className="mr-2 font-bold text-cyan-700 dark:text-[#38ebff]" aria-hidden="true">
@@ -618,7 +618,7 @@ export function AntiGaslightingHeroWorkbench({
       >
       <div className="hidden md:grid md:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] md:divide-x md:divide-slate-200/90 dark:md:divide-white/[0.08]">
         {/* Left Pane: Concise TypeScript guard.check() snippet */}
-        <div className="syntax-light dark:syntax-dark p-4">
+        <div className="syntax-light syntax-theme p-4">
           <div className="mb-2 flex items-center justify-between gap-2 text-[12.5px]">
             <span className="font-mono font-semibold text-[var(--color-text-secondary)]">
               {active.id}-guard.ts
@@ -770,7 +770,7 @@ export function AntiGaslightingHeroWorkbench({
 
       {/* Mobile Compact Stacked Code + Connected Verdict Block */}
       <div className="md:hidden">
-        <div className="syntax-light dark:syntax-dark border-b border-slate-200/90 dark:border-white/[0.08] px-4 py-3.5">
+        <div className="syntax-light syntax-theme border-b border-slate-200/90 dark:border-white/[0.08] px-4 py-3.5">
           <pre
             tabIndex={0}
             className="m-0 overflow-x-auto font-mono text-[13px] leading-[1.58] text-[var(--syn-plain)]"
