@@ -7,22 +7,22 @@
   <meta name="description" content="GUARDS.md is an open Markdown format for AI agent guardrails. One YAML header sets denied file paths and redaction rules for prompts, tool calls, streams, and memory." />
   <link rel="canonical" href="https://www.guards.md/" />
   <meta name="google-site-verification" content="mHQBocaH71_vYcxRvJ3ERNNkni7GjzT1dUwiFEzPsCs" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261228g" />
-  <link rel="icon" href="/favicon.ico?v=20261228g" sizes="48x48" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=20261228g" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261228g" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261228h" />
+  <link rel="icon" href="/favicon.ico?v=20261228h" sizes="48x48" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=20261228h" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261228h" />
   <meta property="og:site_name" content="GUARDS.md" />
-  <meta property="og:image" content="https://www.guards.md/og-image.png?v=20261228g" />
+  <meta property="og:image" content="https://www.guards.md/og-image.png?v=20261228h" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:image" content="https://www.guards.md/og-image.png?v=20261228g" />
+  <meta name="twitter:image" content="https://www.guards.md/og-image.png?v=20261228h" />
   <meta property="og:title" content="GUARDS.md: An Open Format for AI Agent Guardrails" />
   <meta property="og:description" content="GUARDS.md is an open Markdown format for AI agent guardrails. One YAML header sets denied file paths and redaction rules for prompts, tool calls, streams, and memory." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.guards.md/" />
-  <script src="/theme-init.js?v=20261228g"></script>
-  <link rel="stylesheet" href="/styles.css?v=20261228g" />
+  <script src="/theme-init.js?v=20261228h"></script>
+  <link rel="stylesheet" href="/styles.css?v=20261228h" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -169,7 +169,7 @@
             prior install needed). <code>npm create guards</code> (aliases <code>npm create guard</code> and <code>npm create guardrails-md</code>) and <code>npx guards-md init</code> (aliases <code>npx guards-cli</code> and <code>npx guardrails-md</code>) download the
             zero-dependency CLI to the npm cache, run it immediately, and write
             <code>GUARDS.md</code>. Add <code>--hooks</code> to install coding-agent path hooks, or
-            run <code>npm install guards-sdk</code> for in-app streaming checks. See the
+            run <code>npm install guards-sdk</code> / <code>pip install guards-md</code> for in-app streaming checks. See the
             <a href="/spec/">1.0 specification</a>.
           </p>
         </div>
@@ -473,10 +473,10 @@ Never print a value from a denied path.</pre>
                 <td><button type="button" class="plain-btn" data-cat-copy="mcp-guards-proxy">Copy</button></td>
               </tr>
               <tr>
-                <th scope="row" class="mono-cell"><a href="https://github.com/framerslab/guards.md/tree/main/packages/guards-md-py" target="_blank" rel="noopener noreferrer"><strong>guards-md@1.1.0 (Python)</strong></a></th>
+                <th scope="row" class="mono-cell"><a href="https://pypi.org/project/guards-md/" target="_blank" rel="noopener noreferrer"><strong>guards-md==1.1.0 (PyPI)</strong></a></th>
                 <td>Python &gt;= 3.9 standard-library CLI and stream runtime (0 pip dependencies)</td>
-                <td class="mono-cell"><a href="https://github.com/framerslab/guards.md/archive/4da639b18a28296408e661f1784d58817114c6e8.tar.gz" target="_blank" rel="noopener noreferrer">.tar.gz</a> · <a href="https://github.com/framerslab/guards.md/tree/main/packages/guards-md-py" target="_blank" rel="noopener noreferrer">GitHub</a></td>
-                <td class="mono-cell cmd-cell"><code id="cat-cmd-guards-md-python">pip install &quot;guards-md @ git+https://github.com/framerslab/guards.md@4da639b18a28296408e661f1784d58817114c6e8#subdirectory=packages/guards-md-py&quot;</code></td>
+                <td class="mono-cell"><a href="https://files.pythonhosted.org/packages/3c/53/b058c5e9d2192d83ffff8990ee43e23daf273dc7603a752669a6545b3b80/guards_md-1.1.0.tar.gz" target="_blank" rel="noopener noreferrer">.tar.gz</a> · <a href="https://github.com/framerslab/guards.md/tree/main/packages/guards-md-py" target="_blank" rel="noopener noreferrer">GitHub</a></td>
+                <td class="mono-cell cmd-cell"><code id="cat-cmd-guards-md-python">pip install guards-md==1.1.0</code></td>
                 <td><button type="button" class="plain-btn" data-cat-copy="guards-md-python">Copy</button></td>
               </tr>
               <tr>
@@ -693,6 +693,7 @@ export async function* streamGuardedReply(userPrompt: string) {
         <a href="/catalog.json">catalog.json</a>
         <a href="/llms.txt">llms.txt</a>
         <a href="https://www.npmjs.com/package/guards-md" target="_blank" rel="noopener noreferrer">npm</a>
+        <a href="https://pypi.org/project/guards-md/" target="_blank" rel="noopener noreferrer">PyPI</a>
         <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">GitHub</a>
       </nav>
       <nav class="footer-links" aria-label="Governance and policies">
@@ -708,6 +709,6 @@ export async function* streamGuardedReply(userPrompt: string) {
     </div>
   </footer>
 
-  <script type="module" src="/app.js?v=20261228g"></script>
+  <script type="module" src="/app.js?v=20261228h"></script>
 </body>
 </html>
