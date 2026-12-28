@@ -5,7 +5,98 @@ import {
   runAgentosGuardStream,
   runRandomCutEquivalence,
 } from './tier0-engine.js?v=20261228d';
-import { initAnalyticsConsent, trackGuardsSiteEvent } from './consent.js?v=20261228i';
+
+const PLAUSIBLE_IGNORE_KEY = 'plausible_ignore';
+
+function hasBrowserPrivacySignal() {
+  if (typeof navigator !== 'undefined') {
+    if (navigator.globalPrivacyControl === true) return true;
+    if (navigator.doNotTrack === '1' || navigator.doNotTrack === 'yes') return true;
+  }
+  if (typeof window !== 'undefined' && window.doNotTrack === '1') return true;
+  return false;
+}
+
+function isPlausibleDisabled() {
+  if (hasBrowserPrivacySignal()) return true;
+  try {
+    return localStorage.getItem(PLAUSIBLE_IGNORE_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+function cleanPlausibleUrl() {
+  try {
+    const u = new URL(window.location.href);
+    const kept = new URLSearchParams();
+    for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'ref']) {
+      const v = u.searchParams.get(k);
+      if (v) kept.set(k, v.slice(0, 120));
+    }
+    const qs = kept.toString();
+    return `${u.origin}${u.pathname}${qs ? `?${qs}` : ''}`;
+  } catch {
+    return 'https://www.guards.md/';
+  }
+}
+
+function trackGuardsSiteEvent(eventName, props) {
+  if (isPlausibleDisabled()) return;
+  try {
+    fetch('/api/event', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        n: eventName,
+        u: cleanPlausibleUrl(),
+        d: 'guards.md',
+        r: document.referrer || null,
+        p: props && Object.keys(props).length ? props : undefined,
+      }),
+      keepalive: true,
+    }).catch(() => {});
+  } catch {}
+}
+
+function initCookielessPlausible() {
+  const schedule = typeof window.requestIdleCallback === 'function'
+    ? window.requestIdleCallback
+    : (fn) => window.setTimeout(fn, 0);
+  schedule(() => trackGuardsSiteEvent('pageview'));
+
+  const host = document.getElementById('plausible-optout-host');
+  if (!host) return;
+  const renderOptOut = () => {
+    host.innerHTML = '';
+    if (hasBrowserPrivacySignal()) {
+      const p = document.createElement('p');
+      p.className = 'prose-muted';
+      p.textContent = 'Browser privacy signal detected (Global Privacy Control or Do Not Track): cookieless visit counts are disabled automatically.';
+      host.appendChild(p);
+      return;
+    }
+    let ignored = false;
+    try {
+      ignored = localStorage.getItem(PLAUSIBLE_IGNORE_KEY) === 'true';
+    } catch {}
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'plain-btn';
+    btn.textContent = ignored
+      ? 'Re-enable cookieless visit counts on this browser'
+      : 'Exclude this browser from cookieless visit counts';
+    btn.addEventListener('click', () => {
+      try {
+        if (ignored) localStorage.removeItem(PLAUSIBLE_IGNORE_KEY);
+        else localStorage.setItem(PLAUSIBLE_IGNORE_KEY, 'true');
+      } catch {}
+      renderOptOut();
+    });
+    host.appendChild(btn);
+  };
+  renderOptOut();
+}
 
 const EDITABLE_DEFAULT_POLICY = `---
 guards_spec: "1.0"
@@ -1341,4 +1432,4 @@ initComplementaryTools();
 initStacks();
 initCategories();
 initTableScrollCarousels();
-initAnalyticsConsent();
+initCookielessPlausible();

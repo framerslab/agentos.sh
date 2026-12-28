@@ -151,20 +151,25 @@ describe('guardsPage i18n parity, hygiene, and browser Tier-0 streaming engine',
 
     for (const jsRel of [
       'sites/guards-md/theme-init.js',
-      'sites/guards-md/consent.js',
       'sites/guards-md/app.js',
       'sites/guards-md/tier0-engine.js',
       'sites/guards-md/_worker.js',
     ]) {
       execFileSync(process.execPath, ['--check', path.join(rootDir, jsRel)]);
     }
+    const headersRaw = readFileSync(path.join(rootDir, 'sites/guards-md/_headers'), 'utf8');
+    expect(headersRaw).toContain("script-src 'self'");
+    expect(headersRaw).toContain("connect-src 'self'");
+    expect(headersRaw).not.toContain('googletagmanager');
+    expect(headersRaw).not.toContain('clarity.ms');
+    expect(headersRaw).not.toContain('posthog.com');
     expect(indexHtmlRaw).toContain('id="cmd-tab-pip"');
     expect(indexHtmlRaw).toContain('data-init-cmd="pip install guards-md"');
     const aboutHtmlRaw = readFileSync(path.join(rootDir, 'sites/guards-md/about/index.html'), 'utf8');
     expect(aboutHtmlRaw).not.toContain('Brand mark and assets');
     expect(aboutHtmlRaw).not.toContain('brand-showcase');
     const privacyHtmlRaw = readFileSync(path.join(rootDir, 'sites/guards-md/privacy/index.html'), 'utf8');
-    expect(privacyHtmlRaw).toContain('id="privacy-analytics-choices"');
+    expect(privacyHtmlRaw).toContain('id="plausible-optout-host"');
 
     for (const htmlRel of [
       'sites/guards-md/index.html',

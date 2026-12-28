@@ -1,38 +1,10 @@
 // Cloudflare Pages Advanced Mode Worker for www.guards.md:
-// - GET /api/analytics-config: returns runtime analytics configuration from Pages env vars (never committed to Git).
-// - POST /api/event: proxies first-party cookieless Plausible events to https://analytics.manic.agency/api/event (honoring Sec-GPC / DNT).
-// - All other routes: served directly from Cloudflare Pages static assets (env.ASSETS) with _headers applied.
+// - POST /api/event: proxies first-party cookieless Plausible aggregate counts to https://analytics.manic.agency/api/event
+//   (zero cookies, zero third-party trackers, honors Sec-GPC: 1 and DNT: 1).
+// - All other routes: served directly from Cloudflare Pages static assets (env.ASSETS) with strict 'self' _headers.
 
 function hasPrivacyHeader(request) {
   return request.headers.get('Sec-GPC') === '1' || request.headers.get('DNT') === '1';
-}
-
-function handleAnalyticsConfig(request, env) {
-  const gpcHeader = hasPrivacyHeader(request);
-  const ga4Raw = env && env.GUARDS_GA4_ID ? String(env.GUARDS_GA4_ID).trim() : '';
-  const phRaw = env && env.GUARDS_POSTHOG_KEY ? String(env.GUARDS_POSTHOG_KEY).trim() : '';
-  const clRaw = env && env.GUARDS_CLARITY_ID ? String(env.GUARDS_CLARITY_ID).trim() : '';
-
-  const payload = {
-    gpcHeader,
-    plausibleDomain:
-      (env && env.GUARDS_PLAUSIBLE_DOMAIN ? String(env.GUARDS_PLAUSIBLE_DOMAIN).trim() : '') ||
-      'guards.md',
-    ga4Id: /^G-[A-Z0-9]{6,16}$/.test(ga4Raw) ? ga4Raw : '',
-    posthogKey: /^phc_[A-Za-z0-9]{20,64}$/.test(phRaw) ? phRaw : '',
-    posthogHost:
-      (env && env.GUARDS_POSTHOG_HOST ? String(env.GUARDS_POSTHOG_HOST).trim() : '') ||
-      'https://us.i.posthog.com',
-    clarityId: /^[a-z0-9]{8,16}$/i.test(clRaw) ? clRaw : '',
-  };
-
-  return new Response(JSON.stringify(payload), {
-    status: 200,
-    headers: {
-      'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': 'private, no-store',
-    },
-  });
 }
 
 async function handlePlausibleEvent(request, env) {
@@ -100,12 +72,6 @@ async function handlePlausibleEvent(request, env) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.pathname === '/api/analytics-config') {
-      if (request.method === 'GET') {
-        return handleAnalyticsConfig(request, env);
-      }
-      return new Response(null, { status: 405 });
-    }
     if (url.pathname === '/api/event') {
       if (request.method === 'POST') {
         return handlePlausibleEvent(request, env);
