@@ -1,18 +1,18 @@
 # GUARDS.md
 
-> Open policy file for AI agent guardrails and streaming PII redaction. `llms.txt` indexes documentation for crawlers, `AGENTS.md` gives workflow guidance to coding agents, and `GUARDS.md` defines the YAML rules that host code, local coding-agent hooks, and CI enforce across five runtime boundaries (`guardInput()`, `guardToolCall()`, `guardToolOutput()`, `guardStream()`, `guardMemoryWrite()`). Convert an existing `GUARDRAILS.md` path list with `npx guards-md convert-guardrails GUARDRAILS.md`.
+> Open Markdown policy format for AI agent guardrails and streaming PII redaction. `llms.txt` lists documentation URLs for crawlers, `AGENTS.md` gives prompt instructions to coding agents, and `GUARDS.md` defines the YAML rules that host code, local coding-agent hooks, and CI enforce across five runtime boundaries (`guardInput()`, `guardToolCall()`, `guardToolOutput()`, `guardStream()`, `guardMemoryWrite()`). Run `npx guards-md init` (or `npm create guards`) directly with no prior install; convert an existing `GUARDRAILS.md` path list with `npx guards-md convert-guardrails GUARDRAILS.md`.
 
-## Canonical Protocol Pages
+## Canonical Specification Pages
 
-- [AI Agent Guardrails Overview](https://www.guards.md/): Setup-once repository hooks and runtime middleware, five-boundary contract, `AGENTS.md` and `GUARDS.md` starter, local 256-character streaming redaction verifier, approved package catalog, and CI benchmark receipts.
-- [Full Specification (v1.0)](https://www.guards.md/spec/): Seven Guardrail Invariants, Bounded Oracle Contract, strict YAML schema, monotonic subfolder inheritance, 35 built-in presets, streaming partition equivalence, and session vault rules.
-- [Frequently Asked Questions](https://www.guards.md/faq/): Engineering answers on host control flow, bounded model checks, pinned offline bootstrap, coding-agent hooks, `GUARDRAILS.md` conversion, framework compatibility, and Tier-0 limits.
-- [About and Governance](https://www.guards.md/about/): Built and maintained by Framers Lab, Inc. under Apache-2.0, public RFC process, neutrality commitment, and relationship to `AGENTS.md` and `llms.txt`.
-- [Contact and Vulnerability Reporting](https://www.guards.md/contact/): GitHub issues, RFC proposals, Guardrail Pack PRs, and private vulnerability disclosure.
+- [GUARDS.md Overview](https://www.guards.md/): Two-sentence format definition, zero-install `npx guards-md init` bootstrap, five-boundary table, local 256-character split-stream redaction verifier, open-source package catalog, and CI benchmark receipts.
+- [Full Specification (v1.0)](https://www.guards.md/spec/): Seven Guardrail Invariants, Bounded Oracle Contract, strict YAML schema, monotonic subfolder inheritance, all 35 built-in Tier-0 detectors, CLI and 12-agent hook reference, streaming partition equivalence, and session vault rules.
+- [Frequently Asked Questions](https://www.guards.md/faq/): Engineering answers on host control flow, bounded model checks, zero-install CLI bootstrap, coding-agent hooks, `GUARDRAILS.md` conversion, framework compatibility, and Tier-0 limits.
+- [About and Governance](https://www.guards.md/about/): Maintained by Framers Lab, Inc. under Apache-2.0, public RFC process, neutrality commitment, and relationship to `AGENTS.md` and `llms.txt`.
+- [Contact and Vulnerability Reporting](https://www.guards.md/contact/): GitHub issues, RFC proposals, and private vulnerability disclosure.
 
 ## Raw Machine-Readable Files
 
-- [Approved Guardrails Catalog JSON](https://www.guards.md/catalog.json): Framers Lab, Inc. curated catalog of version-pinned, streaming-compatible AI agent guardrail packages (`application/json`).
+- [Open-Source Guardrails Catalog JSON](https://www.guards.md/catalog.json): Version-pinned catalog of Apache-2.0 open-source guardrail packages with direct public npm tarball and GitHub release download links and zero private signups (`application/json`).
 - [Raw GUARDS.md Template](https://www.guards.md/GUARDS.md): Apache-2.0 starter policy file served as `text/markdown`.
 - [Raw AGENTS.md Template](https://www.guards.md/AGENTS.md): Companion guidance file for coding agents served as `text/markdown`.
 - [JSON Schema (Draft 2020-12)](https://www.guards.md/schemas/guards-md-v1.schema.json): Strict frontmatter schema for IDE and CI validation (`guards.policy.schema.json` Draft-07 mirror also served).
@@ -20,9 +20,9 @@
 
 ## Open-Source Repository and Reference Implementations
 
-- [Standard Repository (Apache-2.0)](https://github.com/framerslab/guards.md): Specification, JSON Schemas, 42 conformance fixtures (`conformance/guards-md-v1/fixtures.json`), unscoped zero-dependency npm packages (`create-guards`, `guards-md`, `guards-core`, `guards-sdk`, `mcp-guards`, `guards-cli`), Python 3.9+ stdlib CLI and module (`packages/guards-md-py`), 12-agent hook installer, and composite GitHub Action (`uses: framerslab/guards.md@v1`).
-- [Optional AgentOS Cognitive-Memory Bindings (`@framers/agentos`)](https://docs.agentos.sh/guards): Optional `createPremiseGuard()` memory-write verification and 4-tier session-vault bindings.
-- [Streaming Split-Chunk Engineering Article](https://agentos.sh/blog/streaming-secret-redaction-split-chunks-guards-md/): Benchmark analysis, TypeScript `TransformStream` example, and two detector bugs caught during conformance testing.
+- [Standard Repository (Apache-2.0)](https://github.com/framerslab/guards.md): Specification, JSON Schemas, 42 conformance fixtures (`conformance/guards-md-v1/fixtures.json`), unscoped zero-dependency npm packages (`guards-md`, `create-guards`, `guards-core`, `guards-sdk`, `mcp-guards`, `guards-cli`), Python 3.9+ stdlib CLI and module (`packages/guards-md-py`), 12-agent hook installer, and composite GitHub Action (`uses: framerslab/guards.md@v1.1.0`).
+- [Optional AgentOS Cognitive-Memory Bindings (`@framers/agentos`)](https://docs.agentos.sh/guards): Open-source Apache-2.0 `createPremiseGuard()` memory-write verification and 4-tier session-vault bindings.
+- [Streaming Split-Chunk Engineering Article](https://agentos.sh/blog/streaming-secret-redaction-split-chunks-guards-md/): Benchmark analysis, TypeScript `TransformStream` example, and detector edge cases caught during conformance testing.
 
 ## Verified CI Benchmark Receipts
 
@@ -32,4 +32,4 @@
 
 ## Maintainer
 
-Built and maintained by Framers Lab, Inc. (Los Angeles, California) under the Apache-2.0 license.
+Maintained by Framers Lab, Inc. (Los Angeles, California) under the Apache-2.0 license.

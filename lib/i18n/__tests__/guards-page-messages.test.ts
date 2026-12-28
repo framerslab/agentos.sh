@@ -103,7 +103,11 @@ describe('guardsPage i18n parity, hygiene, and browser Tier-0 streaming engine',
     expect(llmsTxt).toContain('https://agentos.sh/GUARDS.md');
     expect(llmsTxt).toMatch(/https:\/\/(?:www\.)?guards\.md\//);
 
-    for (const jsRel of ['sites/guards-md/app.js', 'sites/guards-md/tier0-engine.js']) {
+    for (const jsRel of [
+      'sites/guards-md/theme-init.js',
+      'sites/guards-md/app.js',
+      'sites/guards-md/tier0-engine.js',
+    ]) {
       execFileSync(process.execPath, ['--check', path.join(rootDir, jsRel)]);
     }
     for (const htmlRel of [
@@ -114,6 +118,7 @@ describe('guardsPage i18n parity, hygiene, and browser Tier-0 streaming engine',
       'sites/guards-md/contact/index.html',
       'sites/guards-md/privacy/index.html',
       'sites/guards-md/terms/index.html',
+      'sites/guards-md/404.html',
     ]) {
       const htmlRaw = readFileSync(path.join(rootDir, htmlRel), 'utf8');
       expect(htmlRaw, `${htmlRel} must not contain inline style= under style-src 'self'`).not.toMatch(

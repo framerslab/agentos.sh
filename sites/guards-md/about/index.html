@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>About GUARDS.md: Open Agent Guardrails Built by Framers Lab, Inc.</title>
-  <meta name="description" content="About GUARDS.md: Built and maintained by Framers Lab, Inc. under Apache-2.0, governance through public RFCs, neutrality commitment, and relationship to AGENTS.md and llms.txt." />
+  <title>About GUARDS.md: Open Specification and Governance</title>
+  <meta name="description" content="About GUARDS.md: Open Apache-2.0 specification maintained by Framers Lab, Inc., public RFC governance, runtime neutrality, and relationship to AGENTS.md and llms.txt." />
   <link rel="canonical" href="https://www.guards.md/about/" />
-  <meta property="og:title" content="About GUARDS.md | Built by Framers Lab, Inc." />
-  <meta property="og:description" content="How GUARDS.md completes the llms.txt and AGENTS.md standard trio, our governance model, and our commitment to runtime neutrality." />
+  <meta property="og:title" content="About GUARDS.md" />
+  <meta property="og:description" content="Governance, Apache-2.0 licensing, brand assets, and runtime neutrality for the GUARDS.md specification." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.guards.md/about/" />
   <link rel="icon" href="/favicon.ico" sizes="48x48" />
@@ -20,7 +20,8 @@
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://www.guards.md/og-image.png" />
-  <link rel="stylesheet" href="/styles.css" />
+  <script src="/theme-init.js?v=20261228c"></script>
+  <link rel="stylesheet" href="/styles.css?v=20261228c" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -34,6 +35,7 @@
           "name": "Framers Lab, Inc.",
           "url": "https://frame.dev",
           "sameAs": [
+            "https://www.linkedin.com/company/framerslab/",
             "https://github.com/framerslab/guards.md",
             "https://github.com/framerslab/agentos",
             "https://agentos.sh"
@@ -56,25 +58,14 @@
     <div class="wrap header-inner">
       <a class="wordmark" href="/">GUARDS.md</a>
       <div class="header-right">
-        <div class="nav-carousel" data-nav-carousel>
-          <button type="button" class="nav-arrow" data-nav-prev aria-label="Scroll navigation left">‹</button>
-          <nav class="nav-links" data-nav-track aria-label="Primary navigation">
-            <a href="/spec/">Spec</a>
-            <a href="/#lifecycle">Lifecycle</a>
-            <a href="/#live-diff">Live diff</a>
-            <a href="/#catalog">Catalog</a>
-            <a href="/#benchmarks">Benchmarks</a>
-            <a href="/faq/">FAQ</a>
-            <a href="/about/" aria-current="page">About</a>
-            <a href="/contact/">Contact</a>
-            <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">GitHub</a>
-            <a href="https://www.linkedin.com/company/framerslab/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-          </nav>
-          <button type="button" class="nav-arrow" data-nav-next aria-label="Scroll navigation right">›</button>
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="/spec/">Spec</a>
+          <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </nav>
+        <div class="theme-switch" role="group" aria-label="Color theme">
+          <button type="button" class="theme-opt" data-set-theme="light" aria-pressed="true">Light</button>
+          <button type="button" class="theme-opt" data-set-theme="dark" aria-pressed="false">Dark</button>
         </div>
-        <button id="theme-toggle" type="button" class="theme-toggle" aria-label="Switch to dark theme">
-          <span id="theme-label">Dark</span>
-        </button>
       </div>
     </div>
   </header>
@@ -85,20 +76,20 @@
         <p class="breadcrumb"><a href="/">GUARDS.md</a> / About</p>
         <h1>About GUARDS.md</h1>
         <p class="prose">
-          <code>GUARDS.md</code> is a free, open Apache-2.0 specification and conformance suite
-          built and maintained by <a href="https://frame.dev" target="_blank" rel="noopener noreferrer">Framers Lab, Inc.</a>
-          for deterministic guardrails around AI agent loops.
+          <code>GUARDS.md</code> is an open Apache-2.0 file format specification and conformance
+          suite maintained by <a href="https://frame.dev" target="_blank" rel="noopener noreferrer">Framers Lab, Inc.</a>
+          for guardrails around AI agent loops.
         </p>
       </div>
     </section>
 
     <section class="doc-section">
       <div class="wrap">
-        <h2>How GUARDS.md fits beside AGENTS.md and llms.txt</h2>
+        <h2>Relationship to AGENTS.md and llms.txt</h2>
         <p class="prose">
-          Developer repositories already use open Markdown files to interface cleanly with AI tools.
-          <code>GUARDS.md</code> completes that stack by separating advisory prompt text from
-          deterministic host enforcement.
+          Developer repositories use open Markdown files to interface cleanly with AI tools.
+          <code>GUARDS.md</code> separates advisory prompt guidance from machine-enforced host
+          boundaries.
         </p>
         <div class="table-scroll">
           <table class="ruled-table">
@@ -113,73 +104,69 @@
               <tr>
                 <td class="mono-cell">llms.txt</td>
                 <td>Discovery</td>
-                <td>Indexes clean external documentation for agents and crawlers.</td>
+                <td>Lists external documentation URLs for crawlers and readers.</td>
               </tr>
               <tr>
                 <td class="mono-cell">AGENTS.md</td>
                 <td>Advisory</td>
-                <td>Tells coding agents how to navigate, test, and style a codebase.</td>
+                <td>Tells coding agents how to navigate, build, and test a codebase.</td>
               </tr>
               <tr>
                 <td class="mono-cell">GUARDS.md</td>
                 <td>Enforcement</td>
-                <td>Declares machine-parsed rules that deterministic host code, hooks, and CI enforce across five runtime boundaries.</td>
+                <td>Declares YAML rules that host code, local hooks, and CI enforce across five runtime boundaries.</td>
               </tr>
             </tbody>
           </table>
         </div>
 
-        <h2>Why deterministic control flow matters</h2>
+        <h2>Open-source stewardship and neutrality</h2>
         <p class="prose">
-          Asking an agent in a system prompt to avoid leaking secrets or reading <code>.env</code>
-          files is advisory agentic behavior. A guardrail puts trusted host code in charge of the
-          execution graph. Host code decides when each boundary check runs, what schema an optional
-          LLM-as-a-judge may return, how long it may run, and what failure action triggers on error.
-        </p>
-
-        <h2>Stewardship, AgentOS, and neutrality</h2>
-        <p class="prose">
-          <strong>Framers Lab, Inc.</strong> authored <code>GUARDS.md</code> 1.0 and decides
-          specification updates today through public pull requests and RFC issues in
+          <strong>Framers Lab, Inc.</strong> authored <code>GUARDS.md</code> 1.0 and manages
+          specification updates through public pull requests and RFC issues in
           <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">github.com/framerslab/guards.md</a>.
+          Every package listed in <a href="/catalog.json">catalog.json</a> is open-source with a
+          public repository and direct public download link; private signups and proprietary API
+          dependencies are excluded.
         </p>
         <p class="prose">
-          We publish unscoped zero-dependency packages (<code>create-guards</code>,
-          <code>guards-md</code>, <code>guards-core</code>, <code>guards-sdk</code>,
-          <code>mcp-guards</code>) and the Python 3.9+ standard-library module in the standalone
-          repository, alongside <a href="https://agentos.sh" target="_blank" rel="noopener noreferrer">AgentOS</a>
-          (<code>@framers/agentos</code>) for optional cognitive-memory bindings. Normative
-          conformance never requires AgentOS, a Framers Lab account, or any remote API. Once three
-          independent conforming runtime implementations exist, Framers Lab commits to transitioning
-          specification stewardship to neutral multi-stakeholder or foundation governance.
+          Normative conformance never requires <a href="https://agentos.sh" target="_blank" rel="noopener noreferrer">AgentOS</a>,
+          a Framers Lab account, or any remote API. Once three independent conforming runtime
+          implementations exist, Framers Lab commits to transitioning specification stewardship to
+          neutral multi-stakeholder governance. Vector brand marks are available at
+          <a href="/logo.svg">/logo.svg</a> and <a href="/favicon.svg">/favicon.svg</a>; company
+          updates are posted on <a href="https://www.linkedin.com/company/framerslab/" target="_blank" rel="noopener noreferrer">LinkedIn</a>.
         </p>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div class="wrap footer-inner">
-      <div>
-        Built and maintained by <a href="https://frame.dev" target="_blank" rel="noopener noreferrer">Framers Lab, Inc.</a> · Apache-2.0.
-      </div>
-      <div class="footer-links">
+    <div class="wrap footer-rows">
+      <nav class="footer-links" aria-label="Specification files and references">
         <a href="/">Overview</a>
         <a href="/spec/">Spec</a>
-        <a href="/faq/">FAQ</a>
-        <a href="/about/">About</a>
-        <a href="/contact/">Contact</a>
         <a href="/GUARDS.md">GUARDS.md</a>
         <a href="/AGENTS.md">AGENTS.md</a>
         <a href="/schemas/guards-md-v1.schema.json">Schema</a>
+        <a href="/catalog.json">catalog.json</a>
         <a href="/llms.txt">llms.txt</a>
         <a href="https://www.npmjs.com/package/guards-md" target="_blank" rel="noopener noreferrer">npm</a>
         <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+      <nav class="footer-links" aria-label="Governance and policies">
+        <a href="/faq/">FAQ</a>
+        <a href="/about/">About</a>
+        <a href="/contact/">Contact</a>
         <a href="/privacy/">Privacy</a>
         <a href="/terms/">Terms</a>
-      </div>
+      </nav>
+      <p class="footer-meta">
+        GUARDS.md 1.0 · Apache-2.0 · Maintained by <a href="https://frame.dev" target="_blank" rel="noopener noreferrer">Framers Lab, Inc.</a>
+      </p>
     </div>
   </footer>
 
-  <script type="module" src="/app.js"></script>
+  <script type="module" src="/app.js?v=20261228c"></script>
 </body>
 </html>
