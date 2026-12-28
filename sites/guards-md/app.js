@@ -1794,11 +1794,16 @@ function initApprovedCatalog() {
   render();
 }
 
+/**
+ * Enhances each `.table-scroll` container with Left/Right (`‹` / `›`) carousel
+ * buttons and unmodified `ArrowLeft` / `ArrowRight` keyboard stepping whenever
+ * the table overflows horizontally (`carouselBound` keeps binding idempotent).
+ */
 function initTableScrollCarousels() {
   document.querySelectorAll('.table-scroll').forEach((track, idx) => {
     if (track.dataset.carouselBound === '1') return;
     track.dataset.carouselBound = '1';
-    if (!track.hasAttribute('tabindex')) track.setAttribute('tabindex', '0');
+    const initialTabIndex = track.getAttribute('tabindex');
 
     const bar = document.createElement('div');
     bar.className = 'table-carousel-bar';
@@ -1820,8 +1825,13 @@ function initTableScrollCarousels() {
 
     const update = () => {
       const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+      // 2px tolerance absorbs sub-pixel layout rounding so controls do not flicker at scroll bounds.
       const overflow = maxScroll > 2;
       bar.classList.toggle('visible', overflow);
+      if (initialTabIndex === null) {
+        if (overflow) track.setAttribute('tabindex', '0');
+        else track.removeAttribute('tabindex');
+      }
       prev.disabled = !overflow || track.scrollLeft <= 2;
       next.disabled = !overflow || maxScroll - track.scrollLeft <= 2;
     };
@@ -1829,7 +1839,8 @@ function initTableScrollCarousels() {
     prev.addEventListener('click', () => track.scrollBy({ left: -240, behavior: 'smooth' }));
     next.addEventListener('click', () => track.scrollBy({ left: 240, behavior: 'smooth' }));
     track.addEventListener('keydown', (ev) => {
-      if (ev.defaultPrevented) return;
+      if (ev.defaultPrevented || ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+      if (track.scrollWidth - track.clientWidth <= 2) return;
       if (ev.key === 'ArrowLeft') {
         ev.preventDefault();
         track.scrollBy({ left: -180, behavior: 'smooth' });
