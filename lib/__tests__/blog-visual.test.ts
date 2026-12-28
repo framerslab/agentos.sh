@@ -905,6 +905,7 @@ describe('interactive blog visual schemas & helpers', () => {
         id: 'cross-library-achievement-banner',
         title: 'Measured createPremiseGuard() lifts',
         alt: 'Three achievement cards comparing ElizaOS, Mem0 OSS, and Mastra alone versus wrapped in createPremiseGuard().',
+        stackBaseHref: '/fr/anti-gaslighting/',
       },
     ];
 
@@ -915,6 +916,18 @@ describe('interactive blog visual schemas & helpers', () => {
         expect(res.spec.type).toBe(item.type);
       }
     }
+
+    const protocolRelative = parseBlogVisual(
+      JSON.stringify({
+        v: 1,
+        type: 'cross-library-lifts',
+        id: 'bad-base-href',
+        title: 'Reject protocol-relative path',
+        alt: 'Rejects protocol-relative stackBaseHref.',
+        stackBaseHref: '//example.com/',
+      }),
+    );
+    expect(protocolRelative.ok).toBe(false);
   });
 
   it('rejects unknown datasets or out-of-range SLA defaults', () => {

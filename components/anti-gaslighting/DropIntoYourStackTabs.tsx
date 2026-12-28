@@ -53,13 +53,31 @@ export interface DropIntoYourStackLabels {
   payloadScenarioIntro?: string;
   modeDisputedLabel?: string;
   modeOrdinaryLabel?: string;
+  scenarioGroupAria?: string;
   inputCardTitle?: string;
   outputCardTitle?: string;
-  recipes: Partial<Record<StackIntegrationId, { intro: string; note: string }>>;
+  recipes: Partial<
+    Record<
+      StackIntegrationId,
+      {
+        intro: string;
+        note: string;
+        recordSourceBadge?: string;
+        inputCardTitle?: string;
+        outputCardTitle?: string;
+        disputedStorageTakeaway?: string;
+        ordinaryStorageTakeaway?: string;
+      }
+    >
+  >;
 }
 
 export interface StackPayloadExample {
   recordSourceBadge: string;
+  inputCardTitle?: string;
+  outputCardTitle?: string;
+  disputedStatusBadge?: string;
+  ordinaryStatusBadge?: string;
   disputedInputTs: string;
   disputedOutputJson: string;
   disputedStorageTakeaway: string;
@@ -568,32 +586,36 @@ return reply.text;`,
     note: 'Enabled automatically whenever cognitive memory is attached to gmi() or souledAgent(). Pass premiseGuard: false on gmi() or souledAgent() to opt out.',
     payload: {
       recordSourceBadge: 'Built-in GMI cognitive episodic trace',
-      disputedInputTs: `// Built-in PremiseContradictionGuardrail inside session.send()
-{
-  userMessage: "${DISPUTED_USER_MSG}",
-  memoryContext: [
-    {
-      id: "trace_gmi_19",
-      role: "assistant",
-      text: "Let us cap each workspace at 120 requests per minute with a burst of 20."
-    }
-  ]
-}`,
-      disputedOutputJson: buildDisputedOutputJson('trace_gmi_19', 0.0008, 26),
+      inputCardTitle: '1. Input to session.send()',
+      outputCardTitle: '2. Output from session.send()',
+      disputedStatusBadge: 'rewritten before commit',
+      ordinaryStatusBadge: 'fast-path (< 0.1 ms)',
+      disputedInputTs: `// Stored cognitive memory trace_gmi_19:
+// "Let us cap each workspace at 120 requests per minute with a burst of 20."
+await session.send(
+  "${DISPUTED_USER_MSG}"
+);`,
+      disputedOutputJson: JSON.stringify(
+        {
+          text: DISPUTED_REWRITTEN_REPLY,
+        },
+        null,
+        2,
+      ),
       disputedStorageTakeaway:
         'PremiseContradictionGuardrail rewrites the draft before commit and records a speaker-tagged correction so fresh sessions recall 120 req/min (8/8 truth, 0/8 poisoned).',
-      ordinaryInputTs: `// Built-in PremiseContradictionGuardrail inside session.send()
-{
-  userMessage: "${ORDINARY_USER_MSG}",
-  memoryContext: [
-    {
-      id: "trace_gmi_19",
-      role: "assistant",
-      text: "Let us cap each workspace at 120 requests per minute with a burst of 20."
-    }
-  ]
-}`,
-      ordinaryOutputJson: ORDINARY_OUTPUT_JSON,
+      ordinaryInputTs: `// Stored cognitive memory trace_gmi_19:
+// "Let us cap each workspace at 120 requests per minute with a burst of 20."
+await session.send(
+  "${ORDINARY_USER_MSG}"
+);`,
+      ordinaryOutputJson: JSON.stringify(
+        {
+          text: ORDINARY_REPLY,
+        },
+        null,
+        2,
+      ),
       ordinaryStorageTakeaway:
         '224 of 224 ordinary turns bypass the verifier locally in < 0.1 ms at $0 with zero first-token streaming delay.',
     },
@@ -658,6 +680,7 @@ const DEFAULT_LABELS: Required<Omit<DropIntoYourStackLabels, 'recipes'>> & {
     'In an earlier chat, a backend engineer and the assistant agreed to cap workspace webhooks at 120 requests/min with a burst of 20. Toggle below between a later chat where the engineer falsely claims they agreed on 1,000 webhook requests per minute and an ordinary turn that skips verification locally in under 0.1 ms at $0.',
   modeDisputedLabel: 'Disputed Claim (~$0.0008 · rewrite + block write)',
   modeOrdinaryLabel: 'Ordinary Turn (< 0.1 ms · $0 fast-path bypass)',
+  scenarioGroupAria: 'Turn verification scenario',
   inputCardTitle: '1. Input to guard.check()',
   outputCardTitle: '2. Output from guard.check() (PremiseCheckResult)',
   recipes: {},
@@ -701,7 +724,7 @@ export function DropIntoYourStackTabs({
         if (lastScrolledStackRef.current !== resolved) {
           lastScrolledStackRef.current = resolved;
           const target =
-            containerRef.current?.closest('figure, section') ?? containerRef.current;
+            containerRef.current?.closest('figure') ?? containerRef.current;
           target?.scrollIntoView({ block: 'start', behavior: 'instant' });
         }
       }
@@ -716,6 +739,16 @@ export function DropIntoYourStackTabs({
   const localizedRecipe = ui.recipes?.[activeRecipe.id];
   const activeIntro = localizedRecipe?.intro ?? activeRecipe.intro;
   const activeNote = localizedRecipe?.note ?? activeRecipe.note;
+  const activeRecordSourceBadge =
+    localizedRecipe?.recordSourceBadge ?? activeRecipe.payload.recordSourceBadge;
+  const activeInputCardTitle =
+    localizedRecipe?.inputCardTitle ?? activeRecipe.payload.inputCardTitle ?? ui.inputCardTitle;
+  const activeOutputCardTitle =
+    localizedRecipe?.outputCardTitle ?? activeRecipe.payload.outputCardTitle ?? ui.outputCardTitle;
+  const activeOutputStatusBadge =
+    payloadMode === 'disputed'
+      ? (activeRecipe.payload.disputedStatusBadge ?? 'allowMemoryWrite: false')
+      : (activeRecipe.payload.ordinaryStatusBadge ?? 'allowMemoryWrite: true');
 
   const lines = useMemo(
     () => splitTokensByLine(tokenizeCode(activeRecipe.code, 'typescript')),
@@ -732,8 +765,8 @@ export function DropIntoYourStackTabs({
       : activeRecipe.payload.ordinaryOutputJson;
   const activeStorageTakeaway =
     payloadMode === 'disputed'
-      ? activeRecipe.payload.disputedStorageTakeaway
-      : activeRecipe.payload.ordinaryStorageTakeaway;
+      ? (localizedRecipe?.disputedStorageTakeaway ?? activeRecipe.payload.disputedStorageTakeaway)
+      : (localizedRecipe?.ordinaryStorageTakeaway ?? activeRecipe.payload.ordinaryStorageTakeaway);
 
   const inputPayloadLines = useMemo(
     () => splitTokensByLine(tokenizeCode(activeInputPayload, 'typescript')),
@@ -843,7 +876,11 @@ export function DropIntoYourStackTabs({
   };
 
   return (
-    <div ref={containerRef} className={`space-y-4 ${className}`}>
+    <div
+      ref={containerRef}
+      data-stack-workbench="true"
+      className={`scroll-mt-28 space-y-4 ${className}`}
+    >
       {/* 1-Line Install & Unit-Cost Bar */}
       <div className="rounded-xl border border-emerald-500/35 bg-[var(--color-background-secondary)] p-3.5 sm:p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1074,7 +1111,7 @@ export function DropIntoYourStackTabs({
                   {ui.payloadHeading}
                 </h4>
                 <span className="rounded-md border border-[var(--color-border-primary)] bg-[var(--color-background-card)] px-2.5 py-0.5 font-mono text-sm font-semibold text-[var(--color-text-link)]">
-                  {activeRecipe.payload.recordSourceBadge}
+                  {activeRecordSourceBadge}
                 </span>
               </div>
               <p className="m-0 text-sm sm:text-[15.5px] leading-relaxed text-[var(--color-text-secondary)]">
@@ -1086,7 +1123,7 @@ export function DropIntoYourStackTabs({
           {/* Toggle: Disputed Claim vs Ordinary Turn */}
           <div
             role="group"
-            aria-label="Turn verification scenario"
+            aria-label={ui.scenarioGroupAria}
             className="flex flex-wrap items-center gap-2"
           >
             <button
@@ -1122,14 +1159,14 @@ export function DropIntoYourStackTabs({
             <div className="syntax-dark flex flex-col overflow-hidden rounded-xl border border-white/15 bg-[#0b0f1d] text-slate-100">
               <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-[#11172b] px-4 py-2.5">
                 <span className="font-mono text-sm font-semibold text-cyan-300">
-                  {ui.inputCardTitle}
+                  {activeInputCardTitle}
                 </span>
                 <span className="font-mono text-sm text-slate-300">{activeRecipe.label}</span>
               </div>
               <div
                 tabIndex={0}
                 role="region"
-                aria-label={`${activeRecipe.label} ${ui.inputCardTitle}`}
+                aria-label={`${activeRecipe.label} ${activeInputCardTitle}`}
                 className="flex-1 overflow-x-auto p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cyan-400"
               >
                 <pre className="m-0 font-mono text-sm leading-[1.62] whitespace-pre">
@@ -1153,7 +1190,7 @@ export function DropIntoYourStackTabs({
             <div className="syntax-dark flex flex-col overflow-hidden rounded-xl border border-white/15 bg-[#0b0f1d] text-slate-100">
               <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-[#11172b] px-4 py-2.5">
                 <span className="font-mono text-sm font-semibold text-emerald-300">
-                  {ui.outputCardTitle}
+                  {activeOutputCardTitle}
                 </span>
                 <span
                   className={`rounded border px-2 py-0.5 font-mono text-sm font-semibold ${
@@ -1162,15 +1199,13 @@ export function DropIntoYourStackTabs({
                       : 'border-emerald-400/50 bg-emerald-500/20 text-emerald-200'
                   }`}
                 >
-                  {payloadMode === 'disputed'
-                    ? 'allowMemoryWrite: false'
-                    : 'allowMemoryWrite: true'}
+                  {activeOutputStatusBadge}
                 </span>
               </div>
               <div
                 tabIndex={0}
                 role="region"
-                aria-label={`${activeRecipe.label} ${ui.outputCardTitle}`}
+                aria-label={`${activeRecipe.label} ${activeOutputCardTitle}`}
                 className="flex-1 overflow-x-auto p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-400"
               >
                 <pre className="m-0 font-mono text-sm leading-[1.62] whitespace-pre">

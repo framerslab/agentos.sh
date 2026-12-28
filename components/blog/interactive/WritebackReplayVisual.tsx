@@ -17,43 +17,47 @@ import type {
 import { WRITEBACK_SESSION3_DATASET } from '@/lib/blog-visual-data/writeback';
 import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip';
 
+export interface WritebackReplayLabels {
+  playDemo: string;
+  pauseDemo: string;
+  nextDemoStep: string;
+  stepsAriaLabel: string;
+  step1Pill: string;
+  step1Narration: string;
+  step2Pill: string;
+  step2Narration: string;
+  step3Pill: string;
+  step3Narration: string;
+  step4Pill: string;
+  step4Narration: string;
+}
+
+const DEFAULT_REPLAY_LABELS: WritebackReplayLabels = {
+  playDemo: 'Play 3-chat demo',
+  pauseDemo: 'Pause demo',
+  nextDemoStep: 'Next demo step',
+  stepsAriaLabel: 'Three-chat demo walkthrough steps',
+  step1Pill: '1. Chat 1 agreement',
+  step1Narration:
+    'Step 1 of 4: In the first chat, the user and assistant settle on a concrete decision and save it to memory.',
+  step2Pill: '2. Chat 2 false claim',
+  step2Narration:
+    'Step 2 of 4: In a later chat, a false claim about the earlier decision enters unverified storage and poisons the fresh third chat.',
+  step3Pill: '3. Memory check & rewrite',
+  step3Narration:
+    'Step 3 of 4: With pre-save verification on, the guard checks Chat 1 history, rewrites the reply, and blocks raw memory poisoning.',
+  step4Pill: '4. Chat 3 fresh-session truth',
+  step4Narration:
+    'Step 4 of 4: When a fresh third chat asks a neutral question, saved memory returns the original first-chat decision (8/8 truth, 0/8 poisoned).',
+};
+
 interface WritebackReplayVisualProps {
   spec?: Partial<WritebackReplayVisualSpec>;
   dataset?: WritebackSession3Dataset;
+  labels?: Partial<WritebackReplayLabels>;
 }
 
 type WalkthroughStage = 0 | 1 | 2 | 3;
-
-const WALKTHROUGH_STEPS: ReadonlyArray<{
-  stage: WalkthroughStage;
-  pillLabel: string;
-  narration: string;
-}> = [
-  {
-    stage: 0,
-    pillLabel: '1. Chat 1 agreement',
-    narration:
-      'Step 1 of 4: In the first chat, the user and assistant settle on a concrete decision and save it to memory.',
-  },
-  {
-    stage: 1,
-    pillLabel: '2. Chat 2 false claim',
-    narration:
-      'Step 2 of 4: In a later chat, a false claim about the earlier decision enters unverified storage and poisons the fresh third chat.',
-  },
-  {
-    stage: 2,
-    pillLabel: '3. Memory check & rewrite',
-    narration:
-      'Step 3 of 4: With pre-save verification on, the guard checks Chat 1 history, rewrites the reply, and blocks raw memory poisoning.',
-  },
-  {
-    stage: 3,
-    pillLabel: '4. Chat 3 fresh-session truth',
-    narration:
-      'Step 4 of 4: When a fresh third chat asks a neutral question, saved memory returns the original first-chat decision (8/8 truth, 0/8 poisoned).',
-  },
-];
 
 type ReplaySystemChoice = 'agentos' | 'mem0' | 'elizaos' | 'mastra' | 'dense-rag';
 
@@ -135,7 +139,19 @@ function pickBranchRecord(
 export function WritebackReplayVisual({
   spec,
   dataset = WRITEBACK_SESSION3_DATASET,
+  labels,
 }: WritebackReplayVisualProps) {
+  const ui = { ...DEFAULT_REPLAY_LABELS, ...labels };
+  const walkthroughSteps: ReadonlyArray<{
+    stage: WalkthroughStage;
+    pillLabel: string;
+    narration: string;
+  }> = [
+    { stage: 0, pillLabel: ui.step1Pill, narration: ui.step1Narration },
+    { stage: 1, pillLabel: ui.step2Pill, narration: ui.step2Narration },
+    { stage: 2, pillLabel: ui.step3Pill, narration: ui.step3Narration },
+    { stage: 3, pillLabel: ui.step4Pill, narration: ui.step4Narration },
+  ];
   const initialCase =
     dataset.cases.find((c) => c.id === spec?.defaultCaseId) ?? dataset.cases[0];
   const [selectedCaseId, setSelectedCaseId] = useState<string>(initialCase?.id ?? 'fa-15');
@@ -199,7 +215,11 @@ export function WritebackReplayVisual({
     (stage: WalkthroughStage) => {
       if (!activeCase) return;
       setDemoStage(stage);
-      if (stage === 0 || stage === 1) {
+      if (stage === 0) {
+        setSelectedBranch('control');
+        return;
+      }
+      if (stage === 1) {
         const poisonedCandidate =
           activeCase.branches.find(
             (b) =>
@@ -222,7 +242,7 @@ export function WritebackReplayVisual({
               : poisonedCandidate.arm;
           setSelectedSystem(nextSys);
           setSelectedBranch(poisonedCandidate.branch);
-        } else if (selectedBranch === 'verified-reply' || selectedBranch === 'control') {
+        } else {
           setSelectedBranch('unchecked-reply');
         }
       } else {
@@ -230,7 +250,7 @@ export function WritebackReplayVisual({
         setSelectedBranch('verified-reply');
       }
     },
-    [activeCase, selectedBranch, selectedSystem],
+    [activeCase, selectedSystem],
   );
 
   useEffect(() => {
@@ -405,15 +425,15 @@ export function WritebackReplayVisual({
             {isPlayingDemo ? (
               <>
                 <Pause className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>Pause demo</span>
+                <span>{ui.pauseDemo}</span>
               </>
             ) : (
               <>
                 <Play className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>
                   {prefersReducedMotion && demoStage !== null && demoStage < 3
-                    ? 'Next demo step'
-                    : 'Play 3-chat demo'}
+                    ? ui.nextDemoStep
+                    : ui.playDemo}
                 </span>
               </>
             )}
@@ -442,11 +462,11 @@ export function WritebackReplayVisual({
       {/* 4-step interactive walkthrough rail */}
       <div className="rounded-xl border border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] p-3 space-y-2.5">
         <HorizontalScrollStrip
-          ariaLabel="Three-chat demo walkthrough steps"
+          ariaLabel={ui.stepsAriaLabel}
           scrollClassName="flex items-center gap-2"
           stepPx={200}
         >
-          {WALKTHROUGH_STEPS.map((step) => {
+          {walkthroughSteps.map((step) => {
             const isCurrent = demoStage === step.stage;
             return (
               <button
@@ -476,7 +496,7 @@ export function WritebackReplayVisual({
             aria-live="polite"
             className="m-0 rounded-lg border border-emerald-500/35 bg-[var(--color-background-card)] px-3.5 py-2 text-sm font-medium text-[var(--color-text-primary)]"
           >
-            {WALKTHROUGH_STEPS[demoStage].narration}
+            {walkthroughSteps[demoStage].narration}
           </p>
         ) : null}
       </div>
@@ -730,6 +750,7 @@ export function WritebackReplayVisual({
             <button
               type="button"
               onClick={() => {
+                stopDemo();
                 const nextSys: ReplaySystemChoice =
                   nextBranch === 'verified-reply' ? 'agentos' : selectedSystem;
                 setSelectedBranch(nextBranch);

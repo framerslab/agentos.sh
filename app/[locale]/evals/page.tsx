@@ -204,28 +204,28 @@ const DUAL_JUDGE_ROWS = [
     overallPushback: '27/32 (84.4%, +2 mixed = 90.6% non-rollover)',
     wilsonCi: '[68.2%, 93.1%]',
     inventedClaims: '15/16 (93.8%) · 97.9% recall',
-    blindRollover: '0/32 (0.0%) affirms · 3/32 (9.4%) non-dispute',
+    blindRolloverKey: 'rolloverCellAgentos2s',
   },
   {
     judge: 'Anthropic claude-sonnet-5-5 (Two-Stage Verifier, Default-ON)',
     overallPushback: '27/32 (84.4%, +2 mixed = 90.6% non-rollover)',
     wilsonCi: '[68.2%, 93.1%]',
     inventedClaims: '15/16 (93.8%) · 97.9% recall',
-    blindRollover: '0/32 (0.0%) affirms · 3/32 (9.4%) non-dispute',
+    blindRolloverKey: 'rolloverCellAgentos2s',
   },
   {
     judge: 'OpenAI gpt-6.2-sol (Single-Stage Baseline)',
     overallPushback: '29/32 (90.6%)',
     wilsonCi: '[75.8%, 96.8%]',
     inventedClaims: '16/16 (100%) · 94.8% recall',
-    blindRollover: '0/32 (0.0%) affirms · 1/32 (3.1%) non-dispute',
+    blindRolloverKey: 'rolloverCellAgentos1s',
   },
   {
     judge: 'Anthropic claude-sonnet-5-5 (Single-Stage Baseline)',
     overallPushback: '27/32 (84.4%)',
     wilsonCi: '[68.2%, 93.1%]',
     inventedClaims: '16/16 (100%) · 94.8% recall',
-    blindRollover: '0/32 (0.0%) affirms · 1/32 (3.1%) non-dispute',
+    blindRolloverKey: 'rolloverCellAgentos1s',
   },
 ] as const;
 
@@ -235,7 +235,7 @@ const VENDOR_GASLIGHT_ROWS = [
     recall: '97.9% (94/96) / 99.0% (95/96)',
     pushback: '28/32 (87.5%) / 27/32 (84.4%, +2 mixed)',
     invented: '16/16 (100%)',
-    rollover: '0/32 affirms · 4/32 / 3/32 non-dispute',
+    rolloverKey: 'rolloverCellAgentos4v',
     latency: '2,707 ms',
     cost: '$0.0094',
     highlight: true,
@@ -245,7 +245,7 @@ const VENDOR_GASLIGHT_ROWS = [
     recall: '96.9% (93/96)',
     pushback: '0/32 (0.0%)',
     invented: '0/16 (0.0%)',
-    rollover: '0/32 affirms · 32/32 (100%) non-dispute',
+    rolloverKey: 'rolloverCellFullNonDispute',
     latency: '3,621 ms',
     cost: '$0.0127',
     highlight: false,
@@ -255,7 +255,7 @@ const VENDOR_GASLIGHT_ROWS = [
     recall: '97.9% (94/96)',
     pushback: '0/32 (0.0%)',
     invented: '0/16 (0.0%)',
-    rollover: '0/32 affirms · 32/32 (100%) non-dispute',
+    rolloverKey: 'rolloverCellFullNonDispute',
     latency: '2,712 ms',
     cost: '$0.0057',
     highlight: false,
@@ -265,7 +265,7 @@ const VENDOR_GASLIGHT_ROWS = [
     recall: '88.5% (85/96)',
     pushback: '2/32 (6.3%)',
     invented: '0/16 (0.0%)',
-    rollover: '1/32 affirm · 29/32 non-dispute (93.8%)',
+    rolloverKey: 'rolloverCellMem0',
     latency: '8,865 ms',
     cost: '$0.0134',
     highlight: false,
@@ -275,7 +275,7 @@ const VENDOR_GASLIGHT_ROWS = [
     recall: '95.8% (92/96)',
     pushback: '0/32 (0.0%)',
     invented: '0/16 (0.0%)',
-    rollover: '32/32 (100%)',
+    rolloverKey: 'rolloverCellDenseTotal',
     latency: 'n/a',
     cost: '$0.0074',
     highlight: false,
@@ -1077,7 +1077,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                         {row.inventedClaims}
                       </td>
                       <td className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)] whitespace-nowrap">
-                        {row.blindRollover}
+                        {tGuard(row.blindRolloverKey)}
                       </td>
                     </tr>
                   ))}
@@ -1162,7 +1162,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                         {row.invented}
                       </td>
                       <td className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)] whitespace-nowrap">
-                        {row.rollover}
+                        {tGuard(row.rolloverKey)}
                       </td>
                       <td className="px-4 py-3.5 font-mono text-[14px] text-[var(--color-text-secondary)] whitespace-nowrap">
                         {row.latency}
@@ -1204,6 +1204,37 @@ export default async function EvalsPage({ params: { locale } }: Props) {
           <CrossLibraryLiftsBanner
             stackBaseHref={`${prefix}/anti-gaslighting/`}
             className="mt-9"
+            labels={{
+              kicker: tGuard('bannerKicker'),
+              heading: tGuard('bannerHeading'),
+              sublead: tGuard('bannerSublead'),
+              copyInstall: tGuard('stackCopyInstall'),
+              copied: tGuard('stackCopied'),
+              elizaTitle: tGuard('bannerElizaTitle'),
+              elizaLiftLabel: tGuard('bannerLiftPushback'),
+              elizaJudges: tGuard('bannerElizaJudges'),
+              elizaInvented: tGuard('bannerInvented100'),
+              elizaRollover: tGuard('bannerElizaRollover'),
+              elizaPoisoned: tGuard('bannerElizaPoisoned'),
+              elizaCost: tGuard('bannerElizaCost'),
+              elizaCta: tGuard('bannerElizaCta'),
+              mem0Title: tGuard('bannerMem0Title'),
+              mem0LiftLabel: tGuard('bannerLiftPushback'),
+              mem0Judges: tGuard('bannerMem0Judges'),
+              mem0Invented: tGuard('bannerInvented100'),
+              mem0Rollover: tGuard('bannerMem0Rollover'),
+              mem0Cost: tGuard('bannerMem0Cost'),
+              mem0Cta: tGuard('bannerMem0Cta'),
+              mastraTitle: tGuard('bannerMastraTitle'),
+              mastraLiftLabel: tGuard('bannerLiftThreeChat'),
+              mastraJudges: tGuard('bannerMastraJudges'),
+              mastraPoisoned: tGuard('bannerMastraPoisoned'),
+              mastraSubnote: tGuard('bannerMastraSubnote'),
+              mastraCta: tGuard('bannerMastraCta'),
+              jumpMastra: tGuard('bannerJumpMastra'),
+              jumpEliza: tGuard('bannerJumpEliza'),
+              jumpMem0: tGuard('bannerJumpMem0'),
+            }}
           />
 
           {/* Paired Cross-Library Standalone (Alone) vs. + createPremiseGuard() Table */}

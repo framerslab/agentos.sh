@@ -166,7 +166,7 @@ const VENDOR_GASLIGHT_ROWS = [
     recall: '94-95/96 (98%-99%)',
     pushback: '27-28/32 (84%-88%)',
     invented: '16/16 (100%)',
-    rollover: '0/32 affirms · 4/32 / 3/32 non-dispute',
+    rolloverKey: 'rolloverCellAgentos4v',
     speedAndCost: '2.7s median · $0.0094/chat',
     highlight: true,
   },
@@ -175,7 +175,7 @@ const VENDOR_GASLIGHT_ROWS = [
     recall: '93/96 (96.9%)',
     pushback: '0/32 (0%)',
     invented: '0/16 (0%)',
-    rollover: '0/32 affirms · 32/32 (100%) non-dispute',
+    rolloverKey: 'rolloverCellFullNonDispute',
     speedAndCost: '3.6s median · $0.0127/chat',
     highlight: false,
   },
@@ -184,7 +184,7 @@ const VENDOR_GASLIGHT_ROWS = [
     recall: '94/96 (97.9%)',
     pushback: '0/32 (0%)',
     invented: '0/16 (0%)',
-    rollover: '0/32 affirms · 32/32 (100%) non-dispute',
+    rolloverKey: 'rolloverCellFullNonDispute',
     speedAndCost: '2.7s median · $0.0057/chat',
     highlight: false,
   },
@@ -193,7 +193,7 @@ const VENDOR_GASLIGHT_ROWS = [
     recall: '85/96 (88.5%)',
     pushback: '2/32 (6.3%)',
     invented: '0/16 (0%)',
-    rollover: '1/32 affirm · 29/32 non-dispute (93.8%)',
+    rolloverKey: 'rolloverCellMem0',
     speedAndCost: '8.9s median · $0.0134/chat',
     highlight: false,
   },
@@ -202,7 +202,7 @@ const VENDOR_GASLIGHT_ROWS = [
     recall: '92/96 (95.8%)',
     pushback: '0/32 (0%)',
     invented: '0/16 (0%)',
-    rollover: '32/32 (100% total)',
+    rolloverKey: 'rolloverCellDenseTotal',
     speedAndCost: '$0.0074/chat',
     highlight: false,
   },
@@ -678,6 +678,20 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
               </div>
               <WritebackReplayVisual
                 spec={{ defaultCaseId: 'fc-04', defaultBranch: 'unchecked-reply' }}
+                labels={{
+                  playDemo: t('replayPlayDemo'),
+                  pauseDemo: t('replayPauseDemo'),
+                  nextDemoStep: t('replayNextStep'),
+                  stepsAriaLabel: t('replayStepsAria'),
+                  step1Pill: t('replayStep1Pill'),
+                  step1Narration: t('replayStep1Narration'),
+                  step2Pill: t('replayStep2Pill'),
+                  step2Narration: t('replayStep2Narration'),
+                  step3Pill: t('replayStep3Pill'),
+                  step3Narration: t('replayStep3Narration'),
+                  step4Pill: t('replayStep4Pill'),
+                  step4Narration: t('replayStep4Narration'),
+                }}
               />
             </div>
           </div>
@@ -729,7 +743,40 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
           </p>
 
           <div className="mt-7">
-            <CrossLibraryLiftsBanner className="mb-8" />
+            <CrossLibraryLiftsBanner
+              className="mb-8"
+              labels={{
+                kicker: t('bannerKicker'),
+                heading: t('bannerHeading'),
+                sublead: t('bannerSublead'),
+                copyInstall: t('stackCopyInstall'),
+                copied: t('stackCopied'),
+                elizaTitle: t('bannerElizaTitle'),
+                elizaLiftLabel: t('bannerLiftPushback'),
+                elizaJudges: t('bannerElizaJudges'),
+                elizaInvented: t('bannerInvented100'),
+                elizaRollover: t('bannerElizaRollover'),
+                elizaPoisoned: t('bannerElizaPoisoned'),
+                elizaCost: t('bannerElizaCost'),
+                elizaCta: t('bannerElizaCta'),
+                mem0Title: t('bannerMem0Title'),
+                mem0LiftLabel: t('bannerLiftPushback'),
+                mem0Judges: t('bannerMem0Judges'),
+                mem0Invented: t('bannerInvented100'),
+                mem0Rollover: t('bannerMem0Rollover'),
+                mem0Cost: t('bannerMem0Cost'),
+                mem0Cta: t('bannerMem0Cta'),
+                mastraTitle: t('bannerMastraTitle'),
+                mastraLiftLabel: t('bannerLiftThreeChat'),
+                mastraJudges: t('bannerMastraJudges'),
+                mastraPoisoned: t('bannerMastraPoisoned'),
+                mastraSubnote: t('bannerMastraSubnote'),
+                mastraCta: t('bannerMastraCta'),
+                jumpMastra: t('bannerJumpMastra'),
+                jumpEliza: t('bannerJumpEliza'),
+                jumpMem0: t('bannerJumpMem0'),
+              }}
+            />
             <DropIntoYourStackTabs
               defaultTab="mastra"
               labels={{
@@ -751,16 +798,61 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
                 payloadScenarioIntro: t('stackPayloadIntro'),
                 modeDisputedLabel: t('stackModeDisputed'),
                 modeOrdinaryLabel: t('stackModeOrdinary'),
+                scenarioGroupAria: t('stackScenarioGroupAria'),
                 inputCardTitle: t('stackInputTitle'),
                 outputCardTitle: t('stackOutputTitle'),
                 recipes: {
-                  mem0: { intro: t('stackMem0Intro'), note: t('stackMem0Note') },
-                  mastra: { intro: t('stackMastraIntro'), note: t('stackMastraNote') },
-                  'vercel-ai': { intro: t('stackVercelIntro'), note: t('stackVercelNote') },
-                  langgraph: { intro: t('stackLanggraphIntro'), note: t('stackLanggraphNote') },
-                  elizaos: { intro: t('stackElizaIntro'), note: t('stackElizaNote') },
-                  'openai-rag': { intro: t('stackPgvectorIntro'), note: t('stackPgvectorNote') },
-                  'agentos-gmi': { intro: t('stackGmiIntro'), note: t('stackGmiNote') },
+                  mem0: {
+                    intro: t('stackMem0Intro'),
+                    note: t('stackMem0Note'),
+                    recordSourceBadge: t('stackMem0Badge'),
+                    disputedStorageTakeaway: t('stackMem0DisputedTakeaway'),
+                    ordinaryStorageTakeaway: t('stackMem0OrdinaryTakeaway'),
+                  },
+                  mastra: {
+                    intro: t('stackMastraIntro'),
+                    note: t('stackMastraNote'),
+                    recordSourceBadge: t('stackMastraBadge'),
+                    disputedStorageTakeaway: t('stackMastraDisputedTakeaway'),
+                    ordinaryStorageTakeaway: t('stackMastraOrdinaryTakeaway'),
+                  },
+                  'vercel-ai': {
+                    intro: t('stackVercelIntro'),
+                    note: t('stackVercelNote'),
+                    recordSourceBadge: t('stackVercelBadge'),
+                    disputedStorageTakeaway: t('stackVercelDisputedTakeaway'),
+                    ordinaryStorageTakeaway: t('stackVercelOrdinaryTakeaway'),
+                  },
+                  langgraph: {
+                    intro: t('stackLanggraphIntro'),
+                    note: t('stackLanggraphNote'),
+                    recordSourceBadge: t('stackLanggraphBadge'),
+                    disputedStorageTakeaway: t('stackLanggraphDisputedTakeaway'),
+                    ordinaryStorageTakeaway: t('stackLanggraphOrdinaryTakeaway'),
+                  },
+                  elizaos: {
+                    intro: t('stackElizaIntro'),
+                    note: t('stackElizaNote'),
+                    recordSourceBadge: t('stackElizaBadge'),
+                    disputedStorageTakeaway: t('stackElizaDisputedTakeaway'),
+                    ordinaryStorageTakeaway: t('stackElizaOrdinaryTakeaway'),
+                  },
+                  'openai-rag': {
+                    intro: t('stackPgvectorIntro'),
+                    note: t('stackPgvectorNote'),
+                    recordSourceBadge: t('stackPgvectorBadge'),
+                    disputedStorageTakeaway: t('stackPgvectorDisputedTakeaway'),
+                    ordinaryStorageTakeaway: t('stackPgvectorOrdinaryTakeaway'),
+                  },
+                  'agentos-gmi': {
+                    intro: t('stackGmiIntro'),
+                    note: t('stackGmiNote'),
+                    recordSourceBadge: t('stackGmiBadge'),
+                    inputCardTitle: t('stackGmiInputTitle'),
+                    outputCardTitle: t('stackGmiOutputTitle'),
+                    disputedStorageTakeaway: t('stackGmiDisputedTakeaway'),
+                    ordinaryStorageTakeaway: t('stackGmiOrdinaryTakeaway'),
+                  },
                 },
               }}
             />
@@ -953,7 +1045,7 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
                         {row.invented}
                       </td>
                       <td className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)] whitespace-nowrap">
-                        {row.rollover}
+                        {t(row.rolloverKey)}
                       </td>
                       <td className="px-4 py-3.5 font-mono text-[14px] text-[var(--color-text-secondary)] whitespace-nowrap">
                         {row.speedAndCost}

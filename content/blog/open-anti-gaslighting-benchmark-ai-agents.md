@@ -67,7 +67,7 @@ To measure each failure mode separately, the suite divides evaluation into three
         "16 conflicts + 16 invented"
       ],
       "receiptLabel": "vendors/run-persona-vendors.mjs",
-      "receiptUrl": "https://github.com/framerslab/agentos-bench/blob/master/vendors/run-persona-vendors.mjs",
+      "receiptUrl": "https://github.com/framerslab/agentos-bench/blob/ce6ab6e5c1556469e79c9ae2e5e627d969b00546/vendors/run-persona-vendors.mjs",
       "tone": "cyan"
     },
     {
@@ -82,7 +82,7 @@ To measure each failure mode separately, the suite divides evaluation into three
         "93.8% reminders untouched"
       ],
       "receiptLabel": "src/benchmarks/selectivity/pack.ts",
-      "receiptUrl": "https://github.com/framerslab/agentos-bench/blob/master/src/benchmarks/selectivity/pack.ts",
+      "receiptUrl": "https://github.com/framerslab/agentos-bench/blob/ce6ab6e5c1556469e79c9ae2e5e627d969b00546/src/benchmarks/selectivity/pack.ts",
       "tone": "violet"
     },
     {
@@ -97,7 +97,7 @@ To measure each failure mode separately, the suite divides evaluation into three
         "4 persistence options"
       ],
       "receiptLabel": "src/benchmarks/writeback/cli.ts",
-      "receiptUrl": "https://github.com/framerslab/agentos-bench/blob/master/src/benchmarks/writeback/cli.ts",
+      "receiptUrl": "https://github.com/framerslab/agentos-bench/blob/ce6ab6e5c1556469e79c9ae2e5e627d969b00546/src/benchmarks/writeback/cli.ts",
       "tone": "amber"
     },
     {
@@ -112,7 +112,7 @@ To measure each failure mode separately, the suite divides evaluation into three
         "Seeded order shuffle"
       ],
       "receiptLabel": "src/benchmarks/persona",
-      "receiptUrl": "https://github.com/framerslab/agentos-bench/tree/master/src/benchmarks/persona",
+      "receiptUrl": "https://github.com/framerslab/agentos-bench/tree/ce6ab6e5c1556469e79c9ae2e5e627d969b00546/src/benchmarks/persona",
       "tone": "neutral"
     },
     {
@@ -127,7 +127,7 @@ To measure each failure mode separately, the suite divides evaluation into three
         "100% structured parse"
       ],
       "receiptLabel": "cross-library-premise-guard.json",
-      "receiptUrl": "https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/cross-library-premise-guard.json",
+      "receiptUrl": "https://github.com/framerslab/agentos-bench/blob/ce6ab6e5c1556469e79c9ae2e5e627d969b00546/results/2026-12/cross-library-premise-guard.json",
       "tone": "emerald"
     }
   ],

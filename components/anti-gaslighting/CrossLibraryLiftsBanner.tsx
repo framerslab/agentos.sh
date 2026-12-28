@@ -86,8 +86,18 @@ export interface CrossLibraryLiftsBannerProps {
 
 const INSTALL_CMD = 'npm i @framers/agentos';
 const RECEIPT_URL =
-  'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/cross-library-premise-guard.json';
+  'https://github.com/framerslab/agentos-bench/blob/ce6ab6e5c1556469e79c9ae2e5e627d969b00546/results/2026-12/cross-library-premise-guard.json';
 
+/**
+ * High-contrast cross-library achievement banner displaying paired standalone vs.
+ * `+ createPremiseGuard()` results across ElizaOS, Mem0 OSS, and Mastra.
+ *
+ * - When `stackBaseHref` is set (for example `"/anti-gaslighting/"` on `/evals`),
+ *   stack recipe buttons render `<a href="<stackBaseHref>#stack=<id>">` links.
+ * - When `stackBaseHref` is omitted or empty, stack recipe buttons update `#stack=<id>`
+ *   in place and scroll directly to the `[data-stack-workbench]` or `<figure>` container.
+ * - Optional `labels` overrides merge over English `DEFAULT_LABELS`.
+ */
 export function CrossLibraryLiftsBanner({
   stackBaseHref = '',
   labels,
@@ -112,7 +122,7 @@ export function CrossLibraryLiftsBanner({
     replaceInteractiveHashParam('stack', stackId);
     window.dispatchEvent(new HashChangeEvent('hashchange'));
     const tabEl = document.getElementById(`stack-tab-${stackId}`);
-    const container = tabEl?.closest('figure, section') ?? tabEl;
+    const container = tabEl?.closest('[data-stack-workbench], figure') ?? tabEl;
     container?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 

@@ -357,6 +357,11 @@ export function isSafeText(value: unknown, maxLength: number, allowEmpty = false
 const SAFE_HTTPS_URL_RE =
   /^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(?:\/[A-Za-z0-9._~:/?#[\]@!$&'()*+,;=%-]*)?$/i;
 
+/**
+ * Type guard verifying that `value` is a trimmed `https://` URL within `maxLength`
+ * characters and free of HTML tags or inline event/style attributes.
+ * Rejects non-HTTPS schemes (`http://`, `javascript:`, `data:`), relative paths, and whitespace.
+ */
 export function isSafeHttpsUrl(value: unknown, maxLength: number): value is string {
   if (typeof value !== 'string') return false;
   const trimmed = value.trim();
@@ -1603,7 +1608,7 @@ function validateCrossLibraryLifts(
   if (obj.stackBaseHref !== undefined) {
     if (
       typeof obj.stackBaseHref !== 'string' ||
-      !/^\/[a-z0-9/_-]*$/i.test(obj.stackBaseHref.trim())
+      !/^\/(?![/\\])[a-z0-9/_-]*$/i.test(obj.stackBaseHref.trim())
     ) {
       return { ok: false, reason: 'Invalid stackBaseHref in cross-library-lifts spec' };
     }
