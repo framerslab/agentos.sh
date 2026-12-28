@@ -4,10 +4,10 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Contact and Vulnerability Disclosure | GUARDS.md</title>
-  <meta name="description" content="Contact Framers Lab, Inc., open GUARDS.md specification RFCs, submit Guardrail Pack pull requests, or report a vulnerability privately." />
+  <meta name="description" content="Open GUARDS.md specification RFCs, submit open-source catalog pull requests, report a vulnerability privately, or contact Framers Lab, Inc." />
   <link rel="canonical" href="https://www.guards.md/contact/" />
   <meta property="og:title" content="Contact | GUARDS.md" />
-  <meta property="og:description" content="Public RFCs, Guardrail Pack submissions, vulnerability advisories, and Framers Lab, Inc. maintainer contact." />
+  <meta property="og:description" content="Public RFCs, open-source catalog submissions, vulnerability advisories, and maintainer contact." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.guards.md/contact/" />
   <link rel="icon" href="/favicon.ico" sizes="48x48" />
@@ -20,7 +20,8 @@
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://www.guards.md/og-image.png" />
-  <link rel="stylesheet" href="/styles.css" />
+  <script src="/theme-init.js?v=20261228c"></script>
+  <link rel="stylesheet" href="/styles.css?v=20261228c" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -52,25 +53,14 @@
     <div class="wrap header-inner">
       <a class="wordmark" href="/">GUARDS.md</a>
       <div class="header-right">
-        <div class="nav-carousel" data-nav-carousel>
-          <button type="button" class="nav-arrow" data-nav-prev aria-label="Scroll navigation left">‹</button>
-          <nav class="nav-links" data-nav-track aria-label="Primary navigation">
-            <a href="/spec/">Spec</a>
-            <a href="/#lifecycle">Lifecycle</a>
-            <a href="/#live-diff">Live diff</a>
-            <a href="/#catalog">Catalog</a>
-            <a href="/#benchmarks">Benchmarks</a>
-            <a href="/faq/">FAQ</a>
-            <a href="/about/">About</a>
-            <a href="/contact/" aria-current="page">Contact</a>
-            <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">GitHub</a>
-            <a href="https://www.linkedin.com/company/framerslab/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-          </nav>
-          <button type="button" class="nav-arrow" data-nav-next aria-label="Scroll navigation right">›</button>
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="/spec/">Spec</a>
+          <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </nav>
+        <div class="theme-switch" role="group" aria-label="Color theme">
+          <button type="button" class="theme-opt" data-set-theme="light" aria-pressed="true">Light</button>
+          <button type="button" class="theme-opt" data-set-theme="dark" aria-pressed="false">Dark</button>
         </div>
-        <button id="theme-toggle" type="button" class="theme-toggle" aria-label="Switch to dark theme">
-          <span id="theme-label">Dark</span>
-        </button>
       </div>
     </div>
   </header>
@@ -81,8 +71,9 @@
         <p class="breadcrumb"><a href="/">GUARDS.md</a> / Contact</p>
         <h1>Contact and Governance</h1>
         <p class="prose">
-          <code>GUARDS.md</code> is built and maintained by <a href="https://frame.dev" target="_blank" rel="noopener noreferrer">Framers Lab, Inc.</a>
-          Open a specification RFC, submit conformance fixtures, report a vulnerability privately, or reach the maintainers directly.
+          <code>GUARDS.md</code> is maintained by <a href="https://frame.dev" target="_blank" rel="noopener noreferrer">Framers Lab, Inc.</a>
+          Open a specification RFC, submit an open-source runtime package to
+          <code>catalog.json</code>, or report a vulnerability privately.
         </p>
       </div>
     </section>
@@ -102,20 +93,20 @@
               <tr>
                 <td><strong>Specification RFCs and bugs</strong></td>
                 <td><a href="https://github.com/framerslab/guards.md/issues" target="_blank" rel="noopener noreferrer">github.com/framerslab/guards.md/issues</a></td>
-                <td>Propose schema clarifications, conformance fixtures, or independent language runtimes.</td>
+                <td>Propose schema clarifications, conformance vectors, or independent language runtimes.</td>
               </tr>
               <tr>
-                <td><strong>Guardrail Pack proposals</strong></td>
+                <td><strong>Open-source catalog submissions</strong></td>
                 <td><a href="https://github.com/framerslab/guards.md/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">CONTRIBUTING.md</a></td>
-                <td>Submit data-only YAML packs with at least 10 must-block and 20 must-allow test vectors.</td>
+                <td>Packages must be OSI open-source with a public repository, direct public download URL, zero signup requirements, and passing 42-vector conformance checks.</td>
               </tr>
               <tr>
                 <td><strong>Private vulnerability disclosure</strong></td>
                 <td><a href="https://github.com/framerslab/guards.md/security/advisories/new" target="_blank" rel="noopener noreferrer">GitHub Private Advisories</a></td>
-                <td>Report parser bypasses, symlink escapes, or streaming leaks privately. Email fallback: <a href="mailto:team@manic.agency">team@manic.agency</a> (<code>[SECURITY] guards.md</code>).</td>
+                <td>Report parser bypasses, symlink escapes, or streaming redaction bugs privately. Email fallback: <a href="mailto:team@manic.agency">team@manic.agency</a> (<code>[VULNERABILITY] guards.md</code>).</td>
               </tr>
               <tr>
-                <td><strong>Maintainer and enterprise pilot inquiries</strong></td>
+                <td><strong>Maintainer inquiries</strong></td>
                 <td><a href="mailto:team@manic.agency">team@manic.agency</a></td>
                 <td>Framers Lab, Inc. (<a href="https://frame.dev" target="_blank" rel="noopener noreferrer">frame.dev</a> · <a href="https://agentos.sh" target="_blank" rel="noopener noreferrer">agentos.sh</a>).</td>
               </tr>
@@ -127,28 +118,31 @@
   </main>
 
   <footer class="site-footer">
-    <div class="wrap footer-inner">
-      <div>
-        Built and maintained by <a href="https://frame.dev" target="_blank" rel="noopener noreferrer">Framers Lab, Inc.</a> · Apache-2.0.
-      </div>
-      <div class="footer-links">
+    <div class="wrap footer-rows">
+      <nav class="footer-links" aria-label="Specification files and references">
         <a href="/">Overview</a>
         <a href="/spec/">Spec</a>
-        <a href="/faq/">FAQ</a>
-        <a href="/about/">About</a>
-        <a href="/contact/">Contact</a>
         <a href="/GUARDS.md">GUARDS.md</a>
         <a href="/AGENTS.md">AGENTS.md</a>
         <a href="/schemas/guards-md-v1.schema.json">Schema</a>
+        <a href="/catalog.json">catalog.json</a>
         <a href="/llms.txt">llms.txt</a>
         <a href="https://www.npmjs.com/package/guards-md" target="_blank" rel="noopener noreferrer">npm</a>
         <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+      <nav class="footer-links" aria-label="Governance and policies">
+        <a href="/faq/">FAQ</a>
+        <a href="/about/">About</a>
+        <a href="/contact/">Contact</a>
         <a href="/privacy/">Privacy</a>
         <a href="/terms/">Terms</a>
-      </div>
+      </nav>
+      <p class="footer-meta">
+        GUARDS.md 1.0 · Apache-2.0 · Maintained by <a href="https://frame.dev" target="_blank" rel="noopener noreferrer">Framers Lab, Inc.</a>
+      </p>
     </div>
   </footer>
 
-  <script type="module" src="/app.js"></script>
+  <script type="module" src="/app.js?v=20261228c"></script>
 </body>
 </html>
