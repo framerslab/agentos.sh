@@ -548,62 +548,68 @@ const FULL_LME500_ROWS = [
 
 const LOCOMO_VENDOR_ROWS = [
   {
-    system: 'ElizaOS Memory Runtime (@elizaos/core@1.7.2, gpt-4o)',
+    id: 'elizaos',
+    systemKey: 'locomoRowElizaSystem',
     accuracy: '63.0%',
     cases: '63/100',
     wilsonCi: '[53.2%, 71.8%]',
-    ingest: '113.3s (11.3s/conv)',
-    speedAndCost: '1,166 ms p50 · $0.0041/Q',
+    ingestKey: 'locomoRowElizaIngest',
+    speedCostKey: 'locomoRowElizaSpeedCost',
     noteKey: 'locomoRowElizaNote',
     highlight: false,
   },
   {
-    system: 'AgentOS Cognitive Memory (Hybrid BM25 + Dense RRF, no Cohere rerank, gpt-4o)',
+    id: 'agentos-4o',
+    systemKey: 'locomoRowAgentosSystem',
     accuracy: '56.0%',
     cases: '56/100',
     wilsonCi: '[46.2%, 65.3%]',
-    ingest: '1,431.5s (143.2s/conv)',
-    speedAndCost: '1,141 ms p50 · $0.0042/Q',
+    ingestKey: 'locomoRowAgentosIngest',
+    speedCostKey: 'locomoRowAgentosSpeedCost',
     noteKey: 'locomoRowAgentosNote',
     highlight: true,
   },
   {
-    system: 'AgentOS Cognitive Memory (Hybrid BM25 + Dense RRF, gpt-4o-mini fast reader)',
+    id: 'agentos-mini',
+    systemKey: 'locomoRowAgentosMiniSystem',
     accuracy: '46.0%',
     cases: '46/100',
     wilsonCi: '[36.6%, 55.7%]',
-    ingest: '1,431.5s (cached store)',
-    speedAndCost: '1,388 ms p50 · $0.0003/Q',
+    ingestKey: 'locomoRowAgentosMiniIngest',
+    speedCostKey: 'locomoRowAgentosMiniSpeedCost',
     noteKey: 'locomoRowAgentosMiniNote',
     highlight: true,
   },
   {
-    system: 'Mastra Memory (semanticRecall, @mastra/memory@1.45.0, gpt-4o)',
+    id: 'mastra',
+    systemKey: 'locomoRowMastraSystem',
     accuracy: '45.0%',
     cases: '45/100',
     wilsonCi: '[35.6%, 54.8%]',
-    ingest: '615.6s (61.6s/conv)',
-    speedAndCost: '1,204 ms p50 · $0.0040/Q',
+    ingestKey: 'locomoRowMastraIngest',
+    speedCostKey: 'locomoRowMastraSpeedCost',
     noteKey: 'locomoRowMastraNote',
     highlight: false,
   },
   {
-    system: 'Mem0 OSS Memory (mem0ai@2.4.6, gpt-4o-mini extraction, gpt-4o)',
+    id: 'mem0',
+    systemKey: 'locomoRowMem0System',
     accuracy: '45.0%',
     cases: '45/100',
     wilsonCi: '[35.6%, 54.8%]',
-    ingest: '4,866.6s (81.1 min)',
-    speedAndCost: '1,359 ms p50 · $0.0064/Q',
+    ingestKey: 'locomoRowMem0Ingest',
+    speedCostKey: 'locomoRowMem0SpeedCost',
     noteKey: 'locomoRowMem0Note',
     highlight: false,
   },
   {
-    system: 'AgentOS April 2026 OOD Baseline (CharHashEmbedder fallback, gpt-4o)',
+    id: 'agentos-apr',
+    systemKey: 'locomoRowAprSystem',
     accuracy: '51.5%',
     cases: '1,022/1,986',
     wilsonCi: '[49.2%, 53.7%]',
-    ingest: 'per-case',
-    speedAndCost: '1,453 ms avg · $0.0099/correct',
+    ingestKey: 'locomoRowAprIngest',
+    speedCostKey: 'locomoRowAprSpeedCost',
     noteKey: 'locomoRowAprNote',
     highlight: false,
   },
@@ -2038,7 +2044,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                   <tbody className="divide-y divide-[var(--color-border-subtle)]">
                     {LOCOMO_VENDOR_ROWS.map((row) => (
                       <tr
-                        key={row.system}
+                        key={row.id}
                         className={
                           row.highlight
                             ? 'align-top bg-emerald-500/[0.08] dark:bg-emerald-400/[0.09]'
@@ -2046,7 +2052,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                         }
                       >
                         <td className="px-4 py-3.5 font-bold text-[var(--color-text-primary)]">
-                          {row.system}
+                          {t(row.systemKey)}
                         </td>
                         <td className="px-4 py-3.5 whitespace-nowrap tabular-nums">
                           <span className="font-bold text-[var(--color-text-primary)]">{row.accuracy}</span>{' '}
@@ -2056,10 +2062,10 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                           {row.wilsonCi}
                         </td>
                         <td className="px-4 py-3.5 font-mono text-[14px] text-[var(--color-text-primary)] whitespace-nowrap tabular-nums">
-                          {row.ingest}
+                          {t(row.ingestKey)}
                         </td>
                         <td className="px-4 py-3.5 font-mono text-[14px] text-[var(--color-text-primary)] whitespace-nowrap tabular-nums">
-                          {row.speedAndCost}
+                          {t(row.speedCostKey)}
                         </td>
                         <td className="px-4 py-3.5 text-[14.5px] text-[var(--color-text-secondary)]">
                           {t(row.noteKey)}
