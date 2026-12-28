@@ -10,18 +10,18 @@
   <meta property="og:description" content="Engineering answers on GUARDS.md 1.0, zero-install npx bootstrap, open-source package catalog, host control flow, and supported runtimes." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.guards.md/faq/" />
-  <link rel="icon" href="/favicon.ico" sizes="48x48" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261228e" />
+  <link rel="icon" href="/favicon.ico?v=20261228e" sizes="48x48" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=20261228e" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261228e" />
   <meta property="og:site_name" content="GUARDS.md" />
-  <meta property="og:image" content="https://www.guards.md/og-image.png" />
+  <meta property="og:image" content="https://www.guards.md/og-image.png?v=20261228e" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:image" content="https://www.guards.md/og-image.png" />
-  <script src="/theme-init.js?v=20261228c"></script>
-  <link rel="stylesheet" href="/styles.css?v=20261228c" />
+  <meta name="twitter:image" content="https://www.guards.md/og-image.png?v=20261228e" />
+  <script src="/theme-init.js?v=20261228e"></script>
+  <link rel="stylesheet" href="/styles.css?v=20261228e" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -47,10 +47,10 @@
           },
           {
             "@type": "Question",
-            "name": "Are all packages in catalog.json open-source without private signups?",
+            "name": "Are all entries in catalog.json open-source without private signups?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes. Every approved package in catalog.json is open-source under Apache-2.0 with a public GitHub repository and a direct public tarball or release download link. Private signups, waitlists, accounts, and proprietary API keys are not permitted."
+              "text": "Yes. All nine conformant GUARDS.md 1.0 packages in catalog.json are open-source under Apache-2.0, and the five independent complementary tools use open-source licenses (MIT, Apache-2.0, and LGPL-2.0-or-later). Every listed entry has a public GitHub repository and a direct public tarball or release download link. Private signups, waitlists, accounts, and proprietary API keys are disallowed."
             }
           }
         ]
@@ -69,17 +69,36 @@
 <body>
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="wordmark" href="/">GUARDS.md</a>
-      <div class="header-right">
-        <nav class="nav-links" aria-label="Primary navigation">
-          <a href="/spec/">Spec</a>
-          <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">GitHub</a>
-        </nav>
-        <div class="theme-switch" role="group" aria-label="Color theme">
-          <button type="button" class="theme-opt" data-set-theme="light" aria-pressed="true">Light</button>
-          <button type="button" class="theme-opt" data-set-theme="dark" aria-pressed="false">Dark</button>
+      <a class="wordmark" href="/">
+        <svg class="wordmark-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" focusable="false">
+          <path d="M2 2h10v3H5v7H2V2ZM15 8h3v10H8v-3h7V8ZM8 8h4v4H8V8Z" />
+        </svg>
+        <span class="wordmark-text">GUARDS.md</span>
+      </a>
+      <div class="header-rail" data-header-carousel>
+        <button type="button" class="nav-arrow" data-header-prev aria-label="Scroll navigation left">‹</button>
+        <div class="header-scroll" data-header-strip>
+          <nav class="nav-links" aria-label="Primary navigation">
+            <a href="/spec/">Spec</a>
+            <a href="/#live-diff">Verifier</a>
+            <a href="/#catalog">Catalog</a>
+            <a href="/faq/" aria-current="page">FAQ</a>
+            <a href="/about/">About</a>
+          </nav>
+          <span class="header-sep" aria-hidden="true"></span>
+          <div class="theme-switch" role="group" aria-label="Color theme">
+            <button type="button" class="theme-opt" data-set-theme="light" aria-pressed="true">Light</button>
+            <button type="button" class="theme-opt" data-set-theme="dark" aria-pressed="false">Dark</button>
+          </div>
         </div>
+        <button type="button" class="nav-arrow" data-header-next aria-label="Scroll navigation right">›</button>
       </div>
+      <a class="github-cta" href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer" aria-label="framerslab/guards.md on GitHub">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+        </svg>
+        <span>GitHub</span>
+      </a>
     </div>
   </header>
 
@@ -107,8 +126,8 @@
             <p class="prose">No prior install is needed on Node.js 18 or newer. Running <code>npx guards-md init</code> (or <code>npm create guards</code>, which npm resolves automatically to the <code>create-guards</code> package) downloads and runs the zero-dependency initializer on the fly and writes <code>GUARDS.md</code> in your repository. You only run <code>npm install guards-sdk</code> or <code>guards-core</code> when importing runtime stream checks inside your own TypeScript or JavaScript service.</p>
           </article>
           <article class="faq-item">
-            <h2>3. Are all approved packages in catalog.json open-source with public downloads?</h2>
-            <p class="prose">Yes. Every entry in <a href="/catalog.json">catalog.json</a> is open-source under Apache-2.0 with a public GitHub source repository and a direct public npm <code>.tgz</code> tarball or GitHub release archive link. No private signups, waitlists, accounts, or vendor API keys are required.</p>
+            <h2>3. Are all entries in catalog.json open-source with public downloads?</h2>
+            <p class="prose">Yes. All nine conformant <code>GUARDS.md</code> 1.0 packages in <a href="/catalog.json">catalog.json</a> are open-source under Apache-2.0, and the five complementary open-source tools carry their upstream licenses (<code>MIT</code>, <code>Apache-2.0</code>, and <code>LGPL-2.0-or-later</code>). Every entry provides a public GitHub source repository and a direct public npm <code>.tgz</code> tarball or GitHub release archive link. No private signups, waitlists, accounts, or vendor API keys are required.</p>
           </article>
           <article class="faq-item">
             <h2>4. How does GUARDS.md relate to AGENTS.md and llms.txt?</h2>
@@ -177,6 +196,6 @@
     </div>
   </footer>
 
-  <script type="module" src="/app.js?v=20261228c"></script>
+  <script type="module" src="/app.js?v=20261228e"></script>
 </body>
 </html>

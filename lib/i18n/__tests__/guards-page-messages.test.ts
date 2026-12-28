@@ -103,6 +103,50 @@ describe('guardsPage i18n parity, hygiene, and browser Tier-0 streaming engine',
     expect(llmsTxt).toContain('https://agentos.sh/GUARDS.md');
     expect(llmsTxt).toMatch(/https:\/\/(?:www\.)?guards\.md\//);
 
+    const catalogJson = JSON.parse(readFileSync(path.join(rootDir, 'sites/guards-md/catalog.json'), 'utf8'));
+    const appJsRaw = readFileSync(path.join(rootDir, 'sites/guards-md/app.js'), 'utf8');
+    const indexHtmlRaw = readFileSync(path.join(rootDir, 'sites/guards-md/index.html'), 'utf8');
+
+    expect(catalogJson.eligibility_policy.applies_to).toBe('packages');
+    expect(catalogJson.eligibility_policy.conformance_vectors_required).toBe(42);
+    expect(catalogJson.complementary_tools_policy.applies_to).toBe('complementary_tools');
+    expect(catalogJson.packages).toHaveLength(9);
+    for (const pkg of catalogJson.packages) {
+      expect(pkg.open_source).toBe(true);
+      expect(pkg.requires_signup).toBe(false);
+      expect(pkg.status).toBe('approved');
+      expect(catalogJson.eligibility_policy.accepted_licenses).toContain(pkg.license);
+      expect(pkg.download_url).toMatch(/^https:\/\//);
+      expect(appJsRaw).toContain(pkg.download_url);
+      expect(indexHtmlRaw).toContain(pkg.download_url);
+    }
+
+    expect(catalogJson.complementary_tools).toHaveLength(5);
+    for (const tool of catalogJson.complementary_tools) {
+      expect(tool.open_source).toBe(true);
+      expect(tool.requires_signup).toBe(false);
+      expect(tool.parses_guards_md_natively).toBe(false);
+      expect(catalogJson.complementary_tools_policy.accepted_licenses).toContain(tool.license);
+      expect(tool.download_url).toMatch(/^https:\/\//);
+      const displayTitle = `${tool.name} ${tool.version}`;
+      const htmlEscapedCmd = String(tool.pairing_command).replace(/"/g, '&quot;');
+      expect(appJsRaw).toContain(tool.id);
+      expect(appJsRaw).toContain(displayTitle);
+      expect(appJsRaw).toContain(`license: '${tool.license}'`);
+      expect(appJsRaw).toContain(tool.adjacent_layer);
+      expect(appJsRaw).toContain(tool.download_url);
+      expect(appJsRaw).toContain(tool.pairing_command);
+      expect(indexHtmlRaw).toContain(`comp-cmd-${tool.id}`);
+      expect(indexHtmlRaw).toContain(displayTitle);
+      expect(indexHtmlRaw).toContain(tool.license);
+      expect(indexHtmlRaw).toContain(tool.adjacent_layer);
+      expect(indexHtmlRaw).toContain(tool.download_url);
+      expect(indexHtmlRaw).toContain(htmlEscapedCmd);
+    }
+
+    const faviconSvg = readFileSync(path.join(rootDir, 'sites/guards-md/favicon.svg'), 'utf8');
+    expect(faviconSvg).toContain('prefers-color-scheme: dark');
+
     for (const jsRel of [
       'sites/guards-md/theme-init.js',
       'sites/guards-md/app.js',
