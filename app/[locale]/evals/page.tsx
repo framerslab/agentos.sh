@@ -2030,15 +2030,15 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                 ariaLabel={t('locomoTableAria')}
                 scrollClassName="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)]"
               >
-                <table className="w-full min-w-[840px] table-fixed border-collapse text-left text-[14.5px]">
+                <table className="w-full min-w-[860px] table-fixed border-collapse text-left text-[14.5px]">
                   <thead>
                     <tr className="border-b border-[var(--color-border-subtle)] bg-[var(--color-background-tertiary)]">
-                      <th scope="col" className="w-[19%] px-3 py-2.5 font-semibold text-[var(--color-text-primary)]">{t('locomoColSystem')}</th>
-                      <th scope="col" className="w-[10%] px-2.5 py-2.5 font-semibold text-[var(--color-text-primary)]">{t('locomoColAccuracy')}</th>
-                      <th scope="col" className="w-[15%] px-2.5 py-2.5 font-semibold text-[var(--color-text-primary)]">{t('compColCi')}</th>
-                      <th scope="col" className="w-[11%] px-2.5 py-2.5 font-semibold text-[var(--color-text-primary)]">{t('locomoColIngest')}</th>
-                      <th scope="col" className="w-[13%] px-2.5 py-2.5 font-semibold text-[var(--color-text-primary)]">{t('locomoColSpeedCost')}</th>
-                      <th scope="col" className="w-[32%] px-3 py-2.5 font-semibold text-[var(--color-text-primary)]">{t('locomoColProfile')}</th>
+                      <th scope="col" className="w-[19%] break-words px-3 py-2.5 font-semibold text-[var(--color-text-primary)]">{t('locomoColSystem')}</th>
+                      <th scope="col" className="w-[12%] break-words px-2.5 py-2.5 font-semibold text-[var(--color-text-primary)]">{t('locomoColAccuracy')}</th>
+                      <th scope="col" className="w-[14%] break-words px-2.5 py-2.5 font-semibold text-[var(--color-text-primary)]">{t('compColCi')}</th>
+                      <th scope="col" className="w-[13%] break-words px-2.5 py-2.5 font-semibold text-[var(--color-text-primary)]">{t('locomoColIngest')}</th>
+                      <th scope="col" className="w-[14%] break-words px-2.5 py-2.5 font-semibold text-[var(--color-text-primary)]">{t('locomoColSpeedCost')}</th>
+                      <th scope="col" className="w-[28%] break-words px-3 py-2.5 font-semibold text-[var(--color-text-primary)]">{t('locomoColProfile')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--color-border-subtle)]">
@@ -2054,20 +2054,20 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                         <td className="break-words px-3 py-2.5 font-bold leading-snug text-[var(--color-text-primary)]">
                           {t(row.systemKey)}
                         </td>
-                        <td className="px-2.5 py-2.5 tabular-nums">
+                        <td className="break-words px-2.5 py-2.5 tabular-nums">
                           <span className="block font-bold text-[var(--color-text-primary)]">{row.accuracy}</span>
                           <span className="block text-[14px] text-[var(--color-text-secondary)]">({row.cases})</span>
                         </td>
                         <td className="px-2.5 py-2.5 font-mono text-[14px] text-[var(--color-text-secondary)] whitespace-nowrap tabular-nums">
                           {row.wilsonCi}
                         </td>
-                        <td className="px-2.5 py-2.5 font-mono text-[14px] leading-snug text-[var(--color-text-primary)] tabular-nums">
+                        <td className="[overflow-wrap:anywhere] px-2.5 py-2.5 font-mono text-[14px] leading-snug text-[var(--color-text-primary)] tabular-nums">
                           {t(row.ingestKey)}
                         </td>
-                        <td className="px-2.5 py-2.5 font-mono text-[14px] leading-snug text-[var(--color-text-primary)] tabular-nums">
+                        <td className="[overflow-wrap:anywhere] px-2.5 py-2.5 font-mono text-[14px] leading-snug text-[var(--color-text-primary)] tabular-nums">
                           {t(row.speedCostKey)}
                         </td>
-                        <td className="px-3 py-2.5 text-[14px] leading-snug text-[var(--color-text-secondary)]">
+                        <td className="break-words px-3 py-2.5 text-[14px] leading-snug text-[var(--color-text-secondary)]">
                           {t(row.noteKey)}
                         </td>
                       </tr>
