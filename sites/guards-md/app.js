@@ -662,7 +662,7 @@ const COMPLEMENTARY_TOOLS = [
     downloadUrl: 'https://github.com/containers/bubblewrap/releases/download/v0.13.1/bubblewrap-0.13.1.tar.xz',
     downloadLabel: '.tar.xz',
     repoUrl: 'https://github.com/containers/bubblewrap',
-    command: 'root=$(pwd -P) && for p in node_modules package.json GUARDS.md src; do [ ! -e "$p" ] || case "$(realpath -- "$p")/" in "$root/"*) ;; *) exit 1 ;; esac; done && bwrap --unshare-all --share-net --ro-bind /usr /usr --ro-bind-try /bin /bin --ro-bind-try /lib /lib --ro-bind-try /lib64 /lib64 --ro-bind-try /etc /etc --dev /dev --proc /proc --tmpfs /tmp --ro-bind-try ./node_modules /workspace/node_modules --ro-bind-try ./package.json /workspace/package.json --ro-bind-try ./GUARDS.md /workspace/GUARDS.md --bind ./src /workspace/src --chdir /workspace -- node src/agent.js',
+    command: '( root=$(pwd -P) && [ -d src ] && for p in node_modules package.json GUARDS.md src; do [ ! -e "$p" ] || case "$(realpath -- "$p")/" in "$root/"*) ;; *) echo "path escapes workspace: $p" >&2; exit 1 ;; esac; done && exec bwrap --unshare-all --share-net --ro-bind /usr /usr --ro-bind-try /bin /bin --ro-bind-try /lib /lib --ro-bind-try /lib64 /lib64 --ro-bind-try /etc /etc --dev /dev --proc /proc --tmpfs /tmp --ro-bind-try ./node_modules /workspace/node_modules --ro-bind-try ./package.json /workspace/package.json --ro-bind-try ./GUARDS.md /workspace/GUARDS.md --bind ./src /workspace/src --chdir /workspace -- node src/agent.js )',
   },
 ];
 
@@ -740,7 +740,7 @@ function initHeroCmdTabs() {
       noteEl.innerHTML = pmKey === 'pip' ? HERO_NOTE_PYTHON_HTML : HERO_NOTE_NODE_HTML;
     }
     try {
-      sessionStorage.setItem('guards-pm', pmKey);
+      localStorage.setItem('guards-pm', pmKey);
     } catch {}
     if (emitTrack) {
       trackGuardsSiteEvent('guards_cli_tab_selected', { manager: pmKey });
@@ -755,7 +755,7 @@ function initHeroCmdTabs() {
   let initialTab = null;
   try {
     const urlPm = new URLSearchParams(window.location.search).get('pm');
-    const savedPm = urlPm || sessionStorage.getItem('guards-pm');
+    const savedPm = urlPm || localStorage.getItem('guards-pm');
     if (savedPm) {
       initialTab = tabs.find((b) => b.getAttribute('data-pm') === savedPm) || null;
     }

@@ -211,8 +211,8 @@ pre {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  min-height: 36px;
+  width: 44px;
+  min-height: 44px;
   padding: 0;
   border: 1px solid var(--control);
   border-radius: 6px;
@@ -255,7 +255,7 @@ pre {
   align-items: center;
   justify-content: center;
   gap: 7px;
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 13px;
   border: 1px solid var(--control);
   border-radius: 6px;
