@@ -79,8 +79,8 @@ Dalia's two sessions below are from the [guide's quick start](https://paracosm.a
   "type": "dialogue",
   "id": "dalia-two-sessions",
   "title": "Dalia tells the assistant about Leeds, then asks about the drive a week later",
-  "alt": "Two chats side by side. On 7 September Dalia says her sister Mara moved to Leeds and the assistant answers Got it. On 14 September she asks how long the drive to her sister is, the assistant asks where her sister lives, she says she told it last week, it asks again, and she leaves.",
-  "caption": "From the guide's quick start, shortened. In the first chat Dalia sends five more short messages. In the second the assistant asks its question four times, and three times she answers that she told it last week. She leaves with her fifth message, after four strikes.",
+  "alt": "Two chats side by side. On 7 September Dalia says her sister Mara moved to Leeds and the assistant answers Got it. On 14 September she asks how long the drive to her sister is, the assistant asks where her sister lives. Three times she says she told it last week, and each time it asks again. Then she leaves.",
+  "caption": "From the guide's quick start. The first chat is shortened, and Dalia sends five more short messages in it. The second is whole. The assistant asks its question four times, and each time counts as a strike.",
   "panes": [
     {
       "label": "Session 1, 7 September. Dalia is tired and wants to plan her week",
@@ -93,6 +93,10 @@ Dalia's two sessions below are from the [guide's quick start](https://paracosm.a
       "label": "Session 2, 14 September. She wants to plan the drive on Saturday",
       "turns": [
         { "role": "user", "text": "How long is the drive to my sister?" },
+        { "role": "assistant", "text": "Where does your sister live?" },
+        { "role": "user", "text": "My sister. I told you last week." },
+        { "role": "assistant", "text": "Where does your sister live?" },
+        { "role": "user", "text": "My sister. I told you last week." },
         { "role": "assistant", "text": "Where does your sister live?" },
         { "role": "user", "text": "My sister. I told you last week." },
         { "role": "assistant", "text": "Where does your sister live?" },
@@ -126,7 +130,7 @@ What a twin says about itself may also differ from how it chats. A [2025 study](
 
 After each session the twin gets a separate request with 19 questions to rate. They cover how satisfied it is, whether the chatbot kept track of what it was told, whether it was easy to get what it came for, and whether it would keep talking. One of them is asked a second time. The gap between the two answers is only a rough check on how steady the twin is, because the model gives both in one reply. Last, the twin gives its main reason in one sentence.
 
-Thirteen of the 19 come from scales that were tested on people. We changed the wording of all of them, and our versions haven't been tested. The [guide](https://paracosm.agentos.sh/docs/documents/Conversation_twins.html#the-questionnaires) prints every question with its source, what we changed and its licence.
+Thirteen of the 19 come from scales that were tested on people. We changed the wording of all thirteen, and our versions haven't been tested. The [guide](https://paracosm.agentos.sh/docs/documents/Conversation_twins.html#the-questionnaires) prints every question with its source, what we changed and its licence.
 
 A model answering as a person is a different kind of respondent too, so we read the ratings as what the twin reported.
 

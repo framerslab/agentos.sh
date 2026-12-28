@@ -1122,7 +1122,11 @@ describe('interactive blog visual schemas & helpers', () => {
   it('parses every visual fence of every post', () => {
     const dir = path.resolve(__dirname, '../../content/blog');
     for (const file of readdirSync(dir).filter((name) => name.endsWith('.md'))) {
-      for (const [, fence] of readFileSync(path.join(dir, file), 'utf8').matchAll(/```visual\n([\s\S]*?)\n```/g)) {
+      const md = readFileSync(path.join(dir, file), 'utf8');
+      const fences = [...md.matchAll(/^```visual\r?\n([\s\S]*?)^```/gm)];
+      // Every fence that opens is one that is read here: none is passed over for how it closes.
+      expect(fences.length, file).toBe([...md.matchAll(/^```visual\b/gm)].length);
+      for (const [, fence] of fences) {
         const parsed = parseBlogVisual(fence);
         expect(parsed.ok, `${file}: ${!parsed.ok ? parsed.reason : ''}`).toBe(true);
       }
