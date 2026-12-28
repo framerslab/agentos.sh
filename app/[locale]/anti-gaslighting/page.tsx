@@ -4,11 +4,9 @@ import {
   ArrowRight,
   BookOpen,
   CheckCircle2,
-  DollarSign,
   ExternalLink,
   FileCheck2,
   FlaskConical,
-  Github,
   Lock,
   ShieldCheck,
   Terminal,
@@ -473,7 +471,6 @@ const GUARDRAIL_RECEIPTS = [
 
 export default async function AntiGaslightingPage({ params: { locale } }: Props) {
   const t = await getTranslations({ locale: locale as Locale, namespace: 'antiGaslightingPage' });
-  const tFooter = await getTranslations({ locale: locale as Locale, namespace: 'footer' });
   const prefix = locale === 'en' ? '' : `/${locale}`;
   const pageUrl = canonical(locale, '/anti-gaslighting');
   const blogHref = `${prefix}/blog/active-false-premise-contradiction-guardrail-agentos/`;
@@ -497,7 +494,7 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
         inLanguage: locale,
         image: 'https://agentos.sh/og-image-v2.png',
         datePublished: '2026-12-15',
-        dateModified: '2026-12-25',
+        dateModified: '2026-12-27',
         author: {
           '@type': 'Organization',
           '@id': 'https://frame.dev/#organization',
