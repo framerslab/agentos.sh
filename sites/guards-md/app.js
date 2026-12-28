@@ -1927,11 +1927,13 @@ npm i @framers/agentos`,
       </p>
       <p class="prose-muted">
         <strong>With no verifier:</strong> <code>guards-md@1.1.0</code> file-tool hooks
-        enforce <code>deny_paths</code>, while keyless <code>@framers/agentos/guards</code>
-        and this page's Tier-0 stream engine flag turns matching the 8 past-chat phrase
-        families (<code>allowMemoryWrite: false</code> + receipt) at $0 without altering
-        replies (<code>createGuardPipeline()</code> requires an explicit
-        <code>premiseVerifier</code> callback for runtime memory verification).
+        enforce <code>deny_paths</code>, <code>@framers/agentos/guards</code> redacts
+        streamed secrets and PII at $0, <code>hasPriorClaimCue()</code>
+        (<code>@framers/agentos/safety/guardrails</code>) and this page's Tier-0 stream
+        engine detect the 8 past-chat phrase families offline at $0, and
+        <code>createGuardPipeline().guardMemoryWrite()</code> fails closed
+        (<code>allowMemoryWrite: false</code>) when <code>verify_and_redact</code> runs in
+        <code>enforce</code> mode without a <code>premise</code> verifier.
       </p>
       <p class="prose-muted">
         <strong>Trade-offs and opt-out:</strong> In our 64-exchange tuning set, 2 of 32
@@ -1978,25 +1980,23 @@ premise_guard:
 # Guardrails for stateful memory agents
 
 - Verify prior-agreement claims against retrieved memory records before saving post-turn memories.`,
-    cmdTitle: 'Host code wiring (createPremiseGuard + createPiiGuard around Mem0 / Mastra / ElizaOS)',
+    cmdTitle: 'Host code wiring (createGuardPipeline around Mem0 / Mastra / ElizaOS)',
     cmd: `// npm i @framers/agentos
 import { readFileSync } from 'node:fs';
-import { createPiiGuard, parseGuardsPolicy } from '@framers/agentos/guards';
-import { createPremiseGuard } from '@framers/agentos/safety/guardrails';
+import { createGuardPipeline } from '@framers/agentos/safety/guardrails';
 
-const pii = createPiiGuard({ policy: parseGuardsPolicy(readFileSync('./GUARDS.md', 'utf8')) });
-const guard = createPremiseGuard({ provider: 'openai', model: 'gpt-4o-mini' });
+const pipeline = createGuardPipeline({
+  policy: readFileSync('./GUARDS.md', 'utf8'),
+  premise: { provider: 'openai', model: 'gpt-4o-mini' },
+});
 const { results } = await mem0.search(userMessage, { user_id: userId, limit: 5 });
-const checked = await guard.check({
+const checked = await pipeline.guardMemoryWrite({
   userMessage,
   record: results.map((m) => ({ id: m.id, text: m.memory })),
   generateDraft: () => draftReadOnlyReply(userMessage, results),
 });
-if (checked.allowMemoryWrite) {
-  await mem0.add([
-    { role: 'user', content: pii.redact(userMessage).text },
-    { role: 'assistant', content: pii.redact(checked.reply).text },
-  ], { user_id: userId });
+if (checked.allowMemoryWrite && checked.messagesToPersist.length > 0) {
+  await mem0.add(checked.messagesToPersist, { user_id: userId });
 }`,
     showMemoryTable: true,
     notesHtml: `
@@ -2055,10 +2055,10 @@ npx guards-md@1.1.0 check .`,
       <p class="prose-muted">
         <strong>Zero-key offline posture:</strong> Local coding-agent file hooks block reads
         and patches against <code>deny_paths</code> (<code>.env</code>, <code>.pem</code>,
-        <code>.key</code>), while keyless <code>guards-core</code> /
-        <code>@framers/agentos/guards</code> redacts streamed secrets
-        (<code>code_diff_immunity: true</code>) and flags turns matching any of the 8
-        past-chat phrase families (<code>allowMemoryWrite: false</code> + receipt).
+        <code>.key</code>), <code>@framers/agentos/guards</code> redacts streamed secrets
+        (<code>code_diff_immunity: true</code>), and <code>hasPriorClaimCue()</code>
+        (<code>@framers/agentos/safety/guardrails</code>) detects the 8 past-chat phrase
+        families offline at $0.
       </p>
       <p class="prose-muted">
         <strong>Replies are never altered:</strong> Keyless Tier-0 runs never call an external

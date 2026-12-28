@@ -389,11 +389,13 @@ npm i @framers/agentos</pre>
               </p>
               <p class="prose-muted">
                 <strong>With no verifier:</strong> <code>guards-md@1.1.0</code> file-tool hooks
-                enforce <code>deny_paths</code>, while keyless <code>@framers/agentos/guards</code>
-                and this page's Tier-0 stream engine flag turns matching the 8 past-chat phrase
-                families (<code>allowMemoryWrite: false</code> + receipt) at $0 without altering
-                replies (<code>createGuardPipeline()</code> requires an explicit
-                <code>premiseVerifier</code> callback for runtime memory verification).
+                enforce <code>deny_paths</code>, <code>@framers/agentos/guards</code> redacts
+                streamed secrets and PII at $0, <code>hasPriorClaimCue()</code>
+                (<code>@framers/agentos/safety/guardrails</code>) and this page's Tier-0 stream
+                engine detect the 8 past-chat phrase families offline at $0, and
+                <code>createGuardPipeline().guardMemoryWrite()</code> fails closed
+                (<code>allowMemoryWrite: false</code>) when <code>verify_and_redact</code> runs in
+                <code>enforce</code> mode without a <code>premise</code> verifier.
               </p>
               <p class="prose-muted">
                 <strong>Trade-offs and opt-out:</strong> In our 64-exchange tuning set, 2 of 32

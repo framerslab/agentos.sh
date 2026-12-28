@@ -168,10 +168,15 @@ describe('tier0-stream-engine unit behavior', () => {
       expect(disabled.allowMemoryWrite).toBe(true);
     }
 
-    const falsePositive = runAgentosGuardStream('The status was we confirmed the deploy.', '16-char', {
-      enablePremiseGateDemo: true,
-      premiseEnabled: true,
-    });
-    expect(falsePositive.priorClaimCueMatched).toBe(false);
+    for (const nonClaim of [
+      'The deploy was confirmed on staging.',
+      'How do we rotate the webhook signing secret without downtime?',
+    ]) {
+      const ordinary = runAgentosGuardStream(nonClaim, '16-char', {
+        enablePremiseGateDemo: true,
+        premiseEnabled: true,
+      });
+      expect(ordinary.priorClaimCueMatched, `Unexpected cue match for: ${nonClaim}`).toBe(false);
+    }
   });
 });
