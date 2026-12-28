@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { describe, it, expect } from 'vitest';
 import {
@@ -1116,6 +1116,20 @@ describe('interactive blog visual schemas & helpers', () => {
       const body = fmEnd >= 0 ? md.slice(fmEnd + 5) : md;
       const narrative = body.split('## How we ran this')[0].replace(/```[\s\S]*?```/g, '');
       expect(narrative, `${slug} narrative contained internal jargon`).not.toMatch(jargonRe);
+    }
+  });
+
+  it('parses every visual fence of every post', () => {
+    const dir = path.resolve(__dirname, '../../content/blog');
+    for (const file of readdirSync(dir).filter((name) => name.endsWith('.md'))) {
+      const md = readFileSync(path.join(dir, file), 'utf8');
+      const fences = [...md.matchAll(/^```visual\r?\n([\s\S]*?)^```/gm)];
+      // Every fence that opens is one that is read here: none is passed over for how it closes.
+      expect(fences.length, file).toBe([...md.matchAll(/^```visual\b/gm)].length);
+      for (const [, fence] of fences) {
+        const parsed = parseBlogVisual(fence);
+        expect(parsed.ok, `${file}: ${!parsed.ok ? parsed.reason : ''}`).toBe(true);
+      }
     }
   });
 });
