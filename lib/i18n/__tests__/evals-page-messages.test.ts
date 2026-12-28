@@ -174,6 +174,7 @@ describe('evalsPage, benchmarks, and antiGaslightingPage messages and public cop
     for (const receipt of [
       'longmemeval-s-n500-single-reader.json',
       'longmemeval-s-unseen-vendor-head2head.json',
+      'locomo-vendor-head2head.json',
       'persona-vendor-anti-gaslighting-head2head.json',
       'cross-library-premise-guard.json',
       'persona-anti-gaslighting-ablation.json',
