@@ -566,11 +566,11 @@ const COMPLEMENTARY_TOOLS = [
     name: 'Bubblewrap 0.13.1',
     license: 'LGPL-2.0-or-later',
     href: 'https://github.com/containers/bubblewrap',
-    layer: 'Linux unprivileged mount-namespace sandbox mounting only explicit system libraries and ./src into /workspace so $HOME and unmounted workspace secret files (.env*, *.pem, *.key) remain absent from the child filesystem',
+    layer: 'Linux unprivileged mount-namespace sandbox mounting system libraries, node_modules, GUARDS.md, and code into /workspace while keeping $HOME and unmounted secret files (.env*, *.pem, *.key) out of the child filesystem',
     downloadUrl: 'https://github.com/containers/bubblewrap/releases/download/v0.13.1/bubblewrap-0.13.1.tar.xz',
     downloadLabel: '.tar.xz',
     repoUrl: 'https://github.com/containers/bubblewrap',
-    command: 'bwrap --unshare-all --share-net --ro-bind /usr /usr --ro-bind-try /bin /bin --ro-bind-try /lib /lib --ro-bind-try /lib64 /lib64 --ro-bind-try /etc /etc --dev /dev --proc /proc --tmpfs /tmp --bind ./src /workspace/src --ro-bind ./package.json /workspace/package.json --chdir /workspace -- node src/agent.js',
+    command: 'bwrap --unshare-all --share-net --ro-bind /usr /usr --ro-bind-try /bin /bin --ro-bind-try /lib /lib --ro-bind-try /lib64 /lib64 --ro-bind-try /etc /etc --dev /dev --proc /proc --tmpfs /tmp --ro-bind-try ./node_modules /workspace/node_modules --ro-bind-try ./package.json /workspace/package.json --ro-bind-try ./GUARDS.md /workspace/GUARDS.md --bind-try ./src /workspace/src --ro-bind-try ./agent.js /workspace/agent.js --chdir /workspace -- node agent.js',
   },
 ];
 
