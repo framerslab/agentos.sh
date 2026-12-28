@@ -73,7 +73,7 @@
             "name": "Does a GUARDS.md file enforce anything by itself?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No. A Markdown file by itself is passive data. Enforcement happens when your SDK middleware (such as @framers/agentos or guards_md.py), coding-agent PreToolUse hooks, or CI action parse GUARDS.md and gate runtime operations."
+              "text": "No. A Markdown file by itself is passive data. Enforcement happens when your SDK middleware (such as guards-sdk, guards-core, or guards_md.py), stdio MCP firewall (mcp-guards), coding-agent PreToolUse hooks, or CI action parse GUARDS.md and gate runtime operations."
             }
           },
           {
@@ -81,7 +81,7 @@
             "name": "How do I install the recommended starter without autonomous package execution?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "A human maintainer runs the zero-dependency CLI offline to write GUARDS.md, add the bounded Guardrails block to AGENTS.md, and install local PreToolUse hooks. For TypeScript agent loops, the maintainer installs the pinned reference runtime @framers/agentos@0.24.17 with lifecycle scripts disabled after reviewing the lockfile diff. AGENTS.md never instructs an autonomous agent to run package installs."
+              "text": "A human maintainer runs npm create guards (or npx guards-md init) offline to inspect existing .gitignore, AGENTS.md, CLAUDE.md, and .mcp.json signals read-only and write GUARDS.md without mutating other files unless --link-agents-md or --hooks is passed. For TypeScript or Edge loops, the maintainer installs pinned unscoped packages such as guards-sdk@1.1.0 or guards-core@1.1.0 (or @framers/agentos@0.24.17 for cognitive-memory PremiseGuard) with lifecycle scripts disabled after reviewing the lockfile diff. AGENTS.md never instructs an autonomous agent to run package installs."
             }
           },
           {
@@ -89,7 +89,7 @@
             "name": "Which runtimes and coding agents are supported?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "The open repository includes a zero-dependency Node 18+ CLI with PreToolUse hooks for Claude Code, Codex, and OpenCode, a pure Python 3.11+ standard-library module, a composite GitHub Action, a Go HTTP proxy example, and TypeScript middleware via @framers/agentos for OpenAI SDK, Anthropic SDK, Vercel AI SDK, LangGraph, Mastra, Mem0, ElizaOS, and AgentOS GMI."
+              "text": "The open repository ships zero-dependency unscoped packages (create-guards, guards-md, guards-core, guards-sdk, mcp-guards, guards-cli) with hooks across 12 coding agents (Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, Windsurf, OpenCode, Cline, Roo Code, Continue, Goose, Aider), a stdio MCP JSON-RPC firewall, a pure Python 3.9+ standard-library CLI and runtime, a root GitHub Action (uses: framerslab/guards.md@v1), and optional @framers/agentos PremiseGuard memory bindings."
             }
           },
           {
@@ -218,15 +218,15 @@
           </article>
           <article class="faq-item">
             <h2>6. Does a GUARDS.md file enforce anything by itself?</h2>
-            <p class="prose">No. A Markdown file by itself is passive configuration. Enforcement runs in your SDK middleware (such as <code>@framers/agentos</code> or <code>guards_md.py</code>), coding-agent <code>PreToolUse</code> hooks, or GitHub Action.</p>
+            <p class="prose">No. A Markdown file by itself is passive configuration. Enforcement runs in your SDK middleware (such as <code>guards-sdk</code>, <code>guards-core</code>, or <code>guards_md.py</code>), stdio MCP firewall (<code>mcp-guards</code>), coding-agent <code>PreToolUse</code> hooks, or GitHub Action.</p>
           </article>
           <article class="faq-item">
             <h2>7. How do I install the recommended starter without autonomous package execution?</h2>
-            <p class="prose">A human maintainer runs the zero-dependency CLI offline to write <code>GUARDS.md</code>, add the bounded Guardrails block to <code>AGENTS.md</code>, and install local hooks. For TypeScript agent loops, the maintainer installs the pinned reference runtime <code>@framers/agentos@0.24.17</code> with <code>--ignore-scripts</code> after reviewing the lockfile diff. <code>AGENTS.md</code> never instructs an autonomous agent to install packages.</p>
+            <p class="prose">A human maintainer runs <code>npm create guards</code> (or <code>npx guards-md init</code>) offline to inspect existing <code>.gitignore</code>, <code>AGENTS.md</code>, <code>CLAUDE.md</code>, and <code>.mcp.json</code> signals read-only and write <code>GUARDS.md</code> without mutating other instruction files unless <code>--link-agents-md</code> or <code>--hooks</code> is requested. For TypeScript or Edge loops, the maintainer installs pinned unscoped packages such as <code>guards-sdk@1.1.0</code> or <code>guards-core@1.1.0</code> (or <code>@framers/agentos@0.24.17</code> for optional <code>PremiseGuard</code> cognitive-memory checks) with <code>--ignore-scripts</code> after reviewing the lockfile diff. <code>AGENTS.md</code> never instructs an autonomous agent to install packages.</p>
           </article>
           <article class="faq-item">
             <h2>8. Which runtimes and coding agents are supported?</h2>
-            <p class="prose">The standalone repository ships a zero-dependency Node 18+ CLI with fail-closed file-tool hooks for Claude Code, Codex, and OpenCode, a pure Python 3.11+ standard-library module, a composite GitHub Action, a Go HTTP proxy reference, and TypeScript middleware via <code>@framers/agentos</code> for OpenAI SDK, Anthropic SDK, Vercel AI SDK, LangGraph, Mastra, Mem0, ElizaOS, and AgentOS GMI.</p>
+            <p class="prose">The standalone repository ships zero-dependency unscoped packages (<code>create-guards</code>, <code>guards-md</code>, <code>guards-core</code>, <code>guards-sdk</code>, <code>mcp-guards</code>, <code>guards-cli</code>) with hooks for 12 coding agents (Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, Windsurf, OpenCode, Cline, Roo Code, Continue, Goose, Aider), a stdio MCP JSON-RPC firewall, a pure Python 3.9+ standard-library CLI and runtime, a root composite GitHub Action (<code>uses: framerslab/guards.md@v1</code>), a Go HTTP proxy reference, and optional <code>@framers/agentos</code> memory bindings.</p>
           </article>
           <article class="faq-item">
             <h2>9. Can I implement GUARDS.md without AgentOS?</h2>

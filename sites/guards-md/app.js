@@ -26,10 +26,10 @@ const STACK_EXAMPLES = [
     id: 'openai-sdk',
     label: 'TypeScript / OpenAI SDK',
     file: 'openai-guarded-loop.ts',
-    deps: 'Depends on: openai, @framers/agentos@0.24.17 (recommended TypeScript reference runtime)',
+    deps: 'Depends on: openai, guards-sdk@1.1.0 (zero external dependencies; or @framers/agentos@0.24.17 for cognitive memory)',
     code: `import { readFileSync } from 'node:fs';
 import OpenAI from 'openai';
-import { createGuardPipeline, parseGuardsPolicy } from '@framers/agentos/safety/guardrails';
+import { createGuardPipeline, parseGuardsPolicy } from 'guards-sdk';
 
 const client = new OpenAI();
 const guards = createGuardPipeline({
@@ -61,10 +61,10 @@ export async function* streamGuardedReply(userPrompt: string) {
     id: 'anthropic-sdk',
     label: 'Anthropic SDK',
     file: 'anthropic-guarded-stream.ts',
-    deps: 'Depends on: @anthropic-ai/sdk, @framers/agentos@0.24.17',
+    deps: 'Depends on: @anthropic-ai/sdk, guards-sdk@1.1.0 (zero external dependencies)',
     code: `import { readFileSync } from 'node:fs';
 import Anthropic from '@anthropic-ai/sdk';
-import { createGuardPipeline, parseGuardsPolicy } from '@framers/agentos/safety/guardrails';
+import { createGuardPipeline, parseGuardsPolicy } from 'guards-sdk';
 
 const anthropic = new Anthropic();
 const guards = createGuardPipeline({
@@ -97,14 +97,21 @@ export async function* streamClaude(prompt: string) {
     id: 'vercel-ai',
     label: 'Vercel AI SDK',
     file: 'app/api/chat/route.ts',
-    deps: 'Depends on: ai, @ai-sdk/openai, @framers/agentos@0.24.17',
-    code: `import { readFileSync } from 'node:fs';
-import { streamText } from 'ai';
+    deps: 'Depends on: ai, @ai-sdk/openai, guards-core@1.1.0 (zero node:* imports in Edge runtime)',
+    code: `import { streamText } from 'ai';
 import { openai } from '@ai-sdk/openai';
-import { createGuardPipeline, parseGuardsPolicy } from '@framers/agentos/safety/guardrails';
+import { createGuardPipeline, parseGuardsPolicy } from 'guards-core';
+
+const POLICY_RAW = \`---
+guards_spec: "1.0"
+mode: enforce
+boundaries:
+  input: redact
+  stream_output: redact
+---\`;
 
 const guards = createGuardPipeline({
-  policy: parseGuardsPolicy(readFileSync('./GUARDS.md', 'utf8')),
+  policy: parseGuardsPolicy(POLICY_RAW),
 });
 
 export async function POST(req: Request) {
@@ -124,7 +131,7 @@ export async function POST(req: Request) {
     headers: { 'content-type': 'text/plain; charset=utf-8' },
   });
 }`,
-    note: 'Pipes Web ReadableStream text chunks directly through guards.toTransformStream() in Node or Edge runtimes.',
+    note: 'Pipes Web ReadableStream text chunks directly through guards.toTransformStream() in Cloudflare Workers, Vercel Edge, or Node.',
   },
   {
     id: 'python-stdlib',
@@ -161,19 +168,21 @@ async def stream_chat(prompt: str):
   },
   {
     id: 'coding-hooks',
-    label: 'Claude / Codex / OpenCode Hooks',
+    label: '12 Coding Agents & MCP Firewall',
     file: 'shell (human-run bootstrap)',
-    deps: 'Published on npm: guards-md@1.0.2 & @framers/guards-md@1.0.2 (zero external dependencies; github.com/framerslab/guards.md)',
-    code: `# 1. Write GUARDS.md, link AGENTS.md, and install PreToolUse hooks in one command
+    deps: 'Published on npm: create-guards@1.1.0, guards-md@1.1.0, mcp-guards@1.1.0 (zero external dependencies; github.com/framerslab/guards.md)',
+    code: `# 1. Read .gitignore / AGENTS.md / .mcp.json read-only and write GUARDS.md
+npm create guards
+
+# 2. Install PreToolUse hooks for detected repo coding agents (12 harnesses supported)
 npx guards-md init --hooks
 
-# 2. Or run each step explicitly
-npx guards-md init --link-agents-md
-npx guards-md install-hooks --tool all
+# 3. Wrap any stdio MCP server against deny_paths and secret leaks
+npx mcp-guards -- npx -y @modelcontextprotocol/server-filesystem .
 
-# 3. Validate root and nested GUARDS.md files (monotonic tightening)
-npx guards-md check . --json`,
-    note: 'Enforces deny_paths out-of-band in the harness process before file tools execute. Always pair with an OS or container sandbox for Bash.',
+# 4. Verify zero policy or hook drift in CI
+npx guards-md sync --check && npx guards-md doctor --json`,
+    note: 'Writes only GUARDS.md by default (pass --link-agents-md to add an explicit AGENTS.md pointer). Pair with an OS or container sandbox for Bash.',
   },
   {
     id: 'go-proxy',
@@ -1654,18 +1663,66 @@ function initPacksDirectory() {
 
 const APPROVED_CATALOG = [
   {
+    id: 'create-guards-initializer',
+    name: 'create-guards@1.1.0',
+    href: 'https://www.npmjs.com/package/create-guards',
+    runtime: 'Node.js >= 18 repo initializer (npm, pnpm, bun create; 0 dependencies)',
+    modes: 'Assembled policy & read-only repo discovery',
+    install: 'npm create guards@1.1.0',
+  },
+  {
     id: 'guards-md-cli',
-    name: 'guards-md / @framers/guards-md@1.0.2',
+    name: 'guards-md@1.1.0 (alias: guards-cli)',
     href: 'https://www.npmjs.com/package/guards-md',
-    runtime: 'Node.js >= 18 & Edge Web Streams (0 dependencies)',
+    runtime: 'Node.js >= 18 CLI, 12-agent hook manager & Web Streams runtime (0 dependencies)',
+    modes: 'All 3 modes (chunk + frame + post-stream commit tee)',
+    install: 'npx guards-md@1.1.0 init --hooks',
+  },
+  {
+    id: 'guards-core-edge',
+    name: 'guards-core@1.1.0',
+    href: 'https://www.npmjs.com/package/guards-core',
+    runtime: 'Cloudflare Workers, Vercel Edge, Deno, Bun, Browser & Node (zero node:* imports)',
+    modes: 'All 3 modes (chunk + frame + post-stream commit tee)',
+    install: 'npm install --save-exact --ignore-scripts guards-core@1.1.0',
+  },
+  {
+    id: 'guards-sdk-pipeline',
+    name: 'guards-sdk@1.1.0',
+    href: 'https://www.npmjs.com/package/guards-sdk',
+    runtime: 'Five-boundary pipeline & drop-in createGuardedFetch SSE wrapper',
+    modes: 'All 3 modes (chunk + frame + post-stream commit tee)',
+    install: 'npm install --save-exact --ignore-scripts guards-sdk@1.1.0',
+  },
+  {
+    id: 'mcp-guards-firewall',
+    name: 'mcp-guards@1.1.0',
+    href: 'https://www.npmjs.com/package/mcp-guards',
+    runtime: 'Node.js >= 18 stdio JSON-RPC 2.0 MCP firewall proxy & policy server',
+    modes: 'Assembled MCP tool & resource frame gate',
+    install: 'npm install --save-exact --ignore-scripts mcp-guards@1.1.0',
+  },
+  {
+    id: 'guards-md-python',
+    name: 'guards-md (Python 3.9+ stdlib)@1.1.0',
+    href: 'https://github.com/framerslab/guards.md/tree/main/packages/guards-md-py',
+    runtime: 'Python >= 3.9 CLI & runtime (0 third-party dependencies)',
     modes: 'Sliding-window chunk + assembled frame gate',
-    install: 'npx guards-md@1.0.2 init --hooks',
+    install: 'pip install "guards-md @ git+https://github.com/framerslab/guards.md@v1.1.0#subdirectory=packages/guards-md-py"',
+  },
+  {
+    id: 'guards-github-action',
+    name: 'framerslab/guards.md@v1',
+    href: 'https://github.com/framerslab/guards.md',
+    runtime: 'GitHub Actions CI composite gate',
+    modes: 'Assembled policy & monotonic subdir gate',
+    install: 'uses: framerslab/guards.md@v1',
   },
   {
     id: 'agentos-safety-guardrails',
     name: '@framers/agentos@0.24.17 (/safety/guardrails)',
     href: 'https://www.npmjs.com/package/@framers/agentos',
-    runtime: 'TypeScript / Node / Edge (OpenAI, Anthropic, Vercel AI, LangGraph, Mastra, Mem0, ElizaOS, MCP, GMI)',
+    runtime: 'Optional AgentOS cognitive-memory & PremiseGuard runtime bindings',
     modes: 'All 3 modes (chunk + frame + post-stream commit tee)',
     install: 'npm install --save-exact --ignore-scripts @framers/agentos@0.24.17',
   },
@@ -1673,25 +1730,9 @@ const APPROVED_CATALOG = [
     id: 'agentos-ext-pii-redaction',
     name: '@framers/agentos-ext-pii-redaction@0.3.0',
     href: 'https://github.com/framerslab/agentos-extensions',
-    runtime: 'TypeScript 4-tier PII + session de-tokenization vault',
+    runtime: 'Optional TypeScript 4-tier PII & session de-tokenization vault',
     modes: 'Sliding-window chunk + assembled frame gate',
     install: 'npm install --save-exact --ignore-scripts @framers/agentos-ext-pii-redaction@0.3.0',
-  },
-  {
-    id: 'guards-md-python',
-    name: 'guards-md (Python 3.11+ stdlib)@1.0.2',
-    href: 'https://github.com/framerslab/guards.md/tree/main/packages/guards-md-py',
-    runtime: 'Python >= 3.11 (0 third-party dependencies)',
-    modes: 'Sliding-window chunk + assembled frame gate',
-    install: 'pip install "guards-md @ git+https://github.com/framerslab/guards.md@main#subdirectory=packages/guards-md-py"',
-  },
-  {
-    id: 'guards-github-action',
-    name: 'framerslab/guards.md/packages/guards-action@v1',
-    href: 'https://github.com/framerslab/guards.md/tree/main/packages/guards-action',
-    runtime: 'GitHub Actions CI composite gate',
-    modes: 'Assembled policy & monotonic subdir gate',
-    install: 'uses: framerslab/guards.md/packages/guards-action@main',
   },
 ];
 

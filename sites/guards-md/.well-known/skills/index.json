@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "repository": "https://github.com/framerslab/guards.md",
+  "skills": [
+    {
+      "name": "guards-md",
+      "description": "Author, validate, and wire deterministic GUARDS.md 1.0 guardrail policies, PreToolUse file and MCP hooks across 12 coding agents, and 256-character streaming PII/secret redaction.",
+      "source": "framerslab/guards.md",
+      "path": "skills/guards-md/SKILL.md"
+    },
+    {
+      "name": "streaming-pii-redaction",
+      "description": "Wire zero-dependency 256-character sliding-window TransformStream, createGuardedFetch SSE delta redaction, and PremiseGuard memory-write verification.",
+      "source": "framerslab/guards.md",
+      "path": "skills/streaming-pii-redaction/SKILL.md"
+    }
+  ]
+}

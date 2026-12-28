@@ -61,7 +61,7 @@
         "name": "guards-md",
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "macOS, Linux, Windows",
-        "softwareVersion": "1.0.2",
+        "softwareVersion": "1.1.0",
         "license": "https://www.apache.org/licenses/LICENSE-2.0",
         "url": "https://www.guards.md/",
         "downloadUrl": "https://www.npmjs.com/package/guards-md",
@@ -148,16 +148,17 @@
           <div class="cmd-box">
             <div class="cmd-line">
               <span class="cmd-prompt" aria-hidden="true">$</span>
-              <span id="init-cmd-text">npx guards-md init --hooks</span>
+              <span id="init-cmd-text">npm create guards</span>
             </div>
             <button type="button" class="plain-btn" data-copy-target="#init-cmd-text">Copy</button>
           </div>
 
           <p class="cmd-footprint">
-            Writes <code>GUARDS.md</code>, links <code>AGENTS.md</code>, and installs
-            symlink-aware, case-insensitive file restrictions for Claude Code, Codex, and OpenCode.
-            Connect a runtime package separately for streaming PII redaction and memory checks, and
-            restrict shell access at the OS or container level.
+            Or run <code>npx guards-md init --hooks</code>. Inspects <code>.gitignore</code>,
+            <code>AGENTS.md</code>, <code>CLAUDE.md</code>, and <code>.mcp.json</code> read-only
+            and writes only <code>GUARDS.md</code> by default (pass <code>--link-agents-md</code>
+            to add an explicit <code>AGENTS.md</code> pointer, or <code>--hooks</code> to install
+            symlink-aware file restrictions for detected coding agents across 12 supported harnesses).
           </p>
 
           <div class="hero-links">
@@ -169,7 +170,7 @@
           </div>
 
           <p class="hero-note">
-            Version 1.0.2 · Apache-2.0 · Zero CLI dependencies · Maintained by
+            Version 1.1.0 · Apache-2.0 · Zero CLI dependencies · Maintained by
             <a href="https://frame.dev" target="_blank" rel="noopener noreferrer">Framers Lab, Inc.</a>
           </p>
         </div>
@@ -224,18 +225,21 @@ GUARDS.md deny_paths <span class="deny-word">blocked</span> Read on ".env.produc
         <p class="prose">
           Prompt rules in <code>AGENTS.md</code> work until a long context window, a
           <code>cd packages/api</code> subshell, or untrusted tool output pushes them aside. Run
-          <code>npx guards-md init --hooks</code> once during setup, review the diff, and connect
-          runtime middleware wherever your application streams text, calls tools, or writes memory.
+          <code>npm create guards</code> (or <code>npx guards-md init --hooks</code>) once during
+          setup, review the diff, and connect unscoped runtime middleware (<code>guards-sdk</code>,
+          <code>guards-core</code>, or <code>mcp-guards</code>) wherever your application streams
+          text, calls tools, or wraps MCP servers.
         </p>
 
         <div class="two-col">
           <div class="col-block">
             <h3>1. Set up the repository once</h3>
             <p class="prose-muted">
-              Commit <code>GUARDS.md</code>, link <code>AGENTS.md</code>, install local
-              coding-agent hooks, and pick a version-pinned runtime package from
-              <a href="/catalog.json">catalog.json</a> with normal lockfile review. If you already
-              keep a <code>GUARDRAILS.md</code> path list, run
+              Infer candidate secret paths read-only from <code>.gitignore</code> and existing
+              agent configs, write <code>GUARDS.md</code> without mutating other instruction files
+              by default, install hooks for detected coding agents, and pick a version-pinned
+              unscoped package from <a href="/catalog.json">catalog.json</a>. If you already keep a
+              <code>GUARDRAILS.md</code> path list, run
               <code>npx guards-md convert-guardrails GUARDRAILS.md</code>.
             </p>
             <div class="code-frame">
@@ -243,9 +247,9 @@ GUARDS.md deny_paths <span class="deny-word">blocked</span> Read on ".env.produc
                 <span>Setup time (once per repository)</span>
                 <button type="button" class="plain-btn" data-copy-target="#phase1-cmd">Copy</button>
               </div>
-              <pre id="phase1-cmd" class="code-body">npx guards-md init --hooks
-npx guards-md catalog
-npm install --save-exact --ignore-scripts guards-md @framers/agentos</pre>
+              <pre id="phase1-cmd" class="code-body">npm create guards
+npx guards-md init --hooks
+npm install --save-exact --ignore-scripts guards-sdk guards-core</pre>
             </div>
           </div>
 
@@ -536,39 +540,67 @@ return applyFixedReducer(tier0, verdict);                  // emits zero-secret 
             </thead>
             <tbody id="catalog-table-body">
               <tr>
-                <td class="mono-cell"><a href="https://github.com/framerslab/agentos-extensions" target="_blank" rel="noopener noreferrer"><strong>@framers/agentos-ext-pii-redaction@0.3.0</strong></a></td>
-                <td>TypeScript 4-tier PII + session de-tokenization vault</td>
+                <td class="mono-cell"><a href="https://www.npmjs.com/package/create-guards" target="_blank" rel="noopener noreferrer"><strong>create-guards@1.1.0</strong></a></td>
+                <td>Node.js &gt;= 18 repo initializer (npm, pnpm, bun create; 0 dependencies)</td>
+                <td>Assembled policy &amp; read-only repo discovery</td>
+                <td class="mono-cell"><code id="cat-cmd-create-guards-initializer">npm create guards@1.1.0</code></td>
+                <td><button type="button" class="plain-btn" data-cat-copy="create-guards-initializer">Copy</button></td>
+              </tr>
+              <tr>
+                <td class="mono-cell"><a href="https://www.npmjs.com/package/guards-md" target="_blank" rel="noopener noreferrer"><strong>guards-md@1.1.0 (alias: guards-cli)</strong></a></td>
+                <td>Node.js &gt;= 18 CLI, 12-agent hook manager &amp; Web Streams runtime (0 dependencies)</td>
+                <td>All 3 modes (chunk + frame + post-stream commit tee)</td>
+                <td class="mono-cell"><code id="cat-cmd-guards-md-cli">npx guards-md@1.1.0 init --hooks</code></td>
+                <td><button type="button" class="plain-btn" data-cat-copy="guards-md-cli">Copy</button></td>
+              </tr>
+              <tr>
+                <td class="mono-cell"><a href="https://www.npmjs.com/package/guards-core" target="_blank" rel="noopener noreferrer"><strong>guards-core@1.1.0</strong></a></td>
+                <td>Cloudflare Workers, Vercel Edge, Deno, Bun, Browser &amp; Node (zero node:* imports)</td>
+                <td>All 3 modes (chunk + frame + post-stream commit tee)</td>
+                <td class="mono-cell"><code id="cat-cmd-guards-core-edge">npm install --save-exact --ignore-scripts guards-core@1.1.0</code></td>
+                <td><button type="button" class="plain-btn" data-cat-copy="guards-core-edge">Copy</button></td>
+              </tr>
+              <tr>
+                <td class="mono-cell"><a href="https://www.npmjs.com/package/guards-sdk" target="_blank" rel="noopener noreferrer"><strong>guards-sdk@1.1.0</strong></a></td>
+                <td>Five-boundary pipeline &amp; drop-in createGuardedFetch SSE wrapper</td>
+                <td>All 3 modes (chunk + frame + post-stream commit tee)</td>
+                <td class="mono-cell"><code id="cat-cmd-guards-sdk-pipeline">npm install --save-exact --ignore-scripts guards-sdk@1.1.0</code></td>
+                <td><button type="button" class="plain-btn" data-cat-copy="guards-sdk-pipeline">Copy</button></td>
+              </tr>
+              <tr>
+                <td class="mono-cell"><a href="https://www.npmjs.com/package/mcp-guards" target="_blank" rel="noopener noreferrer"><strong>mcp-guards@1.1.0</strong></a></td>
+                <td>Node.js &gt;= 18 stdio JSON-RPC 2.0 MCP firewall proxy &amp; policy server</td>
+                <td>Assembled MCP tool &amp; resource frame gate</td>
+                <td class="mono-cell"><code id="cat-cmd-mcp-guards-firewall">npm install --save-exact --ignore-scripts mcp-guards@1.1.0</code></td>
+                <td><button type="button" class="plain-btn" data-cat-copy="mcp-guards-firewall">Copy</button></td>
+              </tr>
+              <tr>
+                <td class="mono-cell"><a href="https://github.com/framerslab/guards.md/tree/main/packages/guards-md-py" target="_blank" rel="noopener noreferrer"><strong>guards-md (Python 3.9+ stdlib)@1.1.0</strong></a></td>
+                <td>Python &gt;= 3.9 CLI &amp; runtime (0 third-party dependencies)</td>
                 <td>Sliding-window chunk + assembled frame gate</td>
-                <td class="mono-cell"><code id="cat-cmd-agentos-ext-pii-redaction">npm install --save-exact --ignore-scripts @framers/agentos-ext-pii-redaction@0.3.0</code></td>
-                <td><button type="button" class="plain-btn" data-cat-copy="agentos-ext-pii-redaction">Copy</button></td>
+                <td class="mono-cell"><code id="cat-cmd-guards-md-python">pip install &quot;guards-md @ git+https://github.com/framerslab/guards.md@v1.1.0#subdirectory=packages/guards-md-py&quot;</code></td>
+                <td><button type="button" class="plain-btn" data-cat-copy="guards-md-python">Copy</button></td>
+              </tr>
+              <tr>
+                <td class="mono-cell"><a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer"><strong>framerslab/guards.md@v1</strong></a></td>
+                <td>GitHub Actions CI composite gate</td>
+                <td>Assembled policy &amp; monotonic subdir gate</td>
+                <td class="mono-cell"><code id="cat-cmd-guards-github-action">uses: framerslab/guards.md@v1</code></td>
+                <td><button type="button" class="plain-btn" data-cat-copy="guards-github-action">Copy</button></td>
               </tr>
               <tr>
                 <td class="mono-cell"><a href="https://www.npmjs.com/package/@framers/agentos" target="_blank" rel="noopener noreferrer"><strong>@framers/agentos@0.24.17 (/safety/guardrails)</strong></a></td>
-                <td>TypeScript / Node / Edge (OpenAI, Anthropic, Vercel AI, LangGraph, Mastra, Mem0, ElizaOS, MCP, GMI)</td>
+                <td>Optional AgentOS cognitive-memory &amp; PremiseGuard runtime bindings</td>
                 <td>All 3 modes (chunk + frame + post-stream commit tee)</td>
                 <td class="mono-cell"><code id="cat-cmd-agentos-safety-guardrails">npm install --save-exact --ignore-scripts @framers/agentos@0.24.17</code></td>
                 <td><button type="button" class="plain-btn" data-cat-copy="agentos-safety-guardrails">Copy</button></td>
               </tr>
               <tr>
-                <td class="mono-cell"><a href="https://github.com/framerslab/guards.md/tree/main/packages/guards-action" target="_blank" rel="noopener noreferrer"><strong>framerslab/guards.md/packages/guards-action@v1</strong></a></td>
-                <td>GitHub Actions CI composite gate</td>
-                <td>Assembled policy &amp; monotonic subdir gate</td>
-                <td class="mono-cell"><code id="cat-cmd-guards-github-action">uses: framerslab/guards.md/packages/guards-action@main</code></td>
-                <td><button type="button" class="plain-btn" data-cat-copy="guards-github-action">Copy</button></td>
-              </tr>
-              <tr>
-                <td class="mono-cell"><a href="https://github.com/framerslab/guards.md/tree/main/packages/guards-md-py" target="_blank" rel="noopener noreferrer"><strong>guards-md (Python 3.11+ stdlib)@1.0.2</strong></a></td>
-                <td>Python &gt;= 3.11 (0 third-party dependencies)</td>
+                <td class="mono-cell"><a href="https://github.com/framerslab/agentos-extensions" target="_blank" rel="noopener noreferrer"><strong>@framers/agentos-ext-pii-redaction@0.3.0</strong></a></td>
+                <td>Optional TypeScript 4-tier PII &amp; session de-tokenization vault</td>
                 <td>Sliding-window chunk + assembled frame gate</td>
-                <td class="mono-cell"><code id="cat-cmd-guards-md-python">pip install &quot;guards-md @ git+https://github.com/framerslab/guards.md@main#subdirectory=packages/guards-md-py&quot;</code></td>
-                <td><button type="button" class="plain-btn" data-cat-copy="guards-md-python">Copy</button></td>
-              </tr>
-              <tr>
-                <td class="mono-cell"><a href="https://www.npmjs.com/package/guards-md" target="_blank" rel="noopener noreferrer"><strong>guards-md / @framers/guards-md@1.0.2</strong></a></td>
-                <td>Node.js &gt;= 18 &amp; Edge Web Streams (0 dependencies)</td>
-                <td>Sliding-window chunk + assembled frame gate</td>
-                <td class="mono-cell"><code id="cat-cmd-guards-md-cli">npx guards-md@1.0.2 init --hooks</code></td>
-                <td><button type="button" class="plain-btn" data-cat-copy="guards-md-cli">Copy</button></td>
+                <td class="mono-cell"><code id="cat-cmd-agentos-ext-pii-redaction">npm install --save-exact --ignore-scripts @framers/agentos-ext-pii-redaction@0.3.0</code></td>
+                <td><button type="button" class="plain-btn" data-cat-copy="agentos-ext-pii-redaction">Copy</button></td>
               </tr>
             </tbody>
           </table>
@@ -711,12 +743,12 @@ return applyFixedReducer(tier0, verdict);                  // emits zero-secret 
           <p id="stack-summary" class="prose-muted">Wraps OpenAI streaming deltas with a 256-character lookahead buffer so split keys are redacted before leaving the server.</p>
           <div class="code-frame">
             <div class="code-head">
-              <span id="stack-filename">openai-guarded-loop.ts (Requires openai, @framers/agentos)</span>
+              <span id="stack-filename">openai-guarded-loop.ts (Requires openai, guards-sdk)</span>
               <button type="button" class="plain-btn" data-copy-target="#stack-code">Copy</button>
             </div>
             <pre id="stack-code" class="code-body">import { readFileSync } from &#x27;node:fs&#x27;;
 import OpenAI from &#x27;openai&#x27;;
-import { createGuardPipeline, parseGuardsPolicy } from &#x27;@framers/agentos/safety/guardrails&#x27;;
+import { createGuardPipeline, parseGuardsPolicy } from &#x27;guards-sdk&#x27;;
 
 const client = new OpenAI();
 const guards = createGuardPipeline({
