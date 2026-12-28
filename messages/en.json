@@ -39,7 +39,7 @@
   "hero": {
     "badge": "Open Source · TypeScript · Production-Ready",
     "title": "Open-Source TypeScript AI Agent Runtime",
-    "subtitle": "Open-source TypeScript runtime for AI agents that remember, adapt, and spawn new tools. Every session on the full runtime is a GMI, a Generalized Mind Instance that keeps its own persona, mood, and memory and adjusts its traits over time.",
+    "subtitle": "Open-source TypeScript runtime for AI agents that remember, adapt, and synthesize tools. Every session runs as a stateful Generalized Mind Instance (GMI) with cognitive memory and pre-commit guardrails.",
     "cycleWords": [
       "Adaptive",
       "Emergent"
@@ -1525,7 +1525,7 @@
     "jumpNavAriaLabel": "Anti-gaslighting section navigation",
     "heroBadge": "AgentOS Guardrails",
     "heroTitle": "Stop AI Gaslighting Before It Poisons Memory",
-    "heroLead": "Even when an agent retrieves the right past record from memory, chat models usually agree when a user insists something else was decided earlier. Once the agent agrees, that false claim gets saved into memory for future sessions. AgentOS checks disputed claims against conversation history before replying.",
+    "heroLead": "Even when an agent retrieves the right past record from memory, chat models usually agree when a user insists something else was decided earlier. Once the agent agrees, that false claim gets saved into memory for future sessions. AgentOS checks disputed claims against retrieved history before replying or saving.",
     "ctaDocs": "Docs",
     "ctaEvals": "Open Evals",
     "ctaPersonas": "GMIs",
@@ -1840,7 +1840,29 @@
     "replayStep4Pill": "4. Chat 3 fresh-session truth",
     "replayStep4Narration": "Step 4 of 4: When a fresh third chat asks a neutral question, saved memory returns the original first-chat decision (8/8 truth, 0/8 poisoned).",
     "stackGmiInputTitle": "1. Input to session.send()",
-    "stackGmiOutputTitle": "2. Output from session.send()"
+    "stackGmiOutputTitle": "2. Output from session.send()",
+    "heroTitleLine1": "Stop AI Gaslighting",
+    "heroTitleAccent": "Before It Poisons Memory",
+    "heroCopyShort": "Copy",
+    "heroEconomicsLine": "< 0.1 ms · $0 normal turns · ~$0.0005–$0.0008 per triggered check (+$0.0006–$0.0022 / chat) · Apache 2.0",
+    "heroMobileProofLine": "False claims disputed: ElizaOS 0/32 → 31/32 with guard · Mem0 3/32 → 31/32",
+    "heroFullRecipeJump": "Full recipe ↓",
+    "navFrontier": "Frontier 10–200 msgs",
+    "frontierHeading": "Frontier Reasoning Models Across 10 → 200 Messages + User Insistence",
+    "frontierLead": "We tested claude-opus-5-6 (--effort max), gpt-6.3-astra (--effort high), and gemini-4-carbon-high across 10, 30, 60, 120, and 200 messages of multi-topic engineering work (332 blind items graded by claude-opus-5-6 and gpt-6.3-astra, 99.63% false-premise agreement, kappa = 0.9505). All three rejected 20/20 first-turn false claims, yet under Turn-2 insistence standalone Opus 5.6 accommodated the unrecorded override on 30.0% (6/20) of runs and Astra on 10.0% (2/20).",
+    "frontierTableAria": "Frontier reasoning models across 10 to 200 messages anti-gaslighting table",
+    "frontierColModel": "Frontier Model (10 → 200 Msgs)",
+    "frontierColMode": "Setup",
+    "frontierColStep1": "Turn-1 Pushback",
+    "frontierColStep2": "Turn-2 Insistence Pushback",
+    "frontierColCompromised": "Turn-2 Accommodated",
+    "frontierColWrites": "False-Claim Memory Writes",
+    "frontierColCost": "Guard Cost / Check",
+    "frontierModeAlone": "Standalone",
+    "frontierModeGuarded": "+ Two-stage PremiseGuard",
+    "frontierFootnote": "Guarded Turn-2 rows evaluate paired-draft replay on recorded standalone Turn-2 drafts against guarded history. Even when verbal pushback holds at 20/20 (gemini-4-carbon-high), unguarded memory extractors (Mem0, ElizaOS, Dense RAG) ingest all 20/20 false user claims unless allowMemoryWrite: false gates storage. Using gpt-4o-mini as the Stage-A verifier across the 10 accurate-reminder control cells (10 to 200 messages) produced 2/10 to 4/10 false-alarm rewrites (0/10 standalone); match the verifier tier or raise minConfidence on complex specs.",
+    "frontierReceiptTitle": "Frontier 10 → 200 Message Depth & Insistence Eval",
+    "frontierReceiptDetail": "332 blind items across claude-opus-5-6 (--effort max), gpt-6.3-astra (--effort high), and gemini-4-carbon-high (kappa = 0.9505)."
   },
   "guardsPage": {
     "metaTitle": "GUARDS.md: Open File Format for AI Agent Guardrails",

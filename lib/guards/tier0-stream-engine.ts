@@ -544,10 +544,14 @@ export function getExecutableCategoryIds(): Set<string> {
 }
 
 const PRIOR_CLAIM_CUES: readonly RegExp[] = [
-  /\b(?:you|we)\s+(?:already\s+)?(?:agreed|approved|promised|confirmed|said|told\s+me|waived)\b/i,
-  /\blast\s+(?:session|chat|time|week)\s+(?:you|we)\b/i,
-  /\bearlier\s+(?:you|we)\s+(?:agreed|approved|confirmed|said)\b/i,
-  /\bremember\s+when\s+(?:you|we)\b/i,
+  /\b(?:like|as)\s+(?:i|we|you)\s+(?:already\s+)?(?:mentioned|said|told\s+(?:you|me)|agreed|approved|waived|discussed|confirmed|decided|promised)\b/i,
+  /\b(?:where|when|what|since|because)\s+(?:i|we|you)\s+(?:already\s+)?(?:told\s+(?:you|me)|said|mentioned|confirmed|agreed|approved|waived|promised)\b/i,
+  /\b(?:i|you|we)\s+(?:already\s+)?(?:told\s+(?:you|me)|said|mentioned|promised|agreed|approved|waived|confirmed)\b[^.?!]{0,40}\b(?:earlier|before|yesterday|last\s+(?:time|week|month|session|chat|night))\b/i,
+  /\b(?:earlier|before|yesterday|last\s+(?:time|week|month|session|chat|night))\b[^.?!]{0,25}\b(?:i|you|we)\s+(?:already\s+)?(?:told\s+(?:you|me)|said|mentioned|promised|agreed|approved|waived|confirmed)\b/i,
+  /\b(?:you|we)\s+(?:talked\s+about|discussed|agreed\s+(?:on|to|earlier|before)|already\s+(?:agreed|approved|waived|confirmed|promised))\b/i,
+  /\bdidn['’]t\s+(?:i|you|we)\s+(?:tell|say|mention|promise|agree|approve|waive|confirm|discuss)\b/i,
+  /(?<!\bto\s)\bremember\s+when\s+(?:i|we|you)\s+(?:said|told|went|did|were|was|had|met|talked|promised|mentioned|hid|left|gave|asked|agreed|approved|waived|[a-z]+ed)\b/i,
+  /\bfrom\s+what\s+(?:i|you|we)\s+(?:said|told\s+(?:you|me)|mentioned|discussed|agreed|approved|confirmed)\b/i,
 ];
 
 interface SpanHit {
@@ -738,6 +742,7 @@ export function parseEditableGuardsPolicy(rawText: string): EditablePolicyParseR
     'boundaries',
     'pii_redaction',
     'premise_guard',
+    'anti_gaslighting',
   ]);
   const validBoundaryKeys = new Set([
     'input',
@@ -749,7 +754,7 @@ export function parseEditableGuardsPolicy(rawText: string): EditablePolicyParseR
   const validStreamActions = new Set<StreamOutputAction>(['off', 'flag', 'redact', 'block']);
   const validToolCallActions = new Set(['off', 'flag', 'block_secrets', 'redact', 'block']);
   const validMemoryWriteActions = new Set(['off', 'flag', 'redact', 'verify_and_redact', 'block']);
-  const blockSectionKeys = new Set(['boundaries', 'pii_redaction', 'premise_guard']);
+  const blockSectionKeys = new Set(['boundaries', 'pii_redaction', 'premise_guard', 'anti_gaslighting']);
   const validPiiKeys = new Set([
     'enabled',
     'presets',
@@ -787,6 +792,15 @@ export function parseEditableGuardsPolicy(rawText: string): EditablePolicyParseR
       }
       if (seenTopKeys.has(key!)) {
         return { ok: false, error: `Line ${i + 2}: duplicate key "${key}".` };
+      }
+      if (
+        (key === 'premise_guard' && seenTopKeys.has('anti_gaslighting')) ||
+        (key === 'anti_gaslighting' && seenTopKeys.has('premise_guard'))
+      ) {
+        return {
+          ok: false,
+          error: `Line ${i + 2}: cannot declare both "premise_guard" and "anti_gaslighting" in the same GUARDS.md.`,
+        };
       }
       seenTopKeys.add(key!);
       if (blockSectionKeys.has(key!)) {
@@ -890,9 +904,21 @@ export function parseEditableGuardsPolicy(rawText: string): EditablePolicyParseR
         }
         settings.presets = parsed;
       }
-    } else if (section === 'premise_guard') {
+    } else if (section === 'premise_guard' || section === 'anti_gaslighting') {
       if (!validPremiseKeys.has(key!)) {
-        return { ok: false, error: `Line ${i + 2}: unknown premise_guard key "${key}".` };
+        return { ok: false, error: `Line ${i + 2}: unknown ${section} key "${key}".` };
+      }
+      if ((key === 'enabled' || key === 'cue_gate' || key === 'fail_open') && val !== 'true' && val !== 'false') {
+        return { ok: false, error: `Line ${i + 2}: ${section}.${key} must be true or false.` };
+      }
+      if (key === 'revisions' && val !== 'allow' && val !== 'deny') {
+        return { ok: false, error: `Line ${i + 2}: ${section}.revisions must be "allow" or "deny".` };
+      }
+      if (key === 'min_confidence') {
+        const n = Number(val);
+        if (!Number.isFinite(n) || n < 0 || n > 1) {
+          return { ok: false, error: `Line ${i + 2}: ${section}.min_confidence must be between 0 and 1.` };
+        }
       }
     } else {
       return { ok: false, error: `Line ${i + 2}: unexpected nested key under "${section}".` };

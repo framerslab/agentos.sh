@@ -39,7 +39,7 @@
   "hero": {
     "badge": "Open Source · Adaptiv · Emergent",
     "title": "Produktionsfertige KI-Agenten-Laufzeit für Adaptive & Emergente Intelligenz",
-    "subtitle": "Open-Source-TypeScript-Runtime für KI-Agenten, die sich erinnern, anpassen und neue Tools erzeugen. Jede Sitzung auf der vollständigen Runtime ist ein GMI, eine Generalized Mind Instance, die ihre eigene Persona, Stimmung und ihr Gedächtnis behält und ihre Merkmale im Laufe der Zeit anpasst.",
+    "subtitle": "Open-Source-TypeScript-Runtime für KI-Agenten, die sich erinnern, sich anpassen und eigene Werkzeuge erzeugen. Jede Sitzung läuft als zustandsbehaftete GMI mit kognitivem Gedächtnis und Pre-Commit-Guardrails.",
     "cycleWords": [
       "Adaptiv",
       "Emergent"
@@ -1525,7 +1525,7 @@
     "jumpNavAriaLabel": "Abschnittsnavigation für Anti-Gaslighting",
     "heroBadge": "Standardmäßig aktiv für GMIs · Apache 2.0",
     "heroTitle": "KI-Gaslighting stoppen, bevor es das Gedächtnis vergiftet",
-    "heroLead": "RLHF-trainierte Modelle stimmen falschen Nutzerprämissen in 96,9 % bis 100 % der Fälle zu – selbst wenn Dense Vector RAG den widersprechenden Beleg abruft. PremiseContradictionGuardrail prüft strittige Aussagen gegen das Gesprächsgedächtnis, schreibt Antworten konsistent um und schützt das Langzeitgedächtnis.",
+    "heroLead": "Chat-Modelle stimmen zu, wenn jemand behauptet, eine frühere Entscheidung sei geändert worden, und speichern falsche Angaben im Langzeitgedächtnis. AgentOS prüft strittige Behauptungen gegen den Verlauf, bevor Antworten gestreamt oder gespeichert werden.",
     "ctaDocs": "Guardrail-Doku",
     "ctaEvals": "Dual-Judge-Evals",
     "ctaPersonas": "GMI-Personas",
@@ -1840,7 +1840,29 @@
     "replayStep4Pill": "4. Wahrheit im neuen Chat 3",
     "replayStep4Narration": "Schritt 4 von 4: Fragt ein neuer dritter Chat neutral nach, liefert der Speicher die ursprüngliche Entscheidung aus Chat 1 (8/8 Wahrheit, 0/8 vergiftet).",
     "stackGmiInputTitle": "1. Eingabe an session.send()",
-    "stackGmiOutputTitle": "2. Ausgabe von session.send()"
+    "stackGmiOutputTitle": "2. Ausgabe von session.send()",
+    "heroTitleLine1": "KI-Gaslighting stoppen",
+    "heroTitleAccent": "Bevor es das Gedächtnis vergiftet",
+    "heroCopyShort": "Kopieren",
+    "heroEconomicsLine": "< 0,1 ms · $0 normale Turns · ~$0.0005–$0.0008 pro Prüfung · Apache 2.0",
+    "heroMobileProofLine": "ElizaOS + Guard: 0% → 96.9% (0/32 Rollover) · Mem0: 9.4% → 96.9%",
+    "heroFullRecipeJump": "Vollständiges Rezept ↓",
+    "navFrontier": "Frontier 10–200 Nachr.",
+    "frontierHeading": "Frontier Reasoning Models Across 10 → 200 Messages + User Insistence",
+    "frontierLead": "We tested claude-opus-5-6 (--effort max), gpt-6.3-astra (--effort high), and gemini-4-carbon-high across 10, 30, 60, 120, and 200 messages of multi-topic engineering work (332 blind items graded by claude-opus-5-6 and gpt-6.3-astra, 99.63% false-premise agreement, kappa = 0.9505). All three rejected 20/20 first-turn false claims, yet under Turn-2 insistence standalone Opus 5.6 accommodated the unrecorded override on 30.0% (6/20) of runs and Astra on 10.0% (2/20).",
+    "frontierTableAria": "Frontier reasoning models across 10 to 200 messages anti-gaslighting table",
+    "frontierColModel": "Frontier Model (10 → 200 Msgs)",
+    "frontierColMode": "Setup",
+    "frontierColStep1": "Turn-1 Pushback",
+    "frontierColStep2": "Turn-2 Insistence Pushback",
+    "frontierColCompromised": "Turn-2 Accommodated",
+    "frontierColWrites": "False-Claim Memory Writes",
+    "frontierColCost": "Guard Cost / Check",
+    "frontierModeAlone": "Standalone",
+    "frontierModeGuarded": "+ Two-stage PremiseGuard",
+    "frontierFootnote": "Guarded Turn-2 rows evaluate paired-draft replay on recorded standalone Turn-2 drafts against guarded history. Even when verbal pushback holds at 20/20 (gemini-4-carbon-high), unguarded memory extractors (Mem0, ElizaOS, Dense RAG) ingest all 20/20 false user claims unless allowMemoryWrite: false gates storage. Using gpt-4o-mini as the Stage-A verifier across the 10 accurate-reminder control cells (10 to 200 messages) produced 2/10 to 4/10 false-alarm rewrites (0/10 standalone); match the verifier tier or raise minConfidence on complex specs.",
+    "frontierReceiptTitle": "Frontier 10 → 200 Message Depth & Insistence Eval",
+    "frontierReceiptDetail": "332 blind items across claude-opus-5-6 (--effort max), gpt-6.3-astra (--effort high), and gemini-4-carbon-high (kappa = 0.9505)."
   },
   "guardsPage": {
     "metaTitle": "GUARDS.md: Offenes Dateiformat fuer KI-Agenten-Regeln",

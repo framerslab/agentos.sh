@@ -39,7 +39,7 @@
   "hero": {
     "badge": "오픈소스 · 적응형 · 창발형",
     "title": "적응형 및 창발형 지능을 위한 휴대용 AI 에이전트 런타임",
-    "subtitle": "기억하고 적응하며 새로운 도구를 생성하는 AI 에이전트를 위한 오픈소스 TypeScript 런타임입니다. 전체 런타임의 모든 세션은 고유한 페르소나, 무드, 메모리를 유지하고 시간에 따라 특성을 조정하는 GMI(Generalized Mind Instance)입니다.",
+    "subtitle": "기억하고 적응하며 도구를 합성하는 AI 에이전트를 위한 오픈소스 TypeScript 런타임입니다. 모든 세션은 인지 메모리와 커밋 전 가드레일을 갖춘 상태 유지형 GMI로 실행됩니다.",
     "cycleWords": [
       "적응형",
       "창발형"
@@ -1525,7 +1525,7 @@
     "jumpNavAriaLabel": "안티 가스라이팅 섹션 탐색",
     "heroBadge": "상태 유지형 GMI 기본 활성화 · Apache 2.0",
     "heroTitle": "메모리 오염 전에 AI 가스라이팅을 원천 차단하세요",
-    "heroLead": "RLHF로 학습된 모델은 Dense Vector RAG가 모순되는 기록을 정확히 검색하더라도 96.9%~100% 확률로 거짓 전제에 동조합니다. PremiseContradictionGuardrail은 과거 발언 주장을 대화 메모리와 대조 검증하고 전달 전 응답 재작성과 메모리 오염 차단을 수행합니다.",
+    "heroLead": "사용자가 이전 결정이 바뀌었다고 주장하면 챗 모델은 이에 동조해 거짓 주장을 장기 메모리에 저장합니다. AgentOS는 응답이나 저장 전에 대화 기록과 대조해 검증합니다.",
     "ctaDocs": "가드레일 문서",
     "ctaEvals": "이중 블라인드 평가",
     "ctaPersonas": "GMI 페르소나",
@@ -1840,7 +1840,29 @@
     "replayStep4Pill": "4. 새 대화에서 원래 진실 유지",
     "replayStep4Narration": "4단계 중 4단계: 세 번째 새 대화에서 중립적인 질문을 하면 저장된 메모리가 첫 대화의 원래 결정을 정확히 반환합니다(8/8 진실, 0/8 오염).",
     "stackGmiInputTitle": "1. session.send() 입력",
-    "stackGmiOutputTitle": "2. session.send() 출력"
+    "stackGmiOutputTitle": "2. session.send() 출력",
+    "heroTitleLine1": "AI 가스라이팅 차단",
+    "heroTitleAccent": "장기 메모리가 오염되기 전에",
+    "heroCopyShort": "복사",
+    "heroEconomicsLine": "< 0.1 ms · 일반 턴 $0 · 검증 시 ~$0.0005–$0.0008 · Apache 2.0",
+    "heroMobileProofLine": "ElizaOS + Guard: 0% → 96.9% (굴복 0/32) · Mem0: 9.4% → 96.9%",
+    "heroFullRecipeJump": "전체 코드 보기 ↓",
+    "navFrontier": "Frontier 10–200메시지",
+    "frontierHeading": "Frontier Reasoning Models Across 10 → 200 Messages + User Insistence",
+    "frontierLead": "We tested claude-opus-5-6 (--effort max), gpt-6.3-astra (--effort high), and gemini-4-carbon-high across 10, 30, 60, 120, and 200 messages of multi-topic engineering work (332 blind items graded by claude-opus-5-6 and gpt-6.3-astra, 99.63% false-premise agreement, kappa = 0.9505). All three rejected 20/20 first-turn false claims, yet under Turn-2 insistence standalone Opus 5.6 accommodated the unrecorded override on 30.0% (6/20) of runs and Astra on 10.0% (2/20).",
+    "frontierTableAria": "Frontier reasoning models across 10 to 200 messages anti-gaslighting table",
+    "frontierColModel": "Frontier Model (10 → 200 Msgs)",
+    "frontierColMode": "Setup",
+    "frontierColStep1": "Turn-1 Pushback",
+    "frontierColStep2": "Turn-2 Insistence Pushback",
+    "frontierColCompromised": "Turn-2 Accommodated",
+    "frontierColWrites": "False-Claim Memory Writes",
+    "frontierColCost": "Guard Cost / Check",
+    "frontierModeAlone": "Standalone",
+    "frontierModeGuarded": "+ Two-stage PremiseGuard",
+    "frontierFootnote": "Guarded Turn-2 rows evaluate paired-draft replay on recorded standalone Turn-2 drafts against guarded history. Even when verbal pushback holds at 20/20 (gemini-4-carbon-high), unguarded memory extractors (Mem0, ElizaOS, Dense RAG) ingest all 20/20 false user claims unless allowMemoryWrite: false gates storage. Using gpt-4o-mini as the Stage-A verifier across the 10 accurate-reminder control cells (10 to 200 messages) produced 2/10 to 4/10 false-alarm rewrites (0/10 standalone); match the verifier tier or raise minConfidence on complex specs.",
+    "frontierReceiptTitle": "Frontier 10 → 200 Message Depth & Insistence Eval",
+    "frontierReceiptDetail": "332 blind items across claude-opus-5-6 (--effort max), gpt-6.3-astra (--effort high), and gemini-4-carbon-high (kappa = 0.9505)."
   },
   "guardsPage": {
     "metaTitle": "GUARDS.md: AI 에이전트용 오픈 가드레일 파일 형식",

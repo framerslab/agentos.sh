@@ -207,7 +207,7 @@
     },
     "premise_guard": {
       "type": "object",
-      "description": "Bounded single-shot memory write premise verification configuration.",
+      "description": "Bounded single-shot memory write and prior-claim premise verification configuration.",
       "additionalProperties": false,
       "properties": {
         "enabled": {
@@ -236,9 +236,47 @@
         "fail_open": {
           "type": "boolean",
           "default": true,
-          "description": "Whether verifier timeouts fall back to Tier-0 redaction only."
+          "description": "When true (default), verifier timeouts or errors withhold the memory write and let the turn continue; when false, abort the turn."
+        }
+      }
+    },
+    "anti_gaslighting": {
+      "type": "object",
+      "description": "Optional alias for premise_guard (mutually exclusive with premise_guard in the same file).",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable prior-claim verification and memory-write gating."
+        },
+        "cue_gate": {
+          "type": "boolean",
+          "default": true,
+          "description": "Run deterministic 8-family prior-claim phrase check before invoking the bounded verifier."
+        },
+        "min_confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.7,
+          "description": "Minimum verifier confidence threshold required to block or rewrite a disputed claim."
+        },
+        "revisions": {
+          "type": "string",
+          "enum": ["allow", "deny"],
+          "default": "allow",
+          "description": "Whether explicit present-tense user updates are allowed."
+        },
+        "fail_open": {
+          "type": "boolean",
+          "default": true,
+          "description": "When true (default), verifier timeouts or errors withhold the memory write and let the turn continue; when false, abort the turn."
         }
       }
     }
+  },
+  "not": {
+    "required": ["premise_guard", "anti_gaslighting"]
   }
 }

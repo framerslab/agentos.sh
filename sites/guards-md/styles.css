@@ -959,12 +959,36 @@ h3 {
   color: var(--muted);
 }
 
+.template-cost-line {
+  margin: 12px 0 14px;
+  padding: 9px 12px;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  font-family: var(--mono);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.template-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+  gap: 24px;
+  align-items: start;
+  margin-top: 14px;
+}
+
+.template-table-wrap {
+  margin-top: 18px;
+}
+
 /* ---------------- Responsive Breakpoints ---------------- */
 
 @media (max-width: 960px) {
   .hero-grid,
   .two-col,
-  .diff-grid {
+  .diff-grid,
+  .template-grid {
     grid-template-columns: 1fr;
   }
 
