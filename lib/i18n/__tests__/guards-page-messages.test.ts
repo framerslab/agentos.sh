@@ -131,6 +131,8 @@ describe('guardsPage i18n parity, hygiene, and browser Tier-0 streaming engine',
       const displayTitle = `${tool.name} ${tool.version}`;
       const htmlEscapedCmd = String(tool.pairing_command)
         .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
       expect(appJsRaw).toContain(tool.id);
       expect(appJsRaw).toContain(displayTitle);
