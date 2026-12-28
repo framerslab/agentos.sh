@@ -21,7 +21,7 @@ interface NodeDef {
   y: number;
   r: number;
   ring: 0 | 1 | 2;
-  spriteKey: 'core' | 'inner' | 'outer' | 'accent';
+  spriteKey: 'core' | 'inner' | 'outer' | 'accent' | 'cyanActive' | 'guardActive';
   label?: string;
   labelAlign?: 'top' | 'bottom' | 'left' | 'right';
 }
@@ -35,22 +35,78 @@ const INNER_LABELS: Array<{ text: string; align: 'top' | 'bottom' | 'left' | 'ri
   { text: 'Memory', align: 'left' },
 ];
 
+/** Active verified runtime pathway: Memory (6) -> Guardrails (5) -> GMI Core (1). */
+const VERIFIED_PATH_SEGMENTS: ReadonlyArray<readonly [number, number]> = [
+  [6, 5],
+  [5, 1],
+];
+
+function drawHexagon(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  radius: number,
+  strokeStyle: string,
+  fillStyle: string,
+  lineWidth: number,
+) {
+  ctx.beginPath();
+  for (let k = 0; k < 6; k++) {
+    const angle = (k / 6) * Math.PI * 2 - Math.PI / 2;
+    const x = cx + Math.cos(angle) * radius;
+    const y = cy + Math.sin(angle) * radius;
+    if (k === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+  ctx.fillStyle = fillStyle;
+  ctx.fill();
+  ctx.strokeStyle = strokeStyle;
+  ctx.lineWidth = lineWidth;
+  ctx.stroke();
+}
+
+function drawDirectedArrowhead(
+  ctx: CanvasRenderingContext2D,
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+  stopOffset: number,
+  size: number,
+  fillStyle: string,
+) {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const dist = Math.hypot(dx, dy);
+  if (dist < stopOffset + size) return;
+  const ux = dx / dist;
+  const uy = dy / dist;
+  const tipX = x2 - ux * stopOffset;
+  const tipY = y2 - uy * stopOffset;
+  const baseX = tipX - ux * size;
+  const baseY = tipY - uy * size;
+  const px = -uy * (size * 0.56);
+  const py = ux * (size * 0.56);
+
+  ctx.beginPath();
+  ctx.moveTo(tipX, tipY);
+  ctx.lineTo(baseX + px, baseY + py);
+  ctx.lineTo(baseX - px, baseY - py);
+  ctx.closePath();
+  ctx.fillStyle = fillStyle;
+  ctx.fill();
+}
+
 /**
- * NeuralConstellation — High-performance luminous cognitive architecture graph.
+ * NeuralConstellation — Functional cognitive architecture graph showing
+ * AgentOS's active `Memory -> Guardrails -> GMI Core` pre-commit verification path.
  *
- * Pre-bakes all radial node-glow sprites ONCE onto tiny offscreen canvases and
- * blits them via `drawImage`, eliminating ~38 per-frame `createRadialGradient`
- * allocations while looking markedly crisper and richer than before.
- *
- * Features:
- * - Concentric cognitive rings + hex-lattice synaptic pathways
- * - Smooth traveling signal pulses with luminous cores
- * - Subtle pointer-tracking parallax on desktop
- * - Pauses automatically offscreen (`IntersectionObserver`) and in hidden tabs
- * - Honors `prefers-reduced-motion` (paints a single crisp static frame)
+ * Pre-bakes radial node-glow sprites once onto offscreen canvases and blits via `drawImage`.
+ * Pauses offscreen (`IntersectionObserver`), in hidden tabs, and under `prefers-reduced-motion`.
  */
 export const NeuralConstellation = memo(function NeuralConstellation({
-  size = 460,
+  size = 440,
   className = '',
   showLabels = true,
 }: NeuralConstellationProps) {
@@ -74,9 +130,14 @@ export const NeuralConstellation = memo(function NeuralConstellation({
       inner: isDark ? ([147, 130, 255] as const) : ([99, 102, 241] as const),
       outer: isDark ? ([56, 224, 245] as const) : ([14, 165, 233] as const),
       accent: isDark ? ([244, 114, 182] as const) : ([219, 39, 119] as const),
+      cyanActive: isDark ? ([56, 235, 255] as const) : ([2, 132, 199] as const),
+      guardActive: isDark ? ([251, 113, 133] as const) : ([225, 29, 72] as const),
       pulse: isDark ? ([233, 213, 255] as const) : ([139, 92, 246] as const),
       ringStroke: isDark ? 'rgba(167, 139, 250, 0.14)' : 'rgba(99, 102, 241, 0.16)',
-      labelText: isDark ? 'rgba(226, 232, 240, 0.88)' : 'rgba(30, 41, 59, 0.85)',
+      labelText: isDark ? 'rgba(241, 245, 249, 0.96)' : 'rgba(15, 23, 42, 0.92)',
+      hexFill: isDark ? 'rgba(11, 15, 28, 0.88)' : 'rgba(255, 255, 255, 0.94)',
+      verifiedStroke: isDark ? 'rgba(56, 235, 255, 0.92)' : 'rgba(2, 132, 199, 0.88)',
+      verifiedGlow: isDark ? 'rgba(56, 235, 255, 0.28)' : 'rgba(2, 132, 199, 0.2)',
       edgeAlphaBase: isDark ? 0.16 : 0.18,
     }),
     [isDark],
@@ -85,18 +146,21 @@ export const NeuralConstellation = memo(function NeuralConstellation({
   const nodes = useMemo<NodeDef[]>(() => {
     const cx = size / 2;
     const cy = size / 2;
-    const arr: NodeDef[] = [
-      { x: cx, y: cy, r: 12, ring: 0, spriteKey: 'core' },
-    ];
+    const innerFrac = size < 340 ? 0.255 : 0.265;
+    const outerFrac = size < 340 ? 0.41 : 0.42;
+    const arr: NodeDef[] = [{ x: cx, y: cy, r: 12, ring: 0, spriteKey: 'core' }];
     for (let i = 0; i < 6; i++) {
       const a = (i / 6) * Math.PI * 2 - Math.PI / 2;
-      const meta = INNER_LABELS[i];
+      const meta = INNER_LABELS[i]!;
+      const nodeIdx = i + 1;
+      const spriteKey: NodeDef['spriteKey'] =
+        nodeIdx === 6 ? 'cyanActive' : nodeIdx === 5 ? 'guardActive' : 'inner';
       arr.push({
-        x: cx + Math.cos(a) * size * 0.24,
-        y: cy + Math.sin(a) * size * 0.24,
-        r: 7.5,
+        x: cx + Math.cos(a) * size * innerFrac,
+        y: cy + Math.sin(a) * size * innerFrac,
+        r: 7.8,
         ring: 1,
-        spriteKey: 'inner',
+        spriteKey,
         label: meta.text,
         labelAlign: meta.align,
       });
@@ -104,9 +168,9 @@ export const NeuralConstellation = memo(function NeuralConstellation({
     for (let i = 0; i < 12; i++) {
       const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
       arr.push({
-        x: cx + Math.cos(a) * size * 0.42,
-        y: cy + Math.sin(a) * size * 0.42,
-        r: 4.2,
+        x: cx + Math.cos(a) * size * outerFrac,
+        y: cy + Math.sin(a) * size * outerFrac,
+        r: 4.0,
         ring: 2,
         spriteKey: i % 3 === 0 ? 'accent' : 'outer',
       });
@@ -116,13 +180,9 @@ export const NeuralConstellation = memo(function NeuralConstellation({
 
   const conns = useMemo<Array<[number, number]>>(() => {
     const c: Array<[number, number]> = [];
-    // Core to inner hex
     for (let i = 1; i <= 6; i++) c.push([0, i]);
-    // Inner hex perimeter
     for (let i = 1; i <= 6; i++) c.push([i, i === 6 ? 1 : i + 1]);
-    // Inner cross-chords (subtle cognitive mesh)
     c.push([1, 3], [3, 5], [5, 1]);
-    // Inner to outer specialist satellites
     for (let i = 1; i <= 6; i++) {
       c.push([i, 7 + (i - 1) * 2]);
       c.push([i, 7 + ((i - 1) * 2 + 1) % 12]);
@@ -146,7 +206,7 @@ export const NeuralConstellation = memo(function NeuralConstellation({
     if (!mounted || !containerRef.current) return;
     const obs = new IntersectionObserver(
       ([entry]) => {
-        isVisibleRef.current = entry.isIntersecting;
+        if (entry) isVisibleRef.current = entry.isIntersecting;
       },
       { threshold: 0, rootMargin: '60px' },
     );
@@ -166,7 +226,6 @@ export const NeuralConstellation = memo(function NeuralConstellation({
     canvas.height = Math.round(size * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    // Pre-bake 5 node glow sprites ONCE (0 createRadialGradient calls in animation loop)
     const makeSprite = (rgb: readonly [number, number, number], coreWhite: boolean) => {
       const s = document.createElement('canvas');
       s.width = 64;
@@ -188,6 +247,8 @@ export const NeuralConstellation = memo(function NeuralConstellation({
       inner: makeSprite(palette.inner, true),
       outer: makeSprite(palette.outer, false),
       accent: makeSprite(palette.accent, false),
+      cyanActive: makeSprite(palette.cyanActive, true),
+      guardActive: makeSprite(palette.guardActive, true),
       pulse: makeSprite(palette.pulse, true),
     };
 
@@ -199,11 +260,11 @@ export const NeuralConstellation = memo(function NeuralConstellation({
 
       ctx.clearRect(0, 0, size, size);
 
-      // Subtle concentric orbital guide rings
+      // Concentric orbital guide rings
       ctx.save();
       ctx.strokeStyle = palette.ringStroke;
       ctx.lineWidth = 1;
-      for (const frac of [0.1, 0.24, 0.34, 0.42]) {
+      for (const frac of [0.1, 0.265, 0.35, 0.42]) {
         ctx.beginPath();
         ctx.arc(cx + pxOff * 0.2, cy + pyOff * 0.2, size * frac, 0, Math.PI * 2);
         ctx.stroke();
@@ -212,8 +273,8 @@ export const NeuralConstellation = memo(function NeuralConstellation({
 
       const posOf = (n: NodeDef) => {
         const depth = n.ring === 0 ? 0.35 : n.ring === 1 ? 0.7 : 1.0;
-        const driftX = reducedMotion ? 0 : Math.sin(t * 0.0007 + n.x * 0.02) * (n.ring === 2 ? 2.2 : 1.1);
-        const driftY = reducedMotion ? 0 : Math.cos(t * 0.0008 + n.y * 0.02) * (n.ring === 2 ? 2.2 : 1.1);
+        const driftX = reducedMotion ? 0 : Math.sin(t * 0.0007 + n.x * 0.02) * (n.ring === 2 ? 2.0 : 0.9);
+        const driftY = reducedMotion ? 0 : Math.cos(t * 0.0008 + n.y * 0.02) * (n.ring === 2 ? 2.0 : 0.9);
         return {
           x: n.x + pxOff * depth + driftX,
           y: n.y + pyOff * depth + driftY,
@@ -222,107 +283,158 @@ export const NeuralConstellation = memo(function NeuralConstellation({
 
       const pts = nodes.map(posOf);
 
-      // Edges
+      // Background synaptic mesh edges
       for (let i = 0; i < conns.length; i++) {
-        const [f, to] = conns[i];
-        const p1 = pts[f];
-        const p2 = pts[to];
+        const [f, to] = conns[i]!;
+        const p1 = pts[f]!;
+        const p2 = pts[to]!;
         const wave = reducedMotion ? 0.45 : (Math.sin(t * 0.0022 + i * 0.55) + 1) / 2;
-        const alpha = palette.edgeAlphaBase + wave * 0.22;
-        const isPrimary = nodes[f].ring <= 1 && nodes[to].ring <= 1;
+        const alpha = palette.edgeAlphaBase + wave * 0.18;
+        const isPrimary = nodes[f]!.ring <= 1 && nodes[to]!.ring <= 1;
         ctx.beginPath();
         ctx.moveTo(p1.x, p1.y);
         ctx.lineTo(p2.x, p2.y);
         ctx.strokeStyle = isPrimary
           ? `rgba(${palette.inner[0]},${palette.inner[1]},${palette.inner[2]},${alpha})`
-          : `rgba(${palette.outer[0]},${palette.outer[1]},${palette.outer[2]},${alpha * 0.75})`;
-        ctx.lineWidth = isPrimary ? 1.35 : 0.95;
+          : `rgba(${palette.outer[0]},${palette.outer[1]},${palette.outer[2]},${alpha * 0.7})`;
+        ctx.lineWidth = isPrimary ? 1.25 : 0.9;
         ctx.stroke();
       }
 
-      // Synaptic pulses traveling along edges (deterministic static accents when reduced motion is active)
+      // Highlighted active verified pathway: Memory (6) -> Guardrails (5) -> GMI Core (1)
+      const hexR = size < 340 ? 11.5 : 13.5;
+      for (let s = 0; s < VERIFIED_PATH_SEGMENTS.length; s++) {
+        const [fromIdx, toIdx] = VERIFIED_PATH_SEGMENTS[s]!;
+        const p1 = pts[fromIdx]!;
+        const p2 = pts[toIdx]!;
+
+        // Outer glow stroke
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.strokeStyle = palette.verifiedGlow;
+        ctx.lineWidth = 6.5;
+        ctx.stroke();
+
+        // Crisp core vector
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.strokeStyle = palette.verifiedStroke;
+        ctx.lineWidth = 2.15;
+        ctx.stroke();
+
+        // Directional arrowhead stopping cleanly outside destination hexagon
+        drawDirectedArrowhead(ctx, p1.x, p1.y, p2.x, p2.y, hexR + 4, 7.5, palette.verifiedStroke);
+
+        // Traveling signal packet along verified pathway
+        const packetProg = reducedMotion
+          ? 0.52
+          : ((t * 0.00075 + s * 0.48) % 1);
+        const px = p1.x + (p2.x - p1.x) * packetProg;
+        const py = p1.y + (p2.y - p1.y) * packetProg;
+        ctx.drawImage(sprites.cyanActive, px - 9, py - 9, 18, 18);
+      }
+
+      // Ambient synaptic pulses along secondary edges
       for (let i = 0; i < conns.length; i++) {
-        const [f, to] = conns[i];
-        const p1 = pts[f];
-        const p2 = pts[to];
+        const [f, to] = conns[i]!;
+        const p1 = pts[f]!;
+        const p2 = pts[to]!;
         const prog = reducedMotion
           ? staticPulseProgress(i)
-          : ((t * 0.00045 + i * 0.19) % 1.45) / 1.45;
+          : ((t * 0.00042 + i * 0.19) % 1.55) / 1.55;
         if (prog !== null && prog < 1) {
           const x = p1.x + (p2.x - p1.x) * prog;
           const y = p1.y + (p2.y - p1.y) * prog;
-          const alpha = Math.sin(prog * Math.PI) * (reducedMotion ? 0.65 : 0.9);
+          const alpha = Math.sin(prog * Math.PI) * (reducedMotion ? 0.55 : 0.78);
           ctx.globalAlpha = alpha;
-          ctx.drawImage(sprites.pulse, x - 7, y - 7, 14, 14);
+          ctx.drawImage(sprites.pulse, x - 6, y - 6, 12, 12);
         }
       }
       ctx.globalAlpha = 1;
 
       // Central core halo rings
-      const coreP = pts[0];
+      const coreP = pts[0]!;
       const corePulse = reducedMotion ? 1 : 1 + Math.sin(t * 0.0025) * 0.06;
       ctx.beginPath();
-      ctx.arc(coreP.x, coreP.y, 26 * corePulse, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(${palette.outer[0]},${palette.outer[1]},${palette.outer[2]},0.45)`;
-      ctx.lineWidth = 1.4;
+      ctx.arc(coreP.x, coreP.y, 24 * corePulse, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(${palette.outer[0]},${palette.outer[1]},${palette.outer[2]},0.42)`;
+      ctx.lineWidth = 1.3;
       ctx.stroke();
 
       ctx.beginPath();
-      ctx.arc(coreP.x, coreP.y, 38 * (2 - corePulse), 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(${palette.accent[0]},${palette.accent[1]},${palette.accent[2]},0.28)`;
-      ctx.lineWidth = 1.1;
+      ctx.arc(coreP.x, coreP.y, 35 * (2 - corePulse), 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(${palette.accent[0]},${palette.accent[1]},${palette.accent[2]},0.26)`;
+      ctx.lineWidth = 1.05;
       ctx.stroke();
 
-      // Nodes via fast pre-baked sprite blits
+      // Node glow sprites + hexagonal subsystem glyphs on the 6 inner cognitive nodes
       for (let i = 0; i < nodes.length; i++) {
-        const n = nodes[i];
-        const p = pts[i];
-        const breathe = reducedMotion ? 1 : 1 + Math.sin(t * 0.003 + i * 0.8) * 0.1;
-        const glowDia = n.r * 6.4 * breathe;
+        const n = nodes[i]!;
+        const p = pts[i]!;
+        const breathe = reducedMotion ? 1 : 1 + Math.sin(t * 0.003 + i * 0.8) * 0.09;
+        const glowDia = n.r * 5.8 * breathe;
         ctx.drawImage(sprites[n.spriteKey], p.x - glowDia / 2, p.y - glowDia / 2, glowDia, glowDia);
+
+        if (n.ring === 1) {
+          const hexStroke =
+            i === 6
+              ? palette.verifiedStroke
+              : i === 5
+                ? `rgba(${palette.guardActive[0]},${palette.guardActive[1]},${palette.guardActive[2]},0.95)`
+                : i === 1
+                  ? `rgba(${palette.core[0]},${palette.core[1]},${palette.core[2]},0.95)`
+                  : `rgba(${palette.inner[0]},${palette.inner[1]},${palette.inner[2]},0.82)`;
+          drawHexagon(ctx, p.x, p.y, hexR, hexStroke, palette.hexFill, i === 6 || i === 5 || i === 1 ? 2 : 1.5);
+          // Crisp luminous center pip
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 3.1, 0, Math.PI * 2);
+          ctx.fillStyle = isDark ? '#ffffff' : hexStroke;
+          ctx.fill();
+        }
       }
 
-      // Crisp capability labels on inner cognitive ring (desktop/tablet)
-      if (showLabels && size >= 340) {
-        ctx.font = '600 12px system-ui, -apple-system, sans-serif';
+      // Crisp capability labels on inner cognitive ring across both phone and desktop
+      if (showLabels && size >= 270) {
+        const compact = size < 350;
+        ctx.font = compact
+          ? '600 11.5px system-ui, -apple-system, sans-serif'
+          : '600 12.5px system-ui, -apple-system, sans-serif';
         ctx.fillStyle = palette.labelText;
         ctx.textBaseline = 'middle';
         for (let i = 1; i <= 6; i++) {
-          const n = nodes[i];
-          const p = pts[i];
+          const n = nodes[i]!;
+          const p = pts[i]!;
           if (!n.label) continue;
           if (n.labelAlign === 'top') {
             ctx.textAlign = 'center';
-            ctx.fillText(n.label, p.x, p.y - 20);
+            ctx.fillText(n.label, p.x, p.y - (hexR + 11));
           } else if (n.labelAlign === 'bottom') {
             ctx.textAlign = 'center';
-            ctx.fillText(n.label, p.x, p.y + 22);
+            ctx.fillText(n.label, p.x, p.y + (hexR + 13));
           } else if (n.labelAlign === 'right') {
-            ctx.textAlign = 'left';
-            ctx.fillText(n.label, p.x + 15, p.y);
+            ctx.textAlign = compact ? 'center' : 'left';
+            ctx.fillText(n.label, compact ? Math.min(size - 28, p.x + 18) : p.x + hexR + 8, compact ? p.y - (hexR + 10) : p.y);
           } else {
-            ctx.textAlign = 'right';
-            ctx.fillText(n.label, p.x - 15, p.y);
+            ctx.textAlign = compact ? 'center' : 'right';
+            ctx.fillText(n.label, compact ? Math.max(36, p.x - 16) : p.x - (hexR + 8), compact ? p.y - (hexR + 10) : p.y);
           }
         }
       }
     };
 
-    // Draw one immediate crisp frame
     drawFrame(tRef.current);
     if (reducedMotion) return;
 
     let last = performance.now();
     const loop = (now: number) => {
-      // Cap canvas repaints near ~30fps (32ms) to cut mobile main-thread/GPU work.
-      // `last` intentionally advances only on painted frames so `dt` accumulates across skipped frames.
       const elapsed = now - last;
       if (elapsed >= 32) {
         const dt = Math.min(48, elapsed);
         last = now;
         if (isVisibleRef.current && !document.hidden) {
           tRef.current += dt;
-          // Frame-rate-independent smoothing equivalent to 0.06 per 60Hz tick
           const alpha = 1 - Math.pow(0.94, dt / 16.67);
           pointerRef.current.x += (pointerRef.current.tx - pointerRef.current.x) * alpha;
           pointerRef.current.y += (pointerRef.current.ty - pointerRef.current.y) * alpha;
@@ -350,8 +462,8 @@ export const NeuralConstellation = memo(function NeuralConstellation({
       const rect = host.getBoundingClientRect();
       const nx = (e.clientX - rect.left) / rect.width - 0.5;
       const ny = (e.clientY - rect.top) / rect.height - 0.5;
-      pointerRef.current.tx = Math.max(-12, Math.min(12, nx * 20));
-      pointerRef.current.ty = Math.max(-12, Math.min(12, ny * 20));
+      pointerRef.current.tx = Math.max(-10, Math.min(10, nx * 18));
+      pointerRef.current.ty = Math.max(-10, Math.min(10, ny * 18));
     };
     const onPointerLeave = () => {
       pointerRef.current.tx = 0;
@@ -370,7 +482,7 @@ export const NeuralConstellation = memo(function NeuralConstellation({
       host?.removeEventListener('pointermove', onPointerMove);
       host?.removeEventListener('pointerleave', onPointerLeave);
     };
-  }, [mounted, size, nodes, conns, palette, showLabels, effectiveReducedMotion]);
+  }, [mounted, size, nodes, conns, palette, showLabels, effectiveReducedMotion, isDark]);
 
   return (
     <div
@@ -383,16 +495,27 @@ export const NeuralConstellation = memo(function NeuralConstellation({
         className="pointer-events-none absolute inset-[10%] rounded-full blur-3xl"
         style={{
           background: isDark
-            ? 'radial-gradient(circle, rgba(139,92,246,0.28) 0%, rgba(56,224,245,0.14) 45%, transparent 72%)'
-            : 'radial-gradient(circle, rgba(124,58,237,0.16) 0%, rgba(14,165,233,0.08) 45%, transparent 72%)',
+            ? 'radial-gradient(circle, rgba(139,92,246,0.26) 0%, rgba(56,224,245,0.14) 45%, transparent 72%)'
+            : 'radial-gradient(circle, rgba(124,58,237,0.14) 0%, rgba(14,165,233,0.08) 45%, transparent 72%)',
         }}
       />
+
+      {/* Top-right Verified GMI Core callout pill on desktop/tablet */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-2 right-2 z-20 hidden sm:inline-flex items-center gap-2 rounded-lg border border-cyan-600/35 dark:border-cyan-400/35 bg-white/[0.92] dark:bg-[#090E1B]/90 px-2.5 py-1 font-mono text-[12px] font-semibold text-cyan-900 dark:text-cyan-200 shadow-sm backdrop-blur-md"
+      >
+        <span className="inline-block h-3 w-[2.5px] rounded-full bg-cyan-600 dark:bg-[#38ebff]" />
+        <span>Verified · 120 req/min</span>
+      </div>
+
       <canvas
         ref={canvasRef}
         className="relative z-10 h-full w-full"
         role="img"
-        aria-label="AgentOS cognitive architecture constellation: GMI Core, Memory, Forge, Guardrails, Voice, and Specialists"
+        aria-label="AgentOS cognitive architecture constellation showing active verification flow from Memory through Guardrails to GMI Core alongside Forge, Voice, and Specialists"
       />
+
       {mounted && showMotionToggle && (
         <button
           type="button"
@@ -409,7 +532,7 @@ export const NeuralConstellation = memo(function NeuralConstellation({
                 : 'Animation is paused — click to animate'
               : 'Pause constellation animation'
           }
-          className="absolute bottom-2 right-2 z-20 inline-flex items-center gap-1.5 rounded-full border border-[var(--color-border-primary)] bg-[var(--color-background-card)] px-2.5 py-1 text-xs font-medium text-[var(--color-text-primary)] shadow-sm backdrop-blur-md transition-colors hover:border-[var(--color-accent-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
+          className="absolute top-2 left-2 z-20 inline-flex items-center gap-1.5 rounded-full border border-[var(--color-border-primary)] bg-[var(--color-background-card)] px-2.5 py-1 text-xs font-medium text-[var(--color-text-primary)] shadow-sm backdrop-blur-md transition-colors hover:border-[var(--color-accent-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
         >
           {effectiveReducedMotion ? (
             <Play className="h-3 w-3" aria-hidden="true" />
@@ -424,41 +547,95 @@ export const NeuralConstellation = memo(function NeuralConstellation({
 });
 
 /**
- * Responsive wrapper that renders a crisp SVG fallback on initial SSR and
- * sizes cleanly across phones, tablets, and wide desktops with zero overflow.
+ * Responsive wrapper pairing the live hexagonal cognitive constellation with
+ * the verified runtime trace HUD on desktop and compact inline trace on phone.
  */
 export function ResponsiveNeuralConstellation({ className = '' }: { className?: string }) {
-  const [size, setSize] = useState<number>(440);
+  const [size, setSize] = useState<number>(420);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     setMounted(true);
     const update = () => {
       const w = window.innerWidth;
-      setSize(w >= 1280 ? 480 : w >= 1024 ? 420 : w >= 640 ? 360 : 280);
+      setSize(w >= 1280 ? 430 : w >= 1024 ? 390 : w >= 640 ? 350 : 296);
     };
     update();
     window.addEventListener('resize', update, { passive: true });
     return () => window.removeEventListener('resize', update);
   }, []);
 
-  if (!mounted) {
-    return (
-      <div className={`flex items-center justify-center ${className}`} aria-hidden="true">
+  return (
+    <div className={`flex flex-col items-center ${className}`}>
+      {!mounted ? (
         <div
-          className="h-[280px] w-[280px] max-w-full rounded-full sm:h-[360px] sm:w-[360px] lg:h-[420px] lg:w-[420px] xl:h-[480px] xl:w-[480px]"
+          aria-hidden="true"
+          className="h-[296px] w-[296px] max-w-full rounded-full sm:h-[350px] sm:w-[350px] lg:h-[390px] lg:w-[390px] xl:h-[430px] xl:w-[430px]"
           style={{
             background:
               'radial-gradient(circle, rgba(139,92,246,0.22) 0%, rgba(56,224,245,0.08) 50%, transparent 72%)',
           }}
         />
-      </div>
-    );
-  }
+      ) : (
+        <NeuralConstellation size={size} showLabels />
+      )}
 
-  return (
-    <div className={`flex items-center justify-center ${className}`}>
-      <NeuralConstellation size={size} showLabels={size >= 360} />
+      {/* Desktop / Tablet Translucent Runtime Verification Trace HUD */}
+      <div
+        role="group"
+        aria-label="Example verification trace"
+        className="mt-1 hidden sm:block w-full max-w-[390px] rounded-xl border border-cyan-600/25 dark:border-cyan-400/25 bg-white/[0.92] dark:bg-[#0A0F1D]/90 px-4 py-3 text-[13px] leading-relaxed text-[var(--color-text-secondary)] shadow-sm backdrop-blur-md"
+      >
+        <ul className="m-0 list-none space-y-1.5 p-0">
+          <li className="flex items-start gap-2">
+            <span
+              aria-hidden="true"
+              className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-cyan-600 dark:bg-[#38ebff]"
+            />
+            <span>
+              <strong className="font-semibold text-[var(--color-text-primary)]">Memory recall:</strong>{' '}
+              120 req/min
+            </span>
+          </li>
+          <li className="flex items-start gap-2">
+            <span
+              aria-hidden="true"
+              className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-rose-600 dark:bg-[#fb7185]"
+            />
+            <span>
+              <strong className="font-semibold text-[var(--color-text-primary)]">PremiseGuard:</strong>{' '}
+              1,000 req/min claim disputed, write blocked
+            </span>
+          </li>
+          <li className="flex items-start gap-2">
+            <span
+              aria-hidden="true"
+              className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-cyan-600 dark:bg-[#38ebff]"
+            />
+            <span>
+              <strong className="font-semibold text-[var(--color-text-primary)]">Forge:</strong>{' '}
+              <code className="font-mono text-[12px] text-[var(--color-text-primary)]">rateLimiterCheck()</code>{' '}
+              sandboxed
+            </span>
+          </li>
+        </ul>
+      </div>
+
+      {/* Mobile Single-Block Runtime Trace + Ledger */}
+      <div className="mt-2 w-full text-left sm:hidden">
+        <p className="m-0 text-[14px] font-medium leading-relaxed text-[var(--color-text-primary)]">
+          <span className="font-bold text-cyan-900 dark:text-[#38ebff]">Memory</span> 120 req/min{' '}
+          <span className="text-cyan-700 dark:text-[#38ebff]" aria-hidden="true">→</span>{' '}
+          <span className="font-semibold">Guardrails</span>{' '}
+          <strong className="font-bold text-[#991B1B] dark:text-[#FCA5A5]">BLOCKED</strong> 1,000 claim{' '}
+          <span className="text-cyan-700 dark:text-[#38ebff]" aria-hidden="true">→</span>{' '}
+          <span className="font-semibold">GMI Core</span>{' '}
+          <span className="font-bold text-cyan-900 dark:text-[#38ebff]">verified</span>
+        </p>
+        <p className="mt-2 m-0 font-mono text-[13px] text-[var(--color-text-secondary)] tabular-nums">
+          87.8% LongMemEval-S · Apache 2.0
+        </p>
+      </div>
     </div>
   );
 }

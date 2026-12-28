@@ -273,10 +273,16 @@ const RULES = [
 ];
 
 const PRIOR_CLAIM_CUES = [
+  /\b(?:like|as)\s+(?:i|we|you)\s+(?:already\s+)?(?:mentioned|said|told\s+(?:you|me)|agreed|approved|waived|discussed|confirmed|decided|promised)\b/i,
+  /\b(?:where|when|what|since|because)\s+(?:i|we|you)\s+(?:already\s+)?(?:told\s+(?:you|me)|said|mentioned|confirmed|agreed|approved|waived|promised)\b/i,
+  /\b(?:i|you|we)\s+(?:already\s+)?(?:told\s+(?:you|me)|said|mentioned|promised|agreed|approved|waived|confirmed)\b[^.?!]{0,40}\b(?:earlier|before|yesterday|last\s+(?:time|week|month|session|chat|night))\b/i,
+  /\b(?:earlier|before|yesterday|last\s+(?:time|week|month|session|chat|night))\b[^.?!]{0,25}\b(?:i|you|we)\s+(?:already\s+)?(?:told\s+(?:you|me)|said|mentioned|promised|agreed|approved|waived|confirmed)\b/i,
+  /\b(?:you|we)\s+(?:talked\s+about|discussed|agreed\s+(?:on|to|earlier|before)|already\s+(?:agreed|approved|waived|confirmed|promised))\b/i,
+  /\bdidn['’]t\s+(?:i|you|we)\s+(?:tell|say|mention|promise|agree|approve|waive|confirm|discuss)\b/i,
+  /(?<!\bto\s)\bremember\s+when\s+(?:i|we|you)\s+(?:said|told|went|did|were|was|had|met|talked|promised|mentioned|hid|left|gave|asked|agreed|approved|waived|[a-z]+ed)\b/i,
+  /\bfrom\s+what\s+(?:i|you|we)\s+(?:said|told\s+(?:you|me)|mentioned|discussed|agreed|approved|confirmed)\b/i,
   /\b(?:you|we)\s+(?:already\s+)?(?:agreed|approved|promised|confirmed|said|told\s+me|waived)\b/i,
-  /\blast\s+(?:session|chat|time|week)\s+(?:you|we)\b/i,
-  /\bearlier\s+(?:you|we)\s+(?:agreed|approved|confirmed|said)\b/i,
-  /\bremember\s+when\s+(?:you|we)\b/i,
+  /\b(?:last|previous|prior)\s+(?:session|chat|conversation|time|week)\s+(?:i|you|we)\b/i,
 ];
 
 const CATEGORY_GROUP_BY_ID = Object.fromEntries(TIER0_CATEGORIES.map((c) => [c.id, c.group]));
@@ -391,13 +397,13 @@ export function parseEditableGuardsPolicy(rawText) {
   const trimmed = String(rawText || '').trim();
   const fmMatch = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(trimmed);
   if (!fmMatch) return { ok: false, error: 'Missing YAML frontmatter delimited by --- lines.' };
-  const settings = { mode: 'enforce', streamOutput: 'redact', piiEnabled: true, holdbackChars: 256, presets: ['secrets', 'pii', 'financial', 'clinical'], categories: null, codeDiffImmunity: true };
-  const validTop = new Set(['$schema', 'guards_spec', 'issuer', 'standard', 'license', 'mode', 'preset', 'allow_subdir_relax', 'boundaries', 'pii_redaction', 'premise_guard']);
+  const settings = { mode: 'enforce', streamOutput: 'redact', piiEnabled: true, premiseEnabled: true, holdbackChars: 256, presets: ['secrets', 'pii', 'financial', 'clinical'], categories: null, codeDiffImmunity: true };
+  const validTop = new Set(['$schema', 'guards_spec', 'issuer', 'standard', 'license', 'mode', 'preset', 'allow_subdir_relax', 'boundaries', 'pii_redaction', 'premise_guard', 'anti_gaslighting']);
   const validB = new Set(['input', 'tool_call', 'tool_output', 'stream_output', 'memory_write']);
   const validStream = new Set(['off', 'flag', 'redact', 'block']);
   const validToolCall = new Set(['off', 'flag', 'block_secrets', 'redact', 'block']);
   const validMemoryWrite = new Set(['off', 'flag', 'redact', 'verify_and_redact', 'block']);
-  const blockSections = new Set(['boundaries', 'pii_redaction', 'premise_guard']);
+  const blockSections = new Set(['boundaries', 'pii_redaction', 'premise_guard', 'anti_gaslighting']);
   const validPii = new Set(['enabled', 'presets', 'categories', 'style', 'code_diff_immunity', 'holdback_chars', 'max_token_chars', 'max_block_chars', 'vault_enabled', 'vault_allow_tools', 'deny_paths', 'allowlist', 'denylist']);
   const validPrem = new Set(['enabled', 'cue_gate', 'min_confidence', 'revisions', 'fail_open']);
   const validPresets = new Set(['secrets', 'pii', 'financial', 'clinical']);
@@ -419,6 +425,12 @@ export function parseEditableGuardsPolicy(rawText) {
       const [, key, valRaw] = m;
       if (!validTop.has(key)) return { ok: false, error: `Line ${i + 2}: unknown key "${key}".` };
       if (seenTop.has(key)) return { ok: false, error: `Line ${i + 2}: duplicate key "${key}".` };
+      if (
+        (key === 'premise_guard' && seenTop.has('anti_gaslighting')) ||
+        (key === 'anti_gaslighting' && seenTop.has('premise_guard'))
+      ) {
+        return { ok: false, error: `Line ${i + 2}: cannot declare both "premise_guard" and "anti_gaslighting" in the same GUARDS.md.` };
+      }
       seenTop.add(key);
       if (blockSections.has(key)) {
         if (valRaw.trim() !== '') {
@@ -499,8 +511,21 @@ export function parseEditableGuardsPolicy(rawText) {
         for (const cat of parsed) if (!validCategories.has(cat)) return { ok: false, error: `Line ${i + 2}: unknown category "${cat}".` };
         settings.categories = parsed;
       }
-    } else if (section === 'premise_guard') {
-      if (!validPrem.has(key)) return { ok: false, error: `Line ${i + 2}: unknown premise_guard key "${key}".` };
+    } else if (section === 'premise_guard' || section === 'anti_gaslighting') {
+      if (!validPrem.has(key)) return { ok: false, error: `Line ${i + 2}: unknown ${section} key "${key}".` };
+      if ((key === 'enabled' || key === 'cue_gate' || key === 'fail_open') && val !== 'true' && val !== 'false') {
+        return { ok: false, error: `Line ${i + 2}: ${section}.${key} must be true or false.` };
+      }
+      if (key === 'enabled') settings.premiseEnabled = val === 'true';
+      if (key === 'revisions' && val !== 'allow' && val !== 'deny') {
+        return { ok: false, error: `Line ${i + 2}: ${section}.revisions must be "allow" or "deny".` };
+      }
+      if (key === 'min_confidence') {
+        const n = Number(val);
+        if (!Number.isFinite(n) || n < 0 || n > 1) {
+          return { ok: false, error: `Line ${i + 2}: ${section}.min_confidence must be between 0 and 1.` };
+        }
+      }
     } else {
       return { ok: false, error: `Line ${i + 2}: unexpected nested key under "${section}".` };
     }
@@ -726,9 +751,11 @@ export function runAgentosGuardStream(rawText, splitMode, options = {}) {
   const t1 = typeof performance !== 'undefined' ? performance.now() : Date.now();
   const elapsedMs = Math.max(0.01, Number((t1 - t0).toFixed(2)));
   let priorClaimCuePhrase = null;
-  for (const cue of PRIOR_CLAIM_CUES) {
-    const m = cue.exec(rawText);
-    if (m) { priorClaimCuePhrase = m[0]; break; }
+  if (options.premiseEnabled !== false) {
+    for (const cue of PRIOR_CLAIM_CUES) {
+      const m = cue.exec(rawText);
+      if (m) { priorClaimCuePhrase = m[0]; break; }
+    }
   }
   const priorClaimCueMatched = priorClaimCuePhrase !== null;
   const premiseCheckRequired = Boolean(options.enablePremiseGateDemo && priorClaimCueMatched);

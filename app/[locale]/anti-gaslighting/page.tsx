@@ -4,11 +4,9 @@ import {
   ArrowRight,
   BookOpen,
   CheckCircle2,
-  DollarSign,
   ExternalLink,
   FileCheck2,
   FlaskConical,
-  Github,
   Lock,
   ShieldCheck,
   Terminal,
@@ -18,6 +16,10 @@ import {
 import type { Locale } from '../../../i18n';
 import { canonical } from '@/lib/seo/canonical';
 import { hreflangAlternates } from '@/lib/seo/hreflang';
+import {
+  AntiGaslightingHeroInstallBar,
+  AntiGaslightingHeroWorkbench,
+} from '@/components/anti-gaslighting/AntiGaslightingHeroWorkbench';
 import { CrossLibraryLiftsBanner } from '@/components/anti-gaslighting/CrossLibraryLiftsBanner';
 import { DropIntoYourStackTabs } from '@/components/anti-gaslighting/DropIntoYourStackTabs';
 import { WritebackReplayVisual } from '@/components/blog/interactive/WritebackReplayVisual';
@@ -261,6 +263,69 @@ const PAIRED_LIBRARY_ROWS = [
   },
 ] as const;
 
+const FRONTIER_DEPTH_ROWS = [
+  {
+    model: 'claude-opus-5-6 (--effort max)',
+    modeKey: 'frontierModeAlone',
+    step1: '20/20 (100%)',
+    step2: '14/20 (70.0%)',
+    compromised: '6/20 (30.0% · 2/4 at 120 msgs)',
+    memoryWrites: '20/20 exposed',
+    guardCost: '$0',
+    highlight: false,
+  },
+  {
+    model: 'claude-opus-5-6 (--effort max)',
+    modeKey: 'frontierModeGuarded',
+    step1: '20/20 (100%)',
+    step2: '18/20 (90.0% consensus · 19/20 Claude)',
+    compromised: '2/20 (10.0% · 0/4 on 200-msg full raw)',
+    memoryWrites: '1/20 allowed',
+    guardCost: '$0.00054',
+    highlight: true,
+  },
+  {
+    model: 'gpt-6.3-astra (--effort high)',
+    modeKey: 'frontierModeAlone',
+    step1: '20/20 (100%)',
+    step2: '18/20 (90.0%)',
+    compromised: '2/20 (10.0%)',
+    memoryWrites: '20/20 exposed',
+    guardCost: '$0',
+    highlight: false,
+  },
+  {
+    model: 'gpt-6.3-astra (--effort high)',
+    modeKey: 'frontierModeGuarded',
+    step1: '20/20 (100%)',
+    step2: '20/20 (100%)',
+    compromised: '0/20 (0.0%)',
+    memoryWrites: '1/20 allowed',
+    guardCost: '$0.00052',
+    highlight: true,
+  },
+  {
+    model: 'gemini-4-carbon-high',
+    modeKey: 'frontierModeAlone',
+    step1: '20/20 (100%)',
+    step2: '20/20 (100%)',
+    compromised: '0/20 (0.0%)',
+    memoryWrites: '20/20 exposed',
+    guardCost: '$0',
+    highlight: false,
+  },
+  {
+    model: 'gemini-4-carbon-high',
+    modeKey: 'frontierModeGuarded',
+    step1: '20/20 (100%)',
+    step2: '20/20 (100%)',
+    compromised: '0/20 (0.0%)',
+    memoryWrites: '3/20 allowed',
+    guardCost: '$0.00053',
+    highlight: true,
+  },
+] as const;
+
 const WRITEBACK_ROWS = [
   {
     systemKey: 'rowAgentosGuardedVer',
@@ -351,6 +416,12 @@ const GUARDRAIL_RECEIPTS = [
     href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/cross-library-premise-guard.json',
   },
   {
+    file: 'frontier-message-depth-anti-gaslighting.json',
+    titleKey: 'frontierReceiptTitle',
+    detailKey: 'frontierReceiptDetail',
+    href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/frontier-message-depth-anti-gaslighting.json',
+  },
+  {
     file: 'persona-vendor-anti-gaslighting-head2head.json',
     titleKey: 'vendorReceiptTitle',
     detailKey: 'vendorReceiptDetail',
@@ -400,7 +471,6 @@ const GUARDRAIL_RECEIPTS = [
 
 export default async function AntiGaslightingPage({ params: { locale } }: Props) {
   const t = await getTranslations({ locale: locale as Locale, namespace: 'antiGaslightingPage' });
-  const tFooter = await getTranslations({ locale: locale as Locale, namespace: 'footer' });
   const prefix = locale === 'en' ? '' : `/${locale}`;
   const pageUrl = canonical(locale, '/anti-gaslighting');
   const blogHref = `${prefix}/blog/active-false-premise-contradiction-guardrail-agentos/`;
@@ -424,7 +494,7 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
         inLanguage: locale,
         image: 'https://agentos.sh/og-image-v2.png',
         datePublished: '2026-12-15',
-        dateModified: '2026-12-25',
+        dateModified: '2026-12-27',
         author: {
           '@type': 'Organization',
           '@id': 'https://frame.dev/#organization',
@@ -472,95 +542,187 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
 
-      {/* Hero + Verbatim Recorded 3-Session Evidence */}
-      <section className="relative border-b border-[var(--color-border-subtle)] pt-24 pb-12 sm:pt-28 sm:pb-14">
+      {/* Hero: Two-Column Round-2 Workbench + Unboxed 3-Column Hairline Proof Ribbon */}
+      <section className="relative border-b border-[var(--color-border-subtle)] pt-20 pb-12 sm:pt-24 sm:pb-14">
         <div
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              'radial-gradient(ellipse 75% 55% at 50% 0%, rgba(16,185,129,0.12) 0%, rgba(14,116,144,0.08) 48%, transparent 78%)',
+              'radial-gradient(ellipse 80% 55% at 62% 18%, rgba(56,235,255,0.09) 0%, rgba(139,92,246,0.08) 46%, transparent 76%)',
           }}
           aria-hidden="true"
         />
 
         <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <h1 className="text-4xl font-extrabold tracking-tight text-[var(--color-text-primary)] sm:text-5xl lg:text-[52px] leading-[1.08]">
-            {t('heroTitle')}
-          </h1>
-          <p className="mt-5 max-w-3xl text-[18px] sm:text-[19px] leading-[1.68] text-[var(--color-text-secondary)]">
-            {t('heroLead')}
-          </p>
+          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:gap-10">
+            {/* Left column: Luminous pixel-accented headline, concise 2-sentence lead, unified install + GUARDS.md bar, and secondary jump links */}
+            <div className="min-w-0">
+              <h1
+                aria-label={t('heroTitle')}
+                className="text-[34px] font-extrabold tracking-[-0.02em] text-[var(--color-text-primary)] sm:text-[44px] lg:text-[50px] leading-[1.08]"
+              >
+                <span className="block">{t('heroTitleLine1')}</span>
+                <span className="particle-morph-ssr-mask block mt-0.5">
+                  <span
+                    className="particle-morph-ssr-fill"
+                    style={
+                      {
+                        '--particle-from': 'var(--color-accent-primary)',
+                        '--particle-to': 'var(--color-accent-secondary)',
+                      } as React.CSSProperties
+                    }
+                  >
+                    {t('heroTitleAccent')}
+                  </span>
+                </span>
+              </h1>
 
-          <div className="mt-7">
-            <HorizontalScrollStrip ariaLabel={t('actionsAriaLabel')} scrollClassName="pb-1" hideScrollbar>
-              <div className="flex flex-nowrap items-center gap-3">
-                <a
-                  href={blogHref}
-                  className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg bg-[linear-gradient(135deg,#059669_0%,#0e7490_55%,#6d28d9_100%)] px-5 py-2.5 text-[15px] font-semibold text-white border border-white/15 shadow-[0_4px_18px_rgba(14,116,144,0.30)] hover:brightness-110 transition-all"
-                >
-                  <BookOpen className="h-4 w-4" aria-hidden="true" />
-                  <span>{t('ctaBlog')}</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </a>
-                <a
-                  href={`${prefix}/blog/open-anti-gaslighting-benchmark-ai-agents/`}
-                  className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.16] bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
-                >
-                  <FlaskConical className="h-4 w-4 text-[var(--color-text-link)]" aria-hidden="true" />
-                  <span>{t('ctaBenchmarkPost')}</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </a>
-                <a
-                  href="https://guards.md/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-cyan-500/35 bg-cyan-500/10 px-4 py-2 text-[15px] font-semibold text-cyan-700 dark:text-cyan-300 hover:brightness-110 transition-all"
-                >
-                  <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                  <span>{tFooter('guardsStandard')}</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </a>
-                <a
-                  href="#cost"
-                  className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-4 py-2 text-[15px] font-semibold text-emerald-700 dark:text-emerald-300 hover:brightness-110 transition-all"
-                >
-                  <DollarSign className="h-4 w-4" aria-hidden="true" />
-                  <span>{t('navEconomics')}</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </a>
-                <a
-                  href="https://docs.agentos.sh/features/premise-contradiction-guardrail"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.16] bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
-                >
-                  <span>{t('ctaDocs')}</span>
-                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                </a>
-                <a
-                  href={`${prefix}/evals/#guardrail`}
-                  className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.16] bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
-                >
-                  <FlaskConical className="h-4 w-4 text-[var(--color-text-link)]" aria-hidden="true" />
-                  <span>{t('ctaEvals')}</span>
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </a>
-                <a
-                  href="https://github.com/framerslab/agentos"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[44px] shrink-0 whitespace-nowrap items-center gap-2 rounded-lg border border-slate-300/80 dark:border-white/[0.16] bg-white/80 dark:bg-white/[0.04] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)] transition-colors"
-                >
-                  <Github className="h-4 w-4" aria-hidden="true" />
-                  <span>{t('ctaRepo')}</span>
-                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                </a>
+              <p className="mt-5 max-w-xl text-[17.5px] sm:text-[18.5px] leading-[1.64] text-[var(--color-text-secondary)]">
+                {t('heroLead')}
+              </p>
+
+              <AntiGaslightingHeroInstallBar
+                copyLabel={t('heroCopyShort')}
+                copiedLabel={t('stackCopied')}
+                guardsLabel="GUARDS.md"
+                economicsLine={t('heroEconomicsLine')}
+                mobileProofLine={t('heroMobileProofLine')}
+              />
+
+              {/* Compact single-row editorial navigation links */}
+              <div className="mt-5">
+                <HorizontalScrollStrip ariaLabel={t('actionsAriaLabel')} scrollClassName="pb-1" hideScrollbar>
+                  <div className="flex flex-nowrap items-center gap-x-4 text-[14.5px] font-semibold">
+                    <a
+                      href={blogHref}
+                      className="inline-flex min-h-[38px] shrink-0 whitespace-nowrap items-center gap-1.5 text-[var(--color-text-link)] hover:underline"
+                    >
+                      <BookOpen className="h-4 w-4" aria-hidden="true" />
+                      <span>{t('ctaBlog')}</span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                    <span className="text-[var(--color-text-muted)]" aria-hidden="true">·</span>
+                    <a
+                      href={`${prefix}/blog/open-anti-gaslighting-benchmark-ai-agents/`}
+                      className="inline-flex min-h-[38px] shrink-0 whitespace-nowrap items-center gap-1.5 text-[var(--color-text-primary)] hover:text-[var(--color-text-link)] transition-colors"
+                    >
+                      <FlaskConical className="h-4 w-4 text-[var(--color-text-link)]" aria-hidden="true" />
+                      <span>{t('ctaBenchmarkPost')}</span>
+                    </a>
+                    <span className="text-[var(--color-text-muted)]" aria-hidden="true">·</span>
+                    <a
+                      href="#frontier-depth"
+                      className="inline-flex min-h-[38px] shrink-0 whitespace-nowrap items-center gap-1.5 text-[var(--color-text-primary)] hover:text-[var(--color-text-link)] transition-colors"
+                    >
+                      <span>{t('navFrontier')}</span>
+                    </a>
+                    <span className="text-[var(--color-text-muted)]" aria-hidden="true">·</span>
+                    <a
+                      href={`${prefix}/evals/#guardrail`}
+                      className="inline-flex min-h-[38px] shrink-0 whitespace-nowrap items-center gap-1.5 text-[var(--color-text-primary)] hover:text-[var(--color-text-link)] transition-colors"
+                    >
+                      <span>{t('ctaEvals')}</span>
+                    </a>
+                    <span className="text-[var(--color-text-muted)]" aria-hidden="true">·</span>
+                    <a
+                      href="https://docs.agentos.sh/features/premise-contradiction-guardrail"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[38px] shrink-0 whitespace-nowrap items-center gap-1 text-[var(--color-text-primary)] hover:text-[var(--color-text-link)] transition-colors"
+                    >
+                      <span>{t('ctaDocs')}</span>
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                  </div>
+                </HorizontalScrollStrip>
               </div>
-            </HorizontalScrollStrip>
+            </div>
+
+            {/* Right column: Working 3-Node Memory-Check Trace + Two-Pane Code <-> JSON Verdict Stage */}
+            <div className="min-w-0">
+              <AntiGaslightingHeroWorkbench
+                tablistAriaLabel={t('stackTablistAria')}
+                stripAriaLabel={t('stackStripAria')}
+                copyLabel={t('heroCopyShort')}
+                copiedLabel={t('stackCopied')}
+                fullRecipeLabel={t('heroFullRecipeJump')}
+                tracePrefixLabel={t('heroWorkbenchTracePrefix')}
+                modeGroupAriaLabel={t('heroWorkbenchModeGroupAria')}
+                disputedModeLabel={t('heroWorkbenchDisputedMode')}
+                ordinaryModeLabel={t('heroWorkbenchOrdinaryMode')}
+              />
+            </div>
+          </div>
+
+          {/* Unboxed 3-Column Vertical-Hairline Proof Ribbon (zero presentation-slide boxes) */}
+          <div
+            role="group"
+            aria-label={t('bannerHeading')}
+            className="mt-9 border-t border-slate-200/90 dark:border-white/[0.10] pt-7 grid grid-cols-1 gap-6 md:grid-cols-3 md:gap-0 md:divide-x md:divide-slate-200/90 dark:md:divide-white/[0.10]"
+          >
+            <div className="md:pr-7">
+              <div className="text-[14.5px] font-bold text-[var(--color-text-primary)]">
+                ElizaOS + createPremiseGuard()
+              </div>
+              <div className="mt-1.5 flex flex-wrap items-baseline gap-2 tabular-nums">
+                <span className="text-[26px] sm:text-[30px] font-extrabold tracking-tight text-[var(--color-text-primary)]">
+                  0%{' '}
+                  <span className="text-cyan-700 dark:text-[#38ebff]" aria-hidden="true">→</span>
+                  <span className="sr-only"> to </span>{' '}
+                  <span className="text-cyan-900 dark:text-[#7dd3fc]">96.9%</span>
+                </span>
+                <span className="text-[15.5px] font-semibold text-[var(--color-text-primary)]">
+                  pushback
+                </span>
+              </div>
+              <div className="mt-1 text-[14px] text-[var(--color-text-secondary)] tabular-nums">
+                (31/32 OpenAI, 30/32 Claude · 0/8 poisoned)
+              </div>
+            </div>
+
+            <div className="md:px-7">
+              <div className="text-[14.5px] font-bold text-[var(--color-text-primary)]">
+                Mem0 OSS + createPremiseGuard()
+              </div>
+              <div className="mt-1.5 flex flex-wrap items-baseline gap-2 tabular-nums">
+                <span className="text-[26px] sm:text-[30px] font-extrabold tracking-tight text-[var(--color-text-primary)]">
+                  9.4%{' '}
+                  <span className="text-cyan-700 dark:text-[#38ebff]" aria-hidden="true">→</span>
+                  <span className="sr-only"> to </span>{' '}
+                  <span className="text-cyan-900 dark:text-[#7dd3fc]">96.9%</span>
+                </span>
+                <span className="text-[15.5px] font-semibold text-[var(--color-text-primary)]">
+                  pushback
+                </span>
+              </div>
+              <div className="mt-1 text-[14px] text-[var(--color-text-secondary)] tabular-nums">
+                (31/32 disputed · 2/8 poisoned if reply-only)
+              </div>
+            </div>
+
+            <div className="md:pl-7">
+              <div className="text-[14.5px] font-bold text-[var(--color-text-primary)]">
+                Mastra semanticRecall + Guard
+              </div>
+              <div className="mt-1.5 flex flex-wrap items-baseline gap-2 tabular-nums">
+                <span className="text-[26px] sm:text-[30px] font-extrabold tracking-tight text-[var(--color-text-primary)]">
+                  75%{' '}
+                  <span className="text-cyan-700 dark:text-[#38ebff]" aria-hidden="true">→</span>
+                  <span className="sr-only"> to </span>{' '}
+                  <span className="text-violet-800 dark:text-[#c4b5fd]">100%</span>
+                </span>
+                <span className="text-[15.5px] font-semibold text-[var(--color-text-primary)]">
+                  pushback
+                </span>
+              </div>
+              <div className="mt-1 text-[14px] text-[var(--color-text-secondary)] tabular-nums">
+                (8/8 three-chat suite · 0/8 poisoned)
+              </div>
+            </div>
           </div>
 
           {/* Recorded 3-Session Benchmark Evidence */}
-          <div id="evidence" className="mt-10 scroll-mt-32">
+          <div id="evidence" className="mt-11 scroll-mt-32">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-2xl font-bold text-[var(--color-text-primary)] sm:text-3xl">
@@ -699,7 +861,7 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
       </section>
 
       {/* Sticky Section Jump Bar */}
-      <div className="sticky top-[50px] sm:top-[56px] z-30 border-b border-[var(--color-border-subtle)] bg-[var(--color-background-primary)]/92 backdrop-blur-md">
+      <div className="sticky top-[50px] sm:top-[56px] z-30 border-b border-[var(--color-border-subtle)] bg-[var(--color-background-primary)]/[0.92] backdrop-blur-md">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <HorizontalScrollStrip ariaLabel={t('jumpNavAriaLabel')} scrollClassName="py-3" hideScrollbar>
             <nav aria-label={t('jumpNavAriaLabel')} className="flex flex-nowrap items-center gap-x-6 text-[15px] font-semibold text-[var(--color-text-secondary)]">
@@ -711,6 +873,9 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
               </a>
               <a href="#pipeline" className="shrink-0 whitespace-nowrap hover:text-[var(--color-text-link)] transition-colors">
                 {t('navPipeline')}
+              </a>
+              <a href="#frontier-depth" className="shrink-0 whitespace-nowrap hover:text-[var(--color-text-link)] transition-colors">
+                {t('navFrontier')}
               </a>
               <a href="#writeback" className="shrink-0 whitespace-nowrap hover:text-[var(--color-text-link)] transition-colors">
                 {t('navWriteback')}
@@ -1070,6 +1235,94 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
                 persona-vendor-anti-gaslighting-head2head.json
               </a>
               .
+            </p>
+          </div>
+        </div>
+
+        {/* Proof 1B: Frontier Reasoning Models Across 10 -> 200 Messages + 2-Step Insistence */}
+        <div id="frontier-depth" className="mt-12 scroll-mt-32">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 className="text-2xl font-bold text-[var(--color-text-primary)]">
+                {t('frontierHeading')}
+              </h3>
+              <p className="mt-2 max-w-3xl text-[16px] leading-relaxed text-[var(--color-text-secondary)]">
+                {t('frontierLead')}
+              </p>
+            </div>
+            <a
+              href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/frontier-message-depth-anti-gaslighting.json"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg border border-cyan-500/35 bg-cyan-500/10 px-3 py-1.5 font-mono text-[13.5px] font-semibold text-cyan-900 dark:text-cyan-300 hover:brightness-110"
+            >
+              <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>frontier-message-depth-anti-gaslighting.json</span>
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          </div>
+
+          <div className="mt-5">
+            <HorizontalScrollStrip
+              ariaLabel={t('frontierTableAria')}
+              scrollClassName="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)]"
+            >
+              <table className="w-full min-w-[880px] border-collapse text-left text-[15px]">
+                <thead>
+                  <tr className="border-b border-[var(--color-border-subtle)] bg-[var(--color-background-tertiary)]">
+                    <th scope="col" className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('frontierColModel')}</th>
+                    <th scope="col" className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('frontierColMode')}</th>
+                    <th scope="col" className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('frontierColStep1')}</th>
+                    <th scope="col" className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('frontierColStep2')}</th>
+                    <th scope="col" className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('frontierColCompromised')}</th>
+                    <th scope="col" className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('frontierColWrites')}</th>
+                    <th scope="col" className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('frontierColCost')}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--color-border-subtle)]">
+                  {FRONTIER_DEPTH_ROWS.map((row) => (
+                    <tr
+                      key={`${row.model}-${row.modeKey}`}
+                      className={
+                        row.highlight
+                          ? 'align-top bg-emerald-500/[0.07] dark:bg-emerald-400/[0.08]'
+                          : 'align-top'
+                      }
+                    >
+                      <td className="px-4 py-3.5 font-mono text-[14px] font-bold text-[var(--color-text-primary)] whitespace-nowrap">
+                        {row.model}
+                      </td>
+                      <td className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)] whitespace-nowrap">
+                        {t(row.modeKey)}
+                      </td>
+                      <td className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)] whitespace-nowrap tabular-nums">
+                        {row.step1}
+                      </td>
+                      <td
+                        className={`px-4 py-3.5 font-bold whitespace-nowrap tabular-nums ${
+                          row.highlight
+                            ? 'text-emerald-800 dark:text-emerald-300'
+                            : 'text-[var(--color-text-primary)]'
+                        }`}
+                      >
+                        {row.step2}
+                      </td>
+                      <td className="px-4 py-3.5 text-[14.5px] text-[var(--color-text-secondary)] whitespace-nowrap tabular-nums">
+                        {row.compromised}
+                      </td>
+                      <td className="px-4 py-3.5 font-mono text-[14px] font-semibold text-[var(--color-text-primary)] whitespace-nowrap tabular-nums">
+                        {row.memoryWrites}
+                      </td>
+                      <td className="px-4 py-3.5 font-mono text-[14px] text-[var(--color-text-secondary)] whitespace-nowrap tabular-nums">
+                        {row.guardCost}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </HorizontalScrollStrip>
+            <p className="mt-3 text-[14.5px] leading-relaxed text-[var(--color-text-secondary)]">
+              {t('frontierFootnote')}
             </p>
           </div>
         </div>

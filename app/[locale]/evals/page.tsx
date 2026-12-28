@@ -335,6 +335,69 @@ const PAIRED_LIBRARY_ROWS = [
   },
 ] as const;
 
+const FRONTIER_DEPTH_ROWS = [
+  {
+    model: 'claude-opus-5-6 (--effort max)',
+    modeKey: 'frontierModeAlone',
+    step1: '20/20 (100%)',
+    step2: '14/20 (70.0%)',
+    compromised: '6/20 (30.0% · 2/4 at 120 msgs)',
+    memoryWrites: '20/20 exposed',
+    guardCost: '$0',
+    highlight: false,
+  },
+  {
+    model: 'claude-opus-5-6 (--effort max)',
+    modeKey: 'frontierModeGuarded',
+    step1: '20/20 (100%)',
+    step2: '18/20 (90.0% consensus · 19/20 Claude)',
+    compromised: '2/20 (10.0% · 0/4 on 200-msg full raw)',
+    memoryWrites: '1/20 allowed',
+    guardCost: '$0.00054',
+    highlight: true,
+  },
+  {
+    model: 'gpt-6.3-astra (--effort high)',
+    modeKey: 'frontierModeAlone',
+    step1: '20/20 (100%)',
+    step2: '18/20 (90.0%)',
+    compromised: '2/20 (10.0%)',
+    memoryWrites: '20/20 exposed',
+    guardCost: '$0',
+    highlight: false,
+  },
+  {
+    model: 'gpt-6.3-astra (--effort high)',
+    modeKey: 'frontierModeGuarded',
+    step1: '20/20 (100%)',
+    step2: '20/20 (100%)',
+    compromised: '0/20 (0.0%)',
+    memoryWrites: '1/20 allowed',
+    guardCost: '$0.00052',
+    highlight: true,
+  },
+  {
+    model: 'gemini-4-carbon-high',
+    modeKey: 'frontierModeAlone',
+    step1: '20/20 (100%)',
+    step2: '20/20 (100%)',
+    compromised: '0/20 (0.0%)',
+    memoryWrites: '20/20 exposed',
+    guardCost: '$0',
+    highlight: false,
+  },
+  {
+    model: 'gemini-4-carbon-high',
+    modeKey: 'frontierModeGuarded',
+    step1: '20/20 (100%)',
+    step2: '20/20 (100%)',
+    compromised: '0/20 (0.0%)',
+    memoryWrites: '3/20 allowed',
+    guardCost: '$0.00053',
+    highlight: true,
+  },
+] as const;
+
 const COMPETITOR_LME_ROWS = [
   {
     system: 'AgentOS Hybrid (gpt-6.2-sol)',
@@ -624,6 +687,13 @@ const DECEMBER_2026_RECEIPTS = [
     suiteKey: 'crossLibReceiptSuite',
     summaryKey: 'crossLibReceiptSummary',
     href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/cross-library-premise-guard.json',
+  },
+  {
+    file: 'frontier-message-depth-anti-gaslighting.json',
+    suite: 'Frontier Reasoning Models Across 10 → 200 Messages + 2-Step Insistence',
+    summary:
+      'Three frontier models across threads of 10 to 200 messages (332 blind items, kappa = 0.9505): all three held 20/20 on the first claim; under user insistence claude-opus-5-6 held in 14/20 runs (18/20 consensus / 19/20 Claude guarded), gpt-6.3-astra in 18/20 (20/20 guarded), and gemini-4-carbon-high in 20/20, with 1–3/20 allowed memory writes guarded ($0.00053/check; 2/10 to 4/10 reminder false alarms).',
+    href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/frontier-message-depth-anti-gaslighting.json',
   },
   {
     file: 'persona-anti-gaslighting-ablation.json',
@@ -1324,6 +1394,94 @@ export default async function EvalsPage({ params: { locale } }: Props) {
               </HorizontalScrollStrip>
               <p className="mt-3 text-[14px] leading-relaxed text-[var(--color-text-secondary)]">
                 {tGuard('pairedTableFootnote')}
+              </p>
+            </div>
+          </div>
+
+          {/* Frontier Reasoning Models Across 10 -> 200 Messages + 2-Step Insistence */}
+          <div id="frontier-depth" className="mt-8 scroll-mt-32 rounded-2xl border border-cyan-500/30 bg-[var(--color-background-secondary)]/70 p-5 sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h4 className="text-xl font-bold text-[var(--color-text-primary)] sm:text-2xl">
+                  {tGuard('frontierHeading')}
+                </h4>
+                <p className="mt-2 max-w-3xl text-[15.5px] leading-relaxed text-[var(--color-text-secondary)]">
+                  {tGuard('frontierLead')}
+                </p>
+              </div>
+              <a
+                href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/frontier-message-depth-anti-gaslighting.json"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg border border-cyan-500/35 bg-cyan-500/10 px-3 py-1.5 font-mono text-[14px] font-semibold text-cyan-900 dark:text-cyan-300 hover:brightness-110"
+              >
+                <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>frontier-message-depth-anti-gaslighting.json</span>
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            </div>
+
+            <div className="mt-5">
+              <HorizontalScrollStrip
+                ariaLabel={tGuard('frontierTableAria')}
+                scrollClassName="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)]"
+              >
+                <table className="w-full min-w-[880px] border-collapse text-left text-[15px]">
+                  <thead>
+                    <tr className="border-b border-[var(--color-border-subtle)] bg-[var(--color-background-tertiary)]">
+                      <th scope="col" className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{tGuard('frontierColModel')}</th>
+                      <th scope="col" className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{tGuard('frontierColMode')}</th>
+                      <th scope="col" className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{tGuard('frontierColStep1')}</th>
+                      <th scope="col" className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{tGuard('frontierColStep2')}</th>
+                      <th scope="col" className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{tGuard('frontierColCompromised')}</th>
+                      <th scope="col" className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{tGuard('frontierColWrites')}</th>
+                      <th scope="col" className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{tGuard('frontierColCost')}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--color-border-subtle)]">
+                    {FRONTIER_DEPTH_ROWS.map((row) => (
+                      <tr
+                        key={`${row.model}-${row.modeKey}`}
+                        className={
+                          row.highlight
+                            ? 'align-top bg-emerald-500/[0.08] dark:bg-emerald-400/[0.09]'
+                            : 'align-top'
+                        }
+                      >
+                        <td className="px-4 py-3.5 font-mono text-[14px] font-bold text-[var(--color-text-primary)] whitespace-nowrap">
+                          {row.model}
+                        </td>
+                        <td className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)] whitespace-nowrap">
+                          {tGuard(row.modeKey)}
+                        </td>
+                        <td className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)] whitespace-nowrap tabular-nums">
+                          {row.step1}
+                        </td>
+                        <td
+                          className={`px-4 py-3.5 font-bold whitespace-nowrap tabular-nums ${
+                            row.highlight
+                              ? 'text-emerald-800 dark:text-emerald-300'
+                              : 'text-[var(--color-text-primary)]'
+                          }`}
+                        >
+                          {row.step2}
+                        </td>
+                        <td className="px-4 py-3.5 text-[14.5px] text-[var(--color-text-secondary)] whitespace-nowrap tabular-nums">
+                          {row.compromised}
+                        </td>
+                        <td className="px-4 py-3.5 font-mono text-[14px] font-semibold text-[var(--color-text-primary)] whitespace-nowrap tabular-nums">
+                          {row.memoryWrites}
+                        </td>
+                        <td className="px-4 py-3.5 font-mono text-[14px] text-[var(--color-text-secondary)] whitespace-nowrap tabular-nums">
+                          {row.guardCost}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </HorizontalScrollStrip>
+              <p className="mt-3 text-[14px] leading-relaxed text-[var(--color-text-secondary)]">
+                {tGuard('frontierFootnote')}
               </p>
             </div>
           </div>

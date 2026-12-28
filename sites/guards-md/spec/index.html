@@ -66,6 +66,7 @@
           <button type="button" class="nav-arrow" data-nav-prev aria-label="Scroll navigation left">‹</button>
           <nav class="nav-links" data-nav-track aria-label="Primary navigation">
             <a href="/spec/" aria-current="page">Spec</a>
+            <a href="/#templates">Templates</a>
             <a href="/#lifecycle">Lifecycle</a>
             <a href="/#live-diff">Live diff</a>
             <a href="/#catalog">Catalog</a>
@@ -140,7 +141,7 @@
           <li><code>allow_subdir_relax</code> (optional boolean): Default <code>false</code>.</li>
           <li><code>boundaries</code> (object): Actions for <code>input</code>, <code>tool_call</code>, <code>tool_output</code>, <code>stream_output</code>, and <code>memory_write</code>.</li>
           <li><code>pii_redaction</code> (object): <code>enabled</code>, <code>presets</code> (<code>secrets</code>, <code>pii</code>, <code>financial</code>, <code>clinical</code>), <code>style</code> (<code>placeholder</code>, <code>indexed-placeholder</code>, <code>mask</code>, <code>hash</code>, <code>category-tag</code>), <code>code_diff_immunity</code>, <code>holdback_chars</code>, <code>max_token_chars</code>, <code>max_block_chars</code>, <code>vault_enabled</code>, <code>vault_allow_tools</code>, <code>deny_paths</code>, <code>allowlist</code>, and <code>denylist</code>.</li>
-          <li><code>premise_guard</code> (object): <code>enabled</code>, <code>cue_gate</code>, <code>min_confidence</code>, <code>revisions</code>, and <code>fail_open</code>.</li>
+          <li><code>premise_guard</code> (object, default-ON; optional mutually-exclusive alias <code>anti_gaslighting</code> in <code>@framers/agentos</code> and <code>www.guards.md</code>; the <code>guards-md</code> CLI accepts <code>premise_guard</code> as of 1.1.0): <code>enabled</code> (default <code>true</code>), <code>cue_gate</code> (default <code>true</code>, 8 prior-claim phrase families), <code>min_confidence</code> (default <code>0.7</code>), <code>revisions</code> (<code>"allow"</code> default or <code>"deny"</code>), and <code>fail_open</code> (default <code>true</code>, withholds memory write without aborting the turn on verifier failure). Declaring both <code>premise_guard</code> and <code>anti_gaslighting</code> in the same file MUST fail closed.</li>
         </ul>
       </div>
     </section>
@@ -150,7 +151,9 @@
         <h2>3. Boundary Action Orders and Monotonic Inheritance</h2>
         <p class="prose">
           Subdirectory files (such as <code>packages/payments/GUARDS.md</code>) merge with ancestor
-          files up to the repository root. When <code>allow_subdir_relax</code> is <code>false</code>
+          files up to the repository root. Relaxation permission is read strictly from the ancestor
+          (<code>parent.allow_subdir_relax === true</code>); a child file can never grant relaxation
+          to itself or its descendants. When <code>allow_subdir_relax</code> is <code>false</code>
           (default), merging MUST be strictly tightening:
         </p>
         <ul class="plain-list">
@@ -161,6 +164,7 @@
           <li><code>deny_paths</code>, <code>denylist</code>, and <code>presets</code>: Set union of parent and child.</li>
           <li><code>allowlist</code> and <code>vault_allow_tools</code>: Set intersection of parent and child.</li>
           <li><code>holdback_chars</code>, <code>max_token_chars</code>, and <code>max_block_chars</code>: Maximum of parent and child.</li>
+          <li><code>premise_guard</code> / <code>anti_gaslighting</code>: Normalized to one canonical policy form before merging; <code>enabled</code> (<code>false &lt; true</code>), <code>cue_gate</code> (<code>true &lt; false</code>), <code>min_confidence</code> (minimum of parent and child), <code>revisions</code> (<code>allow &lt; deny</code>), and <code>fail_open</code> (<code>true &lt; false</code>).</li>
           <li><code>allow_subdir_relax</code>: Logical AND of parent and child.</li>
         </ul>
       </div>

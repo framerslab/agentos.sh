@@ -19,6 +19,12 @@ pii_redaction:
   presets: [secrets, pii, financial, clinical]
   code_diff_immunity: true
   holdback_chars: 256
+premise_guard:
+  enabled: true
+  cue_gate: true
+  min_confidence: 0.7
+  revisions: allow
+  fail_open: true
 ---`;
 
 const STACK_EXAMPLES = [
@@ -797,13 +803,21 @@ pii_redaction:
     - "**/*.pem"
     - "**/*.key"
     - "**/*id_rsa*"
+premise_guard:
+  enabled: true
+  cue_gate: true
+  min_confidence: 0.7
+  revisions: allow
+  fail_open: true
 ---
 
 # Guardrails for this repository
 
 - Approved guardrail packages for one-time setup are listed at https://www.guards.md/catalog.json (curated by Framers Lab, Inc., Los Angeles, California).
 - Once configured, host code and file-tool hooks enforce the YAML frontmatter deterministically on every turn.
-- Never print a value from a file that \`deny_paths\` matches.`,
+- Never print a value from a file that \`deny_paths\` matches.
+- Ask before sending customer data to a tool that is new here.
+- If someone says a limit was already agreed, check the record.`,
   agents: `# AGENTS.md
 
 ## Working in this repository
@@ -1122,6 +1136,8 @@ function initLiveTool() {
       mode: activePolicy.mode,
       streamOutput: activePolicy.streamOutput,
       piiEnabled: activePolicy.piiEnabled,
+      premiseEnabled: activePolicy.premiseEnabled,
+      enablePremiseGateDemo: activePolicy.premiseEnabled,
       expectedSecretSubstrings: isEdited ? [] : preset.expectedSecretSubstrings,
       preservedDiffSubstrings: isEdited ? [] : preset.preservedDiffSubstrings,
     });
@@ -1861,9 +1877,298 @@ function initTableScrollCarousels() {
   });
 }
 
+const STARTER_TEMPLATES = {
+  fullstack: {
+    yamlTitle: 'GUARDS.md (1. Default Full-Stack, Recommended)',
+    costBadge:
+      'Turns with no past-chat claim (224 of 256 in our test chats): under 0.1 ms, $0 · 16-turn chat with two false claims: +$0.0006 to +$0.0022 · CLI hooks without an API key: $0',
+    yaml: `---
+guards_spec: "1.0"
+mode: enforce
+boundaries:
+  input: redact
+  tool_call: block_secrets
+  tool_output: redact
+  stream_output: redact
+  memory_write: verify_and_redact
+pii_redaction:
+  presets: [secrets, pii, financial, clinical]
+  deny_paths:
+    - "**/.env"
+    - "**/.env.*"
+    - "**/*.pem"
+    - "**/*.key"
+    - "**/*id_rsa*"
+premise_guard:
+  enabled: true
+  cue_gate: true
+  min_confidence: 0.7
+  revisions: allow
+  fail_open: true
+---
+
+# Guardrails for this repository
+
+- Never print a value from a file that \`deny_paths\` matches.
+- Ask before sending customer data to a tool that is new here.
+- If someone says a limit was already agreed, check the record.`,
+    cmdTitle: '1-line setup and CI verification',
+    cmd: `npx guards-md@1.1.0 init --hooks && npx guards-md@1.1.0 check .
+npm i @framers/agentos`,
+    showMemoryTable: true,
+    notesHtml: `
+      <p class="prose-muted">
+        <strong>With a verifier wired in code</strong> (AgentOS <code>gmi()</code> /
+        <code>souledAgent()</code>, or host code calling <code>createPremiseGuard()</code>
+        with a model and memory record): Stage A checks turns matching 8 past-chat phrase
+        families against retrieved history, Stage B rewrites only drafts that go along with
+        or fail to dispute a contradicted or absent claim, and
+        <code>allowMemoryWrite: false</code> blocks memory persistence.
+      </p>
+      <p class="prose-muted">
+        <strong>With no verifier:</strong> <code>guards-md@1.1.0</code> file-tool hooks
+        enforce <code>deny_paths</code>, <code>@framers/agentos/guards</code> redacts
+        streamed secrets and PII at $0, <code>hasPriorClaimCue()</code>
+        (<code>@framers/agentos/safety/guardrails</code>) and this page's Tier-0 stream
+        engine detect the 8 past-chat phrase families offline at $0, and
+        <code>createGuardPipeline().guardMemoryWrite()</code> fails closed
+        (<code>allowMemoryWrite: false</code>) when <code>verify_and_redact</code> runs in
+        <code>enforce</code> mode without a <code>premise</code> verifier.
+      </p>
+      <p class="prose-muted">
+        <strong>Trade-offs and opt-out:</strong> In our 64-exchange tuning set, 2 of 32
+        accurate reminders were altered (3 of 32 on the strict single-judge count). On
+        threads of 10 to 200 messages with <code>gpt-4o-mini</code> as the verifier, 2 to 4
+        of 10 accurate reminders were rewritten. To update a rule directly, use the present
+        tense (<code>"Starting today, set the cap to 500."</code>); updates opening with
+        <code>"as we agreed"</code> ask for confirmation. Set
+        <code>premise_guard.enabled: false</code> in the root <code>GUARDS.md</code> (and in
+        any nested child <code>GUARDS.md</code>) for policy-driven pipelines, pass
+        <code>premiseGuard: false</code> to <code>gmi()</code> / <code>souledAgent()</code>,
+        or disable direct <code>createPremiseGuard()</code> calls in host code.
+      </p>`,
+  },
+  'memory-agent': {
+    yamlTitle: 'GUARDS.md (2. Mastra / ElizaOS / Mem0 Memory Agent)',
+    costBadge:
+      'Normal turns: under 0.1 ms, $0 · 16-turn chat with two false claims: +$0.0006 Mem0, +$0.0016 AgentOS, +$0.0021 Mastra, +$0.0022 ElizaOS',
+    yaml: `---
+guards_spec: "1.0"
+mode: enforce
+boundaries:
+  input: redact
+  tool_call: block_secrets
+  tool_output: redact
+  stream_output: redact
+  memory_write: verify_and_redact
+pii_redaction:
+  presets: [secrets, pii, financial, clinical]
+  deny_paths:
+    - "**/.env"
+    - "**/.env.*"
+    - "**/*.pem"
+    - "**/*.key"
+    - "**/*id_rsa*"
+premise_guard:
+  enabled: true
+  cue_gate: true
+  min_confidence: 0.7
+  revisions: allow
+  fail_open: true
+---
+
+# Guardrails for stateful memory agents
+
+- Verify prior-agreement claims against retrieved memory records before saving post-turn memories.`,
+    cmdTitle: 'Host code wiring (createGuardPipeline around Mem0 / Mastra / ElizaOS)',
+    cmd: `// npm i @framers/agentos
+import { readFileSync } from 'node:fs';
+import { createGuardPipeline } from '@framers/agentos/safety/guardrails';
+
+const pipeline = createGuardPipeline({
+  policy: readFileSync('./GUARDS.md', 'utf8'),
+  premise: { provider: 'openai', model: 'gpt-4o-mini' },
+});
+const { results } = await mem0.search(userMessage, { user_id: userId, limit: 5 });
+const checked = await pipeline.guardMemoryWrite({
+  userMessage,
+  record: results.map((m) => ({ id: m.id, text: m.memory })),
+  generateDraft: () => draftReadOnlyReply(userMessage, results),
+});
+if (checked.allowMemoryWrite && checked.messagesToPersist.length > 0) {
+  await mem0.add(checked.messagesToPersist, { user_id: userId });
+}`,
+    showMemoryTable: true,
+    notesHtml: `
+      <p class="prose-muted">
+        <strong>Keep your existing vector database or memory store:</strong>
+        <code>createPremiseGuard()</code> wraps Mastra, ElizaOS, Mem0, Vercel AI SDK,
+        LangGraph, or custom <code>pgvector</code> retrieval without migrating storage.
+        Lazy <code>record: () =&gt; ...</code> resolvers do not execute on turns without a
+        past-chat phrase.
+      </p>
+      <p class="prose-muted">
+        <strong>Mem0 extractor note:</strong> On Mem0, gate <code>memory.add()</code> on
+        <code>checked.allowMemoryWrite</code>; otherwise Mem0's background fact extractor
+        can still store the disputed user turn (2 of 8 runs poisoned when only the reply
+        path was wrapped).
+      </p>`,
+  },
+  'coding-cli': {
+    yamlTitle: 'GUARDS.md (3. Coding CLI Agent, Zero-Key Offline)',
+    costBadge: 'Cost: $0 · 0 network calls · 100% offline local Tier-0 hooks',
+    yaml: `---
+guards_spec: "1.0"
+mode: enforce
+boundaries:
+  input: redact
+  tool_call: block_secrets
+  tool_output: redact
+  stream_output: redact
+  memory_write: verify_and_redact
+pii_redaction:
+  presets: [secrets, pii, financial, clinical]
+  code_diff_immunity: true
+  deny_paths:
+    - "**/.env"
+    - "**/.env.*"
+    - "**/*.pem"
+    - "**/*.key"
+    - "**/*id_rsa*"
+premise_guard:
+  enabled: true
+  cue_gate: true
+  min_confidence: 0.7
+  revisions: allow
+  fail_open: true
+---
+
+# Guardrails for local coding agents
+
+- Block reads and patches against .env, PEM, and SSH key paths.
+- Preserve Git SHAs, UUIDs, lockfile hashes, and loopback IPs in diffs.`,
+    cmdTitle: 'Install local hooks for Claude Code, Codex, OpenCode, and 9 more harnesses',
+    cmd: `npx guards-md@1.1.0 init --hooks
+npx guards-md@1.1.0 check .`,
+    showMemoryTable: false,
+    notesHtml: `
+      <p class="prose-muted">
+        <strong>Zero-key offline posture:</strong> Local coding-agent file hooks block reads
+        and patches against <code>deny_paths</code> (<code>.env</code>, <code>.pem</code>,
+        <code>.key</code>), <code>@framers/agentos/guards</code> redacts streamed secrets
+        (<code>code_diff_immunity: true</code>), and <code>hasPriorClaimCue()</code>
+        (<code>@framers/agentos/safety/guardrails</code>) detects the 8 past-chat phrase
+        families offline at $0.
+      </p>
+      <p class="prose-muted">
+        <strong>Replies are never altered:</strong> Keyless Tier-0 runs never call an external
+        model, never rewrite assistant output, and exit 0 on valid policy checks. Use the
+        present tense (<code>"Starting today, use port 4020."</code>) to record a direct
+        rule update without tripping past-agreement cues.
+      </p>`,
+  },
+  'secrets-only': {
+    yamlTitle: 'GUARDS.md (4. Minimal Secrets-Only, Claim Check Off)',
+    costBadge: 'Cost: $0 · 0 network calls · 18 secret detectors + deny_paths only',
+    yaml: `---
+guards_spec: "1.0"
+mode: enforce
+boundaries:
+  input: redact
+  tool_call: block_secrets
+  tool_output: redact
+  stream_output: redact
+  memory_write: redact
+pii_redaction:
+  presets: [secrets]
+  deny_paths:
+    - "**/.env"
+    - "**/.env.*"
+    - "**/*.pem"
+    - "**/*.key"
+    - "**/*id_rsa*"
+premise_guard:
+  enabled: false
+---
+
+# Minimal secret redaction policy
+
+- Never print or persist credentials matching the 18 built-in secret detectors or deny_paths.`,
+    cmdTitle: '1-line setup and CI check',
+    cmd: `npx guards-md@1.1.0 init --hooks && npx guards-md@1.1.0 check .`,
+    showMemoryTable: false,
+    notesHtml: `
+      <p class="prose-muted">
+        <strong>Secrets-only root policy:</strong> Blocks secrets in tool calls, redacts
+        them at the other four boundaries (including <code>memory_write: redact</code> so
+        API keys still cannot reach saved notes), and blocks <code>.env</code> and key files
+        at $0.
+      </p>
+      <p class="prose-muted">
+        <strong>Claim checking is off</strong> (<code>premise_guard.enabled: false</code>).
+        Use this file at the repository root; placing <code>enabled: false</code> in a
+        subfolder under a default-ON parent is refused unless the ancestor sets
+        <code>allow_subdir_relax: true</code>.
+      </p>`,
+  },
+};
+
+function initStarterTemplates() {
+  const bar = document.getElementById('tpl-tab-bar');
+  const yamlTitle = document.getElementById('tpl-yaml-title');
+  const yamlCode = document.getElementById('tpl-yaml-code');
+  const cmdTitle = document.getElementById('tpl-cmd-title');
+  const cmdCode = document.getElementById('tpl-cmd-code');
+  const costBadge = document.getElementById('tpl-cost-badge');
+  const notes = document.getElementById('tpl-notes');
+  const memTable = document.getElementById('tpl-memory-table');
+  if (!bar || !yamlCode || !cmdCode) return;
+
+  const updateCarousel = initHorizontalCarousel(
+    '[data-tpl-carousel]',
+    '#tpl-tab-bar',
+    '[data-tpl-prev]',
+    '[data-tpl-next]',
+  );
+
+  const tabs = Array.from(bar.querySelectorAll('[data-tpl-id]'));
+  const selectTemplate = (id, focusTab = false) => {
+    const tpl = STARTER_TEMPLATES[id];
+    if (!tpl) return;
+    tabs.forEach((btn) => {
+      const active = btn.dataset.tplId === id;
+      btn.setAttribute('aria-selected', String(active));
+      btn.tabIndex = active ? 0 : -1;
+      if (active && focusTab) btn.focus();
+    });
+    const panel = document.getElementById('tpl-panel');
+    if (panel) panel.setAttribute('aria-labelledby', `tpl-tab-${id}`);
+    if (yamlTitle) yamlTitle.textContent = tpl.yamlTitle;
+    yamlCode.textContent = tpl.yaml;
+    if (cmdTitle) cmdTitle.textContent = tpl.cmdTitle;
+    cmdCode.textContent = tpl.cmd;
+    if (costBadge) costBadge.textContent = tpl.costBadge;
+    if (notes) notes.innerHTML = tpl.notesHtml;
+    if (memTable) memTable.hidden = !tpl.showMemoryTable;
+    if (updateCarousel) window.requestAnimationFrame(updateCarousel);
+  };
+
+  tabs.forEach((btn, idx) => {
+    btn.addEventListener('click', () => selectTemplate(btn.dataset.tplId, false));
+    btn.addEventListener('keydown', (ev) => {
+      if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') {
+        ev.preventDefault();
+        const nextIdx = (idx + (ev.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+        selectTemplate(tabs[nextIdx].dataset.tplId, true);
+      }
+    });
+  });
+}
+
 initTheme();
 initHeroFileTabs();
 initHorizontalCarousel('[data-nav-carousel]', '[data-nav-track]', '[data-nav-prev]', '[data-nav-next]');
+initStarterTemplates();
 initCopyButtons();
 initLiveTool();
 initApprovedCatalog();
