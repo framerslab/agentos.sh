@@ -15,12 +15,13 @@
 - [Approved Guardrails Catalog JSON](https://www.guards.md/catalog.json): Framers Lab, Inc. curated catalog of version-pinned, streaming-compatible AI agent guardrail packages (`application/json`).
 - [Raw GUARDS.md Template](https://www.guards.md/GUARDS.md): Apache-2.0 starter policy file served as `text/markdown`.
 - [Raw AGENTS.md Template](https://www.guards.md/AGENTS.md): Companion guidance file for coding agents served as `text/markdown`.
-- [JSON Schema (Draft 2020-12)](https://www.guards.md/schemas/guards-md-v1.schema.json): Strict frontmatter schema for IDE and CI validation.
+- [JSON Schema (Draft 2020-12)](https://www.guards.md/schemas/guards-md-v1.schema.json): Strict frontmatter schema for IDE and CI validation (`guards.policy.schema.json` Draft-07 mirror also served).
+- [Agent Skills Discovery Index](https://www.guards.md/.well-known/skills/index.json): Discoverable skills manifest for `npx skills add framerslab/guards.md`.
 
 ## Open-Source Repository and Reference Implementations
 
-- [Standard Repository (Apache-2.0)](https://github.com/framerslab/guards.md): Specification, JSON Schema, 42 conformance fixtures (`conformance/guards-md-v1/fixtures.json`), Python 3.11+ stdlib module (`packages/guards-md-py`), zero-dependency npm CLI (`npx guards-md` and `@framers/guards-md`, `packages/guards-cli`), and composite GitHub Action (`packages/guards-action`).
-- [TypeScript Reference Runtime (`@framers/agentos`)](https://docs.agentos.sh/guards): Reference `createGuardPipeline()`, `guardStream()`, `createPiiGuard()`, `parseGuardsPolicy()`, and `createPremiseGuard()` implementation.
+- [Standard Repository (Apache-2.0)](https://github.com/framerslab/guards.md): Specification, JSON Schemas, 42 conformance fixtures (`conformance/guards-md-v1/fixtures.json`), unscoped zero-dependency npm packages (`create-guards`, `guards-md`, `guards-core`, `guards-sdk`, `mcp-guards`, `guards-cli`), Python 3.9+ stdlib CLI and module (`packages/guards-md-py`), 12-agent hook installer, and composite GitHub Action (`uses: framerslab/guards.md@v1`).
+- [Optional AgentOS Cognitive-Memory Bindings (`@framers/agentos`)](https://docs.agentos.sh/guards): Optional `createPremiseGuard()` memory-write verification and 4-tier session-vault bindings.
 - [Streaming Split-Chunk Engineering Article](https://agentos.sh/blog/streaming-secret-redaction-split-chunks-guards-md/): Benchmark analysis, TypeScript `TransformStream` example, and two detector bugs caught during conformance testing.
 
 ## Verified CI Benchmark Receipts

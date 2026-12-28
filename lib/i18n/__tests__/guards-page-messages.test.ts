@@ -180,6 +180,10 @@ describe('guardsPage i18n parity, hygiene, and browser Tier-0 streaming engine',
     const parsedBad = parseEditableGuardsPolicy(badYaml);
     expect(parsedBad.ok).toBe(false);
 
+    const schemaYaml =
+      '---\n$schema: https://www.guards.md/schemas/guards-md-v1.schema.json\nguards_spec: "1.0"\nmode: enforce\n---';
+    expect(parseEditableGuardsPolicy(schemaYaml).ok).toBe(true);
+
     const diffPreset = buildDemoPresets()[0]!;
     expect(diffPreset.sampleInput.length).toBeGreaterThan(1200);
     const r16 = runAgentosGuardStream(diffPreset.sampleInput, '16-char', {
