@@ -2003,8 +2003,8 @@ export default async function EvalsPage({ params: { locale } }: Props) {
           </div>
 
           {/* Matched 4-Library LoCoMo Head-to-Head & Judge-FPR Audit (text-embedding-3-small) */}
-          <div id="locomo" className="mt-10 scroll-mt-32 rounded-2xl border border-cyan-500/30 bg-[var(--color-background-card)]/85 p-5 sm:p-6">
-            <div className="flex flex-wrap items-center justify-between gap-3">
+          <div id="locomo" className="mt-10 scroll-mt-32">
+            <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h3 className="text-2xl font-bold text-[var(--color-text-primary)]">
                   {t('locomoHeading')}
@@ -2030,15 +2030,15 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                 ariaLabel={t('locomoTableAria')}
                 scrollClassName="rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)]"
               >
-                <table className="w-full min-w-[900px] border-collapse text-left text-[15px]">
+                <table className="w-full min-w-[860px] border-collapse text-left text-[14.5px]">
                   <thead>
                     <tr className="border-b border-[var(--color-border-subtle)] bg-[var(--color-background-tertiary)]">
-                      <th scope="col" className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('locomoColSystem')}</th>
-                      <th scope="col" className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('locomoColAccuracy')}</th>
-                      <th scope="col" className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('compColCi')}</th>
-                      <th scope="col" className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('locomoColIngest')}</th>
-                      <th scope="col" className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('locomoColSpeedCost')}</th>
-                      <th scope="col" className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)]">{t('locomoColProfile')}</th>
+                      <th scope="col" className="w-[22%] min-w-[180px] px-3.5 py-3 font-semibold text-[var(--color-text-primary)]">{t('locomoColSystem')}</th>
+                      <th scope="col" className="w-[12%] px-3 py-3 font-semibold text-[var(--color-text-primary)] whitespace-nowrap">{t('locomoColAccuracy')}</th>
+                      <th scope="col" className="w-[13%] px-3 py-3 font-semibold text-[var(--color-text-primary)] whitespace-nowrap">{t('compColCi')}</th>
+                      <th scope="col" className="w-[12%] min-w-[100px] px-3 py-3 font-semibold text-[var(--color-text-primary)]">{t('locomoColIngest')}</th>
+                      <th scope="col" className="w-[14%] min-w-[115px] px-3 py-3 font-semibold text-[var(--color-text-primary)]">{t('locomoColSpeedCost')}</th>
+                      <th scope="col" className="w-[27%] min-w-[240px] px-3.5 py-3 font-semibold text-[var(--color-text-primary)]">{t('locomoColProfile')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--color-border-subtle)]">
@@ -2051,23 +2051,23 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                             : 'align-top'
                         }
                       >
-                        <td className="px-4 py-3.5 font-bold text-[var(--color-text-primary)]">
+                        <td className="px-3.5 py-3 font-bold leading-snug text-[var(--color-text-primary)]">
                           {t(row.systemKey)}
                         </td>
-                        <td className="px-4 py-3.5 whitespace-nowrap tabular-nums">
+                        <td className="px-3 py-3 whitespace-nowrap tabular-nums">
                           <span className="font-bold text-[var(--color-text-primary)]">{row.accuracy}</span>{' '}
                           <span className="text-[14px] text-[var(--color-text-secondary)]">({row.cases})</span>
                         </td>
-                        <td className="px-4 py-3.5 font-mono text-[14px] text-[var(--color-text-secondary)] whitespace-nowrap tabular-nums">
+                        <td className="px-3 py-3 font-mono text-[14px] text-[var(--color-text-secondary)] whitespace-nowrap tabular-nums">
                           {row.wilsonCi}
                         </td>
-                        <td className="px-4 py-3.5 font-mono text-[14px] text-[var(--color-text-primary)] whitespace-nowrap tabular-nums">
+                        <td className="px-3 py-3 font-mono text-[14px] leading-snug text-[var(--color-text-primary)] tabular-nums">
                           {t(row.ingestKey)}
                         </td>
-                        <td className="px-4 py-3.5 font-mono text-[14px] text-[var(--color-text-primary)] whitespace-nowrap tabular-nums">
+                        <td className="px-3 py-3 font-mono text-[14px] leading-snug text-[var(--color-text-primary)] tabular-nums">
                           {t(row.speedCostKey)}
                         </td>
-                        <td className="px-4 py-3.5 text-[14.5px] text-[var(--color-text-secondary)]">
+                        <td className="px-3.5 py-3 text-[14px] leading-snug text-[var(--color-text-secondary)]">
                           {t(row.noteKey)}
                         </td>
                       </tr>
