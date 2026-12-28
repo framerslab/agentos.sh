@@ -8,11 +8,20 @@
   "catalog_url": "https://www.guards.md/catalog.json",
   "updated_at": "2026-12-28",
   "eligibility_policy": {
+    "applies_to": "packages",
     "open_source_only": true,
     "accepted_licenses": ["Apache-2.0", "MIT", "BSD-2-Clause", "BSD-3-Clause", "ISC"],
     "public_download_links_required": true,
     "private_signups_or_waitlists_allowed": false,
     "conformance_vectors_required": 42
+  },
+  "complementary_tools_policy": {
+    "applies_to": "complementary_tools",
+    "open_source_only": true,
+    "accepted_licenses": ["Apache-2.0", "MIT", "BSD-2-Clause", "BSD-3-Clause", "ISC", "LGPL-2.0-or-later"],
+    "public_download_links_required": true,
+    "private_signups_or_waitlists_allowed": false,
+    "parses_guards_md_natively": false
   },
   "lifecycle": {
     "phase_1_setup": "One-time repository setup reviewed by a human maintainer. npx guards-md init (or npm create guards) runs directly with zero prior installation, inspects existing .gitignore, AGENTS.md, CLAUDE.md, and .mcp.json signals read-only, and writes only GUARDS.md by default (--link-agents-md is an explicit fenced opt-in; --hooks installs integrations for detected coding agents, defaulting to Claude Code, Codex, and OpenCode when no agent config exists yet). Every package in this catalog is open-source with a public repository and direct public download link.",
@@ -288,7 +297,7 @@
       "adjacent_layer": "Local NLP and named-entity recognition for person names and entities in free-text prose",
       "addresses_documented_limit": "free_text_pii_ner",
       "download_url": "https://github.com/data-privacy-stack/presidio/archive/refs/tags/2.2.366.tar.gz",
-      "pairing_command": "pip install presidio-analyzer presidio-anonymizer"
+      "pairing_command": "pip install presidio-analyzer==2.2.366 presidio-anonymizer==2.2.366"
     },
     {
       "id": "gitleaks-git-history",
@@ -342,10 +351,10 @@
       "open_source": true,
       "requires_signup": false,
       "parses_guards_md_natively": false,
-      "adjacent_layer": "Linux unprivileged mount-namespace process sandbox isolating deny_paths from child shell scripts",
+      "adjacent_layer": "Linux unprivileged mount-namespace sandbox masking $HOME and an existing $PWD/.env file from child processes",
       "addresses_documented_limit": "unrestricted_shell_execution",
       "download_url": "https://github.com/containers/bubblewrap/releases/download/v0.13.1/bubblewrap-0.13.1.tar.xz",
-      "pairing_command": "bwrap --ro-bind / / --tmpfs \"$PWD/.env\" -- node agent.js"
+      "pairing_command": "bwrap --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --tmpfs \"$HOME\" --bind \"$PWD\" \"$PWD\" --ro-bind /dev/null \"$PWD/.env\" -- node agent.js"
     }
   ]
 }

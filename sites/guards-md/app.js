@@ -526,7 +526,7 @@ const COMPLEMENTARY_TOOLS = [
     downloadUrl: 'https://github.com/data-privacy-stack/presidio/archive/refs/tags/2.2.366.tar.gz',
     downloadLabel: '.tar.gz',
     repoUrl: 'https://github.com/data-privacy-stack/presidio',
-    command: 'pip install presidio-analyzer presidio-anonymizer',
+    command: 'pip install presidio-analyzer==2.2.366 presidio-anonymizer==2.2.366',
   },
   {
     id: 'gitleaks-git-history',
@@ -564,13 +564,13 @@ const COMPLEMENTARY_TOOLS = [
   {
     id: 'bubblewrap-linux-sandbox',
     name: 'Bubblewrap 0.13.1',
-    license: 'LGPL-2.0+',
+    license: 'LGPL-2.0-or-later',
     href: 'https://github.com/containers/bubblewrap',
-    layer: 'Linux unprivileged mount-namespace process sandbox isolating deny_paths from child shell scripts',
+    layer: 'Linux unprivileged mount-namespace sandbox masking $HOME and an existing $PWD/.env file from child processes',
     downloadUrl: 'https://github.com/containers/bubblewrap/releases/download/v0.13.1/bubblewrap-0.13.1.tar.xz',
     downloadLabel: '.tar.xz',
     repoUrl: 'https://github.com/containers/bubblewrap',
-    command: 'bwrap --ro-bind / / --tmpfs "$PWD/.env" -- node agent.js',
+    command: 'bwrap --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --tmpfs "$HOME" --bind "$PWD" "$PWD" --ro-bind /dev/null "$PWD/.env" -- node agent.js',
   },
 ];
 
