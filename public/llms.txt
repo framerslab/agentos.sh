@@ -31,6 +31,7 @@
 - [AgentOS on LongMemEval: 85.6% on S, 70.2% on M](https://agentos.sh/blog/agentos-memory-sota-longmemeval/)
 - [Memory Benchmark Transparency Audit](https://agentos.sh/blog/memory-benchmark-transparency-audit/)
 - [Paracosm: A structured world-model engine for LLM agent swarms](https://agentos.sh/blog/paracosm-launch/)
+- [Testing a chatbot with simulated users who come back](https://agentos.sh/blog/digital-twins-as-an-evaluation-instrument/)
 - [AgentOS vs LangGraph vs CrewAI vs Mastra vs VoltAgent](https://agentos.sh/blog/agentos-vs-langgraph-vs-crewai/)
 - [Adaptive vs. Emergent Intelligence](https://agentos.sh/blog/adaptive-vs-emergent/)
 - [Build a TypeScript AI Agent Runtime in 5 Minutes](https://agentos.sh/blog/build-typescript-ai-agent-5-minutes/)
