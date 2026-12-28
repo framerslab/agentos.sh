@@ -479,10 +479,10 @@ const APPROVED_CATALOG = [
     name: 'guards-md@1.1.0 (Python)',
     href: 'https://github.com/framerslab/guards.md/tree/main/packages/guards-md-py',
     runtime: 'Python >= 3.9 standard-library CLI and stream runtime (0 pip dependencies)',
-    downloadUrl: 'https://github.com/framerslab/guards.md/archive/refs/tags/v1.1.0.tar.gz',
+    downloadUrl: 'https://github.com/framerslab/guards.md/archive/4da639b18a28296408e661f1784d58817114c6e8.tar.gz',
     downloadLabel: '.tar.gz',
     repoUrl: 'https://github.com/framerslab/guards.md/tree/main/packages/guards-md-py',
-    install: 'pip install "guards-md @ git+https://github.com/framerslab/guards.md@v1.1.0#subdirectory=packages/guards-md-py"',
+    install: 'pip install "guards-md @ git+https://github.com/framerslab/guards.md@4da639b18a28296408e661f1784d58817114c6e8#subdirectory=packages/guards-md-py"',
   },
   {
     id: 'guards-github-action',
@@ -566,11 +566,11 @@ const COMPLEMENTARY_TOOLS = [
     name: 'Bubblewrap 0.13.1',
     license: 'LGPL-2.0-or-later',
     href: 'https://github.com/containers/bubblewrap',
-    layer: 'Linux unprivileged mount-namespace sandbox masking $HOME and an existing $PWD/.env file from child processes',
+    layer: 'Linux unprivileged mount-namespace sandbox mounting only explicit system libraries and ./src into /workspace so $HOME and unmounted workspace secret files (.env*, *.pem, *.key) remain absent from the child filesystem',
     downloadUrl: 'https://github.com/containers/bubblewrap/releases/download/v0.13.1/bubblewrap-0.13.1.tar.xz',
     downloadLabel: '.tar.xz',
     repoUrl: 'https://github.com/containers/bubblewrap',
-    command: 'bwrap --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --tmpfs "$HOME" --bind "$PWD" "$PWD" --ro-bind /dev/null "$PWD/.env" -- node agent.js',
+    command: 'bwrap --unshare-all --share-net --ro-bind /usr /usr --ro-bind-try /bin /bin --ro-bind-try /lib /lib --ro-bind-try /lib64 /lib64 --ro-bind-try /etc /etc --dev /dev --proc /proc --tmpfs /tmp --bind ./src /workspace/src --ro-bind ./package.json /workspace/package.json --chdir /workspace -- node src/agent.js',
   },
 ];
 

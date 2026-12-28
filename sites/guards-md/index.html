@@ -7,22 +7,22 @@
   <meta name="description" content="GUARDS.md is an open Markdown format for AI agent guardrails. One YAML header sets denied file paths and redaction rules for prompts, tool calls, streams, and memory." />
   <link rel="canonical" href="https://www.guards.md/" />
   <meta name="google-site-verification" content="mHQBocaH71_vYcxRvJ3ERNNkni7GjzT1dUwiFEzPsCs" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261228e" />
-  <link rel="icon" href="/favicon.ico?v=20261228e" sizes="48x48" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=20261228e" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261228e" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261228f" />
+  <link rel="icon" href="/favicon.ico?v=20261228f" sizes="48x48" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=20261228f" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261228f" />
   <meta property="og:site_name" content="GUARDS.md" />
-  <meta property="og:image" content="https://www.guards.md/og-image.png?v=20261228e" />
+  <meta property="og:image" content="https://www.guards.md/og-image.png?v=20261228f" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:image" content="https://www.guards.md/og-image.png?v=20261228e" />
+  <meta name="twitter:image" content="https://www.guards.md/og-image.png?v=20261228f" />
   <meta property="og:title" content="GUARDS.md: An Open Format for AI Agent Guardrails" />
   <meta property="og:description" content="GUARDS.md is an open Markdown format for AI agent guardrails. One YAML header sets denied file paths and redaction rules for prompts, tool calls, streams, and memory." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.guards.md/" />
-  <script src="/theme-init.js?v=20261228e"></script>
-  <link rel="stylesheet" href="/styles.css?v=20261228e" />
+  <script src="/theme-init.js?v=20261228f"></script>
+  <link rel="stylesheet" href="/styles.css?v=20261228f" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -166,8 +166,7 @@
 
           <p class="hero-note">
             Global unscoped packages on Node.js 18 or later (no <code>@framers</code> scope and no
-            prior install needed). Both <code>npm create guards</code> (alias
-            <code>npm init guards</code>) and <code>npx guards-md init</code> download the
+            prior install needed). <code>npm create guards</code> (aliases <code>npm create guard</code> and <code>npm create guardrails-md</code>) and <code>npx guards-md init</code> (aliases <code>npx guards-cli</code> and <code>npx guardrails-md</code>) download the
             zero-dependency CLI to the npm cache, run it immediately, and write
             <code>GUARDS.md</code>. Add <code>--hooks</code> to install coding-agent path hooks, or
             run <code>npm install guards-sdk</code> for in-app streaming checks. See the
@@ -476,8 +475,8 @@ Never print a value from a denied path.</pre>
               <tr>
                 <th scope="row" class="mono-cell"><a href="https://github.com/framerslab/guards.md/tree/main/packages/guards-md-py" target="_blank" rel="noopener noreferrer"><strong>guards-md@1.1.0 (Python)</strong></a></th>
                 <td>Python &gt;= 3.9 standard-library CLI and stream runtime (0 pip dependencies)</td>
-                <td class="mono-cell"><a href="https://github.com/framerslab/guards.md/archive/refs/tags/v1.1.0.tar.gz" target="_blank" rel="noopener noreferrer">.tar.gz</a> · <a href="https://github.com/framerslab/guards.md/tree/main/packages/guards-md-py" target="_blank" rel="noopener noreferrer">GitHub</a></td>
-                <td class="mono-cell cmd-cell"><code id="cat-cmd-guards-md-python">pip install &quot;guards-md @ git+https://github.com/framerslab/guards.md@v1.1.0#subdirectory=packages/guards-md-py&quot;</code></td>
+                <td class="mono-cell"><a href="https://github.com/framerslab/guards.md/archive/4da639b18a28296408e661f1784d58817114c6e8.tar.gz" target="_blank" rel="noopener noreferrer">.tar.gz</a> · <a href="https://github.com/framerslab/guards.md/tree/main/packages/guards-md-py" target="_blank" rel="noopener noreferrer">GitHub</a></td>
+                <td class="mono-cell cmd-cell"><code id="cat-cmd-guards-md-python">pip install &quot;guards-md @ git+https://github.com/framerslab/guards.md@4da639b18a28296408e661f1784d58817114c6e8#subdirectory=packages/guards-md-py&quot;</code></td>
                 <td><button type="button" class="plain-btn" data-cat-copy="guards-md-python">Copy</button></td>
               </tr>
               <tr>
@@ -555,9 +554,9 @@ Never print a value from a denied path.</pre>
               </tr>
               <tr>
                 <th scope="row" class="mono-cell"><a href="https://github.com/containers/bubblewrap" target="_blank" rel="noopener noreferrer"><strong>Bubblewrap 0.13.1</strong></a> · LGPL-2.0-or-later</th>
-                <td>Linux unprivileged mount-namespace sandbox masking $HOME and an existing $PWD/.env file from child processes</td>
+                <td>Linux unprivileged mount-namespace sandbox mounting only explicit system libraries and ./src into /workspace so $HOME and unmounted workspace secret files (.env*, *.pem, *.key) remain absent from the child filesystem</td>
                 <td class="mono-cell"><a href="https://github.com/containers/bubblewrap/releases/download/v0.13.1/bubblewrap-0.13.1.tar.xz" target="_blank" rel="noopener noreferrer">.tar.xz</a> · <a href="https://github.com/containers/bubblewrap" target="_blank" rel="noopener noreferrer">GitHub</a></td>
-                <td class="mono-cell cmd-cell"><code id="comp-cmd-bubblewrap-linux-sandbox">bwrap --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --tmpfs &quot;$HOME&quot; --bind &quot;$PWD&quot; &quot;$PWD&quot; --ro-bind /dev/null &quot;$PWD/.env&quot; -- node agent.js</code></td>
+                <td class="mono-cell cmd-cell"><code id="comp-cmd-bubblewrap-linux-sandbox">bwrap --unshare-all --share-net --ro-bind /usr /usr --ro-bind-try /bin /bin --ro-bind-try /lib /lib --ro-bind-try /lib64 /lib64 --ro-bind-try /etc /etc --dev /dev --proc /proc --tmpfs /tmp --bind ./src /workspace/src --ro-bind ./package.json /workspace/package.json --chdir /workspace -- node src/agent.js</code></td>
                 <td><button type="button" class="plain-btn" data-comp-copy="bubblewrap-linux-sandbox">Copy</button></td>
               </tr>
             </tbody>
@@ -709,6 +708,6 @@ export async function* streamGuardedReply(userPrompt: string) {
     </div>
   </footer>
 
-  <script type="module" src="/app.js?v=20261228e"></script>
+  <script type="module" src="/app.js?v=20261228f"></script>
 </body>
 </html>
