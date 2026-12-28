@@ -30,6 +30,10 @@ The agentos.sh zone is on **Cloudflare Free plan**, which prohibits the
 with `ends_with`, `starts_with` and `eq`, and rule 6 builds its target with
 `concat()` and `substring()`.
 
+Every rule runs on `agentos.sh` and `www.agentos.sh` alone. The zone also serves
+`paracosm.agentos.sh`, which has pages of its own under `/docs/`, and a rule
+that names no host would take them too. The script adds the host to each rule.
+
 | # | Description | Match | Target |
 |---|---|---|---|
 | 1 | paracosm-2026-overview rename | path ends with `paracosm-2026-overview` (any locale prefix) | `https://agentos.sh/blog/paracosm-launch/` |
@@ -62,8 +66,8 @@ Free plan allows 10 rules total; the script defines 6. Avoid adding rules that n
 
 ## After deploying
 
-1. Verify the curls printed at the end of the script all show ✓ with 301
-   responses. The `/docs-generated/` check requires the exact target
+1. Verify the curls printed at the end of the script all show ✓. Each redirect
+   answers 301, and a Paracosm docs page answers 200. The `/docs-generated/` check requires the exact target
    `https://docs.agentos.sh/api`; the others check that the target contains
    the expected text.
 2. In Google Search Console → Indexing → Pages → click **Not found (404)** →

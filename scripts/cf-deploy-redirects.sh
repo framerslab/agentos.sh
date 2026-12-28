@@ -86,7 +86,7 @@ dynamic_redirect = lambda expr: {
     }
 }
 
-print(json.dumps({
+ruleset = {
     "name": "agentos.sh redirects",
     "description": "Managed by scripts/cf-deploy-redirects.sh",
     "kind": "zone",
@@ -149,7 +149,16 @@ print(json.dumps({
             ),
         },
     ],
-}))
+}
+
+# The zone also serves other hosts: paracosm.agentos.sh has pages of its own
+# under /docs/. A rule that names no host runs on all of them, so each rule
+# here is held to the site it is for.
+SITE = '(http.host eq "agentos.sh" or http.host eq "www.agentos.sh")'
+for rule in ruleset["rules"]:
+    rule["expression"] = f'({SITE} and {rule["expression"]})'
+
+print(json.dumps(ruleset))
 PY
 )
 
@@ -212,6 +221,21 @@ verify() {
     fails=$((fails + 1))
   fi
 }
+# verify_untouched <url>
+# Passes when <url>, a page of another host in the zone, answers 200: no rule
+# here has taken it.
+verify_untouched() {
+  local url="$1"
+  local r=$(curl -sI "$url")
+  local s=$(echo "$r" | head -1 | awk '{print $2}')
+  local loc=$(echo "$r" | grep -i '^location:' | head -1 | tr -d '\r' | awk '{print $2}')
+  if [[ "$s" == "200" ]]; then
+    printf "  ✓ %s answers 200\n" "$url"
+  else
+    printf "  ✗ %s  status=%s loc=%s (expected 200)\n" "$url" "$s" "$loc"
+    fails=$((fails + 1))
+  fi
+}
 verify "https://agentos.sh/blog/paracosm-2026-overview"                            "agentos.sh/blog/paracosm-launch"
 verify "https://agentos.sh/en/blog/paracosm-2026-overview/"                        "agentos.sh/blog/paracosm-launch"
 verify "https://agentos.sh/blog/cognitive-memory-beyond-rag"                       "agentos.sh/blog/"
@@ -227,6 +251,8 @@ verify "https://agentos.sh/en/guards/"                                          
 verify "https://agentos.sh/en/about"                                               "agentos.sh/about"
 verify "https://agentos.sh/en/features/"                                           "agentos.sh/features/"
 verify "https://agentos.sh/en/"                                                    "agentos.sh/"
+verify "https://www.agentos.sh/docs/getting-started"                               "docs.agentos.sh"
+verify_untouched "https://paracosm.agentos.sh/docs/modules.html"
 
 if [[ "$fails" -gt 0 ]]; then
   echo "✗ $fails verification(s) failed" >&2
