@@ -532,7 +532,7 @@ return applyFixedReducer(tier0, verdict);                  // emits zero-secret 
           <table class="ruled-table">
             <thead>
               <tr>
-                <th scope="col"><button type="button" class="sort-btn" data-cat-sort="name">Approved package <span class="sort-glyph">↑</span></button></th>
+                <th scope="col"><button type="button" class="sort-btn" data-cat-sort="name">Approved package <span class="sort-glyph">↕</span></button></th>
                 <th scope="col"><button type="button" class="sort-btn" data-cat-sort="runtime">Runtime <span class="sort-glyph">↕</span></button></th>
                 <th scope="col"><button type="button" class="sort-btn" data-cat-sort="modes">Streaming modes <span class="sort-glyph">↕</span></button></th>
                 <th scope="col">Pinned install / CI usage</th>
@@ -544,63 +544,63 @@ return applyFixedReducer(tier0, verdict);                  // emits zero-secret 
                 <td class="mono-cell"><a href="https://www.npmjs.com/package/create-guards" target="_blank" rel="noopener noreferrer"><strong>create-guards@1.1.0</strong></a></td>
                 <td>Node.js &gt;= 18 repo initializer (npm, pnpm, bun create; 0 dependencies)</td>
                 <td>Assembled policy &amp; read-only repo discovery</td>
-                <td class="mono-cell"><code id="cat-cmd-create-guards-initializer">npm create guards@1.1.0</code></td>
+                <td class="mono-cell cmd-cell"><code id="cat-cmd-create-guards-initializer">npm create guards@1.1.0</code></td>
                 <td><button type="button" class="plain-btn" data-cat-copy="create-guards-initializer">Copy</button></td>
               </tr>
               <tr>
                 <td class="mono-cell"><a href="https://www.npmjs.com/package/guards-md" target="_blank" rel="noopener noreferrer"><strong>guards-md@1.1.0 (alias: guards-cli)</strong></a></td>
                 <td>Node.js &gt;= 18 CLI, 12-agent hook manager &amp; Web Streams runtime (0 dependencies)</td>
                 <td>All 3 modes (chunk + frame + post-stream commit tee)</td>
-                <td class="mono-cell"><code id="cat-cmd-guards-md-cli">npx guards-md@1.1.0 init --hooks</code></td>
+                <td class="mono-cell cmd-cell"><code id="cat-cmd-guards-md-cli">npx guards-md@1.1.0 init --hooks</code></td>
                 <td><button type="button" class="plain-btn" data-cat-copy="guards-md-cli">Copy</button></td>
               </tr>
               <tr>
                 <td class="mono-cell"><a href="https://www.npmjs.com/package/guards-core" target="_blank" rel="noopener noreferrer"><strong>guards-core@1.1.0</strong></a></td>
                 <td>Cloudflare Workers, Vercel Edge, Deno, Bun, Browser &amp; Node (zero node:* imports)</td>
                 <td>All 3 modes (chunk + frame + post-stream commit tee)</td>
-                <td class="mono-cell"><code id="cat-cmd-guards-core-edge">npm install --save-exact --ignore-scripts guards-core@1.1.0</code></td>
+                <td class="mono-cell cmd-cell"><code id="cat-cmd-guards-core-edge">npm install --save-exact --ignore-scripts guards-core@1.1.0</code></td>
                 <td><button type="button" class="plain-btn" data-cat-copy="guards-core-edge">Copy</button></td>
               </tr>
               <tr>
                 <td class="mono-cell"><a href="https://www.npmjs.com/package/guards-sdk" target="_blank" rel="noopener noreferrer"><strong>guards-sdk@1.1.0</strong></a></td>
                 <td>Five-boundary pipeline &amp; drop-in createGuardedFetch SSE wrapper</td>
                 <td>All 3 modes (chunk + frame + post-stream commit tee)</td>
-                <td class="mono-cell"><code id="cat-cmd-guards-sdk-pipeline">npm install --save-exact --ignore-scripts guards-sdk@1.1.0</code></td>
+                <td class="mono-cell cmd-cell"><code id="cat-cmd-guards-sdk-pipeline">npm install --save-exact --ignore-scripts guards-sdk@1.1.0</code></td>
                 <td><button type="button" class="plain-btn" data-cat-copy="guards-sdk-pipeline">Copy</button></td>
               </tr>
               <tr>
                 <td class="mono-cell"><a href="https://www.npmjs.com/package/mcp-guards" target="_blank" rel="noopener noreferrer"><strong>mcp-guards@1.1.0</strong></a></td>
                 <td>Node.js &gt;= 18 stdio JSON-RPC 2.0 MCP firewall proxy &amp; policy server</td>
                 <td>Assembled MCP tool &amp; resource frame gate</td>
-                <td class="mono-cell"><code id="cat-cmd-mcp-guards-firewall">npm install --save-exact --ignore-scripts mcp-guards@1.1.0</code></td>
+                <td class="mono-cell cmd-cell"><code id="cat-cmd-mcp-guards-firewall">npm install --save-exact --ignore-scripts mcp-guards@1.1.0</code></td>
                 <td><button type="button" class="plain-btn" data-cat-copy="mcp-guards-firewall">Copy</button></td>
               </tr>
               <tr>
                 <td class="mono-cell"><a href="https://github.com/framerslab/guards.md/tree/main/packages/guards-md-py" target="_blank" rel="noopener noreferrer"><strong>guards-md (Python 3.9+ stdlib)@1.1.0</strong></a></td>
                 <td>Python &gt;= 3.9 CLI &amp; runtime (0 third-party dependencies)</td>
                 <td>Sliding-window chunk + assembled frame gate</td>
-                <td class="mono-cell"><code id="cat-cmd-guards-md-python">pip install &quot;guards-md @ git+https://github.com/framerslab/guards.md@v1.1.0#subdirectory=packages/guards-md-py&quot;</code></td>
+                <td class="mono-cell cmd-cell"><code id="cat-cmd-guards-md-python">pip install &quot;guards-md @ git+https://github.com/framerslab/guards.md@v1.1.0#subdirectory=packages/guards-md-py&quot;</code></td>
                 <td><button type="button" class="plain-btn" data-cat-copy="guards-md-python">Copy</button></td>
               </tr>
               <tr>
                 <td class="mono-cell"><a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer"><strong>framerslab/guards.md@v1</strong></a></td>
                 <td>GitHub Actions CI composite gate</td>
                 <td>Assembled policy &amp; monotonic subdir gate</td>
-                <td class="mono-cell"><code id="cat-cmd-guards-github-action">uses: framerslab/guards.md@v1</code></td>
+                <td class="mono-cell cmd-cell"><code id="cat-cmd-guards-github-action">uses: framerslab/guards.md@v1</code></td>
                 <td><button type="button" class="plain-btn" data-cat-copy="guards-github-action">Copy</button></td>
               </tr>
               <tr>
                 <td class="mono-cell"><a href="https://www.npmjs.com/package/@framers/agentos" target="_blank" rel="noopener noreferrer"><strong>@framers/agentos@0.24.17 (/safety/guardrails)</strong></a></td>
                 <td>Optional AgentOS cognitive-memory &amp; PremiseGuard runtime bindings</td>
                 <td>All 3 modes (chunk + frame + post-stream commit tee)</td>
-                <td class="mono-cell"><code id="cat-cmd-agentos-safety-guardrails">npm install --save-exact --ignore-scripts @framers/agentos@0.24.17</code></td>
+                <td class="mono-cell cmd-cell"><code id="cat-cmd-agentos-safety-guardrails">npm install --save-exact --ignore-scripts @framers/agentos@0.24.17</code></td>
                 <td><button type="button" class="plain-btn" data-cat-copy="agentos-safety-guardrails">Copy</button></td>
               </tr>
               <tr>
                 <td class="mono-cell"><a href="https://github.com/framerslab/agentos-extensions" target="_blank" rel="noopener noreferrer"><strong>@framers/agentos-ext-pii-redaction@0.3.0</strong></a></td>
                 <td>Optional TypeScript 4-tier PII &amp; session de-tokenization vault</td>
                 <td>Sliding-window chunk + assembled frame gate</td>
-                <td class="mono-cell"><code id="cat-cmd-agentos-ext-pii-redaction">npm install --save-exact --ignore-scripts @framers/agentos-ext-pii-redaction@0.3.0</code></td>
+                <td class="mono-cell cmd-cell"><code id="cat-cmd-agentos-ext-pii-redaction">npm install --save-exact --ignore-scripts @framers/agentos-ext-pii-redaction@0.3.0</code></td>
                 <td><button type="button" class="plain-btn" data-cat-copy="agentos-ext-pii-redaction">Copy</button></td>
               </tr>
             </tbody>

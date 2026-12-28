@@ -534,10 +534,32 @@ h3 {
   min-width: 0;
 }
 
+.table-carousel-bar {
+  display: none;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.table-carousel-bar.visible {
+  display: flex;
+}
+
 .table-scroll {
   width: 100%;
   overflow-x: auto;
   margin-top: 14px;
+}
+
+.table-carousel-bar.visible + .table-scroll {
+  margin-top: 6px;
+}
+
+.mono-cell.cmd-cell {
+  white-space: normal;
+  word-break: break-word;
+  min-width: 220px;
 }
 
 .ruled-table {

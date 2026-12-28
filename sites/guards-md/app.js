@@ -1733,13 +1733,16 @@ function initApprovedCatalog() {
   const tbody = document.getElementById('catalog-table-body');
   const sortBtns = Array.from(document.querySelectorAll('.sort-btn[data-cat-sort]'));
   if (!tbody) return;
-  let sortKey = 'name';
+  let sortKey = 'curated';
   let sortDir = 1;
 
   const render = () => {
-    const rows = [...APPROVED_CATALOG].sort(
-      (a, b) => String(a[sortKey]).localeCompare(String(b[sortKey]), 'en', { sensitivity: 'base' }) * sortDir,
-    );
+    const rows =
+      sortKey === 'curated'
+        ? [...APPROVED_CATALOG]
+        : [...APPROVED_CATALOG].sort(
+            (a, b) => String(a[sortKey]).localeCompare(String(b[sortKey]), 'en', { sensitivity: 'base' }) * sortDir,
+          );
     sortBtns.forEach((btn) => {
       const col = btn.dataset.catSort;
       const th = btn.closest('th');
@@ -1758,7 +1761,7 @@ function initApprovedCatalog() {
         <td class="mono-cell"><a href="${escapeHtml(r.href)}" target="_blank" rel="noopener noreferrer"><strong>${escapeHtml(r.name)}</strong></a></td>
         <td>${escapeHtml(r.runtime)}</td>
         <td>${escapeHtml(r.modes)}</td>
-        <td class="mono-cell"><code id="cat-cmd-${escapeHtml(r.id)}">${escapeHtml(r.install)}</code></td>
+        <td class="mono-cell cmd-cell"><code id="cat-cmd-${escapeHtml(r.id)}">${escapeHtml(r.install)}</code></td>
         <td><button type="button" class="plain-btn" data-cat-copy="${escapeHtml(r.id)}">Copy</button></td>
       </tr>
     `).join('');
@@ -1791,6 +1794,62 @@ function initApprovedCatalog() {
   render();
 }
 
+function initTableScrollCarousels() {
+  document.querySelectorAll('.table-scroll').forEach((track, idx) => {
+    if (track.dataset.carouselBound === '1') return;
+    track.dataset.carouselBound = '1';
+    if (!track.hasAttribute('tabindex')) track.setAttribute('tabindex', '0');
+
+    const bar = document.createElement('div');
+    bar.className = 'table-carousel-bar';
+
+    const prev = document.createElement('button');
+    prev.type = 'button';
+    prev.className = 'nav-arrow visible';
+    prev.textContent = '‹';
+    prev.setAttribute('aria-label', `Scroll table ${idx + 1} left`);
+
+    const next = document.createElement('button');
+    next.type = 'button';
+    next.className = 'nav-arrow visible';
+    next.textContent = '›';
+    next.setAttribute('aria-label', `Scroll table ${idx + 1} right`);
+
+    bar.append(prev, next);
+    track.parentNode.insertBefore(bar, track);
+
+    const update = () => {
+      const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+      const overflow = maxScroll > 2;
+      bar.classList.toggle('visible', overflow);
+      prev.disabled = !overflow || track.scrollLeft <= 2;
+      next.disabled = !overflow || maxScroll - track.scrollLeft <= 2;
+    };
+
+    prev.addEventListener('click', () => track.scrollBy({ left: -240, behavior: 'smooth' }));
+    next.addEventListener('click', () => track.scrollBy({ left: 240, behavior: 'smooth' }));
+    track.addEventListener('keydown', (ev) => {
+      if (ev.defaultPrevented) return;
+      if (ev.key === 'ArrowLeft') {
+        ev.preventDefault();
+        track.scrollBy({ left: -180, behavior: 'smooth' });
+      } else if (ev.key === 'ArrowRight') {
+        ev.preventDefault();
+        track.scrollBy({ left: 180, behavior: 'smooth' });
+      }
+    });
+    track.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    if (typeof ResizeObserver === 'function') {
+      new ResizeObserver(update).observe(track);
+    }
+    if (typeof MutationObserver === 'function') {
+      new MutationObserver(update).observe(track, { childList: true, subtree: true });
+    }
+    window.requestAnimationFrame(update);
+  });
+}
+
 initTheme();
 initHeroFileTabs();
 initHorizontalCarousel('[data-nav-carousel]', '[data-nav-track]', '[data-nav-prev]', '[data-nav-next]');
@@ -1802,3 +1861,4 @@ initStacks();
 initExplorerTabs();
 initCategories();
 initImplementations();
+initTableScrollCarousels();
