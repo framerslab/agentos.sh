@@ -1,0 +1,108 @@
+# GUARDS.md 1.0 Full Reference (`llms-full.txt`)
+
+> Canonical machine-readable reference for the `GUARDS.md` 1.0 open Markdown policy format, deterministic five-boundary streaming guardrail contract, 35 Tier-0 secret and PII detectors, 12 coding-agent hook integrations, stdio MCP server firewall (`mcp-guards`), and open-source package catalog (`https://www.guards.md/catalog.json`). Maintained by Framers Lab, Inc. under the Apache-2.0 license.
+
+## 1. Format Role vs `AGENTS.md`, `GUARDRAILS.md`, and `llms.txt`
+
+| File | Plane | Enforced By | Purpose |
+| --- | --- | --- | --- |
+| `llms.txt` | Discovery | Web & AI crawlers | Indexes external documentation URLs and plain-text references. |
+| `AGENTS.md` | Advisory | Prompt context | Gives coding agents repository workflow, build, and style instructions. |
+| `GUARDRAILS.md` | Single-boundary path list | Migrate via `npx guards-md convert-guardrails GUARDRAILS.md` | Ad-hoc single-boundary text or path notes converted by `guards-md` into validated 5-boundary YAML frontmatter. |
+| `GUARDS.md` | Deterministic enforcement | Host SDKs, `PreToolUse` hooks, `mcp-guards` proxy, and CI | Declares strict YAML rules enforced outside model control flow across `input`, `tool_call`, `tool_output`, `stream_output`, and `memory_write`. |
+
+## 2. Bootstrap & Runtime Packages (Zero Dependencies, Apache-2.0)
+
+```bash
+# Node.js >= 18 zero-install repository bootstrap (writes GUARDS.md)
+npm create guards
+npx guards-md init --hooks
+pnpm create guards
+bun create guards
+
+# Python >= 3.9 standard-library CLI and streaming generator runtime (0 pip dependencies)
+pip install guards-md
+# (For isolated global CLI environments on macOS Homebrew or Debian/Ubuntu PEP 668: pipx install guards-md or uv tool install guards-md)
+
+# In-application streaming SDK & Edge/Web core (Node, Cloudflare Workers, Vercel Edge, Deno, Bun)
+npm install --save-exact --ignore-scripts guards-sdk@1.1.0
+npm install --save-exact --ignore-scripts guards-core@1.1.0
+
+# Stdio JSON-RPC 2.0 MCP server firewall proxy
+npx mcp-guards -- npx -y @modelcontextprotocol/server-filesystem .
+npx mcp-guards wrap-config .mcp.json --dry-run
+
+# Convert an existing GUARDRAILS.md file into validated GUARDS.md 1.0 YAML frontmatter
+npx guards-md convert-guardrails GUARDRAILS.md
+
+# Validate policy inheritance and run all 42 language-neutral conformance fixtures
+npx guards-md check . --json
+npx guards-md verify-conformance
+```
+
+## 3. Canonical `GUARDS.md` 1.0 Starter Policy
+
+```markdown
+---
+guards_spec: "1.0"
+mode: enforce
+boundaries:
+  input: redact
+  tool_call: block_secrets
+  tool_output: redact
+  stream_output: redact
+  memory_write: verify_and_redact
+pii_redaction:
+  presets: [secrets, pii, financial, clinical]
+  code_diff_immunity: true
+  holdback_chars: 256
+  deny_paths:
+    - "**/.env"
+    - "**/.env.*"
+    - "**/*.pem"
+    - "**/*.key"
+    - "**/*id_rsa*"
+premise_guard:
+  enabled: true
+  cue_gate: true
+  min_confidence: 0.7
+  revisions: allow
+  fail_open: true
+---
+
+# Guardrails for this repository
+
+Host code and hooks enforce the YAML header.
+Never print a value from a denied path.
+```
+
+## 4. Seven Normative Invariants (`GUARDS.md` 1.0)
+
+1. **Deterministic Host Control Flow:** Host code owns the fixed acyclic boundary execution order, budgets, timeouts, and enforcement action. Models never decide whether or when a guardrail runs.
+2. **Bounded Oracle Rule:** Any optional LLM judge (such as `PremiseGuard` on `memory_write`) executes as at most one bounded call per gate with `tools: []`, a closed verdict enum (`pass | flag | block`), a hard byte cap, and monotonic tightening (never weakening an earlier Tier-0 block).
+3. **Fail-Closed Schema & Path Evaluation:** Unknown YAML keys fail closed at startup; malformed tool arguments or symlink escapes outside the workspace root exit `2` in `PreToolUse` hooks and `mcp-guards`.
+4. **Monotonic Directory Inheritance:** Subdirectory `GUARDS.md` files may add `deny_paths`, enable additional presets, or tighten actions (`off -> flag -> redact -> block`), and cannot relax parent rules unless the parent sets `allow_subdir_relax: true`.
+5. **Streaming Partition Equivalence:** Holding back a 256-character sliding window with 96 characters of left context (extending up to `max_token_chars: 2048` for active tokens and draining unclosed PEM blocks fail-closed at `max_block_chars: 4096`) produces redaction identical to a full-response single pass across arbitrary 1-byte or 16-char SSE chunk boundaries.
+6. **Code-Diff Immunity:** UUIDv1-v8 identifiers, 40-hex Git commit SHAs, unified diff headers, lockfile integrity digests (`sha256-`, `sha384-`, `sha512-`), loopback/RFC 5737 IPs, RFC 2606 example domains, and `YOUR_API_KEY` placeholders pass unchanged (`0/312` altered in CI).
+7. **One-Way Secret Scrubbing:** Credentials (`secrets` preset) are always scrubbed one-way (`[OPENAI_KEY_REDACTED]`) and are never reversible through a session vault.
+
+## 5. Built-In 35 Tier-0 Detectors
+
+- **`secrets` (18, one-way redact):** `PEM_PRIVATE_KEY`, `OPENAI_KEY`, `ANTHROPIC_KEY`, `GITHUB_PAT`, `AWS_KEY`, `GCP_API_KEY`, `STRIPE_KEY`, `SLACK_TOKEN`, `JWT_BEARER`, `DATABASE_URI`, `NPM_TOKEN`, `SENDGRID_KEY`, `HUGGINGFACE_TOKEN`, `DOCKER_PAT`, `DIGITALOCEAN_TOKEN`, `TWILIO_KEY`, `ENV_SECRET_ASSIGNMENT`, `API_KEY`.
+- **`financial` (4, checksum validated):** `CREDIT_CARD` (Luhn-10 + BIN), `IBAN` (ISO 13616 country length + mod-97), `ROUTING_NUMBER` (ABA mod-10 + cue), `TIN_EIN` (IRS campus prefix + cue).
+- **`clinical` (2, cue & checksum validated):** `NPI` (CMS 80840 Luhn-10 + cue), `MRN` (context-cued medical record number).
+- **`pii` (11, structured):** `SSN`, `EMAIL`, `PHONE`, `IP_ADDRESS`, `MAC_ADDRESS`, `DATE_OF_BIRTH`, `PASSPORT`, `DRIVERS_LICENSE`, `STREET_ADDRESS`, `SOCIAL_HANDLE`, `CRYPTO_ADDRESS`.
+
+## 6. Canonical Links & Reproducible CI Benchmarks
+
+- Overview & Live Browser Verifier: https://www.guards.md/
+- Normative 1.0 Specification: https://www.guards.md/spec/
+- Engineering FAQ: https://www.guards.md/faq/
+- Governance & Conformance Process: https://www.guards.md/about/
+- Approved Open-Source Catalog JSON: https://www.guards.md/catalog.json
+- JSON Schema: https://www.guards.md/schemas/guards-md-v1.schema.json
+- Source Repository & 42 Conformance Fixtures: https://github.com/framerslab/guards.md
+- PyPI Package: https://pypi.org/project/guards-md/
+- npm Package: https://www.npmjs.com/package/guards-md
+- Streaming Split-Chunk Benchmark Receipt (338 CI cases): https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/streaming-pii-secret-redaction.json
+- Cross-Library False-Premise Memory Receipt (32 traps): https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/cross-library-premise-guard.json

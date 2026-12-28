@@ -3,26 +3,31 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>GUARDS.md: An Open Format for AI Agent Guardrails</title>
-  <meta name="description" content="GUARDS.md is an open Markdown format for AI agent guardrails. One YAML header sets denied file paths and redaction rules for prompts, tool calls, streams, and memory." />
+  <title>GUARDS.md: Open Format for AI Agent Guardrails &amp; Redaction</title>
+  <meta name="description" content="Open Markdown format for AI agent guardrails. Enforce deny_paths, streaming PII redaction, MCP server firewalls, and memory checks alongside AGENTS.md." />
   <link rel="canonical" href="https://www.guards.md/" />
+  <link rel="alternate" hreflang="en" href="https://www.guards.md/" />
+  <link rel="alternate" hreflang="x-default" href="https://www.guards.md/" />
+  <meta name="theme-color" content="#ffffff" />
   <meta name="google-site-verification" content="mHQBocaH71_vYcxRvJ3ERNNkni7GjzT1dUwiFEzPsCs" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261228h" />
-  <link rel="icon" href="/favicon.ico?v=20261228h" sizes="48x48" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=20261228h" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261228h" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261228i" />
+  <link rel="icon" href="/favicon.ico?v=20261228i" sizes="48x48" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=20261228i" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261228i" />
   <meta property="og:site_name" content="GUARDS.md" />
-  <meta property="og:image" content="https://www.guards.md/og-image.png?v=20261228h" />
+  <meta property="og:image" content="https://www.guards.md/og-image.png?v=20261228i" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:image" content="https://www.guards.md/og-image.png?v=20261228h" />
-  <meta property="og:title" content="GUARDS.md: An Open Format for AI Agent Guardrails" />
-  <meta property="og:description" content="GUARDS.md is an open Markdown format for AI agent guardrails. One YAML header sets denied file paths and redaction rules for prompts, tool calls, streams, and memory." />
+  <meta name="twitter:image" content="https://www.guards.md/og-image.png?v=20261228i" />
+  <meta property="og:title" content="GUARDS.md: Open Format for AI Agent Guardrails &amp; Redaction" />
+  <meta property="og:description" content="Open Markdown format for AI agent guardrails. Enforce deny_paths, streaming PII redaction, MCP server firewalls, and memory checks alongside AGENTS.md." />
+  <meta name="twitter:title" content="GUARDS.md: Open Format for AI Agent Guardrails &amp; Redaction" />
+  <meta name="twitter:description" content="Open Markdown format for AI agent guardrails. Enforce deny_paths, streaming PII redaction, MCP server firewalls, and memory checks alongside AGENTS.md." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.guards.md/" />
-  <script src="/theme-init.js?v=20261228h"></script>
-  <link rel="stylesheet" href="/styles.css?v=20261228h" />
+  <script src="/theme-init.js?v=20261228i"></script>
+  <link rel="stylesheet" href="/styles.css?v=20261228i" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -101,7 +106,7 @@
   }
   </script>
 </head>
-<body>
+<body data-clarity-mask="True">
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="wordmark" href="/">
@@ -120,14 +125,17 @@
             <a href="/faq/">FAQ</a>
             <a href="/about/">About</a>
           </nav>
-          <span class="header-sep" aria-hidden="true"></span>
-          <div class="theme-switch" role="group" aria-label="Color theme">
-            <button type="button" class="theme-opt" data-set-theme="light" aria-pressed="true">Light</button>
-            <button type="button" class="theme-opt" data-set-theme="dark" aria-pressed="false">Dark</button>
-          </div>
         </div>
         <button type="button" class="nav-arrow" data-header-next aria-label="Scroll navigation right">›</button>
       </div>
+      <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme">
+        <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" focusable="false">
+          <circle cx="8" cy="8" r="3"/><path d="M8 1.25v1.75M8 13v1.75M1.25 8H3M13 8h1.75M3.22 3.22l1.24 1.24M11.54 11.54l1.24 1.24M3.22 12.78l1.24-1.24M11.54 4.46l1.24-1.24"/>
+        </svg>
+        <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M13.4 9.75A5.75 5.75 0 0 1 6.25 2.6a5.75 5.75 0 1 0 7.15 7.15Z"/>
+        </svg>
+      </button>
       <a class="github-cta" href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer" aria-label="framerslab/guards.md on GitHub">
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">
           <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
@@ -149,11 +157,16 @@
             model.
           </p>
 
-          <div class="cmd-tabs" role="tablist" aria-label="Zero-install bootstrap command">
-            <button type="button" class="cmd-tab" role="tab" id="cmd-tab-create" aria-selected="true" tabindex="0" aria-controls="init-cmd-text" data-init-cmd="npm create guards">npm</button>
-            <button type="button" class="cmd-tab" role="tab" id="cmd-tab-npx" aria-selected="false" tabindex="-1" aria-controls="init-cmd-text" data-init-cmd="npx guards-md init --hooks">npx --hooks</button>
-            <button type="button" class="cmd-tab" role="tab" id="cmd-tab-pnpm" aria-selected="false" tabindex="-1" aria-controls="init-cmd-text" data-init-cmd="pnpm create guards">pnpm</button>
-            <button type="button" class="cmd-tab" role="tab" id="cmd-tab-bun" aria-selected="false" tabindex="-1" aria-controls="init-cmd-text" data-init-cmd="bun create guards">bun</button>
+          <div class="cmd-carousel" data-cmd-carousel>
+            <button type="button" class="nav-arrow" data-cmd-prev aria-label="Scroll commands left">‹</button>
+            <div class="cmd-tabs" data-cmd-strip role="tablist" aria-label="Bootstrap or install command">
+              <button type="button" class="cmd-tab" role="tab" id="cmd-tab-create" aria-selected="true" tabindex="0" aria-controls="init-cmd-text" data-pm="npm" data-init-cmd="npm create guards">npm</button>
+              <button type="button" class="cmd-tab" role="tab" id="cmd-tab-npx" aria-selected="false" tabindex="-1" aria-controls="init-cmd-text" data-pm="npx" data-init-cmd="npx guards-md init --hooks">npx --hooks</button>
+              <button type="button" class="cmd-tab" role="tab" id="cmd-tab-pnpm" aria-selected="false" tabindex="-1" aria-controls="init-cmd-text" data-pm="pnpm" data-init-cmd="pnpm create guards">pnpm</button>
+              <button type="button" class="cmd-tab" role="tab" id="cmd-tab-bun" aria-selected="false" tabindex="-1" aria-controls="init-cmd-text" data-pm="bun" data-init-cmd="bun create guards">bun</button>
+              <button type="button" class="cmd-tab" role="tab" id="cmd-tab-pip" aria-selected="false" tabindex="-1" aria-controls="init-cmd-text" data-pm="pip" data-init-cmd="pip install guards-md">pip</button>
+            </div>
+            <button type="button" class="nav-arrow" data-cmd-next aria-label="Scroll commands right">›</button>
           </div>
 
           <div class="cmd-box">
@@ -164,10 +177,10 @@
             <button type="button" class="bar-btn" data-copy-target="#init-cmd-text">Copy</button>
           </div>
 
-          <p class="hero-note">
+          <p id="hero-cmd-note" class="hero-note">
             Global unscoped packages on Node.js 18 or later (no <code>@framers</code> scope and no
-            prior install needed). <code>npm create guards</code> (aliases <code>npm create guard</code> and <code>npm create guardrails-md</code>) and <code>npx guards-md init</code> (aliases <code>npx guards-cli</code> and <code>npx guardrails-md</code>) download the
-            zero-dependency CLI to the npm cache, run it immediately, and write
+            prior install needed). <code>npm create guards</code> and <code>npx guards-md init</code>
+            download the zero-dependency CLI to the npm cache, run it immediately, and write
             <code>GUARDS.md</code>. Add <code>--hooks</code> to install coding-agent path hooks, or
             run <code>npm install guards-sdk</code> / <code>pip install guards-md</code> for in-app streaming checks. See the
             <a href="/spec/">1.0 specification</a>.
@@ -269,26 +282,72 @@ Never print a value from a denied path.</pre>
           </table>
         </div>
 
-        <h3 id="comparison">Use with AGENTS.md and llms.txt</h3>
+        <h3 id="comparison">GUARDS.md vs AGENTS.md, GUARDRAILS.md, and llms.txt</h3>
         <p class="prose">
-          <code>llms.txt</code> lists documentation URLs for external crawlers and readers.
-          <code>AGENTS.md</code> holds workflow instructions that the model reads inside its
-          prompt. <code>GUARDS.md</code> holds machine-parsed settings that application code, local
-          coding-agent hooks, and CI enforce. Existing single-boundary <code>GUARDRAILS.md</code>
-          path lists convert via <code>npx guards-md convert-guardrails GUARDRAILS.md</code>.
+          Open Markdown conventions separate discovery, prompt guidance, and deterministic runtime
+          checks so models never decide whether guardrails execute.
+        </p>
+        <div class="table-scroll" role="region" aria-label="Markdown specification comparison" tabindex="0">
+          <table class="ruled-table">
+            <thead>
+              <tr>
+                <th scope="col">File</th>
+                <th scope="col">Plane</th>
+                <th scope="col">Enforced by</th>
+                <th scope="col">Scope</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono-cell">llms.txt</td>
+                <td>Discovery</td>
+                <td>Web and AI crawlers</td>
+                <td>Lists documentation URLs and plain-text references for external readers.</td>
+              </tr>
+              <tr>
+                <td class="mono-cell">AGENTS.md</td>
+                <td>Advisory</td>
+                <td>Model prompt context</td>
+                <td>Describes repository commands, conventions, and workflow preferences.</td>
+              </tr>
+              <tr>
+                <td class="mono-cell">GUARDRAILS.md</td>
+                <td>Single-boundary notes</td>
+                <td>Convert via <code>npx guards-md convert-guardrails GUARDRAILS.md</code></td>
+                <td>Ad-hoc file-path or prompt lists migrated into validated five-boundary YAML frontmatter.</td>
+              </tr>
+              <tr>
+                <td class="mono-cell"><strong>GUARDS.md</strong></td>
+                <td>Deterministic enforcement</td>
+                <td>Host SDKs, 12-agent <code>PreToolUse</code> hooks, <code>mcp-guards</code>, and CI</td>
+                <td>Strict YAML schema enforcing <code>deny_paths</code>, 256-char split-stream PII/secret redaction, and memory checks outside the model.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 id="mcp-firewall">Stdio MCP server firewall and 12 coding-agent hooks</h3>
+        <p class="prose">
+          Local coding agents and stdio Model Context Protocol (MCP) servers run with developer
+          filesystem credentials. Running <code>npx guards-md init --hooks</code> compiles
+          <code>deny_paths</code> into fail-closed hooks across 12 coding agents (Claude Code,
+          Codex, Cursor, Gemini CLI, Copilot, Windsurf, OpenCode, Cline, Continue, Aider, Roo Code,
+          and Goose), while <code>npx mcp-guards wrap-config .mcp.json</code> wraps stdio JSON-RPC
+          2.0 MCP servers so denied file reads exit before reaching the tool process and tool
+          outputs are scrubbed before returning to the model.
         </p>
       </div>
     </section>
 
-    <section id="live-diff" class="doc-section">
+    <section id="live-diff" class="doc-section ph-no-capture" data-clarity-mask="true" data-ph-no-capture>
       <div class="wrap">
-        <h2>Example: API keys split across stream chunks</h2>
+        <h2>Streaming PII and secret redaction across split chunks</h2>
         <p class="prose">
-          An API key can arrive across several SSE chunks. The stateless per-chunk regex checks
-          each chunk alone. The 256-character buffer holds text back so a split key matches as one
-          string. Choose a chunk size to compare the two. The comparison runs in your browser, and
-          the page Content-Security-Policy (<code>connect-src 'none'</code>) blocks fetch, XHR, and
-          WebSocket requests.
+          An API key or structured identifier can arrive split across several SSE chunks. The
+          stateless per-chunk regex checks each chunk alone. The 256-character buffer holds trailing
+          text back so a split credential matches as one string while leaving Git SHAs and UUIDs
+          intact. Choose a chunk size to compare the two locally in your browser; text entered into
+          this verifier is excluded from analytics capture and never transmitted over the network.
         </p>
 
         <div class="diff-toolbar">
@@ -556,7 +615,7 @@ Never print a value from a denied path.</pre>
                 <th scope="row" class="mono-cell"><a href="https://github.com/containers/bubblewrap" target="_blank" rel="noopener noreferrer"><strong>Bubblewrap 0.13.1</strong></a> · LGPL-2.0-or-later</th>
                 <td>Linux unprivileged mount-namespace sandbox mounting system libraries, node_modules, GUARDS.md, and code into /workspace while keeping $HOME and unmounted secret files (.env*, *.pem, *.key) out of the child filesystem</td>
                 <td class="mono-cell"><a href="https://github.com/containers/bubblewrap/releases/download/v0.13.1/bubblewrap-0.13.1.tar.xz" target="_blank" rel="noopener noreferrer">.tar.xz</a> · <a href="https://github.com/containers/bubblewrap" target="_blank" rel="noopener noreferrer">GitHub</a></td>
-                <td class="mono-cell cmd-cell"><code id="comp-cmd-bubblewrap-linux-sandbox">bwrap --unshare-all --share-net --ro-bind /usr /usr --ro-bind-try /bin /bin --ro-bind-try /lib /lib --ro-bind-try /lib64 /lib64 --ro-bind-try /etc /etc --dev /dev --proc /proc --tmpfs /tmp --ro-bind-try ./node_modules /workspace/node_modules --ro-bind-try ./package.json /workspace/package.json --ro-bind-try ./GUARDS.md /workspace/GUARDS.md --bind-try ./src /workspace/src --ro-bind-try ./agent.js /workspace/agent.js --chdir /workspace -- node agent.js</code></td>
+                <td class="mono-cell cmd-cell"><code id="comp-cmd-bubblewrap-linux-sandbox">root=$(pwd -P) &amp;&amp; for p in node_modules package.json GUARDS.md src; do [ ! -e &quot;$p&quot; ] || case &quot;$(realpath -- &quot;$p&quot;)/&quot; in &quot;$root/&quot;*) ;; *) exit 1 ;; esac; done &amp;&amp; bwrap --unshare-all --share-net --ro-bind /usr /usr --ro-bind-try /bin /bin --ro-bind-try /lib /lib --ro-bind-try /lib64 /lib64 --ro-bind-try /etc /etc --dev /dev --proc /proc --tmpfs /tmp --ro-bind-try ./node_modules /workspace/node_modules --ro-bind-try ./package.json /workspace/package.json --ro-bind-try ./GUARDS.md /workspace/GUARDS.md --bind ./src /workspace/src --chdir /workspace -- node src/agent.js</code></td>
                 <td><button type="button" class="plain-btn" data-comp-copy="bubblewrap-linux-sandbox">Copy</button></td>
               </tr>
             </tbody>
@@ -618,7 +677,7 @@ export async function* streamGuardedReply(userPrompt: string) {
         <h2>Test results and limits</h2>
         <p class="prose">
           The streaming evaluation covers 17 split credentials, 9 split structured identifiers, and
-          312 code diffs across 1-byte, 3-byte, and seeded random chunk cuts. The test scripts and
+          312 code diffs across 1-byte, 3-byte, and seeded random chunk cuts (<a href="https://agentos.sh/blog/streaming-secret-redaction-split-chunks-guards-md/" target="_blank" rel="noopener noreferrer">methodology write-up</a>). The test scripts and
           raw JSON results are published under Apache-2.0 in
           <a href="https://github.com/framerslab/agentos-bench" target="_blank" rel="noopener noreferrer">framerslab/agentos-bench</a>.
         </p>
@@ -670,7 +729,7 @@ export async function* streamGuardedReply(userPrompt: string) {
           (<code>PremiseGuard</code>) and 17 to 31 with it. In synchronous block mode, median turn
           latency rose from 2.0 seconds to between 5.5 and 7.2 seconds. Post-stream commit mode
           added 0 ms to time to first token. Of 10 unconfirmed user revisions, 7 were held for
-          confirmation.
+          confirmation (see the <a href="https://agentos.sh/anti-gaslighting" target="_blank" rel="noopener noreferrer">cross-library memory study</a> and <a href="https://docs.agentos.sh/guards" target="_blank" rel="noopener noreferrer">runtime bindings reference</a>).
         </p>
 
         <h3>Limits</h3>
@@ -709,6 +768,6 @@ export async function* streamGuardedReply(userPrompt: string) {
     </div>
   </footer>
 
-  <script type="module" src="/app.js?v=20261228h"></script>
+  <script type="module" src="/app.js?v=20261228i"></script>
 </body>
 </html>

@@ -3,25 +3,30 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>About GUARDS.md: Open Specification and Governance</title>
-  <meta name="description" content="About GUARDS.md: Open Apache-2.0 specification maintained by Framers Lab, Inc., public RFC governance, runtime neutrality, and relationship to AGENTS.md and llms.txt." />
+  <title>About GUARDS.md: Open Governance &amp; AGENTS.md Ecosystem</title>
+  <meta name="description" content="Apache-2.0 governance, public RFC process, 42-fixture conformance suite, and runtime neutrality for the GUARDS.md AI agent guardrails specification." />
   <link rel="canonical" href="https://www.guards.md/about/" />
-  <meta property="og:title" content="About GUARDS.md" />
-  <meta property="og:description" content="Governance, Apache-2.0 licensing, brand assets, and runtime neutrality for the GUARDS.md specification." />
+  <link rel="alternate" hreflang="en" href="https://www.guards.md/about/" />
+  <link rel="alternate" hreflang="x-default" href="https://www.guards.md/about/" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta property="og:title" content="About GUARDS.md: Open Governance &amp; AGENTS.md Ecosystem" />
+  <meta property="og:description" content="Apache-2.0 governance, public RFC process, 42-fixture conformance suite, and runtime neutrality for the GUARDS.md AI agent guardrails specification." />
+  <meta name="twitter:title" content="About GUARDS.md: Open Governance &amp; AGENTS.md Ecosystem" />
+  <meta name="twitter:description" content="Apache-2.0 governance, public RFC process, 42-fixture conformance suite, and runtime neutrality for the GUARDS.md AI agent guardrails specification." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.guards.md/about/" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261228h" />
-  <link rel="icon" href="/favicon.ico?v=20261228h" sizes="48x48" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=20261228h" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261228h" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261228i" />
+  <link rel="icon" href="/favicon.ico?v=20261228i" sizes="48x48" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=20261228i" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261228i" />
   <meta property="og:site_name" content="GUARDS.md" />
-  <meta property="og:image" content="https://www.guards.md/og-image.png?v=20261228h" />
+  <meta property="og:image" content="https://www.guards.md/og-image.png?v=20261228i" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:image" content="https://www.guards.md/og-image.png?v=20261228h" />
-  <script src="/theme-init.js?v=20261228h"></script>
-  <link rel="stylesheet" href="/styles.css?v=20261228h" />
+  <meta name="twitter:image" content="https://www.guards.md/og-image.png?v=20261228i" />
+  <script src="/theme-init.js?v=20261228i"></script>
+  <link rel="stylesheet" href="/styles.css?v=20261228i" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -53,7 +58,7 @@
   }
   </script>
 </head>
-<body>
+<body data-clarity-mask="True">
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="wordmark" href="/">
@@ -72,14 +77,17 @@
             <a href="/faq/">FAQ</a>
             <a href="/about/" aria-current="page">About</a>
           </nav>
-          <span class="header-sep" aria-hidden="true"></span>
-          <div class="theme-switch" role="group" aria-label="Color theme">
-            <button type="button" class="theme-opt" data-set-theme="light" aria-pressed="true">Light</button>
-            <button type="button" class="theme-opt" data-set-theme="dark" aria-pressed="false">Dark</button>
-          </div>
         </div>
         <button type="button" class="nav-arrow" data-header-next aria-label="Scroll navigation right">›</button>
       </div>
+      <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme">
+        <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" focusable="false">
+          <circle cx="8" cy="8" r="3"/><path d="M8 1.25v1.75M8 13v1.75M1.25 8H3M13 8h1.75M3.22 3.22l1.24 1.24M11.54 11.54l1.24 1.24M3.22 12.78l1.24-1.24M11.54 4.46l1.24-1.24"/>
+        </svg>
+        <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M13.4 9.75A5.75 5.75 0 0 1 6.25 2.6a5.75 5.75 0 1 0 7.15 7.15Z"/>
+        </svg>
+      </button>
       <a class="github-cta" href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer" aria-label="framerslab/guards.md on GitHub">
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">
           <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
@@ -144,8 +152,10 @@
           <strong>Framers Lab, Inc.</strong> authored <code>GUARDS.md</code> 1.0 and manages
           specification updates through public pull requests and RFC issues in
           <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">github.com/framerslab/guards.md</a>.
-          All fifteen core and alias npm packages (<code>create-guards</code>, <code>create-guard</code>, <code>create-guards-md</code>, <code>create-guardrails-md</code>, <code>create-ai-guardrails</code>, <code>create-agent-guardrails</code>, <code>guards-md</code>, <code>guardrails-md</code>, <code>guards-cli</code>, <code>guards-core</code>, <code>guardrails-core</code>, <code>guards-sdk</code>, <code>mcp-guards</code>, <code>guards-mcp</code>, and <code>guardrails-mcp</code>) and five Python packages on PyPI (<code>guards-md</code>, <code>guardrails-md</code>, <code>guards-cli</code>, <code>guards-core</code>, and <code>guardrails-core</code>) are published unscoped in the global namespace so any framework or CLI can depend on them
-          without vendor-scoped imports.
+          The reference runtime packages (<code>create-guards</code>, <code>guards-md</code>,
+          <code>guards-core</code>, <code>guards-sdk</code>, and <code>mcp-guards</code> on npm, and
+          <code>guards-md</code> on PyPI) are published unscoped with zero third-party dependencies
+          so any framework or CLI can integrate them without vendor-scoped imports.
         </p>
         <p class="prose">
           <a href="/catalog.json">catalog.json</a> separates conformant <code>GUARDS.md</code> 1.0
@@ -158,24 +168,15 @@
           multi-stakeholder governance.
         </p>
 
-        <h2>Brand mark and assets</h2>
-        <div class="brand-showcase">
-          <span class="brand-tile-preview" aria-hidden="true">
-            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 20 20" fill="currentColor">
-              <path d="M2 2h10v3H5v7H2V2ZM15 8h3v10H8v-3h7V8ZM8 8h4v4H8V8Z" />
-            </svg>
-          </span>
-          <div>
-            <p class="prose-muted mt-0">
-              <strong>Vaulted Boundary Gate mark:</strong> Two opposing orthogonal boundary walls
-              interlocked around an isolated payload core. Download vector and raster assets at
-              <a href="/logo.svg">/logo.svg</a>, <a href="/favicon.svg">/favicon.svg</a> (adaptive
-              light/dark browser-tab SVG), and <a href="/icon-192.png">/icon-192.png</a>. Company
-              updates are posted on
-              <a href="https://www.linkedin.com/company/framerslab/" target="_blank" rel="noopener noreferrer">LinkedIn</a>.
-            </p>
-          </div>
-        </div>
+        <h2>Specification process and conformance</h2>
+        <p class="prose">
+          Normative changes to <code>GUARDS.md</code> follow a four-step public process: an open RFC
+          issue in <a href="https://github.com/framerslab/guards.md/issues" target="_blank" rel="noopener noreferrer">github.com/framerslab/guards.md/issues</a>,
+          a language-neutral test vector added to
+          <a href="https://github.com/framerslab/guards.md/blob/main/conformance/guards-md-v1/fixtures.json" target="_blank" rel="noopener noreferrer">conformance/guards-md-v1/fixtures.json</a>,
+          passing CI verification across both the Node.js and Python reference parsers, and a
+          versioned JSON Schema update at <a href="/schemas/guards-md-v1.schema.json">/schemas/guards-md-v1.schema.json</a>.
+        </p>
       </div>
     </section>
   </main>
@@ -207,6 +208,6 @@
     </div>
   </footer>
 
-  <script type="module" src="/app.js?v=20261228h"></script>
+  <script type="module" src="/app.js?v=20261228i"></script>
 </body>
 </html>

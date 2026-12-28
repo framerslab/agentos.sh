@@ -129,7 +129,9 @@ describe('guardsPage i18n parity, hygiene, and browser Tier-0 streaming engine',
       expect(catalogJson.complementary_tools_policy.accepted_licenses).toContain(tool.license);
       expect(tool.download_url).toMatch(/^https:\/\//);
       const displayTitle = `${tool.name} ${tool.version}`;
-      const htmlEscapedCmd = String(tool.pairing_command).replace(/"/g, '&quot;');
+      const htmlEscapedCmd = String(tool.pairing_command)
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;');
       expect(appJsRaw).toContain(tool.id);
       expect(appJsRaw).toContain(displayTitle);
       expect(appJsRaw).toContain(`license: '${tool.license}'`);
@@ -149,11 +151,21 @@ describe('guardsPage i18n parity, hygiene, and browser Tier-0 streaming engine',
 
     for (const jsRel of [
       'sites/guards-md/theme-init.js',
+      'sites/guards-md/consent.js',
       'sites/guards-md/app.js',
       'sites/guards-md/tier0-engine.js',
+      'sites/guards-md/_worker.js',
     ]) {
       execFileSync(process.execPath, ['--check', path.join(rootDir, jsRel)]);
     }
+    expect(indexHtmlRaw).toContain('id="cmd-tab-pip"');
+    expect(indexHtmlRaw).toContain('data-init-cmd="pip install guards-md"');
+    const aboutHtmlRaw = readFileSync(path.join(rootDir, 'sites/guards-md/about/index.html'), 'utf8');
+    expect(aboutHtmlRaw).not.toContain('Brand mark and assets');
+    expect(aboutHtmlRaw).not.toContain('brand-showcase');
+    const privacyHtmlRaw = readFileSync(path.join(rootDir, 'sites/guards-md/privacy/index.html'), 'utf8');
+    expect(privacyHtmlRaw).toContain('id="privacy-analytics-choices"');
+
     for (const htmlRel of [
       'sites/guards-md/index.html',
       'sites/guards-md/spec/index.html',
@@ -165,6 +177,8 @@ describe('guardsPage i18n parity, hygiene, and browser Tier-0 streaming engine',
       'sites/guards-md/404.html',
     ]) {
       const htmlRaw = readFileSync(path.join(rootDir, htmlRel), 'utf8');
+      expect(htmlRaw, `${htmlRel} must use single-icon theme toggle`).toContain('data-theme-toggle');
+      expect(htmlRaw, `${htmlRel} must not render legacy two-button theme-switch`).not.toContain('class="theme-switch"');
       expect(htmlRaw, `${htmlRel} must not contain inline style= under style-src 'self'`).not.toMatch(
         /\sstyle="/,
       );
