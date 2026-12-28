@@ -1,5 +1,5 @@
 {
-  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.guards.md/schemas/guards-md-v1.schema.json",
   "title": "GUARDS.md 1.0 Policy Frontmatter",
   "description": "Strict schema for GUARDS.md 1.0 YAML frontmatter and JSON policy configurations. Unknown keys fail closed.",

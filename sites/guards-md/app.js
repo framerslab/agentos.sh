@@ -101,17 +101,10 @@ export async function* streamClaude(prompt: string) {
     code: `import { streamText } from 'ai';
 import { openai } from '@ai-sdk/openai';
 import { createGuardPipeline, parseGuardsPolicy } from 'guards-core';
-
-const POLICY_RAW = \`---
-guards_spec: "1.0"
-mode: enforce
-boundaries:
-  input: redact
-  stream_output: redact
----\`;
+import guardsMdRaw from '../../../GUARDS.md?raw';
 
 const guards = createGuardPipeline({
-  policy: parseGuardsPolicy(POLICY_RAW),
+  policy: parseGuardsPolicy(guardsMdRaw),
 });
 
 export async function POST(req: Request) {
@@ -135,7 +128,7 @@ export async function POST(req: Request) {
   },
   {
     id: 'python-stdlib',
-    label: 'Python 3.11+ (stdlib)',
+    label: 'Python 3.9+ (stdlib)',
     file: 'fastapi_guards.py',
     deps: 'Depends on: fastapi, packages/guards-md-py/guards_md.py (guards_md.py uses Python stdlib only)',
     code: `from pathlib import Path

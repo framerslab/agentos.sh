@@ -727,7 +727,11 @@ export function parseEditableGuardsPolicy(rawText: string): EditablePolicyParseR
   };
 
   const validTopKeys = new Set([
+    '$schema',
     'guards_spec',
+    'issuer',
+    'standard',
+    'license',
     'mode',
     'preset',
     'allow_subdir_relax',
@@ -775,7 +779,7 @@ export function parseEditableGuardsPolicy(rawText: string): EditablePolicyParseR
     const content = stripped.trim();
 
     if (indent === 0) {
-      const m = /^([a-zA-Z0-9_]+)\s*:\s*(.*)$/.exec(content);
+      const m = /^(\$schema|[a-zA-Z0-9_]+)\s*:\s*(.*)$/.exec(content);
       if (!m) return { ok: false, error: `Line ${i + 2}: invalid top-level YAML syntax.` };
       const [, key, valRaw] = m;
       if (!validTopKeys.has(key!)) {
@@ -798,6 +802,9 @@ export function parseEditableGuardsPolicy(rawText: string): EditablePolicyParseR
       }
       section = '';
       const val = valRaw!.replace(/^["']|["']$/g, '').trim();
+      if (key === '$schema' && !val) {
+        return { ok: false, error: `Line ${i + 2}: $schema must be a non-empty URI.` };
+      }
       if (key === 'mode') {
         if (val !== 'enforce' && val !== 'dry-run') {
           return { ok: false, error: `Line ${i + 2}: mode must be "enforce" or "dry-run".` };

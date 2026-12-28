@@ -392,7 +392,7 @@ export function parseEditableGuardsPolicy(rawText) {
   const fmMatch = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(trimmed);
   if (!fmMatch) return { ok: false, error: 'Missing YAML frontmatter delimited by --- lines.' };
   const settings = { mode: 'enforce', streamOutput: 'redact', piiEnabled: true, holdbackChars: 256, presets: ['secrets', 'pii', 'financial', 'clinical'], categories: null, codeDiffImmunity: true };
-  const validTop = new Set(['guards_spec', 'issuer', 'standard', 'license', 'mode', 'preset', 'allow_subdir_relax', 'boundaries', 'pii_redaction', 'premise_guard']);
+  const validTop = new Set(['$schema', 'guards_spec', 'issuer', 'standard', 'license', 'mode', 'preset', 'allow_subdir_relax', 'boundaries', 'pii_redaction', 'premise_guard']);
   const validB = new Set(['input', 'tool_call', 'tool_output', 'stream_output', 'memory_write']);
   const validStream = new Set(['off', 'flag', 'redact', 'block']);
   const validToolCall = new Set(['off', 'flag', 'block_secrets', 'redact', 'block']);
@@ -414,7 +414,7 @@ export function parseEditableGuardsPolicy(rawText) {
     const indent = stripped.length - stripped.trimStart().length;
     const content = stripped.trim();
     if (indent === 0) {
-      const m = /^([a-zA-Z0-9_]+)\s*:\s*(.*)$/.exec(content);
+      const m = /^(\$schema|[a-zA-Z0-9_]+)\s*:\s*(.*)$/.exec(content);
       if (!m) return { ok: false, error: `Line ${i + 2}: invalid top-level YAML syntax.` };
       const [, key, valRaw] = m;
       if (!validTop.has(key)) return { ok: false, error: `Line ${i + 2}: unknown key "${key}".` };
@@ -430,7 +430,9 @@ export function parseEditableGuardsPolicy(rawText) {
       }
       section = '';
       const val = valRaw.replace(/^["']|["']$/g, '').trim();
-      if (key === 'guards_spec') {
+      if (key === '$schema') {
+        if (!val) return { ok: false, error: `Line ${i + 2}: $schema must be a non-empty URI.` };
+      } else if (key === 'guards_spec') {
         if (val !== '1.0') return { ok: false, error: `Line ${i + 2}: guards_spec must equal "1.0".` };
         sawSpec = true;
       } else if (key === 'mode') {
