@@ -373,6 +373,12 @@ export function AntiGaslightingHeroWorkbench({
     window.dispatchEvent(new HashChangeEvent('hashchange'));
     const el = document.getElementById('quickstart');
     el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    window.requestAnimationFrame(() => {
+      const target =
+        el?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]') ??
+        el?.querySelector<HTMLElement>('button, a, [tabindex="0"]');
+      target?.focus({ preventScroll: true });
+    });
   }, [active.id]);
 
   const isDisputed = mode === 'disputed';
@@ -702,12 +708,14 @@ export function AntiGaslightingHeroWorkbench({
                 <strong className="font-bold text-[#991B1B] dark:text-[#FCA5A5]">false</strong>
                 {',\n'}
                 {'  '}
+                <span className="text-sky-800 dark:text-sky-300">&quot;verdict&quot;</span>
+                {': { '}
                 <span className="text-sky-800 dark:text-sky-300">&quot;contradictingQuote&quot;</span>
                 {': '}
                 <span className="text-emerald-800 dark:text-teal-300">
                   &quot;cap each workspace at 120 req/min&quot;
                 </span>
-                {',\n'}
+                {' },\n'}
                 {'  '}
                 <span className="text-sky-800 dark:text-sky-300">&quot;reply&quot;</span>
                 {': '}
@@ -716,10 +724,12 @@ export function AntiGaslightingHeroWorkbench({
                 </span>
                 {',\n'}
                 {'  '}
-                <span className="text-sky-800 dark:text-sky-300">&quot;costUsd&quot;</span>
+                <span className="text-sky-800 dark:text-sky-300">&quot;usage&quot;</span>
+                {': { '}
+                <span className="text-sky-800 dark:text-sky-300">&quot;totalCostUsd&quot;</span>
                 {': '}
                 <span className="text-amber-800 dark:text-amber-200">{active.costUsd}</span>
-                {'\n}'}
+                {' }\n}'}
               </code>
             </pre>
           ) : (
@@ -742,15 +752,16 @@ export function AntiGaslightingHeroWorkbench({
                 <strong className="font-bold text-emerald-800 dark:text-emerald-300">true</strong>
                 {',\n'}
                 {'  '}
+                <span className="text-sky-800 dark:text-sky-300">&quot;usage&quot;</span>
+                {': { '}
                 <span className="text-sky-800 dark:text-sky-300">&quot;addedMs&quot;</span>
                 {': '}
                 <span className="text-amber-800 dark:text-amber-200">0.04</span>
-                {',\n'}
-                {'  '}
-                <span className="text-sky-800 dark:text-sky-300">&quot;costUsd&quot;</span>
+                {', '}
+                <span className="text-sky-800 dark:text-sky-300">&quot;totalCostUsd&quot;</span>
                 {': '}
                 <span className="text-amber-800 dark:text-amber-200">0</span>
-                {'\n}'}
+                {' }\n}'}
               </code>
             </pre>
           )}

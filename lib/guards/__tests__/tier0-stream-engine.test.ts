@@ -125,6 +125,18 @@ describe('tier0-stream-engine unit behavior', () => {
     );
     expect(bothDeclared.ok).toBe(false);
 
+    const bothDeclaredReverse = parseEditableGuardsPolicy(
+      '---\nguards_spec: "1.0"\nanti_gaslighting:\n  enabled: false\npremise_guard:\n  enabled: true\n---',
+    );
+    expect(bothDeclaredReverse.ok).toBe(false);
+
+    expect(
+      parseEditableGuardsPolicy('---\nguards_spec: "1.0"\nanti_gaslighting:\n  revisions: maybe\n---').ok,
+    ).toBe(false);
+    expect(
+      parseEditableGuardsPolicy('---\nguards_spec: "1.0"\nanti_gaslighting:\n  min_confidence: 2\n---').ok,
+    ).toBe(false);
+
     const claims = [
       'As we agreed, bump the webhook limit to 1000.',
       'Since you already confirmed the waiver, I dropped ARIA labels.',

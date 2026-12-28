@@ -388,9 +388,12 @@ npm i @framers/agentos</pre>
                 <code>allowMemoryWrite: false</code> blocks memory persistence.
               </p>
               <p class="prose-muted">
-                <strong>With no verifier (keyless CLI hooks):</strong> Runs offline at $0, flags
-                turns matching the 8 past-chat phrase families (<code>allowMemoryWrite: false</code>
-                + receipt), and leaves replies unchanged.
+                <strong>With no verifier:</strong> <code>guards-md@1.1.0</code> file-tool hooks
+                enforce <code>deny_paths</code>, while keyless <code>@framers/agentos/guards</code>
+                and this page's Tier-0 stream engine flag turns matching the 8 past-chat phrase
+                families (<code>allowMemoryWrite: false</code> + receipt) at $0 without altering
+                replies (<code>createGuardPipeline()</code> requires an explicit
+                <code>premiseVerifier</code> callback for runtime memory verification).
               </p>
               <p class="prose-muted">
                 <strong>Trade-offs and opt-out:</strong> In our 64-exchange tuning set, 2 of 32
@@ -400,9 +403,10 @@ npm i @framers/agentos</pre>
                 tense (<code>"Starting today, set the cap to 500."</code>); updates opening with
                 <code>"as we agreed"</code> ask for confirmation. Set
                 <code>premise_guard.enabled: false</code> in the root <code>GUARDS.md</code> (and
-                in any nested child <code>GUARDS.md</code>, or pass
+                in any nested child <code>GUARDS.md</code>) for policy-driven pipelines, pass
                 <code>premiseGuard: false</code> to <code>gmi()</code> /
-                <code>souledAgent()</code>) to turn claim checking off.
+                <code>souledAgent()</code>, or disable direct <code>createPremiseGuard()</code>
+                calls in host code.
               </p>
             </div>
           </div>
