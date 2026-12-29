@@ -6,6 +6,98 @@ import {
   runRandomCutEquivalence,
 } from './tier0-engine.js?v=20261228d';
 
+const PLAUSIBLE_IGNORE_KEY = 'plausible_ignore';
+
+function hasBrowserPrivacySignal() {
+  if (typeof navigator !== 'undefined') {
+    if (navigator.globalPrivacyControl === true) return true;
+    if (navigator.doNotTrack === '1' || navigator.doNotTrack === 'yes') return true;
+  }
+  if (typeof window !== 'undefined' && window.doNotTrack === '1') return true;
+  return false;
+}
+
+function isPlausibleDisabled() {
+  if (hasBrowserPrivacySignal()) return true;
+  try {
+    return localStorage.getItem(PLAUSIBLE_IGNORE_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+function cleanPlausibleUrl() {
+  try {
+    const u = new URL(window.location.href);
+    const kept = new URLSearchParams();
+    for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'ref']) {
+      const v = u.searchParams.get(k);
+      if (v) kept.set(k, v.slice(0, 120));
+    }
+    const qs = kept.toString();
+    return `${u.origin}${u.pathname}${qs ? `?${qs}` : ''}`;
+  } catch {
+    return 'https://www.guards.md/';
+  }
+}
+
+function trackGuardsSiteEvent(eventName, props) {
+  if (isPlausibleDisabled()) return;
+  try {
+    fetch('/api/event', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        n: eventName,
+        u: cleanPlausibleUrl(),
+        d: 'guards.md',
+        r: document.referrer || null,
+        p: props && Object.keys(props).length ? props : undefined,
+      }),
+      keepalive: true,
+    }).catch(() => {});
+  } catch {}
+}
+
+function initCookielessPlausible() {
+  const schedule = typeof window.requestIdleCallback === 'function'
+    ? window.requestIdleCallback
+    : (fn) => window.setTimeout(fn, 0);
+  schedule(() => trackGuardsSiteEvent('pageview'));
+
+  const host = document.getElementById('plausible-optout-host');
+  if (!host) return;
+  const renderOptOut = () => {
+    host.innerHTML = '';
+    if (hasBrowserPrivacySignal()) {
+      const p = document.createElement('p');
+      p.className = 'prose-muted';
+      p.textContent = 'Browser privacy signal detected (Global Privacy Control or Do Not Track): cookieless visit counts are disabled automatically.';
+      host.appendChild(p);
+      return;
+    }
+    let ignored = false;
+    try {
+      ignored = localStorage.getItem(PLAUSIBLE_IGNORE_KEY) === 'true';
+    } catch {}
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'plain-btn';
+    btn.textContent = ignored
+      ? 'Re-enable cookieless visit counts on this browser'
+      : 'Exclude this browser from cookieless visit counts';
+    btn.addEventListener('click', () => {
+      try {
+        if (ignored) localStorage.removeItem(PLAUSIBLE_IGNORE_KEY);
+        else localStorage.setItem(PLAUSIBLE_IGNORE_KEY, 'true');
+      } catch {}
+      renderOptOut();
+    });
+    host.appendChild(btn);
+  };
+  renderOptOut();
+}
+
 const EDITABLE_DEFAULT_POLICY = `---
 guards_spec: "1.0"
 mode: enforce
@@ -570,7 +662,7 @@ const COMPLEMENTARY_TOOLS = [
     downloadUrl: 'https://github.com/containers/bubblewrap/releases/download/v0.13.1/bubblewrap-0.13.1.tar.xz',
     downloadLabel: '.tar.xz',
     repoUrl: 'https://github.com/containers/bubblewrap',
-    command: 'bwrap --unshare-all --share-net --ro-bind /usr /usr --ro-bind-try /bin /bin --ro-bind-try /lib /lib --ro-bind-try /lib64 /lib64 --ro-bind-try /etc /etc --dev /dev --proc /proc --tmpfs /tmp --ro-bind-try ./node_modules /workspace/node_modules --ro-bind-try ./package.json /workspace/package.json --ro-bind-try ./GUARDS.md /workspace/GUARDS.md --bind-try ./src /workspace/src --ro-bind-try ./agent.js /workspace/agent.js --chdir /workspace -- node agent.js',
+    command: '( root=$(pwd -P) && [ -d src ] && for p in node_modules package.json GUARDS.md src; do [ ! -e "$p" ] || case "$(realpath -- "$p")/" in "$root/"*) ;; *) echo "path escapes workspace: $p" >&2; exit 1 ;; esac; done && exec bwrap --unshare-all --share-net --ro-bind /usr /usr --ro-bind-try /bin /bin --ro-bind-try /lib /lib --ro-bind-try /lib64 /lib64 --ro-bind-try /etc /etc --dev /dev --proc /proc --tmpfs /tmp --ro-bind-try ./node_modules /workspace/node_modules --ro-bind-try ./package.json /workspace/package.json --ro-bind-try ./GUARDS.md /workspace/GUARDS.md --bind ./src /workspace/src --chdir /workspace -- node src/agent.js )',
   },
 ];
 
@@ -624,12 +716,18 @@ function renderNaivePlainLine(line, guardedLine, leakedSecrets) {
   return `<span class="diff-line">${prefix}${html}</span>`;
 }
 
+const HERO_NOTE_NODE_HTML = `Global unscoped packages on Node.js 18 or later (no <code>@framers</code> scope and no prior install needed). <code>npm create guards</code> and <code>npx guards-md init</code> download the zero-dependency CLI to the npm cache, run it immediately, and write <code>GUARDS.md</code>. Add <code>--hooks</code> to install coding-agent path hooks, or run <code>npm install guards-sdk</code> / <code>pip install guards-md</code> for in-app streaming checks. See the <a href="/spec/">1.0 specification</a>.`;
+const HERO_NOTE_PYTHON_HTML = `Zero-dependency Python 3.9+ standard-library CLI and streaming generator runtime on PyPI (<code>0</code> third-party pip packages). Run <code>pip install guards-md</code> inside a virtual environment (or <code>pipx install guards-md</code> / <code>uv tool install guards-md</code> globally), then run <code>guards-md init</code>, <code>guards-md check . --json</code>, or import <code>guard_stream</code>. See the <a href="/spec/">1.0 specification</a>.`;
+
 function initHeroCmdTabs() {
   const tabs = Array.from(document.querySelectorAll('[data-init-cmd]'));
   const target = document.getElementById('init-cmd-text');
+  const noteEl = document.getElementById('hero-cmd-note');
   if (!tabs.length || !target) return;
 
-  const activate = (btn, moveFocus = false) => {
+  const updateCarousel = initHorizontalCarousel('[data-cmd-carousel]', '[data-cmd-strip]', '[data-cmd-prev]', '[data-cmd-next]');
+
+  const activate = (btn, moveFocus = false, emitTrack = false) => {
     tabs.forEach((b) => {
       const sel = b === btn;
       b.setAttribute('aria-selected', String(sel));
@@ -637,16 +735,43 @@ function initHeroCmdTabs() {
     });
     target.setAttribute('aria-labelledby', btn.id);
     target.textContent = btn.getAttribute('data-init-cmd') || 'npm create guards';
-    if (moveFocus) btn.focus();
+    const pmKey = btn.getAttribute('data-pm') || 'npm';
+    if (noteEl) {
+      noteEl.innerHTML = pmKey === 'pip' ? HERO_NOTE_PYTHON_HTML : HERO_NOTE_NODE_HTML;
+    }
+    try {
+      localStorage.setItem('guards-pm', pmKey);
+    } catch {}
+    if (emitTrack) {
+      trackGuardsSiteEvent('guards_cli_tab_selected', { manager: pmKey });
+    }
+    if (moveFocus) {
+      btn.focus();
+      btn.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+    }
+    if (updateCarousel) window.requestAnimationFrame(updateCarousel);
   };
 
+  let initialTab = null;
+  try {
+    const urlPm = new URLSearchParams(window.location.search).get('pm');
+    const savedPm = urlPm || localStorage.getItem('guards-pm');
+    if (savedPm) {
+      initialTab = tabs.find((b) => b.getAttribute('data-pm') === savedPm) || null;
+    }
+  } catch {}
+  if (initialTab) {
+    activate(initialTab, false, false);
+  }
+
   tabs.forEach((btn, idx) => {
-    btn.addEventListener('click', () => activate(btn, false));
+    btn.addEventListener('click', () => activate(btn, false, true));
     btn.addEventListener('keydown', (ev) => {
       if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') {
         ev.preventDefault();
+        ev.stopPropagation();
         const dir = ev.key === 'ArrowRight' ? 1 : -1;
-        activate(tabs[(idx + dir + tabs.length) % tabs.length], true);
+        activate(tabs[(idx + dir + tabs.length) % tabs.length], true, true);
       }
     });
   });
@@ -733,6 +858,7 @@ function initCopyButtons() {
       try {
         await navigator.clipboard.writeText(el.textContent.trim());
         btn.textContent = 'Copied';
+        trackGuardsSiteEvent('guards_command_copied', { target: sel || 'inline' });
         window.setTimeout(() => { btn.textContent = orig; }, 1800);
       } catch {
         btn.textContent = 'Failed';
@@ -805,7 +931,15 @@ function initLiveTool() {
       liveView.hidden = true;
       if (traceView) {
         traceView.hidden = false;
-        traceView.innerHTML = `<p class="error-line">Policy rejected (fail closed). Fix the YAML frontmatter error below or reset the default fixture to emit output.</p>`;
+        traceView.innerHTML = `<p class="error-line">Policy rejected (fail closed). Fix the YAML frontmatter error in the editor drawer below or <button type="button" class="plain-btn" data-inline-reset-policy>Reset default policy</button>.</p>`;
+        const inlineReset = traceView.querySelector('[data-inline-reset-policy]');
+        if (inlineReset && resetBtn) {
+          inlineReset.addEventListener('click', () => resetBtn.click());
+        }
+      }
+      if (editorDrawer && editorDrawer.hidden) {
+        editorDrawer.hidden = false;
+        if (editorBtn) editorBtn.setAttribute('aria-expanded', 'true');
       }
       if (cutBtn) cutBtn.disabled = true;
       chunkBtns.forEach((b) => { b.disabled = true; });
@@ -840,7 +974,7 @@ function initLiveTool() {
 
     const naiveLines = res.naiveOutput.split('\n');
     const guardedLines = res.guardedOutput.split('\n');
-    const startLine = !isEdited && !showFullInput && naiveLines.length > 18 ? 18 : 0;
+    const startLine = !isEdited && !showFullInput && naiveLines.length > 18 ? 15 : 0;
     if (toggleLinesBtn) {
       toggleLinesBtn.hidden = isEdited || naiveLines.length <= 18;
       toggleLinesBtn.setAttribute('aria-pressed', String(showFullInput));
@@ -1298,3 +1432,4 @@ initComplementaryTools();
 initStacks();
 initCategories();
 initTableScrollCarousels();
+initCookielessPlausible();

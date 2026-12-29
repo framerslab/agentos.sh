@@ -207,57 +207,47 @@ pre {
   border-bottom-color: var(--text);
 }
 
-.header-sep {
-  width: 1px;
-  height: 18px;
-  background: var(--rule);
-  flex-shrink: 0;
-}
-
-.theme-switch {
-  display: inline-flex;
-  align-items: stretch;
-  border: 1px solid var(--control);
-  border-radius: 6px;
-  overflow: hidden;
-  flex-shrink: 0;
-}
-
-.theme-opt {
+.theme-toggle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 34px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  color: var(--muted);
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.theme-opt + .theme-opt {
-  border-left: 1px solid var(--rule);
-}
-
-.theme-opt:hover {
-  color: var(--text);
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid var(--control);
+  border-radius: 6px;
   background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 130ms ease-out, color 130ms ease-out, border-color 130ms ease-out;
 }
 
-.theme-opt[aria-pressed='true'] {
+.theme-toggle:hover {
   background: var(--text);
   color: var(--bg);
-  font-weight: 700;
+  border-color: var(--text);
+}
+
+.theme-toggle svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  display: block;
+}
+
+:root[data-theme='dark'] .theme-toggle .icon-moon {
+  display: none;
+}
+
+:root:not([data-theme='dark']) .theme-toggle .icon-sun {
+  display: none;
 }
 
 .header-scroll a:focus-visible,
-.theme-opt:focus-visible {
+.theme-toggle:focus-visible {
   outline: 2px solid var(--link);
-  outline-offset: -2px;
+  outline-offset: 2px;
 }
 
 .github-cta {
@@ -265,7 +255,7 @@ pre {
   align-items: center;
   justify-content: center;
   gap: 7px;
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 13px;
   border: 1px solid var(--control);
   border-radius: 6px;
@@ -367,17 +357,33 @@ h1 {
   color: var(--text);
 }
 
+.cmd-carousel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  min-width: 0;
+}
+
 .cmd-tabs {
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
   gap: 14px;
-  margin: 0 0 8px;
+  margin: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.cmd-tabs::-webkit-scrollbar {
+  display: none;
 }
 
 .cmd-tab {
+  min-width: 36px;
   min-height: 32px;
   padding: 2px 0;
+  text-align: center;
   border: 0;
   border-bottom: 2px solid transparent;
   background: none;
@@ -396,29 +402,6 @@ h1 {
   color: var(--text);
   font-weight: 700;
   border-bottom-color: var(--text);
-}
-
-.brand-showcase {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 18px;
-  margin: 14px 0 18px;
-  padding: 16px 18px;
-  border: 1px solid var(--rule);
-  background: var(--surface);
-}
-
-.brand-tile-preview {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 52px;
-  height: 52px;
-  border-radius: 8px;
-  background: var(--text);
-  color: var(--bg);
-  flex-shrink: 0;
 }
 
 .cmd-box {
@@ -1093,6 +1076,28 @@ h3 {
   color: var(--muted);
 }
 
+.footer-link-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.footer-link-btn:hover {
+  text-decoration-thickness: 2px;
+}
+
+.mt-12 {
+  margin-top: 12px;
+}
+
 /* ---------------- Responsive Breakpoints ---------------- */
 
 @media (max-width: 960px) {
@@ -1134,15 +1139,20 @@ h3 {
     padding: 0 10px;
   }
 
+  .theme-toggle {
+    width: 44px;
+    min-height: 44px;
+  }
+
   .cmd-tab,
-  .theme-opt,
   .plain-btn,
   .seg-btn,
   .bar-btn,
   .nav-arrow,
   .u-tab,
   .verifier-summary,
-  .footer-links a {
+  .footer-links a,
+  .footer-link-btn {
     min-height: 44px;
   }
 
@@ -1184,6 +1194,10 @@ h3 {
 @media (max-width: 430px) {
   .header-inner {
     gap: 8px;
+  }
+
+  .cmd-tabs {
+    gap: 10px;
   }
 
   .github-cta span {
@@ -1232,6 +1246,7 @@ h3 {
     scroll-behavior: auto;
   }
   .github-cta,
+  .theme-toggle,
   .nav-links a {
     transition: none;
   }
