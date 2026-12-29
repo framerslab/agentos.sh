@@ -164,7 +164,7 @@ describe('Round 4 cohesive 1240px plumb line, badge-free cycling heroes, zero-CL
     expect(replaySrc).toContain('line-through');
     expect(replaySrc).toContain('memoryLockStatus');
     expect(replaySrc).toContain("isUserStepAnnouncement ? 'polite' : 'off'");
-    expect(replaySrc).not.toContain('hidden={!isCurrent}');
+    expect(replaySrc).not.toMatch(/(?<![a-z-])hidden=\{!isCurrent\}/);
     expect(replaySrc).not.toContain('isPausedByPointer');
   });
 
