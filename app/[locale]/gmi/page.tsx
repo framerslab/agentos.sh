@@ -476,20 +476,41 @@ export default async function GmiPage({ params: { locale } }: Props) {
               against 2 of 32 with the check off).
             </p>
             <div className="flex flex-wrap items-center gap-6 text-[15px] font-semibold">
-              <Link
-                href={`${prefix}/anti-gaslighting/` as Route}
-                className="inline-flex items-center gap-1.5 text-[var(--color-text-link)] hover:underline underline-offset-4"
-              >
-                <span>How the false-claim check works</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-              <Link
-                href={`${prefix}/evals/#competitors` as Route}
-                className="inline-flex items-center gap-1.5 text-[var(--color-text-link)] hover:underline underline-offset-4"
-              >
-                <span>Compare recall, speed and cost against Mastra, ElizaOS and Mem0</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
+              {locale === 'en' ? (
+                <>
+                  <a
+                    href="/anti-gaslighting/"
+                    className="inline-flex items-center gap-1.5 text-[var(--color-text-link)] hover:underline underline-offset-4"
+                  >
+                    <span>How the false-claim check works</span>
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </a>
+                  <a
+                    href="/evals/#competitors"
+                    className="inline-flex items-center gap-1.5 text-[var(--color-text-link)] hover:underline underline-offset-4"
+                  >
+                    <span>Compare recall, speed and cost against Mastra, ElizaOS and Mem0</span>
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </a>
+                </>
+              ) : (
+                <>
+                  <Link
+                    href={`${prefix}/anti-gaslighting/` as Route}
+                    className="inline-flex items-center gap-1.5 text-[var(--color-text-link)] hover:underline underline-offset-4"
+                  >
+                    <span>How the false-claim check works</span>
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                  <Link
+                    href={`${prefix}/evals/#competitors` as Route}
+                    className="inline-flex items-center gap-1.5 text-[var(--color-text-link)] hover:underline underline-offset-4"
+                  >
+                    <span>Compare recall, speed and cost against Mastra, ElizaOS and Mem0</span>
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         </div>

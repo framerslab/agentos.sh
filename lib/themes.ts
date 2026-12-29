@@ -542,7 +542,7 @@ export function applyTheme(
   root.style.setProperty('--color-background-card', colors.background.secondary);
   root.style.setProperty('--ao-edge', colors.border.interactive);
   root.style.setProperty('--ao-glyph', colors.text.placeholder ?? (useDarkMode ? '#9aa6ba' : '#566072'));
-  root.style.setProperty('--ao-accent-ink', useDarkMode ? '#04222a' : '#ffffff');
+  root.style.setProperty('--ao-accent-ink', colors.text.contrast || (useDarkMode ? '#04222a' : '#ffffff'));
   root.style.setProperty('--ao-good', useDarkMode ? '#4ade9a' : '#075c3a');
   root.style.setProperty('--ao-lead', useDarkMode ? '#f5b84a' : '#6b4100');
   root.style.setProperty('--ao-bad', useDarkMode ? '#ff9a9a' : '#97191c');

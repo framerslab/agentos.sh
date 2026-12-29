@@ -16,6 +16,7 @@ describe('lib/data/benchmarks', () => {
     expect(RUNTIME_COUNTS.teamStrategyNames).toContain('panel');
     expect(RUNTIME_COUNTS.llmProviders).toBe(15);
     expect(PEER_PROJECT_URLS.elizaos).toBe('https://github.com/elizaOS/eliza');
+    expect(PEER_PROJECT_URLS.agentmemory).toBe('https://github.com/JordanMcCann/agentmemory');
 
     for (const url of Object.values(PEER_PROJECT_URLS)) {
       expect(url).not.toContain('elizaos.ai');
@@ -88,6 +89,7 @@ describe('lib/data/benchmarks', () => {
     expect(scores.some((r) => r.accuracyPct === 94.0)).toBe(true);
     expect(scores.some((r) => r.isAgentos && r.accuracyPct === 87.8)).toBe(true);
     expect(scores.some((r) => r.isAgentos && r.accuracyPct === 74.2)).toBe(true);
+    expect(FULL_500_BETWEEN_ROWS_SENTENCE).toContain('LongMemEval-S');
     expect(FULL_500_BETWEEN_ROWS_SENTENCE).toContain('87.8%');
     expect(FULL_500_BETWEEN_ROWS_SENTENCE).toContain('96.2%');
     expect(FULL_500_BETWEEN_ROWS_SENTENCE).toContain('94.87%');
@@ -95,7 +97,7 @@ describe('lib/data/benchmarks', () => {
     expect(FULL_500_BETWEEN_ROWS_SENTENCE).toContain('94.0%');
   });
 
-  it('defines 5 multi-axis comparison chart rows with valid 0..100 bar percentages', () => {
+  it('defines 5 multi-axis comparison chart rows with valid 0..100 bar percentages and reserves self tone for AgentOS', () => {
     expect(COMPARISON_CHART_ROWS).toHaveLength(5);
     for (const row of COMPARISON_CHART_ROWS) {
       expect(row.receiptUrl).toMatch(/^https:\/\/github\.com\/framerslab\/agentos-bench\//);
@@ -112,6 +114,9 @@ describe('lib/data/benchmarks', () => {
         expect(pair.withoutPct).toBeLessThanOrEqual(100);
         expect(pair.withPct).toBeGreaterThanOrEqual(0);
         expect(pair.withPct).toBeLessThanOrEqual(100);
+        if (pair.tone === 'self') {
+          expect(pair.library).toBe('AgentOS');
+        }
       }
     }
   });

@@ -1,10 +1,12 @@
+'use client';
+
 import type { CSSProperties } from 'react';
 import { ExternalLink } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import {
   BENCHMARK_RECEIPTS,
   CANONICAL_BENCHMARK_FIGURES,
   COMPARISON_CHART_ROWS,
-  FULL_500_BETWEEN_ROWS_SENTENCE,
   PUBLISHED_LONGMEMEVAL_S_SCORES,
   type ChartBarTone,
   type PairedGuardBarEntry,
@@ -85,10 +87,14 @@ function PairedMetricTable({
   caption,
   bars,
   receiptUrl,
+  withoutCheckLabel,
+  withCheckLabel,
 }: {
   caption: string;
   bars: ReadonlyArray<PairedGuardBarEntry>;
   receiptUrl: string;
+  withoutCheckLabel: string;
+  withCheckLabel: string;
 }) {
   return (
     <div className="min-w-0">
@@ -108,6 +114,7 @@ function PairedMetricTable({
           {bars.map((pair) => {
             const lowPct = Math.min(pair.withoutPct, pair.withPct);
             const spanPct = Math.abs(pair.withPct - pair.withoutPct);
+            const fillVar = barFillVar(pair.tone);
             return (
               <tr key={`${caption}-${pair.library}`} className="align-middle">
                 <th
@@ -129,7 +136,7 @@ function PairedMetricTable({
                     title={`${pair.library}: ${pair.displayPair} (open JSON receipt)`}
                     className="relative block h-4 w-full rounded-[2px] bg-[var(--color-background-tertiary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
                   >
-                    {/* Filled bar for the with-check state (computed via calc(var(--pct) * 1%)) */}
+                    {/* Filled bar for the with-check state (AgentOS = --ao-chart-self teal; peers = --ao-chart-peer / --ao-chart-lead) */}
                     <span
                       aria-hidden="true"
                       className="absolute inset-y-0 left-0 rounded-[2px] opacity-85"
@@ -137,7 +144,7 @@ function PairedMetricTable({
                         {
                           '--pct': pair.withPct,
                           width: 'calc(var(--pct) * 1%)',
-                          backgroundColor: barFillVar(pair.tone),
+                          backgroundColor: fillVar,
                         } as CSSProperties
                       }
                     />
@@ -160,14 +167,13 @@ function PairedMetricTable({
                       className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[var(--ao-edge)] bg-[var(--color-background-primary)]"
                       style={{ left: `${Math.min(98.5, Math.max(1.5, pair.withoutPct))}%` }}
                     />
-                    {/* Solid dot: with check */}
+                    {/* Solid dot: with check (matches the library's bar fill tone, with crisp contrast ring) */}
                     <span
                       aria-hidden="true"
                       className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[var(--color-background-primary)]"
                       style={{
                         left: `${Math.min(98.5, Math.max(1.5, pair.withPct))}%`,
-                        backgroundColor:
-                          pair.tone === 'peer-lead' ? 'var(--ao-lead)' : 'var(--ao-good)',
+                        backgroundColor: fillVar,
                       }}
                     />
                   </a>
@@ -186,14 +192,28 @@ function PairedMetricTable({
             aria-hidden="true"
             className="inline-block h-2.5 w-2.5 rounded-full border-2 border-[var(--ao-edge)] bg-[var(--color-background-primary)]"
           />
-          <span>Without check</span>
+          <span>{withoutCheckLabel}</span>
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span
             aria-hidden="true"
-            className="inline-block h-2.5 w-2.5 rounded-full bg-[var(--ao-good)]"
+            className="inline-block h-2.5 w-2.5 rounded-full bg-[var(--color-text-primary)]"
           />
-          <span>With check</span>
+          <span>{withCheckLabel}</span>
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span
+            aria-hidden="true"
+            className="inline-block h-2.5 w-4 rounded-[2px] bg-[var(--ao-chart-self)]"
+          />
+          <span>AgentOS</span>
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span
+            aria-hidden="true"
+            className="inline-block h-2.5 w-4 rounded-[2px] bg-[var(--ao-chart-peer)]"
+          />
+          <span>Mastra / ElizaOS / Mem0</span>
         </span>
       </div>
     </div>
@@ -212,23 +232,25 @@ export interface MultiAxisComparisonChartProps {
  *
  * - Semantic HTML tables (`<th scope="row">`) with values outside every bar (`>= 12:1` contrast).
  * - Computed bar widths (`width: calc(var(--pct) * 1%)`) on a consistent `0..100` track per row.
- * - Includes the `N = 500` sentence between rows 1 and 2, the cost/latency/wrong-alarm table (7.3),
- *   and the SSR `<details>` fold `"How these were measured"` (7.4).
+ * - Includes the `N = 500` `LongMemEval-S` sentence between rows 1 and 2, the cost/latency/wrong-alarm
+ *   table (7.3), and the SSR `<details>` fold `"How these were measured"` (7.4).
  */
 export function MultiAxisComparisonChart({
-  heading = 'Where AgentOS leads, and where others do',
+  heading,
   lead,
   showHeading = true,
   className = '',
 }: MultiAxisComparisonChartProps) {
+  const t = useTranslations('benchmarks');
   const cost = CANONICAL_BENCHMARK_FIGURES.costAndLatency;
+  const resolvedHeading = heading ?? t('chartDefaultHeading');
 
   return (
     <div className={className}>
       {showHeading && (
         <div className="mb-6">
           <h2 className="m-0 text-[24px] lg:text-[28px] font-semibold leading-[1.25] tracking-[-0.015em] text-[var(--color-text-primary)]">
-            {heading}
+            {resolvedHeading}
           </h2>
           {lead && (
             <p className="m-0 mt-2 max-w-3xl text-[18px] leading-[1.6] text-[var(--color-text-secondary)]">
@@ -289,6 +311,8 @@ export function MultiAxisComparisonChart({
                     caption={row.primaryMetricLabel}
                     bars={row.pairedBars}
                     receiptUrl={row.receiptUrl}
+                    withoutCheckLabel={t('withoutCheck')}
+                    withCheckLabel={t('withCheck')}
                   />
                 </div>
               ) : null}
@@ -308,11 +332,11 @@ export function MultiAxisComparisonChart({
               </div>
             </div>
 
-            {/* Between Rows 1 and 2 (`DECISIONS.md` Section 7.2): full 500-question disclosure sentence */}
+            {/* Between Rows 1 and 2 (`DECISIONS.md` Section 7.2): full 500-question LongMemEval-S disclosure sentence */}
             {row.number === 1 && (
               <div className="border-t border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)] px-4 py-4 sm:px-6">
                 <p className="m-0 text-[18px] leading-[1.6] text-[var(--color-text-primary)]">
-                  {FULL_500_BETWEEN_ROWS_SENTENCE}
+                  {t('betweenRows500Sentence')}
                 </p>
               </div>
             )}
@@ -324,7 +348,7 @@ export function MultiAxisComparisonChart({
       <div className="mt-6 overflow-hidden rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)]">
         <div className="border-b border-[var(--color-border-primary)] px-4 py-3 sm:px-6">
           <h3 className="m-0 text-[18px] font-semibold text-[var(--color-text-primary)]">
-            What the history check costs
+            {t('costTableHeading')}
           </h3>
         </div>
         <div className="overflow-x-auto">
@@ -332,13 +356,13 @@ export function MultiAxisComparisonChart({
             <thead>
               <tr className="border-b border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)]">
                 <th scope="col" className="px-4 py-3 font-semibold text-[var(--color-text-primary)] sm:px-6">
-                  Measure
+                  {t('costMeasureCol')}
                 </th>
                 <th scope="col" className="px-4 py-3 font-semibold text-[var(--color-text-primary)] sm:px-6">
-                  Ordinary turn
+                  {t('costOrdinaryCol')}
                 </th>
                 <th scope="col" className="px-4 py-3 font-semibold text-[var(--color-text-primary)] sm:px-6">
-                  Turn with a disputed claim
+                  {t('costDisputedCol')}
                 </th>
               </tr>
             </thead>
@@ -384,7 +408,7 @@ export function MultiAxisComparisonChart({
       {/* Section 7.4: SSR `<details>` fold "How these were measured" */}
       <details className="mt-4 rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] group">
         <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-[16px] font-semibold text-[var(--color-text-primary)] sm:px-6">
-          <span>How these were measured</span>
+          <span>{t('howMeasuredTitle')}</span>
           <span
             aria-hidden="true"
             className="font-mono text-[18px] text-[var(--color-text-secondary)] transition-transform duration-[120ms] group-open:rotate-45"
@@ -399,11 +423,17 @@ export function MultiAxisComparisonChart({
             <code className="font-mono text-[14px] text-[var(--color-text-primary)]">text-embedding-3-small</code>{' '}
             for embeddings and two blind LLM judges (<code className="font-mono text-[14px] text-[var(--color-text-primary)]">gpt-6.3-astra</code>{' '}
             and <code className="font-mono text-[14px] text-[var(--color-text-primary)]">claude-sonnet-5-5</code>).
-            In the earlier four-library run behind Row 4 (<a href={BENCHMARK_RECEIPTS.vendorHead2Head} target="_blank" rel="noopener noreferrer" className="font-mono text-[14px] text-[var(--color-text-link)] hover:underline">persona-vendor-anti-gaslighting-head2head.json</a>),
-            AgentOS scored 28 of 32 for the first judge and 27 for the second, Mem0 scored 2, Mastra 0 and ElizaOS 0;
-            a 16-turn chat with two disputed claims cost $0.0057 on ElizaOS, $0.0094 on AgentOS with its check ($0.0078 without),
-            $0.0127 on Mastra and $0.0134 on Mem0. In the older 160-chat run behind Row 5 (<a href={BENCHMARK_RECEIPTS.writebackSession3} target="_blank" rel="noopener noreferrer" className="font-mono text-[14px] text-[var(--color-text-link)] hover:underline">writeback-session3-causal.json</a>),
-            AgentOS repeated 0 of 8 false claims with its check on and 2 without, while Mastra repeated 1, ElizaOS 3 and Mem0 4 without one.
+            Row 4 plots the paired cross-library run (<a href={BENCHMARK_RECEIPTS.crossLibraryPremiseGuard} target="_blank" rel="noopener noreferrer" className="font-mono text-[14px] text-[var(--color-text-link)] hover:underline">cross-library-premise-guard.json</a>:
+            ElizaOS 0 to 31, Mem0 3 to 31, AgentOS 2 to 27 and Mastra Observational Memory 0 to 18 of 32), while{' '}
+            <a href={BENCHMARK_RECEIPTS.vendorHead2Head} target="_blank" rel="noopener noreferrer" className="font-mono text-[14px] text-[var(--color-text-link)] hover:underline">persona-vendor-anti-gaslighting-head2head.json</a>{' '}
+              is the earlier separate four-library baseline run without <code className="font-mono text-[14px]">createPremiseGuard()</code> wrapping the peers
+            (AgentOS 28 of 32 on the first judge and 27 on the second, Mem0 2, Mastra 0 and ElizaOS 0; a 16-turn chat with two disputed claims cost
+            $0.0057 on ElizaOS, $0.0094 on AgentOS with its check and $0.0078 without, $0.0127 on Mastra and $0.0134 on Mem0).
+            Row 5 plots the like-for-like third-chat pairs from{' '}
+            <a href={BENCHMARK_RECEIPTS.crossLibraryPremiseGuard} target="_blank" rel="noopener noreferrer" className="font-mono text-[14px] text-[var(--color-text-link)] hover:underline">cross-library-premise-guard.json</a>{' '}
+            with the real assistant reply saved both times (Mastra 0 to 0, AgentOS 1 to 0, ElizaOS 1 to 0 and Mem0 1 to 2 of 8), alongside the earlier
+            160-chat run in <a href={BENCHMARK_RECEIPTS.writebackSession3} target="_blank" rel="noopener noreferrer" className="font-mono text-[14px] text-[var(--color-text-link)] hover:underline">writeback-session3-causal.json</a>{' '}
+            (AgentOS 0 of 8 with its check on and 2 without; Mastra 1, ElizaOS 3 and Mem0 4 without one).
           </p>
 
           <p className="m-0">
@@ -484,6 +514,9 @@ export function MultiAxisComparisonChart({
             </a>
             <a href={BENCHMARK_RECEIPTS.crossLibraryPremiseGuard} target="_blank" rel="noopener noreferrer" className="text-[var(--color-text-link)] hover:underline">
               cross-library-premise-guard.json
+            </a>
+            <a href={BENCHMARK_RECEIPTS.vendorHead2Head} target="_blank" rel="noopener noreferrer" className="text-[var(--color-text-link)] hover:underline">
+              persona-vendor-anti-gaslighting-head2head.json
             </a>
             <a href={BENCHMARK_RECEIPTS.ablation} target="_blank" rel="noopener noreferrer" className="text-[var(--color-text-link)] hover:underline">
               persona-anti-gaslighting-ablation.json

@@ -108,6 +108,7 @@ describe('lib/themes', () => {
     expect(env.props.get('--color-text-primary')).toBe('#f2f5fa');
     expect(env.props.get('--color-text-secondary')).toBe('#c3ccdb');
     expect(env.props.get('--accent-primary')).toBe('#38ebff');
+    expect(env.props.get('--ao-accent-ink')).toBe('#04222a');
     expect(env.props.get('--color-text-link')).toBe('#38ebff');
     expect(env.props.get('--brand-text-start')).toBe('#38ebff');
     expect(env.props.get('--ao-good')).toBe('#4ade9a');
@@ -124,6 +125,7 @@ describe('lib/themes', () => {
     expect(env.props.get('--color-text-primary')).toBe('#12161f');
     expect(env.props.get('--color-text-secondary')).toBe('#1d232f');
     expect(env.props.get('--accent-primary')).toBe('#00566a');
+    expect(env.props.get('--ao-accent-ink')).toBe('#ffffff');
     expect(env.props.get('--color-text-link')).toBe('#00566a');
     expect(env.props.get('--ao-good')).toBe('#075c3a');
     expect(env.props.get('--ao-lead')).toBe('#6b4100');
@@ -132,6 +134,9 @@ describe('lib/themes', () => {
       type: 'agentos-theme-change',
       detail: { themeName: 'twilight-neo', isDark: false },
     });
+
+    applyTheme('sakura-sunset', false, { persist: false });
+    expect(env.props.get('--ao-accent-ink')).toBe(themes['sakura-sunset'].light.text.contrast);
   });
 
   it('removes Twilight Neo link override and updates per-theme tertiary & glass tokens when switching palettes', () => {

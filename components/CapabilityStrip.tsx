@@ -144,6 +144,25 @@ export function CapabilityStrip({ active, className = '' }: CapabilityStripProps
                 );
               }
 
+              if (locale === 'en') {
+                return (
+                  <a
+                    key={item.id}
+                    href={item.href}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={baseClass}
+                  >
+                    <span>{item.label}</span>
+                    {isActive && (
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-[var(--color-accent-primary)]"
+                      />
+                    )}
+                  </a>
+                );
+              }
+
               return (
                 <Link
                   key={item.id}

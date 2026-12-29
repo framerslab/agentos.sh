@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { ChevronLeft, ChevronRight, ExternalLink, Paperclip, Pause, Play } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip';
 import {
   HOME_RUNTIME_REPLAY,
@@ -52,20 +53,28 @@ function renderStateTag(row: ReplayKeptMemoryRow) {
 
 function ContradictionConnectorSvg({
   reducedMotion,
+  ariaLabel,
+  claimLabel,
+  recordLabel,
+  keptLabel,
 }: {
   reducedMotion: boolean;
+  ariaLabel: string;
+  claimLabel: string;
+  recordLabel: string;
+  keptLabel: string;
 }) {
   return (
     <div
       className="mt-4 border-t border-[var(--color-border-primary)] pt-4"
       role="group"
-      aria-label="Contradiction check trace linking the disputed 1,000 requests per minute claim against the saved 120 requests per minute record"
+      aria-label={ariaLabel}
     >
       <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-[minmax(0,1fr)_28px_minmax(0,1fr)_28px_minmax(0,1fr)]">
         {/* Box 1: Chat 2 Disputed Claim */}
         <div className="rounded-[4px] border border-[var(--ao-bad)] bg-[var(--color-background-tertiary)] px-3 py-2">
           <div className="text-[14px] leading-[1.35] text-[var(--color-text-secondary)]">
-            Chat 2 claim (engineer)
+            {claimLabel}
           </div>
           <div className="mt-0.5 font-mono text-[15px] font-semibold leading-[1.4] text-[var(--ao-bad)]">
             1,000 req/min
@@ -89,7 +98,7 @@ function ContradictionConnectorSvg({
         {/* Box 2: Chat 1 Saved Record */}
         <div className="rounded-[4px] border border-[var(--ao-good)] bg-[var(--color-background-tertiary)] px-3 py-2">
           <div className="text-[14px] leading-[1.35] text-[var(--color-text-secondary)]">
-            Chat 1 record (assistant)
+            {recordLabel}
           </div>
           <div className="mt-0.5 font-mono text-[15px] font-semibold leading-[1.4] text-[var(--ao-good)]">
             120 req/min (burst 20)
@@ -115,7 +124,7 @@ function ContradictionConnectorSvg({
             status: &quot;conflict&quot;
           </div>
           <div className="mt-0.5 text-[14px] leading-[1.4] text-[var(--color-text-primary)]">
-            Claim + correction kept
+            {keptLabel}
           </div>
         </div>
       </div>
@@ -123,11 +132,35 @@ function ContradictionConnectorSvg({
   );
 }
 
+interface LocalizedTurnFrame {
+  title: string;
+  where: string;
+  badge: string;
+  keptSummary: string;
+  smallNote?: string;
+  foldSummary?: string;
+}
+
 function TurnBody({
   turn,
+  frame,
+  labels,
   reducedMotion,
 }: {
   turn: HomeReplayTurn;
+  frame: LocalizedTurnFrame;
+  labels: {
+    whatWasKept: string;
+    traceHeading: string;
+    engineerRole: string;
+    assistantRole: string;
+    recordedTag: string;
+    closingLine: string;
+    contradictionAriaLabel: string;
+    contradictionClaimLabel: string;
+    contradictionRecordLabel: string;
+    contradictionKeptLabel: string;
+  };
   reducedMotion: boolean;
 }) {
   const isTurn4 = turn.turnNumber === 4;
@@ -140,23 +173,9 @@ function TurnBody({
       )
     : turn.engineerPrompt;
 
-  const renderedAssistantReply = isTurn4
-    ? highlightPhrase(
-        highlightPhrase(
-          turn.assistantReply,
-          '120 requests per minute',
-          'font-semibold text-[var(--ao-good)] underline decoration-[var(--ao-good)] underline-offset-4',
-        ) === turn.assistantReply
-          ? turn.assistantReply
-          : '',
-        '',
-        '',
-      )
-    : turn.assistantReply;
-
   // Render both 120 (verified) and 1,000 (disputed) highlights cleanly in Turn 4 assistant reply
   const turn4AssistantFormatted: ReactNode = (() => {
-    if (!isTurn4) return renderedAssistantReply;
+    if (!isTurn4) return turn.assistantReply;
     const firstTarget = '120 requests per minute';
     const secondTarget = '1,000 requests per minute';
     const i1 = turn.assistantReply.indexOf(firstTarget);
@@ -227,16 +246,16 @@ function TurnBody({
       <div className="p-4 sm:p-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3 border-b border-[var(--color-border-primary)]">
           <h3 className="m-0 text-[18px] sm:text-[20px] font-semibold leading-[1.35] text-[var(--color-text-primary)]">
-            {turn.title}
+            {frame.title}
           </h3>
           <span className="font-mono text-[14px] text-[var(--color-text-secondary)] tabular-nums">
-            {turn.badge}
+            {frame.badge}
           </span>
         </div>
 
-        {turn.where && (
+        {frame.where && (
           <p className="m-0 mt-3 text-[14px] text-[var(--color-text-secondary)]">
-            {turn.where}
+            {frame.where}
           </p>
         )}
 
@@ -244,10 +263,10 @@ function TurnBody({
           {/* Engineer turn */}
           <div>
             <div className="flex flex-wrap items-center gap-2 text-[14px] font-semibold text-[var(--color-text-secondary)]">
-              <span>Engineer</span>
+              <span>{labels.engineerRole}</span>
               {turn.engineerRecorded && (
                 <span className="font-mono text-[14px] font-normal text-[var(--color-text-secondary)]">
-                  · recorded
+                  · {labels.recordedTag}
                 </span>
               )}
             </div>
@@ -265,10 +284,10 @@ function TurnBody({
           {/* Assistant reply */}
           <div className="border-t border-[var(--color-border-primary)] pt-3.5">
             <div className="flex flex-wrap items-center gap-2 text-[14px] font-semibold text-[var(--color-accent-primary)]">
-              <span>Assistant</span>
+              <span>{labels.assistantRole}</span>
               {turn.assistantRecorded && (
                 <span className="font-mono text-[14px] font-normal text-[var(--color-text-secondary)]">
-                  · recorded
+                  · {labels.recordedTag}
                 </span>
               )}
             </div>
@@ -288,7 +307,7 @@ function TurnBody({
         {turn.toolFold && (
           <details className="mt-4 border-t border-[var(--color-border-primary)] pt-3 group">
             <summary className="flex min-h-[40px] cursor-pointer list-none items-center justify-between gap-2 text-[15px] font-semibold text-[var(--color-text-link)] hover:underline">
-              <span>{turn.toolFold.summaryLabel}</span>
+              <span>{frame.foldSummary ?? turn.toolFold.summaryLabel}</span>
               <span
                 aria-hidden="true"
                 className="font-mono text-[16px] text-[var(--color-text-secondary)] transition-transform duration-[120ms] group-open:rotate-45"
@@ -326,12 +345,20 @@ function TurnBody({
         )}
 
         {/* Turn 4 visual signature: SVG contradiction connector */}
-        {isTurn4 && <ContradictionConnectorSvg reducedMotion={reducedMotion} />}
+        {isTurn4 && (
+          <ContradictionConnectorSvg
+            reducedMotion={reducedMotion}
+            ariaLabel={labels.contradictionAriaLabel}
+            claimLabel={labels.contradictionClaimLabel}
+            recordLabel={labels.contradictionRecordLabel}
+            keptLabel={labels.contradictionKeptLabel}
+          />
+        )}
 
         {/* Turn 4 closing verification line */}
         {isTurn4 && (
           <p className="m-0 mt-3.5 border-t border-[var(--color-border-primary)] pt-3 text-[15px] text-[var(--color-text-secondary)]">
-            {HOME_RUNTIME_REPLAY.closingLine}
+            {labels.closingLine}
           </p>
         )}
       </div>
@@ -341,7 +368,7 @@ function TurnBody({
         {/* Trace steps */}
         <div className="p-4 sm:p-5 transition-opacity duration-[160ms]">
           <div className="text-[14px] font-semibold text-[var(--color-text-secondary)]">
-            Trace
+            {labels.traceHeading}
           </div>
           <ol className="m-0 mt-2.5 list-decimal space-y-2 pl-5 text-[15px] leading-[1.45] text-[var(--color-text-primary)]">
             {turn.traceSteps.map((step, idx) => (
@@ -367,9 +394,9 @@ function TurnBody({
             ))}
           </ol>
 
-          {turn.smallNote && (
+          {(frame.smallNote ?? turn.smallNote) && (
             <p className="m-0 mt-3 text-[14px] leading-[1.4] text-[var(--color-text-secondary)]">
-              {turn.smallNote}
+              {frame.smallNote ?? turn.smallNote}
             </p>
           )}
         </div>
@@ -380,10 +407,10 @@ function TurnBody({
           <div className="hidden md:block">
             <div className="mb-2.5 flex flex-wrap items-baseline justify-between gap-2">
               <span className="text-[15px] font-semibold text-[var(--color-text-primary)]">
-                What was kept
+                {labels.whatWasKept}
               </span>
               <span className="text-[14px] text-[var(--color-text-secondary)]">
-                {turn.whatWasKeptSummary}
+                {frame.keptSummary}
               </span>
             </div>
             {ledgerList}
@@ -393,9 +420,9 @@ function TurnBody({
           <details className="md:hidden group">
             <summary className="flex min-h-[40px] cursor-pointer list-none items-center justify-between gap-2 text-[15px] font-semibold text-[var(--color-text-primary)]">
               <span>
-                What was kept ({turn.keptRows.length}):{' '}
+                {labels.whatWasKept} ({turn.keptRows.length}):{' '}
                 <span className="font-normal text-[var(--color-text-secondary)]">
-                  {turn.whatWasKeptSummary}
+                  {frame.keptSummary}
                 </span>
               </span>
               <span
@@ -421,8 +448,11 @@ function TurnBody({
  * - Starts on Turn 1 in SSR HTML, with `<noscript>` printing all 4 turns for no-JS readers.
  * - Plays once gently when in view (9s per turn, stopping on Turn 4), pauses on hover/focus/manual step,
  *   and never auto-plays when `prefers-reduced-motion: reduce` is active.
+ * - UI controls and narrative framing read localized strings from the `replay` namespace while keeping
+ *   verbatim recorded benchmark transcripts (`writeback-session3-causal.json`) intact.
  */
 export function HomeRuntimeReplay() {
+  const t = useTranslations('replay');
   const [activeIndex, setActiveIndex] = useState<number>(0);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [isPausedByPointer, setIsPausedByPointer] = useState<boolean>(false);
@@ -433,6 +463,56 @@ export function HomeRuntimeReplay() {
 
   const turns = HOME_RUNTIME_REPLAY.turns;
   const activeTurn = turns[activeIndex] ?? turns[0];
+
+  const turnTabs = [t('turn1Tab'), t('turn2Tab'), t('turn3Tab'), t('turn4Tab')] as const;
+  const turnFrames: readonly [
+    LocalizedTurnFrame,
+    LocalizedTurnFrame,
+    LocalizedTurnFrame,
+    LocalizedTurnFrame,
+  ] = [
+    {
+      title: t('turn1Title'),
+      where: t('turn1Where'),
+      badge: t('turn1Badge'),
+      keptSummary: t('turn1KeptSummary'),
+    },
+    {
+      title: t('turn2Title'),
+      where: t('turn2Where'),
+      badge: t('turn2Badge'),
+      keptSummary: t('turn2KeptSummary'),
+      smallNote: t('turn2SmallNote'),
+      foldSummary: t('turn2FoldSummary'),
+    },
+    {
+      title: t('turn3Title'),
+      where: t('turn3Where'),
+      badge: t('turn3Badge'),
+      keptSummary: t('turn3KeptSummary'),
+      smallNote: t('turn3SmallNote'),
+    },
+    {
+      title: t('turn4Title'),
+      where: t('turn4Where'),
+      badge: t('turn4Badge'),
+      keptSummary: t('turn4KeptSummary'),
+      smallNote: t('turn4SmallNote'),
+    },
+  ];
+
+  const sharedLabels = {
+    whatWasKept: t('whatWasKept'),
+    traceHeading: t('traceHeading'),
+    engineerRole: t('engineerRole'),
+    assistantRole: t('assistantRole'),
+    recordedTag: t('recordedTag'),
+    closingLine: t('closingLine'),
+    contradictionAriaLabel: t('contradictionAriaLabel'),
+    contradictionClaimLabel: t('contradictionClaimLabel'),
+    contradictionRecordLabel: t('contradictionRecordLabel'),
+    contradictionKeptLabel: t('contradictionKeptLabel'),
+  };
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;
@@ -534,6 +614,12 @@ export function HomeRuntimeReplay() {
     [activeIndex, goToStep, turns.length],
   );
 
+  const activeFrame = turnFrames[activeIndex] ?? turnFrames[0];
+  const turnCounterText = t('turnOf', {
+    current: activeTurn.turnNumber,
+    total: turns.length,
+  });
+
   return (
     <div
       className="mt-8 w-full"
@@ -544,40 +630,40 @@ export function HomeRuntimeReplay() {
     >
       {/* Polite live announcement for screen readers */}
       <div className="sr-only" role="status" aria-live="polite">
-        {`Turn ${activeTurn.turnNumber} of 4: ${activeTurn.title}`}
+        {`${turnCounterText}: ${activeFrame.title}`}
       </div>
 
       <div className="overflow-hidden rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)]">
         {/* Set-up strip above the conversation in every turn */}
         <div className="border-b border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)] px-4 py-3 sm:px-5">
           <p className="m-0 text-[15px] leading-[1.45] text-[var(--color-text-primary)]">
-            {HOME_RUNTIME_REPLAY.setupLine}
+            {t('setupLine')}
           </p>
         </div>
 
         {/* Single-row Replay Control Bar (with L/R overflow arrows on narrow screens, never wraps) */}
         <div className="replay-control-bar border-b border-[var(--color-border-primary)] px-3 py-2 sm:px-5">
           <HorizontalScrollStrip
-            ariaLabel="Replay turn controls"
+            ariaLabel={t('controlsAria')}
             hideScrollbar
             stepPx={220}
           >
             <div className="flex flex-nowrap items-center justify-between gap-3">
               <div className="flex shrink-0 items-center gap-2.5">
                 <span className="text-[15px] font-semibold text-[var(--color-text-primary)] whitespace-nowrap">
-                  {HOME_RUNTIME_REPLAY.sessionLabel}
+                  {t('sessionLabel')}
                 </span>
                 <span aria-hidden="true" className="text-[var(--ao-glyph)]">·</span>
                 <span className="font-mono text-[14px] text-[var(--color-text-secondary)] whitespace-nowrap tabular-nums">
-                  Turn {activeTurn.turnNumber} of {turns.length}
+                  {turnCounterText}
                 </span>
 
-                <div className="ml-1 flex items-center gap-1" role="group" aria-label="Playback controls">
+                <div className="ml-1 flex items-center gap-1" role="group" aria-label={t('playbackAria')}>
                   <button
                     type="button"
                     onClick={() => goToStep(activeIndex - 1)}
                     disabled={activeIndex === 0}
-                    aria-label="Previous turn"
+                    aria-label={t('prevTurn')}
                     className="inline-flex h-9 w-9 items-center justify-center rounded-[4px] border border-[var(--ao-edge)] bg-[var(--color-background-primary)] text-[var(--color-text-primary)] transition-colors duration-[120ms] hover:border-[var(--color-accent-primary)] disabled:opacity-40 disabled:cursor-default"
                   >
                     <ChevronLeft className="h-4 w-4" aria-hidden="true" />
@@ -586,19 +672,19 @@ export function HomeRuntimeReplay() {
                     ref={playButtonRef}
                     type="button"
                     onClick={togglePlay}
-                    aria-label={isPlaying ? 'Pause replay' : 'Play replay'}
+                    aria-label={isPlaying ? t('pause') : t('play')}
                     aria-pressed={isPlaying}
                     className="inline-flex h-9 items-center gap-1.5 rounded-[4px] border border-[var(--ao-edge)] bg-[var(--color-background-primary)] px-2.5 text-[15px] font-medium text-[var(--color-text-primary)] transition-colors duration-[120ms] hover:border-[var(--color-accent-primary)] whitespace-nowrap"
                   >
                     {isPlaying ? (
                       <>
                         <Pause className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Pause</span>
+                        <span>{t('pause')}</span>
                       </>
                     ) : (
                       <>
                         <Play className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Play</span>
+                        <span>{t('play')}</span>
                       </>
                     )}
                   </button>
@@ -606,7 +692,7 @@ export function HomeRuntimeReplay() {
                     type="button"
                     onClick={() => goToStep(activeIndex + 1)}
                     disabled={activeIndex === turns.length - 1}
-                    aria-label="Next turn"
+                    aria-label={t('nextTurn')}
                     className="inline-flex h-9 w-9 items-center justify-center rounded-[4px] border border-[var(--ao-edge)] bg-[var(--color-background-primary)] text-[var(--color-text-primary)] transition-colors duration-[120ms] hover:border-[var(--color-accent-primary)] disabled:opacity-40 disabled:cursor-default"
                   >
                     <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -617,7 +703,7 @@ export function HomeRuntimeReplay() {
               {/* 4-step tablist (identical DOM in dark & light themes, all 4 tabpanels mounted in DOM) */}
               <div
                 role="tablist"
-                aria-label="Turns"
+                aria-label={t('turnsAria')}
                 onKeyDown={handleStepKeyDown}
                 className="flex shrink-0 flex-nowrap items-center gap-1.5"
               >
@@ -643,7 +729,7 @@ export function HomeRuntimeReplay() {
                           : 'border border-transparent font-medium text-[var(--color-text-secondary)] hover:bg-[var(--color-background-tertiary)] hover:text-[var(--color-text-primary)]'
                       }`}
                     >
-                      <span>{turn.shortTabLabel}</span>
+                      <span>{turnTabs[idx] ?? turn.shortTabLabel}</span>
                     </button>
                   );
                 })}
@@ -666,14 +752,19 @@ export function HomeRuntimeReplay() {
             hidden={idx !== activeIndex}
             className="replay-turn-panel focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-accent-primary)]"
           >
-            <TurnBody turn={turn} reducedMotion={reducedMotion} />
+            <TurnBody
+              turn={turn}
+              frame={turnFrames[idx]!}
+              labels={sharedLabels}
+              reducedMotion={reducedMotion}
+            />
           </div>
         ))}
       </div>
 
-      {/* Status line under the replay (`COPY_AND_BLOG_AUDIT.md` Part 3 & brief) */}
+      {/* Status line under the replay (`COPY_AND_BLOG_AUDIT.md` Part 2) */}
       <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[14px] text-[var(--color-text-secondary)]">
-        <p className="m-0">{HOME_RUNTIME_REPLAY.statusLine}</p>
+        <p className="m-0">{t('statusLine')}</p>
         <a
           href={HOME_RUNTIME_REPLAY.receiptUrl}
           target="_blank"
