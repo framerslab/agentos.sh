@@ -9,6 +9,7 @@ import { hreflangAlternates } from '@/lib/seo/hreflang';
 import { CodeSnippet } from '@/components/ui/CodeSnippet';
 import { HomeBottomInstallRow } from '@/components/sections/HomeBottomInstallRow';
 import { GmiArchitectureSwitchboard } from '@/components/visuals/GmiArchitectureSwitchboard';
+import { PAGE_CONTAINER_CLASS } from '@/components/layout/PageShell';
 import { BENCHMARK_RECEIPTS, RUNTIME_COUNTS } from '@/lib/data/benchmarks';
 
 type Props = {
@@ -247,7 +248,7 @@ export default async function FeaturesPage({ params: { locale } }: Props) {
 
       {/* First screen: asymmetric 40/60 hero + interactive GMI Mind & Runtime Switchboard */}
       <section className="ao-hero-blueprint border-b border-[var(--color-border-primary)] pt-8 pb-10 sm:pt-10 sm:pb-12">
-        <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
+        <div className={PAGE_CONTAINER_CLASS}>
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,40fr)_minmax(0,60fr)] lg:items-start">
             <div className="min-w-0">
               <h1 className="m-0 text-[32px] sm:text-[40px] lg:text-[44px] font-semibold leading-[1.12] tracking-[-0.02em] text-[var(--color-text-primary)]">
@@ -301,7 +302,7 @@ export default async function FeaturesPage({ params: { locale } }: Props) {
 
       {/* Five expandable capability rows (`DECISIONS.md` Section 5.2) */}
       <section className="py-14 lg:py-[88px]">
-        <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
+        <div className={PAGE_CONTAINER_CLASS}>
           <div id="adaptive" className="scroll-mt-24" />
 
           <div className="divide-y divide-[var(--color-border-primary)] border-y border-[var(--color-border-primary)]">
@@ -632,7 +633,7 @@ export default async function FeaturesPage({ params: { locale } }: Props) {
         id="features"
         className="scroll-mt-24 border-t border-[var(--color-border-primary)] py-14 lg:py-[88px]"
       >
-        <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
+        <div className={PAGE_CONTAINER_CLASS}>
           <h2 className="m-0 text-[24px] lg:text-[28px] font-semibold leading-[1.25] tracking-[-0.015em] text-[var(--color-text-primary)]">
             {t('pkgHeading')}
           </h2>

@@ -1287,7 +1287,13 @@
     "filterTwoSpeaker": "Chat de dos hablantes",
     "legendPeerLeader": "Líder alternativo",
     "legendPeerLibrary": "Otra biblioteca",
-    "faster33Badge": "3,3× más rápido"
+    "faster33Badge": "3,3× más rápido",
+    "zeroPoisonedBadge": "0 / 8 contaminadas",
+    "poisonedDeltaBadge": "{count} / {max} contaminadas ({delta})",
+    "defaultOnLiftBadge": "Activo por defecto ({delta})",
+    "fasterRatioBadge": "{ratio}× más rápido",
+    "legendWrappedPeer": "Otra biblioteca + createPremiseGuard()",
+    "openReceiptTitle": "{library}: {value} (abrir recibo JSON)"
   },
   "paracosmBanner": {
     "ariaVisit": "Paracosm: visita paracosm.agentos.sh",
@@ -1768,7 +1774,18 @@
     "scoreboardSuite4": "Rechazo de afirmaciones falsas (chats de 16 turnos)",
     "scoreboardSuite5": "Persistencia en tercera sesión (menos es mejor)",
     "scoreboardAloneLabel": "Solo (sin verificación)",
-    "scoreboardJumpLink": "Ver desglose completo de las 5 pruebas ↓"
+    "scoreboardJumpLink": "Ver desglose completo de las 5 pruebas ↓",
+    "scoreboardLegendAgentos": "AgentOS",
+    "scoreboardLegendWrapped": "Par + PremiseGuard",
+    "scoreboardPaperAuthors": "Autores del artículo",
+    "scoreboardWrappedPeers": "ElizaOS / Mem0 + PremiseGuard",
+    "scoreboardAgentosGmi": "AgentOS gmi()",
+    "scoreboardCleanTrio": "AgentOS, ElizaOS, Mastra",
+    "scoreboardMem0Guard": "Mem0 + PremiseGuard",
+    "scoreboardUnguardedNote": "{min}–{maxAlone} / {total} sin verificación",
+    "scoreboardPoisonedCount": "{count} / {max} contaminadas",
+    "scoreboardFasterBadge": "{ratio}× más rápido",
+    "scoreboardReceiptAria": "Abrir recibo JSON: {suite}"
   },
   "antiGaslightingPage": {
     "metaTitle": "Guardrail Anti-Gaslighting para Memoria de Agentes de IA | AgentOS",

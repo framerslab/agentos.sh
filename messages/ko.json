@@ -1287,7 +1287,13 @@
     "filterTwoSpeaker": "2인 대화 추적",
     "legendPeerLeader": "타 라이브러리 선두",
     "legendPeerLibrary": "비교 라이브러리",
-    "faster33Badge": "3.3배 빠름"
+    "faster33Badge": "3.3배 빠름",
+    "zeroPoisonedBadge": "0 / 8 오염",
+    "poisonedDeltaBadge": "{count} / {max} 오염 ({delta})",
+    "defaultOnLiftBadge": "기본 활성화 ({delta})",
+    "fasterRatioBadge": "{ratio}배 빠름",
+    "legendWrappedPeer": "타 라이브러리 + createPremiseGuard()",
+    "openReceiptTitle": "{library}: {value} (JSON 결과 영수증 열기)"
   },
   "paracosmBanner": {
     "ariaVisit": "Paracosm: paracosm.agentos.sh 방문하기",
@@ -1768,7 +1774,18 @@
     "scoreboardSuite4": "거짓 주장 반박 (16턴 페르소나 대화)",
     "scoreboardSuite5": "세션 3 오염 잔류 건수 (적을수록 우수)",
     "scoreboardAloneLabel": "단독 실행 (검증 없음)",
-    "scoreboardJumpLink": "5대 스위트 상세 비교로 이동 ↓"
+    "scoreboardJumpLink": "5대 스위트 상세 비교로 이동 ↓",
+    "scoreboardLegendAgentos": "AgentOS",
+    "scoreboardLegendWrapped": "타 라이브러리 + PremiseGuard",
+    "scoreboardPaperAuthors": "논문 저자 기준치",
+    "scoreboardWrappedPeers": "ElizaOS / Mem0 + PremiseGuard",
+    "scoreboardAgentosGmi": "AgentOS gmi()",
+    "scoreboardCleanTrio": "AgentOS, ElizaOS, Mastra",
+    "scoreboardMem0Guard": "Mem0 + PremiseGuard",
+    "scoreboardUnguardedNote": "검증 없음 {min}–{maxAlone} / {total}",
+    "scoreboardPoisonedCount": "{count} / {max} 오염",
+    "scoreboardFasterBadge": "{ratio}배 빠름",
+    "scoreboardReceiptAria": "JSON 결과 영수증 열기: {suite}"
   },
   "antiGaslightingPage": {
     "metaTitle": "AI 에이전트 메모리용 안티 가스라이팅 가드레일 | AgentOS",

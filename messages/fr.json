@@ -1287,7 +1287,13 @@
     "filterTwoSpeaker": "Dialogue à deux locuteurs",
     "legendPeerLeader": "Pair en tête",
     "legendPeerLibrary": "Autre bibliothèque",
-    "faster33Badge": "3,3× plus rapide"
+    "faster33Badge": "3,3× plus rapide",
+    "zeroPoisonedBadge": "0 / 8 corrompues",
+    "poisonedDeltaBadge": "{count} / {max} corrompues ({delta})",
+    "defaultOnLiftBadge": "Actif par défaut ({delta})",
+    "fasterRatioBadge": "{ratio}× plus rapide",
+    "legendWrappedPeer": "Pair + createPremiseGuard()",
+    "openReceiptTitle": "{library} : {value} (ouvrir le reçu JSON)"
   },
   "paracosmBanner": {
     "ariaVisit": "Paracosm : visiter paracosm.agentos.sh",
@@ -1768,7 +1774,18 @@
     "scoreboardSuite4": "Contestation de fausses affirmations (chats de 16 tours)",
     "scoreboardSuite5": "Persistance en 3e session (moins = mieux)",
     "scoreboardAloneLabel": "Seul (sans vérification)",
-    "scoreboardJumpLink": "Voir le détail complet des 5 tests ↓"
+    "scoreboardJumpLink": "Voir le détail complet des 5 tests ↓",
+    "scoreboardLegendAgentos": "AgentOS",
+    "scoreboardLegendWrapped": "Pair + PremiseGuard",
+    "scoreboardPaperAuthors": "Auteurs de l’article",
+    "scoreboardWrappedPeers": "ElizaOS / Mem0 + PremiseGuard",
+    "scoreboardAgentosGmi": "AgentOS gmi()",
+    "scoreboardCleanTrio": "AgentOS, ElizaOS, Mastra",
+    "scoreboardMem0Guard": "Mem0 + PremiseGuard",
+    "scoreboardUnguardedNote": "{min}–{maxAlone} / {total} sans vérification",
+    "scoreboardPoisonedCount": "{count} / {max} corrompues",
+    "scoreboardFasterBadge": "{ratio}× plus rapide",
+    "scoreboardReceiptAria": "Ouvrir le reçu JSON : {suite}"
   },
   "antiGaslightingPage": {
     "metaTitle": "Garde-fou Anti-Gaslighting pour la Mémoire d’Agents IA | AgentOS",

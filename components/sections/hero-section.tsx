@@ -10,6 +10,7 @@ import {
   type ConstellationPathwayIndex,
   type HeroLivingConstellationLabels,
 } from '@/components/hero/HeroLivingConstellation';
+import { PAGE_CONTAINER_CLASS, PAGE_HERO_PADDING_CLASS } from '@/components/layout/PageShell';
 
 const INSTALL_CMD = 'npm install @framers/agentos';
 
@@ -96,7 +97,7 @@ export function HeroSection() {
 
   return (
     <section
-      className="ao-hero-blueprint bg-[var(--color-background-primary)] pt-8 pb-10 sm:pt-10 sm:pb-12"
+      className={`ao-hero-blueprint bg-[var(--color-background-primary)] ${PAGE_HERO_PADDING_CLASS}`}
       itemScope
       itemType="https://schema.org/SoftwareApplication"
     >
@@ -104,7 +105,7 @@ export function HeroSection() {
       <meta itemProp="applicationCategory" content="DeveloperApplication" />
       <meta itemProp="operatingSystem" content="Any" />
 
-      <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
+      <div className={PAGE_CONTAINER_CLASS}>
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,45fr)_minmax(0,55fr)] lg:items-start lg:gap-8">
           {/* Left Column: Claim, 2-Sentence Lead, 2-Row Action Cluster & Clean Meta Line */}
           <div className="min-w-0">

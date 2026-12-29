@@ -619,6 +619,8 @@ export function applyTheme(
   root.style.setProperty('--ao-chart-track', useDarkMode ? '#131A2E' : '#EDE9E0');
   root.style.setProperty('--ao-chart-self', useDarkMode ? '#38E8FF' : '#2E1A8A');
   root.style.setProperty('--ao-chart-self-border', useDarkMode ? '#A5F3FC' : '#1E1160');
+  root.style.setProperty('--ao-chart-wrapped', useDarkMode ? '#34D399' : '#0B5E57');
+  root.style.setProperty('--ao-chart-wrapped-border', useDarkMode ? '#A7F3D0' : '#064E3B');
   root.style.setProperty('--ao-chart-lead', useDarkMode ? '#FBBF24' : '#9A3412');
   root.style.setProperty('--ao-chart-lead-border', useDarkMode ? '#FDE68A' : '#7C2D12');
   root.style.setProperty('--ao-chart-peer', useDarkMode ? '#94A3B8' : '#475569');

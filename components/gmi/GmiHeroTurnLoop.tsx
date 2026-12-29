@@ -151,6 +151,7 @@ export function GmiHeroTurnLoop({
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [isPointerInside, setIsPointerInside] = useState<boolean>(false);
   const [isFocusInside, setIsFocusInside] = useState<boolean>(false);
+  const [isUserStepAnnouncement, setIsUserStepAnnouncement] = useState<boolean>(false);
   const [elapsedMs, setElapsedMs] = useState<number>(0);
 
   const cardRef = useRef<HTMLDivElement | null>(null);
@@ -186,10 +187,16 @@ export function GmiHeroTurnLoop({
     return () => window.clearInterval(timer);
   }, [isPlaying, isPointerInside, isFocusInside]);
 
+  const selectUserLayer = useCallback((layerId: GmiTurnLoopLayerId) => {
+    setIsUserStepAnnouncement(true);
+    setActiveId(layerId);
+  }, []);
+
   useEffect(() => {
     if (!isPlaying || isPointerInside || isFocusInside) return;
     if (elapsedMs < STEP_CYCLE_MS) return;
     setElapsedMs(0);
+    setIsUserStepAnnouncement(false);
     const list = cycleSpecs.length > 0 ? cycleSpecs : LAYER_SPECS;
     const currentIdx = list.findIndex((s) => s.id === activeId);
     const nextSpec = list[(currentIdx + 1) % list.length] ?? list[0]!;
@@ -211,7 +218,7 @@ export function GmiHeroTurnLoop({
     (event: KeyboardEvent<SVGElement>, layerId: GmiTurnLoopLayerId, group: 'ring' | 'rail') => {
       if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault();
-        setActiveId(layerId);
+        selectUserLayer(layerId);
         return;
       }
       const idx = LAYER_SPECS.findIndex((s) => s.id === layerId);
@@ -225,13 +232,13 @@ export function GmiHeroTurnLoop({
       if (nextIdx !== null) {
         event.preventDefault();
         const nextSpec = LAYER_SPECS[nextIdx]!;
-        setActiveId(nextSpec.id);
+        selectUserLayer(nextSpec.id);
         const target =
           group === 'ring' ? ringRefs.current[nextSpec.id] : railRefs.current[nextSpec.id];
         target?.focus();
       }
     },
-    [],
+    [selectUserLayer],
   );
 
   const cyanGlowId = `gmiLoopCyan-${uid}`;
@@ -469,7 +476,7 @@ export function GmiHeroTurnLoop({
                   tabIndex={0}
                   aria-label={labels.layers[spec.id].railLabel}
                   aria-pressed={isActive}
-                  onClick={() => setActiveId(spec.id)}
+                  onClick={() => selectUserLayer(spec.id)}
                   onMouseEnter={() => setHoveredId(spec.id)}
                   onMouseLeave={() => setHoveredId(null)}
                   onFocus={() => setFocusedControl(`ring-${spec.id}`)}
@@ -558,7 +565,7 @@ export function GmiHeroTurnLoop({
                   tabIndex={0}
                   aria-label={labels.layers[spec.id].railLabel}
                   aria-pressed={isActive}
-                  onClick={() => setActiveId(spec.id)}
+                  onClick={() => selectUserLayer(spec.id)}
                   onMouseEnter={() => setHoveredId(spec.id)}
                   onMouseLeave={() => setHoveredId(null)}
                   onFocus={() => setFocusedControl(`rail-${spec.id}`)}
@@ -670,7 +677,7 @@ export function GmiHeroTurnLoop({
                   fill={spec.id === 'llmCore' ? 'var(--ao-hex-core-fill)' : 'none'}
                   stroke={isActive ? 'var(--ao-beam-cyan)' : 'var(--ao-orbit-ring)'}
                   strokeWidth={isActive ? 2.5 : 1.3}
-                  onClick={() => setActiveId(spec.id)}
+                  onClick={() => selectUserLayer(spec.id)}
                   className="cursor-pointer"
                 />
                 {packetVisible && spec.id !== 'llmCore' && (
@@ -750,7 +757,7 @@ export function GmiHeroTurnLoop({
                 key={`m-btn-${spec.id}`}
                 type="button"
                 aria-pressed={isActive}
-                onClick={() => setActiveId(spec.id)}
+                onClick={() => selectUserLayer(spec.id)}
                 className={`flex min-h-[44px] items-center rounded-[8px] px-2.5 py-1.5 text-left text-[14px] leading-[1.25] transition-colors cursor-pointer ${
                   isActive
                     ? 'border border-[var(--ao-pill-cyan-border)] bg-[var(--ao-pill-cyan-bg)] font-semibold text-[var(--ao-pill-cyan-ink)]'
@@ -767,7 +774,7 @@ export function GmiHeroTurnLoop({
       {/* Plain-English Selected Layer Caption Panel */}
       <div
         role="status"
-        aria-live="polite"
+        aria-live={isUserStepAnnouncement ? 'polite' : 'off'}
         className="border-t border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)]/60 px-4 py-3.5"
       >
         <p className="m-0 text-[17px] font-semibold leading-[1.35] text-[var(--color-text-primary)]">

@@ -15,6 +15,7 @@ import { GmiInteractiveArchitectureSvg } from '@/components/gmi/GmiInteractiveAr
 import { GmiHybridPipelineSvg } from '@/components/gmi/GmiHybridPipelineSvg';
 import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip';
 import { HomeBottomInstallRow } from '@/components/sections/HomeBottomInstallRow';
+import { PAGE_CONTAINER_CLASS } from '@/components/layout/PageShell';
 import { RUNTIME_COUNTS } from '@/lib/data/benchmarks';
 
 type Props = {
@@ -362,7 +363,7 @@ export default async function GmiPage({ params: { locale } }: Props) {
 
       {/* First screen: top-aligned split hero + dedicated 7-Layer GMI Turn Loop Inspector */}
       <section className="ao-hero-blueprint border-b border-[var(--color-border-primary)] pt-8 pb-10 sm:pt-10 sm:pb-12">
-        <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
+        <div className={PAGE_CONTAINER_CLASS}>
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,43fr)_minmax(0,57fr)] lg:items-start lg:gap-10">
             <div className="min-w-0">
               <h1 className="m-0 text-[32px] sm:text-[40px] lg:text-[44px] font-semibold leading-[1.12] tracking-[-0.02em] text-[var(--color-text-primary)]">
@@ -418,7 +419,7 @@ export default async function GmiPage({ params: { locale } }: Props) {
 
       {/* Slim section anchor jump bar BELOW the hero border so H1 top-aligns across all pages */}
       <div className="border-b border-[var(--color-border-primary)] bg-[var(--color-background-secondary)]/85 py-2">
-        <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
+        <div className={PAGE_CONTAINER_CLASS}>
           <HorizontalScrollStrip
             ariaLabel={t('onThisPageAria')}
             scrollLeftLabel={t('onThisPageScrollLeft')}
@@ -455,7 +456,7 @@ export default async function GmiPage({ params: { locale } }: Props) {
         id="setup"
         className="scroll-mt-24 border-b border-[var(--color-border-primary)] py-14 lg:py-[88px]"
       >
-        <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
+        <div className={PAGE_CONTAINER_CLASS}>
           <h2 className="m-0 text-[24px] lg:text-[28px] font-semibold leading-[1.25] tracking-[-0.015em] text-[var(--color-text-primary)]">
             {t('setupHeading')}
           </h2>
@@ -481,7 +482,7 @@ export default async function GmiPage({ params: { locale } }: Props) {
         id="architecture"
         className="scroll-mt-24 border-b border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] py-14 lg:py-[88px]"
       >
-        <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
+        <div className={PAGE_CONTAINER_CLASS}>
           <h2 className="m-0 text-[24px] lg:text-[28px] font-semibold leading-[1.25] tracking-[-0.015em] text-[var(--color-text-primary)]">
             {t('archHeading')}
           </h2>
@@ -498,7 +499,7 @@ export default async function GmiPage({ params: { locale } }: Props) {
         id="personas"
         className="scroll-mt-24 border-b border-[var(--color-border-primary)] py-14 lg:py-[88px]"
       >
-        <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
+        <div className={PAGE_CONTAINER_CLASS}>
           <h2 className="m-0 text-[24px] lg:text-[28px] font-semibold leading-[1.25] tracking-[-0.015em] text-[var(--color-text-primary)]">
             What a SOUL.md character file changes in the agent
           </h2>
@@ -560,7 +561,7 @@ export default async function GmiPage({ params: { locale } }: Props) {
         id="memory"
         className="scroll-mt-24 border-b border-[var(--color-border-primary)] py-14 lg:py-[88px]"
       >
-        <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
+        <div className={PAGE_CONTAINER_CLASS}>
           <h2 className="m-0 text-[24px] lg:text-[28px] font-semibold leading-[1.25] tracking-[-0.015em] text-[var(--color-text-primary)]">
             {t('memoryHeading')}
           </h2>
@@ -667,7 +668,7 @@ export default async function GmiPage({ params: { locale } }: Props) {
         id="sizing"
         className="scroll-mt-24 border-b border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] py-14 lg:py-[88px]"
       >
-        <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
+        <div className={PAGE_CONTAINER_CLASS}>
           <h2 className="m-0 text-[24px] lg:text-[28px] font-semibold leading-[1.25] tracking-[-0.015em] text-[var(--color-text-primary)]">
             {t('sizingLadderHeading')}
           </h2>
@@ -718,7 +719,7 @@ export default async function GmiPage({ params: { locale } }: Props) {
         id="faq"
         className="scroll-mt-24 py-14 lg:py-[88px]"
       >
-        <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
+        <div className={PAGE_CONTAINER_CLASS}>
           <h2 className="m-0 text-[24px] lg:text-[28px] font-semibold leading-[1.25] tracking-[-0.015em] text-[var(--color-text-primary)]">
             {t('faqHeading')}
           </h2>

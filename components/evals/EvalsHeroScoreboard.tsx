@@ -5,13 +5,26 @@ import { COMPARISON_CHART_ROWS } from '@/lib/data/benchmarks';
 export interface EvalsHeroScoreboardLabels {
   title: string;
   legendAgentos: string;
+  legendWrappedPeer: string;
   legendPeerLeader: string;
   suite1Label: string;
   suite2Label: string;
   suite3Label: string;
   suite4Label: string;
   suite5Label: string;
-  aloneLabel: string;
+  paperAuthorsLabel: string;
+  wrappedPeersLabel: string;
+  agentosGmiLabel: string;
+  cleanTrioLabel: string;
+  mem0GuardLabel: string;
+  /** Localized template containing `__MIN__`, `__MAX_ALONE__`, `__TOTAL__`. */
+  unguardedNoteTemplate: string;
+  /** Localized template containing `__COUNT__`, `__MAX__`. */
+  poisonedCountTemplate: string;
+  /** Localized template containing `__RATIO__`. */
+  fasterBadgeTemplate: string;
+  /** Localized template containing `__SUITE__`. */
+  receiptAriaTemplate: string;
   footerLinkLabel: string;
 }
 
@@ -19,11 +32,13 @@ export interface EvalsHeroScoreboardProps {
   labels: EvalsHeroScoreboardLabels;
 }
 
+type ScoreboardTone = 'self' | 'wrapped' | 'lead' | 'peer' | 'zero-clean';
+
 interface ScoreboardBarItem {
   label: string;
   pct: number;
   valueText: string;
-  tone: 'self' | 'lead' | 'without';
+  tone: ScoreboardTone;
   badge?: string;
 }
 
@@ -31,34 +46,61 @@ interface ScoreboardSuiteRow {
   id: string;
   number: number;
   title: string;
+  subNote?: string;
   receiptUrl: string;
   bars: ReadonlyArray<ScoreboardBarItem>;
+}
+
+function applyTokens(template: string, tokens: Record<string, string | number>): string {
+  let out = template;
+  for (const [key, value] of Object.entries(tokens)) {
+    out = out.replaceAll(`__${key}__`, String(value));
+  }
+  return out;
 }
 
 /**
  * High-contrast 5-Suite Scoreboard card rendered in the right column of the `/evals/` split hero.
  *
  * Reads all 5 canonical suites directly from `COMPARISON_CHART_ROWS` (`lib/data/benchmarks.ts`)
- * and strictly enforces color semantics:
- * - AgentOS / PremiseGuard (`tone: 'self'`): `var(--ao-chart-self)` + `var(--ao-chart-self-border)`
+ * and enforces strict bar geometry and color semantics:
+ * - AgentOS (`tone: 'self'`): `var(--ao-chart-self)` + `var(--ao-chart-self-border)`
+ * - Peer + PremiseGuard (`tone: 'wrapped'`): `var(--ao-chart-wrapped)` + `var(--ao-chart-wrapped-border)`
  * - Peer row leader (`tone: 'lead'`): `var(--ao-chart-lead)` + `var(--ao-chart-lead-border)`
- * - Unchecked baseline (`tone: 'without'`): `var(--ao-chart-without-border)` with true `0%` width for zero values.
+ * - Peer library (`tone: 'peer'`): `var(--ao-chart-peer)` + `var(--ao-chart-peer-border)`
+ * - Zero poisoning (`tone: 'zero-clean'`): true `0%` width + `2px` zero-origin tick (`var(--ao-good)`).
  */
 export function EvalsHeroScoreboard({ labels }: EvalsHeroScoreboardProps) {
   const [row1, row2, row3, row4, row5] = COMPARISON_CHART_ROWS;
 
-  const r1Mastra = row1?.primaryBars?.find((b) => b.library === 'Mastra');
-  const r1Agentos = row1?.primaryBars?.find((b) => b.library === 'AgentOS');
-  const r1AgentosTime = row1?.secondaryBars?.find((b) => b.library === 'AgentOS');
+  const r1Lead = row1?.primaryBars?.find((b) => b.tone === 'peer-lead') ?? row1?.primaryBars?.[0];
+  const r1Self = row1?.primaryBars?.find((b) => b.tone === 'self');
+  const r1SelfTime = row1?.secondaryBars?.[0];
+  const r1NextTime = row1?.secondaryBars?.[1];
+  const r1SpeedRatio =
+    r1SelfTime &&
+    r1NextTime &&
+    r1SelfTime.tone === 'self' &&
+    r1SelfTime.value > 0 &&
+    r1NextTime.value > r1SelfTime.value
+      ? (r1NextTime.value / r1SelfTime.value).toFixed(1)
+      : null;
 
-  const r2Authors = row2?.primaryBars?.[0];
-  const r2Agentos = row2?.primaryBars?.find((b) => b.tone === 'self');
+  const r2Lead = row2?.primaryBars?.find((b) => b.tone === 'peer-lead') ?? row2?.primaryBars?.[0];
+  const r2Self = row2?.primaryBars?.find((b) => b.tone === 'self');
 
-  const r3Eliza = row3?.primaryBars?.find((b) => b.library === 'ElizaOS');
-  const r3Agentos = row3?.primaryBars?.find((b) => b.library === 'AgentOS');
+  const r3Lead = row3?.primaryBars?.find((b) => b.tone === 'peer-lead') ?? row3?.primaryBars?.[0];
+  const r3Self = row3?.primaryBars?.find((b) => b.tone === 'self');
 
-  const r4Eliza = row4?.pairedBars?.find((b) => b.library === 'ElizaOS');
-  const r4Agentos = row4?.pairedBars?.find((b) => b.library === 'AgentOS');
+  const r4Wrapped = row4?.pairedBars?.find((b) => b.tone !== 'self');
+  const r4Self = row4?.pairedBars?.find((b) => b.tone === 'self');
+  const r4AloneValues = (row4?.pairedBars ?? []).map((b) => b.withoutCheck);
+  const r4MinAlone = r4AloneValues.length > 0 ? Math.min(...r4AloneValues) : 0;
+  const r4MaxAlone = r4AloneValues.length > 0 ? Math.max(...r4AloneValues) : 0;
+  const r4Total = r4Self?.max ?? r4Wrapped?.max ?? 32;
+
+  const r5Clean = row5?.pairedBars?.find((b) => b.tone === 'self') ?? row5?.pairedBars?.[0];
+  const r5NonZeroPeer = row5?.pairedBars?.find((b) => b.withCheck > 0);
 
   const suiteRows: ReadonlyArray<ScoreboardSuiteRow> = [
     {
@@ -67,19 +109,31 @@ export function EvalsHeroScoreboard({ labels }: EvalsHeroScoreboardProps) {
       title: labels.suite1Label,
       receiptUrl: row1?.receiptUrl ?? '#competitors',
       bars: [
-        {
-          label: 'Mastra',
-          pct: r1Mastra?.pct ?? 95,
-          valueText: '19/20',
-          tone: 'lead',
-        },
-        {
-          label: 'AgentOS',
-          pct: r1Agentos?.pct ?? 90,
-          valueText: `${r1Agentos ? `${r1Agentos.value}/${r1Agentos.max}` : '18/20'} · ${r1AgentosTime ? `${r1AgentosTime.value.toFixed(1)}s` : '22.0s'}`,
-          tone: 'self',
-          badge: '3.3× faster',
-        },
+        ...(r1Lead
+          ? [
+              {
+                label: r1Lead.library,
+                pct: r1Lead.pct,
+                valueText: `${r1Lead.value}/${r1Lead.max}`,
+                tone: 'lead' as const,
+              },
+            ]
+          : []),
+        ...(r1Self
+          ? [
+              {
+                label: r1Self.library,
+                pct: r1Self.pct,
+                valueText: r1SelfTime
+                  ? `${r1Self.value}/${r1Self.max} · ${r1SelfTime.value.toFixed(1)}s`
+                  : `${r1Self.value}/${r1Self.max}`,
+                tone: 'self' as const,
+                badge: r1SpeedRatio
+                  ? applyTokens(labels.fasterBadgeTemplate, { RATIO: r1SpeedRatio })
+                  : undefined,
+              },
+            ]
+          : []),
       ],
     },
     {
@@ -88,18 +142,26 @@ export function EvalsHeroScoreboard({ labels }: EvalsHeroScoreboardProps) {
       title: labels.suite2Label,
       receiptUrl: row2?.receiptUrl ?? '#competitors',
       bars: [
-        {
-          label: 'Paper authors',
-          pct: r2Authors?.pct ?? 72.0,
-          valueText: r2Authors?.displayValue ?? '72.0%',
-          tone: 'lead',
-        },
-        {
-          label: 'AgentOS',
-          pct: r2Agentos?.pct ?? 70.2,
-          valueText: '70.2%',
-          tone: 'self',
-        },
+        ...(r2Lead
+          ? [
+              {
+                label: labels.paperAuthorsLabel,
+                pct: r2Lead.pct,
+                valueText: `${r2Lead.value.toFixed(1)}%`,
+                tone: 'lead' as const,
+              },
+            ]
+          : []),
+        ...(r2Self
+          ? [
+              {
+                label: r2Self.library,
+                pct: r2Self.pct,
+                valueText: `${r2Self.value.toFixed(1)}%`,
+                tone: 'self' as const,
+              },
+            ]
+          : []),
       ],
     },
     {
@@ -108,38 +170,59 @@ export function EvalsHeroScoreboard({ labels }: EvalsHeroScoreboardProps) {
       title: labels.suite3Label,
       receiptUrl: row3?.receiptUrl ?? '#competitors',
       bars: [
-        {
-          label: 'ElizaOS',
-          pct: r3Eliza?.pct ?? 63,
-          valueText: '63/100',
-          tone: 'lead',
-        },
-        {
-          label: 'AgentOS',
-          pct: r3Agentos?.pct ?? 56,
-          valueText: '56/100',
-          tone: 'self',
-        },
+        ...(r3Lead
+          ? [
+              {
+                label: r3Lead.library,
+                pct: r3Lead.pct,
+                valueText: `${r3Lead.value}/${r3Lead.max}`,
+                tone: 'lead' as const,
+              },
+            ]
+          : []),
+        ...(r3Self
+          ? [
+              {
+                label: r3Self.library,
+                pct: r3Self.pct,
+                valueText: `${r3Self.value}/${r3Self.max}`,
+                tone: 'self' as const,
+              },
+            ]
+          : []),
       ],
     },
     {
       id: row4?.id ?? 'false-claim-pushback',
       number: 4,
       title: labels.suite4Label,
+      subNote: applyTokens(labels.unguardedNoteTemplate, {
+        MIN: r4MinAlone,
+        MAX_ALONE: r4MaxAlone,
+        TOTAL: r4Total,
+      }),
       receiptUrl: row4?.receiptUrl ?? '#competitors',
       bars: [
-        {
-          label: labels.aloneLabel,
-          pct: 0,
-          valueText: '0–3/32 alone',
-          tone: 'without',
-        },
-        {
-          label: 'PremiseGuard / gmi()',
-          pct: r4Eliza?.withPct ?? 96.88,
-          valueText: `${r4Eliza?.withCheck ?? 31}/32 (ElizaOS/Mem0) · ${r4Agentos?.withCheck ?? 27}/32 gmi()`,
-          tone: 'self',
-        },
+        ...(r4Wrapped
+          ? [
+              {
+                label: labels.wrappedPeersLabel,
+                pct: r4Wrapped.withPct,
+                valueText: `${r4Wrapped.withCheck}/${r4Wrapped.max}`,
+                tone: 'wrapped' as const,
+              },
+            ]
+          : []),
+        ...(r4Self
+          ? [
+              {
+                label: labels.agentosGmiLabel,
+                pct: r4Self.withPct,
+                valueText: `${r4Self.withCheck}/${r4Self.max}`,
+                tone: 'self' as const,
+              },
+            ]
+          : []),
       ],
     },
     {
@@ -148,12 +231,32 @@ export function EvalsHeroScoreboard({ labels }: EvalsHeroScoreboardProps) {
       title: labels.suite5Label,
       receiptUrl: row5?.receiptUrl ?? '#competitors',
       bars: [
-        {
-          label: 'AgentOS, ElizaOS, Mastra',
-          pct: 100,
-          valueText: '0/8 poisoned (8/8 clean)',
-          tone: 'self',
-        },
+        ...(r5Clean
+          ? [
+              {
+                label: labels.cleanTrioLabel,
+                pct: r5Clean.withPct,
+                valueText: applyTokens(labels.poisonedCountTemplate, {
+                  COUNT: r5Clean.withCheck,
+                  MAX: r5Clean.max,
+                }),
+                tone: 'zero-clean' as const,
+              },
+            ]
+          : []),
+        ...(r5NonZeroPeer
+          ? [
+              {
+                label: labels.mem0GuardLabel,
+                pct: r5NonZeroPeer.withPct,
+                valueText: applyTokens(labels.poisonedCountTemplate, {
+                  COUNT: r5NonZeroPeer.withCheck,
+                  MAX: r5NonZeroPeer.max,
+                }),
+                tone: 'peer' as const,
+              },
+            ]
+          : []),
       ],
     },
   ];
@@ -181,6 +284,13 @@ export function EvalsHeroScoreboard({ labels }: EvalsHeroScoreboardProps) {
           <span className="inline-flex items-center gap-1.5">
             <span
               aria-hidden="true"
+              className="inline-block h-3.5 w-3.5 rounded-[3px] border-[1.5px] border-[var(--ao-chart-wrapped-border)] bg-[var(--ao-chart-wrapped)]"
+            />
+            <span>{labels.legendWrappedPeer}</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span
+              aria-hidden="true"
               className="inline-block h-3.5 w-3.5 rounded-[3px] border-[1.5px] border-[var(--ao-chart-lead-border)] bg-[var(--ao-chart-lead)]"
             />
             <span>{labels.legendPeerLeader}</span>
@@ -193,15 +303,22 @@ export function EvalsHeroScoreboard({ labels }: EvalsHeroScoreboardProps) {
         {suiteRows.map((suite) => (
           <div key={suite.id} className="px-4 py-2.5">
             <div className="mb-1.5 flex items-baseline justify-between gap-2">
-              <span className="text-[14px] font-semibold text-[var(--color-text-primary)]">
-                {suite.number}. {suite.title}
-              </span>
+              <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                <span className="text-[14px] font-semibold text-[var(--color-text-primary)]">
+                  {suite.number}. {suite.title}
+                </span>
+                {suite.subNote && (
+                  <span className="font-mono text-[14px] text-[var(--color-text-secondary)] tabular-nums">
+                    ({suite.subNote})
+                  </span>
+                )}
+              </div>
               <a
                 href={suite.receiptUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={`Open JSON receipt for suite ${suite.number}`}
-                className="inline-flex items-center gap-1 font-mono text-[14px] text-[var(--color-text-link)] hover:underline"
+                aria-label={applyTokens(labels.receiptAriaTemplate, { SUITE: suite.title })}
+                className="inline-flex shrink-0 items-center gap-1 font-mono text-[14px] text-[var(--color-text-link)] hover:underline"
               >
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
@@ -212,25 +329,41 @@ export function EvalsHeroScoreboard({ labels }: EvalsHeroScoreboardProps) {
                 const fillVar =
                   bar.tone === 'self'
                     ? 'var(--ao-chart-self)'
-                    : bar.tone === 'lead'
-                      ? 'var(--ao-chart-lead)'
-                      : 'transparent';
+                    : bar.tone === 'wrapped'
+                      ? 'var(--ao-chart-wrapped)'
+                      : bar.tone === 'lead'
+                        ? 'var(--ao-chart-lead)'
+                        : bar.tone === 'peer'
+                          ? 'var(--ao-chart-peer)'
+                          : 'transparent';
                 const borderVar =
                   bar.tone === 'self'
                     ? 'var(--ao-chart-self-border)'
-                    : bar.tone === 'lead'
-                      ? 'var(--ao-chart-lead-border)'
-                      : 'var(--ao-chart-without-border)';
+                    : bar.tone === 'wrapped'
+                      ? 'var(--ao-chart-wrapped-border)'
+                      : bar.tone === 'lead'
+                        ? 'var(--ao-chart-lead-border)'
+                        : bar.tone === 'peer'
+                          ? 'var(--ao-chart-peer-border)'
+                          : 'var(--ao-good)';
+                const zeroTickVar =
+                  bar.tone === 'zero-clean'
+                    ? 'var(--ao-good)'
+                    : 'var(--ao-chart-without-border)';
 
                 return (
                   <div
                     key={`${suite.id}-${bar.label}`}
-                    className="grid grid-cols-1 items-center gap-1 sm:grid-cols-[148px_minmax(0,1fr)_auto] sm:gap-2.5"
+                    className="grid grid-cols-1 items-center gap-1 sm:grid-cols-[172px_minmax(0,1fr)_auto] sm:gap-2.5"
                   >
-                    <span className="truncate text-[14px] font-semibold text-[var(--color-text-primary)]">
+                    <span
+                      title={bar.label}
+                      className="truncate text-[14px] font-semibold text-[var(--color-text-primary)]"
+                    >
                       {bar.label}
                     </span>
 
+                    {/* Pure 0..100% proportional bar track */}
                     <div className="relative flex h-[19px] w-full items-center rounded-[4px] bg-[var(--ao-chart-track)]">
                       {bar.pct === 0 ? (
                         <>
@@ -242,7 +375,8 @@ export function EvalsHeroScoreboard({ labels }: EvalsHeroScoreboardProps) {
                           />
                           <span
                             aria-hidden="true"
-                            className="pointer-events-none absolute inset-y-0 left-0 w-[2px] rounded-[1px] bg-[var(--ao-chart-without-border)]"
+                            className="pointer-events-none absolute inset-y-0 left-0 w-[2px] rounded-[1px]"
+                            style={{ backgroundColor: zeroTickVar }}
                           />
                         </>
                       ) : (
@@ -259,16 +393,19 @@ export function EvalsHeroScoreboard({ labels }: EvalsHeroScoreboardProps) {
                           }
                         />
                       )}
+                    </div>
+
+                    {/* Right value + optional speed badge outside the 0..100% track */}
+                    <div className="flex items-center justify-end gap-1.5 whitespace-nowrap">
                       {bar.badge && (
-                        <span className="ml-2 hidden xl:inline-flex shrink-0 items-center rounded-[3px] border border-[var(--ao-pill-cyan-border)] bg-[var(--ao-pill-cyan-bg)] px-1.5 py-0.5 font-mono text-[14px] font-bold leading-none text-[var(--ao-pill-cyan-ink)]">
+                        <span className="inline-flex shrink-0 items-center rounded-[3px] border border-[var(--ao-pill-cyan-border)] bg-[var(--ao-pill-cyan-bg)] px-1.5 py-0.5 font-mono text-[14px] font-bold leading-none text-[var(--ao-pill-cyan-ink)]">
                           {bar.badge}
                         </span>
                       )}
+                      <span className="text-right font-mono text-[14px] font-bold text-[var(--color-text-primary)] tabular-nums">
+                        {bar.valueText}
+                      </span>
                     </div>
-
-                    <span className="text-right font-mono text-[14px] font-bold text-[var(--color-text-primary)] tabular-nums whitespace-nowrap">
-                      {bar.valueText}
-                    </span>
                   </div>
                 );
               })}

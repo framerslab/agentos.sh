@@ -1287,7 +1287,13 @@
     "filterTwoSpeaker": "2話者チャット追跡",
     "legendPeerLeader": "他ライブラリの首位",
     "legendPeerLibrary": "比較ライブラリ",
-    "faster33Badge": "3.3倍高速"
+    "faster33Badge": "3.3倍高速",
+    "zeroPoisonedBadge": "0 / 8 汚染",
+    "poisonedDeltaBadge": "{count} / {max} 汚染 ({delta})",
+    "defaultOnLiftBadge": "既定ON ({delta})",
+    "fasterRatioBadge": "{ratio}倍高速",
+    "legendWrappedPeer": "他ライブラリ + createPremiseGuard()",
+    "openReceiptTitle": "{library}: {value} (JSON実行ログを開く)"
   },
   "paracosmBanner": {
     "ariaVisit": "Paracosm: paracosm.agentos.sh を開く",
@@ -1768,7 +1774,18 @@
     "scoreboardSuite4": "虚偽主張への反論 (16ターン・ペルソナ対話)",
     "scoreboardSuite5": "セッション3への誤記憶残存 (少ないほど優秀)",
     "scoreboardAloneLabel": "単体 (検証なし)",
-    "scoreboardJumpLink": "5スイートの詳細比較へ移動 ↓"
+    "scoreboardJumpLink": "5スイートの詳細比較へ移動 ↓",
+    "scoreboardLegendAgentos": "AgentOS",
+    "scoreboardLegendWrapped": "他ライブラリ + PremiseGuard",
+    "scoreboardPaperAuthors": "論文著者ベースライン",
+    "scoreboardWrappedPeers": "ElizaOS / Mem0 + PremiseGuard",
+    "scoreboardAgentosGmi": "AgentOS gmi()",
+    "scoreboardCleanTrio": "AgentOS, ElizaOS, Mastra",
+    "scoreboardMem0Guard": "Mem0 + PremiseGuard",
+    "scoreboardUnguardedNote": "検証なし {min}–{maxAlone} / {total}",
+    "scoreboardPoisonedCount": "{count} / {max} 汚染",
+    "scoreboardFasterBadge": "{ratio}倍高速",
+    "scoreboardReceiptAria": "JSON実行ログを開く: {suite}"
   },
   "antiGaslightingPage": {
     "metaTitle": "AIエージェント記憶向けアンチ・ガスライティング ガードレール | AgentOS",

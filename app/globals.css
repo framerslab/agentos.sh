@@ -96,6 +96,8 @@
     --ao-chart-track: #EDE9E0;
     --ao-chart-self: #2E1A8A;
     --ao-chart-self-border: #1E1160;
+    --ao-chart-wrapped: #0B5E57;
+    --ao-chart-wrapped-border: #064E3B;
     --ao-chart-lead: #9A3412;
     --ao-chart-lead-border: #7C2D12;
     --ao-chart-peer: #475569;
@@ -210,6 +212,8 @@
     --ao-chart-track: #131A2E;
     --ao-chart-self: #38E8FF;
     --ao-chart-self-border: #A5F3FC;
+    --ao-chart-wrapped: #34D399;
+    --ao-chart-wrapped-border: #A7F3D0;
     --ao-chart-lead: #FBBF24;
     --ao-chart-lead-border: #FDE68A;
     --ao-chart-peer: #94A3B8;
@@ -309,6 +313,8 @@
     --ao-chart-track: #EDE9E0;
     --ao-chart-self: #2E1A8A;
     --ao-chart-self-border: #1E1160;
+    --ao-chart-wrapped: #0B5E57;
+    --ao-chart-wrapped-border: #064E3B;
     --ao-chart-lead: #9A3412;
     --ao-chart-lead-border: #7C2D12;
     --ao-chart-peer: #475569;
@@ -371,6 +377,8 @@
     --ao-chart-track: #131A2E;
     --ao-chart-self: #38E8FF;
     --ao-chart-self-border: #A5F3FC;
+    --ao-chart-wrapped: #34D399;
+    --ao-chart-wrapped-border: #A7F3D0;
     --ao-chart-lead: #FBBF24;
     --ao-chart-lead-border: #FDE68A;
     --ao-chart-peer: #94A3B8;

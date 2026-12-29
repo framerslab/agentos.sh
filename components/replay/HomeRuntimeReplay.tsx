@@ -31,9 +31,9 @@ import {
   type ReplayTraceStep,
 } from '@/lib/replay/home-runtime-replay';
 
-const TURN_DURATION_MS = 6400;
+const TURN_DURATION_MS = 7800;
 const STREAM_TICK_MS = 40;
-const CHARS_PER_SEC = 88;
+const CHARS_PER_SEC = 105;
 const TRACE_STAGGER_MS = 650;
 const TRACE_START_MS = 320;
 
@@ -289,12 +289,19 @@ function TurnTwoColumnPane({
   if (turn.turnNumber === 4) {
     const draftStartMs = promptDurationMs + 120;
     const draftDurationMs = Math.ceil((TURN4_INTERCEPTED_DRAFT.length / CHARS_PER_SEC) * 1000);
-    const interceptAtMs = draftStartMs + draftDurationMs + 140;
-    const replyStartMs = interceptAtMs + 120;
+    const draftCrossoutAtMs = draftStartMs + draftDurationMs + 140;
+    const replyStartMs = draftCrossoutAtMs + 100;
 
     const draftChars = charsAt(elapsedMs, draftStartMs);
-    const isDraftCrossedOut = !isStreamingTurn || elapsedMs >= interceptAtMs;
+    const isDraftCrossedOut = !isStreamingTurn || elapsedMs >= draftCrossoutAtMs;
     const replyChars = charsAt(elapsedMs, replyStartMs);
+
+    const step2DoneAtMs = Math.max(880 + 260, draftStartMs);
+    const turn4StepWindows: ReadonlyArray<{ startAt: number; doneAt: number }> = [
+      { startAt: 240, doneAt: 880 },
+      { startAt: 880, doneAt: step2DoneAtMs },
+      { startAt: step2DoneAtMs, doneAt: draftCrossoutAtMs },
+    ];
 
     const formattedEngineerClaim = highlightPhrase(
       turn.engineerPrompt,
@@ -453,7 +460,14 @@ function TurnTwoColumnPane({
               </div>
               <ol className="m-0 mt-2 list-none space-y-2 p-0 text-[14.5px] leading-[1.48] text-[var(--color-text-primary)]">
                 {turn4TraceSteps.map((step, idx) => {
-                  const phase = computeTracePhase(idx, elapsedMs, isStreamingTurn);
+                  const windowSpec = turn4StepWindows[idx];
+                  const phase: TraceStepPhase = !isStreamingTurn
+                    ? 'done'
+                    : !windowSpec || elapsedMs >= windowSpec.doneAt
+                      ? 'done'
+                      : elapsedMs < windowSpec.startAt
+                        ? 'pending'
+                        : 'active';
                   const rowClass =
                     phase === 'active'
                       ? 'rounded-[6px] border border-[var(--color-accent-primary)] bg-[var(--color-background-tertiary)]/75 px-2.5 py-2 shadow-[0_0_0_1px_var(--color-accent-primary)] transition-colors duration-150'
@@ -925,7 +939,9 @@ export function HomeRuntimeReplay({
   const t = useTranslations('replay');
   const [internalIndex, setInternalIndex] = useState<HomeReplayTurnIndex>(3);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
+  const [isInViewport, setIsInViewport] = useState<boolean>(false);
   const [userStartedPlayback, setUserStartedPlayback] = useState<boolean>(false);
+  const [isUserStepAnnouncement, setIsUserStepAnnouncement] = useState<boolean>(false);
   const [reducedMotion, setReducedMotion] = useState<boolean>(false);
   const [elapsedMs, setElapsedMs] = useState<number>(0);
 
@@ -1036,15 +1052,21 @@ export function HomeRuntimeReplay({
     return () => mq.removeEventListener('change', sync);
   }, []);
 
-  // Auto-start playback when scrolled into view (threshold: 0.25) when prefers-reduced-motion is no-preference
+  // Auto-start playback when scrolled into view (threshold: 0.25) when prefers-reduced-motion is no-preference,
+  // and pause background 40ms interval ticks whenever scrolled off-screen.
   useEffect(() => {
-    if (typeof window === 'undefined' || typeof IntersectionObserver === 'undefined') return;
+    if (typeof window === 'undefined') return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setIsInViewport(true);
+      return;
+    }
     const el = rootRef.current;
     if (!el) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
+          setIsInViewport(entry.isIntersecting);
           if (
             entry.isIntersecting &&
             !hasAutoStartedRef.current &&
@@ -1069,29 +1091,31 @@ export function HomeRuntimeReplay({
   }, []);
 
   const canStreamMotion = isPlaying && (!reducedMotion || userStartedPlayback);
+  const isActivelyStreaming = canStreamMotion && isInViewport;
 
   // Reset per-turn elapsed timer when active turn changes
   useEffect(() => {
     setElapsedMs(0);
   }, [activeIndex]);
 
-  // 40ms progressive stream & trace clock
+  // 40ms progressive stream & trace clock (paused automatically while off-screen)
   useEffect(() => {
-    if (!canStreamMotion) return;
+    if (!isActivelyStreaming) return;
     const timer = window.setInterval(() => {
       setElapsedMs((prev) => prev + STREAM_TICK_MS);
     }, STREAM_TICK_MS);
     return () => window.clearInterval(timer);
-  }, [canStreamMotion]);
+  }, [isActivelyStreaming]);
 
-  // Advance 3 -> 0 -> 1 -> 2 -> 3 every TURN_DURATION_MS (~6400ms) while playing
+  // Advance 3 -> 0 -> 1 -> 2 -> 3 every TURN_DURATION_MS (7800ms) while actively visible & playing
   useEffect(() => {
-    if (!canStreamMotion) return;
+    if (!isActivelyStreaming) return;
     if (elapsedMs < TURN_DURATION_MS) return;
     setElapsedMs(0);
+    setIsUserStepAnnouncement(false);
     const next = ((activeIndex + 1) % turns.length) as HomeReplayTurnIndex;
     setActiveIndex(next);
-  }, [elapsedMs, canStreamMotion, activeIndex, turns.length, setActiveIndex]);
+  }, [elapsedMs, isActivelyStreaming, activeIndex, turns.length, setActiveIndex]);
 
   const goToStep = useCallback(
     (index: number, focusStep = false) => {
@@ -1099,6 +1123,7 @@ export function HomeRuntimeReplay({
       userManuallyStoppedRef.current = true;
       setIsPlaying(false);
       setUserStartedPlayback(false);
+      setIsUserStepAnnouncement(true);
       setElapsedMs(0);
       setActiveIndex(clamped);
       if (focusStep) {
@@ -1153,7 +1178,11 @@ export function HomeRuntimeReplay({
 
   return (
     <div ref={rootRef} className="w-full">
-      <div className="sr-only" role="status" aria-live="polite">
+      <div
+        className="sr-only"
+        role="status"
+        aria-live={isUserStepAnnouncement ? 'polite' : 'off'}
+      >
         {`${turnCounterText}: ${activeFrame.title}`}
       </div>
 
@@ -1297,12 +1326,12 @@ export function HomeRuntimeReplay({
           </div>
         </div>
 
-        {/* Two-Column Turn Transcript & Verdict / 164-Cell Lattice Stage */}
+        {/* Two-Column Turn Transcript & Verdict / 164-Cell Lattice Stage (1-cell grid stack locks height across all 4 turns for 0.000 CLS) */}
         <noscript>
-          <style>{`.replay-control-bar{display:none!important}.replay-turn-panel[hidden]{display:block!important;border-top:1px solid var(--color-border-primary)}`}</style>
+          <style>{`.replay-control-bar{display:none!important}.replay-turn-stack{display:block!important}.replay-turn-panel{visibility:visible!important;pointer-events:auto!important;user-select:auto!important;border-top:1px solid var(--color-border-primary)}`}</style>
         </noscript>
 
-        <div className="min-w-0">
+        <div className="replay-turn-stack grid min-w-0">
           {turns.map((turn, idx) => {
             const isCurrent = idx === activeIndex;
             return (
@@ -1310,10 +1339,14 @@ export function HomeRuntimeReplay({
                 key={`replay-panel-${turn.turnNumber}`}
                 id={`replay-turn-panel-${turn.turnNumber}`}
                 role="tabpanel"
-                tabIndex={0}
+                tabIndex={isCurrent ? 0 : -1}
+                aria-hidden={!isCurrent}
                 aria-labelledby={`replay-turn-tab-${turn.turnNumber}`}
-                hidden={!isCurrent}
-                className="replay-turn-panel focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-accent-primary)]"
+                className={`replay-turn-panel [grid-area:1/1] min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-accent-primary)] ${
+                  isCurrent
+                    ? 'visible relative z-10'
+                    : 'invisible pointer-events-none select-none z-0'
+                }`}
               >
                 <TurnTwoColumnPane
                   turn={turn}

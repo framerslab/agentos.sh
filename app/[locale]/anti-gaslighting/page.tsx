@@ -23,6 +23,7 @@ import { DropIntoYourStackTabs } from '@/components/anti-gaslighting/DropIntoYou
 import { WritebackReplayVisual } from '@/components/blog/interactive/WritebackReplayVisual';
 import { HomeBottomInstallRow } from '@/components/sections/HomeBottomInstallRow';
 import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip';
+import { PAGE_CONTAINER_CLASS } from '@/components/layout/PageShell';
 
 type Props = {
   params: { locale: string };
@@ -546,7 +547,7 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
 
       {/* Hero: Two-Column Workbench + Unboxed 3-Column Hairline Proof Ribbon */}
       <section className="ao-hero-blueprint border-b border-[var(--color-border-primary)] pt-8 pb-10 sm:pt-10 sm:pb-12">
-        <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
+        <div className={PAGE_CONTAINER_CLASS}>
           <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,0.86fr)_minmax(0,1.14fr)] lg:gap-8">
             <div className="min-w-0">
               <h1 className="m-0 text-[32px] font-semibold tracking-[-0.02em] text-[var(--color-text-primary)] sm:text-[40px] lg:text-[44px] leading-[1.12]">
@@ -822,7 +823,7 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
 
       {/* Sticky Section Jump Bar */}
       <div className="sticky top-14 z-30 border-b border-[var(--color-border-primary)] bg-[var(--color-background-primary)]">
-        <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
+        <div className={PAGE_CONTAINER_CLASS}>
           <HorizontalScrollStrip ariaLabel={t('jumpNavAriaLabel')} scrollClassName="py-3" hideScrollbar>
             <nav aria-label={t('jumpNavAriaLabel')} className="flex flex-nowrap items-center gap-x-6 text-[15px] font-semibold text-[var(--color-text-secondary)]">
               <a href="#evidence" className="shrink-0 whitespace-nowrap hover:text-[var(--color-text-link)] transition-colors">
@@ -859,7 +860,7 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
         id="quickstart"
         className="scroll-mt-32 border-b border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] py-14 sm:py-16"
       >
-        <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
+        <div className={PAGE_CONTAINER_CLASS}>
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
             {t('quickstartHeading')}
           </h2>
@@ -1385,7 +1386,7 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
         id="cost"
         className="scroll-mt-32 border-t border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] py-14 sm:py-16"
       >
-        <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
+        <div className={PAGE_CONTAINER_CLASS}>
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
             {t('costHeading')}
           </h2>
@@ -1476,7 +1477,7 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
         id="domains"
         className="scroll-mt-32 border-y border-[var(--color-border-primary)] bg-[var(--color-background-primary)] py-14 sm:py-16"
       >
-        <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
+        <div className={PAGE_CONTAINER_CLASS}>
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
             {t('domainsHeading')}
           </h2>
@@ -1516,7 +1517,7 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
         id="faq"
         className="scroll-mt-32 bg-[var(--color-background-secondary)] py-14 sm:py-16"
       >
-        <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
+        <div className={PAGE_CONTAINER_CLASS}>
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
             {t('faqHeading')}
           </h2>
@@ -1616,7 +1617,7 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
       </section>
 
       <section className="border-t border-[var(--color-border-primary)] py-12 sm:py-14">
-        <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
+        <div className={PAGE_CONTAINER_CLASS}>
           <HomeBottomInstallRow />
         </div>
       </section>

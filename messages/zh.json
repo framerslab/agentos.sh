@@ -1287,7 +1287,13 @@
     "filterTwoSpeaker": "双人对话追踪",
     "legendPeerLeader": "领先同类库",
     "legendPeerLibrary": "其他同类库",
-    "faster33Badge": "快 3.3 倍"
+    "faster33Badge": "快 3.3 倍",
+    "zeroPoisonedBadge": "0 / 8 污染",
+    "poisonedDeltaBadge": "{count} / {max} 污染 ({delta})",
+    "defaultOnLiftBadge": "默认开启 ({delta})",
+    "fasterRatioBadge": "快 {ratio} 倍",
+    "legendWrappedPeer": "同类库 + createPremiseGuard()",
+    "openReceiptTitle": "{library}：{value}（打开 JSON 结果凭据）"
   },
   "paracosmBanner": {
     "ariaVisit": "Paracosm:访问 paracosm.agentos.sh",
@@ -1768,7 +1774,18 @@
     "scoreboardSuite4": "虚假说法反驳（16 轮角色对话）",
     "scoreboardSuite5": "第 3 次会话记忆残留（越少越好）",
     "scoreboardAloneLabel": "单独运行（无核查）",
-    "scoreboardJumpLink": "查看完整 5 项对比明细 ↓"
+    "scoreboardJumpLink": "查看完整 5 项对比明细 ↓",
+    "scoreboardLegendAgentos": "AgentOS",
+    "scoreboardLegendWrapped": "同类库 + PremiseGuard",
+    "scoreboardPaperAuthors": "论文作者基线",
+    "scoreboardWrappedPeers": "ElizaOS / Mem0 + PremiseGuard",
+    "scoreboardAgentosGmi": "AgentOS gmi()",
+    "scoreboardCleanTrio": "AgentOS, ElizaOS, Mastra",
+    "scoreboardMem0Guard": "Mem0 + PremiseGuard",
+    "scoreboardUnguardedNote": "无核查 {min}–{maxAlone} / {total}",
+    "scoreboardPoisonedCount": "{count} / {max} 污染",
+    "scoreboardFasterBadge": "快 {ratio} 倍",
+    "scoreboardReceiptAria": "打开 JSON 结果凭据：{suite}"
   },
   "antiGaslightingPage": {
     "metaTitle": "面向 AI 智能体记忆的反煤气灯护栏 | AgentOS",

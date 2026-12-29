@@ -11,6 +11,7 @@ import { ModeToggle } from './mode-toggle';
 import { ThemeSelector } from './theme-selector';
 import { LanguageSwitcher } from './language-switcher';
 import { DocSearch } from './docs/DocSearch';
+import { PAGE_CONTAINER_CLASS } from './layout/PageShell';
 import { keepRendered, tabWrapTarget } from '@/lib/ui/focus-trap';
 
 interface NavItem {
@@ -349,7 +350,7 @@ export function SiteHeader() {
 
   return (
     <header className="fixed top-0 z-50 w-full border-b border-[var(--color-border-primary)] bg-[var(--color-background-primary)]">
-      <div className="mx-auto flex h-[52px] min-[600px]:h-14 w-full max-w-[1240px] items-center justify-between gap-2 px-5 sm:px-8">
+      <div className={`${PAGE_CONTAINER_CLASS} flex h-[52px] min-[600px]:h-14 items-center justify-between gap-2`}>
         {/* Wordmark */}
         {locale === 'en' ? (
           <a

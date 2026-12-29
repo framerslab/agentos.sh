@@ -171,6 +171,7 @@ export function HeroLivingConstellation({
   const [isAnimating, setIsAnimating] = useState<boolean>(false);
   const [isPointerInside, setIsPointerInside] = useState<boolean>(false);
   const [isFocusInside, setIsFocusInside] = useState<boolean>(false);
+  const [isUserStepAnnouncement, setIsUserStepAnnouncement] = useState<boolean>(false);
   const [elapsedMs, setElapsedMs] = useState<number>(0);
   const [focusedSocket, setFocusedSocket] = useState<string | null>(null);
   const cardRef = useRef<HTMLDivElement | null>(null);
@@ -204,10 +205,19 @@ export function HeroLivingConstellation({
     return () => window.clearInterval(timer);
   }, [isAnimating, isPointerInside, isFocusInside]);
 
+  const selectUserPathway = useCallback(
+    (pathway: ConstellationPathwayIndex) => {
+      setIsUserStepAnnouncement(true);
+      onSelectPathway(pathway);
+    },
+    [onSelectPathway],
+  );
+
   useEffect(() => {
     if (!isAnimating || isPointerInside || isFocusInside) return;
     if (elapsedMs < STEP_CYCLE_MS) return;
     setElapsedMs(0);
+    setIsUserStepAnnouncement(false);
     onSelectPathway(((activePathway + 1) % 4) as ConstellationPathwayIndex);
   }, [elapsedMs, isAnimating, isPointerInside, isFocusInside, activePathway, onSelectPathway]);
 
@@ -233,21 +243,21 @@ export function HeroLivingConstellation({
       if (next !== null) {
         event.preventDefault();
         event.stopPropagation();
-        onSelectPathway(next);
+        selectUserPathway(next);
         tabRefs.current[next]?.focus();
       }
     },
-    [activePathway, onSelectPathway],
+    [activePathway, selectUserPathway],
   );
 
   const handleSocketKey = useCallback(
     (pathway: ConstellationPathwayIndex) => (event: KeyboardEvent<SVGGElement>) => {
       if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault();
-        onSelectPathway(pathway);
+        selectUserPathway(pathway);
       }
     },
-    [onSelectPathway],
+    [selectUserPathway],
   );
 
   const socketLabelMap: Record<PeripheralSocketId, string> = {
@@ -348,7 +358,7 @@ export function HeroLivingConstellation({
                   role="tab"
                   tabIndex={isSelected ? 0 : -1}
                   aria-selected={isSelected}
-                  onClick={() => onSelectPathway(pathwayIdx)}
+                  onClick={() => selectUserPathway(pathwayIdx)}
                   className={`inline-flex min-h-[42px] sm:min-h-[36px] shrink-0 items-center justify-center rounded-[6px] px-2 sm:px-2.5 text-[14px] whitespace-nowrap transition-colors duration-[120ms] cursor-pointer ${
                     isSelected
                       ? 'ao-pathway-pill-active font-semibold shadow-xs'
@@ -815,7 +825,7 @@ export function HeroLivingConstellation({
             role="button"
             tabIndex={0}
             aria-label={labels.nodeCore}
-            onClick={() => onSelectPathway(((activePathway + 1) % 4) as ConstellationPathwayIndex)}
+            onClick={() => selectUserPathway(((activePathway + 1) % 4) as ConstellationPathwayIndex)}
             onKeyDown={handleSocketKey(((activePathway + 1) % 4) as ConstellationPathwayIndex)}
             onFocus={() => setFocusedSocket('core')}
             onBlur={() => setFocusedSocket(null)}
@@ -885,7 +895,7 @@ export function HeroLivingConstellation({
                 tabIndex={0}
                 aria-label={`${socketLabelMap[sock.id]} (${labels.pathwayTabs[sock.pathwayIndex]})`}
                 aria-pressed={sock.pathwayIndex === activePathway}
-                onClick={() => onSelectPathway(sock.pathwayIndex)}
+                onClick={() => selectUserPathway(sock.pathwayIndex)}
                 onKeyDown={handleSocketKey(sock.pathwayIndex)}
                 onFocus={() => setFocusedSocket(sock.id)}
                 onBlur={() => setFocusedSocket(null)}
@@ -962,7 +972,7 @@ export function HeroLivingConstellation({
       {/* 3. Plain-English Live Step Caption Panel */}
       <div
         role="status"
-        aria-live="polite"
+        aria-live={isUserStepAnnouncement ? 'polite' : 'off'}
         aria-label={labels.captionAria}
         className="border-t border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)]/60 px-4 py-3.5"
       >

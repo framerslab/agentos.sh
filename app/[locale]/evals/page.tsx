@@ -18,6 +18,7 @@ import { hreflangAlternates } from '@/lib/seo/hreflang';
 import { CrossLibraryLiftsBanner } from '@/components/anti-gaslighting/CrossLibraryLiftsBanner';
 import { EvalsHeroScoreboard } from '@/components/evals/EvalsHeroScoreboard';
 import { MultiAxisComparisonChart } from '@/components/evals/MultiAxisComparisonChart';
+import { PAGE_CONTAINER_CLASS } from '@/components/layout/PageShell';
 import { HomeBottomInstallRow } from '@/components/sections/HomeBottomInstallRow';
 import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip';
 import { EvalsSuiteTabs } from '@/components/evals/EvalsSuiteTabs';
@@ -2179,7 +2180,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
 
       {/* Hero: Two-Column Split Plumb-Line Hero + 5-Suite Scoreboard */}
       <section className="ao-hero-blueprint border-b border-[var(--color-border-primary)] pt-8 pb-10 sm:pt-10 sm:pb-12">
-        <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
+        <div className={PAGE_CONTAINER_CLASS}>
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,45fr)_minmax(0,55fr)] lg:items-start">
             <div className="min-w-0">
               <h1 className="m-0 text-[32px] sm:text-[40px] lg:text-[44px] font-semibold leading-[1.12] tracking-[-0.02em] text-[var(--color-text-primary)]">
@@ -2229,14 +2230,34 @@ export default async function EvalsPage({ params: { locale } }: Props) {
               <EvalsHeroScoreboard
                 labels={{
                   title: t('scoreboardTitle'),
-                  legendAgentos: 'AgentOS',
+                  legendAgentos: t('scoreboardLegendAgentos'),
+                  legendWrappedPeer: t('scoreboardLegendWrapped'),
                   legendPeerLeader: t('scoreboardLegendPeer'),
                   suite1Label: t('scoreboardSuite1'),
                   suite2Label: t('scoreboardSuite2'),
                   suite3Label: t('scoreboardSuite3'),
                   suite4Label: t('scoreboardSuite4'),
                   suite5Label: t('scoreboardSuite5'),
-                  aloneLabel: t('scoreboardAloneLabel'),
+                  paperAuthorsLabel: t('scoreboardPaperAuthors'),
+                  wrappedPeersLabel: t('scoreboardWrappedPeers'),
+                  agentosGmiLabel: t('scoreboardAgentosGmi'),
+                  cleanTrioLabel: t('scoreboardCleanTrio'),
+                  mem0GuardLabel: t('scoreboardMem0Guard'),
+                  unguardedNoteTemplate: t('scoreboardUnguardedNote', {
+                    min: '__MIN__',
+                    maxAlone: '__MAX_ALONE__',
+                    total: '__TOTAL__',
+                  }),
+                  poisonedCountTemplate: t('scoreboardPoisonedCount', {
+                    count: '__COUNT__',
+                    max: '__MAX__',
+                  }),
+                  fasterBadgeTemplate: t('scoreboardFasterBadge', {
+                    ratio: '__RATIO__',
+                  }),
+                  receiptAriaTemplate: t('scoreboardReceiptAria', {
+                    suite: '__SUITE__',
+                  }),
                   footerLinkLabel: t('scoreboardJumpLink'),
                 }}
               />

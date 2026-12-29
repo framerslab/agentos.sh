@@ -28,20 +28,29 @@ function barBorderVar(tone: ChartBarTone): string {
   return 'var(--ao-chart-peer-border)';
 }
 
-function formatLiftPill(pair: PairedGuardBarEntry, lowerIsBetter: boolean): {
+function formatLiftPill(
+  pair: PairedGuardBarEntry,
+  lowerIsBetter: boolean,
+  labels: {
+    zeroPoisoned: string;
+    formatPoisonedDelta: (count: number, max: number, delta: string) => string;
+    formatDefaultOnLift: (delta: string) => string;
+  },
+): {
   label: string;
   positive: boolean;
 } {
   if (lowerIsBetter) {
     const delta = pair.withCheck - pair.withoutCheck;
-    if (pair.withCheck === 0 && delta < 0) {
-      return { label: `0 / ${pair.max} kept clean (${delta})`, positive: true };
+    const signedDelta = delta > 0 ? `+${delta}` : String(delta);
+    if (pair.withCheck === 0 && delta !== 0) {
+      return { label: `${labels.zeroPoisoned} (${signedDelta})`, positive: delta <= 0 };
     }
     if (pair.withCheck === 0) {
-      return { label: `0 / ${pair.max} kept clean`, positive: true };
+      return { label: labels.zeroPoisoned, positive: true };
     }
     return {
-      label: `${pair.withCheck} / ${pair.max} (${delta > 0 ? `+${delta}` : String(delta)})`,
+      label: labels.formatPoisonedDelta(pair.withCheck, pair.max, signedDelta),
       positive: delta <= 0,
     };
   }
@@ -49,7 +58,7 @@ function formatLiftPill(pair: PairedGuardBarEntry, lowerIsBetter: boolean): {
   const gain = pair.withCheck - pair.withoutCheck;
   const signed = gain >= 0 ? `+${gain}` : String(gain);
   if (pair.tone === 'self') {
-    return { label: `Default ON (${signed})`, positive: gain >= 0 };
+    return { label: labels.formatDefaultOnLift(signed), positive: gain >= 0 };
   }
   return { label: signed, positive: gain >= 0 };
 }
@@ -59,17 +68,30 @@ function SingleMetricTable({
   bars,
   receiptUrl,
   isDualColumn,
-  fasterBadgeLabel,
+  computeLeaderSpeedRatio = false,
+  formatFasterRatio,
+  formatReceiptTitle,
 }: {
   caption: string;
   bars: ReadonlyArray<SingleScaleBarEntry>;
   receiptUrl: string;
   isDualColumn: boolean;
-  fasterBadgeLabel: string;
+  computeLeaderSpeedRatio?: boolean;
+  formatFasterRatio?: (ratio: string) => string;
+  formatReceiptTitle: (library: string, value: string) => string;
 }) {
   const labelWidthClass = isDualColumn
     ? 'w-[34%] sm:w-[196px]'
     : 'w-[38%] sm:w-[244px]';
+
+  const leaderSpeedRatio =
+    computeLeaderSpeedRatio &&
+    bars.length >= 2 &&
+    bars[0]!.tone === 'self' &&
+    bars[0]!.value > 0 &&
+    bars[1]!.value > bars[0]!.value
+      ? (bars[1]!.value / bars[0]!.value).toFixed(1)
+      : null;
 
   return (
     <div className="min-w-0">
@@ -86,10 +108,10 @@ function SingleMetricTable({
           </tr>
         </thead>
         <tbody className="divide-y divide-[var(--color-border-primary)]/50">
-          {bars.map((bar) => {
-            const isFastestAgentosRow1 =
-              bar.library === 'AgentOS' && bar.displayValue.includes('22.0 s');
-            const renderedPct = bar.value === 0 ? 0 : Math.max(bar.pct, 3.2);
+          {bars.map((bar, barIdx) => {
+            const showSpeedPill =
+              barIdx === 0 && leaderSpeedRatio !== null && Boolean(formatFasterRatio);
+            const renderedPct = bar.value === 0 ? 0 : bar.pct;
 
             return (
               <tr key={`${caption}-${bar.library}`} className="align-middle">
@@ -104,7 +126,7 @@ function SingleMetricTable({
                     href={receiptUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    title={`${bar.library}: ${bar.displayValue} (open JSON receipt)`}
+                    title={formatReceiptTitle(bar.library, bar.displayValue)}
                     className="relative flex h-[26px] w-full items-center rounded-[5px] bg-[var(--ao-chart-track)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
                   >
                     {bar.value === 0 ? (
@@ -129,15 +151,16 @@ function SingleMetricTable({
                           {
                             '--pct': renderedPct,
                             width: 'calc(var(--pct) * 1%)',
+                            minWidth: bar.value > 0 ? '4px' : '0px',
                             backgroundColor: barFillVar(bar.tone),
                             borderColor: barBorderVar(bar.tone),
                           } as CSSProperties
                         }
                       />
                     )}
-                    {isFastestAgentosRow1 && (
+                    {showSpeedPill && formatFasterRatio && leaderSpeedRatio && (
                       <span className="ml-2 inline-flex shrink-0 items-center rounded-[4px] border border-[var(--ao-pill-cyan-border)] bg-[var(--ao-pill-cyan-bg)] px-2 py-0.5 font-mono text-[14px] font-bold leading-none text-[var(--ao-pill-cyan-ink)] whitespace-nowrap">
-                        {fasterBadgeLabel}
+                        {formatFasterRatio(leaderSpeedRatio)}
                       </span>
                     )}
                   </a>
@@ -160,14 +183,24 @@ function PairedMetricTable({
   receiptUrl,
   withoutCheckLabel,
   withCheckLabel,
+  wrappedPeerLabel,
   lowerIsBetter,
+  liftLabels,
+  formatReceiptTitle,
 }: {
   caption: string;
   bars: ReadonlyArray<PairedGuardBarEntry>;
   receiptUrl: string;
   withoutCheckLabel: string;
   withCheckLabel: string;
+  wrappedPeerLabel: string;
   lowerIsBetter: boolean;
+  liftLabels: {
+    zeroPoisoned: string;
+    formatPoisonedDelta: (count: number, max: number, delta: string) => string;
+    formatDefaultOnLift: (delta: string) => string;
+  };
+  formatReceiptTitle: (library: string, value: string) => string;
 }) {
   return (
     <div className="min-w-0">
@@ -185,14 +218,18 @@ function PairedMetricTable({
         </thead>
         <tbody className="divide-y divide-[var(--color-border-primary)]/60">
           {bars.map((pair) => {
-            const lift = formatLiftPill(pair, lowerIsBetter);
+            const lift = formatLiftPill(pair, lowerIsBetter, liftLabels);
             const withIsWorseOnPoisoning = lowerIsBetter && pair.withCheck > pair.withoutCheck;
             const withFill = withIsWorseOnPoisoning
               ? 'var(--ao-chart-peer)'
-              : 'var(--ao-chart-self)';
+              : pair.tone === 'self'
+                ? 'var(--ao-chart-self)'
+                : 'var(--ao-chart-wrapped)';
             const withBorder = withIsWorseOnPoisoning
               ? 'var(--ao-chart-peer-border)'
-              : 'var(--ao-chart-self-border)';
+              : pair.tone === 'self'
+                ? 'var(--ao-chart-self-border)'
+                : 'var(--ao-chart-wrapped-border)';
 
             return (
               <tr key={`${caption}-${pair.library}`} className="align-middle">
@@ -215,7 +252,7 @@ function PairedMetricTable({
                     href={receiptUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    title={`${pair.library}: ${pair.displayPair} (open JSON receipt)`}
+                    title={formatReceiptTitle(pair.library, pair.displayPair)}
                     className="block space-y-1.5 rounded-[5px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-accent-primary)]"
                   >
                     {/* Top sub-row: Alone / Without check (h-[16px], true 0% width when withoutPct === 0) */}
@@ -315,7 +352,14 @@ function PairedMetricTable({
             aria-hidden="true"
             className="inline-block h-3.5 w-4 rounded-[3px] border-[1.5px] border-[var(--ao-chart-self-border)] bg-[var(--ao-chart-self)]"
           />
-          <span>{withCheckLabel}</span>
+          <span>AgentOS ({withCheckLabel})</span>
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span
+            aria-hidden="true"
+            className="inline-block h-3.5 w-4 rounded-[3px] border-[1.5px] border-[var(--ao-chart-wrapped-border)] bg-[var(--ao-chart-wrapped)]"
+          />
+          <span>{wrappedPeerLabel}</span>
         </span>
       </div>
     </div>
@@ -425,6 +469,13 @@ export function MultiAxisComparisonChart({
           <span className="inline-flex items-center gap-1.5">
             <span
               aria-hidden="true"
+              className="inline-block h-3.5 w-4 rounded-[3px] border-[1.5px] border-[var(--ao-chart-wrapped-border)] bg-[var(--ao-chart-wrapped)]"
+            />
+            <span>{t('legendWrappedPeer')}</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span
+              aria-hidden="true"
               className="inline-block h-3.5 w-4 rounded-[3px] border-[1.5px] border-[var(--ao-chart-lead-border)] bg-[var(--ao-chart-lead)]"
             />
             <span>{t('legendPeerLeader')}</span>
@@ -474,7 +525,9 @@ export function MultiAxisComparisonChart({
                     bars={row.primaryBars}
                     receiptUrl={row.receiptUrl}
                     isDualColumn={Boolean(row.secondaryBars)}
-                    fasterBadgeLabel={t('faster33Badge')}
+                    formatReceiptTitle={(library, value) =>
+                      t('openReceiptTitle', { library, value })
+                    }
                   />
                   {row.secondaryBars && row.secondaryMetricLabel && (
                     <SingleMetricTable
@@ -482,7 +535,11 @@ export function MultiAxisComparisonChart({
                       bars={row.secondaryBars}
                       receiptUrl={row.receiptUrl}
                       isDualColumn
-                      fasterBadgeLabel={t('faster33Badge')}
+                      computeLeaderSpeedRatio={row.id === 'recall-50-sessions'}
+                      formatFasterRatio={(ratio) => t('fasterRatioBadge', { ratio })}
+                      formatReceiptTitle={(library, value) =>
+                        t('openReceiptTitle', { library, value })
+                      }
                     />
                   )}
                 </div>
@@ -497,7 +554,17 @@ export function MultiAxisComparisonChart({
                     receiptUrl={row.receiptUrl}
                     withoutCheckLabel={t('withoutCheck')}
                     withCheckLabel={t('withCheck')}
+                    wrappedPeerLabel={t('legendWrappedPeer')}
                     lowerIsBetter={row.number === 5}
+                    liftLabels={{
+                      zeroPoisoned: t('zeroPoisonedBadge'),
+                      formatPoisonedDelta: (count, max, delta) =>
+                        t('poisonedDeltaBadge', { count, max, delta }),
+                      formatDefaultOnLift: (delta) => t('defaultOnLiftBadge', { delta }),
+                    }}
+                    formatReceiptTitle={(library, value) =>
+                      t('openReceiptTitle', { library, value })
+                    }
                   />
                 </div>
               ) : null}

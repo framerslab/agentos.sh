@@ -9,6 +9,7 @@ import { MultiAxisComparisonChart } from '../../components/evals/MultiAxisCompar
 import { HomeRuntimeReplay } from '../../components/replay/HomeRuntimeReplay';
 import { DropIntoYourStackTabs } from '../../components/anti-gaslighting/DropIntoYourStackTabs';
 import { HomeBottomInstallRow } from '../../components/sections/HomeBottomInstallRow';
+import { PAGE_CONTAINER_CLASS } from '../../components/layout/PageShell';
 
 export const dynamicParams = false;
 
@@ -84,7 +85,7 @@ export default async function LandingPage({ params: { locale } }: Props) {
           id="benchmarks"
           className="scroll-mt-20 border-t border-[var(--color-border-primary)] bg-[var(--color-background-primary)] py-10 sm:py-14"
         >
-          <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
+          <div className={PAGE_CONTAINER_CLASS}>
             <MultiAxisComparisonChart
               heading={tBench('chartHeading')}
               lead={tBench('chartLead')}
@@ -97,7 +98,7 @@ export default async function LandingPage({ params: { locale } }: Props) {
           id="replay"
           className="scroll-mt-20 border-t border-[var(--color-border-primary)] bg-[var(--color-background-primary)] py-12 lg:py-16"
         >
-          <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
+          <div className={PAGE_CONTAINER_CLASS}>
             <h2 className="m-0 mb-3 text-[24px] lg:text-[28px] font-semibold leading-[1.25] tracking-[-0.015em] text-[var(--color-text-primary)]">
               {tHero('replaySectionHeading')}
             </h2>
@@ -115,7 +116,7 @@ export default async function LandingPage({ params: { locale } }: Props) {
           <div id="runtime-intelligence" className="scroll-mt-20" />
           <div id="runtime-intelligence-pillar" className="scroll-mt-20" />
 
-          <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
+          <div className={PAGE_CONTAINER_CLASS}>
             <h2 className="m-0 text-[24px] lg:text-[28px] font-semibold leading-[1.25] tracking-[-0.015em] text-[var(--color-text-primary)]">
               {tHero('block3Heading')}
             </h2>
@@ -179,7 +180,7 @@ export default async function LandingPage({ params: { locale } }: Props) {
 
         {/* Block 5: Built with AgentOS + closing install & quickstart row */}
         <section className="border-t border-[var(--color-border-primary)] bg-[var(--color-background-primary)] py-14 lg:py-[88px]">
-          <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
+          <div className={PAGE_CONTAINER_CLASS}>
             <h2 className="m-0 text-[24px] lg:text-[28px] font-semibold leading-[1.25] tracking-[-0.015em] text-[var(--color-text-primary)]">
               {tHero('block4Heading')}
             </h2>
