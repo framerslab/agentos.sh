@@ -279,7 +279,7 @@ npx guards-md sync --check && npx guards-md doctor --json`,
     id: 'go-proxy',
     label: 'Go HTTP Proxy',
     file: 'guards_proxy.go',
-    deps: 'Requires Go 1.22+, gopkg.in/yaml.v3',
+    deps: 'Requires Go 1.22+ (stdlib only)',
     code: `package guards
 
 import (
@@ -290,91 +290,141 @@ import (
 	"os"
 	"regexp"
 	"strings"
-
-	"gopkg.in/yaml.v3"
 )
 
-type Boundaries struct {
-	Input        string \`yaml:"input"\`
-	ToolCall     string \`yaml:"tool_call"\`
-	ToolOutput   string \`yaml:"tool_output"\`
-	StreamOutput string \`yaml:"stream_output"\`
-	MemoryWrite  string \`yaml:"memory_write"\`
-}
-
-type PiiRedaction struct {
-	Enabled          *bool    \`yaml:"enabled"\`
-	Presets          []string \`yaml:"presets"\`
-	Style            string   \`yaml:"style"\`
-	CodeDiffImmunity *bool    \`yaml:"code_diff_immunity"\`
-	HoldbackChars    int      \`yaml:"holdback_chars"\`
-	MaxTokenChars    int      \`yaml:"max_token_chars"\`
-	MaxBlockChars    int      \`yaml:"max_block_chars"\`
-	VaultEnabled     *bool    \`yaml:"vault_enabled"\`
-	VaultAllowTools  []string \`yaml:"vault_allow_tools"\`
-	DenyPaths        []string \`yaml:"deny_paths"\`
-	Allowlist        []string \`yaml:"allowlist"\`
-	Denylist         []string \`yaml:"denylist"\`
-}
-
-type PremiseGuard struct {
-	Enabled       *bool   \`yaml:"enabled"\`
-	CueGate       *bool   \`yaml:"cue_gate"\`
-	MinConfidence float64 \`yaml:"min_confidence"\`
-	Revisions     string  \`yaml:"revisions"\`
-	FailOpen      *bool   \`yaml:"fail_open"\`
-}
-
 type Policy struct {
-	Schema           string        \`yaml:"$schema"\`
-	GuardsSpec       string        \`yaml:"guards_spec"\`
-	Mode             string        \`yaml:"mode"\`
-	AllowSubdirRelax bool          \`yaml:"allow_subdir_relax"\`
-	Boundaries       Boundaries    \`yaml:"boundaries"\`
-	PiiRedaction     PiiRedaction  \`yaml:"pii_redaction"\`
-	PremiseGuard     *PremiseGuard \`yaml:"premise_guard"\`
-	AntiGaslighting  *PremiseGuard \`yaml:"anti_gaslighting"\`
+	Mode  string
+	Input string
 }
 
 var secretPattern = regexp.MustCompile(\`(?:sk-(?:proj-)?[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36})\`)
 
-func LoadPolicy(path string) (Policy, error) {
+func LoadInputPolicy(path string) (Policy, error) {
 	raw, err := os.ReadFile(path)
 	if err != nil { return Policy{}, err }
-	parts := strings.SplitN(strings.TrimSpace(string(raw)), "---", 3)
-	if len(parts) < 3 { return Policy{}, fmt.Errorf("missing YAML frontmatter in %s", path) }
-	var pol Policy
-	dec := yaml.NewDecoder(strings.NewReader(parts[1]))
-	dec.KnownFields(true)
-	if err := dec.Decode(&pol); err != nil { return Policy{}, err }
-	if pol.GuardsSpec != "1.0" { return Policy{}, fmt.Errorf("unsupported guards_spec %q", pol.GuardsSpec) }
-	if pol.PremiseGuard != nil && pol.AntiGaslighting != nil {
-		return Policy{}, fmt.Errorf("declare premise_guard or anti_gaslighting, never both")
+	lines := strings.Split(strings.ReplaceAll(string(raw), "\\r\\n", "\\n"), "\\n")
+	if len(lines) < 3 || strings.TrimSpace(lines[0]) != "---" {
+		return Policy{}, fmt.Errorf("missing opening --- in %s", path)
 	}
-	switch pol.Mode {
-	case "", "enforce", "dry-run":
-	default:
-		return Policy{}, fmt.Errorf("unsupported mode %q", pol.Mode)
+	pol := Policy{Mode: "enforce", Input: "redact"}
+	seen := map[string]bool{}
+	closed, section, subMap, listIndent := false, "", "", 0
+	for _, line := range lines[1:] {
+		t := strings.TrimSpace(line)
+		if t == "---" { closed = true; break }
+		if t == "" || strings.HasPrefix(t, "#") { continue }
+		indent := len(line) - len(strings.TrimLeft(line, " "))
+		if indent%2 != 0 { return Policy{}, fmt.Errorf("odd indentation in %q", line) }
+		if strings.HasPrefix(t, "- ") {
+			if listIndent == 0 || indent != listIndent {
+				return Policy{}, fmt.Errorf("unexpected list item %q", line)
+			}
+			continue
+		}
+		listIndent = 0
+		k, v, ok := strings.Cut(t, ":")
+		if !ok { return Policy{}, fmt.Errorf("malformed line %q", line) }
+		key := strings.Trim(strings.TrimSpace(k), \`"'\`)
+		if key == "__proto__" || key == "prototype" || key == "constructor" {
+			return Policy{}, fmt.Errorf("forbidden key %q", key)
+		}
+		rawVal := strings.TrimSpace(strings.SplitN(v, " #", 2)[0])
+		val := strings.Trim(rawVal, \`"'\`)
+		switch indent {
+		case 0:
+			section, subMap = "", ""
+			if seen[key] { return Policy{}, fmt.Errorf("duplicate key %q", key) }
+			seen[key] = true
+			switch key {
+			case "guards_spec":
+				if val != "1.0" { return Policy{}, fmt.Errorf("unsupported guards_spec %q", val) }
+			case "mode":
+				if val != "enforce" && val != "dry-run" { return Policy{}, fmt.Errorf("invalid mode %q", val) }
+				pol.Mode = val
+			case "boundaries", "pii_redaction", "premise_guard", "anti_gaslighting":
+				if rawVal != "" { return Policy{}, fmt.Errorf("section %q must be a mapping", key) }
+				if seen["premise_guard"] && seen["anti_gaslighting"] {
+					return Policy{}, fmt.Errorf("cannot set both premise_guard and anti_gaslighting")
+				}
+				section = key
+			case "$schema", "issuer", "standard", "license", "preset", "allow_subdir_relax":
+				if rawVal == "" { return Policy{}, fmt.Errorf("missing value for %q", key) }
+			default:
+				return Policy{}, fmt.Errorf("unknown top-level key %q", key)
+			}
+		case 2:
+			subMap = ""
+			if section == "" { return Policy{}, fmt.Errorf("indented key %q without section", key) }
+			pathKey := section + "." + key
+			if seen[pathKey] { return Policy{}, fmt.Errorf("duplicate key %q", pathKey) }
+			seen[pathKey] = true
+			switch section {
+			case "boundaries":
+				switch key {
+				case "input", "tool_output", "stream_output":
+					if val != "off" && val != "flag" && val != "redact" && val != "block" {
+						return Policy{}, fmt.Errorf("invalid %s %q", pathKey, val)
+					}
+					if key == "input" { pol.Input = val }
+				case "tool_call":
+					if val != "off" && val != "flag" && val != "block_secrets" && val != "redact" && val != "block" {
+						return Policy{}, fmt.Errorf("invalid %s %q", pathKey, val)
+					}
+				case "memory_write":
+					if val != "off" && val != "flag" && val != "redact" && val != "verify_and_redact" && val != "block" {
+						return Policy{}, fmt.Errorf("invalid %s %q", pathKey, val)
+					}
+				default:
+					return Policy{}, fmt.Errorf("unknown boundaries key %q", key)
+				}
+			case "pii_redaction":
+				switch key {
+				case "vault_allow_tools":
+					if rawVal == "" { subMap = key } else if rawVal != "{}" {
+						return Policy{}, fmt.Errorf("vault_allow_tools must be a mapping")
+					}
+				case "presets", "categories", "deny_paths", "allowlist", "denylist":
+					if rawVal == "" { listIndent = 4 }
+				case "enabled", "style", "code_diff_immunity", "holdback_chars", "max_token_chars", "max_block_chars", "vault_enabled":
+					if rawVal == "" { return Policy{}, fmt.Errorf("missing value for %q", pathKey) }
+				default:
+					return Policy{}, fmt.Errorf("unknown pii_redaction key %q", key)
+				}
+			case "premise_guard", "anti_gaslighting":
+				switch key {
+				case "enabled", "cue_gate", "min_confidence", "revisions", "fail_open":
+					if rawVal == "" { return Policy{}, fmt.Errorf("missing value for %q", pathKey) }
+				default:
+					return Policy{}, fmt.Errorf("unknown %s key %q", section, key)
+				}
+			}
+		case 4:
+			if section != "pii_redaction" || subMap != "vault_allow_tools" {
+				return Policy{}, fmt.Errorf("unexpected 4-space key %q", key)
+			}
+			pathKey := section + "." + subMap + "." + key
+			if seen[pathKey] { return Policy{}, fmt.Errorf("duplicate key %q", pathKey) }
+			seen[pathKey] = true
+			if rawVal == "" { listIndent = 6 }
+		default:
+			return Policy{}, fmt.Errorf("nesting depth %d exceeded in %q", indent, line)
+		}
 	}
-	switch pol.Boundaries.Input {
-	case "", "off", "flag", "redact", "block":
-	default:
-		return Policy{}, fmt.Errorf("unsupported boundaries.input %q", pol.Boundaries.Input)
-	}
+	if !closed || !seen["guards_spec"] { return Policy{}, fmt.Errorf("incomplete frontmatter in %s", path) }
 	return pol, nil
 }
 
 func WrapInput(pol Policy, next http.Handler) http.Handler {
 	const maxBody = 1 << 20
-	enforce := pol.Mode == "" || pol.Mode == "enforce"
+	enforce := pol.Mode == "enforce"
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		body, err := io.ReadAll(io.LimitReader(r.Body, maxBody+1))
 		if err != nil { http.Error(w, "read error", http.StatusBadRequest); return }
 		if int64(len(body)) > maxBody { http.Error(w, "request too large", http.StatusRequestEntityTooLarge); return }
-		if enforce && pol.Boundaries.Input == "block" && secretPattern.Match(body) {
+		if enforce && pol.Input == "block" && secretPattern.Match(body) {
 			http.Error(w, "Blocked by GUARDS.md boundaries.input", http.StatusUnprocessableEntity); return
 		}
-		if enforce && pol.Boundaries.Input == "redact" {
+		if enforce && pol.Input == "redact" {
 			body = secretPattern.ReplaceAll(body, []byte("[SECRET_REDACTED]"))
 		}
 		r.Body = io.NopCloser(bytes.NewReader(body))
@@ -382,7 +432,7 @@ func WrapInput(pol Policy, next http.Handler) http.Handler {
 		next.ServeHTTP(w, r)
 	})
 }`,
-    note: 'Parses GUARDS.md frontmatter with yaml.v3 KnownFields(true) so unknown keys fail closed on bounded HTTP requests.',
+    note: 'Minimal stdlib-only Go HTTP input middleware with explicit ASCII regex classes and fail-closed top-level frontmatter checks.',
   },
   {
     id: 'github-action',
@@ -406,7 +456,7 @@ jobs:
       - uses: framerslab/guards.md@4da639b18a28296408e661f1784d58817114c6e8 # v1.1.0
         with:
           working-directory: '.'`,
-    note: 'Validates root and nested GUARDS.md files and monotonic subdirectory inheritance on pull requests (commit-SHA pinned).',
+    note: 'Validates root and nested GUARDS.md files and strict subdirectory inheritance on pull requests (commit-SHA pinned).',
   },
   {
     id: 'memory-stores',
@@ -1205,8 +1255,8 @@ function initCategories() {
   if (!host) return;
   const groups = [
     { key: 'secrets', title: 'Coding-agent and cloud secrets (18)' },
-    { key: 'financial', title: 'Financial identifiers (4, checksum validated)' },
-    { key: 'clinical', title: 'Clinical identifiers (2, cue and checksum validated)' },
+    { key: 'financial', title: 'Financial identifiers (4; checksum or prefix+cue validated)' },
+    { key: 'clinical', title: 'Clinical identifiers (2; checksum or cue validated)' },
     { key: 'pii', title: 'Structured PII (11)' },
   ];
 
