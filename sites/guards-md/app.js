@@ -307,40 +307,110 @@ func LoadInputPolicy(path string) (Policy, error) {
 		return Policy{}, fmt.Errorf("missing opening --- in %s", path)
 	}
 	pol := Policy{Mode: "enforce", Input: "redact"}
-	seenSpec, closed, section := false, false, ""
+	seen := map[string]bool{}
+	closed, section, subMap, listIndent := false, "", "", 0
 	for _, line := range lines[1:] {
 		t := strings.TrimSpace(line)
 		if t == "---" { closed = true; break }
 		if t == "" || strings.HasPrefix(t, "#") { continue }
 		indent := len(line) - len(strings.TrimLeft(line, " "))
+		if indent%2 != 0 { return Policy{}, fmt.Errorf("odd indentation in %q", line) }
+		if strings.HasPrefix(t, "- ") {
+			if listIndent == 0 || indent != listIndent {
+				return Policy{}, fmt.Errorf("unexpected list item %q", line)
+			}
+			continue
+		}
+		listIndent = 0
 		k, v, ok := strings.Cut(t, ":")
-		if !ok || indent%2 != 0 { return Policy{}, fmt.Errorf("malformed line %q", line) }
-		val := strings.Trim(strings.TrimSpace(strings.SplitN(v, " #", 2)[0]), \`"'\`)
-		if indent == 0 {
-			section = ""
-			switch strings.TrimSpace(k) {
+		if !ok { return Policy{}, fmt.Errorf("malformed line %q", line) }
+		key := strings.Trim(strings.TrimSpace(k), \`"'\`)
+		if key == "__proto__" || key == "prototype" || key == "constructor" {
+			return Policy{}, fmt.Errorf("forbidden key %q", key)
+		}
+		rawVal := strings.TrimSpace(strings.SplitN(v, " #", 2)[0])
+		val := strings.Trim(rawVal, \`"'\`)
+		switch indent {
+		case 0:
+			section, subMap = "", ""
+			if seen[key] { return Policy{}, fmt.Errorf("duplicate key %q", key) }
+			seen[key] = true
+			switch key {
 			case "guards_spec":
 				if val != "1.0" { return Policy{}, fmt.Errorf("unsupported guards_spec %q", val) }
-				seenSpec = true
 			case "mode":
 				if val != "enforce" && val != "dry-run" { return Policy{}, fmt.Errorf("invalid mode %q", val) }
 				pol.Mode = val
-			case "boundaries", "pii_redaction", "premise_guard":
-				section = strings.TrimSpace(k)
+			case "boundaries", "pii_redaction", "premise_guard", "anti_gaslighting":
+				if rawVal != "" { return Policy{}, fmt.Errorf("section %q must be a mapping", key) }
+				if seen["premise_guard"] && seen["anti_gaslighting"] {
+					return Policy{}, fmt.Errorf("cannot set both premise_guard and anti_gaslighting")
+				}
+				section = key
 			case "$schema", "issuer", "standard", "license", "preset", "allow_subdir_relax":
+				if rawVal == "" { return Policy{}, fmt.Errorf("missing value for %q", key) }
 			default:
-				return Policy{}, fmt.Errorf("unknown top-level key %q", k)
+				return Policy{}, fmt.Errorf("unknown top-level key %q", key)
 			}
-		} else if indent == 2 && section == "boundaries" && strings.TrimSpace(k) == "input" {
-			switch val {
-			case "off", "flag", "redact", "block":
-				pol.Input = val
-			default:
-				return Policy{}, fmt.Errorf("invalid boundaries.input %q", val)
+		case 2:
+			subMap = ""
+			if section == "" { return Policy{}, fmt.Errorf("indented key %q without section", key) }
+			pathKey := section + "." + key
+			if seen[pathKey] { return Policy{}, fmt.Errorf("duplicate key %q", pathKey) }
+			seen[pathKey] = true
+			switch section {
+			case "boundaries":
+				switch key {
+				case "input", "tool_output", "stream_output":
+					if val != "off" && val != "flag" && val != "redact" && val != "block" {
+						return Policy{}, fmt.Errorf("invalid %s %q", pathKey, val)
+					}
+					if key == "input" { pol.Input = val }
+				case "tool_call":
+					if val != "off" && val != "flag" && val != "block_secrets" && val != "redact" && val != "block" {
+						return Policy{}, fmt.Errorf("invalid %s %q", pathKey, val)
+					}
+				case "memory_write":
+					if val != "off" && val != "flag" && val != "redact" && val != "verify_and_redact" && val != "block" {
+						return Policy{}, fmt.Errorf("invalid %s %q", pathKey, val)
+					}
+				default:
+					return Policy{}, fmt.Errorf("unknown boundaries key %q", key)
+				}
+			case "pii_redaction":
+				switch key {
+				case "vault_allow_tools":
+					if rawVal == "" { subMap = key } else if rawVal != "{}" {
+						return Policy{}, fmt.Errorf("vault_allow_tools must be a mapping")
+					}
+				case "presets", "categories", "deny_paths", "allowlist", "denylist":
+					if rawVal == "" { listIndent = 4 }
+				case "enabled", "style", "code_diff_immunity", "holdback_chars", "max_token_chars", "max_block_chars", "vault_enabled":
+					if rawVal == "" { return Policy{}, fmt.Errorf("missing value for %q", pathKey) }
+				default:
+					return Policy{}, fmt.Errorf("unknown pii_redaction key %q", key)
+				}
+			case "premise_guard", "anti_gaslighting":
+				switch key {
+				case "enabled", "cue_gate", "min_confidence", "revisions", "fail_open":
+					if rawVal == "" { return Policy{}, fmt.Errorf("missing value for %q", pathKey) }
+				default:
+					return Policy{}, fmt.Errorf("unknown %s key %q", section, key)
+				}
 			}
+		case 4:
+			if section != "pii_redaction" || subMap != "vault_allow_tools" {
+				return Policy{}, fmt.Errorf("unexpected 4-space key %q", key)
+			}
+			pathKey := section + "." + subMap + "." + key
+			if seen[pathKey] { return Policy{}, fmt.Errorf("duplicate key %q", pathKey) }
+			seen[pathKey] = true
+			if rawVal == "" { listIndent = 6 }
+		default:
+			return Policy{}, fmt.Errorf("nesting depth %d exceeded in %q", indent, line)
 		}
 	}
-	if !closed || !seenSpec { return Policy{}, fmt.Errorf("incomplete frontmatter in %s", path) }
+	if !closed || !seen["guards_spec"] { return Policy{}, fmt.Errorf("incomplete frontmatter in %s", path) }
 	return pol, nil
 }
 

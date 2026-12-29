@@ -124,24 +124,24 @@
               <tr>
                 <th scope="col">File</th>
                 <th scope="col">Purpose</th>
-                <th scope="col">Enforced by</th>
+                <th scope="col">How it takes effect</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td class="mono-cell">llms.txt</td>
                 <td>Lists external documentation URLs for crawlers and readers.</td>
-                <td>Advisory index</td>
+                <td>Advisory documentation index</td>
               </tr>
               <tr>
                 <td class="mono-cell">AGENTS.md</td>
                 <td>Tells coding agents how to navigate, build, and test a codebase.</td>
-                <td>Prompt instructions</td>
+                <td>Advisory prompt instructions</td>
               </tr>
               <tr>
                 <td class="mono-cell">GUARDS.md</td>
                 <td>Declares YAML rules enforced across prompts, tool calls, tool output, streams, and memory writes.</td>
-                <td>Host code, local hooks, and CI</td>
+                <td>Enforced by host code, local hooks, and CI</td>
               </tr>
             </tbody>
           </table>
