@@ -323,20 +323,23 @@ Never print a value from a denied path.</pre>
               <tr>
                 <td class="mono-cell"><strong>GUARDS.md</strong></td>
                 <td>Deterministic enforcement</td>
-                <td>Host SDKs, 12-agent <code>PreToolUse</code> hooks, <code>mcp-guards</code>, and CI</td>
+                <td>Host SDKs, <code>PreToolUse</code> hooks in 8 coding agents, <code>mcp-guards</code>, and CI</td>
                 <td>Strict YAML schema enforcing <code>deny_paths</code>, 256-char split-stream PII/secret redaction, and memory checks outside the model.</td>
               </tr>
             </tbody>
           </table>
         </div>
 
-        <h3 id="mcp-firewall">Stdio MCP server firewall and 12 coding-agent hooks</h3>
+        <h3 id="mcp-firewall">Stdio MCP server firewall and rules for 12 coding agents</h3>
         <p class="prose">
           Local coding agents and stdio Model Context Protocol (MCP) servers run with developer
           filesystem credentials. Running <code>npx guards-md init --hooks</code> compiles
-          <code>deny_paths</code> into fail-closed hooks across 12 coding agents (Claude Code,
-          Codex, Cursor, Gemini CLI, Copilot, Windsurf, OpenCode, Cline, Continue, Aider, Roo Code,
-          and Goose), while <code>npx mcp-guards wrap-config .mcp.json</code> wraps stdio JSON-RPC
+          <code>deny_paths</code> for Claude Code, Codex, OpenCode, and any agent the repository is
+          already set up for; <code>--all-agents</code> covers 12. Eight get a fail-closed hook
+          (Claude Code, Codex, OpenCode, Cursor, Gemini CLI, Copilot, Windsurf, and Cline) and four
+          get an ignore file (Roo Code, Continue, Goose, and Aider). A hook cannot see inside a
+          script that an agent writes and then runs, so give an agent with unrestricted shell access
+          a sandbox as well. <code>npx mcp-guards wrap-config .mcp.json</code> wraps stdio JSON-RPC
           2.0 MCP servers so denied file reads exit before reaching the tool process and tool
           outputs are scrubbed before returning to the model.
         </p>
@@ -391,20 +394,20 @@ Never print a value from a denied path.</pre>
               <tbody>
                 <tr>
                   <td>Wait for full reply (batch)</td>
-                  <td id="sum-batch-leaks" class="mono-cell">0 of 8</td>
-                  <td id="sum-batch-fp" class="mono-cell">0 of 6</td>
-                  <td id="sum-batch-first" class="mono-cell">100% of reply</td>
+                  <td id="sum-batch-leaks" class="mono-cell">0 of 4</td>
+                  <td id="sum-batch-fp" class="mono-cell">0 of 3</td>
+                  <td id="sum-batch-first" class="mono-cell">1,562 chars (100%)</td>
                 </tr>
                 <tr>
                   <td><strong id="sum-guard-label">256-character buffer</strong></td>
-                  <td id="sum-guard-leaks" class="mono-cell">0 of 8</td>
-                  <td id="sum-guard-fp" class="mono-cell">0 of 6</td>
-                  <td id="sum-guard-first" class="mono-cell">256 chars</td>
+                  <td id="sum-guard-leaks" class="mono-cell">0 of 4</td>
+                  <td id="sum-guard-fp" class="mono-cell">0 of 3</td>
+                  <td id="sum-guard-first" class="mono-cell">272 chars</td>
                 </tr>
                 <tr>
                   <td>Stateless per-chunk regex</td>
-                  <td id="sum-naive-leaks" class="mono-cell">8 of 8 exposed</td>
-                  <td id="sum-naive-fp" class="mono-cell">0 of 6</td>
+                  <td id="sum-naive-leaks" class="mono-cell">3 of 4 exposed</td>
+                  <td id="sum-naive-fp" class="mono-cell">0 of 3</td>
                   <td id="sum-naive-first" class="mono-cell">16 chars</td>
                 </tr>
               </tbody>
@@ -502,7 +505,7 @@ Never print a value from a denied path.</pre>
             <tbody id="catalog-table-body">
               <tr>
                 <th scope="row" class="mono-cell"><a href="https://www.npmjs.com/package/guards-md" target="_blank" rel="noopener noreferrer"><strong>guards-md@1.1.0</strong></a></th>
-                <td>Node.js &gt;= 18 CLI, hook installer for 12 coding agents, and Web Streams runtime (0 dependencies)</td>
+                <td>Node.js &gt;= 18 CLI, hook and ignore-file installer for 12 coding agents, and Web Streams runtime (0 dependencies)</td>
                 <td class="mono-cell"><a href="https://registry.npmjs.org/guards-md/-/guards-md-1.1.0.tgz" target="_blank" rel="noopener noreferrer">.tgz</a> · <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">GitHub</a></td>
                 <td class="mono-cell cmd-cell"><code id="cat-cmd-guards-md-cli">npx guards-md@1.1.0 init --hooks</code></td>
                 <td><button type="button" class="plain-btn" data-cat-copy="guards-md-cli">Copy</button></td>
@@ -557,7 +560,7 @@ Never print a value from a denied path.</pre>
                 <td><button type="button" class="plain-btn" data-cat-copy="guards-rs-workspace">Copy</button></td>
               </tr>
               <tr>
-                <th scope="row" class="mono-cell"><a href="https://github.com/framerslab/guards.md/tree/main/packages/guards-md-java" target="_blank" rel="noopener noreferrer"><strong>md.guards:guards-md:1.2.0</strong></a></th>
+                <th scope="row" class="mono-cell"><a href="https://github.com/framerslab/guards.md/tree/main/packages/guards-md-java" target="_blank" rel="noopener noreferrer"><strong>guards-md-1.2.0.jar</strong></a></th>
                 <td>Java &gt;= 17, Scala 2.13/3, and Kotlin zero-dependency JAR and Flow.Processor stream runtime</td>
                 <td class="mono-cell"><a href="https://github.com/framerslab/guards.md/releases/download/v1.2.0/guards-md-1.2.0.jar" target="_blank" rel="noopener noreferrer">.jar</a> · <a href="https://github.com/framerslab/guards.md/tree/main/packages/guards-md-java" target="_blank" rel="noopener noreferrer">GitHub</a></td>
                 <td class="mono-cell cmd-cell"><code id="cat-cmd-guards-md-jvm">java -jar guards-md-1.2.0.jar verify-conformance</code></td>
@@ -794,6 +797,6 @@ export async function* streamGuardedReply(userPrompt: string) {
     </div>
   </footer>
 
-  <script type="module" src="/app.js?v=20261229a"></script>
+  <script type="module" src="/app.js?v=20261229b"></script>
 </body>
 </html>
