@@ -24,6 +24,19 @@ bun create guards
 pip install guards-md
 # (For isolated global CLI environments on macOS Homebrew or Debian/Ubuntu PEP 668: pipx install guards-md or uv tool install guards-md)
 
+# Go >= 1.22 standard-library module and CLI (0 external dependencies; linear-time RE2)
+go get guards.md@v1.2.0
+go install guards.md/cmd/guards-md@v1.2.0
+
+# Rust >= 1.74 workspace (guards library, guards-md CLI, and native mcp-guards stdio firewall; regex-lite only)
+cargo add --git https://github.com/framerslab/guards.md --tag v1.2.0 guards
+cargo install --git https://github.com/framerslab/guards.md --tag v1.2.0 guards-md mcp-guards
+
+# Java >= 17, Scala 2.13/3, and Kotlin zero-dependency JAR (md.guards:guards-md:1.2.0, java.base only)
+# Gradle Kotlin DSL: implementation("md.guards:guards-md:1.2.0")
+# sbt (single %):    libraryDependencies += "md.guards" % "guards-md" % "1.2.0"
+java -jar guards-md-1.2.0.jar verify-conformance
+
 # In-application streaming SDK & Edge/Web core (Node, Cloudflare Workers, Vercel Edge, Deno, Bun)
 npm install --save-exact --ignore-scripts guards-sdk@1.1.0
 npm install --save-exact --ignore-scripts guards-core@1.1.0
@@ -112,5 +125,6 @@ Never print a value from a denied path.
 - Source Repository & 42 Conformance Fixtures: https://github.com/framerslab/guards.md
 - PyPI Package: https://pypi.org/project/guards-md/
 - npm Package: https://www.npmjs.com/package/guards-md
+- Go Module Reference: https://pkg.go.dev/guards.md@v1.2.0
 - Streaming Split-Chunk Benchmark Receipt (338 CI cases): https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/streaming-pii-secret-redaction.json
 - Cross-Library False-Premise Memory Receipt (32 traps): https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/cross-library-premise-guard.json

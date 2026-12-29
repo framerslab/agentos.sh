@@ -1,9 +1,25 @@
-// Cloudflare Pages Advanced Mode Worker for www.guards.md:
+// Cloudflare Pages Advanced Mode Worker for guards.md and www.guards.md:
+// - GET/HEAD /*?go-get=1: serves Go module vanity import metadata (<meta name="go-import">) for `go get guards.md`
+//   and subpackages such as `go install guards.md/cmd/guards-md@latest`.
 // - POST /api/event: proxies first-party cookieless Plausible aggregate counts to https://analytics.manic.agency/api/event
 //   (zero cookies, zero third-party trackers, 4 KB body cap, bounded scalar props, honors Sec-GPC: 1 and DNT: 1).
 // - All other routes: served directly from Cloudflare Pages static assets (env.ASSETS) with strict 'self' _headers.
 
 const MAX_EVENT_BODY_BYTES = 4096;
+
+const GO_VANITY_HTML = `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>guards.md Go module</title>
+  <meta name="go-import" content="guards.md git https://github.com/framerslab/guards.md" />
+  <meta name="go-source" content="guards.md https://github.com/framerslab/guards.md https://github.com/framerslab/guards.md/tree/main{/dir} https://github.com/framerslab/guards.md/blob/main{/dir}/{file}#L{line}" />
+</head>
+<body>
+  <p>Go module <code>guards.md</code>: <a href="https://pkg.go.dev/guards.md">pkg.go.dev/guards.md</a> · <a href="https://github.com/framerslab/guards.md">github.com/framerslab/guards.md</a></p>
+</body>
+</html>
+`;
 
 function hasPrivacyHeader(request) {
   return request.headers.get('Sec-GPC') === '1' || request.headers.get('DNT') === '1';
@@ -113,6 +129,19 @@ async function handlePlausibleEvent(request, env) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.searchParams.get('go-get') === '1') {
+      if (request.method !== 'GET' && request.method !== 'HEAD') {
+        return new Response(null, { status: 405 });
+      }
+      return new Response(request.method === 'HEAD' ? null : GO_VANITY_HTML, {
+        status: 200,
+        headers: {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Cache-Control': 'public, max-age=300',
+          'X-Content-Type-Options': 'nosniff',
+        },
+      });
+    }
     if (url.pathname === '/api/event') {
       if (request.method === 'POST') {
         return handlePlausibleEvent(request, env);

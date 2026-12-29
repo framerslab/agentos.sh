@@ -276,163 +276,117 @@ npx guards-md sync --check && npx guards-md doctor --json`,
     note: 'Installs PreToolUse and tool-execution hooks for Claude Code, Codex, Cursor, Gemini CLI, Copilot, Windsurf, OpenCode, Cline, and Continue, git pre-commit for Aider, and ignore files for Roo Code and Goose.',
   },
   {
-    id: 'go-proxy',
-    label: 'Go HTTP Proxy',
-    file: 'guards_proxy.go',
-    deps: 'Requires Go 1.22+ (stdlib only)',
-    code: `package guards
+    id: 'go-module',
+    label: 'Go 1.22+ (guards.md)',
+    file: 'guards_stream.go',
+    deps: 'go get guards.md@v1.2.0 (0 external dependencies; linear-time RE2)',
+    code: `package main
 
 import (
-	"bytes"
-	"fmt"
 	"io"
 	"net/http"
 	"os"
-	"regexp"
-	"strings"
+
+	"guards.md"
 )
 
-type Policy struct {
-	Mode  string
-	Input string
-}
-
-var secretPattern = regexp.MustCompile(\`(?:sk-(?:proj-)?[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36})\`)
-
-func LoadInputPolicy(path string) (Policy, error) {
-	raw, err := os.ReadFile(path)
-	if err != nil { return Policy{}, err }
-	lines := strings.Split(strings.ReplaceAll(string(raw), "\\r\\n", "\\n"), "\\n")
-	if len(lines) < 3 || strings.TrimSpace(lines[0]) != "---" {
-		return Policy{}, fmt.Errorf("missing opening --- in %s", path)
+func StreamGuardedHandler(policyPath string, upstream func(prompt string) io.Reader) (http.Handler, error) {
+	raw, err := os.ReadFile(policyPath)
+	if err != nil {
+		return nil, err
 	}
-	pol := Policy{Mode: "enforce", Input: "redact"}
-	seen := map[string]bool{}
-	closed, section, subMap, listIndent := false, "", "", 0
-	for _, line := range lines[1:] {
-		t := strings.TrimSpace(line)
-		if t == "---" { closed = true; break }
-		if t == "" || strings.HasPrefix(t, "#") { continue }
-		indent := len(line) - len(strings.TrimLeft(line, " "))
-		if indent%2 != 0 { return Policy{}, fmt.Errorf("odd indentation in %q", line) }
-		if strings.HasPrefix(t, "- ") {
-			if listIndent == 0 || indent != listIndent {
-				return Policy{}, fmt.Errorf("unexpected list item %q", line)
-			}
-			continue
-		}
-		listIndent = 0
-		k, v, ok := strings.Cut(t, ":")
-		if !ok { return Policy{}, fmt.Errorf("malformed line %q", line) }
-		key := strings.Trim(strings.TrimSpace(k), \`"'\`)
-		if key == "__proto__" || key == "prototype" || key == "constructor" {
-			return Policy{}, fmt.Errorf("forbidden key %q", key)
-		}
-		rawVal := strings.TrimSpace(strings.SplitN(v, " #", 2)[0])
-		val := strings.Trim(rawVal, \`"'\`)
-		switch indent {
-		case 0:
-			section, subMap = "", ""
-			if seen[key] { return Policy{}, fmt.Errorf("duplicate key %q", key) }
-			seen[key] = true
-			switch key {
-			case "guards_spec":
-				if val != "1.0" { return Policy{}, fmt.Errorf("unsupported guards_spec %q", val) }
-			case "mode":
-				if val != "enforce" && val != "dry-run" { return Policy{}, fmt.Errorf("invalid mode %q", val) }
-				pol.Mode = val
-			case "boundaries", "pii_redaction", "premise_guard", "anti_gaslighting":
-				if rawVal != "" { return Policy{}, fmt.Errorf("section %q must be a mapping", key) }
-				if seen["premise_guard"] && seen["anti_gaslighting"] {
-					return Policy{}, fmt.Errorf("cannot set both premise_guard and anti_gaslighting")
-				}
-				section = key
-			case "$schema", "issuer", "standard", "license", "preset", "allow_subdir_relax":
-				if rawVal == "" { return Policy{}, fmt.Errorf("missing value for %q", key) }
-			default:
-				return Policy{}, fmt.Errorf("unknown top-level key %q", key)
-			}
-		case 2:
-			subMap = ""
-			if section == "" { return Policy{}, fmt.Errorf("indented key %q without section", key) }
-			pathKey := section + "." + key
-			if seen[pathKey] { return Policy{}, fmt.Errorf("duplicate key %q", pathKey) }
-			seen[pathKey] = true
-			switch section {
-			case "boundaries":
-				switch key {
-				case "input", "tool_output", "stream_output":
-					if val != "off" && val != "flag" && val != "redact" && val != "block" {
-						return Policy{}, fmt.Errorf("invalid %s %q", pathKey, val)
-					}
-					if key == "input" { pol.Input = val }
-				case "tool_call":
-					if val != "off" && val != "flag" && val != "block_secrets" && val != "redact" && val != "block" {
-						return Policy{}, fmt.Errorf("invalid %s %q", pathKey, val)
-					}
-				case "memory_write":
-					if val != "off" && val != "flag" && val != "redact" && val != "verify_and_redact" && val != "block" {
-						return Policy{}, fmt.Errorf("invalid %s %q", pathKey, val)
-					}
-				default:
-					return Policy{}, fmt.Errorf("unknown boundaries key %q", key)
-				}
-			case "pii_redaction":
-				switch key {
-				case "vault_allow_tools":
-					if rawVal == "" { subMap = key } else if rawVal != "{}" {
-						return Policy{}, fmt.Errorf("vault_allow_tools must be a mapping")
-					}
-				case "presets", "categories", "deny_paths", "allowlist", "denylist":
-					if rawVal == "" { listIndent = 4 }
-				case "enabled", "style", "code_diff_immunity", "holdback_chars", "max_token_chars", "max_block_chars", "vault_enabled":
-					if rawVal == "" { return Policy{}, fmt.Errorf("missing value for %q", pathKey) }
-				default:
-					return Policy{}, fmt.Errorf("unknown pii_redaction key %q", key)
-				}
-			case "premise_guard", "anti_gaslighting":
-				switch key {
-				case "enabled", "cue_gate", "min_confidence", "revisions", "fail_open":
-					if rawVal == "" { return Policy{}, fmt.Errorf("missing value for %q", pathKey) }
-				default:
-					return Policy{}, fmt.Errorf("unknown %s key %q", section, key)
-				}
-			}
-		case 4:
-			if section != "pii_redaction" || subMap != "vault_allow_tools" {
-				return Policy{}, fmt.Errorf("unexpected 4-space key %q", key)
-			}
-			pathKey := section + "." + subMap + "." + key
-			if seen[pathKey] { return Policy{}, fmt.Errorf("duplicate key %q", pathKey) }
-			seen[pathKey] = true
-			if rawVal == "" { listIndent = 6 }
-		default:
-			return Policy{}, fmt.Errorf("nesting depth %d exceeded in %q", indent, line)
-		}
+	policy, err := guards.ParsePolicy(string(raw))
+	if err != nil {
+		return nil, err
 	}
-	if !closed || !seen["guards_spec"] { return Policy{}, fmt.Errorf("incomplete frontmatter in %s", path) }
-	return pol, nil
-}
+	opts := guards.StreamOptionsFromPolicy(policy)
 
-func WrapInput(pol Policy, next http.Handler) http.Handler {
-	const maxBody = 1 << 20
-	enforce := pol.Mode == "enforce"
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		body, err := io.ReadAll(io.LimitReader(r.Body, maxBody+1))
-		if err != nil { http.Error(w, "read error", http.StatusBadRequest); return }
-		if int64(len(body)) > maxBody { http.Error(w, "request too large", http.StatusRequestEntityTooLarge); return }
-		if enforce && pol.Input == "block" && secretPattern.Match(body) {
-			http.Error(w, "Blocked by GUARDS.md boundaries.input", http.StatusUnprocessableEntity); return
+		if guards.MatchDenyPath(r.URL.Query().Get("file"), policy.PIIRedaction.DenyPaths) {
+			http.Error(w, "Blocked by GUARDS.md deny_paths", http.StatusForbidden)
+			return
 		}
-		if enforce && pol.Input == "redact" {
-			body = secretPattern.ReplaceAll(body, []byte("[SECRET_REDACTED]"))
-		}
-		r.Body = io.NopCloser(bytes.NewReader(body))
-		r.ContentLength = int64(len(body))
-		next.ServeHTTP(w, r)
-	})
+		prompt, _ := io.ReadAll(io.LimitReader(r.Body, 1<<20))
+		cleanPrompt := guards.RedactWithOptions(string(prompt), opts)
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		_, _ = io.Copy(w, guards.NewReader(upstream(cleanPrompt), opts))
+	}), nil
 }`,
-    note: 'Minimal stdlib-only Go HTTP input middleware with explicit ASCII regex classes and fail-closed top-level frontmatter checks.',
+    note: 'Imports guards.md directly with zero external Go dependencies, linear-time RE2 matching, and UTF-8 rune-safe io.Reader streaming.',
+  },
+  {
+    id: 'rust-crate',
+    label: 'Rust 1.74+ (guards)',
+    file: 'src/main.rs',
+    deps: 'guards 1.2.0 (regex-lite only, 0 transitive runtime deps, MSRV 1.74)',
+    code: `use std::fs;
+use guards::{match_deny_path, parse_policy, redact_with_policy, StreamRedactor};
+
+pub fn stream_guarded_chunks<'a>(
+    policy_path: &str,
+    requested_path: &str,
+    user_prompt: &str,
+    chunks: impl IntoIterator<Item = &'a str>,
+) -> Result<Vec<String>, Box<dyn std::error::Error>> {
+    let policy = parse_policy(&fs::read_to_string(policy_path)?)?;
+    if match_deny_path(requested_path, &policy.pii_redaction.deny_paths) {
+        return Err("Blocked by GUARDS.md deny_paths".into());
+    }
+
+    let _clean_prompt = redact_with_policy(user_prompt, &policy);
+    let mut redactor = StreamRedactor::from_policy(&policy);
+    let mut out = Vec::new();
+    for chunk in chunks {
+        let safe = redactor.push(chunk);
+        if !safe.is_empty() {
+            out.push(safe);
+        }
+    }
+    let tail = redactor.flush();
+    if !tail.is_empty() {
+        out.push(tail);
+    }
+    Ok(out)
+}`,
+    note: 'Runs all 35 detectors on Rust regex-lite with Unicode scalar streaming windows; native guards-md CLI and mcp-guards binary also ship in packages/guards-rs.',
+  },
+  {
+    id: 'jvm-jar',
+    label: 'Java 17 / Scala / Kotlin',
+    file: 'GuardedStream.java',
+    deps: 'md.guards:guards-md:1.2.0 (java.base only, 0 runtime dependencies)',
+    code: `import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import md.guards.Guards;
+import md.guards.GuardsPolicy;
+import md.guards.StreamRedactor;
+
+// Gradle Kotlin DSL: implementation("md.guards:guards-md:1.2.0")
+// sbt (Scala 2.13 / 3): libraryDependencies += "md.guards" % "guards-md" % "1.2.0"
+public final class GuardedStream {
+  private final GuardsPolicy policy;
+
+  public GuardedStream(Path guardsMdPath) throws Exception {
+    this.policy = Guards.parsePolicy(guardsMdPath);
+  }
+
+  public List<String> guardReply(String targetFile, Iterable<String> tokenStream) {
+    if (Guards.matchDenyPath(targetFile, policy.piiRedaction().denyPaths())) {
+      throw new SecurityException("Blocked by GUARDS.md deny_paths: " + targetFile);
+    }
+    StreamRedactor redactor = StreamRedactor.fromPolicy(policy);
+    List<String> out = new ArrayList<>();
+    for (String chunk : tokenStream) {
+      String safe = redactor.push(chunk);
+      if (!safe.isEmpty()) out.add(safe);
+    }
+    String tail = redactor.flush();
+    if (!tail.isEmpty()) out.add(tail);
+    return out;
+  }
+}`,
+    note: 'Single zero-dependency Java 17 JAR usable directly from Java, Scala 2.13, Scala 3, and Kotlin with UTF-16 surrogate-safe code-point windows and Flow.Processor support.',
   },
   {
     id: 'github-action',
@@ -627,6 +581,36 @@ const APPROVED_CATALOG = [
     install: 'pip install guards-md==1.1.0',
   },
   {
+    id: 'guards-md-go',
+    name: 'guards.md@v1.2.0 (Go)',
+    href: 'https://pkg.go.dev/guards.md@v1.2.0',
+    runtime: 'Go >= 1.22 root module and CLI (0 external dependencies; linear-time RE2)',
+    downloadUrl: 'https://proxy.golang.org/guards.md/@v/v1.2.0.zip',
+    downloadLabel: '.zip',
+    repoUrl: 'https://github.com/framerslab/guards.md',
+    install: 'go get guards.md@v1.2.0',
+  },
+  {
+    id: 'guards-rs-workspace',
+    name: 'guards 1.2.0 (Rust)',
+    href: 'https://github.com/framerslab/guards.md/tree/main/packages/guards-rs',
+    runtime: 'Rust >= 1.74 library (guards), CLI (guards-md), and native stdio MCP firewall (mcp-guards)',
+    downloadUrl: 'https://github.com/framerslab/guards.md/archive/refs/tags/v1.2.0.tar.gz',
+    downloadLabel: '.tar.gz',
+    repoUrl: 'https://github.com/framerslab/guards.md/tree/main/packages/guards-rs',
+    install: 'cargo add --git https://github.com/framerslab/guards.md --tag v1.2.0 guards',
+  },
+  {
+    id: 'guards-md-jvm',
+    name: 'md.guards:guards-md:1.2.0',
+    href: 'https://github.com/framerslab/guards.md/tree/main/packages/guards-md-java',
+    runtime: 'Java >= 17, Scala 2.13/3, and Kotlin zero-dependency JAR and Flow.Processor stream runtime',
+    downloadUrl: 'https://github.com/framerslab/guards.md/releases/download/v1.2.0/guards-md-1.2.0.jar',
+    downloadLabel: '.jar',
+    repoUrl: 'https://github.com/framerslab/guards.md/tree/main/packages/guards-md-java',
+    install: 'java -jar guards-md-1.2.0.jar verify-conformance',
+  },
+  {
     id: 'guards-github-action',
     name: 'framerslab/guards.md@v1.1.0',
     href: 'https://github.com/framerslab/guards.md/releases/tag/v1.1.0',
@@ -768,6 +752,9 @@ function renderNaivePlainLine(line, guardedLine, leakedSecrets) {
 
 const HERO_NOTE_NODE_HTML = `Global unscoped packages on Node.js 18 or later (no <code>@framers</code> scope and no prior install needed). <code>npm create guards</code> and <code>npx guards-md init</code> download the zero-dependency CLI to the npm cache, run it immediately, and write <code>GUARDS.md</code>. Add <code>--hooks</code> to install coding-agent path hooks, or run <code>npm install guards-sdk</code> / <code>pip install guards-md</code> for in-app streaming checks. See the <a href="/spec/">1.0 specification</a>.`;
 const HERO_NOTE_PYTHON_HTML = `Zero-dependency Python 3.9+ standard-library CLI and streaming generator runtime on PyPI (<code>0</code> third-party pip packages). Run <code>pip install guards-md</code> inside a virtual environment (or <code>pipx install guards-md</code> / <code>uv tool install guards-md</code> globally), then run <code>guards-md init</code>, <code>guards-md check . --json</code>, or import <code>guard_stream</code>. See the <a href="/spec/">1.0 specification</a>.`;
+const HERO_NOTE_GO_HTML = `Zero-dependency Go 1.22+ module (<code>import "guards.md"</code>) compiled on Go's linear-time RE2 engine with UTF-8 rune-safe <code>io.Reader</code> streaming. Run <code>go get guards.md@v1.2.0</code> for library integration or <code>go install guards.md/cmd/guards-md@v1.2.0</code> for the standalone CLI. See <a href="https://pkg.go.dev/guards.md@v1.2.0" target="_blank" rel="noopener noreferrer">pkg.go.dev/guards.md</a> and the <a href="/spec/">1.0 specification</a>.`;
+const HERO_NOTE_RUST_HTML = `Rust 1.74+ workspace in <code>packages/guards-rs</code> shipping the <code>guards</code> library (<code>regex-lite</code> only, zero transitive runtime dependencies), <code>guards-md</code> CLI, and native <code>mcp-guards</code> stdio firewall. Run <code>cargo add --git https://github.com/framerslab/guards.md --tag v1.2.0 guards</code> or install the CLI binary above. See the <a href="/spec/">1.0 specification</a>.`;
+const HERO_NOTE_JVM_HTML = `Single zero-dependency Java 17 JAR (<code>md.guards:guards-md:1.2.0</code>, <code>java.base</code> only) usable directly from Java 17+, Scala 2.13, Scala 3 (<code>libraryDependencies += "md.guards" % "guards-md" % "1.2.0"</code>), and Kotlin. Download <a href="https://github.com/framerslab/guards.md/releases/download/v1.2.0/guards-md-1.2.0.jar" target="_blank" rel="noopener noreferrer">guards-md-1.2.0.jar</a> or run <code>java -jar guards-md-1.2.0.jar verify-conformance</code>. See the <a href="/spec/">1.0 specification</a>.`;
 
 function initHeroCmdTabs() {
   const tabs = Array.from(document.querySelectorAll('[data-init-cmd]'));
@@ -787,7 +774,12 @@ function initHeroCmdTabs() {
     target.textContent = btn.getAttribute('data-init-cmd') || 'npm create guards';
     const pmKey = btn.getAttribute('data-pm') || 'npm';
     if (noteEl) {
-      noteEl.innerHTML = pmKey === 'pip' ? HERO_NOTE_PYTHON_HTML : HERO_NOTE_NODE_HTML;
+      noteEl.innerHTML =
+        pmKey === 'pip' ? HERO_NOTE_PYTHON_HTML :
+        pmKey === 'go' ? HERO_NOTE_GO_HTML :
+        pmKey === 'cargo' ? HERO_NOTE_RUST_HTML :
+        pmKey === 'jvm' ? HERO_NOTE_JVM_HTML :
+        HERO_NOTE_NODE_HTML;
     }
     try {
       localStorage.setItem('guards-pm', pmKey);
