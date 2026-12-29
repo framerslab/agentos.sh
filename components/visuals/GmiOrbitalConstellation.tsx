@@ -431,7 +431,7 @@ export function GmiOrbitalConstellation({
 
         {/* Turn 1: Chat 1 · 120 req/min above-left of Memory */}
         {activeTurnIndex === 0 && (
-          <g>
+          <g pointerEvents="none">
             <line
               x1={194}
               y1={46}
@@ -466,9 +466,9 @@ export function GmiOrbitalConstellation({
           </g>
         )}
 
-        {/* Turn 2: QuickJS Sandbox satellite top-right + node:vm default bottom-right */}
+        {/* Turn 2: QuickJS Sandbox satellite top-right + node:vm default below Specialists */}
         {activeTurnIndex === 1 && (
-          <g>
+          <g pointerEvents="none">
             <line
               x1={454}
               y1={126}
@@ -511,19 +511,20 @@ export function GmiOrbitalConstellation({
               {labels.quickJsSub}
             </text>
 
+            {/* Placed strictly below Specialists bottom vertex (y=438) inside viewBox 480 */}
             <rect
               x={276}
-              y={416}
+              y={442}
               width={310}
-              height={32}
-              rx={16}
+              height={30}
+              rx={15}
               fill="var(--ao-pill-cyan-bg)"
               stroke="var(--ao-pill-cyan-border)"
               strokeWidth="1.25"
             />
             <text
               x={431}
-              y={432}
+              y={457}
               textAnchor="middle"
               dominantBaseline="central"
               fill="var(--ao-pill-cyan-ink)"
@@ -538,7 +539,7 @@ export function GmiOrbitalConstellation({
 
         {/* Turn 3: security_auditor + [STRIPE_KEY_REDACTED] */}
         {activeTurnIndex === 2 && (
-          <g>
+          <g pointerEvents="none">
             <line
               x1={146}
               y1={129}
@@ -607,7 +608,7 @@ export function GmiOrbitalConstellation({
 
         {/* Turn 4 (Signature Default): Chat 1 · 120 req/min + Chat 2 · 1,000 req/min + ✕ write blocked */}
         {activeTurnIndex === 3 && (
-          <g>
+          <g pointerEvents="none">
             {/* Outer cyan badge -> Memory */}
             <line
               x1={216}

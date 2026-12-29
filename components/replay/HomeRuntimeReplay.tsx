@@ -676,7 +676,7 @@ export function HomeRuntimeReplay() {
         {/* Single-row Replay Scrubber Bar (pinned left transport + scrollable 4-tab track on narrow viewports) */}
         <div className="replay-control-bar border-b border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)]/55 px-3 py-2 sm:px-4">
           <div className="flex flex-wrap items-center justify-between gap-2 lg:flex-nowrap lg:gap-3">
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="flex min-w-0 max-w-full flex-wrap items-center gap-x-2 gap-y-1.5 sm:shrink-0 sm:flex-nowrap">
               <span className="text-[15px] font-semibold text-[var(--color-text-primary)] whitespace-nowrap">
                 {t('sessionLabel')}
               </span>
@@ -688,7 +688,7 @@ export function HomeRuntimeReplay() {
               </span>
 
               <div
-                className="ml-1 flex items-center gap-1"
+                className="flex shrink-0 items-center gap-1 sm:ml-1"
                 role="group"
                 aria-label={t('playbackAria')}
               >

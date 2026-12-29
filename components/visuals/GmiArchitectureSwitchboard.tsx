@@ -432,7 +432,9 @@ export function GmiArchitectureSwitchboard({
             </text>
           </g>
 
-          {/* 6 Clickable Peripheral Subsystem Hexagons (labels stay strictly inside dark hex polygon bounds) */}
+          {/* 6 Clickable Peripheral Subsystem Hexagons (labels stay strictly inside dark hex polygon bounds).
+              `pointerEvents: 'all'` ensures direct SVG clicks anywhere inside the hexagon hit-area reach the
+              group handler, while `<text pointerEvents="none">` keeps label glyphs from intercepting clicks. */}
           {SWITCHBOARD_NODES.map((node) => {
             const pos = nodePos(node.angleDeg);
             const active = node.id === selectedId;
