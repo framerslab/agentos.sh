@@ -697,11 +697,6 @@ export default {
       });
     }
 
-    if (url.hostname === 'guards.md') {
-      const status = request.method === 'GET' || request.method === 'HEAD' ? 301 : 308;
-      return Response.redirect(`https://www.guards.md${url.pathname}${url.search}`, status);
-    }
-
     if (url.pathname === '/go.mod') {
       return new Response('Not Found\n', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
     }
@@ -724,15 +719,20 @@ export default {
       return handleApiV1(request, env, url);
     }
 
-    if (url.pathname === '/verifier' || url.pathname === '/verifier/') {
-      return Response.redirect(`${url.origin}/editor/#validate`, 301);
-    }
-
     if (url.pathname === '/api/event') {
       if (request.method === 'POST') {
         return handlePlausibleEvent(request, env);
       }
       return new Response(null, { status: 405 });
+    }
+
+    if (url.pathname === '/verifier' || url.pathname === '/verifier/') {
+      const canonicalOrigin = url.hostname === 'guards.md' ? 'https://www.guards.md' : url.origin;
+      return Response.redirect(`${canonicalOrigin}/editor/#validate`, 301);
+    }
+
+    if (url.hostname === 'guards.md' && (request.method === 'GET' || request.method === 'HEAD')) {
+      return Response.redirect(`https://www.guards.md${url.pathname}${url.search}`, 301);
     }
 
     return env.ASSETS.fetch(request);

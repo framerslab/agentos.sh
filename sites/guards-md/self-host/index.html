@@ -245,7 +245,10 @@ const pipeline = createGuardPipeline({
             <span>Offline repository and 46-vector conformance checks</span>
             <button type="button" class="bar-btn" data-copy-target="#sh-ci-cmd">Copy</button>
           </div>
-          <pre id="sh-ci-cmd" class="code-body" tabindex="0"># Validate all GUARDS.md files and .guards/custom-detectors.json self-tests
+          <pre id="sh-ci-cmd" class="code-body" tabindex="0"># Online cache prep step (run once while connected to populate Cargo crates)
+cargo fetch --manifest-path packages/guards-rs/Cargo.toml --locked
+
+# Validate all GUARDS.md files and .guards/custom-detectors.json self-tests offline
 guards-md check . --json
 
 # Verify all 46 language-neutral conformance checks offline

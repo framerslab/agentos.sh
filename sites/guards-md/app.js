@@ -582,45 +582,47 @@ export async function* streamClaude(prompt: string) {
     id: 'vercel-ai',
     label: 'Vercel AI SDK',
     file: 'app/api/chat/route.ts',
-    deps: 'Requires ai, @ai-sdk/openai, guards-sdk@1.3.0',
+    deps: 'Requires ai@^5.0.0, @ai-sdk/openai@^2.0.0, guards-sdk@1.3.0',
     code: `import { readFileSync } from 'node:fs';
-import { streamText } from 'ai';
+import { join } from 'node:path';
+import { convertToModelMessages, streamText, type UIMessage } from 'ai';
 import { createOpenAI } from '@ai-sdk/openai';
 import { createGuardedFetch, parseGuardsPolicy } from 'guards-sdk';
 
 const policy = parseGuardsPolicy(
-  readFileSync(new URL('../../../GUARDS.md', import.meta.url), 'utf8'),
+  readFileSync(join(process.cwd(), 'GUARDS.md'), 'utf8'),
 );
 const openai = createOpenAI({
   fetch: createGuardedFetch({ policy }),
 });
 
 export async function POST(req: Request) {
-  const { messages } = await req.json();
+  const { messages }: { messages: UIMessage[] } = await req.json();
   const result = streamText({
     model: openai('gpt-4.1-mini'),
-    messages,
+    messages: convertToModelMessages(messages),
   });
 
-  return result.toDataStreamResponse();
+  return result.toUIMessageStreamResponse();
 }`,
-    note: 'Scrubs outbound prompts and split-chunk SSE deltas inside createGuardedFetch so Next.js App Router useChat() structured streams work out of the box.',
+    note: 'Scrubs outbound prompts and split-chunk SSE deltas inside createGuardedFetch so Next.js App Router useChat() UI message streams work out of the box.',
   },
   {
     id: 'python-stdlib',
     label: 'Python 3.9+ (stdlib)',
     file: 'fastapi_guards.py',
     deps: 'Requires fastapi, guards-md==1.3.0 (0 pip dependencies in guards_md)',
-    code: `from fastapi import FastAPI, HTTPException
+    code: `from pathlib import Path
+from fastapi import FastAPI, HTTPException
 from fastapi.responses import StreamingResponse
 from guards_md import (
-    guard_async_stream,
-    load_policy_for_dir,
+    guard_stream,
     match_deny_path,
+    parse_guards_policy,
     redact_one_pass,
 )
 
-policy = load_policy_for_dir(".")
+policy = parse_guards_policy(Path("GUARDS.md").read_text(encoding="utf-8"))
 app = FastAPI()
 
 def check_file_tool(path: str) -> None:
@@ -636,12 +638,12 @@ async def stream_chat(prompt: str):
         and clean_prompt != prompt
     ):
         raise HTTPException(status_code=422, detail="Blocked by GUARDS.md boundaries.input")
-    token_aiter = run_async_llm_stream(clean_prompt)
+    token_iter = run_llm_stream(clean_prompt)
     return StreamingResponse(
-        guard_async_stream(token_aiter, policy=policy),
+        guard_stream(token_iter, policy=policy),
         media_type="text/plain; charset=utf-8",
     )`,
-    note: 'Bootstrap with uvx guards-md init and run async FastAPI streaming redaction via guard_async_stream with zero third-party Python dependencies.',
+    note: 'Bootstrap with uvx guards-md init and run streaming redaction via guard_stream with zero third-party Python dependencies.',
   },
   {
     id: 'go-module',
@@ -676,7 +678,7 @@ func StreamGuardedHandler(policyPath string, upstream func(prompt string) io.Rea
 		}
 		prompt, _ := io.ReadAll(io.LimitReader(r.Body, 1<<20))
 		cleanPrompt := guards.RedactWithOptions(string(prompt), opts)
-		w.Header().Set("Content-Type", "text/event-stream; charset=utf-8")
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		w.Header().Set("Cache-Control", "no-cache")
 
 		reader := guards.NewReader(upstream(cleanPrompt), opts)
