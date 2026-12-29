@@ -1,32 +1,32 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Privacy Policy | GUARDS.md</title>
-  <meta name="description" content="Privacy Policy for guards.md. Local verifier inputs stay in your browser, with no tracking cookies, no third-party scripts, and cookieless visit counts only." />
+  <meta name="description" content="Privacy Policy for guards.md and mcp.guards.md. Browser editor inputs run locally, stateless API endpoints store no request bodies, and visit counts use no cookies." />
   <link rel="canonical" href="https://www.guards.md/privacy/" />
   <link rel="alternate" hreflang="en" href="https://www.guards.md/privacy/" />
   <link rel="alternate" hreflang="x-default" href="https://www.guards.md/privacy/" />
-  <meta name="theme-color" content="#ffffff" />
+  <meta name="theme-color" content="#060907" />
   <meta property="og:title" content="Privacy Policy | GUARDS.md" />
-  <meta property="og:description" content="Privacy Policy for guards.md. Local verifier inputs stay in your browser, with no tracking cookies, no third-party scripts, and cookieless visit counts only." />
+  <meta property="og:description" content="Privacy Policy for guards.md and mcp.guards.md. Browser editor inputs run locally, stateless API endpoints store no request bodies, and visit counts use no cookies." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.guards.md/privacy/" />
   <meta name="twitter:title" content="Privacy Policy | GUARDS.md" />
-  <meta name="twitter:description" content="Privacy Policy for guards.md. Local verifier inputs stay in your browser, with no tracking cookies, no third-party scripts, and cookieless visit counts only." />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261228j" />
-  <link rel="icon" href="/favicon.ico?v=20261228j" sizes="48x48" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=20261228j" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261228j" />
+  <meta name="twitter:description" content="Privacy Policy for guards.md and mcp.guards.md. Browser editor inputs run locally, stateless API endpoints store no request bodies, and visit counts use no cookies." />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261229c" />
+  <link rel="icon" href="/favicon.ico?v=20261229c" sizes="48x48" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=20261229c" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261229c" />
   <meta property="og:site_name" content="GUARDS.md" />
-  <meta property="og:image" content="https://www.guards.md/og-image.png?v=20261228j" />
+  <meta property="og:image" content="https://www.guards.md/og-image.png?v=20261229c" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:image" content="https://www.guards.md/og-image.png?v=20261228j" />
-  <script src="/theme-init.js?v=20261228j"></script>
-  <link rel="stylesheet" href="/styles.css?v=20261229b" />
+  <meta name="twitter:image" content="https://www.guards.md/og-image.png?v=20261229c" />
+  <script src="/theme-init.js?v=20261229c"></script>
+  <link rel="stylesheet" href="/styles.css?v=20261229c" />
 </head>
 <body>
   <header class="site-header">
@@ -42,7 +42,9 @@
         <div class="header-scroll" data-header-strip>
           <nav class="nav-links" aria-label="Primary navigation">
             <a href="/spec/">Spec</a>
-            <a href="/#live-diff">Verifier</a>
+            <a href="/editor/">Editor</a>
+            <a href="/#evals">Evals</a>
+            <a href="/self-host/">Self-Host</a>
             <a href="/#catalog">Catalog</a>
             <a href="/faq/">FAQ</a>
             <a href="/about/">About</a>
@@ -50,7 +52,7 @@
         </div>
         <button type="button" class="nav-arrow" data-header-next aria-label="Scroll navigation right">›</button>
       </div>
-      <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme">
+      <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to light theme" title="Switch to light theme">
         <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" focusable="false">
           <circle cx="8" cy="8" r="3"/><path d="M8 1.25v1.75M8 13v1.75M1.25 8H3M13 8h1.75M3.22 3.22l1.24 1.24M11.54 11.54l1.24 1.24M3.22 12.78l1.24-1.24M11.54 4.46l1.24-1.24"/>
         </svg>
@@ -71,15 +73,17 @@
       <div class="wrap">
         <p class="breadcrumb"><a href="/">GUARDS.md</a> / Privacy Policy</p>
         <h1>Privacy Policy</h1>
-        <p class="prose-muted">Effective: December 28, 2026. Maintainer: Framers Lab, Inc. (Los Angeles, California).</p>
-        <h2>1. Local verifier execution</h2>
-        <p class="prose">The split-stream verifier on <code>guards.md</code> executes locally inside your browser. Text pasted or edited inside the verifier is never sent to any server, never logged, and never read by analytics.</p>
-        <h2>2. Static hosting and strict Content-Security-Policy</h2>
-        <p class="prose">Pages are served through Cloudflare Pages under a strict <code>script-src 'self'; connect-src 'self'</code> Content-Security-Policy. Cloudflare processes standard HTTP transport metadata (IP address, user agent, requested URL) to deliver responses and prevent abuse.</p>
-        <h2>3. Cookieless aggregate counts only (no cookies, no third-party trackers)</h2>
-        <p class="prose"><code>guards.md</code> sets no tracking cookies, loads no third-party scripts (no Google Analytics, no session recording, and no advertising pixels), and displays no cookie banner. Aggregate page views and command-copy counts are sent without cookies or persistent identifiers through a first-party endpoint (<code>/api/event</code>) to our self-hosted Plausible Community Edition instance. Browser privacy signals (<code>Sec-GPC: 1</code> or <code>Do Not Track</code>) automatically disable even this cookieless count.</p>
+        <p class="prose-muted">Effective: December 29, 2026. Maintainer: Framers Lab, Inc. (Los Angeles, California).</p>
+        <h2>1. What runs in your browser</h2>
+        <p class="prose">The <a href="/editor/">policy editor</a>, prompt-to-policy compiler, and split-stream verifier on <code>www.guards.md</code> process your text locally in the browser and exclude it from analytics. Clicking Share link encodes your active policy into the URL fragment (<code>#policy=...</code>), which stays client-side and is not sent in HTTP requests.</p>
+        <h2>2. Stateless API and remote MCP endpoints</h2>
+        <p class="prose">Requests sent to <code>/api/v1/*</code> and <code>https://mcp.guards.md/mcp</code> run statelessly in Cloudflare Workers memory with <code>Cache-Control: no-store</code>. We do not log request bodies or save them to a database. Do not send live production credentials over remote HTTP; use <a href="/self-host/">local CLI, SDK, or self-hosted deployments</a> for sensitive data.</p>
+        <h2>3. Static hosting and browser restrictions</h2>
+        <p class="prose">Pages are served through Cloudflare Pages under a strict <code>script-src 'self'; style-src 'self'; connect-src 'self'</code> Content-Security-Policy. Cloudflare processes standard HTTP transport metadata (IP address, user agent, requested URL) to deliver responses and mitigate abuse.</p>
+        <h2>4. Cookieless aggregate counts only</h2>
+        <p class="prose"><code>guards.md</code> sets no tracking cookies, loads no third-party scripts, and displays no cookie banner. Aggregate page views and command-copy counts are sent without cookies through <code>/api/event</code> to our self-hosted Plausible Community Edition instance. Browser privacy signals (<code>Sec-GPC: 1</code> or <code>Do Not Track</code>) disable even this cookieless count automatically.</p>
         <div id="plausible-optout-host" class="mt-12"></div>
-        <h2>4. Contact</h2>
+        <h2 class="mt-18">5. Contact</h2>
         <p class="prose">Questions can be sent to <a href="mailto:team@manic.agency">team@manic.agency</a> or opened at <a href="https://github.com/framerslab/guards.md">github.com/framerslab/guards.md</a>.</p>
       </div>
     </section>
@@ -89,13 +93,14 @@
       <nav class="footer-links" aria-label="Specification files and references">
         <a href="/">Overview</a>
         <a href="/spec/">Spec</a>
+        <a href="/editor/">Editor</a>
+        <a href="/self-host/">Self-Host</a>
         <a href="/GUARDS.md">GUARDS.md</a>
         <a href="/AGENTS.md">AGENTS.md</a>
         <a href="/schemas/guards-md-v1.schema.json">Schema</a>
         <a href="/catalog.json">catalog.json</a>
+        <a href="/openapi.json">openapi.json</a>
         <a href="/llms.txt">llms.txt</a>
-        <a href="https://www.npmjs.com/package/guards-md" target="_blank" rel="noopener noreferrer">npm</a>
-        <a href="https://pypi.org/project/guards-md/" target="_blank" rel="noopener noreferrer">PyPI</a>
         <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">GitHub</a>
       </nav>
       <nav class="footer-links" aria-label="Governance and policies">
@@ -110,6 +115,6 @@
       </p>
     </div>
   </footer>
-  <script type="module" src="/app.js?v=20261228j"></script>
+  <script type="module" src="/app.js?v=20261229c"></script>
 </body>
 </html>

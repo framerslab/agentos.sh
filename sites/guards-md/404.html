@@ -1,16 +1,17 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>404 Not Found | GUARDS.md</title>
   <meta name="robots" content="noindex" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261228j" />
-  <link rel="icon" href="/favicon.ico?v=20261228j" sizes="48x48" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=20261228j" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261228j" />
-  <script src="/theme-init.js?v=20261228j"></script>
-  <link rel="stylesheet" href="/styles.css?v=20261229b" />
+  <meta name="theme-color" content="#060907" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261229c" />
+  <link rel="icon" href="/favicon.ico?v=20261229c" sizes="48x48" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=20261229c" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261229c" />
+  <script src="/theme-init.js?v=20261229c"></script>
+  <link rel="stylesheet" href="/styles.css?v=20261229c" />
 </head>
 <body>
   <header class="site-header">
@@ -26,7 +27,9 @@
         <div class="header-scroll" data-header-strip>
           <nav class="nav-links" aria-label="Primary navigation">
             <a href="/spec/">Spec</a>
-            <a href="/#live-diff">Verifier</a>
+            <a href="/editor/">Editor</a>
+            <a href="/#evals">Evals</a>
+            <a href="/self-host/">Self-Host</a>
             <a href="/#catalog">Catalog</a>
             <a href="/faq/">FAQ</a>
             <a href="/about/">About</a>
@@ -34,7 +37,7 @@
         </div>
         <button type="button" class="nav-arrow" data-header-next aria-label="Scroll navigation right">›</button>
       </div>
-      <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme">
+      <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to light theme" title="Switch to light theme">
         <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" focusable="false">
           <circle cx="8" cy="8" r="3"/><path d="M8 1.25v1.75M8 13v1.75M1.25 8H3M13 8h1.75M3.22 3.22l1.24 1.24M11.54 11.54l1.24 1.24M3.22 12.78l1.24-1.24M11.54 4.46l1.24-1.24"/>
         </svg>
@@ -58,12 +61,13 @@
         <p class="prose">The requested path does not exist on <code>guards.md</code>.</p>
         <div class="action-bar">
           <a class="plain-btn is-solid" href="/">Return to overview</a>
+          <a class="plain-btn" href="/editor/">Open policy editor</a>
           <a class="plain-btn" href="/spec/">Read GUARDS.md 1.0 spec</a>
           <a class="plain-btn" href="/catalog.json">Open-source catalog JSON</a>
         </div>
       </div>
     </section>
   </main>
-  <script type="module" src="/app.js?v=20261228j"></script>
+  <script type="module" src="/app.js?v=20261229c"></script>
 </body>
 </html>

@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GUARDS.md Policy Editor, Configurator &amp; Split-Stream Validator</title>
+  <meta name="description" content="Browser-local GUARDS.md 1.0 workbench: Starter templates, visual boundary and 36-detector configurator, BYOG custom-detectors.json builder, offline prompt compiler, and split-stream validator." />
+  <link rel="canonical" href="https://www.guards.md/editor/" />
+  <link rel="alternate" hreflang="en" href="https://www.guards.md/editor/" />
+  <link rel="alternate" hreflang="x-default" href="https://www.guards.md/editor/" />
+  <meta name="theme-color" content="#060907" />
+  <meta property="og:title" content="GUARDS.md Policy Editor, Configurator &amp; Split-Stream Validator" />
+  <meta property="og:description" content="Browser-local GUARDS.md 1.0 workbench: Starter templates, visual boundary and 36-detector configurator, BYOG custom-detectors.json builder, offline prompt compiler, and split-stream validator." />
+  <meta name="twitter:title" content="GUARDS.md Policy Editor, Configurator &amp; Split-Stream Validator" />
+  <meta name="twitter:description" content="Browser-local GUARDS.md 1.0 workbench: Starter templates, visual boundary and 36-detector configurator, BYOG custom-detectors.json builder, offline prompt compiler, and split-stream validator." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.guards.md/editor/" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261229c" />
+  <link rel="icon" href="/favicon.ico?v=20261229c" sizes="48x48" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=20261229c" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261229c" />
+  <meta property="og:site_name" content="GUARDS.md" />
+  <meta property="og:image" content="https://www.guards.md/og-image.png?v=20261229c" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://www.guards.md/og-image.png?v=20261229c" />
+  <script src="/theme-init.js?v=20261229c"></script>
+  <link rel="stylesheet" href="/styles.css?v=20261229c" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "@id": "https://www.guards.md/editor/#app",
+        "name": "GUARDS.md Policy Editor, Configurator & Validator",
+        "url": "https://www.guards.md/editor/",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires a browser with JavaScript ES module support",
+        "license": "https://www.apache.org/licenses/LICENSE-2.0",
+        "author": {
+          "@type": "Organization",
+          "name": "Framers Lab, Inc.",
+          "url": "https://frame.dev"
+        },
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "GUARDS.md", "item": "https://www.guards.md/" },
+          { "@type": "ListItem", "position": 2, "name": "Editor", "item": "https://www.guards.md/editor/" }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="wordmark" href="/">
+        <svg class="wordmark-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" focusable="false">
+          <path d="M2 2h10v3H5v7H2V2ZM15 8h3v10H8v-3h7V8ZM8 8h4v4H8V8Z" />
+        </svg>
+        <span class="wordmark-text">GUARDS.md</span>
+      </a>
+      <div class="header-rail" data-header-carousel>
+        <button type="button" class="nav-arrow" data-header-prev aria-label="Scroll navigation left">‹</button>
+        <div class="header-scroll" data-header-strip>
+          <nav class="nav-links" aria-label="Primary navigation">
+            <a href="/spec/">Spec</a>
+            <a href="/editor/" aria-current="page">Editor</a>
+            <a href="/#evals">Evals</a>
+            <a href="/self-host/">Self-Host</a>
+            <a href="/#catalog">Catalog</a>
+            <a href="/faq/">FAQ</a>
+            <a href="/about/">About</a>
+          </nav>
+        </div>
+        <button type="button" class="nav-arrow" data-header-next aria-label="Scroll navigation right">›</button>
+      </div>
+      <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to light theme" title="Switch to light theme">
+        <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" focusable="false">
+          <circle cx="8" cy="8" r="3"/><path d="M8 1.25v1.75M8 13v1.75M1.25 8H3M13 8h1.75M3.22 3.22l1.24 1.24M11.54 11.54l1.24 1.24M3.22 12.78l1.24-1.24M11.54 4.46l1.24-1.24"/>
+        </svg>
+        <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M13.4 9.75A5.75 5.75 0 0 1 6.25 2.6a5.75 5.75 0 1 0 7.15 7.15Z"/>
+        </svg>
+      </button>
+      <a class="github-cta" href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer" aria-label="framerslab/guards.md on GitHub">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+        </svg>
+        <span>GitHub</span>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <section class="doc-section">
+      <div class="wrap">
+        <div class="wb-top-row">
+          <div>
+            <p class="breadcrumb"><a href="/">GUARDS.md</a> / Editor</p>
+            <h1 class="wb-title">Policy editor and validator</h1>
+          </div>
+          <div class="wb-actions">
+            <label class="plain-btn" for="wb-load-file">Load file<input id="wb-load-file" class="visually-hidden" type="file" accept=".md,.json,.yaml,.yml,.txt" /></label>
+            <button id="wb-copy-btn" type="button" class="plain-btn">Copy GUARDS.md</button>
+            <button id="wb-download-btn" type="button" class="plain-btn is-solid">Download GUARDS.md</button>
+            <button id="wb-share-btn" type="button" class="plain-btn">Share link</button>
+          </div>
+        </div>
+
+        <form id="wb-compiler-form" class="wb-compiler-bar" autocomplete="off">
+          <label class="wb-prompt-label" for="wb-prompt-input">PROMPT&gt;</label>
+          <input
+            id="wb-prompt-input"
+            class="wb-prompt-input"
+            type="text"
+            maxlength="4096"
+            spellcheck="false"
+            autocomplete="off"
+            placeholder="Describe your stack, sensitive files, custom token prefixes, and risks (runs offline in browser)..."
+          />
+          <button id="wb-compile-btn" type="submit" class="plain-btn is-solid">Compile offline</button>
+        </form>
+        <p id="wb-compiler-receipt" class="wb-receipt-line" role="status" aria-live="polite" hidden></p>
+
+        <div class="tab-carousel" data-wb-carousel>
+          <button type="button" class="nav-arrow" data-wb-prev aria-label="Scroll workbench tabs left">‹</button>
+          <div id="wb-tablist" class="tab-strip" role="tablist" aria-label="Policy workbench views">
+            <button type="button" id="wb-tab-templates" class="u-tab" role="tab" data-wb-tab="templates" aria-selected="false" aria-controls="wb-panel-templates" tabindex="-1">01 Templates</button>
+            <button type="button" id="wb-tab-config" class="u-tab" role="tab" data-wb-tab="config" aria-selected="true" aria-controls="wb-panel-config" tabindex="0">02 Config</button>
+            <button type="button" id="wb-tab-source" class="u-tab" role="tab" data-wb-tab="source" aria-selected="false" aria-controls="wb-panel-source" tabindex="-1">03 Editor</button>
+            <button type="button" id="wb-tab-validate" class="u-tab" role="tab" data-wb-tab="validate" aria-selected="false" aria-controls="wb-panel-validate" tabindex="-1">04 Validator &amp; Stream Test</button>
+          </div>
+          <button type="button" class="nav-arrow" data-wb-next aria-label="Scroll workbench tabs right">›</button>
+        </div>
+
+        <!-- TAB 1: TEMPLATES -->
+        <div id="wb-panel-templates" class="wb-panel" role="tabpanel" aria-labelledby="wb-tab-templates" hidden>
+          <p class="prose-muted">
+            Start with a workload policy or a Bring Your Own Guardrails (BYOG) sidecar example. Config covers common settings. Use Editor to change the full policy.
+          </p>
+          <div id="wb-template-grid" class="wb-template-grid"></div>
+        </div>
+
+        <!-- TAB 2: VISUAL CONFIG + LIVE SOURCE PREVIEW -->
+        <div id="wb-panel-config" class="wb-panel" role="tabpanel" aria-labelledby="wb-tab-config">
+          <p class="prose-muted">
+            Choose what host code enforces before your agent reads prompts, calls tools, streams output, or writes durable memory.
+          </p>
+          <p id="wb-config-lock-banner" class="error-line" role="alert" hidden>
+            Fix the YAML error in 03 Editor or load a template to use Config again.
+          </p>
+          <div class="wb-split">
+            <div id="wb-config-controls" class="wb-controls-pane">
+              <div class="wb-field-group">
+                <h2 class="wb-group-title">Mode &amp; inheritance</h2>
+                <div class="wb-row-2">
+                  <label class="wb-field">
+                    <span>Enforcement mode</span>
+                    <select id="cfg-mode" class="wb-select">
+                      <option value="enforce">enforce (active blocking &amp; redaction)</option>
+                      <option value="dry-run">dry-run (flag only)</option>
+                    </select>
+                  </label>
+                  <label class="wb-field">
+                    <span>Profile preset</span>
+                    <select id="cfg-preset" class="wb-select">
+                      <option value="coding-agent">coding-agent</option>
+                      <option value="support-vault">support-vault</option>
+                      <option value="clinical-building-block">clinical-building-block</option>
+                      <option value="custom">custom</option>
+                    </select>
+                  </label>
+                </div>
+                <label class="wb-check-row">
+                  <input id="cfg-subdir-relax" type="checkbox" />
+                  <span><code>allow_subdir_relax</code> (permit child GUARDS.md files to weaken parent rules)</span>
+                </label>
+              </div>
+
+              <div class="wb-field-group">
+                <h2 class="wb-group-title">Five runtime check points</h2>
+                <div class="wb-row-2">
+                  <label class="wb-field">
+                    <span><code>boundaries.input</code></span>
+                    <select id="cfg-b-input" class="wb-select">
+                      <option value="redact">redact</option>
+                      <option value="block">block</option>
+                      <option value="flag">flag</option>
+                      <option value="off">off</option>
+                    </select>
+                  </label>
+                  <label class="wb-field">
+                    <span><code>boundaries.tool_call</code></span>
+                    <select id="cfg-b-tool-call" class="wb-select">
+                      <option value="block_secrets">block_secrets</option>
+                      <option value="block">block</option>
+                      <option value="redact">redact</option>
+                      <option value="flag">flag</option>
+                      <option value="off">off</option>
+                    </select>
+                  </label>
+                  <label class="wb-field">
+                    <span><code>boundaries.tool_output</code></span>
+                    <select id="cfg-b-tool-output" class="wb-select">
+                      <option value="redact">redact</option>
+                      <option value="block">block</option>
+                      <option value="flag">flag</option>
+                      <option value="off">off</option>
+                    </select>
+                  </label>
+                  <label class="wb-field">
+                    <span><code>boundaries.stream_output</code></span>
+                    <select id="cfg-b-stream-output" class="wb-select">
+                      <option value="redact">redact</option>
+                      <option value="block">block</option>
+                      <option value="flag">flag</option>
+                      <option value="off">off</option>
+                    </select>
+                  </label>
+                  <label class="wb-field">
+                    <span><code>boundaries.memory_write</code></span>
+                    <select id="cfg-b-memory-write" class="wb-select">
+                      <option value="verify_and_redact">verify_and_redact</option>
+                      <option value="redact">redact</option>
+                      <option value="block">block</option>
+                      <option value="flag">flag</option>
+                      <option value="off">off</option>
+                    </select>
+                  </label>
+                  <label class="wb-field">
+                    <span><code>pii_redaction.holdback_chars</code></span>
+                    <input id="cfg-holdback" class="wb-input" type="number" min="64" max="1024" step="1" value="256" />
+                  </label>
+                </div>
+              </div>
+
+              <div class="wb-field-group">
+                <h2 class="wb-group-title">Detector groups (36 built-in formats incl. PASSWORD)</h2>
+                <div class="wb-preset-checks">
+                  <label class="wb-check-row"><input type="checkbox" data-cfg-preset="secrets" checked /><span><code>secrets</code> (19)</span></label>
+                  <label class="wb-check-row"><input type="checkbox" data-cfg-preset="financial" checked /><span><code>financial</code> (4)</span></label>
+                  <label class="wb-check-row"><input type="checkbox" data-cfg-preset="clinical" checked /><span><code>clinical</code> (2)</span></label>
+                  <label class="wb-check-row"><input type="checkbox" data-cfg-preset="pii" checked /><span><code>pii</code> (11)</span></label>
+                </div>
+                <label class="wb-check-row">
+                  <input id="cfg-diff-immunity" type="checkbox" checked />
+                  <span><code>code_diff_immunity</code> (leave Git SHAs, UUIDs, lockfile hashes, and RFC 5737 IPs untouched)</span>
+                </label>
+              </div>
+
+              <div class="wb-field-group">
+                <h2 class="wb-group-title">Denied file globs &amp; inline denylist prefixes</h2>
+                <div class="wb-row-2">
+                  <label class="wb-field">
+                    <span><code>deny_paths</code> (one glob per line)</span>
+                    <textarea id="cfg-deny-paths" class="editor-field" rows="5" spellcheck="false" autocomplete="off"></textarea>
+                  </label>
+                  <label class="wb-field">
+                    <span><code>denylist</code> (custom prefixes or literals, one per line)</span>
+                    <textarea id="cfg-denylist" class="editor-field" rows="5" spellcheck="false" autocomplete="off" placeholder="acme_live_&#10;INTERNAL-ONLY"></textarea>
+                  </label>
+                </div>
+              </div>
+
+              <div class="wb-field-group">
+                <h2 class="wb-group-title">BYOG custom detector (.guards/custom-detectors.json)</h2>
+                <div class="wb-row-3">
+                  <label class="wb-field">
+                    <span>Detector ID</span>
+                    <input id="byog-id" class="wb-input" type="text" spellcheck="false" autocomplete="off" placeholder="ACME_LIVE_KEY" />
+                  </label>
+                  <label class="wb-field">
+                    <span>Token prefix (3 to 64 characters)</span>
+                    <input id="byog-prefix" class="wb-input" type="text" spellcheck="false" autocomplete="off" placeholder="acme_live_" />
+                  </label>
+                  <label class="wb-field">
+                    <span>Body charset</span>
+                    <select id="byog-charset" class="wb-select">
+                      <option value="base62">base62</option>
+                      <option value="alnum_dash">alnum_dash</option>
+                      <option value="hex">hex</option>
+                      <option value="base64url">base64url</option>
+                      <option value="digits">digits</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="action-bar">
+                  <button id="byog-add-btn" type="button" class="plain-btn">Add BYOG prefix rule</button>
+                  <span id="byog-add-status" class="prose-muted"></span>
+                </div>
+              </div>
+
+              <div class="wb-field-group">
+                <h2 class="wb-group-title">Memory write verification (<code>premise_guard</code>)</h2>
+                <div class="wb-row-3">
+                  <label class="wb-field">
+                    <span><code>min_confidence</code></span>
+                    <input id="cfg-prem-conf" class="wb-input" type="number" min="0" max="1" step="0.05" value="0.7" />
+                  </label>
+                  <label class="wb-field">
+                    <span><code>revisions</code></span>
+                    <select id="cfg-prem-rev" class="wb-select">
+                      <option value="allow">allow</option>
+                      <option value="deny">deny</option>
+                    </select>
+                  </label>
+                  <label class="wb-field">
+                    <span><code>fail_open</code></span>
+                    <select id="cfg-prem-failopen" class="wb-select">
+                      <option value="true">true (withhold memory write, continue turn)</option>
+                      <option value="false">false (abort turn &amp; withhold write)</option>
+                    </select>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="wb-preview-pane">
+              <div class="file-frame">
+                <div class="file-bar">
+                  <div class="file-tabs" role="tablist" aria-label="Preview file">
+                    <button type="button" class="file-tab" data-preview-file="guards" aria-selected="true">GUARDS.md</button>
+                    <button type="button" class="file-tab" data-preview-file="agents" aria-selected="false">AGENTS.md</button>
+                    <button type="button" class="file-tab" data-preview-file="byog" aria-selected="false">.guards/custom-detectors.json</button>
+                  </div>
+                  <div class="file-bar-actions">
+                    <button id="wb-preview-copy" type="button" class="bar-btn">Copy</button>
+                  </div>
+                </div>
+                <pre id="wb-live-preview" class="file-pre wb-preview-pre" tabindex="0"></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: RAW SOURCE EDITOR -->
+        <div id="wb-panel-source" class="wb-panel" role="tabpanel" aria-labelledby="wb-tab-source" hidden>
+          <p class="prose-muted">
+            Edit local copies of your policy files, then download them for your repository. Unknown YAML keys fail closed immediately.
+          </p>
+          <div class="wb-subtabs" role="tablist" aria-label="Source files">
+            <button type="button" class="seg-btn" data-src-file="guards" aria-selected="true">GUARDS.md</button>
+            <button type="button" class="seg-btn" data-src-file="agents" aria-selected="false">AGENTS.md (policy reference)</button>
+            <button type="button" class="seg-btn" data-src-file="byog" aria-selected="false">.guards/custom-detectors.json</button>
+          </div>
+          <label class="visually-hidden" for="wb-source-textarea">Selected file contents</label>
+          <textarea id="wb-source-textarea" class="editor-field wb-source-area" rows="20" spellcheck="false" autocomplete="off"></textarea>
+          <p id="wb-source-error" class="error-line" role="alert" hidden></p>
+          <div class="action-bar">
+            <button id="wb-download-active-btn" type="button" class="plain-btn is-solid">Download active file</button>
+            <button id="wb-reset-btn" type="button" class="plain-btn">Reset Coding Agent starter</button>
+          </div>
+        </div>
+
+        <!-- TAB 4: VALIDATOR & SPLIT-STREAM TEST -->
+        <div id="wb-panel-validate" class="wb-panel" role="tabpanel" aria-labelledby="wb-tab-validate" hidden>
+          <p class="prose-muted">
+            Verify strict GUARDS.md 1.0 schema compliance, test <code>deny_paths</code> globs, and compare buffered streaming with per-chunk scanning using your configured buffer size.
+          </p>
+
+          <div class="table-scroll">
+            <table class="ruled-table">
+              <thead>
+                <tr>
+                  <th scope="col">Check</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Details</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="mono-cell">GUARDS.md 1.0 frontmatter</td>
+                  <td id="val-policy-badge" class="mono-cell">[PASS]</td>
+                  <td id="val-policy-detail">Valid GUARDS.md 1.0 policy</td>
+                </tr>
+                <tr>
+                  <td class="mono-cell">BYOG .guards/custom-detectors.json</td>
+                  <td id="val-byog-badge" class="mono-cell">[PASS]</td>
+                  <td id="val-byog-detail">0 custom rules declared</td>
+                </tr>
+                <tr>
+                  <td class="mono-cell">Does streaming match a single scan?</td>
+                  <td id="val-stream-badge" class="mono-cell">[NOT RUN]</td>
+                  <td id="val-stream-detail">Ready to test 200 random splits</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="wb-path-tester">
+            <label class="wb-prompt-label" for="val-path-input">TEST PATH&gt;</label>
+            <input id="val-path-input" class="wb-prompt-input" type="text" spellcheck="false" autocomplete="off" value="packages/api/.env.production" />
+            <span id="val-path-result" class="mono-cell deny-word">[DENIED: GUARDS_DENY_PATH]</span>
+          </div>
+
+          <div class="diff-toolbar">
+            <div class="inline-group chunk-grid" role="group" aria-label="Stream chunk size">
+              <button type="button" class="seg-btn wb-chunk-btn" data-wb-chunk="4-char" aria-pressed="false">4 chars</button>
+              <button type="button" class="seg-btn wb-chunk-btn" data-wb-chunk="16-char" aria-pressed="true">16 chars</button>
+              <button type="button" class="seg-btn wb-chunk-btn" data-wb-chunk="64-char" aria-pressed="false">64 chars</button>
+              <button type="button" class="seg-btn wb-chunk-btn" data-wb-chunk="full" aria-pressed="false">Full text</button>
+            </div>
+            <button id="val-run-200-btn" type="button" class="plain-btn is-solid">Run 200 random splits</button>
+          </div>
+
+          <label class="wb-field" for="val-sample-input">
+            <span><strong>Synthetic test stream</strong> (runs locally in browser; use synthetic tokens only)</span>
+            <textarea id="val-sample-input" class="editor-field" rows="6" spellcheck="false" autocomplete="off"></textarea>
+          </label>
+
+          <p id="val-diff-summary" class="status-note" role="status" aria-live="polite"></p>
+
+          <div class="diff-grid">
+            <div class="diff-col">
+              <div class="diff-col-head">Stateless per-chunk regex</div>
+              <pre id="val-naive-pre" class="diff-pre" tabindex="0"></pre>
+            </div>
+            <div class="diff-col">
+              <div id="val-guarded-head" class="diff-col-head">256-character buffer (GUARDS.md + BYOG)</div>
+              <pre id="val-guarded-pre" class="diff-pre" tabindex="0"></pre>
+            </div>
+          </div>
+        </div>
+
+        <div id="wb-status-bar" class="wb-status-bar" role="status" aria-live="polite">
+          [OK] Valid GUARDS.md 1.0 · 5 boundaries · 36 built-in detectors · Local browser execution (0 network calls)
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-rows">
+      <nav class="footer-links" aria-label="Specification files and references">
+        <a href="/">Overview</a>
+        <a href="/spec/">Spec</a>
+        <a href="/editor/">Editor</a>
+        <a href="/self-host/">Self-Host</a>
+        <a href="/GUARDS.md">GUARDS.md</a>
+        <a href="/AGENTS.md">AGENTS.md</a>
+        <a href="/schemas/guards-md-v1.schema.json">Schema</a>
+        <a href="/schemas/custom-detectors-v1.schema.json">BYOG Schema</a>
+        <a href="/catalog.json">catalog.json</a>
+        <a href="/openapi.json">openapi.json</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+      <nav class="footer-links" aria-label="Governance and policies">
+        <a href="/faq/">FAQ</a>
+        <a href="/about/">About</a>
+        <a href="/contact/">Contact</a>
+        <a href="/privacy/">Privacy</a>
+        <a href="/terms/">Terms</a>
+      </nav>
+      <p class="footer-meta">
+        GUARDS.md 1.0 · Apache-2.0 · Maintained by <a href="https://frame.dev" target="_blank" rel="noopener noreferrer">Framers Lab, Inc.</a>
+      </p>
+    </div>
+  </footer>
+
+  <script type="module" src="/editor/editor.js?v=20261229c"></script>
+</body>
+</html>

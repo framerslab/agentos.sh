@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.guards.md/schemas/custom-detectors-v1.schema.json",
+  "title": "GUARDS.md Custom Detectors Sidecar (v1.0)",
+  "description": "Declarative linear-time custom secret and identifier rules loaded from .guards/custom-detectors.json alongside GUARDS.md. Rules only tighten detection and never execute code or relax boundaries.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["custom_detectors_spec", "detectors"],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "custom_detectors_spec": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "detectors": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]{2,47}$",
+            "description": "Uppercase category identifier (must not shadow the 36 built-in GUARDS.md detectors)."
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["prefix", "literal"]
+          },
+          "prefix": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 64,
+            "description": "Required when kind is prefix. Fixed prefix preceding the token body."
+          },
+          "literal": {
+            "type": "string",
+            "minLength": 4,
+            "maxLength": 128,
+            "description": "Required when kind is literal. Exact sensitive string to redact."
+          },
+          "body_charset": {
+            "type": "string",
+            "enum": ["base62", "alnum_dash", "hex", "base64url", "digits"],
+            "default": "alnum_dash"
+          },
+          "min_len": {
+            "type": "integer",
+            "minimum": 4,
+            "maximum": 256,
+            "default": 16,
+            "description": "Minimum total matched token length in ASCII characters."
+          },
+          "max_len": {
+            "type": "integer",
+            "minimum": 4,
+            "maximum": 256,
+            "default": 96,
+            "description": "Maximum total matched token length in ASCII characters (bounded within holdback_chars)."
+          },
+          "word_boundary": {
+            "type": "boolean",
+            "default": true
+          },
+          "is_secret": {
+            "type": "boolean",
+            "default": true,
+            "description": "When true, redacts one-way as [<ID>_REDACTED] and is never stored in a session vault."
+          },
+          "must_match": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 16,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            }
+          },
+          "must_not_match": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 16,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            }
+          }
+        }
+      }
+    }
+  }
+}

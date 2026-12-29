@@ -108,9 +108,9 @@ describe('guardsPage i18n parity, hygiene, and browser Tier-0 streaming engine',
     const indexHtmlRaw = readFileSync(path.join(rootDir, 'sites/guards-md/index.html'), 'utf8');
 
     expect(catalogJson.eligibility_policy.applies_to).toBe('packages');
-    expect(catalogJson.eligibility_policy.conformance_vectors_required).toBe(42);
+    expect(catalogJson.eligibility_policy.conformance_vectors_required).toBe(46);
     expect(catalogJson.complementary_tools_policy.applies_to).toBe('complementary_tools');
-    expect(catalogJson.packages).toHaveLength(12);
+    expect(catalogJson.packages).toHaveLength(17);
     for (const pkg of catalogJson.packages) {
       expect(pkg.open_source).toBe(true);
       expect(pkg.requires_signup).toBe(false);
@@ -121,7 +121,7 @@ describe('guardsPage i18n parity, hygiene, and browser Tier-0 streaming engine',
       expect(indexHtmlRaw).toContain(pkg.download_url);
     }
 
-    expect(catalogJson.complementary_tools).toHaveLength(5);
+    expect(catalogJson.complementary_tools).toHaveLength(7);
     for (const tool of catalogJson.complementary_tools) {
       expect(tool.open_source).toBe(true);
       expect(tool.requires_signup).toBe(false);
@@ -155,6 +155,9 @@ describe('guardsPage i18n parity, hygiene, and browser Tier-0 streaming engine',
       'sites/guards-md/theme-init.js',
       'sites/guards-md/app.js',
       'sites/guards-md/tier0-engine.js',
+      'sites/guards-md/guards-compiler-weights.js',
+      'sites/guards-md/guards-compiler.js',
+      'sites/guards-md/editor/editor.js',
       'sites/guards-md/_worker.js',
     ]) {
       execFileSync(process.execPath, ['--check', path.join(rootDir, jsRel)]);
@@ -165,10 +168,12 @@ describe('guardsPage i18n parity, hygiene, and browser Tier-0 streaming engine',
     expect(headersRaw).not.toContain('googletagmanager');
     expect(headersRaw).not.toContain('clarity.ms');
     expect(headersRaw).not.toContain('posthog.com');
+    expect(indexHtmlRaw).toContain('id="cmd-tab-uvx"');
+    expect(indexHtmlRaw).toContain('data-init-cmd="uvx guards-md init"');
     expect(indexHtmlRaw).toContain('id="cmd-tab-pip"');
     expect(indexHtmlRaw).toContain('data-init-cmd="pip install guards-md"');
     expect(indexHtmlRaw).toContain('id="cmd-tab-go"');
-    expect(indexHtmlRaw).toContain('data-init-cmd="go get guards.md@v1.2.0"');
+    expect(indexHtmlRaw).toContain('data-init-cmd="go run guards.md/cmd/guards-md@latest init"');
     expect(indexHtmlRaw).toContain('id="cmd-tab-cargo"');
     expect(indexHtmlRaw).toContain('id="cmd-tab-jvm"');
     const workerRaw = readFileSync(path.join(rootDir, 'sites/guards-md/_worker.js'), 'utf8');
@@ -181,6 +186,8 @@ describe('guardsPage i18n parity, hygiene, and browser Tier-0 streaming engine',
 
     for (const htmlRel of [
       'sites/guards-md/index.html',
+      'sites/guards-md/editor/index.html',
+      'sites/guards-md/self-host/index.html',
       'sites/guards-md/spec/index.html',
       'sites/guards-md/faq/index.html',
       'sites/guards-md/about/index.html',
@@ -198,8 +205,8 @@ describe('guardsPage i18n parity, hygiene, and browser Tier-0 streaming engine',
     }
   });
 
-  test('all 35 built-in categories map to executable rules with aligned placeholder style', () => {
-    expect(TIER0_CATEGORIES).toHaveLength(35);
+  test('all 36 built-in categories map to executable rules with aligned placeholder style', () => {
+    expect(TIER0_CATEGORIES).toHaveLength(36);
     const executable = getExecutableCategoryIds();
     for (const cat of TIER0_CATEGORIES) {
       expect(executable.has(cat.id), `Missing executable recognizer for ${cat.id}`).toBe(true);
@@ -207,8 +214,10 @@ describe('guardsPage i18n parity, hygiene, and browser Tier-0 streaming engine',
 
     const awsSecretVal = ['wJalrXUtnFEMI', 'K7MDENG', 'bPxRfiCYzEXAMPLEKEY1234'].join('/');
     const twilioVal = ['SK', '0123456789abcdef0123456789abcdef'].join('');
+    const pwVal = ['Tr0ub4dor', '9xK2mN8pQ'].join('&');
     const sample = [
       `AWS_SECRET_ACCESS_KEY=${awsSecretVal}`,
+      `DB_PASSWORD="${pwVal}"`,
       `twilio key ${twilioVal}`,
       'EIN: 12-3456789',
       'DOB: 1990-05-14 · Passport: X99887766 · DL: D12345678',
@@ -218,6 +227,7 @@ describe('guardsPage i18n parity, hygiene, and browser Tier-0 streaming engine',
 
     const res = runAgentosGuardStream(sample, '3-byte');
     expect(res.guardedOutput).toContain('[AWS_KEY_REDACTED]');
+    expect(res.guardedOutput).toContain('[PASSWORD_REDACTED]');
     expect(res.guardedOutput).toContain('[TWILIO_KEY_REDACTED]');
     expect(res.guardedOutput).toContain('[TIN_EIN]');
     expect(res.guardedOutput).toContain('[DATE_OF_BIRTH]');
