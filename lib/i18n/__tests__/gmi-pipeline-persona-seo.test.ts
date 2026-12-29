@@ -11,11 +11,11 @@ function readRepoFile(relPath: string): string {
 
 describe('Deterministic webfont swap, 8-stage GMI circuit, 5-metric Persona Explorer, and technical SEO', () => {
   test('1. configures Inter and JetBrains_Mono with display swap, preload, and adjustFontFallback and removes undefined --font-grotesk', () => {
-    const rootLayout = readRepoFile('app/layout.tsx');
-    expect(rootLayout).not.toContain("display: 'optional'");
-    expect(rootLayout.match(/display:\s*'swap'/g)?.length ?? 0).toBe(2);
-    expect(rootLayout.match(/preload:\s*true/g)?.length ?? 0).toBe(2);
-    expect(rootLayout.match(/adjustFontFallback:\s*true/g)?.length ?? 0).toBe(2);
+    const rootLayoutCode = readRepoFile('app/layout.tsx').replace(/^\s*\/\/.*$/gm, '');
+    expect(rootLayoutCode).not.toContain("display: 'optional'");
+    expect(rootLayoutCode.match(/display:\s*'swap'/g)?.length ?? 0).toBe(2);
+    expect(rootLayoutCode.match(/preload:\s*true/g)?.length ?? 0).toBe(2);
+    expect(rootLayoutCode.match(/adjustFontFallback:\s*true/g)?.length ?? 0).toBe(2);
 
     const animatedLogo = readRepoFile('components/icons/animated-logo.tsx');
     expect(animatedLogo).toContain('var(--font-inter)');
