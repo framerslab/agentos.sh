@@ -92,7 +92,34 @@
               "maxLength": 512
             }
           }
-        }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": { "const": "prefix" }
+              },
+              "required": ["kind"]
+            },
+            "then": {
+              "required": ["prefix"],
+              "properties": {
+                "min_len": { "minimum": 4 }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": { "const": "literal" }
+              },
+              "required": ["kind"]
+            },
+            "then": {
+              "required": ["literal"]
+            }
+          }
+        ]
       }
     }
   }

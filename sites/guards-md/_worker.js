@@ -1,12 +1,16 @@
-// Cloudflare Pages Advanced Mode Worker for guards.md, www.guards.md, and mcp.guards.md:
-// - GET/HEAD /*?go-get=1: serves Go module vanity import metadata (<meta name="go-import">) for `go get guards.md`
-//   and subpackages such as `go run guards.md/cmd/guards-md@latest init`.
-// - Blocks /go.mod without ?go-get=1 (404) so the 2-line site/go.mod exclusion stub is never served publicly.
-// - Stateless Public HTTP API (/api/v1/{compile,validate,test-policy,redact,check-path,catalog}, /openapi.json):
-//   zero accounts, zero payload logging, Cache-Control: no-store, strict byte caps.
-// - Stateless Streamable-HTTP MCP Server (POST https://mcp.guards.md/mcp and POST /mcp):
-//   exposes guards_compile_policy, guards_validate_policy, guards_redact_sample, guards_check_path, guards_list_catalog.
-// - POST /api/event: cookieless Plausible aggregate visit counts (honors Sec-GPC: 1 and DNT: 1; never called on API/MCP routes).
+/**
+ * Cloudflare Pages Advanced Mode Worker (_worker.js) for guards.md, www.guards.md, and mcp.guards.md.
+ *
+ * Request-time routes handled at the edge before static asset fallback:
+ * - GET/HEAD /*?go-get=1: serves Go module vanity import metadata (<meta name="go-import">) for `go get guards.md`
+ *   and subpackages such as `go run guards.md/cmd/guards-md@latest init` (blocking bare /go.mod with 404).
+ * - /api/v1/{compile,validate,test-policy,redact,check-path,catalog} and /openapi.json:
+ *   stateless public HTTP API with zero accounts, zero payload logging, Cache-Control: no-store, and stream-enforced byte caps.
+ * - /mcp (and https://mcp.guards.md/mcp): stateless Streamable-HTTP JSON-RPC 2.0 MCP server exposing
+ *   guards_compile_policy, guards_validate_policy, guards_redact_sample, guards_check_path, and guards_list_catalog.
+ * - /verifier: 301 redirect to /editor/#validate.
+ * - POST /api/event: cookieless Plausible aggregate visit counts (honors Sec-GPC: 1 and DNT: 1; strips query strings, fragments, and referrers).
+ */
 
 import {
   buildDemoPresets,
@@ -156,32 +160,92 @@ function jsonResponse(payload, status = 200, extraHeaders = {}) {
   });
 }
 
+const UTF8_ENCODER = new TextEncoder();
+
+async function readBoundedBodyText(request, maxBytes) {
+  const declaredHeader = request.headers.get('Content-Length');
+  if (declaredHeader !== null) {
+    const declared = Number(declaredHeader);
+    if (Number.isFinite(declared) && declared > maxBytes) {
+      if (request.body) {
+        try { await request.body.cancel(); } catch {}
+      }
+      return { ok: false, status: 413, error: `Request body exceeds ${maxBytes} byte limit.` };
+    }
+  }
+  if (!request.body) {
+    return { ok: false, status: 400, error: 'Empty JSON body.' };
+  }
+  const reader = request.body.getReader();
+  const chunks = [];
+  let totalBytes = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const bytes = value instanceof Uint8Array
+        ? value
+        : (typeof value === 'string' ? UTF8_ENCODER.encode(value) : new Uint8Array(value));
+      totalBytes += bytes.byteLength;
+      if (totalBytes > maxBytes) {
+        try { await reader.cancel(); } catch {}
+        return { ok: false, status: 413, error: `Request body exceeds ${maxBytes} byte limit.` };
+      }
+      chunks.push(bytes);
+    }
+  } catch {
+    try { await reader.cancel(); } catch {}
+    return { ok: false, status: 400, error: 'Unable to read request body.' };
+  }
+  if (totalBytes === 0) {
+    return { ok: false, status: 400, error: 'Empty JSON body.' };
+  }
+  const merged = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (let i = 0; i < chunks.length; i += 1) {
+    merged.set(chunks[i], offset);
+    offset += chunks[i].byteLength;
+  }
+  try {
+    const raw = new TextDecoder('utf-8').decode(merged);
+    if (!raw.trim()) {
+      return { ok: false, status: 400, error: 'Empty JSON body.' };
+    }
+    return { ok: true, raw };
+  } catch {
+    return { ok: false, status: 400, error: 'Unable to decode UTF-8 request body.' };
+  }
+}
+
 async function readBoundedJson(request, maxBytes) {
   const ct = (request.headers.get('Content-Type') || '').toLowerCase();
   if (!ct.includes('application/json')) {
     return { ok: false, status: 415, error: 'Unsupported Content-Type; expected application/json.' };
   }
-  const declared = Number(request.headers.get('Content-Length') || '0');
-  if (declared > maxBytes) {
-    return { ok: false, status: 413, error: `Request body exceeds ${maxBytes} byte limit.` };
-  }
-  let raw = '';
+  const bodyRes = await readBoundedBodyText(request, maxBytes);
+  if (!bodyRes.ok) return bodyRes;
   try {
-    raw = await request.text();
-  } catch {
-    return { ok: false, status: 400, error: 'Unable to read request body.' };
-  }
-  if (!raw) {
-    return { ok: false, status: 400, error: 'Empty JSON body.' };
-  }
-  if (raw.length > maxBytes) {
-    return { ok: false, status: 413, error: `Request body exceeds ${maxBytes} byte limit.` };
-  }
-  try {
-    return { ok: true, data: JSON.parse(raw) };
+    return { ok: true, data: JSON.parse(bodyRes.raw) };
   } catch {
     return { ok: false, status: 400, error: 'Malformed JSON body.' };
   }
+}
+
+function validateCheckPathBounds(candidate, denyPaths) {
+  if (typeof candidate !== 'string' || !candidate.trim() || candidate.length > 1024) {
+    return 'path must be a non-empty string (<= 1024 chars).';
+  }
+  if (denyPaths !== undefined) {
+    if (!Array.isArray(denyPaths) || denyPaths.length > 64) {
+      return 'deny_paths must contain at most 64 patterns.';
+    }
+    for (let i = 0; i < denyPaths.length; i += 1) {
+      if (typeof denyPaths[i] !== 'string' || denyPaths[i].length > 256) {
+        return `deny_paths pattern #${i + 1} must be a string (<= 256 chars).`;
+      }
+    }
+  }
+  return null;
 }
 
 async function loadStaticCatalog(env, origin) {
@@ -218,7 +282,7 @@ function executeRedactSampleOp(text, markdown, rawCustomDetectors, chunkSize = '
   if (typeof text !== 'string') {
     return { ok: false, status: 422, error: 'text must be a string.' };
   }
-  if (text.length > MAX_SAMPLE_BODY_BYTES) {
+  if (text.length > MAX_SAMPLE_BODY_BYTES || UTF8_ENCODER.encode(text).byteLength > MAX_SAMPLE_BODY_BYTES) {
     return { ok: false, status: 413, error: 'Sample text exceeds 32 KB limit.' };
   }
   let policyOpts = {};
@@ -347,14 +411,15 @@ async function handleApiV1(request, env, url) {
     const body = await readBoundedJson(request, MAX_SAMPLE_BODY_BYTES);
     if (!body.ok) return jsonResponse({ ok: false, error: body.error }, body.status);
     const candidate = body.data?.path;
-    if (typeof candidate !== 'string' || !candidate.trim() || candidate.length > 1024) {
-      return jsonResponse({ ok: false, error: 'path must be a non-empty string (<= 1024 chars).' }, 422);
-    }
-    let denyPaths;
+    let denyPaths = body.data?.denyPaths;
     if (typeof body.data?.markdown === 'string' && body.data.markdown.trim()) {
       const parsed = parseEditableGuardsPolicy(body.data.markdown);
       if (!parsed.ok) return jsonResponse({ ok: false, error: `Invalid policy: ${parsed.error}` }, 422);
       denyPaths = parsed.policy.denyPaths;
+    }
+    const boundsErr = validateCheckPathBounds(candidate, denyPaths);
+    if (boundsErr) {
+      return jsonResponse({ ok: false, error: boundsErr }, 422);
     }
     const denied = matchDenyPath(candidate, denyPaths);
     return jsonResponse({
@@ -434,13 +499,20 @@ async function handleMcpJsonRpcItem(msg, env, origin) {
       return wrapTool(res, !res.ok);
     }
     if (name === 'guards_check_path') {
-      const p = String(args.path ?? '');
-      if (!p.trim()) return wrapTool({ ok: false, error: 'path is required.' }, true);
-      let denyPaths;
+      const p = typeof args.path === 'string' ? args.path : '';
+      let denyPaths = args.denyPaths;
       if (typeof args.markdown === 'string' && args.markdown.trim()) {
         const parsed = parseEditableGuardsPolicy(args.markdown);
         if (!parsed.ok) return wrapTool({ ok: false, error: parsed.error }, true);
         denyPaths = parsed.policy.denyPaths;
+      }
+      const boundsErr = validateCheckPathBounds(p, denyPaths);
+      if (boundsErr) {
+        return {
+          jsonrpc: '2.0',
+          id: msg.id,
+          error: { code: -32602, message: boundsErr },
+        };
       }
       const denied = matchDenyPath(p, denyPaths);
       return wrapTool({
@@ -551,22 +623,13 @@ async function handlePlausibleEvent(request, env) {
   if (hasPrivacyHeader(request)) {
     return new Response(null, { status: 204 });
   }
-  const declaredLen = Number(request.headers.get('Content-Length') || '0');
-  if (declaredLen > MAX_EVENT_BODY_BYTES) {
-    return new Response(null, { status: 413 });
-  }
-  let rawText = '';
-  try {
-    rawText = await request.text();
-  } catch {
-    return new Response(null, { status: 400 });
-  }
-  if (!rawText || rawText.length > MAX_EVENT_BODY_BYTES) {
-    return new Response(null, { status: rawText.length > MAX_EVENT_BODY_BYTES ? 413 : 400 });
+  const bodyRes = await readBoundedBodyText(request, MAX_EVENT_BODY_BYTES);
+  if (!bodyRes.ok) {
+    return new Response(null, { status: bodyRes.status });
   }
   let payload;
   try {
-    payload = JSON.parse(rawText);
+    payload = JSON.parse(bodyRes.raw);
   } catch {
     return new Response(null, { status: 400 });
   }
@@ -580,13 +643,7 @@ async function handlePlausibleEvent(request, env) {
   let cleanUrl = 'https://www.guards.md/';
   try {
     const parsed = new URL(String(payload.u || 'https://www.guards.md/'));
-    const kept = new URLSearchParams();
-    for (const key of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'ref']) {
-      const val = parsed.searchParams.get(key);
-      if (val) kept.set(key, val.slice(0, 120));
-    }
-    const qs = kept.toString();
-    cleanUrl = `https://www.guards.md${parsed.pathname.slice(0, 200)}${qs ? `?${qs}` : ''}`;
+    cleanUrl = `https://www.guards.md${(parsed.pathname || '/').slice(0, 200)}`;
   } catch {
     cleanUrl = 'https://www.guards.md/';
   }
@@ -596,7 +653,7 @@ async function handlePlausibleEvent(request, env) {
     n: eventName,
     u: cleanUrl,
     d: domain,
-    r: payload.r ? String(payload.r).slice(0, 300) : null,
+    r: null,
     p: sanitizeEventProps(payload.p),
   });
 
@@ -621,6 +678,7 @@ async function handlePlausibleEvent(request, env) {
   }
 }
 
+/** Cloudflare Pages Advanced Mode fetch handler routing Go vanity metadata, /api/v1/*, /mcp, /openapi.json, /verifier, and static assets. */
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);

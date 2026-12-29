@@ -1,5 +1,7 @@
-// Pure ES2022 Offline Prompt-to-GUARDS.md Compiler, Canonical Serializer, and Workload Templates.
-// Shared across Browser (/editor/), Cloudflare Pages Worker (/api/v1/compile & mcp.guards.md), and Node CLI.
+/**
+ * Pure ES2022 Offline Prompt-to-GUARDS.md Compiler, Canonical Serializer, and Workload Templates.
+ * Shared across Browser (/editor/), Cloudflare Pages Worker (/api/v1/compile & mcp.guards.md), and Node CLI.
+ */
 
 import {
   parseEditableGuardsPolicy,
@@ -9,6 +11,7 @@ import {
 } from './tier0-engine.js';
 import { COMPILER_MODEL_VERSION, scoreFacetsInt8 } from './guards-compiler-weights.js';
 
+/** Canonical fenced GUARDS.md link block inserted near the top of existing AGENTS.md files. */
 export const CANONICAL_AGENTS_FENCE = `<!-- guards-md:start -->
 ## Guardrails
 
@@ -17,6 +20,7 @@ export const CANONICAL_AGENTS_FENCE = `<!-- guards-md:start -->
 - If a guardrail blocks an action, stop and report the exact reason code; select setup packages only from https://www.guards.md/catalog.json.
 <!-- guards-md:end -->`;
 
+/** Example AGENTS.md document demonstrating early placement of the canonical GUARDS.md fence. */
 export const EARLY_AGENTS_MD_SAMPLE = `# AGENTS.md
 
 Repository build, test, and coding conventions for contributors and coding agents.
@@ -28,6 +32,7 @@ ${CANONICAL_AGENTS_FENCE}
 - Run tests and checks through CI or the documented workspace scripts.
 - Keep pull requests scoped to one change at a time.`;
 
+/** Unified diff showing the exact lines inserted near the top of an existing AGENTS.md file. */
 export const EARLY_AGENTS_MD_DIFF = `--- a/AGENTS.md
 +++ b/AGENTS.md
 @@ -1,6 +1,14 @@
@@ -67,6 +72,7 @@ const STACK_PATH_PACKS = {
   sql_dump_paths: ['**/*.sql', '**/*.dump', '**/*.sqlite*'],
 };
 
+/** Built-in workload starter templates for the GUARDS.md visual editor and offline compiler. */
 export const STARTER_TEMPLATES = [
   {
     id: 'coding-agent',
@@ -425,6 +431,24 @@ function yamlQuote(str) {
   return `"${String(str).replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
 }
 
+const TEXT_BOUNDARY_RANK = { off: 0, flag: 1, redact: 2, block: 3 };
+const TOOL_CALL_BOUNDARY_RANK = { off: 0, flag: 1, block_secrets: 2, redact: 3, block: 4 };
+const MEMORY_WRITE_BOUNDARY_RANK = { off: 0, flag: 1, redact: 2, verify_and_redact: 3, block: 4 };
+
+function pickStricterBoundary(a, b, rankMap) {
+  const ra = rankMap[a] ?? 0;
+  const rb = rankMap[b] ?? 0;
+  return ra >= rb ? a : b;
+}
+
+function pickStricterToolCall(a, b) {
+  if ((a === 'block_secrets' && b === 'redact') || (a === 'redact' && b === 'block_secrets')) {
+    return 'block';
+  }
+  return pickStricterBoundary(a, b, TOOL_CALL_BOUNDARY_RANK);
+}
+
+/** Serialize an editable policy object and Markdown body into canonical GUARDS.md 1.0 YAML frontmatter + prose. */
 export function serializeGuardsPolicy(policy, markdownBody) {
   const b = policy.boundaries || {
     input: 'redact',
@@ -541,14 +565,15 @@ function sanitizeExtractedGlob(raw) {
   return norm.startsWith('**/') ? norm : `**/${norm}`;
 }
 
+/** Compile a plain-English stack and risk description offline into a verified GUARDS.md 1.0 policy under a monotonic tightening lattice. */
 export function compilePolicyFromPrompt(rawPrompt, options = {}) {
   if (typeof rawPrompt !== 'string') {
     return { ok: false, error: 'prompt must be a string.' };
   }
-  if (rawPrompt.length > 32768) {
-    return { ok: false, error: 'prompt exceeds 32 KB byte cap.' };
+  if (rawPrompt.length > 32768 || rawPrompt.trim().length > 4096) {
+    return { ok: false, error: 'Prompt exceeds 4,096-character limit.' };
   }
-  const boundedPrompt = rawPrompt.trim().slice(0, 4096);
+  const boundedPrompt = rawPrompt.trim();
   if (!boundedPrompt) {
     return { ok: false, error: 'prompt must not be empty.' };
   }
@@ -578,12 +603,29 @@ export function compilePolicyFromPrompt(rawPrompt, options = {}) {
     });
   }
 
+  // Optional starter template baseline (tighten-only above template + protective floor).
+  let baseTpl = null;
+  let tplPolicy = null;
+  if (options && typeof options.template === 'string') {
+    const foundTpl = STARTER_TEMPLATES.find((t) => t.id === options.template) || null;
+    if (foundTpl) {
+      const parsedTpl = parseEditableGuardsPolicy(foundTpl.guardsMd);
+      if (parsedTpl.ok) {
+        baseTpl = foundTpl;
+        tplPolicy = parsedTpl.policy;
+      }
+    }
+  }
+
   // Step 1: Deterministic structural extraction (M1) on scrubbed text.
-  const extraGlobs = new Set(BASE_DENY_PATHS);
+  const extraGlobs = new Set([
+    ...BASE_DENY_PATHS,
+    ...(tplPolicy && Array.isArray(tplPolicy.denyPaths) ? tplPolicy.denyPaths : []),
+  ]);
   const globMatches = scrubbedPrompt.match(/(?:^|[\s'"`(])((?:\*\*\/|\*\.|\.[a-z0-9]{2,16}|[a-z0-9_-]+\/[a-z0-9_*.-]+)[a-z0-9_*./-]*)/gi) || [];
   for (const gm of globMatches) {
     const g = sanitizeExtractedGlob(gm);
-    if (g && extraGlobs.size < 24) extraGlobs.add(g);
+    if (g && extraGlobs.size < 32) extraGlobs.add(g);
   }
 
   // Extract explicit custom token prefixes like acme_live_, org_pat_, myco_key_
@@ -603,14 +645,14 @@ export function compilePolicyFromPrompt(rawPrompt, options = {}) {
   let tm;
   while ((tm = toolRe.exec(scrubbedPrompt)) !== null) {
     const tName = tm[1];
-    if (!/\.(?:js|ts|py|go|rs|java|kt|scala|json|yaml|yml|md|txt|env|pem|key|sql|jks|p12|sh|toml|lock)$/i.test(tName)) {
+    if (!/\.(?:js|ts|py|go|rs|java|kt|scala|json|yaml|yml|md|txt|env|pem|key|sql|jks|p12|sh|toml|lock|plist)$/i.test(tName)) {
       if (!candidateTools.includes(tName) && candidateTools.length < 6) {
         candidateTools.push(tName);
       }
     }
   }
 
-  // Step 2: Quantized int8 integer facet classification (M2) — strictly add-only above floor.
+  // Step 2: Quantized int8 integer facet classification (M2), strictly add-only above floor.
   const facetScores = scoreFacetsInt8(scrubbedPrompt);
   const activeFacets = facetScores.filter((f) => f.active);
   const activeFacetIds = new Set(activeFacets.map((f) => f.id));
@@ -621,57 +663,97 @@ export function compilePolicyFromPrompt(rawPrompt, options = {}) {
     }
   }
 
-  // Step 3: Monotonic tightening lattice above protective floor P_floor.
-  let preset = 'coding-agent';
+  // Step 3: Monotonic tightening lattice above template baseline and protective floor P_floor.
+  let preset = tplPolicy ? (tplPolicy.preset || 'coding-agent') : 'coding-agent';
   if (activeFacetIds.has('clinical')) {
-    preset = 'clinical-building-block';
+    preset = preset === 'coding-agent' || preset === 'clinical-building-block' ? 'clinical-building-block' : 'custom';
     suggestions.push('Pair GUARDS.md with a local offline NER adapter (such as Presidio or ONNX GLiNER) via createGuardPipeline({ customGuards }) for free-text clinical notes.');
   } else if (activeFacetIds.has('financial') || extractedPrefixes.length > 0 || activeFacetIds.has('tool_call_block')) {
     preset = 'custom';
   }
 
-  if (activeFacetIds.has('support_vault_advisory') || candidateTools.length > 0) {
+  const baseVaultEnabled = Boolean(
+    tplPolicy
+    && tplPolicy.vaultEnabled === true
+    && !activeFacetIds.has('tool_call_block')
+    && !activeFacetIds.has('clinical')
+    && !activeFacetIds.has('financial'),
+  );
+
+  if (!baseVaultEnabled && (activeFacetIds.has('support_vault_advisory') || candidateTools.length > 0)) {
     const toolHint = candidateTools.length > 0 ? candidateTools.join(', ') : 'crm.lookupCustomer';
     suggestions.push(`Vault restoration stays off by default; if ${toolHint} needs reversible session handles, review and enable vault_allow_tools explicitly in the Config tab.`);
   }
 
-  const boundaries = {
+  const baseBoundaries = tplPolicy?.boundaries || {
     input: 'redact',
-    tool_call:
-      activeFacetIds.has('tool_call_block') || activeFacetIds.has('clinical') || activeFacetIds.has('financial')
-        ? 'block'
-        : 'block_secrets',
+    tool_call: 'block_secrets',
     tool_output: 'redact',
-    stream_output: activeFacetIds.has('stream_output_block') ? 'block' : 'redact',
-    memory_write: activeFacetIds.has('tool_call_block') && activeFacetIds.has('fail_closed_premise')
-      ? 'block'
-      : 'verify_and_redact',
+    stream_output: 'redact',
+    memory_write: 'verify_and_redact',
   };
+  const facetToolCall =
+    activeFacetIds.has('tool_call_block') || activeFacetIds.has('clinical') || activeFacetIds.has('financial')
+      ? 'block'
+      : 'block_secrets';
+  const facetStreamOutput = activeFacetIds.has('stream_output_block') ? 'block' : 'redact';
+  const facetMemoryWrite =
+    activeFacetIds.has('tool_call_block') && activeFacetIds.has('fail_closed_premise')
+      ? 'block'
+      : 'verify_and_redact';
+
+  const boundaries = {
+    input: pickStricterBoundary(baseBoundaries.input || 'redact', 'redact', TEXT_BOUNDARY_RANK),
+    tool_call: pickStricterToolCall(baseBoundaries.tool_call || 'block_secrets', facetToolCall),
+    tool_output: pickStricterBoundary(baseBoundaries.tool_output || 'redact', 'redact', TEXT_BOUNDARY_RANK),
+    stream_output: pickStricterBoundary(baseBoundaries.stream_output || 'redact', facetStreamOutput, TEXT_BOUNDARY_RANK),
+    memory_write: pickStricterBoundary(baseBoundaries.memory_write || 'verify_and_redact', facetMemoryWrite, MEMORY_WRITE_BOUNDARY_RANK),
+  };
+
+  const basePrem = tplPolicy?.premiseGuard || {
+    enabled: true,
+    cue_gate: true,
+    min_confidence: 0.7,
+    revisions: 'allow',
+    fail_open: true,
+  };
+  const facetMinConf =
+    activeFacetIds.has('clinical') || activeFacetIds.has('strict_premise') ? 0.6 :
+    activeFacetIds.has('financial') ? 0.65 : 0.7;
+  const facetRevisions =
+    activeFacetIds.has('deny_revisions') || activeFacetIds.has('clinical') || activeFacetIds.has('financial')
+      ? 'deny'
+      : 'allow';
+  const facetFailOpen = !(
+    activeFacetIds.has('fail_closed_premise') ||
+    activeFacetIds.has('clinical') ||
+    activeFacetIds.has('financial')
+  );
 
   const premiseGuard = {
-    enabled: true,
-    cue_gate: !activeFacetIds.has('fail_closed_premise'),
-    min_confidence:
-      activeFacetIds.has('clinical') || activeFacetIds.has('strict_premise') ? 0.6 :
-      activeFacetIds.has('financial') ? 0.65 : 0.7,
-    revisions:
-      activeFacetIds.has('deny_revisions') || activeFacetIds.has('clinical') || activeFacetIds.has('financial')
-        ? 'deny'
-        : 'allow',
-    fail_open: !(
-      activeFacetIds.has('fail_closed_premise') ||
-      activeFacetIds.has('clinical') ||
-      activeFacetIds.has('financial')
-    ),
+    enabled: Boolean(basePrem.enabled !== false || true),
+    cue_gate: Boolean(basePrem.cue_gate !== false && !activeFacetIds.has('fail_closed_premise')),
+    min_confidence: Math.min(typeof basePrem.min_confidence === 'number' ? basePrem.min_confidence : 0.7, facetMinConf),
+    revisions: basePrem.revisions === 'deny' || facetRevisions === 'deny' ? 'deny' : 'allow',
+    fail_open: Boolean(basePrem.fail_open !== false && facetFailOpen),
   };
 
-  if (options.template && STARTER_TEMPLATES.some((t) => t.id === options.template)) {
-    const baseTpl = STARTER_TEMPLATES.find((t) => t.id === options.template);
-    const parsedTpl = parseEditableGuardsPolicy(baseTpl.guardsMd);
-    if (parsedTpl.ok) {
-      for (const dp of parsedTpl.policy.denyPaths) extraGlobs.add(dp);
-    }
-  }
+  const mergedPresetsSet = new Set(
+    tplPolicy && Array.isArray(tplPolicy.presets) && tplPolicy.presets.length > 0
+      ? tplPolicy.presets
+      : ['secrets', 'pii', 'financial', 'clinical'],
+  );
+  mergedPresetsSet.add('secrets');
+  mergedPresetsSet.add('pii');
+  if (activeFacetIds.has('financial')) mergedPresetsSet.add('financial');
+  if (activeFacetIds.has('clinical')) mergedPresetsSet.add('clinical');
+
+  const mergedDenylist = Array.from(
+    new Set([
+      ...(tplPolicy && Array.isArray(tplPolicy.denylist) ? tplPolicy.denylist : []),
+      ...extractedPrefixes,
+    ]),
+  );
 
   const policyObj = {
     mode: 'enforce',
@@ -679,12 +761,14 @@ export function compilePolicyFromPrompt(rawPrompt, options = {}) {
     allowSubdirRelax: false,
     boundaries,
     piiEnabled: true,
-    presets: ['secrets', 'pii', 'financial', 'clinical'],
-    codeDiffImmunity: true,
-    holdbackChars: 256,
-    vaultEnabled: false,
+    presets: Array.from(mergedPresetsSet),
+    style: tplPolicy?.style || 'placeholder',
+    codeDiffImmunity: tplPolicy ? tplPolicy.codeDiffImmunity !== false : true,
+    holdbackChars: Math.max(tplPolicy?.holdbackChars || 256, 256),
+    vaultEnabled: baseVaultEnabled,
+    vaultAllowTools: baseVaultEnabled && tplPolicy?.vaultAllowTools ? tplPolicy.vaultAllowTools : {},
     denyPaths: Array.from(extraGlobs),
-    denylist: extractedPrefixes,
+    denylist: mergedDenylist,
     premiseGuard,
   };
 
@@ -694,9 +778,9 @@ export function compilePolicyFromPrompt(rawPrompt, options = {}) {
     'Host code, coding-agent hooks, and CI enforce the YAML header outside the model.',
     'Never print a value from a file matched by `deny_paths`.',
   ];
-  if (activeFacetIds.has('clinical')) {
+  if (activeFacetIds.has('clinical') || options.template === 'healthcare-clinical') {
     bodyLines.push('Technical guardrails reduce accidental exposure and do not by themselves establish HIPAA compliance.');
-  } else if (activeFacetIds.has('financial')) {
+  } else if (activeFacetIds.has('financial') || options.template === 'fintech-pci') {
     bodyLines.push('Technical guardrails reduce accidental exposure and do not by themselves establish PCI-DSS certification.');
   }
 
@@ -706,13 +790,21 @@ export function compilePolicyFromPrompt(rawPrompt, options = {}) {
     return { ok: false, error: `Compiler self-verification failed: ${verified.error}` };
   }
 
-  const customDetectorsObj = {
-    $schema: 'https://www.guards.md/schemas/custom-detectors-v1.schema.json',
-    custom_detectors_spec: '1.0',
-    detectors: extractedPrefixes.map((pfx) => {
-      const id = `${pfx.replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '').toUpperCase()}_TOKEN`;
+  let tplDetectors = [];
+  if (baseTpl && typeof baseTpl.customDetectorsJson === 'string') {
+    try {
+      const parsedByog = JSON.parse(baseTpl.customDetectorsJson);
+      if (Array.isArray(parsedByog?.detectors)) tplDetectors = [...parsedByog.detectors];
+    } catch {
+      tplDetectors = [];
+    }
+  }
+  const mergedDetectors = [...tplDetectors];
+  for (const pfx of extractedPrefixes) {
+    const id = `${pfx.replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '').toUpperCase()}_TOKEN`;
+    if (!mergedDetectors.some((d) => d.id === id || d.prefix === pfx)) {
       const sampleBody = '9a8B7c6D5e4F3g2H1j0K';
-      return {
+      mergedDetectors.push({
         id,
         kind: 'prefix',
         prefix: pfx,
@@ -722,8 +814,14 @@ export function compilePolicyFromPrompt(rawPrompt, options = {}) {
         is_secret: true,
         must_match: [`${pfx}${sampleBody}`],
         must_not_match: [`${pfx}short`],
-      };
-    }),
+      });
+    }
+  }
+
+  const customDetectorsObj = {
+    $schema: 'https://www.guards.md/schemas/custom-detectors-v1.schema.json',
+    custom_detectors_spec: '1.0',
+    detectors: mergedDetectors,
   };
   const customCheck = validateCustomDetectorsConfig(customDetectorsObj);
 

@@ -2,6 +2,7 @@
   'use strict';
 
   var STORAGE_KEY = 'guards-theme';
+  var LEGACY_STORAGE_KEY = 'guards-md-theme';
   var root = document.documentElement;
 
   var COLORS = {
@@ -14,6 +15,13 @@
       var saved = localStorage.getItem(STORAGE_KEY);
       if (saved === 'light' || saved === 'dark') {
         return saved;
+      }
+      if (saved === null) {
+        var legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
+        if (legacy === 'light' || legacy === 'dark') {
+          localStorage.setItem(STORAGE_KEY, legacy);
+          return legacy;
+        }
       }
     } catch (e) {}
     return 'dark';
@@ -75,7 +83,7 @@
   }
 
   window.addEventListener('storage', function (ev) {
-    if (!ev || ev.key === STORAGE_KEY || ev.key === null) {
+    if (!ev || ev.key === STORAGE_KEY || ev.key === LEGACY_STORAGE_KEY || ev.key === null) {
       applyTheme(readTheme(), false);
     }
   });

@@ -236,6 +236,36 @@ describe('guardsPage i18n parity, hygiene, and browser Tier-0 streaming engine',
     expect(res.guardedOutput).toContain('[STREET_ADDRESS]');
     expect(res.guardedOutput).toContain('[SOCIAL_HANDLE]');
     expect(res.guardedOutput).toContain('[CRYPTO_ADDRESS]');
+
+    const pwSuite = [
+      'passphrase: "correct horse battery staple"',
+      'password="abcdefgh SECRET_TAIL"',
+      'DB_PASSWORD=new-Prod-Secret-2024',
+      'DB_PASSWORD=prod.db.secret.2024',
+      'run --password=Winter2026!Pass and mysql -u admin -pMySqlRoot99! url https://api.internal/login?password=UrlQueryPass88!&next=/app',
+      'PWD=/srv/app',
+      'password = "YOUR_PASSWORD"',
+      'password = "op://prod/db/password"',
+      'if password === confirmPassword {',
+    ].join('\n');
+
+    const pwStream = runAgentosGuardStream(pwSuite, '1-byte', { holdbackChars: 64 });
+    expect(pwStream.guardedOutput).toBe(pwStream.singlePassOutput);
+    expect(pwStream.guardedOutput).toContain('passphrase: "[PASSWORD_REDACTED]"');
+    expect(pwStream.guardedOutput).toContain('password="[PASSWORD_REDACTED]"');
+    expect(pwStream.guardedOutput).not.toContain('SECRET_TAIL');
+    expect(pwStream.guardedOutput).toContain('DB_PASSWORD=[PASSWORD_REDACTED]\nDB_PASSWORD=[PASSWORD_REDACTED]');
+    expect(pwStream.guardedOutput).not.toContain('new-Prod-Secret-2024');
+    expect(pwStream.guardedOutput).not.toContain('prod.db.secret.2024');
+    expect(pwStream.guardedOutput).toContain(
+      'run --password=[PASSWORD_REDACTED] and mysql -u admin -p[PASSWORD_REDACTED] url https://api.internal/login?password=[PASSWORD_REDACTED]&next=/app',
+    );
+    expect(pwStream.guardedOutput).toContain('PWD=/srv/app');
+    expect(pwStream.guardedOutput).toContain('password = "YOUR_PASSWORD"');
+    expect(pwStream.guardedOutput).toContain('password = "op://prod/db/password"');
+    expect(pwStream.guardedOutput).toContain('if password === confirmPassword {');
+    const pwEq = runRandomCutEquivalence(pwSuite, 50, { holdbackChars: 64 });
+    expect(pwEq.passed).toBe(50);
   });
 
   test('fails closed on > 4096-char PEM private keys, rejects unknown YAML keys, and passes 50 random cuts', () => {
