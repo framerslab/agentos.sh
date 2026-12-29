@@ -190,8 +190,8 @@
     --color-accent-focus: #47E9FF;
 
     --ao-accent-ink: #04222a;
-    --ao-cta-bg: #5140D2;
-    --ao-cta-bg-hover: #604FF0;
+    --ao-cta-bg: #4D3CCE;
+    --ao-cta-bg-hover: #3F2FB8;
     --ao-cta-border: #6E5FF6;
     --ao-cta-ink: #FFFFFF;
     --ao-cta-shadow: inset 0 1px 0 rgba(71, 233, 255, 0.42);
@@ -226,7 +226,7 @@
 
     --color-accent-gradient: none;
     --color-accent-gradient-subtle: none;
-    --color-cta-gradient: #5140D2;
+    --color-cta-gradient: #4D3CCE;
 
     /* Hairline & control edges */
     --color-border-primary: #1F2740;
@@ -341,8 +341,8 @@
     --brand-text-mid: #F6F6FF;
     --brand-text-end: #F6F6FF;
     --ao-accent-ink: #04222a;
-    --ao-cta-bg: #5140D2;
-    --ao-cta-bg-hover: #604FF0;
+    --ao-cta-bg: #4D3CCE;
+    --ao-cta-bg-hover: #3F2FB8;
     --ao-cta-border: #6E5FF6;
     --ao-cta-ink: #FFFFFF;
     --ao-cta-shadow: inset 0 1px 0 rgba(71, 233, 255, 0.42);

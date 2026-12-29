@@ -220,7 +220,7 @@ export const themes: Record<ThemeName, Theme> = {
         secondary: '#6E5FF6',
         hover: '#70F0FF',
         focus: '#47E9FF',
-        gradient: 'linear-gradient(135deg, #5140D2, #47E9FF)'
+        gradient: 'linear-gradient(135deg, #4D3CCE, #47E9FF)'
       },
       border: {
         primary: '#1F2740',
@@ -601,8 +601,8 @@ export function applyTheme(
   root.style.setProperty('--ao-edge', colors.border.interactive);
   root.style.setProperty('--ao-glyph', colors.text.placeholder ?? (useDarkMode ? '#9AA6C4' : '#585472'));
   root.style.setProperty('--ao-accent-ink', pickContrastInk(colors.accent.primary));
-  root.style.setProperty('--ao-cta-bg', useDarkMode ? '#5140D2' : '#4635C7');
-  root.style.setProperty('--ao-cta-bg-hover', useDarkMode ? '#604FF0' : '#3929B0');
+  root.style.setProperty('--ao-cta-bg', useDarkMode ? '#4D3CCE' : '#4635C7');
+  root.style.setProperty('--ao-cta-bg-hover', useDarkMode ? '#3F2FB8' : '#3929B0');
   root.style.setProperty('--ao-cta-border', useDarkMode ? '#6E5FF6' : '#3929B0');
   root.style.setProperty('--ao-cta-ink', '#FFFFFF');
   root.style.setProperty(

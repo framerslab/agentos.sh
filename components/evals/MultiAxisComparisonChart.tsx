@@ -197,7 +197,11 @@ function PairedMetricTable({
         <span className="inline-flex items-center gap-1.5">
           <span
             aria-hidden="true"
-            className="inline-block h-2.5 w-2.5 rounded-full bg-[var(--color-text-primary)]"
+            className="inline-block h-2.5 w-2.5 rounded-full border border-[var(--color-background-primary)]"
+            style={{
+              background:
+                'linear-gradient(90deg, var(--ao-chart-self) 0%, var(--ao-chart-self) 50%, var(--ao-chart-peer) 50%, var(--ao-chart-peer) 100%)',
+            }}
           />
           <span>{withCheckLabel}</span>
         </span>
@@ -215,6 +219,15 @@ function PairedMetricTable({
           />
           <span>Mastra / ElizaOS / Mem0</span>
         </span>
+        {bars.some((b) => b.tone === 'peer-lead') && (
+          <span className="inline-flex items-center gap-1.5">
+            <span
+              aria-hidden="true"
+              className="inline-block h-2.5 w-4 rounded-[2px] bg-[var(--ao-chart-lead)]"
+            />
+            <span>Row leader</span>
+          </span>
+        )}
       </div>
     </div>
   );

@@ -117,7 +117,7 @@ describe('lib/themes', () => {
     expect(env.props.get('--color-text-secondary')).toBe('#CAD0EA');
     expect(env.props.get('--accent-primary')).toBe('#47E9FF');
     expect(env.props.get('--ao-accent-ink')).toBe('#04222a');
-    expect(env.props.get('--ao-cta-bg')).toBe('#5140D2');
+    expect(env.props.get('--ao-cta-bg')).toBe('#4D3CCE');
     expect(env.props.get('--ao-cta-ink')).toBe('#FFFFFF');
     expect(env.props.get('--color-text-link')).toBe('#47E9FF');
     expect(env.props.get('--brand-text-start')).toBe('#47E9FF');
