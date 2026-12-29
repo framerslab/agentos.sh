@@ -424,22 +424,25 @@ Never print a value from a file matched by `deny_paths`.</pre>
               <tr>
                 <td class="mono-cell"><strong>GUARDS.md</strong></td>
                 <td>Deterministic enforcement</td>
-                <td>Host SDKs, native hooks across 12 coding agents, <code>mcp-guards</code>, and CI</td>
+                <td>Host SDKs, <code>PreToolUse</code> hooks in 8 coding agents, <code>mcp-guards</code>, and CI</td>
                 <td>Strict YAML schema enforcing <code>deny_paths</code>, 36 streaming secret/password/PII detectors, BYOG rules, and memory checks outside the model.</td>
               </tr>
             </tbody>
           </table>
         </div>
 
-        <h3 id="mcp-firewall">Stdio MCP firewall, 12 coding-agent hooks, and remote mcp.guards.md</h3>
+        <h3 id="mcp-firewall">Stdio MCP firewall, rules for 12 coding agents, and remote mcp.guards.md</h3>
         <p class="prose">
-          Run <code>npx guards-md init --hooks</code> to configure path restrictions for default and
-          detected agents (or <code>--all-agents</code> across Claude Code, Codex, Cursor, Gemini
-          CLI, Copilot, Windsurf, OpenCode, Cline, Continue, Aider, Roo Code, and Goose), and run
-          <code>npx mcp-guards wrap-config .mcp.json</code> to wrap local stdio MCP servers. Coding
-          agents can also connect to our free stateless authoring and validation endpoint at
-          <code>https://mcp.guards.md/mcp</code> (or run <code>npx mcp-guards --server</code>
-          offline) to compile prompts into verified <code>GUARDS.md</code> policies.
+          Run <code>npx guards-md init --hooks</code> to configure path restrictions for Claude
+          Code, Codex, OpenCode, and any detected agent in the repository; <code>--all-agents</code>
+          covers 12. Eight get a fail-closed hook (Claude Code, Codex, OpenCode, Cursor, Gemini CLI,
+          Copilot, Windsurf, and Cline) and four get an ignore file (Roo Code, Continue, Goose, and
+          Aider). A hook cannot see inside a script that an agent writes to disk and then runs, so
+          give an agent with unrestricted shell access a sandbox as well. Run
+          <code>npx mcp-guards wrap-config .mcp.json</code> to wrap local stdio MCP servers, or
+          connect to our free stateless endpoint at <code>https://mcp.guards.md/mcp</code> (or
+          <code>npx mcp-guards --server</code> offline) to compile prompts into verified
+          <code>GUARDS.md</code> policies.
         </p>
       </div>
     </section>
@@ -605,7 +608,7 @@ Never print a value from a file matched by `deny_paths`.</pre>
             <tbody id="catalog-table-body">
               <tr>
                 <th scope="row" class="mono-cell"><a href="https://www.npmjs.com/package/guards-md" target="_blank" rel="noopener noreferrer"><strong>guards-md@1.3.0</strong></a></th>
-                <td>Node.js &gt;= 18 CLI, 12-agent hook manager, offline prompt compiler, and Web Streams runtime (zero dependencies)</td>
+                <td>Node.js &gt;= 18 CLI, hook and ignore-file manager for 12 coding agents, offline prompt compiler, and Web Streams runtime (zero dependencies)</td>
                 <td class="mono-cell"><a href="https://registry.npmjs.org/guards-md/-/guards-md-1.3.0.tgz" target="_blank" rel="noopener noreferrer">.tgz</a> · <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">GitHub</a></td>
                 <td class="mono-cell cmd-cell"><code id="cat-cmd-guards-md-cli">npx guards-md@1.3.0 init --hooks</code></td>
                 <td><button type="button" class="plain-btn" data-cat-copy="guards-md-cli">Copy</button></td>
@@ -660,10 +663,10 @@ Never print a value from a file matched by `deny_paths`.</pre>
                 <td><button type="button" class="plain-btn" data-cat-copy="guards-rs-workspace">Copy</button></td>
               </tr>
               <tr>
-                <th scope="row" class="mono-cell"><a href="https://github.com/framerslab/guards.md/tree/main/packages/guards-md-java" target="_blank" rel="noopener noreferrer"><strong>md.guards:guards-md:1.3.0</strong></a></th>
+                <th scope="row" class="mono-cell"><a href="https://github.com/framerslab/guards.md/tree/main/packages/guards-md-java" target="_blank" rel="noopener noreferrer"><strong>guards-md-1.3.0.jar</strong></a></th>
                 <td>Java &gt;= 17, Scala 2.13/3, and Kotlin zero-dependency JAR and Flow.Processor stream runtime</td>
                 <td class="mono-cell"><a href="https://github.com/framerslab/guards.md/releases/download/v1.3.0/guards-md-1.3.0.jar" target="_blank" rel="noopener noreferrer">.jar</a> · <a href="https://github.com/framerslab/guards.md/tree/main/packages/guards-md-java" target="_blank" rel="noopener noreferrer">GitHub</a></td>
-                <td class="mono-cell cmd-cell"><code id="cat-cmd-guards-md-jvm">java -jar guards-md-1.3.0.jar verify-conformance</code></td>
+                <td class="mono-cell cmd-cell"><code id="cat-cmd-guards-md-jvm">curl -LO https://github.com/framerslab/guards.md/releases/download/v1.3.0/guards-md-1.3.0.jar</code></td>
                 <td><button type="button" class="plain-btn" data-cat-copy="guards-md-jvm">Copy</button></td>
               </tr>
               <tr>

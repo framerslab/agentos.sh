@@ -80,10 +80,10 @@ export default function GuidePage({ params }: Props) {
     return { level, text, id };
   }).filter(h => h.level <= 3);
   return (
-    <div className="min-h-screen bg-[var(--color-background-primary)]">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-16">
+    <div className="min-h-screen overflow-x-clip bg-[var(--color-background-primary)] pt-[52px] min-[600px]:pt-14 text-[var(--color-text-primary)]">
+      <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8 pt-8 pb-16">
         {/* Breadcrumb */}
-        <nav className="mb-8 flex items-center gap-2 text-sm text-[var(--color-text-muted)]">
+        <nav className="mb-6 flex items-center gap-2 text-[14px] text-[var(--color-text-muted)]">
           <Link href={`/${params.locale}/docs`} className="hover:text-[var(--color-accent-primary)] transition-colors">
             Docs
           </Link>
@@ -99,31 +99,33 @@ export default function GuidePage({ params }: Props) {
           {/* Main Content */}
           <div className="min-w-0">
             {/* Header */}
-            <header className="mb-8 pb-8 border-b border-[var(--color-border-subtle)]">
+            <header className="mb-8 pb-8 border-b border-[var(--color-border-primary)]">
               <div className="flex flex-wrap items-center gap-3 mb-4">
-                <span className="px-3 py-1 rounded-full text-sm font-semibold border border-violet-500/30 bg-violet-500/15 text-[var(--color-text-link)]">
+                <span className="px-2.5 py-0.5 rounded-[5px] text-[14px] font-semibold border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] text-[var(--color-text-link)]">
                   {guide.category}
                 </span>
-                <span className="flex items-center gap-1.5 text-sm font-medium text-[var(--color-text-secondary)] tabular-nums">
+                <span className="flex items-center gap-1.5 text-[14px] font-medium text-[var(--color-text-secondary)] tabular-nums">
                   <Clock className="w-3.5 h-3.5 text-[var(--color-text-link)]" aria-hidden="true" />
                   {estimateReadingTimeMinutes(guide.content)} min read
                 </span>
                 {guide.lastModified && (
-                  <span className="text-sm text-[var(--color-text-muted)] tabular-nums">
+                  <span className="text-[14px] text-[var(--color-text-muted)] tabular-nums">
                     Updated {formatUtcDate(guide.lastModified, 'short')}
                   </span>
                 )}
               </div>
-              <h1 className="text-3xl sm:text-4xl font-bold text-[var(--color-text-primary)] mb-4">
+              <h1 className="m-0 text-[30px] sm:text-[38px] lg:text-[42px] font-semibold leading-[1.12] tracking-[-0.02em] text-[var(--color-text-primary)] mb-3.5">
                 {guide.title}
               </h1>
-              <p className="text-lg text-[var(--color-text-secondary)]">
+              <p className="m-0 max-w-[72ch] text-[18px] leading-[1.58] text-[var(--color-text-secondary)]">
                 {guide.description}
               </p>
             </header>
 
             {/* Content */}
-            <MarkdownRenderer content={guide.content} />
+            <div className="max-w-[72ch]">
+              <MarkdownRenderer content={guide.content} />
+            </div>
 
             {/* Navigation */}
             <nav className="mt-12 pt-8 border-t border-[var(--color-border-subtle)]">

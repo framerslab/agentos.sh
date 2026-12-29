@@ -1,6 +1,6 @@
 # GUARDS.md 1.0 Full Reference (`llms-full.txt`)
 
-> Canonical machine-readable reference for the `GUARDS.md` 1.0 open Markdown policy format (`v1.3.0`), deterministic five-boundary streaming guardrail contract, 36 built-in secret and PII detectors, Bring-Your-Own-Guardrails (`.guards/custom-detectors.json`), browser policy workbench (`/editor/`), self-hosted and hosted stateless MCP/REST policy endpoints (`https://mcp.guards.md/mcp` and `/api/v1/*`), 12 coding-agent hook integrations, stdio MCP server firewall (`mcp-guards`), and open-source package catalog (`https://www.guards.md/catalog.json`). Maintained by Framers Lab, Inc. under the Apache-2.0 license.
+> Canonical machine-readable reference for the `GUARDS.md` 1.0 open Markdown policy format (`v1.3.0`), deterministic five-boundary streaming guardrail contract, 36 built-in secret and PII detectors, Bring-Your-Own-Guardrails (`.guards/custom-detectors.json`), browser policy workbench (`/editor/`), self-hosted and hosted stateless MCP/REST policy endpoints (`https://mcp.guards.md/mcp` and `/api/v1/*`), rules for 12 coding agents (`PreToolUse` hooks in 8, ignore files in 4), stdio MCP server firewall (`mcp-guards`), and open-source package catalog (`https://www.guards.md/catalog.json`). Maintained by Framers Lab, Inc. under the Apache-2.0 license.
 
 ## 1. Format Role vs `AGENTS.md`, `GUARDRAILS.md`, and `llms.txt`
 
@@ -33,9 +33,10 @@ go install guards.md/cmd/guards-md@v1.3.0
 cargo add --git https://github.com/framerslab/guards.md --tag v1.3.0 guards
 cargo install --git https://github.com/framerslab/guards.md --tag v1.3.0 guards-md mcp-guards
 
-# Java >= 17, Scala 2.13/3, and Kotlin zero-dependency JAR (md.guards:guards-md:1.3.0, java.base only)
-# Gradle Kotlin DSL: implementation("md.guards:guards-md:1.3.0")
-# sbt (single %):    libraryDependencies += "md.guards" % "guards-md" % "1.3.0"
+# Java >= 17, Scala 2.13/3, and Kotlin zero-dependency JAR (java.base only), from the GitHub release; not on Maven Central yet
+curl -LO https://github.com/framerslab/guards.md/releases/download/v1.3.0/guards-md-1.3.0.jar
+# Gradle Kotlin DSL: implementation(files("libs/guards-md-1.3.0.jar"))
+# sbt:               Compile / unmanagedJars += file("libs/guards-md-1.3.0.jar")
 java -jar guards-md-1.3.0.jar init
 java -jar guards-md-1.3.0.jar verify-conformance
 
@@ -84,6 +85,8 @@ pii_redaction:
     - "**/*.pem"
     - "**/*.key"
     - "**/*id_rsa*"
+    - "**/*id_ed25519*"
+    - "**/*id_ecdsa*"
 premise_guard:
   enabled: true
   cue_gate: true

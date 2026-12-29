@@ -222,7 +222,7 @@ function rebuildGuardsFromForm() {
     categories: null,
     codeDiffImmunity: Boolean(cfgDiffImmunity?.checked),
     holdbackChars: nextHoldback,
-    denyPaths: denyListLines.length > 0 ? denyListLines : ['**/.env', '**/.env.*', '**/*.pem', '**/*.key', '**/*id_rsa*'],
+    denyPaths: denyListLines.length > 0 ? denyListLines : ['**/.env', '**/.env.*', '**/*.pem', '**/*.key', '**/*id_rsa*', '**/*id_ed25519*', '**/*id_ecdsa*'],
     denylist: customDenylist,
     premiseGuard: {
       enabled: true,

@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { ArrowRight, Check, Copy } from 'lucide-react';
+import { Check, Copy } from 'lucide-react';
 import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip';
 import { splitTokensByLine, TOKEN_CLASSES, tokenizeCode } from '@/lib/code-highlight';
 import {
@@ -32,7 +32,7 @@ const HERO_STACK_SNIPPETS: ReadonlyArray<HeroStackSnippet> = [
     id: 'mastra',
     label: 'Mastra',
     recordId: 'msg_mastra_01',
-    chatDeltaLabel: '+$0.0021 / 16 turns',
+    chatDeltaLabel: '1 verifier call',
     costUsd: 0.00079,
     desktopCode: `const { messages } = await memory.recall({
   threadId,
@@ -69,7 +69,7 @@ if (checked.allowMemoryWrite) {
     id: 'elizaos',
     label: 'ElizaOS',
     recordId: 'mem_eliza_88',
-    chatDeltaLabel: '+$0.0022 / 16 turns',
+    chatDeltaLabel: '1 verifier call',
     costUsd: 0.00076,
     desktopCode: `const rows = await runtime.getMemories({
   tableName: 'messages',
@@ -104,7 +104,7 @@ if (!checked.allowMemoryWrite && message.id) {
     id: 'mem0',
     label: 'Mem0',
     recordId: 'mem0_fact_42',
-    chatDeltaLabel: '+$0.0006 / 16 turns',
+    chatDeltaLabel: '1 verifier call',
     costUsd: 0.00054,
     desktopCode: `const { results } = await mem0.search(
   userMessage,
@@ -234,7 +234,7 @@ if (checked.allowMemoryWrite) {
     id: 'agentos-gmi',
     label: 'AgentOS GMI',
     recordId: 'trace_gmi_19',
-    chatDeltaLabel: '+$0.0016 / 16 turns',
+    chatDeltaLabel: '1 verifier call',
     costUsd: 0.0008,
     desktopCode: `import { gmi } from '@framers/agentos';
 
@@ -289,7 +289,6 @@ export interface AntiGaslightingHeroInstallBarProps {
 export function AntiGaslightingHeroInstallBar({
   copyLabel = 'Copy',
   copiedLabel = 'Copied',
-  guardsLabel = 'GUARDS.md',
   economicsLine = '$0 and under 0.1 ms on ordinary turns. About $0.0008 and 4 extra seconds when a claim is disputed.',
   mobileProofLine = 'False claims questioned: ElizaOS 0 → 31 of 32 · Mem0 3 → 31 of 32 · Mastra OM 0 → 18 of 32',
 }: AntiGaslightingHeroInstallBarProps) {
@@ -307,51 +306,39 @@ export function AntiGaslightingHeroInstallBar({
   }, []);
 
   return (
-    <div className="mt-5">
-      <div className="flex flex-wrap items-center gap-2.5">
-        <div className="inline-flex max-w-full min-h-[44px] items-center justify-between gap-3 rounded-[6px] border border-[var(--ao-edge)] bg-[var(--color-background-secondary)] px-3.5 py-1.5">
-          <code className="font-mono text-[14px] sm:text-[15px] text-[var(--color-text-primary)] whitespace-nowrap">
-            <span className="mr-1.5 font-semibold text-[var(--color-accent-primary)]" aria-hidden="true">
-              $
-            </span>
-            {INSTALL_CMD}
-          </code>
-          <button
-            type="button"
-            onClick={handleCopy}
-            aria-label={copied ? copiedLabel : `${copyLabel}: ${INSTALL_CMD}`}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-[4px] border border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)] px-2.5 py-1 font-sans text-[14px] font-semibold text-[var(--color-text-primary)] transition-colors hover:border-[var(--color-accent-primary)]"
-          >
-            {copied ? (
-              <>
-                <Check className="h-3.5 w-3.5 text-[var(--ao-good)]" aria-hidden="true" />
-                <span>{copiedLabel}</span>
-              </>
-            ) : (
-              <>
-                <Copy className="h-3.5 w-3.5 text-[var(--ao-glyph)]" aria-hidden="true" />
-                <span>{copyLabel}</span>
-              </>
-            )}
-          </button>
-        </div>
-
-        <span role="status" className="sr-only">
-          {copied ? copiedLabel : ''}
-        </span>
-
-        <a
-          href="https://www.guards.md"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="btn-secondary min-h-[44px]"
+    <div className="mt-3.5">
+      <div className="flex w-full max-w-[448px] min-h-[44px] flex-wrap min-[380px]:flex-nowrap items-center justify-between gap-2 rounded-[8px] border border-[var(--ao-edge)] bg-[var(--color-background-secondary)] px-3.5 py-1.5">
+        <code className="font-mono text-[14px] sm:text-[15px] text-[var(--color-text-primary)] whitespace-nowrap">
+          <span className="mr-1.5 font-semibold text-[var(--ao-glyph)]" aria-hidden="true">
+            $
+          </span>
+          {INSTALL_CMD}
+        </code>
+        <button
+          type="button"
+          onClick={handleCopy}
+          aria-label={copied ? copiedLabel : `${copyLabel}: ${INSTALL_CMD}`}
+          className="ml-auto inline-flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-[5px] border border-[var(--ao-edge)] bg-[var(--color-background-tertiary)] px-2.5 py-1 font-sans text-[14px] font-semibold text-[var(--color-text-primary)] transition-colors hover:border-[var(--color-accent-primary)] cursor-pointer"
         >
-          <span>{guardsLabel}</span>
-          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-        </a>
+          {copied ? (
+            <>
+              <Check className="h-3.5 w-3.5 text-[var(--ao-good)]" aria-hidden="true" />
+              <span>{copiedLabel}</span>
+            </>
+          ) : (
+            <>
+              <Copy className="h-3.5 w-3.5 text-[var(--ao-glyph)]" aria-hidden="true" />
+              <span>{copyLabel}</span>
+            </>
+          )}
+        </button>
       </div>
 
-      <p className="mt-3 font-mono text-[14px] leading-relaxed text-[var(--color-text-secondary)] tabular-nums">
+      <span role="status" className="sr-only">
+        {copied ? copiedLabel : ''}
+      </span>
+
+      <p className="mt-3 text-[14.5px] leading-relaxed text-[var(--color-text-secondary)] tabular-nums">
         {economicsLine}
       </p>
 

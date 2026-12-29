@@ -1,8 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata } from 'next';
 import { canonical } from '@/lib/seo/canonical';
 import { hreflangAlternates } from '@/lib/seo/hreflang';
 
-const updated = "October 12, 2026";
+const updated = 'October 12, 2026';
 
 type MetadataProps = { params: { locale: string } };
 
@@ -10,17 +10,17 @@ export async function generateMetadata({ params: { locale } }: MetadataProps): P
   const path = '/legal/security';
   const url = canonical(locale, path);
   return {
-    title: "AgentOS Security",
+    title: 'AgentOS Security',
     description:
-      "Security architecture, guardrails, and responsible disclosure for the open-source AgentOS runtime.",
+      'Security architecture, guardrails, and responsible disclosure for the open-source AgentOS runtime.',
     alternates: {
       canonical: url,
       languages: hreflangAlternates(path),
     },
     openGraph: {
-      title: "AgentOS Security",
+      title: 'AgentOS Security',
       description:
-        "Security architecture, guardrails, and responsible disclosure for the open-source AgentOS runtime.",
+        'Security architecture, guardrails, and responsible disclosure for the open-source AgentOS runtime.',
       url,
       siteName: 'AgentOS',
       type: 'website',
@@ -30,21 +30,21 @@ export async function generateMetadata({ params: { locale } }: MetadataProps): P
 
 const Sections = [
   {
-    title: "Open-source security model",
+    title: 'Open-source security model',
     body: (
-      <div className="space-y-3 text-slate-700 dark:text-slate-200">
+      <div className="space-y-3 text-[var(--color-text-secondary)]">
         <p>
-          AgentOS is released under the <strong>Apache License 2.0</strong>, as are the extension packs in its
-          registry, its guardrail packs and its skills. Its storage dependency,{" "}
-          <code>@framers/sql-storage-adapter</code>, is under the <strong>MIT License</strong>. The code is public,
+          AgentOS is released under the <strong className="text-[var(--color-text-primary)]">Apache License 2.0</strong>, as are the extension packs in its
+          registry, its guardrail packs and its skills. Its storage dependency,{' '}
+          <code>@framers/sql-storage-adapter</code>, is under the <strong className="text-[var(--color-text-primary)]">MIT License</strong>. The code is public,
           so the guardrail dispatcher, the tool orchestrator and the sandbox that runs agent-written code can be
           read and audited.
         </p>
         <p>
-          Security improvements are welcomed through pull requests on{" "}
+          Security improvements are welcomed through pull requests on{' '}
           <a
             href="https://github.com/framerslab/agentos"
-            className="font-semibold text-brand hover:underline"
+            className="font-semibold text-[var(--color-text-link)] hover:underline"
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -53,12 +53,12 @@ const Sections = [
           .
         </p>
       </div>
-    )
+    ),
   },
   {
-    title: "Guardrails on input and output",
+    title: 'Guardrails on input and output',
     body: (
-      <div className="space-y-3 text-slate-700 dark:text-slate-200">
+      <div className="space-y-3 text-[var(--color-text-secondary)]">
         <p>
           The full AgentOS runtime (<code>AgentOS.processRequest</code>) runs the guardrails you register on every
           request. An input guard reads the request before the model does. An output guard reads the final reply,
@@ -75,32 +75,32 @@ const Sections = [
           Guardrails are opt-in. AgentOS exports a phrase-list guard (<code>PhraseListGuardrail</code>) for a
           reviewed list of words, phrases or regular expressions, matched after look-alike letters and invisible
           characters are normalised; a match blocks or goes to an LLM judge. Six guardrail packs install from npm:
-          PII redaction, ML classifiers, topicality, code safety, grounding and content-policy rewriting. The{" "}
+          PII redaction, ML classifiers, topicality, code safety, grounding and content-policy rewriting. The{' '}
           <code>agent()</code>, <code>gmi()</code> and <code>agency()</code> helpers accept guardrail ids but do not
-          run guards. <code>agency()</code> runs two fixed pattern checks of its own after its{" "}
-          <code>hitl</code> handler approves a tool call, an agent&apos;s input or the final reply:{" "}
-          <code>code-safety</code> looks for destructive commands such as <code>rm -rf /</code> and{" "}
-          <code>DROP TABLE</code>, and{" "}
+          run guards. <code>agency()</code> runs two fixed pattern checks of its own after its{' '}
+          <code>hitl</code> handler approves a tool call, an agent&apos;s input or the final reply:{' '}
+          <code>code-safety</code> looks for destructive commands such as <code>rm -rf /</code> and{' '}
+          <code>DROP TABLE</code>, and{' '}
           <code>pii-redaction</code> looks for unredacted Social Security and card numbers. A match overrides the
-          approval. <code>hitl.postApprovalGuardrails</code> picks the checks (both by default), and{" "}
-          <code>hitl.guardrailOverride: false</code> turns them off. They are not the guardrail packs. See the{" "}
+          approval. <code>hitl.postApprovalGuardrails</code> picks the checks (both by default), and{' '}
+          <code>hitl.guardrailOverride: false</code> turns them off. They are not the guardrail packs. See the{' '}
           <a
             href="https://docs.agentos.sh/features/guardrails"
-            className="font-semibold text-brand hover:underline"
+            className="font-semibold text-[var(--color-text-link)] hover:underline"
             target="_blank"
             rel="noopener noreferrer"
           >
             Guardrails documentation
-          </a>{" "}
+          </a>{' '}
           for configuration.
         </p>
       </div>
-    )
+    ),
   },
   {
-    title: "PII redaction",
+    title: 'PII redaction',
     body: (
-      <div className="space-y-3 text-slate-700 dark:text-slate-200">
+      <div className="space-y-3 text-[var(--color-text-secondary)]">
         <p>
           The PII redaction pack (<code>@framers/agentos-ext-pii-redaction</code>) finds email addresses, phone
           numbers, card numbers, government IDs, API keys and other identifiers with regular expressions, plus
@@ -114,26 +114,26 @@ const Sections = [
           and <code>redactionStyle</code> writes each finding as a placeholder, a mask, a hash or a tag.
         </p>
       </div>
-    )
+    ),
   },
   {
-    title: "Tool calls",
+    title: 'Tool calls',
     body: (
-      <div className="space-y-3 text-slate-700 dark:text-slate-200">
+      <div className="space-y-3 text-[var(--color-text-secondary)]">
         <p>
           On the full AgentOS runtime every tool call passes through the tool orchestrator. It refuses a tool named
           in <code>globalDisabledTools</code>, and it refuses a call when the persona lacks a capability that the
-          tool lists in <code>requiredCapabilities</code>. With <code>hitl.enabled</code> set, a tool marked{" "}
+          tool lists in <code>requiredCapabilities</code>. With <code>hitl.enabled</code> set, a tool marked{' '}
           <code>hasSideEffects</code> waits for a human approval, and the call is refused when no approval manager
           is configured.
         </p>
       </div>
-    )
+    ),
   },
   {
-    title: "Code an agent writes",
+    title: 'Code an agent writes',
     body: (
-      <div className="space-y-3 text-slate-700 dark:text-slate-200">
+      <div className="space-y-3 text-[var(--color-text-secondary)]">
         <p>
           With <code>emergent: true</code> on the full AgentOS runtime, an agent can write a JavaScript tool
           mid-task. The code has to pass a static check, and an LLM judge reviews the tool before it registers.
@@ -146,28 +146,28 @@ const Sections = [
         </p>
         <p>
           For a stronger boundary, the QuickJS executor runs each call in a fresh WebAssembly instance with a
-          memory cap. It needs two optional packages, <code>quickjs-emscripten-core</code> and{" "}
+          memory cap. It needs two optional packages, <code>quickjs-emscripten-core</code> and{' '}
           <code>@jitl/quickjs-wasmfile-release-sync</code>.
         </p>
       </div>
-    )
+    ),
   },
   {
-    title: "No data collection by the framework",
+    title: 'No data collection by the framework',
     body: (
-      <p className="text-slate-700 dark:text-slate-200">
+      <p className="text-[var(--color-text-secondary)]">
         The AgentOS runtime does not phone home, collect telemetry, or send data to Frame.dev. It sends prompts and
         documents to the services you configure, such as LLM, embedding, speech and search providers, under their
         own policies. Its OpenTelemetry spans are off by default and go only to the exporter your application
         installs. Packs that run a local model, such as the PII pack&apos;s NER tier, download the model files from
         Hugging Face the first time they run.
       </p>
-    )
+    ),
   },
   {
-    title: "Prompt injection",
+    title: 'Prompt injection',
     body: (
-      <div className="space-y-3 text-slate-700 dark:text-slate-200">
+      <div className="space-y-3 text-[var(--color-text-secondary)]">
         <p>
           Injection detection is opt-in. The ML classifiers pack (<code>@framers/agentos-ext-ml-classifiers</code>)
           scores the request and the final reply for toxicity, prompt injection, NSFW content and threats. By
@@ -182,24 +182,24 @@ const Sections = [
           guard described above.
         </p>
       </div>
-    )
+    ),
   },
   {
-    title: "Signed audit trail",
+    title: 'Signed audit trail',
     body: (
-      <p className="text-slate-700 dark:text-slate-200">
+      <p className="text-[var(--color-text-secondary)]">
         The opt-in provenance pack keeps an append-only event log. Each event is hashed into a chain and signed
         with an Ed25519 key, and <code>ChainVerifier</code> reports a sequence gap, a broken link, a changed payload
         or a bad signature.
       </p>
-    )
+    ),
   },
   {
-    title: "Dependencies and releases",
+    title: 'Dependencies and releases',
     body: (
-      <ul className="list-disc space-y-2 pl-5 text-slate-700 dark:text-slate-200">
+      <ul className="list-disc space-y-2 pl-5 text-[var(--color-text-secondary)]">
         <li>
-          GitHub&apos;s <strong>Dependabot alerts</strong> are on for the <code>framerslab/agentos</code>{" "}
+          GitHub&apos;s <strong className="text-[var(--color-text-primary)]">Dependabot alerts</strong> are on for the <code>framerslab/agentos</code>{' '}
           repository.
         </li>
         <li>
@@ -211,36 +211,39 @@ const Sections = [
           Older versions are not patched.
         </li>
       </ul>
-    )
+    ),
   },
   {
-    title: "Responsible disclosure",
+    title: 'Responsible disclosure',
     body: (
-      <div className="space-y-3 text-slate-700 dark:text-slate-200">
+      <div className="space-y-3 text-[var(--color-text-secondary)]">
         <p>
           We welcome responsible disclosure of security vulnerabilities from researchers and community
           members.
         </p>
         <ul className="list-disc space-y-2 pl-5">
           <li>
-            Report a vulnerability privately through the{" "}
+            Report a vulnerability privately through the{' '}
             <a
               href="https://github.com/framerslab/agentos/security/advisories/new"
-              className="font-semibold text-brand hover:underline"
+              className="font-semibold text-[var(--color-text-link)] hover:underline"
               target="_blank"
               rel="noopener noreferrer"
             >
               security advisory form
-            </a>{" "}
-            on GitHub or by email to{" "}
-            <a href="mailto:team@frame.dev" className="font-semibold text-brand hover:underline">
+            </a>{' '}
+            on GitHub or by email to{' '}
+            <a
+              href="mailto:team@frame.dev"
+              className="font-semibold text-[var(--color-text-link)] hover:underline"
+            >
               team@frame.dev
             </a>
             . Do not open a public issue, pull request or chat message about it.
           </li>
           <li>
-            A maintainer acknowledges a report within <strong>5 business days</strong> and sends an assessment and
-            a plan within <strong>14 days</strong>.
+            A maintainer acknowledges a report within <strong className="text-[var(--color-text-primary)]">5 business days</strong> and sends an assessment and
+            a plan within <strong className="text-[var(--color-text-primary)]">14 days</strong>.
           </li>
           <li>
             A fix ships before details are published, and the reporter is credited unless they decline. At 90 days
@@ -254,40 +257,52 @@ const Sections = [
           </li>
         </ul>
       </div>
-    )
-  }
+    ),
+  },
 ];
 
 export default function SecurityPage() {
   return (
-    <article className="space-y-12">
-      <header className="space-y-4 text-center">
-        <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-          AgentOS Security
-        </h1>
-        <p className="mx-auto max-w-2xl text-lg text-slate-600 dark:text-slate-300">
-          The controls the open-source AgentOS runtime has, what each one covers, and how to report a
-          vulnerability.
-        </p>
-        <p className="text-sm text-slate-500 dark:text-slate-400">Last updated: {updated}</p>
+    <div className="pt-[52px] min-[600px]:pt-14">
+      <header className="border-b border-[var(--color-border-primary)] pt-8 pb-8 sm:pt-10 sm:pb-10">
+        <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
+          <h1 className="m-0 max-w-[30ch] text-[32px] sm:text-[40px] lg:text-[44px] font-semibold leading-[1.12] tracking-[-0.02em] text-[var(--color-text-primary)]">
+            AgentOS Security
+          </h1>
+          <p className="m-0 mt-3.5 max-w-[72ch] text-[18px] leading-[1.58] text-[var(--color-text-secondary)]">
+            The controls the open-source AgentOS runtime has, what each one covers, and how to report a vulnerability.
+          </p>
+          <p className="m-0 mt-3 text-[14px] text-[var(--color-text-muted)]">
+            Last updated: {updated}
+          </p>
+        </div>
       </header>
 
-      {Sections.map((section) => (
-        <section key={section.title} className="glass-panel space-y-4">
-          <h2 className="text-2xl font-semibold text-slate-900 dark:text-white">{section.title}</h2>
-          {section.body}
-        </section>
-      ))}
+      <div className="mx-auto w-full max-w-[1240px] px-5 py-12 sm:px-8 sm:py-14">
+        <article className="max-w-[72ch] space-y-10">
+          {Sections.map((section) => (
+            <section key={section.title} className="space-y-3">
+              <h2 className="m-0 text-[22px] sm:text-[24px] font-semibold text-[var(--color-text-primary)]">
+                {section.title}
+              </h2>
+              <div className="text-[17px] leading-[1.65]">{section.body}</div>
+            </section>
+          ))}
 
-      <footer className="space-y-4 text-sm text-slate-500 dark:text-slate-300">
-        <p>
-          Questions or concerns about security? Contact us at{" "}
-          <a href="mailto:team@frame.dev" className="font-semibold text-brand hover:underline">
-            team@frame.dev
-          </a>
-          .
-        </p>
-      </footer>
-    </article>
+          <footer className="border-t border-[var(--color-border-primary)] pt-6 text-[15px] text-[var(--color-text-secondary)]">
+            <p className="m-0">
+              Questions or concerns about security? Contact us at{' '}
+              <a
+                href="mailto:team@frame.dev"
+                className="font-semibold text-[var(--color-text-link)] hover:underline"
+              >
+                team@frame.dev
+              </a>
+              .
+            </p>
+          </footer>
+        </article>
+      </div>
+    </div>
   );
 }

@@ -728,7 +728,7 @@ pub fn stream_guarded_chunks<'a>(
     id: 'jvm-jar',
     label: 'Java 17 / Scala / Kotlin',
     file: 'GuardedStream.java',
-    deps: 'md.guards:guards-md:1.3.0 (java.base only, 0 runtime dependencies)',
+    deps: 'guards-md-1.3.0.jar from the GitHub release (java.base only, 0 runtime dependencies)',
     code: `import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -736,8 +736,9 @@ import md.guards.Guards;
 import md.guards.GuardsPolicy;
 import md.guards.StreamRedactor;
 
-// Gradle Kotlin DSL: implementation("md.guards:guards-md:1.3.0")
-// sbt (Scala 2.13 / 3): libraryDependencies += "md.guards" % "guards-md" % "1.3.0"
+// With guards-md-1.3.0.jar from the release in libs/ (not on Maven Central yet):
+// Gradle Kotlin DSL: implementation(files("libs/guards-md-1.3.0.jar"))
+// sbt (Scala 2.13 / 3): Compile / unmanagedJars += file("libs/guards-md-1.3.0.jar")
 public final class GuardedStream {
   private final GuardsPolicy policy;
 
@@ -823,7 +824,7 @@ const APPROVED_CATALOG = [
     id: 'guards-md-cli',
     name: 'guards-md@1.3.0',
     href: 'https://www.npmjs.com/package/guards-md',
-    runtime: 'Node.js >= 18 CLI, 12-agent hook manager, offline prompt compiler, and Web Streams runtime (zero dependencies)',
+    runtime: 'Node.js >= 18 CLI, hook and ignore-file manager for 12 coding agents, offline prompt compiler, and Web Streams runtime (zero dependencies)',
     downloadUrl: 'https://registry.npmjs.org/guards-md/-/guards-md-1.3.0.tgz',
     downloadLabel: '.tgz',
     repoUrl: 'https://github.com/framerslab/guards.md',
@@ -901,13 +902,13 @@ const APPROVED_CATALOG = [
   },
   {
     id: 'guards-md-jvm',
-    name: 'md.guards:guards-md:1.3.0',
+    name: 'guards-md-1.3.0.jar',
     href: 'https://github.com/framerslab/guards.md/tree/main/packages/guards-md-java',
     runtime: 'Java >= 17, Scala 2.13/3, and Kotlin zero-dependency JAR and Flow.Processor stream runtime',
     downloadUrl: 'https://github.com/framerslab/guards.md/releases/download/v1.3.0/guards-md-1.3.0.jar',
     downloadLabel: '.jar',
     repoUrl: 'https://github.com/framerslab/guards.md/tree/main/packages/guards-md-java',
-    install: 'java -jar guards-md-1.3.0.jar verify-conformance',
+    install: 'curl -LO https://github.com/framerslab/guards.md/releases/download/v1.3.0/guards-md-1.3.0.jar',
   },
   {
     id: 'guards-github-action',
@@ -1125,7 +1126,7 @@ const HERO_NOTE_NODE_HTML = `Global unscoped packages on Node.js 18 or later (no
 const HERO_NOTE_PYTHON_HTML = `Zero-install Python 3.9+ standard-library CLI and streaming generator runtime on PyPI (<code>0</code> third-party pip packages). Run <code>uvx guards-md init</code> (or <code>pipx run guards-md init</code>) with no virtual environment setup, or <code>pip install guards-md==1.3.0</code> to import <code>guard_stream</code>. Updates an existing <code>AGENTS.md</code> near the top automatically.`;
 const HERO_NOTE_GO_HTML = `Zero-install Go 1.22+ one-liner and standard-library module (<code>import "guards.md"</code>) compiled on Go's linear-time RE2 engine with UTF-8 rune-safe <code>io.Reader</code> streaming. Run <code>go run guards.md/cmd/guards-md@latest init</code> to initialize immediately or <code>go get guards.md@v1.3.0</code> for library use. See <a href="https://pkg.go.dev/guards.md@v1.3.0" target="_blank" rel="noopener noreferrer">pkg.go.dev/guards.md</a>.`;
 const HERO_NOTE_RUST_HTML = `Rust 1.74+ workspace in <code>packages/guards-rs</code> shipping the <code>guards</code> library (<code>regex-lite</code> only, zero transitive runtime dependencies), <code>guards-md</code> CLI, and native <code>mcp-guards</code> stdio firewall. Run <code>cargo add --git https://github.com/framerslab/guards.md --tag v1.3.0 guards</code> or <code>cargo install --git https://github.com/framerslab/guards.md --tag v1.3.0 guards-md mcp-guards</code>.`;
-const HERO_NOTE_JVM_HTML = `Single zero-dependency Java 17 JAR (<code>md.guards:guards-md:1.3.0</code>, <code>java.base</code> only) usable directly from Java 17+, Scala 2.13/3, and Kotlin. Download <a href="https://github.com/framerslab/guards.md/releases/download/v1.3.0/guards-md-1.3.0.jar" target="_blank" rel="noopener noreferrer">guards-md-1.3.0.jar</a> and run <code>java -jar guards-md-1.3.0.jar init</code> or <code>verify-conformance</code>.`;
+const HERO_NOTE_JVM_HTML = `Single zero-dependency Java 17 JAR (<code>java.base</code> only) usable directly from Java 17+, Scala 2.13/3, and Kotlin. It is not on Maven Central yet: Put the JAR in <code>libs/</code> and add <code>implementation(files("libs/guards-md-1.3.0.jar"))</code> in Gradle, or <code>Compile / unmanagedJars += file("libs/guards-md-1.3.0.jar")</code> in sbt. Download <a href="https://github.com/framerslab/guards.md/releases/download/v1.3.0/guards-md-1.3.0.jar" target="_blank" rel="noopener noreferrer">guards-md-1.3.0.jar</a> and run <code>java -jar guards-md-1.3.0.jar init</code> or <code>verify-conformance</code>.`;
 
 function initHeroCmdTabs() {
   const tabs = Array.from(document.querySelectorAll('[data-init-cmd]'));

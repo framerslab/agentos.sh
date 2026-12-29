@@ -1,6 +1,16 @@
 'use client';
 
-import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type FocusEvent,
+  type KeyboardEvent,
+} from 'react';
 import { Pause, Play } from 'lucide-react';
 import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip';
 
@@ -21,6 +31,8 @@ export interface GmiTurnLoopLayerLabels {
   subtitle: string;
   effectLine: string;
   detailLine: string;
+  plainHeadline?: string;
+  plainBody?: string;
 }
 
 export interface GmiHeroTurnLoopLabels {
@@ -57,6 +69,9 @@ interface LayerGeometrySpec {
   packetDirection: 'inbound' | 'outbound';
 }
 
+const STEP_CYCLE_MS = 4800;
+const PROGRESS_TICK_MS = 60;
+
 const CX = 186;
 const CY = 178;
 const RAIL_X = 374;
@@ -65,10 +80,7 @@ const RAIL_H = 36;
 
 /**
  * Seven monotonic concentric cognitive rings wired 1-to-1 to right-rail rows
- * with mathematically non-crossing orthogonal leader lines:
- * - Upper hemisphere (1..4): disjoint Y intervals ([36,55], [83,100.4], [130,143.4], [178,178])
- * - Lower hemisphere (5..7): strictly increasing anchorY (195.7 < 206.6 < 212.2) paired with
- *   strictly decreasing elbowX (358 > 342 > 326) so stems never cross.
+ * with mathematically non-crossing orthogonal leader lines.
  */
 const LAYER_SPECS: ReadonlyArray<LayerGeometrySpec> = [
   { id: 'channels', order: 1, radius: 152, anchorAngleDeg: -54, elbowX: 342, railY: 18, packetDirection: 'outbound' },
@@ -104,7 +116,6 @@ function orbitChevronPoints(cx: number, cy: number, r: number, angleDeg: number,
   const rad = (angleDeg * Math.PI) / 180;
   const px = cx + r * Math.cos(rad);
   const py = cy + r * Math.sin(rad);
-  // Tangent unit vector along circle
   const sign = clockwise ? 1 : -1;
   const tx = -Math.sin(rad) * sign;
   const ty = Math.cos(rad) * sign;
@@ -124,8 +135,8 @@ function orbitChevronPoints(cx: number, cy: number, r: number, angleDeg: number,
  *
  * - 7 monotonic concentric cognitive rings wired 1-to-1 via non-crossing orthogonal leader lines
  *   to quiet borderless resting right-rail rows (highlighting only the active selected layer).
- * - On `<640px` phone screens, stacks the 7 clickable layer buttons in a crisp 2-column grid
- *   directly below the concentric rings so no text ever shrinks below `14px`.
+ * - Auto-cycles layers every 4.8s with a 2.5px cyan progress bar when playing and pointer/focus is outside.
+ * - Clean 17px bold + 15.5px plain-English bottom layer caption panel.
  */
 export function GmiHeroTurnLoop({
   labels,
@@ -138,7 +149,12 @@ export function GmiHeroTurnLoop({
   const [flowMode, setFlowMode] = useState<TurnLoopMode>('loop');
   // SSR-safe: start paused so static HTML never animates under prefers-reduced-motion before hydration.
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
+  const [isPointerInside, setIsPointerInside] = useState<boolean>(false);
+  const [isFocusInside, setIsFocusInside] = useState<boolean>(false);
+  const [isUserStepAnnouncement, setIsUserStepAnnouncement] = useState<boolean>(false);
+  const [elapsedMs, setElapsedMs] = useState<number>(0);
 
+  const cardRef = useRef<HTMLDivElement | null>(null);
   const railRefs = useRef<Record<string, SVGGElement | null>>({});
   const ringRefs = useRef<Record<string, SVGCircleElement | null>>({});
 
@@ -154,14 +170,55 @@ export function GmiHeroTurnLoop({
     return () => mq.removeEventListener('change', onChange);
   }, []);
 
+  const cycleSpecs = useMemo(() => {
+    if (flowMode === 'loop') return LAYER_SPECS;
+    return LAYER_SPECS.filter((s) => s.packetDirection === flowMode);
+  }, [flowMode]);
+
+  useEffect(() => {
+    setElapsedMs(0);
+  }, [activeId, flowMode]);
+
+  useEffect(() => {
+    if (!isPlaying || isPointerInside || isFocusInside) return;
+    const timer = window.setInterval(() => {
+      setElapsedMs((prev) => prev + PROGRESS_TICK_MS);
+    }, PROGRESS_TICK_MS);
+    return () => window.clearInterval(timer);
+  }, [isPlaying, isPointerInside, isFocusInside]);
+
+  const selectUserLayer = useCallback((layerId: GmiTurnLoopLayerId) => {
+    setIsUserStepAnnouncement(true);
+    setActiveId(layerId);
+  }, []);
+
+  useEffect(() => {
+    if (!isPlaying || isPointerInside || isFocusInside) return;
+    if (elapsedMs < STEP_CYCLE_MS) return;
+    setElapsedMs(0);
+    setIsUserStepAnnouncement(false);
+    const list = cycleSpecs.length > 0 ? cycleSpecs : LAYER_SPECS;
+    const currentIdx = list.findIndex((s) => s.id === activeId);
+    const nextSpec = list[(currentIdx + 1) % list.length] ?? list[0]!;
+    setActiveId(nextSpec.id);
+  }, [elapsedMs, isPlaying, isPointerInside, isFocusInside, cycleSpecs, activeId]);
+
+  const handleCardBlurCapture = useCallback((event: FocusEvent<HTMLDivElement>) => {
+    const nextTarget = event.relatedTarget as Node | null;
+    if (!nextTarget || !cardRef.current?.contains(nextTarget)) {
+      setIsFocusInside(false);
+    }
+  }, []);
+
   const activeSpec = LAYER_SPECS.find((s) => s.id === activeId) ?? LAYER_SPECS[4]!;
   const activeCopy = labels.layers[activeSpec.id];
+  const progressRatio = isPlaying ? Math.min(1, elapsedMs / STEP_CYCLE_MS) : 0;
 
   const handleSvgKeyNav = useCallback(
     (event: KeyboardEvent<SVGElement>, layerId: GmiTurnLoopLayerId, group: 'ring' | 'rail') => {
       if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault();
-        setActiveId(layerId);
+        selectUserLayer(layerId);
         return;
       }
       const idx = LAYER_SPECS.findIndex((s) => s.id === layerId);
@@ -175,26 +232,35 @@ export function GmiHeroTurnLoop({
       if (nextIdx !== null) {
         event.preventDefault();
         const nextSpec = LAYER_SPECS[nextIdx]!;
-        setActiveId(nextSpec.id);
+        selectUserLayer(nextSpec.id);
         const target =
           group === 'ring' ? ringRefs.current[nextSpec.id] : railRefs.current[nextSpec.id];
         target?.focus();
       }
     },
-    [],
+    [selectUserLayer],
   );
 
   const cyanGlowId = `gmiLoopCyan-${uid}`;
   const indigoGlowId = `gmiLoopIndigo-${uid}`;
 
+  const captionHeadline =
+    activeCopy.plainHeadline ?? `${activeCopy.title}: ${activeCopy.subtitle}`;
+  const captionBody = activeCopy.plainBody ?? activeCopy.detailLine;
+
   return (
     <div
+      ref={cardRef}
       role="region"
       aria-label={labels.cardAria}
+      onMouseEnter={() => setIsPointerInside(true)}
+      onMouseLeave={() => setIsPointerInside(false)}
+      onFocusCapture={() => setIsFocusInside(true)}
+      onBlurCapture={handleCardBlurCapture}
       className="overflow-hidden rounded-[12px] border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] shadow-sm"
     >
       {/* Top Bar: GMI Turn Loop · Layer 05 / 07 + Full Loop | Inbound | Outbound + Pause/Play */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)]/60 px-3 py-2 sm:px-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 bg-[var(--color-background-tertiary)]/60 px-3 py-2 sm:px-4">
         <div className="text-[15px] font-semibold text-[var(--color-text-primary)] tabular-nums whitespace-nowrap">
           {labels.headerPrefix} · 0{activeSpec.order} / 07
         </div>
@@ -262,6 +328,17 @@ export function GmiHeroTurnLoop({
         </div>
       </div>
 
+      {/* 2.5px Auto-Cycling Progress Bar directly below top bar */}
+      <div
+        aria-hidden="true"
+        className="h-[2.5px] w-full overflow-hidden border-b border-[var(--color-border-primary)] bg-[var(--color-background-primary)]"
+      >
+        <div
+          className="h-full w-full origin-left bg-[var(--color-accent-primary)] transition-transform duration-75 ease-linear"
+          style={{ transform: `scaleX(${progressRatio.toFixed(4)})` } as CSSProperties}
+        />
+      </div>
+
       {/* Desktop & Tablet (>= 640px): 7 Concentric Orbits + 1-to-1 Non-Crossing Right-Rail Rows */}
       <div className="ao-dot-field relative hidden sm:flex w-full items-center justify-center overflow-hidden px-3 py-2">
         <div className="ao-core-glow pointer-events-none absolute inset-0" aria-hidden="true" />
@@ -288,7 +365,7 @@ export function GmiHeroTurnLoop({
             </filter>
           </defs>
 
-          {/* 7 Monotonic Concentric Cognitive Orbits (outermost to innermost so hit zones nest cleanly) */}
+          {/* 7 Monotonic Concentric Cognitive Orbits */}
           {LAYER_SPECS.map((spec) => {
             const isActive = spec.id === activeId;
             const isHovered = spec.id === hoveredId;
@@ -304,7 +381,6 @@ export function GmiHeroTurnLoop({
 
             return (
               <g key={`ring-${spec.id}`}>
-                {/* Soft ring band on active/hovered */}
                 {(isActive || isHovered) && (
                   <circle
                     cx={CX}
@@ -318,7 +394,6 @@ export function GmiHeroTurnLoop({
                   />
                 )}
 
-                {/* Main precision ring vector */}
                 <circle
                   cx={CX}
                   cy={CY}
@@ -330,7 +405,6 @@ export function GmiHeroTurnLoop({
                   pointerEvents="none"
                 />
 
-                {/* Static directional chevron along orbit so inbound/outbound flow reads even when paused */}
                 {packetVisible && spec.id !== 'llmCore' && (
                   <polygon
                     points={orbitChevronPoints(CX, CY, spec.radius, chevAngle, clockwise)}
@@ -340,7 +414,6 @@ export function GmiHeroTurnLoop({
                   />
                 )}
 
-                {/* Animated orbital signal packet */}
                 {isPlaying && packetVisible && spec.id !== 'llmCore' && (
                   <circle
                     r={isActive ? 4.3 : 3.2}
@@ -365,7 +438,6 @@ export function GmiHeroTurnLoop({
                   </circle>
                 )}
 
-                {/* Static paused signal dot on active & selected flow rings */}
                 {!isPlaying && packetVisible && spec.id !== 'llmCore' && (
                   <circle
                     cx={(CX + spec.radius * Math.cos(((chevAngle - 24) * Math.PI) / 180)).toFixed(1)}
@@ -390,7 +462,6 @@ export function GmiHeroTurnLoop({
                   />
                 )}
 
-                {/* Interactive ring hit target */}
                 <circle
                   ref={(el) => {
                     ringRefs.current[spec.id] = el;
@@ -405,7 +476,7 @@ export function GmiHeroTurnLoop({
                   tabIndex={0}
                   aria-label={labels.layers[spec.id].railLabel}
                   aria-pressed={isActive}
-                  onClick={() => setActiveId(spec.id)}
+                  onClick={() => selectUserLayer(spec.id)}
                   onMouseEnter={() => setHoveredId(spec.id)}
                   onMouseLeave={() => setHoveredId(null)}
                   onFocus={() => setFocusedControl(`ring-${spec.id}`)}
@@ -486,7 +557,6 @@ export function GmiHeroTurnLoop({
                   </circle>
                 )}
 
-                {/* Right-rail row: quiet borderless when resting, crisp outlined pill ONLY when active */}
                 <g
                   ref={(el) => {
                     railRefs.current[spec.id] = el;
@@ -495,7 +565,7 @@ export function GmiHeroTurnLoop({
                   tabIndex={0}
                   aria-label={labels.layers[spec.id].railLabel}
                   aria-pressed={isActive}
-                  onClick={() => setActiveId(spec.id)}
+                  onClick={() => selectUserLayer(spec.id)}
                   onMouseEnter={() => setHoveredId(spec.id)}
                   onMouseLeave={() => setHoveredId(null)}
                   onFocus={() => setFocusedControl(`rail-${spec.id}`)}
@@ -557,7 +627,7 @@ export function GmiHeroTurnLoop({
         </svg>
       </div>
 
-      {/* Phone (< 640px): Centered Concentric Orbits SVG + 2-Column HTML Layer Selector Grid (>=14px) */}
+      {/* Phone (< 640px): Centered Concentric Orbits SVG + 2-Column HTML Layer Selector Grid */}
       <div className="ao-dot-field relative block sm:hidden px-3 py-3">
         <div className="ao-core-glow pointer-events-none absolute inset-0" aria-hidden="true" />
         <svg
@@ -607,7 +677,7 @@ export function GmiHeroTurnLoop({
                   fill={spec.id === 'llmCore' ? 'var(--ao-hex-core-fill)' : 'none'}
                   stroke={isActive ? 'var(--ao-beam-cyan)' : 'var(--ao-orbit-ring)'}
                   strokeWidth={isActive ? 2.5 : 1.3}
-                  onClick={() => setActiveId(spec.id)}
+                  onClick={() => selectUserLayer(spec.id)}
                   className="cursor-pointer"
                 />
                 {packetVisible && spec.id !== 'llmCore' && (
@@ -687,7 +757,7 @@ export function GmiHeroTurnLoop({
                 key={`m-btn-${spec.id}`}
                 type="button"
                 aria-pressed={isActive}
-                onClick={() => setActiveId(spec.id)}
+                onClick={() => selectUserLayer(spec.id)}
                 className={`flex min-h-[44px] items-center rounded-[8px] px-2.5 py-1.5 text-left text-[14px] leading-[1.25] transition-colors cursor-pointer ${
                   isActive
                     ? 'border border-[var(--ao-pill-cyan-border)] bg-[var(--ao-pill-cyan-bg)] font-semibold text-[var(--ao-pill-cyan-ink)]'
@@ -701,28 +771,17 @@ export function GmiHeroTurnLoop({
         </div>
       </div>
 
-      {/* Bottom Compact Inspector Strip: Selected Layer Mechanism + SOUL.md Trait / Runtime Effect */}
+      {/* Plain-English Selected Layer Caption Panel */}
       <div
         role="status"
-        aria-live="polite"
-        className="border-t border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)]/50 px-3.5 py-3 sm:px-4"
+        aria-live={isUserStepAnnouncement ? 'polite' : 'off'}
+        className="border-t border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)]/60 px-4 py-3.5"
       >
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[15px]">
-          <strong className="font-semibold text-[var(--color-text-link)]">
-            {activeCopy.title}
-          </strong>
-          <span aria-hidden="true" className="text-[var(--ao-glyph)]">
-            |
-          </span>
-          <span className="text-[14.5px] text-[var(--color-text-secondary)]">
-            {activeCopy.subtitle}
-          </span>
-        </div>
-        <p className="m-0 mt-1.5 font-mono text-[14px] leading-[1.45] text-[var(--color-text-primary)]">
-          {activeCopy.effectLine}
+        <p className="m-0 text-[17px] font-semibold leading-[1.35] text-[var(--color-text-primary)]">
+          {captionHeadline}
         </p>
-        <p className="m-0 mt-0.5 text-[14.5px] leading-[1.45] text-[var(--color-text-secondary)]">
-          {activeCopy.detailLine}
+        <p className="m-0 mt-1 text-[15.5px] leading-[1.5] text-[var(--color-text-secondary)]">
+          {captionBody}
         </p>
       </div>
     </div>

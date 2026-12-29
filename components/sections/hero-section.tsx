@@ -10,17 +10,16 @@ import {
   type ConstellationPathwayIndex,
   type HeroLivingConstellationLabels,
 } from '@/components/hero/HeroLivingConstellation';
-import { HomeRuntimeReplay } from '@/components/replay/HomeRuntimeReplay';
+import { PAGE_CONTAINER_CLASS, PAGE_HERO_PADDING_CLASS } from '@/components/layout/PageShell';
 
 const INSTALL_CMD = 'npm install @framers/agentos';
 
 /**
  * Block 1 of the AgentOS homepage:
- * - Above the fold at 1440x900: balanced 2-column split hero pairing the H1, two-sentence lead,
- *   2-row action/install cluster, and unit-cost ledger on the left with the living interactive
- *   4-pathway Neural Constellation card on the right over a subtle radial blueprint grid.
- * - Directly below: synchronized 2-column deterministic 4-turn session transcript, `guard.check()`
- *   JSON verdict, and 164-cell token-bucket sandbox replay.
+ * Above the fold at 1440x900 on the unified 1240px plumb line, pairing the H1,
+ * two-sentence lead, 2-row action/install cluster, and single clean runtime meta row
+ * on the left with the living 4-pathway Neural Constellation card and auto-cycling
+ * plain-English Live Step Caption on the right.
  */
 export function HeroSection() {
   const t = useTranslations('hero');
@@ -28,13 +27,7 @@ export function HeroSection() {
   const locale = useLocale();
   const { copied, copy: copyToClipboard } = useCopyToClipboard();
   const [githubStars, setGithubStars] = useState<number | null>(null);
-  const [activePathway, setActivePathway] = useState<ConstellationPathwayIndex>(3);
-  const [manualSelectionRevision, setManualSelectionRevision] = useState<number>(0);
-
-  const handleHeroSelectPathway = useCallback((next: ConstellationPathwayIndex) => {
-    setActivePathway(next);
-    setManualSelectionRevision((rev) => rev + 1);
-  }, []);
+  const [activePathway, setActivePathway] = useState<ConstellationPathwayIndex>(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -79,39 +72,32 @@ export function HeroSection() {
     nodeSpecialists: tReplay('nodeSpecialists'),
     nodeGuardrails: tReplay('nodeGuardrails'),
     nodeRedactor: t('nodeRedactorShort'),
-    pillRecall: tReplay('badgeChat1'),
-    pillForge: t('pillForgeOptIn'),
-    pillSpecialist: t('pillSpecialistShort'),
-    pillRate120: tReplay('rate120Pill'),
-    pillWriteBlocked: tReplay('badgeWriteBlocked'),
-    telemetryAria: t('telemetryAria'),
-    telemetryByPathway: [
-      [
-        { tone: 'cyan', text: t('tel1Line1') },
-        { tone: 'indigo', text: t('tel1Line2') },
-        { tone: 'emerald', text: t('tel1Line3') },
-      ],
-      [
-        { tone: 'cyan', text: t('tel2Line1') },
-        { tone: 'indigo', text: t('tel2Line2') },
-        { tone: 'emerald', text: t('tel2Line3') },
-      ],
-      [
-        { tone: 'indigo', text: t('tel3Line1') },
-        { tone: 'cyan', text: t('tel3Line2') },
-        { tone: 'emerald', text: t('tel3Line3') },
-      ],
-      [
-        { tone: 'cyan', text: t('tel4Line1') },
-        { tone: 'rose', text: t('tel4Line2') },
-        { tone: 'emerald', text: t('tel4Line3') },
-      ],
+    captionAria: t('telemetryAria'),
+    watchReplayLabel: t('watchReplayLink'),
+    watchReplayHref: '#replay',
+    stepCaptions: [
+      {
+        headline: t('step1Headline'),
+        body: t('step1Body'),
+      },
+      {
+        headline: t('step2Headline'),
+        body: t('step2Body'),
+      },
+      {
+        headline: t('step3Headline'),
+        body: t('step3Body'),
+      },
+      {
+        headline: t('step4Headline'),
+        body: t('step4Body'),
+      },
     ],
   };
 
   return (
     <section
-      className="ao-hero-blueprint bg-[var(--color-background-primary)] pt-5 pb-12 sm:pt-7 sm:pb-16"
+      className={`ao-hero-blueprint bg-[var(--color-background-primary)] ${PAGE_HERO_PADDING_CLASS}`}
       itemScope
       itemType="https://schema.org/SoftwareApplication"
     >
@@ -119,10 +105,9 @@ export function HeroSection() {
       <meta itemProp="applicationCategory" content="DeveloperApplication" />
       <meta itemProp="operatingSystem" content="Any" />
 
-      <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6">
-        {/* Balanced 2-Column Split Hero Above the Fold */}
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,45fr)_minmax(0,55fr)] lg:items-center lg:gap-8">
-          {/* Left Column: Claim, 2-Sentence Lead, 2-Row Action Cluster & Verified Unit Economics */}
+      <div className={PAGE_CONTAINER_CLASS}>
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,45fr)_minmax(0,55fr)] lg:items-start lg:gap-8">
+          {/* Left Column: Claim, 2-Sentence Lead, 2-Row Action Cluster & Clean Meta Line */}
           <div className="min-w-0">
             <h1
               className="m-0 text-[32px] sm:text-[40px] lg:text-[44px] font-semibold leading-[1.12] tracking-[-0.02em] text-[var(--color-text-primary)]"
@@ -132,7 +117,7 @@ export function HeroSection() {
             </h1>
 
             <p
-              className="m-0 mt-3.5 text-[18px] font-normal leading-[1.55] text-[var(--color-text-secondary)]"
+              className="m-0 mt-3.5 text-[18px] font-normal leading-[1.58] text-[var(--color-text-secondary)]"
               itemProp="abstract"
             >
               {t('subtitle')}
@@ -166,7 +151,7 @@ export function HeroSection() {
               </a>
             </div>
 
-            {/* Row 2: Generous copyable terminal bar (zero truncation from 320px to 1440px) */}
+            {/* Row 2: Copyable terminal install bar */}
             <div className="mt-3 flex w-full max-w-[448px] min-h-[44px] flex-wrap min-[380px]:flex-nowrap items-center justify-between gap-2 rounded-[8px] border border-[var(--ao-edge)] bg-[var(--color-background-secondary)] px-3 sm:px-3.5 py-1.5">
               <code className="font-mono text-[14px] sm:text-[15px] text-[var(--color-text-primary)] whitespace-nowrap">
                 <span className="mr-1.5 text-[var(--ao-glyph)]" aria-hidden="true">
@@ -194,17 +179,8 @@ export function HeroSection() {
               </button>
             </div>
 
-            {/* Compact unit-cost + standalone wrapper + license/benchmark ledger */}
-            <div className="mt-3.5 space-y-1.5 text-[15px] leading-[1.48] text-[var(--color-text-secondary)] tabular-nums">
-              <p className="m-0">{t('costLine')}</p>
-              <p className="m-0">
-                <a
-                  href={`${prefix}/anti-gaslighting/#quickstart`}
-                  className="font-semibold text-[var(--color-text-link)] hover:underline underline-offset-4"
-                >
-                  {t('standaloneLinkUnderKeys')} →
-                </a>
-              </p>
+            {/* Single clean runtime meta row + standalone wrapper link */}
+            <div className="mt-4 space-y-1.5 text-[15px] leading-[1.5] text-[var(--color-text-secondary)]">
               <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1">
                 <a
                   href="https://github.com/framerslab/agentos/blob/master/LICENSE"
@@ -217,13 +193,14 @@ export function HeroSection() {
                 <span aria-hidden="true">·</span>
                 <span>{t('trustNode')}</span>
                 <span aria-hidden="true">·</span>
+                <span>{t('metaStorageAndProviders')}</span>
+              </p>
+              <p className="m-0">
                 <a
-                  href="https://github.com/framerslab/agentos-bench"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[var(--color-text-link)] hover:underline underline-offset-4"
+                  href={`${prefix}/anti-gaslighting/#quickstart`}
+                  className="font-semibold text-[var(--color-text-link)] hover:underline underline-offset-4"
                 >
-                  {t('trustBenchmarks')}
+                  {t('standaloneLinkUnderKeys')} →
                 </a>
               </p>
             </div>
@@ -233,19 +210,10 @@ export function HeroSection() {
           <div className="min-w-0">
             <HeroLivingConstellation
               activePathway={activePathway}
-              onSelectPathway={handleHeroSelectPathway}
+              onSelectPathway={setActivePathway}
               labels={constellationLabels}
             />
           </div>
-        </div>
-
-        {/* Synchronized Recorded Session Transcript & 164-Cell Sandbox Replay Directly Below */}
-        <div className="mt-10 border-t border-[var(--color-border-primary)] pt-8 lg:mt-12 lg:pt-10">
-          <HomeRuntimeReplay
-            activeIndex={activePathway}
-            onSelectIndex={setActivePathway}
-            externalPauseRevision={manualSelectionRevision}
-          />
         </div>
       </div>
     </section>

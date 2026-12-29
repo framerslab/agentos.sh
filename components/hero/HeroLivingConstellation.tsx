@@ -1,15 +1,23 @@
 'use client';
 
-import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type CSSProperties,
+  type FocusEvent,
+  type KeyboardEvent,
+} from 'react';
 import { Pause, Play } from 'lucide-react';
 import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip';
-import { REDACTED_STRIPE_MARKER } from '@/lib/replay/home-runtime-replay';
 
 export type ConstellationPathwayIndex = 0 | 1 | 2 | 3;
 
-export interface HeroConstellationTelemetryRow {
-  tone: 'cyan' | 'rose' | 'emerald' | 'indigo';
-  text: string;
+export interface HeroConstellationStepCaption {
+  headline: string;
+  body: string;
 }
 
 export interface HeroLivingConstellationLabels {
@@ -30,17 +38,14 @@ export interface HeroLivingConstellationLabels {
   nodeSpecialists: string;
   nodeGuardrails: string;
   nodeRedactor: string;
-  pillRecall: string;
-  pillForge: string;
-  pillSpecialist: string;
-  pillRate120: string;
-  pillWriteBlocked: string;
-  telemetryAria: string;
-  telemetryByPathway: readonly [
-    readonly [HeroConstellationTelemetryRow, HeroConstellationTelemetryRow, HeroConstellationTelemetryRow],
-    readonly [HeroConstellationTelemetryRow, HeroConstellationTelemetryRow, HeroConstellationTelemetryRow],
-    readonly [HeroConstellationTelemetryRow, HeroConstellationTelemetryRow, HeroConstellationTelemetryRow],
-    readonly [HeroConstellationTelemetryRow, HeroConstellationTelemetryRow, HeroConstellationTelemetryRow],
+  captionAria: string;
+  watchReplayLabel: string;
+  watchReplayHref?: string;
+  stepCaptions: readonly [
+    HeroConstellationStepCaption,
+    HeroConstellationStepCaption,
+    HeroConstellationStepCaption,
+    HeroConstellationStepCaption,
   ];
 }
 
@@ -50,11 +55,14 @@ export interface HeroLivingConstellationProps {
   labels: HeroLivingConstellationLabels;
 }
 
+const STEP_CYCLE_MS = 4800;
+const PROGRESS_TICK_MS = 60;
+
 const CX = 290;
-const CY = 196;
-const INNER_RING_R = 76;
-const ORBIT_R = 132;
-const OUTER_RING_R = 170;
+const CY = 186;
+const INNER_RING_R = 74;
+const ORBIT_R = 128;
+const OUTER_RING_R = 164;
 const CORE_OUTER_R = 44;
 const CORE_INNER_R = 37;
 const SOCKET_OUTER_R = 18;
@@ -145,19 +153,13 @@ const OUTER_SYNAPTIC_DOTS: ReadonlyArray<{ angleDeg: number; tone: 'cyan' | 'ind
   }),
 );
 
-const TELEMETRY_DOT_CLASS: Record<HeroConstellationTelemetryRow['tone'], string> = {
-  cyan: 'bg-[var(--ao-beam-cyan)]',
-  rose: 'bg-[var(--ao-beam-rose)]',
-  emerald: 'bg-[var(--ao-good)]',
-  indigo: 'bg-[var(--ao-beam-indigo)]',
-};
-
 /**
  * Living Interactive 4-Pathway Neural Constellation Card for the AgentOS homepage hero.
  *
  * Pure GPU SVG/SMIL geometry with 0 ms hydration TBT, strict 6-node regular hexagonal
- * socket symmetry, Pause/Play toggle honoring `prefers-reduced-motion: reduce`, clickable
- * peripheral hexagonal sockets, and a live 3-row verified telemetry dock.
+ * socket symmetry, badge-free canvas, 4.8s auto-cycling progress bar, Pause/Play toggle
+ * honoring `prefers-reduced-motion: reduce`, clickable peripheral hexagonal sockets,
+ * and a plain-English Live Step Caption panel.
  */
 export function HeroLivingConstellation({
   activePathway,
@@ -167,7 +169,12 @@ export function HeroLivingConstellation({
   const uid = useId().replace(/:/g, '');
   // SSR-safe: start paused so initial HTML never animates under prefers-reduced-motion before hydration.
   const [isAnimating, setIsAnimating] = useState<boolean>(false);
+  const [isPointerInside, setIsPointerInside] = useState<boolean>(false);
+  const [isFocusInside, setIsFocusInside] = useState<boolean>(false);
+  const [isUserStepAnnouncement, setIsUserStepAnnouncement] = useState<boolean>(false);
+  const [elapsedMs, setElapsedMs] = useState<number>(0);
   const [focusedSocket, setFocusedSocket] = useState<string | null>(null);
+  const cardRef = useRef<HTMLDivElement | null>(null);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   useEffect(() => {
@@ -182,6 +189,43 @@ export function HeroLivingConstellation({
     };
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  // Reset step timer whenever the active pathway changes
+  useEffect(() => {
+    setElapsedMs(0);
+  }, [activePathway]);
+
+  // Auto-cycle 0 -> 1 -> 2 -> 3 -> 0 every 4800ms when animating and pointer/focus is outside
+  useEffect(() => {
+    if (!isAnimating || isPointerInside || isFocusInside) return;
+    const timer = window.setInterval(() => {
+      setElapsedMs((prev) => prev + PROGRESS_TICK_MS);
+    }, PROGRESS_TICK_MS);
+    return () => window.clearInterval(timer);
+  }, [isAnimating, isPointerInside, isFocusInside]);
+
+  const selectUserPathway = useCallback(
+    (pathway: ConstellationPathwayIndex) => {
+      setIsUserStepAnnouncement(true);
+      onSelectPathway(pathway);
+    },
+    [onSelectPathway],
+  );
+
+  useEffect(() => {
+    if (!isAnimating || isPointerInside || isFocusInside) return;
+    if (elapsedMs < STEP_CYCLE_MS) return;
+    setElapsedMs(0);
+    setIsUserStepAnnouncement(false);
+    onSelectPathway(((activePathway + 1) % 4) as ConstellationPathwayIndex);
+  }, [elapsedMs, isAnimating, isPointerInside, isFocusInside, activePathway, onSelectPathway]);
+
+  const handleCardBlurCapture = useCallback((event: FocusEvent<HTMLDivElement>) => {
+    const nextTarget = event.relatedTarget as Node | null;
+    if (!nextTarget || !cardRef.current?.contains(nextTarget)) {
+      setIsFocusInside(false);
+    }
   }, []);
 
   const handleTabKeyDown = useCallback(
@@ -199,21 +243,21 @@ export function HeroLivingConstellation({
       if (next !== null) {
         event.preventDefault();
         event.stopPropagation();
-        onSelectPathway(next);
+        selectUserPathway(next);
         tabRefs.current[next]?.focus();
       }
     },
-    [activePathway, onSelectPathway],
+    [activePathway, selectUserPathway],
   );
 
   const handleSocketKey = useCallback(
     (pathway: ConstellationPathwayIndex) => (event: KeyboardEvent<SVGGElement>) => {
       if (event.key === 'Enter' || event.key === ' ') {
         event.preventDefault();
-        onSelectPathway(pathway);
+        selectUserPathway(pathway);
       }
     },
-    [onSelectPathway],
+    [selectUserPathway],
   );
 
   const socketLabelMap: Record<PeripheralSocketId, string> = {
@@ -235,17 +279,18 @@ export function HeroLivingConstellation({
     return null;
   };
 
-  const memPos = polar(ORBIT_R, -120); // (224.0, 81.7)
-  const forgePos = polar(ORBIT_R, -60); // (356.0, 81.7)
-  const specPos = polar(ORBIT_R, 60); // (356.0, 310.3)
-  const guardPos = polar(ORBIT_R, 120); // (224.0, 310.3)
-  const redactPos = polar(ORBIT_R, 180); // (158.0, 196.0)
+  const memPos = polar(ORBIT_R, -120);
+  const forgePos = polar(ORBIT_R, -60);
+  const specPos = polar(ORBIT_R, 60);
+  const guardPos = polar(ORBIT_R, 120);
+  const redactPos = polar(ORBIT_R, 180);
 
   const cyanGlowId = `aoHeroCyanGlow-${uid}`;
   const roseGlowId = `aoHeroRoseGlow-${uid}`;
   const indigoGlowId = `aoHeroIndigoGlow-${uid}`;
 
-  const activeTelemetryRows = labels.telemetryByPathway[activePathway] ?? labels.telemetryByPathway[3];
+  const activeCaption = labels.stepCaptions[activePathway] ?? labels.stepCaptions[3];
+  const progressRatio = isAnimating ? Math.min(1, elapsedMs / STEP_CYCLE_MS) : 0;
 
   // Pathway vector endpoints (stopping cleanly outside socket & core hex borders)
   const p1Start = { x: memPos.x + 9.5, y: memPos.y + 16.5 };
@@ -264,7 +309,7 @@ export function HeroLivingConstellation({
   const p3RedEnd = { x: redactPos.x + 21.0, y: redactPos.y };
   const p3RedPath = `M ${p3RedStart.x},${p3RedStart.y} L ${p3RedEnd.x},${p3RedEnd.y}`;
 
-  // Pathway 4: Memory -> Guardrails curved-chord vector + Guardrails -✕-> GMI Core blocked vector
+  // Pathway 4: Memory -> Guardrails curved-chord vector + Guardrails -> GMI Core blocked vector
   const p4MemStart = { x: memPos.x - 2.0, y: memPos.y + 19.0 };
   const p4GuardEnd = { x: guardPos.x - 2.0, y: guardPos.y - 20.5 };
   const p4RecallPath = `M ${p4MemStart.x},${p4MemStart.y} Q ${(memPos.x - 18).toFixed(1)},${CY} ${p4GuardEnd.x},${p4GuardEnd.y}`;
@@ -275,12 +320,17 @@ export function HeroLivingConstellation({
 
   return (
     <div
+      ref={cardRef}
       role="region"
       aria-label={labels.cardAria}
+      onMouseEnter={() => setIsPointerInside(true)}
+      onMouseLeave={() => setIsPointerInside(false)}
+      onFocusCapture={() => setIsFocusInside(true)}
+      onBlurCapture={handleCardBlurCapture}
       className="overflow-hidden rounded-[12px] border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] shadow-sm"
     >
       {/* 1. Top 1-row interactive pathway bar + Pause/Play motion toggle */}
-      <div className="flex items-center justify-between gap-2 border-b border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)]/60 px-2.5 py-2 sm:px-3">
+      <div className="flex items-center justify-between gap-2 bg-[var(--color-background-tertiary)]/60 px-2.5 py-2 sm:px-3">
         <HorizontalScrollStrip
           ariaLabel={labels.pathwayStripAria}
           scrollLeftLabel={labels.pathwayScrollLeft}
@@ -308,7 +358,7 @@ export function HeroLivingConstellation({
                   role="tab"
                   tabIndex={isSelected ? 0 : -1}
                   aria-selected={isSelected}
-                  onClick={() => onSelectPathway(pathwayIdx)}
+                  onClick={() => selectUserPathway(pathwayIdx)}
                   className={`inline-flex min-h-[42px] sm:min-h-[36px] shrink-0 items-center justify-center rounded-[6px] px-2 sm:px-2.5 text-[14px] whitespace-nowrap transition-colors duration-[120ms] cursor-pointer ${
                     isSelected
                       ? 'ao-pathway-pill-active font-semibold shadow-xs'
@@ -343,11 +393,22 @@ export function HeroLivingConstellation({
         </button>
       </div>
 
-      {/* 2. Strict 6-Node Hexagonal Neural Constellation Canvas */}
+      {/* 2.5px Auto-Cycling Step Progress Bar directly below the top pathway strip */}
+      <div
+        aria-hidden="true"
+        className="h-[2.5px] w-full overflow-hidden border-b border-[var(--color-border-primary)] bg-[var(--color-background-primary)]"
+      >
+        <div
+          className="h-full w-full origin-left bg-[var(--color-accent-primary)] transition-transform duration-75 ease-linear"
+          style={{ transform: `scaleX(${progressRatio.toFixed(4)})` } as CSSProperties}
+        />
+      </div>
+
+      {/* 2. Strict 6-Node Hexagonal Neural Constellation Canvas (badge-free) */}
       <div className="ao-dot-field relative flex w-full items-center justify-center overflow-hidden px-2 py-2 sm:px-3">
         <div className="ao-core-glow pointer-events-none absolute inset-0" aria-hidden="true" />
         <svg
-          viewBox="0 0 580 390"
+          viewBox="0 0 580 372"
           role="group"
           aria-label={labels.svgAria}
           className="relative z-10 h-auto w-full max-w-[580px] select-none"
@@ -484,7 +545,7 @@ export function HeroLivingConstellation({
             );
           })}
 
-          {/* --- Curved Active Outer Perimeter Energy Arc (nano_r3 graft) --- */}
+          {/* --- Curved Active Outer Perimeter Energy Arc --- */}
           {activePathway === 3 && (
             <path
               d={circularArcPath(ORBIT_R, -120, -240, 0)}
@@ -673,7 +734,7 @@ export function HeroLivingConstellation({
             </g>
           )}
 
-          {/* 04 Premise Guard (DEFAULT): Memory [120 req/min] -> Guardrails -✕ write blocked-> GMI Core */}
+          {/* 04 Premise Guard: Memory -> Guardrails -> GMI Core */}
           {activePathway === 3 && (
             <g pointerEvents="none">
               <g filter={`url(#${cyanGlowId})`}>
@@ -685,7 +746,7 @@ export function HeroLivingConstellation({
                   strokeLinecap="round"
                 />
                 <polygon
-                  points={arrowHeadPoints(215, 250, p4GuardEnd.x, p4GuardEnd.y, 9.5)}
+                  points={arrowHeadPoints(215, 240, p4GuardEnd.x, p4GuardEnd.y, 9.5)}
                   fill="var(--ao-beam-cyan)"
                 />
                 {isAnimating ? (
@@ -764,7 +825,7 @@ export function HeroLivingConstellation({
             role="button"
             tabIndex={0}
             aria-label={labels.nodeCore}
-            onClick={() => onSelectPathway(((activePathway + 1) % 4) as ConstellationPathwayIndex)}
+            onClick={() => selectUserPathway(((activePathway + 1) % 4) as ConstellationPathwayIndex)}
             onKeyDown={handleSocketKey(((activePathway + 1) % 4) as ConstellationPathwayIndex)}
             onFocus={() => setFocusedSocket('core')}
             onBlur={() => setFocusedSocket(null)}
@@ -818,9 +879,7 @@ export function HeroLivingConstellation({
                 ? 'var(--ao-beam-rose)'
                 : tone === 'cyan'
                   ? 'var(--ao-beam-cyan)'
-                  : tone === 'indigo'
-                    ? 'var(--ao-beam-indigo)'
-                    : 'var(--ao-beam-indigo)';
+                  : 'var(--ao-beam-indigo)';
             const outerOpacity = tone ? 1 : 0.72;
             const pipColor =
               tone === 'rose'
@@ -836,7 +895,7 @@ export function HeroLivingConstellation({
                 tabIndex={0}
                 aria-label={`${socketLabelMap[sock.id]} (${labels.pathwayTabs[sock.pathwayIndex]})`}
                 aria-pressed={sock.pathwayIndex === activePathway}
-                onClick={() => onSelectPathway(sock.pathwayIndex)}
+                onClick={() => selectUserPathway(sock.pathwayIndex)}
                 onKeyDown={handleSocketKey(sock.pathwayIndex)}
                 onFocus={() => setFocusedSocket(sock.id)}
                 onBlur={() => setFocusedSocket(null)}
@@ -891,7 +950,7 @@ export function HeroLivingConstellation({
                   )}
                 </circle>
 
-                {/* Crisp external 15px label (never cramped inside small hexes) */}
+                {/* Crisp external 15px label */}
                 <text
                   x={pos.x + sock.labelDx}
                   y={pos.y + sock.labelDy}
@@ -907,189 +966,30 @@ export function HeroLivingConstellation({
               </g>
             );
           })}
-
-          {/* --- Non-Overlapping State Callout Badges per Pathway --- */}
-
-          {/* 01 Recall badge above Memory */}
-          {activePathway === 0 && (
-            <g pointerEvents="none">
-              <rect
-                x={136}
-                y={10}
-                width={176}
-                height={26}
-                rx={13}
-                fill="var(--ao-pill-cyan-bg)"
-                stroke="var(--ao-pill-cyan-border)"
-                strokeWidth="1.35"
-              />
-              <text
-                x={224}
-                y={23}
-                textAnchor="middle"
-                dominantBaseline="central"
-                fill="var(--ao-pill-cyan-ink)"
-                fontSize="14"
-                fontWeight="600"
-                fontFamily="var(--font-jetbrains-mono), ui-monospace, monospace"
-              >
-                {labels.pillRecall}
-              </text>
-            </g>
-          )}
-
-          {/* 02 Tool Forge badge above Forge */}
-          {activePathway === 1 && (
-            <g pointerEvents="none">
-              <rect
-                x={282}
-                y={10}
-                width={148}
-                height={26}
-                rx={13}
-                fill="var(--ao-pill-cyan-bg)"
-                stroke="var(--ao-pill-cyan-border)"
-                strokeWidth="1.35"
-              />
-              <text
-                x={356}
-                y={23}
-                textAnchor="middle"
-                dominantBaseline="central"
-                fill="var(--ao-pill-cyan-ink)"
-                fontSize="14"
-                fontWeight="600"
-                fontFamily="var(--font-jetbrains-mono), ui-monospace, monospace"
-              >
-                {labels.pillForge}
-              </text>
-            </g>
-          )}
-
-          {/* 03 Stream Redact badges: [STRIPE_KEY_REDACTED] + security_auditor */}
-          {activePathway === 2 && (
-            <g pointerEvents="none">
-              <rect
-                x={12}
-                y={132}
-                width={200}
-                height={26}
-                rx={13}
-                fill="var(--ao-pill-cyan-bg)"
-                stroke="var(--ao-pill-cyan-border)"
-                strokeWidth="1.35"
-              />
-              <text
-                x={112}
-                y={145}
-                textAnchor="middle"
-                dominantBaseline="central"
-                fill="var(--ao-pill-cyan-ink)"
-                fontSize="14"
-                fontWeight="600"
-                fontFamily="var(--font-jetbrains-mono), ui-monospace, monospace"
-              >
-                {REDACTED_STRIPE_MARKER}
-              </text>
-
-              <rect
-                x={384}
-                y={284}
-                width={162}
-                height={26}
-                rx={13}
-                fill="var(--ao-pill-cyan-bg)"
-                stroke="var(--ao-pill-cyan-border)"
-                strokeWidth="1.35"
-              />
-              <text
-                x={465}
-                y={297}
-                textAnchor="middle"
-                dominantBaseline="central"
-                fill="var(--ao-pill-cyan-ink)"
-                fontSize="14"
-                fontWeight="600"
-                fontFamily="var(--font-jetbrains-mono), ui-monospace, monospace"
-              >
-                {labels.pillSpecialist}
-              </text>
-            </g>
-          )}
-
-          {/* 04 Premise Guard badges: 120 req/min above Memory + ✕ write blocked on rose vector */}
-          {activePathway === 3 && (
-            <g pointerEvents="none">
-              <rect
-                x={166}
-                y={10}
-                width={116}
-                height={26}
-                rx={13}
-                fill="var(--ao-pill-cyan-bg)"
-                stroke="var(--ao-pill-cyan-border)"
-                strokeWidth="1.35"
-              />
-              <text
-                x={224}
-                y={23}
-                textAnchor="middle"
-                dominantBaseline="central"
-                fill="var(--ao-pill-cyan-ink)"
-                fontSize="14"
-                fontWeight="600"
-                fontFamily="var(--font-jetbrains-mono), ui-monospace, monospace"
-              >
-                {labels.pillRate120}
-              </text>
-
-              <rect
-                x={252}
-                y={246}
-                width={144}
-                height={27}
-                rx={7}
-                fill="var(--ao-pill-rose-bg)"
-                stroke="var(--ao-pill-rose-border)"
-                strokeWidth="1.4"
-              />
-              <text
-                x={324}
-                y={259.5}
-                textAnchor="middle"
-                dominantBaseline="central"
-                fill="var(--ao-pill-rose-ink)"
-                fontSize="14"
-                fontWeight="600"
-                fontFamily="var(--font-jetbrains-mono), ui-monospace, monospace"
-              >
-                {`✕ ${labels.pillWriteBlocked}`}
-              </text>
-            </g>
-          )}
         </svg>
       </div>
 
-      {/* 3. Integrated 3-Row Verified Runtime Telemetry Footer */}
+      {/* 3. Plain-English Live Step Caption Panel */}
       <div
         role="status"
-        aria-live="polite"
-        aria-label={labels.telemetryAria}
-        className="border-t border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)]/45 px-3.5 py-2.5 sm:px-4 sm:py-3"
+        aria-live={isUserStepAnnouncement ? 'polite' : 'off'}
+        aria-label={labels.captionAria}
+        className="border-t border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)]/60 px-4 py-3.5"
       >
-        <ul className="m-0 list-none space-y-1.5 p-0 text-[14.5px] leading-[1.42] text-[var(--color-text-primary)] tabular-nums">
-          {activeTelemetryRows.map((row, idx) => (
-            <li key={`${activePathway}-tel-${idx}`} className="flex items-start gap-2.5">
-              <span
-                aria-hidden="true"
-                className={`mt-[6px] h-2.5 w-2.5 shrink-0 rounded-full ${TELEMETRY_DOT_CLASS[row.tone]}`}
-              />
-              <span className="min-w-0 font-mono text-[14px] sm:text-[14.5px] text-[var(--color-text-primary)]">
-                {row.text}
-              </span>
-            </li>
-          ))}
-        </ul>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <p className="m-0 text-[17px] font-semibold leading-[1.35] text-[var(--color-text-primary)]">
+            {activeCaption.headline}
+          </p>
+          <a
+            href={labels.watchReplayHref ?? '#replay'}
+            className="shrink-0 text-[14.5px] font-semibold text-[var(--color-text-link)] hover:underline underline-offset-4"
+          >
+            {labels.watchReplayLabel}
+          </a>
+        </div>
+        <p className="m-0 mt-1 text-[15.5px] leading-[1.5] text-[var(--color-text-secondary)]">
+          {activeCaption.body}
+        </p>
       </div>
     </div>
   );

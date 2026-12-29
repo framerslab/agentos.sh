@@ -10,6 +10,7 @@ import Script from 'next/script';
 import { locales, type Locale } from '../../i18n';
 import { canonical } from '@/lib/seo/canonical';
 import { hreflangAlternates } from '@/lib/seo/hreflang';
+import { PAGE_CONTAINER_CLASS } from '@/components/layout/PageShell';
 
 // Enable SSR for SiteHeader to prevent layout shift
 // The component handles hydration safely
@@ -19,7 +20,7 @@ const SiteHeaderDynamic = dynamic(
     ssr: true,
     loading: () => (
       <header className="fixed top-0 z-50 w-full border-b border-[var(--color-border-primary)] bg-[var(--color-background-primary)]">
-        <div className="mx-auto flex h-[52px] min-[600px]:h-14 max-w-[1200px] items-center justify-between px-4 sm:px-6">
+        <div className={`${PAGE_CONTAINER_CLASS} flex h-[52px] min-[600px]:h-14 items-center justify-between`}>
           <div className="flex items-center gap-2">
             <div className="h-7 w-32 rounded bg-[var(--color-background-tertiary)] animate-pulse" />
           </div>
@@ -354,7 +355,7 @@ export default async function LocaleLayout({
         <main id="main-content" tabIndex={-1} className="focus:outline-none scroll-mt-24">{children}</main>
         <ScrollToTopButton />
         <footer className="border-t border-[var(--color-border-primary)] bg-[var(--color-background-primary)] py-10">
-          <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
+          <div className={PAGE_CONTAINER_CLASS}>
             <nav
               aria-label="Footer navigation"
               className="flex flex-wrap items-center gap-x-5 gap-y-2.5 text-[15px] text-[var(--color-text-secondary)]"

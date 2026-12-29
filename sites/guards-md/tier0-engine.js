@@ -838,7 +838,7 @@ function globToRegExp(glob) {
   return new RegExp(rx, 'i');
 }
 
-export function matchDenyPath(candidatePath, denyPaths = ['**/.env', '**/.env.*', '**/*.pem', '**/*.key', '**/*id_rsa*']) {
+export function matchDenyPath(candidatePath, denyPaths = ['**/.env', '**/.env.*', '**/*.pem', '**/*.key', '**/*id_rsa*', '**/*id_ed25519*', '**/*id_ecdsa*']) {
   const clean = String(candidatePath || '').trim().replace(/\\/g, '/').replace(/^\/+/, '').replace(/^\.\//, '');
   if (!clean) return false;
   const base = clean.split('/').pop() || clean;
@@ -899,7 +899,7 @@ export function parseEditableGuardsPolicy(rawText) {
     codeDiffImmunity: true,
     vaultEnabled: false,
     vaultAllowTools: {},
-    denyPaths: ['**/.env', '**/.env.*', '**/*.pem', '**/*.key', '**/*id_rsa*'],
+    denyPaths: ['**/.env', '**/.env.*', '**/*.pem', '**/*.key', '**/*id_rsa*', '**/*id_ed25519*', '**/*id_ecdsa*'],
     allowlist: [],
     denylist: [],
     premiseGuard: {

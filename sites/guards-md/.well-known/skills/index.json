@@ -4,7 +4,7 @@
   "skills": [
     {
       "name": "guards-md",
-      "description": "Author, validate, and wire deterministic GUARDS.md 1.0 guardrail policies, PreToolUse file and MCP hooks across 12 coding agents, and 256-character streaming PII/secret redaction.",
+      "description": "Author, validate, and wire deterministic GUARDS.md 1.0 guardrail policies, file and MCP rules for 12 coding agents (PreToolUse hooks in 8, ignore files in 4), and 256-character streaming PII/secret redaction.",
       "source": "framerslab/guards.md",
       "path": "skills/guards-md/SKILL.md"
     },

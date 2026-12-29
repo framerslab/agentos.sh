@@ -23,6 +23,7 @@ import { DropIntoYourStackTabs } from '@/components/anti-gaslighting/DropIntoYou
 import { WritebackReplayVisual } from '@/components/blog/interactive/WritebackReplayVisual';
 import { HomeBottomInstallRow } from '@/components/sections/HomeBottomInstallRow';
 import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip';
+import { PAGE_CONTAINER_CLASS } from '@/components/layout/PageShell';
 
 type Props = {
   params: { locale: string };
@@ -545,19 +546,19 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
       />
 
       {/* Hero: Two-Column Workbench + Unboxed 3-Column Hairline Proof Ribbon */}
-      <section className="border-b border-[var(--color-border-primary)] pt-8 pb-10 sm:pt-10 sm:pb-12">
-        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
+      <section className="ao-hero-blueprint border-b border-[var(--color-border-primary)] pt-8 pb-10 sm:pt-10 sm:pb-12">
+        <div className={PAGE_CONTAINER_CLASS}>
           <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,0.86fr)_minmax(0,1.14fr)] lg:gap-8">
             <div className="min-w-0">
-              <h1 className="text-[30px] font-semibold tracking-[-0.02em] text-[var(--color-text-primary)] sm:text-[38px] lg:text-[42px] leading-[1.12]">
+              <h1 className="m-0 text-[32px] font-semibold tracking-[-0.02em] text-[var(--color-text-primary)] sm:text-[40px] lg:text-[44px] leading-[1.12]">
                 {t('heroTitle')}
               </h1>
 
-              <p className="mt-4 max-w-xl text-[18px] leading-[1.6] text-[var(--color-text-secondary)]">
+              <p className="m-0 mt-3.5 max-w-xl text-[18px] leading-[1.58] text-[var(--color-text-secondary)]">
                 {t('heroLead')}
               </p>
 
-              <div className="mt-5 flex flex-wrap items-center gap-3">
+              <div className="mt-5 flex flex-wrap items-center gap-2.5">
                 <a
                   href="#quickstart"
                   className="btn-primary min-h-[44px]"
@@ -571,12 +572,20 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
                 >
                   <span>{t('heroSecondaryCta')}</span>
                 </a>
+                <a
+                  href="https://www.guards.md"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-secondary min-h-[44px]"
+                >
+                  <span>GUARDS.md</span>
+                  <ExternalLink className="h-3.5 w-3.5 text-[var(--ao-glyph)]" aria-hidden="true" />
+                </a>
               </div>
 
               <AntiGaslightingHeroInstallBar
                 copyLabel={t('heroCopyShort')}
                 copiedLabel={t('stackCopied')}
-                guardsLabel="GUARDS.md"
                 economicsLine={t('heroEconomicsLine')}
                 mobileProofLine={t('heroMobileProofLine')}
               />
@@ -814,7 +823,7 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
 
       {/* Sticky Section Jump Bar */}
       <div className="sticky top-14 z-30 border-b border-[var(--color-border-primary)] bg-[var(--color-background-primary)]">
-        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
+        <div className={PAGE_CONTAINER_CLASS}>
           <HorizontalScrollStrip ariaLabel={t('jumpNavAriaLabel')} scrollClassName="py-3" hideScrollbar>
             <nav aria-label={t('jumpNavAriaLabel')} className="flex flex-nowrap items-center gap-x-6 text-[15px] font-semibold text-[var(--color-text-secondary)]">
               <a href="#evidence" className="shrink-0 whitespace-nowrap hover:text-[var(--color-text-link)] transition-colors">
@@ -851,7 +860,7 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
         id="quickstart"
         className="scroll-mt-32 border-b border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] py-14 sm:py-16"
       >
-        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
+        <div className={PAGE_CONTAINER_CLASS}>
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
             {t('quickstartHeading')}
           </h2>
@@ -1075,7 +1084,7 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
       {/* Section 1: How it works + Folded Detailed Benchmark Tables */}
       <section
         id="pipeline"
-        className="mx-auto w-full max-w-[1200px] scroll-mt-32 px-4 py-14 sm:px-6 sm:py-16"
+        className="mx-auto w-full max-w-[1240px] scroll-mt-32 px-5 py-14 sm:px-8 sm:py-16"
       >
         <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
           {t('pipelineHeading')}
@@ -1377,7 +1386,7 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
         id="cost"
         className="scroll-mt-32 border-t border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] py-14 sm:py-16"
       >
-        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
+        <div className={PAGE_CONTAINER_CLASS}>
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
             {t('costHeading')}
           </h2>
@@ -1468,7 +1477,7 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
         id="domains"
         className="scroll-mt-32 border-y border-[var(--color-border-primary)] bg-[var(--color-background-primary)] py-14 sm:py-16"
       >
-        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
+        <div className={PAGE_CONTAINER_CLASS}>
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
             {t('domainsHeading')}
           </h2>
@@ -1508,7 +1517,7 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
         id="faq"
         className="scroll-mt-32 bg-[var(--color-background-secondary)] py-14 sm:py-16"
       >
-        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
+        <div className={PAGE_CONTAINER_CLASS}>
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
             {t('faqHeading')}
           </h2>
@@ -1608,7 +1617,7 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
       </section>
 
       <section className="border-t border-[var(--color-border-primary)] py-12 sm:py-14">
-        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
+        <div className={PAGE_CONTAINER_CLASS}>
           <HomeBottomInstallRow />
         </div>
       </section>
