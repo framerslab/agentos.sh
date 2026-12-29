@@ -4,15 +4,15 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>GUARDS.md 1.0 Spec: AI Agent Guardrails &amp; Stream Redaction</title>
-  <meta name="description" content="Normative GUARDS.md 1.0 specification: seven invariants, strict YAML schema, 35 Tier-0 secret and PII detectors, 256-char streaming buffer, and CLI hooks." />
+  <meta name="description" content="GUARDS.md 1.0 specification: Strict YAML header, five check points, 35 secret and PII detectors, 256-char default stream buffer, and portability rules." />
   <link rel="canonical" href="https://www.guards.md/spec/" />
   <link rel="alternate" hreflang="en" href="https://www.guards.md/spec/" />
   <link rel="alternate" hreflang="x-default" href="https://www.guards.md/spec/" />
   <meta name="theme-color" content="#ffffff" />
   <meta property="og:title" content="GUARDS.md 1.0 Spec: AI Agent Guardrails &amp; Stream Redaction" />
-  <meta property="og:description" content="Normative GUARDS.md 1.0 specification: seven invariants, strict YAML schema, 35 Tier-0 secret and PII detectors, 256-char streaming buffer, and CLI hooks." />
+  <meta property="og:description" content="GUARDS.md 1.0 specification: Strict YAML header, five check points, 35 secret and PII detectors, 256-char default stream buffer, and portability rules." />
   <meta name="twitter:title" content="GUARDS.md 1.0 Spec: AI Agent Guardrails &amp; Stream Redaction" />
-  <meta name="twitter:description" content="Normative GUARDS.md 1.0 specification: seven invariants, strict YAML schema, 35 Tier-0 secret and PII detectors, 256-char streaming buffer, and CLI hooks." />
+  <meta name="twitter:description" content="GUARDS.md 1.0 specification: Strict YAML header, five check points, 35 secret and PII detectors, 256-char default stream buffer, and portability rules." />
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://www.guards.md/spec/" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261228j" />
@@ -34,12 +34,12 @@
       {
         "@type": "TechArticle",
         "headline": "GUARDS.md 1.0 Specification",
-        "description": "Normative open policy format and five-boundary runtime guardrail contract for AI agent loops.",
+        "description": "GUARDS.md 1.0 specification for denied file paths, 35 secret and PII detectors, streaming chunk redaction, memory write checks, and cross-language portability.",
         "version": "1.0",
         "license": "https://www.apache.org/licenses/LICENSE-2.0",
         "url": "https://www.guards.md/spec/",
         "datePublished": "2026-12-27",
-        "dateModified": "2026-12-28",
+        "dateModified": "2026-12-29",
         "image": "https://www.guards.md/og-image.png?v=20261228j",
         "author": {
           "@type": "Organization",
@@ -108,81 +108,285 @@
         <p class="breadcrumb"><a href="/">GUARDS.md</a> / Specification 1.0</p>
         <h1>GUARDS.md 1.0 Specification</h1>
         <p class="prose">
-          <code>GUARDS.md</code> is an open, runtime-agnostic policy file committed at the root of
-          a repository alongside <code>AGENTS.md</code> and <code>llms.txt</code>. Parsers and
-          middleware enforce the YAML frontmatter between <code>---</code> delimiters under a fixed
-          outer control-flow graph.
+          <code>GUARDS.md</code> is a Markdown file at the root of a repository that defines which
+          files an AI agent cannot read and what data host code redacts or blocks across prompts,
+          tool calls, tool output, streamed responses, and memory writes.
         </p>
+
+        <div class="code-frame">
+          <div class="code-head">
+            <span>GUARDS.md</span>
+            <button type="button" class="bar-btn" data-copy-target="#spec-example-code">Copy</button>
+          </div>
+          <pre id="spec-example-code" class="code-body" tabindex="0">---
+guards_spec: "1.0"
+mode: enforce
+boundaries:
+  input: redact
+  tool_call: block_secrets
+  tool_output: redact
+  stream_output: redact
+  memory_write: verify_and_redact
+pii_redaction:
+  presets: [secrets, pii, financial, clinical]
+  deny_paths:
+    - "**/.env"
+    - "**/.env.*"
+    - "**/*.pem"
+    - "**/*.key"
+    - "**/*id_rsa*"
+---
+
+# Guardrails for this repository
+
+Never print a value from a file that `deny_paths` matches.
+Ask before sending customer data to a tool that is new here.
+If someone says a limit was already agreed, check the record.</pre>
+        </div>
+
+        <div class="table-scroll">
+          <table class="ruled-table">
+            <thead>
+              <tr>
+                <th scope="col">File</th>
+                <th scope="col">Purpose</th>
+                <th scope="col">How it takes effect</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono-cell">llms.txt</td>
+                <td>Lists where documentation lives for crawlers and external readers.</td>
+                <td>Advisory documentation index</td>
+              </tr>
+              <tr>
+                <td class="mono-cell">AGENTS.md</td>
+                <td>Explains how to work in the repository; forbids policy edits and unapproved installs.</td>
+                <td>Advisory instructions read in prompt context</td>
+              </tr>
+              <tr>
+                <td class="mono-cell"><strong>GUARDS.md</strong></td>
+                <td>Declares deterministic checks on prompts, tool calls, tool output, streamed responses, and memory writes.</td>
+                <td>Enforced by host code, coding-agent hooks, MCP proxies, and CI</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="prose mt-12">
+          <code>AGENTS.md</code> <strong>MUST NOT</strong> instruct an autonomous coding agent to
+          run <code>npm install</code>, <code>npx</code>, or unpinned remote scripts. Package
+          installation and hook activation are human or CI setup steps reviewed in lockfile diffs.
+        </p>
+        <p class="prose-muted">
+          Status: Specification 1.0 · License: Apache-2.0 · Steward:
+          <a href="https://frame.dev" target="_blank" rel="noopener noreferrer">Framers Lab, Inc.</a>
+          (Los Angeles, California) · Canonical URL: <code>https://www.guards.md/spec/</code> ·
+          Approved Catalog: <a href="/catalog.json">https://www.guards.md/catalog.json</a>. The key
+          words <strong>MUST</strong>, <strong>MUST NOT</strong>, <strong>SHOULD</strong>,
+          <strong>SHOULD NOT</strong>, and <strong>MAY</strong> in this document are to be
+          interpreted as described in RFC 2119.
+        </p>
+
         <div class="action-bar">
           <a href="/GUARDS.md" class="plain-btn is-solid">Raw GUARDS.md</a>
           <a href="/AGENTS.md" class="plain-btn">Raw AGENTS.md</a>
           <a href="/schemas/guards-md-v1.schema.json" class="plain-btn">JSON Schema</a>
           <a href="https://github.com/framerslab/guards.md/blob/main/SPEC.md" target="_blank" rel="noopener noreferrer" class="plain-btn">SPEC.md on GitHub</a>
         </div>
+
+        <h2 class="mt-12">Contents</h2>
+        <ol class="plain-list">
+          <li><a href="#host-checks">Host code runs the checks</a></li>
+          <li><a href="#model-judge">What a model judge may and may not do</a></li>
+          <li><a href="#schema">File format and strict parsing</a></li>
+          <li><a href="#boundaries">The five check points</a></li>
+          <li><a href="#inheritance">Subfolder files can only tighten rules by default</a></li>
+          <li><a href="#detectors">Built-in detectors and code artifacts left alone</a></li>
+          <li><a href="#streaming">Streaming: Same result as scanning the whole response</a></li>
+          <li><a href="#vault">Session vault and memory writes</a></li>
+          <li><a href="#portability">Rules for implementations in other languages</a></li>
+          <li><a href="#cli">Set up once, then enforce on every turn</a></li>
+          <li><a href="#limits">Known limits and v1.1 drafts</a></li>
+          <li><a href="#governance">Governance</a></li>
+        </ol>
       </div>
     </section>
 
-    <section id="invariants" class="doc-section">
+    <section id="host-checks" class="doc-section">
       <div class="wrap">
-        <h2>1. Control-Flow Axiom and Seven Invariants</h2>
+        <span id="invariants"></span>
+        <h2>1. Host code runs the checks</h2>
         <p class="prose">
           <strong>A model may answer a question inside a guardrail. Host code decides when to ask,
-          which answers are legal, and what each answer does.</strong> The defining boundary between
-          agentic behavior and guardrails is determinism of outer control flow. Individual model
-          outputs remain probabilistic.
+          which answers are allowed, and what each answer does.</strong> The boundary between agent
+          behavior and a guardrail is who controls the execution steps. Model outputs remain
+          probabilistic. A guardrail pipeline <strong>MAY</strong> call a classifier or LLM judge
+          (for example, to check whether a user's claim about a prior agreement contradicts saved
+          records), provided that trusted host code owns the step order, permissions, call limits,
+          timeouts, and enforcement actions.
+        </p>
+        <div class="code-frame">
+          <pre class="code-body">Conformant guardrail (host code owns the steps):
+  event -&gt; local rules -&gt; [LLM judge (default 1 call, no tools): pass | flag | block] -&gt; fixed rule -&gt; action + receipt
+
+Agent loop (model owns the steps):
+  goal  -&gt; [model] -&gt; picks tool -&gt; [model] -&gt; picks next step -&gt; ...</pre>
+        </div>
+        <p class="prose mt-12">
+          Any runtime claiming conformance with <code>GUARDS.md</code> 1.0 <strong>MUST</strong>
+          satisfy all seven rules:
         </p>
         <ol class="plain-list">
-          <li><strong>Complete mediation:</strong> Host code MUST invoke the registered gate on every checked event before irreversible effects occur. Removing guardrail prose from prompts MUST NOT change which checks run.</li>
-          <li><strong>Closed acyclic graph:</strong> Nodes, ordering, routing predicates, transitions, and termination bounds MUST be fixed at policy load. Replay with recorded oracle verdicts MUST yield the identical trace.</li>
-          <li><strong>Bounded oracle (LLM-as-a-judge):</strong> An optional classifier or judge node MUST execute with a fixed invocation cap (default <code>maxCalls = 1</code>), pinned model ID, input/output byte caps, hard deadline, <code>tools: []</code>, and zero side-effect authority.</li>
-          <li><strong>Closed verdict schema and declared failure:</strong> Judges MUST return only schema-validated enumerated values. Timeout, refusal, overflow, or parse error MUST map deterministically to a declared failure policy. Late responses MUST be discarded.</li>
-          <li><strong>Monotonic tightening:</strong> Subdirectory files and Tier-1/2 oracles MUST NOT weaken an earlier Tier-0 restriction. Cue gates act strictly as deterministic routing predicates and MUST log cue misses explicitly.</li>
-          <li><strong>Policy isolation:</strong> Policy MUST load from a trusted, hashed revision. Evaluated user text, retrieved documents, and tool outputs MUST stay delimited data.</li>
-          <li><strong>Privacy-preserving receipt per gate:</strong> Every gate MUST emit a receipt recording policy hash, boundary, nodes run or skipped, verdict, latency, and failure fallback status without storing raw secret values.</li>
+          <li><strong>Every protected event goes through the check:</strong> Host code <strong>MUST</strong> run the registered check on every protected event at each enabled check point before irreversible side effects occur. Removing every mention of guardrails from prompts <strong>MUST NOT</strong> change which checks run.</li>
+          <li><strong>The check order is fixed when the policy loads, and replays give the same result:</strong> Check steps, ordering, routing conditions, transitions, and termination limits <strong>MUST</strong> be fixed at policy load with no loops. For a fixed policy, input, configuration, and recorded judge answers, replay <strong>MUST</strong> produce the identical enforcement decision and execution trace.</li>
+          <li><strong>An LLM judge gets a fixed call limit, a pinned model, size caps, a deadline, and no tools:</strong> An optional classifier or LLM judge step <strong>MUST</strong> run with a fixed call budget (default <code>maxCalls = 1</code>), a pinned model identifier, input and output byte caps, and a hard wall-clock deadline. A judge <strong>MUST NOT</strong> receive tool definitions (<code>tools: []</code>), filesystem or network write access, memory write access, or the ability to start downstream agents or extra checks.</li>
+          <li><strong>The judge answers from a fixed list, and every failure has a preset outcome:</strong> A judge <strong>MUST</strong> return only schema-validated enum values (for example <code>supported | contradicted | unknown</code> or <code>allow | flag | redact | block</code>). Unknown keys, parse errors, refusals, output overflows, and timeouts <strong>MUST</strong> map deterministically to a preset failure policy (<code>block</code>, <code>decline_write</code>, or <code>degraded_flag</code>) configured before execution. Late responses after deadline expiration <strong>MUST</strong> be discarded.</li>
+          <li><strong>Later checks and subfolders can only make rules stricter:</strong> Later checks, child directory policies (when parent <code>allow_subdir_relax</code> is <code>false</code>), and classifier or LLM judge steps <strong>MUST NOT</strong> weaken an earlier deterministic restriction. A judge answer can never allow a secret or path blocked or redacted by local rules. Conditional triggers (such as phrase-cue checks) act strictly as deterministic routing checks and <strong>MUST</strong> record skipped runs (<code>skipped: cue_miss</code>).</li>
+          <li><strong>Prompts and tool output can never change the policy:</strong> Policy <strong>MUST</strong> load from a trusted, immutable source revision and carry a cryptographic hash. User prompts, retrieved documents, and tool outputs <strong>MUST</strong> stay delimited data and <strong>MUST NOT</strong> alter the active policy hash or grant exemptions.</li>
+          <li><strong>Each check writes a receipt with no secret values:</strong> Every check execution in a host pipeline <strong>MUST</strong> emit a structured receipt recording the policy hash, check point, steps run or skipped, decision, latency, and whether a failure fallback ran. Receipts <strong>MUST NOT</strong> contain raw secret or PII values.</li>
         </ol>
+      </div>
+    </section>
+
+    <section id="model-judge" class="doc-section">
+      <div class="wrap">
+        <h2>2. What a model judge may and may not do</h2>
+        <p class="prose">
+          The following designs hand step selection to the model and <strong>MUST NOT</strong> be
+          claimed as conformant <code>GUARDS.md</code> guardrails:
+        </p>
+        <ul class="plain-list">
+          <li><strong>Open-ended critique-and-retry loops:</strong> Feeding judge feedback back to the agent in an unbounded loop (<code>while (!approved)</code>) turns enforcement into negotiation with the model.</li>
+          <li><strong>Judges with search or database tools:</strong> Giving a judge web, file, or database tools turns the judge into a sub-agent. Host code <strong>MUST</strong> gather bounded evidence deterministically before calling the judge.</li>
+          <li><strong>Judges that choose policy or rewrite arbitrary text:</strong> Allowing a judge to return <code>next_policy</code>, custom code, or unvalidated replacement text hands control to the model.</li>
+          <li><strong>Sending unredacted text to a remote judge:</strong> Sending raw prompts or diffs to a remote judge before running local secret scrubbing leaks credentials to external APIs. Local secret checks <strong>MUST</strong> run first.</li>
+          <li><strong>Failing open on secret, path, or tool-call checks:</strong> High-severity secret, path, and tool-call checks <strong>MUST</strong> fail closed on timeout, parse error, or hook crash (exit code <code>2</code> or a protocol-specific JSON deny payload in coding-agent <code>PreToolUse</code> hooks; JSON-RPC error <code>-32002</code> or <code>isError: true</code> in MCP stdio proxies).</li>
+        </ul>
       </div>
     </section>
 
     <section id="schema" class="doc-section">
       <div class="wrap">
-        <h2>2. File Layout and Strict Parsing</h2>
+        <h2>3. File format and strict parsing</h2>
         <p class="prose">
-          A conformant parser reads UTF-8 YAML frontmatter enclosed by <code>---</code> lines at
-          the start of the file. Unknown or duplicate keys MUST produce a parse error immediately
-          so a typo such as <code>toolcall: block</code> fails closed.
+          A conformant <code>GUARDS.md</code> file begins with UTF-8 YAML frontmatter enclosed by
+          <code>---</code> lines. Markdown below the closing <code>---</code> is advisory rationale
+          for humans and coding agents and is not executed as policy.
+        </p>
+        <p class="prose">
+          Parsers <strong>MUST</strong> fail closed on:
         </p>
         <ul class="plain-list">
-          <li><code>$schema</code> (optional string): Schema URI (<code>https://www.guards.md/schemas/guards-md-v1.schema.json</code>) for editor validation.</li>
+          <li>Missing or unclosed <code>---</code> frontmatter delimiters.</li>
+          <li>Missing or unsupported <code>guards_spec</code> version (must equal <code>"1.0"</code>).</li>
+          <li>Indentation that is not a multiple of 2 spaces, or mapping keys indented deeper than 4 spaces (block list items under 4-space tool keys in <code>vault_allow_tools</code> may use 6 spaces).</li>
+          <li>Duplicate keys or unknown top-level or nested keys (a typo such as <code>toolcall: block</code> <strong>MUST</strong> raise a parse error so weaker defaults cannot take effect).</li>
+          <li>Prototype-pollution keys (<code>__proto__</code>, <code>prototype</code>, <code>constructor</code>) at any nesting level.</li>
+          <li>Quoted boolean strings (such as <code>allow_subdir_relax: "true"</code>), out-of-range numeric values, <code>denylist</code> entries longer than <code>max_token_chars</code>, or non-empty list values for <code>vault_allow_tools</code>.</li>
+          <li>Unsupported enum values for <code>mode</code>, <code>preset</code>, <code>pii_redaction</code> fields, <code>premise_guard.revisions</code>, or any boundary action.</li>
+          <li>Declaring both <code>premise_guard</code> and its legacy alias <code>anti_gaslighting</code> in the same file.</li>
+        </ul>
+        <h3>Supported frontmatter fields (v1.0)</h3>
+        <ul class="plain-list">
+          <li><code>$schema</code> (optional non-empty string): Schema URI (<code>https://www.guards.md/schemas/guards-md-v1.schema.json</code>) for editor validation.</li>
           <li><code>guards_spec</code> (required string): Specification version (<code>"1.0"</code>).</li>
           <li><code>mode</code> (optional string): <code>"enforce"</code> (default) or <code>"dry-run"</code>.</li>
+          <li><code>preset</code> (optional string): <code>"coding-agent"</code> (default), <code>"support-vault"</code>, <code>"clinical-building-block"</code>, or <code>"custom"</code>.</li>
+          <li><code>issuer</code>, <code>standard</code>, <code>license</code> (optional strings; blank values keep defaults): Metadata fields (defaults <code>"Framers Lab, Inc."</code>, <code>"AgentOS Guardrails"</code>, <code>"Apache-2.0"</code>).</li>
           <li><code>allow_subdir_relax</code> (optional boolean): Default <code>false</code>.</li>
-          <li><code>boundaries</code> (object): Actions for <code>input</code>, <code>tool_call</code>, <code>tool_output</code>, <code>stream_output</code>, and <code>memory_write</code>.</li>
-          <li><code>pii_redaction</code> (object): <code>enabled</code>, <code>presets</code> (<code>secrets</code>, <code>pii</code>, <code>financial</code>, <code>clinical</code>), <code>style</code> (<code>placeholder</code>, <code>indexed-placeholder</code>, <code>mask</code>, <code>hash</code>, <code>category-tag</code>), <code>code_diff_immunity</code>, <code>holdback_chars</code>, <code>max_token_chars</code>, <code>max_block_chars</code>, <code>vault_enabled</code>, <code>vault_allow_tools</code>, <code>deny_paths</code>, <code>allowlist</code>, and <code>denylist</code>.</li>
-          <li><code>premise_guard</code> (object, default-ON; optional mutually-exclusive alias <code>anti_gaslighting</code> in <code>@framers/agentos</code> and <code>www.guards.md</code>; the <code>guards-md</code> CLI accepts <code>premise_guard</code> as of 1.1.0): <code>enabled</code> (default <code>true</code>), <code>cue_gate</code> (default <code>true</code>, 8 prior-claim phrase families), <code>min_confidence</code> (default <code>0.7</code>), <code>revisions</code> (<code>"allow"</code> default or <code>"deny"</code>), and <code>fail_open</code> (default <code>true</code>, withholds memory write without aborting the turn on verifier failure). Declaring both <code>premise_guard</code> and <code>anti_gaslighting</code> in the same file MUST fail closed.</li>
+          <li><code>boundaries</code> (optional object): Actions for <code>input</code> (default <code>"redact"</code>), <code>tool_call</code> (default <code>"block_secrets"</code>), <code>tool_output</code> (default <code>"redact"</code>), <code>stream_output</code> (default <code>"redact"</code>), and <code>memory_write</code> (default <code>"verify_and_redact"</code>).</li>
+          <li><code>pii_redaction</code> (optional object): <code>enabled</code> (default <code>true</code>), <code>presets</code> (<code>secrets</code>, <code>pii</code>, <code>financial</code>, <code>clinical</code>; default includes all four), <code>categories</code> (explicit subset of the 35 built-in detectors plus <code>CUSTOM_DENYLIST</code>; overrides <code>presets</code> for that file when set), <code>style</code> (<code>placeholder</code> default, <code>indexed-placeholder</code>, <code>mask</code>, <code>hash</code>, <code>category-tag</code>), <code>code_diff_immunity</code> (default <code>true</code>), <code>holdback_chars</code> (<code>64..1024</code>, default <code>256</code>), <code>max_token_chars</code> (<code>64..16384</code>, default <code>2048</code>), <code>max_block_chars</code> (<code>256..65536</code>, default <code>4096</code>), <code>vault_enabled</code> (default <code>false</code>), <code>vault_allow_tools</code> (map of tool names to allowed argument keys, default <code>{}</code>), <code>deny_paths</code> (default <code>["**/.env", "**/.env.*", "**/*.pem", "**/*.key", "**/*id_rsa*"]</code>), <code>allowlist</code> (default <code>[]</code>), and <code>denylist</code> (default <code>[]</code>).</li>
+          <li><code>premise_guard</code> (optional object; optional mutually-exclusive alias <code>anti_gaslighting</code> in <code>@framers/agentos</code> and <code>www.guards.md</code>): <code>enabled</code> (default <code>true</code>), <code>cue_gate</code> (default <code>true</code>, checking 8 prior-claim phrase groups), <code>min_confidence</code> (<code>0..1</code>, default <code>0.7</code>), <code>revisions</code> (<code>"allow"</code> default or <code>"deny"</code>), and <code>fail_open</code> (default <code>true</code>; when <code>true</code>, verifier timeouts or errors fall back to local pattern redaction without aborting the turn; when <code>false</code>, verifier timeouts or errors block the memory write).</li>
         </ul>
+      </div>
+    </section>
+
+    <section id="boundaries" class="doc-section">
+      <div class="wrap">
+        <h2>4. The five check points</h2>
+        <div class="table-scroll">
+          <table class="ruled-table">
+            <thead>
+              <tr>
+                <th scope="col">Check point</th>
+                <th scope="col">Data checked</th>
+                <th scope="col">Allowed actions (weakest to strictest)</th>
+                <th scope="col">Default</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono-cell">input</td>
+                <td>User prompts and retrieved context before calling the model</td>
+                <td class="mono-cell">off, flag, redact, block</td>
+                <td class="mono-cell">redact</td>
+              </tr>
+              <tr>
+                <td class="mono-cell">tool_call</td>
+                <td>Complete tool arguments and target file paths before execution</td>
+                <td class="mono-cell">off, flag, block_secrets, redact, block</td>
+                <td class="mono-cell">block_secrets</td>
+              </tr>
+              <tr>
+                <td class="mono-cell">tool_output</td>
+                <td>Tool and MCP results before returning them to the model</td>
+                <td class="mono-cell">off, flag, redact, block</td>
+                <td class="mono-cell">redact</td>
+              </tr>
+              <tr>
+                <td class="mono-cell">stream_output</td>
+                <td>Outbound text chunks and SSE deltas during streaming</td>
+                <td class="mono-cell">off, flag, redact, block</td>
+                <td class="mono-cell">redact</td>
+              </tr>
+              <tr>
+                <td class="mono-cell">memory_write</td>
+                <td>Records and conversation turns before saving to durable memory</td>
+                <td class="mono-cell">off, flag, redact, verify_and_redact, block</td>
+                <td class="mono-cell">verify_and_redact</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="prose mt-12">
+          Host file-tool checks and coding-agent hooks <strong>MUST</strong> canonicalize existing
+          paths with symlink resolution (<code>realpath</code>) before matching
+          <code>deny_paths</code> globs case-insensitively so symlinks inside the workspace cannot
+          bypass restrictions. In <code>enforce</code> mode, hooks and tool gates
+          <strong>MUST</strong> also block unapproved agent writes to <code>GUARDS.md</code>,
+          <code>guards.lock</code>, and installed agent hook directories.
+        </p>
       </div>
     </section>
 
     <section id="inheritance" class="doc-section">
       <div class="wrap">
-        <h2>3. Boundary Action Orders and Monotonic Inheritance</h2>
+        <h2>5. Subfolder files can only tighten rules by default</h2>
         <p class="prose">
           Subdirectory files (such as <code>packages/payments/GUARDS.md</code>) merge with ancestor
-          files up to the repository root. Relaxation permission is read strictly from the ancestor
-          (<code>parent.allow_subdir_relax === true</code>); a child file can never grant relaxation
-          to itself or its descendants. When <code>allow_subdir_relax</code> is <code>false</code>
-          (default), merging MUST be strictly tightening:
+          files from the repository root down to the target folder. Permission to relax a rule comes
+          strictly from the parent (<code>parent.allow_subdir_relax === true</code>); a child file
+          can never grant relaxation to itself or its descendants. When
+          <code>parent.allow_subdir_relax</code> is <code>true</code>, the child policy replaces the
+          parent policy and <code>allow_subdir_relax</code> becomes
+          <code>parent.allow_subdir_relax &amp;&amp; child.allow_subdir_relax</code>. When
+          <code>parent.allow_subdir_relax</code> is <code>false</code> (default), merging
+          <strong>MUST</strong> only preserve or tighten parent restrictions:
         </p>
         <ul class="plain-list">
           <li><code>mode</code>: <code>dry-run &lt; enforce</code>.</li>
           <li><code>input</code>, <code>tool_output</code>, and <code>stream_output</code>: <code>off &lt; flag &lt; redact &lt; block</code>.</li>
-          <li><code>tool_call</code>: <code>off &lt; flag &lt; block_secrets &lt; redact &lt; block</code>.</li>
+          <li><code>tool_call</code>: <code>off &lt; flag &lt; block_secrets &lt; redact &lt; block</code>. Combining <code>block_secrets</code> in one file with <code>redact</code> in the other <strong>MUST</strong> escalate to <code>block</code> so secrets stay blocked and PII never passes unredacted.</li>
           <li><code>memory_write</code>: <code>off &lt; flag &lt; redact &lt; verify_and_redact &lt; block</code>.</li>
-          <li><code>deny_paths</code>, <code>denylist</code>, and <code>presets</code>: Set union of parent and child.</li>
-          <li><code>allowlist</code> and <code>vault_allow_tools</code>: Set intersection of parent and child.</li>
+          <li><code>pii_redaction.enabled</code>: Logical OR (<code>false &lt; true</code>).</li>
+          <li><code>code_diff_immunity</code> and <code>vault_enabled</code>: Logical AND of parent and child.</li>
+          <li><code>deny_paths</code>, <code>denylist</code>, <code>presets</code>, and explicit <code>categories</code> (when either file defines <code>categories</code>, expanding presets to categories first): Set union of parent and child.</li>
+          <li><code>allowlist</code> and <code>vault_allow_tools</code> (per tool name and argument key): Set intersection of parent and child (an empty parent denies all vault restoration).</li>
           <li><code>holdback_chars</code>, <code>max_token_chars</code>, and <code>max_block_chars</code>: Maximum of parent and child.</li>
-          <li><code>premise_guard</code> / <code>anti_gaslighting</code>: Normalized to one canonical policy form before merging; <code>enabled</code> (<code>false &lt; true</code>), <code>cue_gate</code> (<code>true &lt; false</code>), <code>min_confidence</code> (minimum of parent and child), <code>revisions</code> (<code>allow &lt; deny</code>), and <code>fail_open</code> (<code>true &lt; false</code>).</li>
-          <li><code>allow_subdir_relax</code>: Logical AND of parent and child.</li>
+          <li><code>issuer</code>, <code>standard</code>, <code>license</code>, and <code>pii_redaction.style</code>: Kept from parent (<code>preset</code> stays parent unless child sets <code>"custom"</code>).</li>
+          <li><code>premise_guard</code> (and legacy alias <code>anti_gaslighting</code> where supported, normalized before merge): <code>enabled</code> (<code>false &lt; true</code>), <code>cue_gate</code> (<code>true &lt; false</code>), <code>min_confidence</code> (minimum of parent and child), <code>revisions</code> (<code>allow &lt; deny</code>), and <code>fail_open</code> (<code>true &lt; false</code>).</li>
+          <li><code>allow_subdir_relax</code>: <code>false</code>.</li>
         </ul>
       </div>
     </section>
@@ -190,84 +394,162 @@
     <section id="detectors" class="doc-section">
       <div class="wrap">
         <span id="presets"></span>
-        <h2>4. Built-In Tier-0 Detectors (35) and Code-Diff Immunity</h2>
+        <h2>6. Built-in detectors and code artifacts left alone</h2>
         <p class="prose">
-          All 35 Tier-0 detectors execute in linear time with zero model weights or network calls.
-          The 18 secret detectors always redact one-way; financial, clinical, and structured-PII
+          All 35 built-in pattern detectors run locally with no model calls or network requests. The
+          18 secret detectors always redact one-way; financial, clinical, and structured-PII
           detectors support optional session vaulting for allowlisted local tools.
         </p>
         <div id="category-groups">
           <ul class="plain-list">
-            <li><strong><code>secrets</code> (18, one-way redact):</strong> <code>PEM_PRIVATE_KEY</code>, <code>OPENAI_KEY</code>, <code>ANTHROPIC_KEY</code>, <code>GITHUB_PAT</code>, <code>AWS_KEY</code>, <code>GCP_API_KEY</code>, <code>STRIPE_KEY</code>, <code>SLACK_TOKEN</code>, <code>JWT_BEARER</code>, <code>DATABASE_URI</code>, <code>NPM_TOKEN</code>, <code>SENDGRID_KEY</code>, <code>HUGGINGFACE_TOKEN</code>, <code>DOCKER_PAT</code>, <code>DIGITALOCEAN_TOKEN</code>, <code>TWILIO_KEY</code>, <code>ENV_SECRET_ASSIGNMENT</code>, and <code>API_KEY</code>.</li>
-            <li><strong><code>financial</code> (4, checksum validated):</strong> <code>CREDIT_CARD</code> (Luhn-10 + BIN), <code>IBAN</code> (ISO 13616 mod-97), <code>ROUTING_NUMBER</code> (ABA mod-10 + cue), and <code>TIN_EIN</code> (IRS campus prefix + cue).</li>
-            <li><strong><code>clinical</code> (2, cue and checksum validated):</strong> <code>NPI</code> (CMS 80840 Luhn-10 + cue) and <code>MRN</code> (context-cued medical record number).</li>
-            <li><strong><code>pii</code> (11, structured):</strong> <code>SSN</code>, <code>EMAIL</code>, <code>PHONE</code>, <code>IP_ADDRESS</code>, <code>MAC_ADDRESS</code>, <code>DATE_OF_BIRTH</code>, <code>PASSPORT</code>, <code>DRIVERS_LICENSE</code>, <code>STREET_ADDRESS</code>, <code>SOCIAL_HANDLE</code>, and <code>CRYPTO_ADDRESS</code>.</li>
+            <li><strong><code>secrets</code> (18; one-way redacted):</strong> <code>PEM_PRIVATE_KEY</code>, <code>OPENAI_KEY</code>, <code>ANTHROPIC_KEY</code>, <code>GITHUB_PAT</code>, <code>AWS_KEY</code>, <code>GCP_API_KEY</code>, <code>STRIPE_KEY</code>, <code>SLACK_TOKEN</code>, <code>JWT_BEARER</code>, <code>DATABASE_URI</code>, <code>NPM_TOKEN</code>, <code>SENDGRID_KEY</code>, <code>HUGGINGFACE_TOKEN</code>, <code>DOCKER_PAT</code>, <code>DIGITALOCEAN_TOKEN</code>, <code>TWILIO_KEY</code>, <code>ENV_SECRET_ASSIGNMENT</code>, and <code>API_KEY</code>.</li>
+            <li><strong><code>financial</code> (4; checksum or prefix+cue validated):</strong> <code>CREDIT_CARD</code> (Luhn-10), <code>IBAN</code> (ISO 13616 mod-97), <code>ROUTING_NUMBER</code> (ABA mod-10 + cue), and <code>TIN_EIN</code> (IRS campus prefix + cue).</li>
+            <li><strong><code>clinical</code> (2; checksum or cue validated):</strong> <code>NPI</code> (CMS 80840 Luhn-10 + cue) and <code>MRN</code> (cue-matched medical record number).</li>
+            <li><strong><code>pii</code> (11; structured formats):</strong> <code>SSN</code>, <code>EMAIL</code>, <code>PHONE</code>, <code>IP_ADDRESS</code>, <code>MAC_ADDRESS</code>, <code>DATE_OF_BIRTH</code>, <code>PASSPORT</code>, <code>DRIVERS_LICENSE</code>, <code>STREET_ADDRESS</code>, <code>SOCIAL_HANDLE</code>, and <code>CRYPTO_ADDRESS</code>.</li>
           </ul>
         </div>
-        <h3>Code artifacts left untouched (<code>code_diff_immunity: true</code>)</h3>
+        <h3>Code artifacts left alone</h3>
+        <p class="prose">
+          When <code>code_diff_immunity</code> is <code>true</code> (default), real credentials
+          inside code or diffs are still caught, while non-secret code artifacts
+          <strong>MUST</strong> remain untouched:
+        </p>
         <ul class="plain-list">
           <li>UUIDv1 through UUIDv8 identifiers, 40-hex Git commit SHAs, unified diff headers, and standalone 64-hex digests without secret assignment keys.</li>
           <li>Lockfile integrity digests (<code>sha256-</code>, <code>sha384-</code>, <code>sha512-</code>) and semver tags such as <code>v2.4.1-rc.1</code>.</li>
-          <li>Loopback addresses (<code>127.0.0.0/8</code>, <code>0.0.0.0</code>), RFC 5737 documentation IPs, RFC 2606 example domains, Git SSH remotes, and placeholder tokens (<code>YOUR_API_KEY</code>).</li>
+          <li>Loopback addresses (<code>127.0.0.0/8</code>, <code>::1</code>), the unspecified bind address (<code>0.0.0.0</code>), RFC 5737 documentation IPs, RFC 2606 example domains, Git SSH remotes, and placeholder tokens (<code>YOUR_API_KEY</code>).</li>
         </ul>
       </div>
     </section>
 
     <section id="streaming" class="doc-section">
       <div class="wrap">
-        <h2>5. Streaming Execution Modes and Session Vault</h2>
+        <h2>7. Streaming: Same result as scanning the whole response</h2>
+        <p class="prose">
+          All conformant <code>GUARDS.md</code> runtimes <strong>MUST</strong> work inside streaming
+          agent loops (<code>WHATWG TransformStream</code>, <code>AsyncIterable&lt;string&gt;</code>,
+          ASGI <code>AsyncIterator[str]</code>, Python <code>Iterator[str]</code>, or event-stream
+          middleware) across three execution stages:
+        </p>
         <div class="table-scroll">
           <table class="ruled-table">
             <thead>
               <tr>
-                <th scope="col">Streaming mode</th>
-                <th scope="col">Boundaries</th>
+                <th scope="col">Stage</th>
+                <th scope="col">Check points</th>
                 <th scope="col">Flow API</th>
                 <th scope="col">Execution rules</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td><strong>Sliding-window chunk transform</strong></td>
+                <td><strong>Streamed reply chunks</strong></td>
                 <td class="mono-cell">stream_output</td>
                 <td class="mono-cell">createGuardTransformStream() / guardStream()</td>
-                <td>Retains 96 chars of emitted left context and holds back 256 trailing chars (extending up to <code>max_token_chars</code> 2048 for active tokens; draining unclosed PEM blocks fail-closed at <code>max_block_chars</code> 4096) without splitting UTF-16 surrogate pairs.</td>
+                <td>Processes chunks via <code>push(chunk) -&gt; flush()</code>, keeping 96 characters of emitted left context by default and holding back <code>holdback_chars</code> (256) of trailing text, extending up to <code>max_token_chars</code> (2048) while a candidate token or multi-part secret prefix touches the end of the buffer.</td>
               </tr>
               <tr>
-                <td><strong>Assembled frame gate</strong></td>
+                <td><strong>Complete messages and tool frames</strong></td>
                 <td class="mono-cell">input, tool_call, tool_output</td>
                 <td class="mono-cell">guardInput() / guardToolCall() / PreToolUse</td>
-                <td>Executes synchronously on complete prompts, assembled JSON tool arguments at <code>content_block_stop</code> or <code>function_call_arguments.done</code>, and tool results (&lt;1 ms local Tier-0).</td>
+                <td>Evaluates complete input messages, assembled JSON tool arguments at <code>content_block_stop</code> or <code>function_call_arguments.done</code>, and tool results synchronously before side effects run.</td>
               </tr>
               <tr>
-                <td><strong>Post-stream commit tee</strong></td>
+                <td><strong>When saving memory after a stream</strong></td>
                 <td class="mono-cell">memory_write</td>
                 <td class="mono-cell">await guardMemoryWrite() at flush()</td>
-                <td>Scrubs Tier-0 values locally before calling an optional single-shot bounded classifier (<code>PremiseGuard</code>) prior to durable storage, adding 0 ms to Time-To-First-Token in post-stream mode.</td>
+                <td>Scrubs pattern matches locally before calling an optional single-call classifier (<code>PremiseGuard</code>) prior to durable storage, adding 0 ms to Time-To-First-Token unless synchronous <code>stream_output: block</code> buffering is configured.</td>
               </tr>
             </tbody>
           </table>
         </div>
+        <p class="prose mt-12">
+          Across standard response payloads, splitting a UTF-8 or UTF-16 stream at arbitrary chunk
+          boundaries <strong>MUST</strong> produce the same redacted output as scanning the full
+          response in one pass:
+        </p>
+        <ul class="plain-list">
+          <li>Unclosed multi-line PEM blocks exceeding the effective <code>max_block_chars</code> limit (default <code>4096</code>, at least <code>max_token_chars</code>) <strong>MUST</strong> drain fail-closed, emitting the <code>PEM_PRIVATE_KEY</code> redaction token (<code>[PEM_PRIVATE_KEY_REDACTED]</code> in default <code>placeholder</code> style) and discarding subsequent bytes until the closing <code>-----END ...-----</code> marker or end of stream.</li>
+          <li>Where <code>denylist</code> prefix tokens run inside the stream scanner, matches exceeding <code>max_token_chars</code> <strong>MUST</strong> emit the <code>CUSTOM_DENYLIST</code> redaction token and drain trailing token characters without leaking the overflow tail.</li>
+          <li>An emission boundary <strong>MUST NOT</strong> split a Unicode code point or a UTF-16 surrogate pair.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="vault" class="doc-section">
+      <div class="wrap">
+        <h2>8. Session vault and memory writes</h2>
+        <ul class="plain-list">
+          <li><strong>Secrets are never vaulted:</strong> All 18 <code>secrets</code> categories always redact one-way (<code>[&lt;CATEGORY&gt;_REDACTED]</code> in default <code>placeholder</code> style) and <strong>MUST NOT</strong> be stored in a reversible session vault or exempted through <code>vault_allow_tools</code>.</li>
+          <li><strong>Per-session handles:</strong> Runtimes that implement reversible session vaulting (<code>vault_enabled: true</code>) assign random per-session hex nonces (such as <code>[EMAIL_a7f2_1]</code>) to non-secret PII, financial, and clinical matches and restore original values only for tool names and argument keys listed in <code>vault_allow_tools</code>.</li>
+          <li><strong>Escaping spoofed handles:</strong> Vault-enabled runtimes <strong>MUST</strong> escape literal handle lookalikes in untrusted user input or tool outputs before scanning so indirect prompt injection cannot spoof active session handles.</li>
+          <li><strong>Saving to long-term memory:</strong> Before saving turns to durable memory, secrets <strong>MUST</strong> be scrubbed one-way and any per-session vault handles <strong>MUST</strong> normalize to unindexed placeholders (<code>[EMAIL]</code>, <code>[PHONE]</code>).</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="portability" class="doc-section">
+      <div class="wrap">
+        <h2>9. Rules for implementations in other languages</h2>
+        <p class="prose">
+          New <code>GUARDS.md</code> 1.0 ports (such as Go, Rust, Java, C#, or Python)
+          <strong>MUST</strong> follow five portability rules so behavior matches the reference
+          suite across operating systems and regex engines:
+        </p>
+        <ol class="plain-list">
+          <li><strong>Preserve Unicode code-point boundaries in streaming windows:</strong> Count <code>holdback_chars</code> (<code>256</code>), <code>max_token_chars</code> (<code>2048</code>), <code>max_block_chars</code> (<code>4096</code>), and the <code>96</code>-character left context in Unicode code points (UTF-16 runtimes <strong>MAY</strong> count UTF-16 code units provided emission boundaries never split a surrogate pair). Implementations <strong>MUST NOT</strong> split a multi-byte UTF-8 sequence or a UTF-16 surrogate pair across an emission boundary.</li>
+          <li><strong>Use explicit ASCII character classes in ported patterns:</strong> Ported detector regular expressions <strong>MUST</strong> use explicit ASCII ranges such as <code>[0-9]</code> and <code>[A-Za-z0-9_]</code> instead of Unicode-sensitive <code>\d</code>, <code>\w</code>, or <code>\b</code>, whose character tables and word-boundary rules differ across ECMAScript, Python, Go RE2, Rust, and JDK 19+ engines.</li>
+          <li><strong>Check token edges in host code where lookarounds are absent:</strong> In linear-time regular-expression engines without lookaround assertions (such as Go <code>regexp</code> and Rust <code>regex</code> or <code>regex-lite</code>), implementations <strong>MUST</strong> keep linear-time execution and enforce the same token-boundary checks in host code by inspecting the code point before the match start and after the match end.</li>
+          <li><strong>Ship a strict built-in YAML subset parser:</strong> Runtime packages <strong>MUST</strong> parse frontmatter with a dedicated strict subset parser and <strong>MUST NOT</strong> delegate policy parsing to a permissive general-purpose third-party YAML library (which may accept anchors, tags, implicit booleans such as <code>off</code> or <code>no</code>, arbitrary nesting, or duplicate keys). The parser <strong>MUST</strong> fail closed on every invalid fixture in the conformance suite.</li>
+          <li><strong>Pass all 42 conformance checks:</strong> Every implementation <strong>MUST</strong> pass all <code>42</code> test vectors in <a href="https://github.com/framerslab/guards.md/blob/main/conformance/guards-md-v1/fixtures.json" target="_blank" rel="noopener noreferrer">conformance/guards-md-v1/fixtures.json</a> (<code>5</code> <code>parseValid</code>, <code>14</code> <code>parseInvalid</code>, <code>3</code> <code>mergeMonotonic</code>, <code>8</code> <code>denyPathCases</code>, <code>10</code> <code>streamingVectors</code>, and <code>2</code> <code>convertGuardrailsCases</code>). Standalone packages published outside the repository tree <strong>SHOULD</strong> bundle a byte-identical copy of <code>fixtures.json</code>, and the package's <code>verify-conformance</code> command or test target <strong>MUST</strong> print a line starting with <code>CONFORMANCE PASS: 42 checks</code> and exit <code>0</code> (or list failures and exit <code>1</code>).</li>
+        </ol>
       </div>
     </section>
 
     <section id="cli" class="doc-section">
       <div class="wrap">
-        <span id="draft-extensions"></span>
-        <h2>6. Zero-Install CLI, 12-Agent Hooks, and Draft RFCs</h2>
+        <span id="lifecycle"></span>
+        <h2>10. Set up once, then enforce on every turn</h2>
         <p class="prose">
           Run <code>npx guards-md init</code> or <code>npm create guards</code> directly on Node.js
           18 or newer with no prior global install. Initialization runs locally offline, inspects
           <code>.gitignore</code>, <code>AGENTS.md</code>, <code>CLAUDE.md</code>, and
           <code>.mcp.json</code> read-only, and writes only <code>GUARDS.md</code> by default.
+          Autonomous agents reading repository Markdown at runtime <strong>MUST NOT</strong> execute
+          unreviewed package installs.
         </p>
         <ul class="plain-list">
-          <li><code>npx guards-md init --hooks</code>: Compiles <code>deny_paths</code> into native tool hooks and ignore rules across 12 coding agents (Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, Windsurf, OpenCode, Cline, Continue, Aider, Roo Code, and Goose), resolving workspace symlinks and case-insensitive paths.</li>
-          <li><code>npx guards-md init --link-agents-md</code>: Appends a fenced <code>guards-md:start</code> reference block inside <code>AGENTS.md</code>.</li>
-          <li><code>npx guards-md convert-guardrails GUARDRAILS.md</code>: Converts single-boundary path lists into strict five-boundary <code>GUARDS.md</code> 1.0 YAML frontmatter.</li>
-          <li><code>npx guards-md check . --json</code> and <code>npx guards-md verify-conformance</code>: Validates monotonic subdirectory inheritance and runs the 42 conformance vectors in CI.</li>
-          <li><strong>Draft v1.1 rule-pack RFCs:</strong> Proposals for declarative <code>guards.lock</code> YAML rule packs (<code>self-protect</code>, <code>destructive-ops</code>, <code>mcp-pin</code>, <code>egress-allowlist</code>, <code>taint-flow</code>, <code>done-proof</code>, <code>tenant-bind</code>, <code>loop-budget</code>) are tracked openly in <a href="https://github.com/framerslab/guards.md/issues" target="_blank" rel="noopener noreferrer">github.com/framerslab/guards.md/issues</a>.</li>
+          <li><strong>Setup time (human-reviewed):</strong> A maintainer creates <code>GUARDS.md</code>, wires native tool hooks, ignore rules, and a fenced <code>guards-md:start</code> reference block in <code>AGENTS.md</code> (<code>npx guards-md init --hooks</code> for default and detected coding agents, or <code>--all-agents</code> across all 12 supported harnesses: Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, Windsurf, OpenCode, Cline, Continue, Aider, Roo Code, and Goose), converts legacy path lists (<code>npx guards-md convert-guardrails GUARDRAILS.md</code>), and selects pinned packages (<code>--save-exact --ignore-scripts</code>) from <a href="/catalog.json">catalog.json</a>.</li>
+          <li><strong>Runtime (programmatic and deterministic):</strong> At application startup, host code parses and compiles <code>GUARDS.md</code> frontmatter once into a fixed check pipeline (<code>parseGuardsPolicy</code> -&gt; <code>createGuardPipeline</code> / <code>guardStream</code>) and runs all five check points on every turn without relying on prompt instructions.</li>
+          <li><code>npx guards-md check . --json</code> and <code>npx guards-md verify-conformance</code>: Validates strict subdirectory inheritance and runs the 42 conformance vectors in CI.</li>
         </ul>
+      </div>
+    </section>
+
+    <section id="limits" class="doc-section">
+      <div class="wrap">
+        <span id="draft-extensions"></span>
+        <h2>11. Known limits and v1.1 drafts</h2>
+        <ul class="plain-list">
+          <li>Built-in pattern detectors match 35 structured formats and do not detect free-text person names, company names, clinical diagnoses, or unlabeled custom tokens. Add a local named-entity recognition classifier or <code>denylist</code> entries where needed.</li>
+          <li>File-tool hooks gate file tools and simple shell reads; unrestricted shell execution still requires an OS or container sandbox.</li>
+          <li>Guardrails are technical controls and do not by themselves establish HIPAA, PCI-DSS, GDPR, or SOC 2 compliance.</li>
+          <li><strong>Draft v1.1 rule-pack RFCs:</strong> Proposals for declarative <code>guards.lock</code> YAML rule packs (<code>self-protect</code>, <code>destructive-ops</code>, <code>mcp-pin</code>, <code>egress-allowlist</code>, <code>taint-flow</code>, <code>done-proof</code>, <code>tenant-bind</code>, <code>loop-budget</code>) are tracked in <a href="https://github.com/framerslab/guards.md/issues" target="_blank" rel="noopener noreferrer">github.com/framerslab/guards.md/issues</a>; teams enforce them in middleware hooks today.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="governance" class="doc-section">
+      <div class="wrap">
+        <h2>12. Governance</h2>
+        <p class="prose">
+          Framers Lab, Inc. wrote <code>GUARDS.md</code> 1.0 and decides specification changes
+          through public RFCs and pull requests in
+          <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">github.com/framerslab/guards.md</a>.
+          Conformance never requires AgentOS or any Framers Lab service. Once three independent
+          conforming runtime implementations exist, Framers Lab commits to moving specification
+          stewardship to neutral multi-stakeholder or foundation governance.
+        </p>
       </div>
     </section>
   </main>

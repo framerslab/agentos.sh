@@ -1,10 +1,10 @@
 # GUARDS.md 1.0 Full Reference (`llms-full.txt`)
 
-> Canonical machine-readable reference for the `GUARDS.md` 1.0 open Markdown policy format, deterministic five-boundary streaming guardrail contract, 35 Tier-0 secret and PII detectors, 12 coding-agent hook integrations, stdio MCP server firewall (`mcp-guards`), and open-source package catalog (`https://www.guards.md/catalog.json`). Maintained by Framers Lab, Inc. under the Apache-2.0 license.
+> Canonical machine-readable reference for the `GUARDS.md` 1.0 open Markdown policy format, deterministic five-boundary streaming guardrail contract, 35 built-in secret and PII detectors, 12 coding-agent hook integrations, stdio MCP server firewall (`mcp-guards`), and open-source package catalog (`https://www.guards.md/catalog.json`). Maintained by Framers Lab, Inc. under the Apache-2.0 license.
 
 ## 1. Format Role vs `AGENTS.md`, `GUARDRAILS.md`, and `llms.txt`
 
-| File | Plane | Enforced By | Purpose |
+| File | Role | Enforced By | Purpose |
 | --- | --- | --- | --- |
 | `llms.txt` | Discovery | Web & AI crawlers | Indexes external documentation URLs and plain-text references. |
 | `AGENTS.md` | Advisory | Prompt context | Gives coding agents repository workflow, build, and style instructions. |
@@ -76,24 +76,32 @@ Host code and hooks enforce the YAML header.
 Never print a value from a denied path.
 ```
 
-## 4. Seven Normative Invariants (`GUARDS.md` 1.0)
+## 4. Core Enforcement Rules (`GUARDS.md` 1.0)
 
-1. **Deterministic Host Control Flow:** Host code owns the fixed acyclic boundary execution order, budgets, timeouts, and enforcement action. Models never decide whether or when a guardrail runs.
-2. **Bounded Oracle Rule:** Any optional LLM judge (such as `PremiseGuard` on `memory_write`) executes as at most one bounded call per gate with `tools: []`, a closed verdict enum (`pass | flag | block`), a hard byte cap, and monotonic tightening (never weakening an earlier Tier-0 block).
-3. **Fail-Closed Schema & Path Evaluation:** Unknown YAML keys fail closed at startup; malformed tool arguments or symlink escapes outside the workspace root exit `2` in `PreToolUse` hooks and `mcp-guards`.
-4. **Monotonic Directory Inheritance:** Subdirectory `GUARDS.md` files may add `deny_paths`, enable additional presets, or tighten actions (`off -> flag -> redact -> block`), and cannot relax parent rules unless the parent sets `allow_subdir_relax: true`.
-5. **Streaming Partition Equivalence:** Holding back a 256-character sliding window with 96 characters of left context (extending up to `max_token_chars: 2048` for active tokens and draining unclosed PEM blocks fail-closed at `max_block_chars: 4096`) produces redaction identical to a full-response single pass across arbitrary 1-byte or 16-char SSE chunk boundaries.
-6. **Code-Diff Immunity:** UUIDv1-v8 identifiers, 40-hex Git commit SHAs, unified diff headers, lockfile integrity digests (`sha256-`, `sha384-`, `sha512-`), loopback/RFC 5737 IPs, RFC 2606 example domains, and `YOUR_API_KEY` placeholders pass unchanged (`0/312` altered in CI).
-7. **One-Way Secret Scrubbing:** Credentials (`secrets` preset) are always scrubbed one-way (`[OPENAI_KEY_REDACTED]`) and are never reversible through a session vault.
+1. **Every Protected Event Goes Through Host Code:** Host code owns the fixed check order, call limits, timeouts, and enforcement action across all enabled check points. Removing guardrail prose from prompts never changes which checks run.
+2. **Model Judges Run Under Fixed Limits:** Any optional LLM judge (such as `PremiseGuard` on `memory_write`) executes with a fixed call budget (default `maxCalls = 1`), a pinned model ID, input and output byte caps, a hard deadline, `tools: []`, a fixed enum answer list, a preset failure policy, and strict rule ordering (never weakening an earlier local block).
+3. **Fail-Closed Schema & Path Evaluation:** Unknown or duplicate YAML keys fail closed at startup; malformed tool arguments or symlink escapes (`realpath`) matching `deny_paths` exit `2` (or emit a protocol JSON denial) in `PreToolUse` hooks and return `-32002` or `isError: true` in `mcp-guards`.
+4. **Subfolder Files Only Tighten Rules by Default:** Subdirectory `GUARDS.md` files may add `deny_paths`, enable additional presets, or tighten actions (`off -> flag -> redact -> block`), and cannot relax parent rules unless the parent sets `allow_subdir_relax: true`.
+5. **Streaming Matches Full-Response Scanning:** Holding back a 256-character default sliding window with 96 characters of left context (extending up to `max_token_chars: 2048` for active tokens and draining unclosed PEM blocks fail-closed past `max_block_chars: 4096`) produces redaction identical to a full-response single pass across arbitrary chunk splits without splitting Unicode code points or UTF-16 surrogate pairs.
+6. **Code Artifacts Left Alone:** UUIDv1-v8 identifiers, 40-hex Git commit SHAs, unified diff headers, lockfile integrity digests (`sha256-`, `sha384-`, `sha512-`), loopback/RFC 5737 IPs, `0.0.0.0`, RFC 2606 example domains, and `YOUR_API_KEY` placeholders pass unchanged (`0/312` altered in CI).
+7. **Receipts Without Raw Secrets & One-Way Secret Scrubbing:** Host pipelines emit receipts without secret or PII values, and all 18 `secrets` categories scrub one-way (`[OPENAI_KEY_REDACTED]` in default `placeholder` style) and are never stored in a session vault.
 
-## 5. Built-In 35 Tier-0 Detectors
+## 5. Built-In 35 Pattern Detectors
 
-- **`secrets` (18, one-way redact):** `PEM_PRIVATE_KEY`, `OPENAI_KEY`, `ANTHROPIC_KEY`, `GITHUB_PAT`, `AWS_KEY`, `GCP_API_KEY`, `STRIPE_KEY`, `SLACK_TOKEN`, `JWT_BEARER`, `DATABASE_URI`, `NPM_TOKEN`, `SENDGRID_KEY`, `HUGGINGFACE_TOKEN`, `DOCKER_PAT`, `DIGITALOCEAN_TOKEN`, `TWILIO_KEY`, `ENV_SECRET_ASSIGNMENT`, `API_KEY`.
-- **`financial` (4, checksum validated):** `CREDIT_CARD` (Luhn-10 + BIN), `IBAN` (ISO 13616 country length + mod-97), `ROUTING_NUMBER` (ABA mod-10 + cue), `TIN_EIN` (IRS campus prefix + cue).
-- **`clinical` (2, cue & checksum validated):** `NPI` (CMS 80840 Luhn-10 + cue), `MRN` (context-cued medical record number).
-- **`pii` (11, structured):** `SSN`, `EMAIL`, `PHONE`, `IP_ADDRESS`, `MAC_ADDRESS`, `DATE_OF_BIRTH`, `PASSPORT`, `DRIVERS_LICENSE`, `STREET_ADDRESS`, `SOCIAL_HANDLE`, `CRYPTO_ADDRESS`.
+- **`secrets` (18; never vaulted):** `PEM_PRIVATE_KEY`, `OPENAI_KEY`, `ANTHROPIC_KEY`, `GITHUB_PAT`, `AWS_KEY`, `GCP_API_KEY`, `STRIPE_KEY`, `SLACK_TOKEN`, `JWT_BEARER`, `DATABASE_URI`, `NPM_TOKEN`, `SENDGRID_KEY`, `HUGGINGFACE_TOKEN`, `DOCKER_PAT`, `DIGITALOCEAN_TOKEN`, `TWILIO_KEY`, `ENV_SECRET_ASSIGNMENT`, `API_KEY`.
+- **`financial` (4; checksum or prefix+cue validated):** `CREDIT_CARD` (Luhn-10), `IBAN` (ISO 13616 country length + mod-97), `ROUTING_NUMBER` (ABA mod-10 + cue), `TIN_EIN` (IRS campus prefix + cue).
+- **`clinical` (2; checksum or cue validated):** `NPI` (CMS 80840 Luhn-10 + cue), `MRN` (cue-matched medical record number).
+- **`pii` (11; structured formats):** `SSN`, `EMAIL`, `PHONE`, `IP_ADDRESS`, `MAC_ADDRESS`, `DATE_OF_BIRTH`, `PASSPORT`, `DRIVERS_LICENSE`, `STREET_ADDRESS`, `SOCIAL_HANDLE`, `CRYPTO_ADDRESS`.
 
-## 6. Canonical Links & Reproducible CI Benchmarks
+## 6. Rules for Implementations in Other Languages
+
+- Count `holdback_chars` (`256`), `max_token_chars` (`2048`), `max_block_chars` (`4096`), and the `96`-character left context in Unicode code points (or UTF-16 code units with surrogate-pair protection) without splitting a UTF-8 sequence or UTF-16 surrogate pair.
+- Use explicit ASCII character classes (`[0-9]`, `[A-Za-z0-9_]`) in ported regexes instead of Unicode-sensitive `\d`, `\w`, or `\b`.
+- On linear-time regex engines without lookarounds (Go `regexp`, Rust `regex`/`regex-lite`), enforce token-edge boundaries in host code by checking adjacent code points.
+- Ship a strict built-in YAML subset parser with fail-closed validation instead of delegating to a permissive general-purpose third-party YAML library.
+- Pass all 42 test vectors in `conformance/guards-md-v1/fixtures.json` and print a line starting with `CONFORMANCE PASS: 42 checks` with exit code `0`.
+
+## 7. Canonical Links & Reproducible CI Benchmarks
 
 - Overview & Live Browser Verifier: https://www.guards.md/
 - Normative 1.0 Specification: https://www.guards.md/spec/

@@ -279,7 +279,7 @@ npx guards-md sync --check && npx guards-md doctor --json`,
     id: 'go-proxy',
     label: 'Go HTTP Proxy',
     file: 'guards_proxy.go',
-    deps: 'Requires Go 1.22+, gopkg.in/yaml.v3',
+    deps: 'Requires Go 1.22+ (stdlib only)',
     code: `package guards
 
 import (
@@ -290,91 +290,71 @@ import (
 	"os"
 	"regexp"
 	"strings"
-
-	"gopkg.in/yaml.v3"
 )
 
-type Boundaries struct {
-	Input        string \`yaml:"input"\`
-	ToolCall     string \`yaml:"tool_call"\`
-	ToolOutput   string \`yaml:"tool_output"\`
-	StreamOutput string \`yaml:"stream_output"\`
-	MemoryWrite  string \`yaml:"memory_write"\`
-}
-
-type PiiRedaction struct {
-	Enabled          *bool    \`yaml:"enabled"\`
-	Presets          []string \`yaml:"presets"\`
-	Style            string   \`yaml:"style"\`
-	CodeDiffImmunity *bool    \`yaml:"code_diff_immunity"\`
-	HoldbackChars    int      \`yaml:"holdback_chars"\`
-	MaxTokenChars    int      \`yaml:"max_token_chars"\`
-	MaxBlockChars    int      \`yaml:"max_block_chars"\`
-	VaultEnabled     *bool    \`yaml:"vault_enabled"\`
-	VaultAllowTools  []string \`yaml:"vault_allow_tools"\`
-	DenyPaths        []string \`yaml:"deny_paths"\`
-	Allowlist        []string \`yaml:"allowlist"\`
-	Denylist         []string \`yaml:"denylist"\`
-}
-
-type PremiseGuard struct {
-	Enabled       *bool   \`yaml:"enabled"\`
-	CueGate       *bool   \`yaml:"cue_gate"\`
-	MinConfidence float64 \`yaml:"min_confidence"\`
-	Revisions     string  \`yaml:"revisions"\`
-	FailOpen      *bool   \`yaml:"fail_open"\`
-}
-
 type Policy struct {
-	Schema           string        \`yaml:"$schema"\`
-	GuardsSpec       string        \`yaml:"guards_spec"\`
-	Mode             string        \`yaml:"mode"\`
-	AllowSubdirRelax bool          \`yaml:"allow_subdir_relax"\`
-	Boundaries       Boundaries    \`yaml:"boundaries"\`
-	PiiRedaction     PiiRedaction  \`yaml:"pii_redaction"\`
-	PremiseGuard     *PremiseGuard \`yaml:"premise_guard"\`
-	AntiGaslighting  *PremiseGuard \`yaml:"anti_gaslighting"\`
+	Mode  string
+	Input string
 }
 
 var secretPattern = regexp.MustCompile(\`(?:sk-(?:proj-)?[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36})\`)
 
-func LoadPolicy(path string) (Policy, error) {
+func LoadInputPolicy(path string) (Policy, error) {
 	raw, err := os.ReadFile(path)
 	if err != nil { return Policy{}, err }
-	parts := strings.SplitN(strings.TrimSpace(string(raw)), "---", 3)
-	if len(parts) < 3 { return Policy{}, fmt.Errorf("missing YAML frontmatter in %s", path) }
-	var pol Policy
-	dec := yaml.NewDecoder(strings.NewReader(parts[1]))
-	dec.KnownFields(true)
-	if err := dec.Decode(&pol); err != nil { return Policy{}, err }
-	if pol.GuardsSpec != "1.0" { return Policy{}, fmt.Errorf("unsupported guards_spec %q", pol.GuardsSpec) }
-	if pol.PremiseGuard != nil && pol.AntiGaslighting != nil {
-		return Policy{}, fmt.Errorf("declare premise_guard or anti_gaslighting, never both")
+	lines := strings.Split(strings.ReplaceAll(string(raw), "\\r\\n", "\\n"), "\\n")
+	if len(lines) < 3 || strings.TrimSpace(lines[0]) != "---" {
+		return Policy{}, fmt.Errorf("missing opening --- in %s", path)
 	}
-	switch pol.Mode {
-	case "", "enforce", "dry-run":
-	default:
-		return Policy{}, fmt.Errorf("unsupported mode %q", pol.Mode)
+	pol := Policy{Mode: "enforce", Input: "redact"}
+	seenSpec, closed, section := false, false, ""
+	for _, line := range lines[1:] {
+		t := strings.TrimSpace(line)
+		if t == "---" { closed = true; break }
+		if t == "" || strings.HasPrefix(t, "#") { continue }
+		indent := len(line) - len(strings.TrimLeft(line, " "))
+		k, v, ok := strings.Cut(t, ":")
+		if !ok || indent%2 != 0 { return Policy{}, fmt.Errorf("malformed line %q", line) }
+		val := strings.Trim(strings.TrimSpace(strings.SplitN(v, " #", 2)[0]), \`"'\`)
+		if indent == 0 {
+			section = ""
+			switch strings.TrimSpace(k) {
+			case "guards_spec":
+				if val != "1.0" { return Policy{}, fmt.Errorf("unsupported guards_spec %q", val) }
+				seenSpec = true
+			case "mode":
+				if val != "enforce" && val != "dry-run" { return Policy{}, fmt.Errorf("invalid mode %q", val) }
+				pol.Mode = val
+			case "boundaries", "pii_redaction", "premise_guard":
+				section = strings.TrimSpace(k)
+			case "$schema", "issuer", "standard", "license", "preset", "allow_subdir_relax":
+			default:
+				return Policy{}, fmt.Errorf("unknown top-level key %q", k)
+			}
+		} else if indent == 2 && section == "boundaries" && strings.TrimSpace(k) == "input" {
+			switch val {
+			case "off", "flag", "redact", "block":
+				pol.Input = val
+			default:
+				return Policy{}, fmt.Errorf("invalid boundaries.input %q", val)
+			}
+		}
 	}
-	switch pol.Boundaries.Input {
-	case "", "off", "flag", "redact", "block":
-	default:
-		return Policy{}, fmt.Errorf("unsupported boundaries.input %q", pol.Boundaries.Input)
-	}
+	if !closed || !seenSpec { return Policy{}, fmt.Errorf("incomplete frontmatter in %s", path) }
 	return pol, nil
 }
 
 func WrapInput(pol Policy, next http.Handler) http.Handler {
 	const maxBody = 1 << 20
-	enforce := pol.Mode == "" || pol.Mode == "enforce"
+	enforce := pol.Mode == "enforce"
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		body, err := io.ReadAll(io.LimitReader(r.Body, maxBody+1))
 		if err != nil { http.Error(w, "read error", http.StatusBadRequest); return }
 		if int64(len(body)) > maxBody { http.Error(w, "request too large", http.StatusRequestEntityTooLarge); return }
-		if enforce && pol.Boundaries.Input == "block" && secretPattern.Match(body) {
+		if enforce && pol.Input == "block" && secretPattern.Match(body) {
 			http.Error(w, "Blocked by GUARDS.md boundaries.input", http.StatusUnprocessableEntity); return
 		}
-		if enforce && pol.Boundaries.Input == "redact" {
+		if enforce && pol.Input == "redact" {
 			body = secretPattern.ReplaceAll(body, []byte("[SECRET_REDACTED]"))
 		}
 		r.Body = io.NopCloser(bytes.NewReader(body))
@@ -382,7 +362,7 @@ func WrapInput(pol Policy, next http.Handler) http.Handler {
 		next.ServeHTTP(w, r)
 	})
 }`,
-    note: 'Parses GUARDS.md frontmatter with yaml.v3 KnownFields(true) so unknown keys fail closed on bounded HTTP requests.',
+    note: 'Minimal stdlib-only Go HTTP input middleware with explicit ASCII regex classes and fail-closed top-level frontmatter checks.',
   },
   {
     id: 'github-action',
@@ -406,7 +386,7 @@ jobs:
       - uses: framerslab/guards.md@4da639b18a28296408e661f1784d58817114c6e8 # v1.1.0
         with:
           working-directory: '.'`,
-    note: 'Validates root and nested GUARDS.md files and monotonic subdirectory inheritance on pull requests (commit-SHA pinned).',
+    note: 'Validates root and nested GUARDS.md files and strict subdirectory inheritance on pull requests (commit-SHA pinned).',
   },
   {
     id: 'memory-stores',
@@ -1205,8 +1185,8 @@ function initCategories() {
   if (!host) return;
   const groups = [
     { key: 'secrets', title: 'Coding-agent and cloud secrets (18)' },
-    { key: 'financial', title: 'Financial identifiers (4, checksum validated)' },
-    { key: 'clinical', title: 'Clinical identifiers (2, cue and checksum validated)' },
+    { key: 'financial', title: 'Financial identifiers (4; checksum or prefix+cue validated)' },
+    { key: 'clinical', title: 'Clinical identifiers (2; checksum or cue validated)' },
     { key: 'pii', title: 'Structured PII (11)' },
   ];
 

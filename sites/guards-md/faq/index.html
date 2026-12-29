@@ -143,11 +143,11 @@
           </article>
           <article class="faq-item">
             <h2>5. What separates guardrail control flow from agentic behavior?</h2>
-            <p class="prose">In an agentic loop, the model selects the next tool, branch, or retry count. In a conformant guardrail, trusted host code owns the fixed acyclic execution graph, budgets, deadlines, and final enforcement action.</p>
+            <p class="prose">In an agentic loop, the model selects the next tool, branch, or retry count. In a conformant guardrail, trusted host code owns the fixed check order, call limits, deadlines, and final enforcement action.</p>
           </article>
           <article class="faq-item">
             <h2>6. Can a guardrail call an LLM as a judge?</h2>
-            <p class="prose">Yes, when the judge executes strictly as a bounded oracle inside host control flow. Host code enforces one call per gate, a fixed model, byte caps, a hard deadline, <code>tools: []</code>, a closed enum verdict schema, and monotonic tightening so the judge cannot weaken an earlier Tier-0 block.</p>
+            <p class="prose">Yes, when host code runs the judge under fixed limits. Host code enforces a fixed call budget (default <code>maxCalls = 1</code>), a pinned model, input and output byte caps, a hard deadline, <code>tools: []</code>, a fixed list of allowed answers, and strict ordering so the judge cannot weaken an earlier secret, path, or PII block.</p>
           </article>
           <article class="faq-item">
             <h2>7. Does a GUARDS.md file enforce anything on its own?</h2>
@@ -155,7 +155,7 @@
           </article>
           <article class="faq-item">
             <h2>8. Can I implement GUARDS.md without AgentOS?</h2>
-            <p class="prose">Yes. Normative conformance never requires AgentOS or any Framers Lab service. Any runtime that passes <code>conformance/guards-md-v1/fixtures.json</code> and follows the seven invariants conforms to <code>GUARDS.md</code> 1.0.</p>
+            <p class="prose">Yes. Normative conformance never requires AgentOS or any Framers Lab service. Any runtime that passes all 42 checks in <code>conformance/guards-md-v1/fixtures.json</code> and follows the host-enforced check and portability rules in the specification conforms to <code>GUARDS.md</code> 1.0.</p>
           </article>
           <article class="faq-item">
             <h2>9. Why does per-chunk SSE regex miss split secrets?</h2>
@@ -166,8 +166,8 @@
             <p class="prose">Run <code>npx guards-md convert-guardrails GUARDRAILS.md</code> in your repository root. The CLI converts single-boundary path lists into strict five-boundary <code>GUARDS.md</code> 1.0 YAML frontmatter and validates the output before writing.</p>
           </article>
           <article class="faq-item">
-            <h2>11. What are the limits of Tier-0 rules and file hooks?</h2>
-            <p class="prose">Tier-0 rules match 35 fixed formats and do not detect free-text person names, diagnoses, or custom internal tokens without a denylist or classifier. File hooks gate file tools and direct reads; arbitrary shell scripts require an OS or container sandbox. These controls do not by themselves establish HIPAA, PCI-DSS, GDPR, or SOC 2 certification.</p>
+            <h2>11. What are the limits of the built-in pattern detectors and file hooks?</h2>
+            <p class="prose">The built-in detectors match 35 fixed formats and do not detect free-text person names, diagnoses, or custom internal tokens without a denylist or classifier. File hooks gate file tools and direct reads; arbitrary shell scripts require an OS or container sandbox. These controls do not by themselves establish HIPAA, PCI-DSS, GDPR, or SOC 2 certification.</p>
           </article>
           <article class="faq-item">
             <h2>12. Why use Markdown with YAML frontmatter instead of a plain YAML config file?</h2>

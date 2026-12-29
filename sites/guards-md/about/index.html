@@ -123,25 +123,25 @@
             <thead>
               <tr>
                 <th scope="col">File</th>
-                <th scope="col">Plane</th>
-                <th scope="col">Role</th>
+                <th scope="col">Purpose</th>
+                <th scope="col">Enforced by</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td class="mono-cell">llms.txt</td>
-                <td>Discovery</td>
                 <td>Lists external documentation URLs for crawlers and readers.</td>
+                <td>Advisory index</td>
               </tr>
               <tr>
                 <td class="mono-cell">AGENTS.md</td>
-                <td>Advisory</td>
                 <td>Tells coding agents how to navigate, build, and test a codebase.</td>
+                <td>Prompt instructions</td>
               </tr>
               <tr>
                 <td class="mono-cell">GUARDS.md</td>
-                <td>Enforcement</td>
-                <td>Declares YAML rules that host code, local hooks, and CI enforce across five runtime boundaries.</td>
+                <td>Declares YAML rules enforced across prompts, tool calls, tool output, streams, and memory writes.</td>
+                <td>Host code, local hooks, and CI</td>
               </tr>
             </tbody>
           </table>
@@ -170,7 +170,7 @@
 
         <h2>Specification process and conformance</h2>
         <p class="prose">
-          Normative changes to <code>GUARDS.md</code> follow a four-step public process: an open RFC
+          Normative changes to <code>GUARDS.md</code> follow a four-step public process: An open RFC
           issue in <a href="https://github.com/framerslab/guards.md/issues" target="_blank" rel="noopener noreferrer">github.com/framerslab/guards.md/issues</a>,
           a language-neutral test vector added to
           <a href="https://github.com/framerslab/guards.md/blob/main/conformance/guards-md-v1/fixtures.json" target="_blank" rel="noopener noreferrer">conformance/guards-md-v1/fixtures.json</a>,
