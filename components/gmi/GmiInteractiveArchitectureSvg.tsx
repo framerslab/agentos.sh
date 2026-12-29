@@ -51,7 +51,7 @@ interface GmiLayerSpec {
   shortName: string;
   tagline: string;
   status: string;
-  icon: typeof BrainIconPlaceholder;
+  icon: typeof Radio;
   inboundSignal: string;
   layerContract: string;
   outboundSignal: string;
@@ -61,8 +61,6 @@ interface GmiLayerSpec {
   features: LayerFeature[];
   docs: DocLink[];
 }
-
-type BrainIconPlaceholder = typeof Radio;
 
 /**
  * Seven GMI runtime stack layers (01 Channels -> 07 LLM Core) with explicit
