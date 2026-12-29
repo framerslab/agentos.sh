@@ -324,7 +324,7 @@ export function EvalsHeroScoreboard({ labels }: EvalsHeroScoreboardProps) {
               </a>
             </div>
 
-            <div className="space-y-1.5">
+            <div className="grid grid-cols-1 items-center gap-y-2 sm:grid-cols-[172px_minmax(0,1fr)_auto] sm:gap-x-2.5 sm:gap-y-1.5">
               {suite.bars.map((bar) => {
                 const fillVar =
                   bar.tone === 'self'
@@ -354,11 +354,11 @@ export function EvalsHeroScoreboard({ labels }: EvalsHeroScoreboardProps) {
                 return (
                   <div
                     key={`${suite.id}-${bar.label}`}
-                    className="grid grid-cols-1 items-center gap-1 sm:grid-cols-[172px_minmax(0,1fr)_auto] sm:gap-2.5"
+                    className="space-y-1 sm:contents sm:space-y-0"
                   >
                     <span
                       title={bar.label}
-                      className="truncate text-[14px] font-semibold text-[var(--color-text-primary)]"
+                      className="block truncate text-[14px] font-semibold text-[var(--color-text-primary)]"
                     >
                       {bar.label}
                     </span>

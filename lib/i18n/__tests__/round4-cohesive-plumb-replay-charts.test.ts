@@ -31,17 +31,26 @@ function readRepoFile(relPath: string): string {
   return readFileSync(path.join(ROOT_DIR, relPath), 'utf8');
 }
 
+function stripImportStatements(src: string): string {
+  return src.replace(/^\s*import\b[\s\S]*?from\s+['"][^'"]+['"];?\s*$/gm, '');
+}
+
 function hasCanonicalContainer(src: string): boolean {
+  const body = stripImportStatements(src);
   return (
-    src.includes('max-w-[1240px]') ||
-    src.includes('PAGE_CONTAINER_CLASS') ||
-    src.includes('<PageContainer') ||
-    src.includes('<PageHeroHeader')
+    body.includes('max-w-[1240px]') ||
+    body.includes('PAGE_CONTAINER_CLASS') ||
+    body.includes('<PageContainer') ||
+    body.includes('<PageHeroHeader')
   );
 }
 
 function hasHeaderTopClearance(src: string): boolean {
-  return src.includes('pt-[52px] min-[600px]:pt-14') || src.includes('PAGE_TOP_CLEARANCE_CLASS');
+  const body = stripImportStatements(src);
+  return (
+    body.includes('pt-[52px] min-[600px]:pt-14') ||
+    body.includes('PAGE_TOP_CLEARANCE_CLASS')
+  );
 }
 
 describe('Round 4 cohesive 1240px plumb line, badge-free cycling heroes, zero-CLS replay, and accessible comparison charts', () => {
@@ -53,14 +62,15 @@ describe('Round 4 cohesive 1240px plumb line, badge-free cycling heroes, zero-CL
     expect(pageShellSrc).toContain('PageContainer');
     expect(pageShellSrc).toContain('PageHeroHeader');
 
-    const headerSrc = readRepoFile('components/site-header.tsx');
+    const headerSrc = stripImportStatements(readRepoFile('components/site-header.tsx'));
     expect(headerSrc).toContain('PAGE_CONTAINER_CLASS');
     expect(headerSrc).not.toContain('max-w-[1200px]');
 
-    const layoutSrc = readRepoFile('app/[locale]/layout.tsx');
-    const layoutContainerMatches =
-      layoutSrc.match(/PAGE_CONTAINER_CLASS|max-w-\[1240px\]/g) ?? [];
-    expect(layoutContainerMatches.length).toBeGreaterThanOrEqual(2);
+    const layoutSrc = stripImportStatements(readRepoFile('app/[locale]/layout.tsx'));
+    const headerPlaceholderBlock = layoutSrc.match(/<header\b[\s\S]*?<\/header>/)?.[0] ?? '';
+    const footerBlock = layoutSrc.match(/<footer\b[\s\S]*?<\/footer>/)?.[0] ?? '';
+    expect(headerPlaceholderBlock).toMatch(/PAGE_CONTAINER_CLASS|max-w-\[1240px\]/);
+    expect(footerBlock).toMatch(/PAGE_CONTAINER_CLASS|max-w-\[1240px\]/);
     expect(layoutSrc).not.toContain('max-w-[1200px]');
 
     const heroSrc = readRepoFile('components/sections/hero-section.tsx');
@@ -165,6 +175,7 @@ describe('Round 4 cohesive 1240px plumb line, badge-free cycling heroes, zero-CL
     expect(replaySrc).toContain('memoryLockStatus');
     expect(replaySrc).toContain("isUserStepAnnouncement ? 'polite' : 'off'");
     expect(replaySrc).not.toMatch(/(?<![a-z-])hidden=\{!isCurrent\}/);
+    expect(replaySrc).not.toContain('aria-hidden={!isCurrent}');
     expect(replaySrc).not.toContain('isPausedByPointer');
   });
 

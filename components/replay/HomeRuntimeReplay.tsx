@@ -1340,7 +1340,6 @@ export function HomeRuntimeReplay({
                 id={`replay-turn-panel-${turn.turnNumber}`}
                 role="tabpanel"
                 tabIndex={isCurrent ? 0 : -1}
-                aria-hidden={!isCurrent}
                 aria-labelledby={`replay-turn-tab-${turn.turnNumber}`}
                 className={`replay-turn-panel [grid-area:1/1] min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-accent-primary)] ${
                   isCurrent
