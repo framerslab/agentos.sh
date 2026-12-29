@@ -673,76 +673,77 @@ export function HomeRuntimeReplay() {
       </p>
 
       <div className="overflow-hidden rounded-[10px] border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)]">
-        {/* Single-row Replay Scrubber Bar (with localized L/R overflow arrows on narrow screens) */}
+        {/* Single-row Replay Scrubber Bar (pinned left transport + scrollable 4-tab track on narrow viewports) */}
         <div className="replay-control-bar border-b border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)]/55 px-3 py-2 sm:px-4">
-          <HorizontalScrollStrip
-            ariaLabel={t('controlsAria')}
-            scrollLeftLabel={t('scrollLeft')}
-            scrollRightLabel={t('scrollRight')}
-            hideScrollbar
-            stepPx={220}
-          >
-            <div className="flex flex-nowrap items-center justify-between gap-3">
-              <div className="flex shrink-0 items-center gap-2">
-                <span className="text-[15px] font-semibold text-[var(--color-text-primary)] whitespace-nowrap">
-                  {t('sessionLabel')}
-                </span>
-                <span aria-hidden="true" className="text-[var(--ao-glyph)]">
-                  ·
-                </span>
-                <span className="text-[14px] text-[var(--color-text-secondary)] whitespace-nowrap">
-                  {t('sessionTopic')}
-                </span>
+          <div className="flex flex-wrap items-center justify-between gap-2 lg:flex-nowrap lg:gap-3">
+            <div className="flex shrink-0 items-center gap-2">
+              <span className="text-[15px] font-semibold text-[var(--color-text-primary)] whitespace-nowrap">
+                {t('sessionLabel')}
+              </span>
+              <span aria-hidden="true" className="hidden 2xl:inline text-[var(--ao-glyph)]">
+                ·
+              </span>
+              <span className="hidden 2xl:inline text-[14px] text-[var(--color-text-secondary)] whitespace-nowrap">
+                {t('sessionTopic')}
+              </span>
 
-                <div
-                  className="ml-1.5 flex items-center gap-1"
-                  role="group"
-                  aria-label={t('playbackAria')}
+              <div
+                className="ml-1 flex items-center gap-1"
+                role="group"
+                aria-label={t('playbackAria')}
+              >
+                <button
+                  type="button"
+                  onClick={() => goToStep((activeIndex - 1 + turns.length) % turns.length)}
+                  aria-label={t('prevTurn')}
+                  className="inline-flex h-11 w-9 min-h-[44px] items-center justify-center rounded-[5px] border border-[var(--ao-edge)] bg-[var(--color-background-primary)] text-[var(--color-text-primary)] transition-colors duration-[120ms] hover:border-[var(--color-accent-primary)]"
                 >
-                  <button
-                    type="button"
-                    onClick={() => goToStep((activeIndex - 1 + turns.length) % turns.length)}
-                    aria-label={t('prevTurn')}
-                    className="inline-flex h-11 w-9 min-h-[44px] items-center justify-center rounded-[5px] border border-[var(--ao-edge)] bg-[var(--color-background-primary)] text-[var(--color-text-primary)] transition-colors duration-[120ms] hover:border-[var(--color-accent-primary)]"
-                  >
-                    <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={togglePlay}
-                    aria-label={isPlaying ? t('pause') : t('play')}
-                    aria-pressed={isPlaying}
-                    className="inline-flex h-11 min-h-[44px] items-center gap-1.5 rounded-[5px] border border-[var(--ao-edge)] bg-[var(--color-background-primary)] px-2.5 text-[14px] font-semibold text-[var(--color-text-primary)] transition-colors duration-[120ms] hover:border-[var(--color-accent-primary)] whitespace-nowrap"
-                  >
-                    {isPlaying ? (
-                      <>
-                        <Pause className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>{t('pause')}</span>
-                      </>
-                    ) : (
-                      <>
-                        <Play className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>{t('play')}</span>
-                      </>
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => goToStep((activeIndex + 1) % turns.length)}
-                    aria-label={t('nextTurn')}
-                    className="inline-flex h-11 w-9 min-h-[44px] items-center justify-center rounded-[5px] border border-[var(--ao-edge)] bg-[var(--color-background-primary)] text-[var(--color-text-primary)] transition-colors duration-[120ms] hover:border-[var(--color-accent-primary)]"
-                  >
-                    <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                </div>
+                  <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={togglePlay}
+                  aria-label={isPlaying ? t('pause') : t('play')}
+                  aria-pressed={isPlaying}
+                  className="inline-flex h-11 min-h-[44px] items-center gap-1.5 rounded-[5px] border border-[var(--ao-edge)] bg-[var(--color-background-primary)] px-2.5 text-[14px] font-semibold text-[var(--color-text-primary)] transition-colors duration-[120ms] hover:border-[var(--color-accent-primary)] whitespace-nowrap"
+                >
+                  {isPlaying ? (
+                    <>
+                      <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{t('pause')}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{t('play')}</span>
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => goToStep((activeIndex + 1) % turns.length)}
+                  aria-label={t('nextTurn')}
+                  className="inline-flex h-11 w-9 min-h-[44px] items-center justify-center rounded-[5px] border border-[var(--ao-edge)] bg-[var(--color-background-primary)] text-[var(--color-text-primary)] transition-colors duration-[120ms] hover:border-[var(--color-accent-primary)]"
+                >
+                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                </button>
               </div>
+            </div>
 
-              {/* 4 connected causal step tabs (all 4 fit cleanly at 1440px, L/R arrows on narrow viewports) */}
+            <HorizontalScrollStrip
+              ariaLabel={t('controlsAria')}
+              scrollLeftLabel={t('scrollLeft')}
+              scrollRightLabel={t('scrollRight')}
+              hideScrollbar
+              stepPx={220}
+              className="w-full min-w-0 lg:w-auto lg:max-w-full"
+            >
+              {/* 4 connected causal step tabs (all 4 fit cleanly at 1440px in EN/DE, L/R arrows on narrow viewports) */}
               <div
                 role="tablist"
                 aria-label={t('turnsAria')}
                 onKeyDown={handleStepKeyDown}
-                className="flex shrink-0 flex-nowrap items-center gap-1 border-l border-[var(--color-border-primary)] pl-3"
+                className="flex shrink-0 flex-nowrap items-center gap-0.5 lg:border-l lg:border-[var(--color-border-primary)] lg:pl-2.5"
               >
                 {turns.map((turn, idx) => {
                   const isCurrent = idx === activeIndex;
@@ -761,7 +762,7 @@ export function HomeRuntimeReplay() {
                       aria-current={isCurrent ? 'step' : undefined}
                       aria-controls={`replay-turn-panel-${turn.turnNumber}`}
                       onClick={() => goToStep(idx)}
-                      className={`relative inline-flex h-11 min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap px-2.5 text-[14px] transition-colors duration-[120ms] ${
+                      className={`relative inline-flex h-11 min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap px-2 text-[14px] transition-colors duration-[120ms] ${
                         isCurrent
                           ? 'font-semibold text-[var(--color-text-primary)]'
                           : 'font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
@@ -784,8 +785,8 @@ export function HomeRuntimeReplay() {
                   );
                 })}
               </div>
-            </div>
-          </HorizontalScrollStrip>
+            </HorizontalScrollStrip>
+          </div>
         </div>
 
         {/* Two-Pane Stage: Left 48% Orbital GMI Constellation | Right 52% Turn Evidence / 164-Cell Lattice */}

@@ -21,11 +21,11 @@ export interface GmiArchitectureSwitchboardProps {
 }
 
 const CX = 340;
-const CY = 250;
-const ORBIT_R = 136;
-const CORE_R = 56;
-const CORE_INNER_R = 48;
-const NODE_R = 43;
+const CY = 252;
+const ORBIT_R = 140;
+const CORE_R = 58;
+const CORE_INNER_R = 50;
+const NODE_R = 48;
 
 function hexPoints(x: number, y: number, r: number): string {
   const pts: string[] = [];
@@ -79,23 +79,32 @@ const SWITCHBOARD_SNIPPETS: Record<SwitchboardNodeId, string> = {
   memory: `const agent = gmi({
   provider: 'openai',
   model: 'gpt-4o-mini',
-  memory: { store: 'sqlite', path: './agentos.db' },
+  memory: {
+    store: 'sqlite',
+    path: './agentos.db',
+  },
 });
-const reply = await agent.session('sprint-12').send(
-  'What webhook rate limit did we approve?',
-);`,
+const reply = await agent.session('sprint-12')
+  .send('What webhook cap did we approve?');`,
   forge: `const analyst = agent({
   provider: 'openai',
   model: 'gpt-6.2-sol',
   emergent: {
-    enabled: true, // off until turned on; node:vm default
-    sandbox: { driver: 'quickjs', memoryMb: 128, timeoutMs: 5000 },
+    enabled: true, // node:vm default
+    sandbox: {
+      driver: 'quickjs',
+      memoryMb: 128,
+      timeoutMs: 5000,
+    },
   },
 });`,
   specialists: `const team = agency({
-  strategy: 'hierarchical', // 1 of 7 strategies
+  strategy: 'hierarchical', // 1 of 7
   dynamicRoster: { enabled: true },
-  coordinator: agent({ provider: 'openai', model: 'gpt-6.2-sol' }),
+  coordinator: agent({
+    provider: 'openai',
+    model: 'gpt-6.2-sol',
+  }),
   roster: { coder, writer },
 });`,
   guardrails: `const guard = createPremiseGuard({
@@ -105,9 +114,12 @@ const reply = await agent.session('sprint-12').send(
 const checked = await guard.check({
   userMessage,
   record: recalledHistory,
-  generateDraft: () => draftReply(userMessage),
+  generateDraft: () =>
+    draftReply(userMessage),
 });`,
-  redactor: `const redactor = createStreamingRedactor({ holdbackChars: 256 });
+  redactor: `const redactor = createStreamingRedactor({
+  holdbackChars: 256,
+});
 for await (const chunk of modelTextStream) {
   const safe = redactor.push(chunk);
   if (safe) process.stdout.write(safe);
@@ -116,8 +128,12 @@ process.stdout.write(redactor.flush());`,
   voice: `const voiceSession = gmi({
   provider: 'openai',
   model: 'gpt-4o-mini',
-  speech: { stt: 'deepgram', tts: 'deepgram', vad: true },
-  channels: ['web', 'discord', 'slack', 'telegram'],
+  speech: {
+    stt: 'deepgram',
+    tts: 'deepgram',
+    vad: true,
+  },
+  channels: ['web', 'discord', 'slack'],
 });`,
 };
 
@@ -404,29 +420,19 @@ export function GmiArchitectureSwitchboard({
             />
             <text
               x={CX}
-              y={CY - 8}
+              y={CY}
               textAnchor="middle"
               dominantBaseline="central"
               fill="var(--ao-hex-text)"
               fontSize="17.5"
               fontWeight="600"
+              pointerEvents="none"
             >
               GMI Core
             </text>
-            <text
-              x={CX}
-              y={CY + 13}
-              textAnchor="middle"
-              dominantBaseline="central"
-              fill="var(--ao-hex-subtext)"
-              fontSize="14"
-              fontFamily="var(--font-jetbrains-mono), ui-monospace, monospace"
-            >
-              SOUL.md + PAD
-            </text>
           </g>
 
-          {/* 6 Clickable Peripheral Subsystem Hexagons */}
+          {/* 6 Clickable Peripheral Subsystem Hexagons (labels stay strictly inside dark hex polygon bounds) */}
           {SWITCHBOARD_NODES.map((node) => {
             const pos = nodePos(node.angleDeg);
             const active = node.id === selectedId;
@@ -440,6 +446,7 @@ export function GmiArchitectureSwitchboard({
                 onClick={() => selectNode(node.id)}
                 onKeyDown={handleHexKey(node.id)}
                 className="cursor-pointer focus:outline-none"
+                style={{ pointerEvents: 'all' }}
               >
                 <polygon
                   points={hexPoints(pos.x, pos.y, NODE_R)}
@@ -451,52 +458,42 @@ export function GmiArchitectureSwitchboard({
                   <>
                     <text
                       x={pos.x}
-                      y={pos.y - 7}
+                      y={pos.y - 8}
                       textAnchor="middle"
                       dominantBaseline="central"
                       fill="var(--ao-hex-text)"
                       fontSize="14.5"
                       fontWeight="600"
+                      pointerEvents="none"
                     >
                       Stream
                     </text>
                     <text
                       x={pos.x}
-                      y={pos.y + 10}
+                      y={pos.y + 9}
                       textAnchor="middle"
                       dominantBaseline="central"
                       fill="var(--ao-hex-text)"
                       fontSize="14.5"
                       fontWeight="600"
+                      pointerEvents="none"
                     >
                       Redactor
                     </text>
                   </>
                 ) : (
-                  <>
-                    <text
-                      x={pos.x}
-                      y={pos.y - 6}
-                      textAnchor="middle"
-                      dominantBaseline="central"
-                      fill="var(--ao-hex-text)"
-                      fontSize="15.5"
-                      fontWeight="600"
-                    >
-                      {label.short}
-                    </text>
-                    <text
-                      x={pos.x}
-                      y={pos.y + 12}
-                      textAnchor="middle"
-                      dominantBaseline="central"
-                      fill="var(--ao-hex-subtext)"
-                      fontSize="14"
-                      fontFamily="var(--font-jetbrains-mono), ui-monospace, monospace"
-                    >
-                      {label.sub}
-                    </text>
-                  </>
+                  <text
+                    x={pos.x}
+                    y={pos.y}
+                    textAnchor="middle"
+                    dominantBaseline="central"
+                    fill="var(--ao-hex-text)"
+                    fontSize={node.id === 'specialists' || node.id === 'guardrails' ? '14.5' : '15.5'}
+                    fontWeight="600"
+                    pointerEvents="none"
+                  >
+                    {label.short}
+                  </text>
                 )}
               </g>
             );
@@ -524,9 +521,9 @@ export function GmiArchitectureSwitchboard({
             <div className="grid grid-cols-1 divide-y divide-[var(--color-border-primary)] md:grid-cols-[minmax(0,0.44fr)_minmax(0,0.56fr)] md:divide-x md:divide-y-0">
               {/* Left Dock Summary + Countable Subsystem Visual */}
               <div className="p-4">
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-[15px] font-semibold text-[var(--color-accent-primary)]">
-                    {info.short} ({t('swSelectedTag')})
+                    {info.short} · {info.sub} ({t('swSelectedTag')})
                   </span>
                 </div>
                 <p className="m-0 mt-1.5 text-[14px] leading-[1.5] text-[var(--color-text-secondary)]">
@@ -616,7 +613,7 @@ export function GmiArchitectureSwitchboard({
                     )}
                   </button>
                 </div>
-                <pre className="m-0 overflow-x-auto font-mono text-[14px] leading-[1.5] text-[var(--syn-plain)]">
+                <pre className="m-0 overflow-x-auto whitespace-pre-wrap break-words font-mono text-[14px] leading-[1.5] text-[var(--syn-plain)]">
                   <code>
                     {lines.map((lineTokens, lineIdx) => (
                       <div key={lineIdx} className="flex">

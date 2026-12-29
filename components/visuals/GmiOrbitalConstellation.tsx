@@ -123,6 +123,7 @@ export function GmiOrbitalConstellation({
             fill="var(--ao-hex-text)"
             fontSize="15.5"
             fontWeight="600"
+            pointerEvents="none"
           >
             {labels.streamRedactorLine1}
           </text>
@@ -134,6 +135,7 @@ export function GmiOrbitalConstellation({
             fill="var(--ao-hex-text)"
             fontSize="15.5"
             fontWeight="600"
+            pointerEvents="none"
           >
             {labels.streamRedactorLine2}
           </text>
@@ -156,8 +158,9 @@ export function GmiOrbitalConstellation({
         textAnchor="middle"
         dominantBaseline="central"
         fill="var(--ao-hex-text)"
-        fontSize="16.5"
+        fontSize="16"
         fontWeight="600"
+        pointerEvents="none"
       >
         {textMap[id]}
       </text>
@@ -383,6 +386,7 @@ export function GmiOrbitalConstellation({
             fill="var(--ao-hex-text)"
             fontSize="18.5"
             fontWeight="600"
+            pointerEvents="none"
           >
             {labels.core}
           </text>
@@ -508,18 +512,18 @@ export function GmiOrbitalConstellation({
             </text>
 
             <rect
-              x={362}
-              y={412}
-              width={224}
-              height={30}
-              rx={15}
+              x={276}
+              y={416}
+              width={310}
+              height={32}
+              rx={16}
               fill="var(--ao-pill-cyan-bg)"
               stroke="var(--ao-pill-cyan-border)"
               strokeWidth="1.25"
             />
             <text
-              x={474}
-              y={427}
+              x={431}
+              y={432}
               textAnchor="middle"
               dominantBaseline="central"
               fill="var(--ao-pill-cyan-ink)"
