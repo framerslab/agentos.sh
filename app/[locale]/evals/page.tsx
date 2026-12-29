@@ -18,6 +18,7 @@ import { hreflangAlternates } from '@/lib/seo/hreflang';
 import { CrossLibraryLiftsBanner } from '@/components/anti-gaslighting/CrossLibraryLiftsBanner';
 import { EvalsHeroScoreboard } from '@/components/evals/EvalsHeroScoreboard';
 import { MultiAxisComparisonChart } from '@/components/evals/MultiAxisComparisonChart';
+import { PersonaMetricsExplorer } from '@/components/evals/PersonaMetricsExplorer';
 import { PAGE_CONTAINER_CLASS } from '@/components/layout/PageShell';
 import { HomeBottomInstallRow } from '@/components/sections/HomeBottomInstallRow';
 import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip';
@@ -850,7 +851,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
         inLanguage: locale,
         image: 'https://agentos.sh/og-image-v2.png',
         datePublished: '2026-12-13',
-        dateModified: '2026-12-28',
+        dateModified: '2026-12-29',
         author: {
           '@type': 'Organization',
           '@id': 'https://frame.dev/#organization',
@@ -1977,7 +1978,16 @@ export default async function EvalsPage({ params: { locale } }: Props) {
 
   const personasPanel = (
     <>
-      {/* Personas Suite Section 1 (#sizing forwards to /gmi/#sizing per DECISIONS.md 5.4) */}
+      {/* Personas Suite Section 1: 5-Metric Multi-Session Persona Continuity Explorer */}
+      <PersonaMetricsExplorer
+        heading={t('personaExplorerHeading')}
+        intro={t('personaExplorerIntro')}
+        harnessLabel={t('personaHarnessLink')}
+        fixtureLabel={t('personaFixtureLink')}
+        tablistAriaLabel={t('personaTablistAria')}
+      />
+
+      {/* Personas Suite Section 2 (#sizing forwards to /gmi/#sizing per DECISIONS.md 5.4) */}
       <section
         id="sizing"
         className="scroll-mt-32 border-b border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] py-10"
@@ -2221,7 +2231,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                 {t('heroRerunDisclosure')}
               </p>
 
-              <p className="m-0 mt-3 text-[14px] font-medium text-[var(--color-text-muted)]">
+              <p className="m-0 mt-3 text-[14px] font-medium text-[var(--color-text-secondary)]">
                 {t('heroTrustLine')}
               </p>
             </div>

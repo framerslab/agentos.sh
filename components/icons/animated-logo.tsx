@@ -199,7 +199,7 @@ export function AnimatedAgentOSLogo({ className = '' }: { className?: string }) 
         <text
           x="70"
           y="45"
-          fontFamily="var(--font-grotesk), system-ui, -apple-system, sans-serif"
+          fontFamily="var(--font-inter), system-ui, -apple-system, sans-serif"
           fontSize="32"
           fontWeight="700"
           fill="currentColor"

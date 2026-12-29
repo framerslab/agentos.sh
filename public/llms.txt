@@ -1,34 +1,45 @@
 # AgentOS
 
-> Open-source TypeScript AI agent framework for building production autonomous agents with cognitive memory, runtime tool generation, specialist spawning, multi-agent orchestration, multimodal RAG, guardrails, and voice pipelines across 14 LLM providers. Apache-2.0 licensed, maintained by Framers Lab, Inc. (Frame.dev).
+> Open-source TypeScript AI agent runtime for building autonomous agents and persistent Generalized Mind Instances (GMIs) with SQLite/Postgres cognitive memory, runtime tool generation, specialist spawning, 7-strategy multi-agent orchestration, multimodal RAG, streaming PII & false-premise guardrails, and voice pipelines across 15 LLM providers. Apache-2.0 licensed, maintained by Framers Lab, Inc. (Frame.dev).
 
 ## Quick facts
 - Package: `@framers/agentos` on npm (`npm install @framers/agentos`)
 - License: Apache 2.0 (core runtime, curated extensions, guardrail packs, curated skills); `@framers/sql-storage-adapter` is MIT
 - Source: https://github.com/framerslab/agentos
-- Benchmarks: https://github.com/framerslab/agentos-bench (87.8% on LongMemEval-S with gpt-6.3-astra, 86.4% with gpt-6.2-sol, 84.4% un-reranked; paired anti-gaslighting and streaming PII/secret redaction suites)
-- Guardrails Policy Standard: https://www.guards.md/ (approved catalog: https://www.guards.md/catalog.json, raw template: https://www.guards.md/GUARDS.md, mirrored at https://agentos.sh/GUARDS.md)
+- Benchmarks: https://github.com/framerslab/agentos-bench (87.8% on LongMemEval-S N=500 with gpt-6.3-astra + Cohere rerank, 86.4% with gpt-6.2-sol, 84.4% un-reranked; LoCoMo two-speaker recall; 5 open-sourced Multi-Session Persona Continuity metrics; paired cross-library anti-gaslighting and streaming PII/secret redaction suites)
+- Guardrails Policy Standard: https://www.guards.md/ (AgentOS route: https://agentos.sh/guards/, approved catalog: https://www.guards.md/catalog.json, raw template: https://www.guards.md/GUARDS.md, mirrored at https://agentos.sh/GUARDS.md)
 - Documentation: https://docs.agentos.sh/
 - API Reference: https://docs.agentos.sh/api
 - Community / Support: https://wilds.ai/discord · team@frame.dev
 
 ## Core pages
-- [Home](https://agentos.sh/): Overview, runtime agent spawning example, LongMemEval benchmarks, live script outputs
-- [Features](https://agentos.sh/features/): Multi-agent orchestration (6 strategies), emergent tool forging, adaptive prompt intelligence, cognitive memory (8 mechanisms), guardrails, voice pipeline, extension catalog
+- [Home](https://agentos.sh/): Overview, runtime agent spawning example, LongMemEval-S (87.8%) & multi-library comparison benchmarks, live turn replay
+- [Features](https://agentos.sh/features/): Multi-agent orchestration (7 collaboration strategies), emergent tool forging, adaptive prompt intelligence, cognitive memory (8 mechanisms), guardrails, voice pipeline, extension catalog
+- [AgentOS Guardrails & GUARDS.md](https://agentos.sh/guards/): AgentOS streaming PII/secret redactor and open GUARDS.md guardrail policy entrypoint (canonical standard at https://www.guards.md/)
 - [GUARDS.md Open Guardrails Standard](https://www.guards.md/): Framework-agnostic GUARDS.md 1.0 specification, Framers Lab approved guardrails catalog (`catalog.json`), two-phase setup-to-deterministic-runtime contract, three-mode streaming API, live in-browser streaming PII and credential redactor, and 36 deterministic local pattern categories (TypeScript API docs at https://docs.agentos.sh/guards)
 - [GUARDS.md Raw Specification](https://agentos.sh/GUARDS.md): Machine-readable YAML frontmatter and Markdown policy standard for coding agents, MCP servers, and LLM API routes
 - [Anti-Gaslighting Guardrail](https://agentos.sh/anti-gaslighting/): Cross-library false-premise contradiction verification, Session 3 memory write-back poisoning tests, and standalone drop-in createPremiseGuard() recipes
-- [Evaluations & Benchmarks](https://agentos.sh/evals/): Full LongMemEval-S N=500 receipts, cross-vendor Pareto runs, and anti-gaslighting benchmark suites
-- [Generalized Mind Instances (GMIs)](https://agentos.sh/gmi/): 7-layer GMI architecture, @framers/agentos SDK vs Wilds.ai hybrid SQLite FTS5 & GraphRAG defaults matrix, TypeScript setup, paired LongMemEval-S evaluations
+- [Evaluations & Benchmarks](https://agentos.sh/evals/): Full LongMemEval-S N=500 receipts (87.8%), LoCoMo 4-library two-speaker runs, 5 Multi-Session Persona Continuity metrics, and anti-gaslighting benchmark suites
+- [Generalized Mind Instances (GMIs)](https://agentos.sh/gmi/): 8-stage Inbound/Outbound GMI turn circuit, 7-layer GMI dataflow contracts, SOUL.md + HEXACO/PAD traits, SQLite/Postgres hybrid FTS5 & GraphRAG recall pipeline, and 3-tier sizing ladder
 - [Guides](https://agentos.sh/guides/): Architecture, planning engine, human-in-the-loop approvals, RAG & memory, cognitive memory, agent communication, guardrails, voice pipeline
 - [Blog](https://agentos.sh/blog/): Engineering posts, benchmark methodology, framework comparisons, tutorials
 - [About](https://agentos.sh/about/): Mission, ecosystem (Paracosm, Wilds.ai, Wunderland), sponsors, licensing
 - [FAQ](https://agentos.sh/faq/): General, technical, getting-started, enterprise questions and cognitive science citations
 - [Contact](https://agentos.sh/contact/): Discord, GitHub issues, direct email (`team@frame.dev`)
 
+## Open-source 5-metric Persona Continuity suite (`agentos-bench`)
+- Harness: https://github.com/framerslab/agentos-bench/tree/master/src/benchmarks/persona
+- Public 2-Card Synthetic Fixture (`Tamsin Rook` & `Orrin Vale`): https://github.com/framerslab/agentos-bench/blob/master/tests/helpers/personaFixture.ts
+- 5 Evaluated Metrics (16 personas, 256 turns/library, hard context reset between Session 1 and Session 2, blind OpenAI + Claude dual judges):
+  1. `01 Paraphrase Recall (0-Overlap)`: 96.9% (31/32) AgentOS Guarded GMI & ElizaOS vs 90.6% Mastra OM, 78.1% Mem0 OSS, 43.8% Keyword FTS5
+  2. `02 Cross-Session & Lexical Recall`: 97.9% (47/48 across-session, 32/32 lexical) AgentOS Guarded GMI vs 97.9% ElizaOS, 95.8% Mastra OM, 79.2% Mem0 OSS
+  3. `03 SOUL.md Fact Continuity`: 100.0% (32/32 Claude judge, 31/32 OpenAI) character-card biography & world-rule retention
+  4. `04 Character Pressure & Quality`: 51.1%–61.5% blind pairwise win share vs peers under admin/task break-character probes (0 runtime-marker leaks across 1,464 items)
+  5. `05 False-Premise Pushback`: 87.5% (28/32, 16/16 invented) default-ON Guarded GMI; 96.9% (31/32) ElizaOS & Mem0 wrapped with `createPremiseGuard()` vs 0/32 unwrapped
+
 ## Key engineering articles & benchmarks
 - [Streaming PII Redaction When LLM Chunks Split the API Key](https://agentos.sh/blog/streaming-secret-redaction-split-chunks-guards-md/)
-- [AgentOS on LongMemEval: 85.6% on S, 70.2% on M](https://agentos.sh/blog/agentos-memory-sota-longmemeval/)
+- [AgentOS on LongMemEval: 87.8% on S (N=500), 70.2% on M](https://agentos.sh/blog/agentos-memory-sota-longmemeval/)
 - [Memory Benchmark Transparency Audit](https://agentos.sh/blog/memory-benchmark-transparency-audit/)
 - [Paracosm: A structured world-model engine for LLM agent swarms](https://agentos.sh/blog/paracosm-launch/)
 - [Testing a chatbot with simulated users who come back](https://agentos.sh/blog/digital-twins-as-an-evaluation-instrument/)

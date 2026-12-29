@@ -1,6 +1,12 @@
+import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
-import { defaultLocale } from '../../i18n';
+
+export const metadata: Metadata = {
+  title: 'Cookie Policy | AgentOS',
+  robots: { index: false, follow: true },
+  alternates: { canonical: 'https://agentos.sh/legal/cookies/' },
+};
 
 export default function CookiesShortcutPage() {
-  redirect(`/${defaultLocale}/legal/cookies`);
+  redirect('/legal/cookies/');
 }

@@ -42,10 +42,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       languages: hreflangAlternates(path),
     },
     openGraph: {
-      title: `We are hiring a ${job.title}`,
+      title: `${job.title} | Careers at Framers Lab`,
       description: job.excerpt,
       url,
+      siteName: 'AgentOS',
+      images: [{ url: '/og-image-v2.png' }],
       type: 'website',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${job.title} | Careers | AgentOS`,
+      description: job.excerpt,
+      images: ['/og-image-v2.png'],
     },
   };
 }
@@ -59,6 +67,20 @@ export default function JobPostPage({ params }: Props) {
 
   return (
     <div className="min-h-screen overflow-x-clip bg-[var(--color-background-primary)] pt-[52px] min-[600px]:pt-14 text-[var(--color-text-primary)]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Home', item: canonical(params.locale, '/') },
+              { '@type': 'ListItem', position: 2, name: 'Careers', item: canonical(params.locale, '/careers') },
+              { '@type': 'ListItem', position: 3, name: job.title, item: canonical(params.locale, `/careers/${params.slug}`) },
+            ],
+          }).replace(/</g, '\\u003c'),
+        }}
+      />
       <header className="border-b border-[var(--color-border-primary)] pt-8 pb-10 sm:pt-10 sm:pb-12">
         <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
           <Link
