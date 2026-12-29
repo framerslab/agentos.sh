@@ -454,8 +454,6 @@ export function GmiInteractiveArchitectureSvg({
 
       <div className="overflow-hidden rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] shadow-sm">
         {!hideDiagram && (
-        <>
-        {/* Compact single-row interactive control bar */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#070c1b] px-4 py-3 text-slate-200 sm:px-5">
           <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto" role="group" aria-label="Turn signal flow mode">
             {(
@@ -530,10 +528,12 @@ export function GmiInteractiveArchitectureSvg({
             </div>
           </div>
         </div>
+        )}
 
         {/* Main stacked showcase: Full-width Animated SVG Blueprint on top + 2-column Live Inspector below */}
         <div className="flex flex-col">
           {/* Interactive Animated SVG Canvas */}
+          {!hideDiagram && (
           <div className="relative bg-[#050914] p-3 sm:p-6 border-b border-[var(--color-border-subtle)]">
             <svg
               viewBox="0 0 700 536"
@@ -957,7 +957,6 @@ export function GmiInteractiveArchitectureSvg({
               Click any concentric ring or numbered node (or press Tab and arrow keys) to lock the inspector and jump straight to its docs.
             </p>
           </div>
-          </>
           )}
 
           {/* 2-Column Live Feature & Documentation Reference Inspector */}
