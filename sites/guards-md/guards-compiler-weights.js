@@ -1,9 +1,13 @@
-// Compact quantized int8 feature-hashed multi-label facet weights (Option M2 + M1 hybrid).
-// Pure integer FNV-1a 32-bit dot-product scoring: zero WASM, zero ONNX, zero network calls.
-// Every facet in this table can ONLY tighten a GUARDS.md policy above the protective floor.
+/**
+ * Compact quantized int8 feature-hashed multi-label facet weights (Option M2 + M1 hybrid).
+ * Pure integer FNV-1a 32-bit dot-product scoring: zero WASM, zero ONNX, zero network calls.
+ * Every facet in this table can only tighten a GUARDS.md policy above the protective floor.
+ */
 
+/** Version identifier for the offline quantized int8 prompt-to-policy compiler model. */
 export const COMPILER_MODEL_VERSION = 'm2-int8-1.3.0';
 
+/** Multi-label security and compliance facet definitions with integer cue weights and activation thresholds. */
 export const FACET_DEFINITIONS = [
   {
     id: 'clinical',
@@ -134,7 +138,7 @@ export const FACET_DEFINITIONS = [
     bias: -30,
     cues: [
       ['ios', 115], ['android', 115], ['react native', 120], ['flutter', 115], ['swift', 105],
-      ['mobileprovision', 150], ['google-services.json', 150], ['GoogleService-Info.plist', 150],
+      ['mobileprovision', 150], ['google-services.json', 150], ['googleservice-info.plist', 150],
       ['fastlane', 125], ['keychain', 105],
     ],
   },
@@ -190,6 +194,7 @@ export const FACET_DEFINITIONS = [
   },
 ];
 
+/** Compute an unsigned 32-bit FNV-1a hash for deterministic n-gram feature sketching. */
 export function fnv1a32(str) {
   let h = 0x811c9dc5;
   for (let i = 0; i < str.length; i += 1) {
@@ -199,7 +204,7 @@ export function fnv1a32(str) {
   return h >>> 0;
 }
 
-// Deterministic quantized int8 hashed-ngram + phrase scorer (pure integer arithmetic).
+/** Score all tightening facets deterministically against normalized prompt text using pure integer arithmetic. */
 export function scoreFacetsInt8(normalizedText) {
   const lower = String(normalizedText || '').toLowerCase();
   const tokens = lower.split(/[^a-z0-9_.-]+/).filter(Boolean);
@@ -221,7 +226,8 @@ export function scoreFacetsInt8(normalizedText) {
   const results = [];
   for (const facet of FACET_DEFINITIONS) {
     let acc = facet.bias | 0;
-    for (const [phrase, weight] of facet.cues) {
+    for (const [rawPhrase, weight] of facet.cues) {
+      const phrase = String(rawPhrase).toLowerCase();
       const w = weight | 0;
       if (phrase.includes(' ')) {
         if (bigramSet.has(phrase) || lower.includes(phrase)) {

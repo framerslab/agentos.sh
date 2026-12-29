@@ -177,8 +177,14 @@ interface RuleDef {
   ) => { start: number; end: number; value: string } | null;
 }
 
+const ENV_REF_OR_KEYWORD_RE =
+  /^(?:process\.env|import\.meta\.env|os\.environ|os\.getenv|std::env|\$\{?[A-Za-z_]|<[A-Za-z_]|https?:\/\/|(?:await|return|typeof|new)(?=[\s(]))/i;
+
+const GENERIC_MEMBER_OR_CALL_RE =
+  /^(?:[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)+(?=$|[ \t]*[;,)\]}])|[A-Za-z_$][A-Za-z0-9_$.:]*\()/;
+
 const CODE_EXPR_VALUE_RE =
-  /^(?:process\.env|import\.meta\.env|os\.environ|os\.getenv|std::env|\$\{?[A-Za-z_]|<[A-Za-z_]|https?:\/\/|(?:await|return|typeof|new|null|undefined|true|false)\b|[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)+|[A-Za-z_$][A-Za-z0-9_$.:]*\()/i;
+  /^(?:process\.env|import\.meta\.env|os\.environ|os\.getenv|std::env|\$\{?[A-Za-z_]|<[A-Za-z_]|https?:\/\/|(?:await|return|typeof|new)(?=[\s(])|(?:null|undefined|true|false)(?=$|[\s,;)?:\]}])|[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)+(?=$|[ \t]*[;,)\]}])|[A-Za-z_$][A-Za-z0-9_$.:]*\()/i;
 
 const PASSWORD_EXCLUDED_LITERALS = new Set([
   'your_password', 'your-password', 'yourpassword', 'your_passwd', 'your-passwd',
@@ -225,11 +231,16 @@ function isValidPasswordKey(rawKey: string): { ok: boolean; isPwd: boolean } {
   return { ok: false, isPwd: false };
 }
 
-function isValidPasswordValue(val: string, isQuoted: boolean, isPwd: boolean): boolean {
+function isValidPasswordValue(
+  val: string,
+  isQuoted: boolean,
+  isPwd: boolean,
+  isScreamingEnvKey = false,
+): boolean {
   if (!val) return false;
   const cpLen = Array.from(val).length;
   if (cpLen < 8 || cpLen > 256) return false;
-  if (val.startsWith('=') || val.startsWith('>') || val.startsWith(':')) return false;
+  if (!isQuoted && (val.startsWith('=') || val.startsWith('>') || val.startsWith(':'))) return false;
   if (val === DOC_STRIPE_SAMPLE || val === DOC_AWS_SAMPLE || SYNTHETIC_PLACEHOLDER_RE.test(val)) return false;
   const lower = val.toLowerCase();
   if (PASSWORD_EXCLUDED_LITERALS.has(lower)) return false;
@@ -238,9 +249,9 @@ function isValidPasswordValue(val: string, isQuoted: boolean, isPwd: boolean): b
     lower.startsWith('vault:') ||
     lower.startsWith('arn:aws:') ||
     lower.startsWith('/run/secrets/') ||
-    val.startsWith('$(') ||
-    val.startsWith('${{') ||
-    val.startsWith('{{')
+    lower.startsWith('$(') ||
+    lower.startsWith('${{') ||
+    lower.startsWith('{{')
   ) {
     return false;
   }
@@ -254,12 +265,22 @@ function isValidPasswordValue(val: string, isQuoted: boolean, isPwd: boolean): b
     return false;
   }
   if (/^(?:\*+|[xX]+|\.+|•+|_+|-+)$/.test(val)) return false;
-  if (CODE_EXPR_VALUE_RE.test(val) || /^[A-Za-z_][A-Za-z0-9_]*(?:::[A-Za-z_][A-Za-z0-9_]*)+/.test(val)) {
+  if (
+    ENV_REF_OR_KEYWORD_RE.test(val) ||
+    /^[A-Za-z_][A-Za-z0-9_]*(?:::[A-Za-z_][A-Za-z0-9_]*)+/.test(val)
+  ) {
     return false;
   }
-  if (!isQuoted) {
-    if (val.includes('(') || val.includes(')')) return false;
-    if (/^[a-z]+(?:[A-Z][a-z]+)+$/.test(val)) return false;
+  if (!isQuoted && /^(?:null|undefined|true|false)(?=$|[\s,;)?:\]}])/i.test(val)) {
+    return false;
+  }
+  if (!isScreamingEnvKey) {
+    if (GENERIC_MEMBER_OR_CALL_RE.test(val)) return false;
+    if (!isQuoted) {
+      if (CODE_EXPR_VALUE_RE.test(val)) return false;
+      if (val.includes('(') || val.includes(')')) return false;
+      if (/^[a-z]+(?:[A-Z][a-z0-9]*)+$/.test(val)) return false;
+    }
   }
   if (isPwd) {
     if (
@@ -368,7 +389,7 @@ const IMMUNE_PATTERNS: readonly RegExp[] = [
 ];
 
 const RULES: readonly RuleDef[] = [
-  // ---- Stage 1: 18 Coding-Agent & Cloud Secrets (Pre-Immunity, Non-Vaultable) ----
+  // ---- Stage 1: 19 Coding-Agent & Cloud Secrets (Pre-Immunity, Non-Vaultable) ----
   {
     category: 'PEM_PRIVATE_KEY',
     isSecret: true,
@@ -489,16 +510,21 @@ const RULES: readonly RuleDef[] = [
     category: 'PASSWORD',
     isSecret: true,
     stage: 'pre',
-    re: /(?<![A-Za-z0-9_])["']?([A-Za-z0-9_.-]{0,32}(?:password|passwd|passphrase|pwd))["']?[ \t]{0,16}(?::=|=|:)[ \t]{0,16}["']?([^ \t\r\n\x0b\x0c'"`,;]{8,256})["']?/gi,
-    extractPassword: (m, fullText) => {
+    re: /(?<![A-Za-z0-9_.?&-])["']?([A-Za-z0-9_][A-Za-z0-9_.-]{0,31}(?:password|passwd|passphrase|pwd)|(?:password|passwd|passphrase|pwd))["']?[ \t]{0,16}(?::=|=|:)[ \t]{0,16}(?:"([^"\r\n]{8,256})"|'([^'\r\n]{8,256})'|(?<!["'])([^ \t\r\n\x0b\x0c'"`,;]{8,256})(?![^ \t\r\n\x0b\x0c,;'"`]))/gi,
+    // Locate the assignment operator and value span explicitly inside fullMatch so
+    // valid assignments (`:`, `=`, `:=`) redact only the inner password value (leaving
+    // key names and surrounding quotes intact), while comparison and scope operators
+    // (`==`, `!=`, `<=`, `>=`, `=>`, `::`) between the key and value are rejected.
+    extractPassword: (m) => {
       const rawKey = m[1];
-      const val = m[2];
+      const isQuoted = m[2] !== undefined || m[3] !== undefined;
+      const val = m[2] ?? m[3] ?? m[4];
       if (!rawKey || !val) return null;
       const keyCheck = isValidPasswordKey(rawKey);
       if (!keyCheck.ok) return null;
       const fullMatch = m[0];
-      const keyPos = fullMatch.indexOf(rawKey);
-      const afterKey = keyPos >= 0 ? keyPos + rawKey.length : 0;
+      const keyOffset = fullMatch[0] === '"' || fullMatch[0] === "'" ? 1 : 0;
+      const afterKey = keyOffset + rawKey.length;
       const opSlice = fullMatch.slice(afterKey);
       let opLen = 0;
       let opIdx = -1;
@@ -515,11 +541,9 @@ const RULES: readonly RuleDef[] = [
         }
       }
       if (opIdx < 0) return null;
-      const afterOp = opIdx + opLen;
-      const valRelInAfter = fullMatch.slice(afterOp).indexOf(val);
-      if (valRelInAfter < 0) return null;
-      const valRel = afterOp + valRelInAfter;
-      const between = fullMatch.slice(afterKey, valRel);
+      const valRel = fullMatch.length - (isQuoted ? 1 : 0) - val.length;
+      if (valRel < opIdx + opLen) return null;
+      const between = fullMatch.slice(afterKey, isQuoted ? valRel - 1 : valRel);
       if (
         between.includes('==') ||
         between.includes('!=') ||
@@ -530,10 +554,9 @@ const RULES: readonly RuleDef[] = [
       ) {
         return null;
       }
+      const isScreamingEnvKey = /^[A-Z][A-Z0-9_]*$/.test(rawKey);
+      if (!isValidPasswordValue(val, isQuoted, keyCheck.isPwd, isScreamingEnvKey)) return null;
       const absValStart = m.index + valRel;
-      const prevCh = absValStart > 0 ? fullText[absValStart - 1] ?? '' : '';
-      const isQuoted = prevCh === '"' || prevCh === "'";
-      if (!isValidPasswordValue(val, isQuoted, keyCheck.isPwd)) return null;
       return { start: absValStart, end: absValStart + val.length, value: val };
     },
   },
@@ -541,29 +564,31 @@ const RULES: readonly RuleDef[] = [
     category: 'PASSWORD',
     isSecret: true,
     stage: 'pre',
-    re: /(?:^|(?<=[ \t\r\n'"(]))--(?:password|passwd|passphrase|pwd)(?:=|[ \t]{1,8})["']?([^ \t\r\n\x0b\x0c'"`;|&<>]{8,256})["']?/gi,
-    valueGroup: 1,
-    validate: (val, full, start) => {
-      const prevCh = start > 0 ? full[start - 1] ?? '' : '';
-      const isQuoted = prevCh === '"' || prevCh === "'";
-      return isValidPasswordValue(val, isQuoted, false);
+    re: /(?:^|(?<=[ \t\r\n'"(`]))(?:--(?!no[-_.]|without[-_.]|skip[-_.]|disable[-_.]|enable[-_.]|prompt[-_.]|ask[-_.])(?:[A-Za-z0-9]+[-_.]){0,4}(?:password|passwd|passphrase|pwd)(?:=|[ \t]{1,8})|-D[A-Za-z0-9_.-]{1,48}\.(?:password|passwd|passphrase|pwd)=)(?:"([^"\r\n]{8,256})"|'([^'\r\n]{8,256})'|(?<!["'])([^ \t\r\n\x0b\x0c'"`;|&<>-][^ \t\r\n\x0b\x0c'"`;|&<>]{7,255})(?![^ \t\r\n\x0b\x0c;|&<>'"`]))/gi,
+    extractPassword: (m) => {
+      const isQuoted = m[1] !== undefined || m[2] !== undefined;
+      const val = m[1] ?? m[2] ?? m[3];
+      if (!val || !isValidPasswordValue(val, isQuoted, false, false)) return null;
+      const absValStart = m.index + (m[0].length - (isQuoted ? 1 : 0) - val.length);
+      return { start: absValStart, end: absValStart + val.length, value: val };
     },
   },
   {
     category: 'PASSWORD',
     isSecret: true,
     stage: 'pre',
-    re: /(?<=[ \t])-p["']?([^ \t\r\n\x0b\x0c'"`;|&<>-][^ \t\r\n\x0b\x0c'"`;|&<>]{7,127})["']?/g,
-    valueGroup: 1,
-    validate: (val, full, start, matchStart = 0) => {
-      const leftStart = Math.max(0, matchStart - 64);
-      const leftCtx = full.slice(leftStart, matchStart);
+    re: /(?<=[ \t])-p(?:"([^"\r\n]{8,128})"|'([^'\r\n]{8,128})'|(?<!["'])([^ \t\r\n\x0b\x0c'"`;|&<>-][^ \t\r\n\x0b\x0c'"`;|&<>]{7,127})(?![^ \t\r\n\x0b\x0c;|&<>'"`]))/g,
+    extractPassword: (m, full) => {
+      const leftStart = Math.max(0, m.index - 64);
+      const leftCtx = full.slice(leftStart, m.index);
       if (!/(?:^|[^A-Za-z0-9_])(?:mysql|mysqldump|mysqladmin|mariadb)(?:$|[^A-Za-z0-9_])/i.test(leftCtx)) {
-        return false;
+        return null;
       }
-      const prevCh = start > 0 ? full[start - 1] ?? '' : '';
-      const isQuoted = prevCh === '"' || prevCh === "'";
-      return isValidPasswordValue(val, isQuoted, false);
+      const isQuoted = m[1] !== undefined || m[2] !== undefined;
+      const val = m[1] ?? m[2] ?? m[3];
+      if (!val || !isValidPasswordValue(val, isQuoted, false, false)) return null;
+      const absValStart = m.index + (m[0].length - (isQuoted ? 1 : 0) - val.length);
+      return { start: absValStart, end: absValStart + val.length, value: val };
     },
   },
   {
@@ -759,6 +784,8 @@ interface SpanHit {
   start: number;
   end: number;
   value: string;
+  isPrefix?: boolean;
+  isLiteral?: boolean;
 }
 
 const CATEGORY_GROUP_BY_ID: Readonly<Record<string, PresetGroupName>> = Object.fromEntries(
@@ -1195,12 +1222,52 @@ const PEM_END_TAIL_CHARS = 64;
 
 const PEM_BEGIN_RE = /-----BEGIN [A-Z0-9 ]{0,24}PRIVATE KEY-----/g;
 const PEM_END_RE = /-----END [A-Z0-9 ]{0,24}PRIVATE KEY-----/;
+const DRAIN_CUSTOM_IDENT_RE = /^[A-Za-z0-9_.-]+/;
+const DRAIN_JWT_TOKEN_RE = /^[A-Za-z0-9_-]+/;
+const DRAIN_URI_RE = /^[^\s"'`<>]+/;
+const DRAIN_ENV_VAL_RE = /^[^\s'"`,;]+/;
+const DRAIN_CLI_FLAG_VAL_RE = /^[^\s'"`;|&<>]+/;
+const DRAIN_URL_QUERY_VAL_RE = /^[^&#\s'"`<>]+/;
+const DRAIN_DOUBLE_QUOTED_VAL_RE = /^[^"\r\n]+/;
+const DRAIN_SINGLE_QUOTED_VAL_RE = /^[^'\r\n]+/;
+const DRAIN_GENERIC_TOKEN_RE = /^[^\s"'`<>()[\]{},;]+/;
+
+// Select a category-specific continuation pattern when a single credential or
+// token span reaches max_token_chars before terminating. After emitting one
+// placeholder, the stream uses this pattern to consume the remaining body of
+// that oversized token across subsequent chunks without unbounded buffering.
+function getOversizedTokenDrainRe(hit: SpanHit, winText: string): RegExp {
+  if (hit.category === 'CUSTOM_DENYLIST') return DRAIN_CUSTOM_IDENT_RE;
+  if (hit.category === 'JWT_BEARER') return DRAIN_JWT_TOKEN_RE;
+  if (hit.category === 'DATABASE_URI') return DRAIN_URI_RE;
+  if (hit.category === 'ENV_SECRET_ASSIGNMENT' || hit.category === 'PASSWORD') {
+    const prevCh = hit.start > 0 ? winText[hit.start - 1] ?? '' : '';
+    if (prevCh === '"') return DRAIN_DOUBLE_QUOTED_VAL_RE;
+    if (prevCh === "'") return DRAIN_SINGLE_QUOTED_VAL_RE;
+    const leftSlice = winText ? winText.slice(Math.max(0, hit.start - 72), hit.start) : '';
+    if (hit.category === 'PASSWORD' && /[?&](?:password|passwd|passphrase|pwd)=$/i.test(leftSlice)) {
+      return DRAIN_URL_QUERY_VAL_RE;
+    }
+    if (
+      hit.category === 'PASSWORD' &&
+      /(?:--[A-Za-z0-9_.-]*(?:password|passwd|passphrase|pwd)(?:=|[ \t]{1,8})|-D[A-Za-z0-9_.-]+\.(?:password|passwd|passphrase|pwd)=|[ \t]-p)$/i.test(
+        leftSlice,
+      )
+    ) {
+      return DRAIN_CLI_FLAG_VAL_RE;
+    }
+    return DRAIN_ENV_VAL_RE;
+  }
+  return DRAIN_GENERIC_TOKEN_RE;
+}
 
 const MULTI_PART_ANCHORS: readonly RegExp[] = [
   /-----BEGIN [A-Z0-9 ]{0,24}PRIVATE KEY-----[\s\S]*$/,
   /\beyJ[A-Za-z0-9_-]{4,1024}(?:\.[A-Za-z0-9_-]{0,1024}){0,2}$/,
   /\b(?:postgres(?:ql)?|mysql|mariadb|mongodb(?:\+srv)?|rediss?|amqps?):\/\/[^\s"'`<>]{0,256}$/i,
   /\b(?:sk-proj-|sk-ant-|github_pat_|gh[pousr]_|AKIA|ASIA|AIza|sk_live_|rk_live_|whsec_|xox[abprs]-|npm_|SG\.|hf_|dckr_pat_|dop_v1_)[A-Za-z0-9._-]{0,256}$/,
+  /(?:(?<![A-Za-z0-9_.?&-])["']?(?:[A-Za-z0-9_][A-Za-z0-9_.-]{0,31}(?:password|passwd|passphrase|pwd)|(?:password|passwd|passphrase|pwd))["']?[ \t]{0,16}(?::=|=|:)[ \t]{0,16}|(?:^|(?<=[ \t\r\n'"(`]))(?:--(?!no[-_.]|without[-_.]|skip[-_.]|disable[-_.]|enable[-_.]|prompt[-_.]|ask[-_.])(?:[A-Za-z0-9]+[-_.]){0,4}(?:password|passwd|passphrase|pwd)(?:=|[ \t]{1,8})|-D[A-Za-z0-9_.-]{1,48}\.(?:password|passwd|passphrase|pwd)=))(?:"[^"\r\n]{0,256}|'[^'\r\n]{0,256})$/i,
+  /(?<=[ \t])-p(?:"[^"\r\n]{0,128}|'[^'\r\n]{0,128})$/,
 ];
 
 function findOpenPemIndex(text: string): number {
@@ -1220,17 +1287,21 @@ function computeSafeCutIndex(
   leftLen: number,
   pendingLen: number,
   holdbackChars: number = STREAM_HOLDBACK_CHARS,
+  maxTokenChars: number = STREAM_MAX_TOKEN_CHARS,
+  maxBlockChars: number = STREAM_MAX_BLOCK_CHARS,
 ): number {
   const defaultSafe = Math.max(0, pendingLen - holdbackChars);
   if (defaultSafe === 0) return 0;
 
   let safeCut = defaultSafe;
 
-  for (const anchor of MULTI_PART_ANCHORS) {
+  for (let i = 0; i < MULTI_PART_ANCHORS.length; i += 1) {
+    const anchor = MULTI_PART_ANCHORS[i]!;
+    const anchorCap = i === 0 ? maxBlockChars : i >= 4 ? Math.max(maxTokenChars, 336) : maxTokenChars;
     const m = anchor.exec(windowText);
     if (m && typeof m.index === 'number') {
       const pendingAnchorStart = Math.max(0, m.index - leftLen);
-      if (pendingAnchorStart < safeCut && pendingLen - pendingAnchorStart <= STREAM_MAX_TOKEN_CHARS) {
+      if (pendingAnchorStart < safeCut && pendingLen - pendingAnchorStart <= anchorCap) {
         safeCut = pendingAnchorStart;
       }
     }
@@ -1239,10 +1310,10 @@ function computeSafeCutIndex(
   const pending = windowText.slice(leftLen);
   if (safeCut > 0 && safeCut < pendingLen && !/\s/.test(pending[safeCut - 1]!) && !/\s/.test(pending[safeCut]!)) {
     let probe = safeCut;
-    while (probe > 0 && !/\s/.test(pending[probe - 1]!) && safeCut - probe < STREAM_MAX_TOKEN_CHARS) {
+    while (probe > 0 && !/\s/.test(pending[probe - 1]!) && safeCut - probe < maxTokenChars) {
       probe -= 1;
     }
-    if (safeCut - probe < STREAM_MAX_TOKEN_CHARS) {
+    if (safeCut - probe < maxTokenChars) {
       safeCut = probe;
     }
   }
@@ -1307,6 +1378,7 @@ export function runAgentosGuardStream(
     expectedSecretSubstrings?: readonly string[];
     preservedDiffSubstrings?: readonly string[];
     holdbackChars?: number;
+    maxTokenChars?: number;
     presets?: readonly PresetGroupName[];
     codeDiffImmunity?: boolean;
     mode?: 'enforce' | 'dry-run';
@@ -1317,6 +1389,7 @@ export function runAgentosGuardStream(
   },
 ): StreamRunMetrics {
   const holdbackChars = Math.max(64, options?.holdbackChars ?? STREAM_HOLDBACK_CHARS);
+  const maxTokenChars = Math.max(holdbackChars, options?.maxTokenChars ?? STREAM_MAX_TOKEN_CHARS);
   const scanOpts: ScanFilterOptions = {
     presets: options?.presets,
     codeDiffImmunity: options?.codeDiffImmunity,
@@ -1346,6 +1419,7 @@ export function runAgentosGuardStream(
   let overflowDrains = 0;
   let pemDrainMode = false;
   let pemDrainTail = '';
+  let drainingTokenRe: RegExp | null = null;
   const detections: Tier0Detection[] = [];
   const countsByCategory: Record<string, number> = {};
 
@@ -1424,6 +1498,22 @@ export function runAgentosGuardStream(
       }
     }
 
+    // Discard (or pass through in dry-run) trailing characters belonging to an
+    // oversized token whose placeholder was already emitted at max_token_chars,
+    // clearing drain mode as soon as a delimiter terminates the token span.
+    if (drainingTokenRe) {
+      const dm = drainingTokenRe.exec(incoming);
+      if (dm) {
+        if (!shouldRedact && dm[0].length > 0) {
+          if (guardedFirstEmitChar === null) guardedFirstEmitChar = fedChars;
+          guardedOutput += dm[0];
+        }
+        if (dm[0].length === incoming.length) continue;
+        incoming = incoming.slice(dm[0].length);
+      }
+      drainingTokenRe = null;
+    }
+
     pending += incoming;
     if (pending.length > maxHoldbackChars) {
       maxHoldbackChars = pending.length;
@@ -1461,7 +1551,50 @@ export function runAgentosGuardStream(
       }
     }
 
-    const safeCut = computeSafeCutIndex(windowText, leftLen, pending.length, holdbackChars);
+    const tailHits = scanTextInternal(windowText, scanOpts);
+    let drainedOversized = false;
+    for (const th of tailHits) {
+      const canGrowFurther =
+        th.category !== 'PEM_PRIVATE_KEY' &&
+        (th.category !== 'CUSTOM_DENYLIST' || Boolean(th.isPrefix)) &&
+        !th.isLiteral;
+      if (!canGrowFurther) continue;
+      if (th.start >= leftLen && th.end === windowText.length && windowText.length - th.start >= maxTokenChars) {
+        if (th.start > leftLen) {
+          emitSegment(th.start - leftLen, false);
+        }
+        const placeholder = formatPlaceholder(th, vaultState);
+        const tokOut = shouldRedact ? placeholder : pending;
+        if (tokOut.length > 0 && guardedFirstEmitChar === null) {
+          guardedFirstEmitChar = fedChars;
+        }
+        guardedOutput += tokOut;
+        detections.push({
+          category: th.category,
+          isSecret: th.isSecret,
+          start: 0,
+          end: pending.length,
+          placeholder,
+        });
+        countsByCategory[th.category] = (countsByCategory[th.category] ?? 0) + 1;
+        overflowDrains += 1;
+        drainingTokenRe = getOversizedTokenDrainRe(th, windowText);
+        leftContext = (leftContext + pending.slice(0, 32)).slice(-STREAM_LEFT_CONTEXT_CHARS);
+        pending = '';
+        drainedOversized = true;
+        break;
+      }
+    }
+    if (drainedOversized) continue;
+
+    const safeCut = computeSafeCutIndex(
+      windowText,
+      leftLen,
+      pending.length,
+      holdbackChars,
+      maxTokenChars,
+      STREAM_MAX_BLOCK_CHARS,
+    );
     if (safeCut > 0) {
       emitSegment(safeCut, false);
     }

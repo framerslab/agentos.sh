@@ -179,4 +179,122 @@ describe('tier0-stream-engine unit behavior', () => {
       expect(ordinary.priorClaimCueMatched, `Unexpected cue match for: ${nonClaim}`).toBe(false);
     }
   });
+
+  test('PASSWORD edge cases and 2KB..4KB multiline PEM streaming holdback without premature token drain', () => {
+    const dbPw = ['Sup3r', 'S3cret!'].join('');
+    const pgPw = ['example', '1234'].join('');
+    const mysqlPw = ['RootPass', '99!'].join('');
+    const cliPw = ['Winter', '2026!'].join('');
+    const flagPw = ['Secret', '12345!'].join('');
+    const spacedFlagPw = ['Secret', ' 12345!'].join('');
+    const longQuotedPw = `${'S'.repeat(72)}99!`;
+    const dottedPhrase = ['correct.horse', ' battery staple'].join('');
+    const quotedBoolPrefix = ['true-blue', '-secret-99'].join('');
+
+    // 1. Backtick and wholly-quoted passwords preserve surrounding delimiters
+    expect(redactOnePass(`Use \`DB_PASSWORD=${dbPw}\` in staging`)).toBe(
+      'Use `DB_PASSWORD=[PASSWORD_REDACTED]` in staging',
+    );
+    expect(redactOnePass(`- "POSTGRES_PASSWORD=${pgPw}"`)).toBe(
+      '- "POSTGRES_PASSWORD=[PASSWORD_REDACTED]"',
+    );
+    expect(redactOnePass(`Run \`mysql -p${mysqlPw}\` now`)).toBe(
+      'Run `mysql -p[PASSWORD_REDACTED]` now',
+    );
+    expect(redactOnePass(`"--password=${cliPw}"`)).toBe('"--password=[PASSWORD_REDACTED]"');
+    expect(redactOnePass(`\`--password=${cliPw}\``)).toBe('`--password=[PASSWORD_REDACTED]`');
+
+    // 2. Prefixed password CLI flags & JVM system properties
+    expect(redactOnePass(`pg_dump --db-password=${flagPw}`)).toBe(
+      'pg_dump --db-password=[PASSWORD_REDACTED]',
+    );
+    expect(redactOnePass(`cli --admin-passwd "${spacedFlagPw}"`)).toBe(
+      'cli --admin-passwd "[PASSWORD_REDACTED]"',
+    );
+    expect(redactOnePass(`java -Dspring.datasource.password=${flagPw} -jar app.jar`)).toBe(
+      'java -Dspring.datasource.password=[PASSWORD_REDACTED] -jar app.jar',
+    );
+    expect(
+      runAgentosGuardStream(
+        `cli --db-password="${longQuotedPw}" -Dspring.datasource.password="${longQuotedPw}"`,
+        '4-char',
+        { holdbackChars: 64 },
+      ).guardedOutput,
+    ).toBe('cli --db-password="[PASSWORD_REDACTED]" -Dspring.datasource.password="[PASSWORD_REDACTED]"');
+    expect(redactOnePass('connect --without-password target_host.internal')).toBe(
+      'connect --without-password target_host.internal',
+    );
+    expect(redactOnePass('cli --password --other-flag')).toBe('cli --password --other-flag');
+
+    // 3. Dotted quoted passphrases with spaces vs unquoted undefined/member expressions
+    expect(redactOnePass(`password="${dottedPhrase}"`)).toBe('password="[PASSWORD_REDACTED]"');
+    expect(redactOnePass(`password="${quotedBoolPrefix}"`)).toBe('password="[PASSWORD_REDACTED]"');
+    expect(redactOnePass('password = undefined')).toBe('password = undefined');
+    expect(redactOnePass('function init(password = undefined) {}')).toBe(
+      'function init(password = undefined) {}',
+    );
+    expect(redactOnePass('password = user.password')).toBe('password = user.password');
+
+    // 4. Multiline PEM block between 2,048 and 4,095 chars streamed in 16-char chunks
+    const pemLines: string[] = [];
+    const rawBody = 'M'.repeat(2600);
+    for (let i = 0; i < rawBody.length; i += 64) {
+      pemLines.push(rawBody.slice(i, i + 64));
+    }
+    const midPem = [
+      'Header',
+      '-----BEGIN RSA PRIVATE KEY-----',
+      ...pemLines,
+      '-----END RSA PRIVATE KEY-----',
+      'Footer',
+    ].join('\n');
+    expect(midPem.length).toBeGreaterThan(2048);
+    expect(midPem.length).toBeLessThan(4096);
+
+    const midPemRes = runAgentosGuardStream(midPem, '16-char');
+    expect(midPemRes.guardedOutput).toBe('Header\n[PEM_PRIVATE_KEY_REDACTED]\nFooter');
+    expect(midPemRes.guardedOutput).not.toContain('MMMMMMMM');
+    expect(midPemRes.overflowDrains).toBe(0);
+    expect(midPemRes.guardedLeakCount).toBe(0);
+
+    // 5. Oversized 2,048+ char JWT_BEARER preserves trailing non-base64url punctuation (!TAIL )
+    const jwtHeader = `eyJ${'h'.repeat(512)}`;
+    const jwtPayload = `eyJ${'p'.repeat(1024)}`;
+    const jwtSig = 's'.repeat(600);
+    const oversizedJwtStream = runAgentosGuardStream(
+      `Session jwt ${jwtHeader}.${jwtPayload}.${jwtSig}!TAIL `,
+      '16-char',
+    );
+    expect(oversizedJwtStream.overflowDrains).toBe(1);
+    expect(oversizedJwtStream.guardedOutput).toBe('Session jwt [JWT_BEARER_REDACTED]!TAIL ');
+
+    // 6. Sub-rule-aware oversized PASSWORD drain: P1 env drains '&...' while P3 URL query preserves '&next=ok'
+    const envDrain = runAgentosGuardStream(
+      `DB_PASSWORD=${'A'.repeat(64)}&SensitiveTail99 `,
+      '4-char',
+      { holdbackChars: 64, maxTokenChars: 64 },
+    );
+    expect(envDrain.overflowDrains).toBe(1);
+    expect(envDrain.guardedOutput).toBe('DB_PASSWORD=[PASSWORD_REDACTED] ');
+    expect(envDrain.guardedOutput).not.toContain('SensitiveTail99');
+
+    const urlDrain = runAgentosGuardStream(
+      `?password=${'A'.repeat(64)}BBBB&next=ok`,
+      '4-char',
+      { holdbackChars: 64, maxTokenChars: 64 },
+    );
+    expect(urlDrain.overflowDrains).toBe(1);
+    expect(urlDrain.guardedOutput).toBe('?password=[PASSWORD_REDACTED]&next=ok');
+
+    // 7. Quoted passphrase (~121 chars) holds cleanly even when holdbackChars and maxTokenChars are lowered to 64
+    const longPhrase = `${'correct horse '.repeat(8)}staple99!`;
+    const phraseStream = runAgentosGuardStream(`password="${longPhrase}"`, '4-char', {
+      holdbackChars: 64,
+      maxTokenChars: 64,
+    });
+    expect(phraseStream.guardedOutput).toBe('password="[PASSWORD_REDACTED]"');
+    expect(phraseStream.guardedOutput).not.toContain('correct');
+    expect(phraseStream.guardedOutput).not.toContain('horse');
+    expect(phraseStream.guardedOutput).not.toContain('staple');
+  });
 });

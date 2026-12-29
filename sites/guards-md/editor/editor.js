@@ -5,6 +5,7 @@ import {
   parseEditableGuardsPolicy,
   runAgentosGuardStream,
   runRandomCutEquivalence,
+  scanCustomDetectors,
   scanDeterministic,
   validateCustomDetectorsConfig,
 } from '../tier0-engine.js?v=20261229c';
@@ -68,7 +69,7 @@ let activeChunkMode = '16-char';
 const demoPreset = buildDemoPresets()[0];
 let sampleStreamText = demoPreset.sampleInput;
 
-// Parse initial URL query (?template=...) or safe fragment (#validate, #templates, #p=...)
+// Parse initial URL query (?template=...) or safe fragment (#validate, #templates, #state=..., #policy=..., #p=...)
 function hydrateFromLocation() {
   try {
     const params = new URLSearchParams(window.location.search);
@@ -84,9 +85,23 @@ function hydrateFromLocation() {
     const rawHash = window.location.hash.replace(/^#/, '');
     if (rawHash === 'templates' || rawHash === 'config' || rawHash === 'source' || rawHash === 'validate') {
       activeTab = rawHash;
-    } else if (rawHash.startsWith('p=')) {
-      const encoded = rawHash.slice(2);
-      if (encoded.length <= 12000) {
+    } else if (rawHash.startsWith('state=')) {
+      const encoded = rawHash.slice('state='.length);
+      if (encoded.length <= 32768) {
+        const decoded = decodeBase64Url(encoded);
+        if (decoded.length <= 24576) {
+          const parsedState = JSON.parse(decoded);
+          if (parsedState && typeof parsedState === 'object' && !Array.isArray(parsedState)) {
+            if (typeof parsedState.g === 'string' && parsedState.g.length <= 16384) guardsSource = parsedState.g;
+            if (typeof parsedState.a === 'string' && parsedState.a.length <= 16384) agentsSource = parsedState.a;
+            if (typeof parsedState.b === 'string' && parsedState.b.length <= 16384) byogSource = parsedState.b;
+            activeTab = 'source';
+          }
+        }
+      }
+    } else if (rawHash.startsWith('policy=') || rawHash.startsWith('p=')) {
+      const encoded = rawHash.startsWith('policy=') ? rawHash.slice('policy='.length) : rawHash.slice(2);
+      if (encoded.length <= 16384) {
         const decoded = decodeBase64Url(encoded);
         if (decoded.length <= 8192) {
           guardsSource = decoded;
@@ -153,7 +168,9 @@ if (valSampleInput) valSampleInput.value = sampleStreamText;
 
 function countEffectiveDetectors(policy) {
   if (Array.isArray(policy.categories) && policy.categories.length > 0) {
-    return policy.categories.length;
+    const set = new Set(policy.categories);
+    if (set.has('ENV_SECRET_ASSIGNMENT')) set.add('PASSWORD');
+    return set.size;
   }
   const set = new Set(policy.presets || []);
   return TIER0_CATEGORIES.filter((c) => set.has(c.group)).length;
@@ -353,7 +370,12 @@ function switchTab(nextTab, moveFocus = false) {
   if (sourceTextarea) {
     sourceTextarea.value = getPreviewContent(activeSourceFile);
   }
-  if (window.location.hash !== `#${nextTab}` && !window.location.hash.startsWith('#p=')) {
+  if (
+    window.location.hash !== `#${nextTab}`
+    && !window.location.hash.startsWith('#state=')
+    && !window.location.hash.startsWith('#policy=')
+    && !window.location.hash.startsWith('#p=')
+  ) {
     window.history.replaceState(null, '', `#${nextTab}`);
   }
   if (updateWbTabsCarousel) window.requestAnimationFrame(updateWbTabsCarousel);
@@ -515,9 +537,15 @@ if (compilerForm && promptInput) {
       return;
     }
     guardsSource = res.markdown;
-    if (res.customDetectors && res.customDetectors.detectors.length > 0) {
-      byogSource = JSON.stringify(res.customDetectors, null, 2);
-    }
+    byogSource = JSON.stringify(
+      res.customDetectors || {
+        $schema: 'https://www.guards.md/schemas/custom-detectors-v1.schema.json',
+        custom_detectors_spec: '1.0',
+        detectors: [],
+      },
+      null,
+      2,
+    );
     if (sourceTextarea) sourceTextarea.value = getPreviewContent(activeSourceFile);
     const facetSummary = res.facets.length > 0 ? res.facets.map((f) => f.label).join(' · ') : 'Protective floor';
     const warnSummary = res.warnings.length > 0 ? ` · Warnings: ${res.warnings.map((w) => w.code).join(', ')}` : '';
@@ -548,6 +576,8 @@ document.querySelectorAll('[data-wb-chunk]').forEach((btn) => {
   });
 });
 
+const MAX_RANDOM_CUT_SAMPLE_CHARS = 16384;
+
 const run200Btn = document.getElementById('val-run-200-btn');
 if (run200Btn) {
   run200Btn.addEventListener('click', () => {
@@ -555,6 +585,14 @@ if (run200Btn) {
     const byogParsed = validateCustomDetectorsConfig(byogSource);
     if (!parsed.ok || !byogParsed.ok) return;
     const text = valSampleInput ? valSampleInput.value : sampleStreamText;
+    if (text.length > MAX_RANDOM_CUT_SAMPLE_CHARS) {
+      if (valStreamBadge && valStreamDetail) {
+        valStreamBadge.textContent = '[LIMIT]';
+        valStreamBadge.className = 'mono-cell deny-word';
+        valStreamDetail.textContent = 'Sample exceeds 16,384-character limit for 200-trial browser split check; trim sample or run guards-md verify-conformance locally.';
+      }
+      return;
+    }
     const eq = runRandomCutEquivalence(text, 200, {
       ...parsed.policy,
       customDetectors: byogParsed.detectors,
@@ -649,20 +687,109 @@ if (wbResetBtn) {
 const wbShareBtn = document.getElementById('wb-share-btn');
 if (wbShareBtn) {
   wbShareBtn.addEventListener('click', async () => {
-    if (guardsSource.length > 8192) {
-      copyTextWithFeedback(wbShareBtn, '');
-      wbShareBtn.textContent = 'Too large (>8KB)';
+    const orig = wbShareBtn.textContent;
+    const exceedsFieldCap =
+      guardsSource.length > 16384 || agentsSource.length > 16384 || byogSource.length > 16384;
+    const statePayload = JSON.stringify({
+      g: guardsSource,
+      a: agentsSource,
+      b: byogSource,
+    });
+    const utf8Bytes = new TextEncoder().encode(statePayload).byteLength;
+    const encodedState = !exceedsFieldCap && statePayload.length <= 24576 && utf8Bytes <= 24576
+      ? encodeBase64Url(statePayload)
+      : '';
+    if (
+      exceedsFieldCap
+      || statePayload.length > 24576
+      || utf8Bytes > 24576
+      || encodedState.length > 32768
+    ) {
+      wbShareBtn.textContent = exceedsFieldCap ? 'Too large (>16KB/file)' : 'Too large (>24KB)';
+      window.setTimeout(() => { wbShareBtn.textContent = orig; }, 2200);
       return;
     }
-    const secretHits = scanDeterministic(guardsSource, { presets: ['secrets'] }).filter((h) => h.isSecret);
-    if (secretHits.length > 0) {
-      const orig = wbShareBtn.textContent;
+    const parsedPolicy = parseEditableGuardsPolicy(guardsSource);
+    const byogParsed = validateCustomDetectorsConfig(byogSource);
+    const policyDeclaredDenylist = new Set(parsedPolicy.ok ? parsedPolicy.policy.denylist : []);
+    const byogDetectors = byogParsed.ok ? byogParsed.detectors : [];
+    const byogDetectorIds = new Set(byogDetectors.map((d) => d.id));
+    const byogDeclaredSamples = new Set();
+    if (byogParsed.ok) {
+      try {
+        const rawByog = JSON.parse(byogSource);
+        if (rawByog && Array.isArray(rawByog.detectors)) {
+          for (const d of rawByog.detectors) {
+            if (!d || typeof d !== 'object') continue;
+            if (typeof d.literal === 'string' && d.literal) byogDeclaredSamples.add(d.literal);
+            if (typeof d.prefix === 'string' && d.prefix) byogDeclaredSamples.add(d.prefix);
+            for (const list of [d.must_match, d.must_not_match]) {
+              if (!Array.isArray(list)) continue;
+              for (const s of list) {
+                if (typeof s === 'string' && s) {
+                  byogDeclaredSamples.add(s);
+                  for (const m of scanCustomDetectors(s, byogDetectors)) {
+                    if (m.value) byogDeclaredSamples.add(m.value);
+                  }
+                }
+              }
+            }
+          }
+        }
+      } catch {
+        // Malformed BYOG JSON receives no sample exemptions.
+      }
+    }
+
+    const builtinHits = [
+      ...scanDeterministic(guardsSource, { presets: ['secrets'] }),
+      ...scanDeterministic(agentsSource, { presets: ['secrets'] }),
+      ...scanDeterministic(byogSource, { presets: ['secrets'] }),
+    ].filter((h) => h.isSecret);
+
+    const shareScanOpts = {
+      presets: ['secrets'],
+      denylist: parsedPolicy.ok ? parsedPolicy.policy.denylist : [],
+      customDetectors: byogDetectors,
+    };
+    const isBuiltinHit = (h) => !byogDetectorIds.has(h.category) && h.category !== 'CUSTOM_DENYLIST';
+
+    const guardsBlockingHits = scanDeterministic(guardsSource, shareScanOpts).filter((h) => {
+      if (!h.isSecret) return false;
+      if (isBuiltinHit(h)) return true;
+      if (h.category === 'CUSTOM_DENYLIST' && policyDeclaredDenylist.has(h.value)) return false;
+      if (byogDetectorIds.has(h.category) && byogDeclaredSamples.has(h.value)) return false;
+      return true;
+    });
+    const agentsBlockingHits = scanDeterministic(agentsSource, shareScanOpts).filter((h) => h.isSecret);
+    const byogBlockingHits = scanDeterministic(byogSource, shareScanOpts).filter((h) => {
+      if (!h.isSecret) return false;
+      if (isBuiltinHit(h)) return true;
+      if (byogDetectorIds.has(h.category) && byogDeclaredSamples.has(h.value)) return false;
+      if (
+        h.category === 'CUSTOM_DENYLIST'
+        && byogDeclaredSamples.has(h.value)
+        && byogDetectors.some(
+          (d) => (d.kind === 'prefix' && h.value.startsWith(d.prefix)) || (d.kind === 'literal' && h.value === d.literal),
+        )
+      ) {
+        return false;
+      }
+      return true;
+    });
+
+    if (
+      builtinHits.length > 0
+      || guardsBlockingHits.length > 0
+      || agentsBlockingHits.length > 0
+      || byogBlockingHits.length > 0
+    ) {
       wbShareBtn.textContent = 'Blocked (secret in YAML)';
       window.setTimeout(() => { wbShareBtn.textContent = orig; }, 2200);
       return;
     }
-    const shareUrl = `${window.location.origin}/editor/#p=${encodeBase64Url(guardsSource)}`;
-    window.history.replaceState(null, '', `#p=${encodeBase64Url(guardsSource)}`);
+    const shareUrl = `${window.location.origin}/editor/#state=${encodedState}`;
+    window.history.replaceState(null, '', `#state=${encodedState}`);
     await copyTextWithFeedback(wbShareBtn, shareUrl);
   });
 }

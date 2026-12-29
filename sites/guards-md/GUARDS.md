@@ -17,12 +17,6 @@ pii_redaction:
     - "**/*id_rsa*"
     - "**/*id_ed25519*"
     - "**/*id_ecdsa*"
-premise_guard:
-  enabled: true
-  cue_gate: true
-  min_confidence: 0.7
-  revisions: allow
-  fail_open: true
 ---
 
 # Guardrails for this repository
