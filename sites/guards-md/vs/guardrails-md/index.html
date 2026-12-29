@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GUARDS.md vs GUARDRAILS.md vs AGENTS.md | Open Guardrail Comparison</title>
+  <meta name="description" content="2026-12-29 comparison of GUARDS.md 1.0 (v1.3.0), GUARDRAILS.md (v1.1 / SPEC-0.14), AGENTS.md, and llms.txt across coding-agent hooks, runtime SDKs, split-stream redaction, MCP, and migration." />
+  <link rel="canonical" href="https://www.guards.md/vs/guardrails-md/" />
+  <link rel="alternate" hreflang="en" href="https://www.guards.md/vs/guardrails-md/" />
+  <link rel="alternate" hreflang="x-default" href="https://www.guards.md/vs/guardrails-md/" />
+  <meta name="theme-color" content="#060907" />
+  <meta property="og:title" content="GUARDS.md vs GUARDRAILS.md vs AGENTS.md | Open Guardrail Comparison" />
+  <meta property="og:description" content="2026-12-29 comparison of GUARDS.md 1.0 (v1.3.0), GUARDRAILS.md (v1.1 / SPEC-0.14), AGENTS.md, and llms.txt across coding-agent hooks, runtime SDKs, split-stream redaction, MCP, and migration." />
+  <meta name="twitter:title" content="GUARDS.md vs GUARDRAILS.md vs AGENTS.md | Open Guardrail Comparison" />
+  <meta name="twitter:description" content="2026-12-29 comparison of GUARDS.md 1.0 (v1.3.0), GUARDRAILS.md (v1.1 / SPEC-0.14), AGENTS.md, and llms.txt across coding-agent hooks, runtime SDKs, split-stream redaction, MCP, and migration." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://www.guards.md/vs/guardrails-md/" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261229c" />
+  <link rel="icon" href="/favicon.ico?v=20261229c" sizes="48x48" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=20261229c" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261229c" />
+  <meta property="og:site_name" content="GUARDS.md" />
+  <meta property="og:image" content="https://www.guards.md/og-image.png?v=20261229c" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://www.guards.md/og-image.png?v=20261229c" />
+  <script src="/theme-init.js?v=20261229c"></script>
+  <link rel="stylesheet" href="/styles.css?v=20261229c" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "headline": "GUARDS.md vs GUARDRAILS.md vs AGENTS.md",
+        "description": "Side-by-side comparison and migration guide for GUARDS.md 1.0 (v1.3.0), GUARDRAILS.md (v1.1 / SPEC-0.14), AGENTS.md, and llms.txt.",
+        "license": "https://www.apache.org/licenses/LICENSE-2.0",
+        "url": "https://www.guards.md/vs/guardrails-md/",
+        "datePublished": "2026-12-29",
+        "dateModified": "2026-12-29",
+        "image": "https://www.guards.md/og-image.png?v=20261229c",
+        "author": {
+          "@type": "Organization",
+          "name": "Framers Lab, Inc.",
+          "url": "https://frame.dev"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "Framers Lab, Inc.",
+          "url": "https://frame.dev"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "GUARDS.md", "item": "https://www.guards.md/" },
+          { "@type": "ListItem", "position": 2, "name": "GUARDS.md vs GUARDRAILS.md", "item": "https://www.guards.md/vs/guardrails-md/" }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="wordmark" href="/">
+        <svg class="wordmark-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" focusable="false">
+          <path d="M2 2h10v3H5v7H2V2ZM15 8h3v10H8v-3h7V8ZM8 8h4v4H8V8Z" />
+        </svg>
+        <span class="wordmark-text">GUARDS.md</span>
+      </a>
+      <div class="header-rail" data-header-carousel>
+        <button type="button" class="nav-arrow" data-header-prev aria-label="Scroll navigation left">‹</button>
+        <div class="header-scroll" data-header-strip>
+          <nav class="nav-links" aria-label="Primary navigation">
+            <a href="/spec/">Spec</a>
+            <a href="/editor/">Editor</a>
+            <a href="/#evals">Evals</a>
+            <a href="/self-host/">Self-Host</a>
+            <a href="/#catalog">Catalog</a>
+            <a href="/faq/">FAQ</a>
+            <a href="/about/">About</a>
+          </nav>
+        </div>
+        <button type="button" class="nav-arrow" data-header-next aria-label="Scroll navigation right">›</button>
+      </div>
+      <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to light theme" title="Switch to light theme">
+        <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" focusable="false">
+          <circle cx="8" cy="8" r="3"/><path d="M8 1.25v1.75M8 13v1.75M1.25 8H3M13 8h1.75M3.22 3.22l1.24 1.24M11.54 11.54l1.24 1.24M3.22 12.78l1.24-1.24M11.54 4.46l1.24-1.24"/>
+        </svg>
+        <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M13.4 9.75A5.75 5.75 0 0 1 6.25 2.6a5.75 5.75 0 1 0 7.15 7.15Z"/>
+        </svg>
+      </button>
+      <a class="github-cta" href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer" aria-label="framerslab/guards.md on GitHub">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+        </svg>
+        <span>GitHub</span>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <section class="doc-section">
+      <div class="wrap">
+        <p class="breadcrumb"><a href="/">GUARDS.md</a> / GUARDS.md vs GUARDRAILS.md</p>
+        <h1>GUARDS.md vs GUARDRAILS.md vs AGENTS.md</h1>
+        <p class="prose-muted">
+          Reviewed against public documentation on December 29, 2026:
+          <a href="https://www.guards.md/spec/">GUARDS.md 1.0 (v1.3.0)</a>,
+          <a href="https://guardrails.md/" target="_blank" rel="noopener noreferrer">guardrails.md (CLI v1.1.0 / SPEC-0.14)</a>,
+          <a href="https://agents.md/" target="_blank" rel="noopener noreferrer">agents.md</a>,
+          and <a href="https://llmstxt.org/" target="_blank" rel="noopener noreferrer">llmstxt.org</a>.
+        </p>
+        <p class="prose">
+          These four repository files serve different purposes:
+        </p>
+        <ul class="plain-list">
+          <li><strong><code>llms.txt</code>:</strong> Public documentation index that points crawlers and external readers to plain-text URLs.</li>
+          <li><strong><code>AGENTS.md</code>:</strong> Advisory Markdown instructions read inside model prompt context to explain repository build, test, and coding conventions.</li>
+          <li><strong><code>GUARDRAILS.md</code>:</strong> Pre-execution action and path policy (<code>allow | ask | deny</code>) tested across 4 coding agents as of December 2026, paired with Codex filesystem sandboxing and optional runner attestation specs.</li>
+          <li><strong><code>GUARDS.md</code>:</strong> Repository path policy (8 fail-closed hooks and 4 managed ignore files) plus a deterministic five-boundary runtime contract and 256-character split-stream redactor implemented across 5 language runtimes and Web Edge.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="doc-section">
+      <div class="wrap">
+        <h2 id="matrix">01 // Side-by-side capability comparison (December 29, 2026)</h2>
+        <p class="prose">
+          This comparison reflects public documentation and repositories reviewed on December 29, 2026.
+        </p>
+
+        <div class="table-scroll">
+          <table class="ruled-table">
+            <thead>
+              <tr>
+                <th scope="col">Capability</th>
+                <th scope="col">GUARDS.md 1.0 (v1.3.0)</th>
+                <th scope="col">GUARDRAILS.md (v1.1 / SPEC-0.14)</th>
+                <th scope="col">AGENTS.md</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Purpose</th>
+                <td>Deterministic five-boundary host contract (<code>input</code>, <code>tool_call</code>, <code>tool_output</code>, <code>stream_output</code>, <code>memory_write</code>) plus coding-agent <code>deny_paths</code> hooks and CI checks.</td>
+                <td>Pre-execution tool action permissions (<code>allow | ask | deny</code> with <code>deny &gt; ask &gt; allow</code> precedence) plus signed runner permit and hardware attestation extensions (<code>SPEC-0.13</code> / <code>SPEC-0.14</code>).</td>
+                <td>Advisory repository workflow, architecture, build, and test instructions loaded into model prompt context.</td>
+              </tr>
+              <tr>
+                <th scope="row">Coding-Agent Hooks</th>
+                <td>8 fail-closed hooks (Claude Code, Codex, OpenCode, Cursor, Windsurf, Cline, Gemini CLI, GitHub Copilot) and 4 managed ignore files (Roo Code, Continue, Goose, Aider) via <code>npx guards-md init --hooks</code>, plus generic JSON stdin via <code>guards-md gate --json</code>.</td>
+                <td>4 tested coding agents in CLI <code>v1.1.0</code> (<a href="https://guardrails.md/compatibility/" target="_blank" rel="noopener noreferrer">compatibility matrix</a>: Claude Code, Codex with native Codex filesystem permissions alongside hooks, <code>pi</code>, and OpenCode).</td>
+                <td>Read natively as prompt context across coding agents; outside the format's scope to install execution hooks.</td>
+              </tr>
+              <tr>
+                <th scope="row">Runtime Languages</th>
+                <td>5 language runtimes plus Web Edge passing all 46 <a href="/spec/#conformance">conformance checks</a>: TypeScript / Node.js 18+ &amp; Web Edge (<code>guards-core</code>, <code>guards-sdk</code>), Python 3.9+ stdlib (<code>guards-md</code>), Go 1.22+ stdlib RE2 (<code>guards.md</code>), Rust 1.74+ <code>regex-lite</code> (<code>guards</code>), and Java 17+ / Scala / Kotlin zero-dependency JAR.</td>
+                <td>Prebuilt CLI binary installer (<code>macOS arm64</code>, <code>Linux x64</code>) plus Node and Python test/attestation scripts in <a href="https://github.com/NMA-vc/guardrails-md" target="_blank" rel="noopener noreferrer">NMA-vc/guardrails-md</a>; no application streaming SDKs listed as of 2026-12-29.</td>
+                <td>Language-agnostic Markdown prose (no runtime parser or SDK required).</td>
+              </tr>
+              <tr>
+                <th scope="row">Streaming SSE Token Redaction</th>
+                <td>Built in: 256-character sliding window (<code>holdback_chars: 256</code>, 96-character left context) verified across tested chunk splits up to <code>max_token_chars</code> (<code>17/17</code> split secrets caught; <code>0/312</code> code diffs altered in <a href="/#evals">published evals</a>) plus <code>createGuardedFetch</code> for OpenAI and Anthropic SSE.</td>
+                <td>Outside stated scope: Documentation on <a href="https://guardrails.md/" target="_blank" rel="noopener noreferrer">guardrails.md</a> notes that validating model output belongs to output-layer tools while <code>GUARDRAILS.md</code> checks actions before tool execution.</td>
+                <td>Outside the format's scope.</td>
+              </tr>
+              <tr>
+                <th scope="row">Built-in Secret &amp; PII Recognizers</th>
+                <td>36 deterministic local recognizers across <code>secrets</code> (19, including <code>PASSWORD</code>, <code>OPENAI_KEY</code>, <code>ANTHROPIC_KEY</code>, <code>AWS_KEY</code>, <code>PEM_PRIVATE_KEY</code>), <code>financial</code> (4, including Luhn-10 <code>CREDIT_CARD</code> and mod-97 <code>IBAN</code>), <code>clinical</code> (2: <code>MRN</code>, <code>NPI</code>), and <code>pii</code> (11).</td>
+                <td>Path and action resource matching (such as <code>resources: ["**/.env"]</code>); no built-in content payload secret or PII recognizers listed as of 2026-12-29.</td>
+                <td>Outside the format's scope.</td>
+              </tr>
+              <tr>
+                <th scope="row">Custom Detectors</th>
+                <td>Declarative linear-time <code>.guards/custom-detectors.json</code> (<code>prefix</code> and <code>literal</code> rules verified against <code>must_match</code> and <code>must_not_match</code> samples) plus programmatic <code>customGuards</code> plugins and private <code>--catalog</code> feeds.</td>
+                <td>Custom action rules in YAML frontmatter (<code>id</code>, <code>effect</code>, <code>action</code>, <code>resources</code>); no content-token detector sidecar schema listed as of 2026-12-29.</td>
+                <td>Custom instructions written in Markdown.</td>
+              </tr>
+              <tr>
+                <th scope="row">Offline Policy Compiler &amp; Workbench</th>
+                <td>Offline policy compiler (<code>npx guards-md compile</code>) and four-tab browser-local workbench at <a href="/editor/">/editor/</a> (Templates, Config, Editor, and streaming redaction tests across 200 split points).</td>
+                <td>Homepage interactive 4-action rule preview on <a href="https://guardrails.md/" target="_blank" rel="noopener noreferrer">guardrails.md</a>; no browser policy compiler or stream workbench listed as of 2026-12-29.</td>
+                <td>Edited in any text editor.</td>
+              </tr>
+              <tr>
+                <th scope="row">Remote &amp; Stdio MCP</th>
+                <td>Local stdio JSON-RPC 2.0 firewall proxy and 5-tool MCP server (<code>npx mcp-guards</code>) plus free stateless Streamable-HTTP remote MCP at <code>https://mcp.guards.md/mcp</code>.</td>
+                <td>Evaluates local harness tool hooks (and Tectic Reede gateway in lab benchmarks); no public remote MCP or stdio MCP proxy package listed on <a href="https://guardrails.md/" target="_blank" rel="noopener noreferrer">guardrails.md</a> as of 2026-12-29.</td>
+                <td>Outside the format's scope.</td>
+              </tr>
+              <tr>
+                <th scope="row">Checking Claims Before Memory Save</th>
+                <td><code>premise_guard</code> post-stream memory-write check executed at stream <code>flush()</code> after tokens finish streaming (evaluated across 32 test cases involving false premises in Mem0, ElizaOS, AgentOS, and Mastra).</td>
+                <td>Outside stated scope (no durable memory-write verification boundary).</td>
+                <td>Outside the format's scope.</td>
+              </tr>
+              <tr>
+                <th scope="row">License</th>
+                <td class="mono-cell">Apache-2.0</td>
+                <td class="mono-cell">Apache-2.0</td>
+                <td class="mono-cell">MIT</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="doc-section">
+      <div class="wrap">
+        <h2 id="fit">02 // Where each format fits best</h2>
+
+        <h3>When GUARDRAILS.md fits best</h3>
+        <p class="prose">
+          <code>GUARDRAILS.md</code> fits workflows that need per-action <code>allow | ask | deny</code>
+          rules where <code>ask</code> prompts for interactive human approval on specific commands or
+          folder writes. In CLI <code>v1.1.0</code>, it targets Claude Code, Codex, <code>pi</code>,
+          and OpenCode on macOS arm64 and Linux x86-64, and pairs Codex hooks with Codex's native
+          filesystem sandbox permissions. Its <a href="https://guardrails.md/SPEC-0.14.md" target="_blank" rel="noopener noreferrer">SPEC-0.14</a>
+          draft also specifies signed runner grants and AMD SEV-SNP / TPM2 hardware observer
+          attestation.
+        </p>
+
+        <h3>When GUARDS.md fits best</h3>
+        <p class="prose">
+          <code>GUARDS.md</code> fits teams that want one repository policy across both local coding
+          agents (8 fail-closed hooks and 4 managed ignore files on Windows, macOS, and Linux) and
+          deployed AI applications. In production services that stream LLM tokens over SSE, call
+          external tools or stdio MCP servers, or write turns to durable memory, host code enforces
+          all five runtime checkpoints across TypeScript, Web Edge, Python, Go, Rust, and JVM
+          runtimes.
+        </p>
+
+        <h3>Using all three files together</h3>
+        <p class="prose">
+          Keep architectural guidance, test commands, and code-style conventions in
+          <code>AGENTS.md</code>. Initializing <code>GUARDS.md</code> inserts a compact fenced
+          reference block near the top of an existing <code>AGENTS.md</code> so coding agents see
+          active <code>GUARDS.md</code> rules before reading build tasks. Teams that rely on
+          <code>GUARDRAILS.md</code> interactive <code>ask</code> prompts can keep
+          <code>GUARDRAILS.md</code> on disk while adding <code>GUARDS.md</code> for wider agent
+          <code>deny_paths</code> coverage, MCP proxying, and 256-character split-stream redaction.
+        </p>
+      </div>
+    </section>
+
+    <section class="doc-section">
+      <div class="wrap">
+        <h2 id="migrate">03 // Convert GUARDRAILS.md and set up agent integrations</h2>
+        <p class="prose">
+          <code>guards-md convert-guardrails</code> reads an existing <code>GUARDRAILS.md</code>
+          file and preserves your Markdown rationale, <code>mode</code>, <code>deny_paths</code>,
+          and <code>filesystem.read</code> <code>deny</code> resource globs. Interactive
+          <code>ask</code> and <code>allow</code> action rules stay unchanged in your original
+          <code>GUARDRAILS.md</code> file on disk while <code>GUARDS.md</code> is written beside it.
+        </p>
+
+        <div class="code-frame">
+          <div class="code-head">
+            <span>Convert an existing GUARDRAILS.md to GUARDS.md 1.0</span>
+            <button type="button" class="bar-btn" data-copy-target="#vs-migrate-cmd">Copy</button>
+          </div>
+          <pre id="vs-migrate-cmd" class="code-body" tabindex="0"># 1. Preview converted GUARDS.md 1.0 frontmatter on stdout (no files modified)
+npx guards-md convert-guardrails GUARDRAILS.md --dry-run
+
+# 2. Write validated GUARDS.md (keeps GUARDRAILS.md untouched) and print JSON summary
+npx guards-md convert-guardrails GUARDRAILS.md --report</pre>
+        </div>
+
+        <div class="code-frame mt-18">
+          <div class="code-head">
+            <span>Or initialize a fresh repository with npm, uvx, or Go</span>
+            <button type="button" class="bar-btn" data-copy-target="#vs-fresh-cmd">Copy</button>
+          </div>
+          <pre id="vs-fresh-cmd" class="code-body" tabindex="0"># Initialize GUARDS.md and install integrations for detected coding agents
+npm create guards -- --hooks
+
+# Check inherited policies, custom detectors, and installed hooks in CI
+npx guards-md check . --json &amp;&amp; npx guards-md doctor --json</pre>
+        </div>
+
+        <div class="action-bar">
+          <a class="plain-btn is-solid" href="/editor/">Open interactive policy editor</a>
+          <a class="plain-btn" href="/spec/">Read GUARDS.md 1.0 spec</a>
+          <a class="plain-btn" href="/self-host/">Self-host stack (Apache-2.0)</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-rows">
+      <nav class="footer-links" aria-label="Specification files and references">
+        <a href="/">Overview</a>
+        <a href="/spec/">Spec</a>
+        <a href="/editor/">Editor</a>
+        <a href="/self-host/">Self-Host</a>
+        <a href="/GUARDS.md">GUARDS.md</a>
+        <a href="/AGENTS.md">AGENTS.md</a>
+        <a href="/schemas/guards-md-v1.schema.json">Schema</a>
+        <a href="/schemas/custom-detectors-v1.schema.json">BYOG Schema</a>
+        <a href="/catalog.json">catalog.json</a>
+        <a href="/openapi.json">openapi.json</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="https://www.npmjs.com/package/guards-md" target="_blank" rel="noopener noreferrer">npm</a>
+        <a href="https://pypi.org/project/guards-md/" target="_blank" rel="noopener noreferrer">PyPI</a>
+        <a href="https://pkg.go.dev/guards.md" target="_blank" rel="noopener noreferrer">pkg.go.dev</a>
+        <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+      <nav class="footer-links" aria-label="Governance and policies">
+        <a href="/vs/guardrails-md/" aria-current="page">GUARDS.md vs GUARDRAILS.md</a>
+        <a href="/faq/">FAQ</a>
+        <a href="/about/">About</a>
+        <a href="/contact/">Contact</a>
+        <a href="/privacy/">Privacy</a>
+        <a href="/terms/">Terms</a>
+      </nav>
+      <p class="footer-meta">
+        GUARDS.md 1.0 · Apache-2.0 · Maintained by <a href="https://frame.dev" target="_blank" rel="noopener noreferrer">Framers Lab, Inc.</a>
+      </p>
+    </div>
+  </footer>
+
+  <script type="module" src="/app.js?v=20261229c"></script>
+</body>
+</html>

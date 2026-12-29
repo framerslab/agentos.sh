@@ -8,7 +8,7 @@
 | --- | --- | --- | --- |
 | `llms.txt` | Discovery | Web & AI crawlers | Indexes external documentation URLs and plain-text references. |
 | `AGENTS.md` | Advisory | Prompt context | Gives coding agents repository workflow, build, and style instructions (`guards-md init` inserts a fenced `<!-- guards-md:start -->` block near the top by default so agents see active `GUARDS.md` limits early). |
-| `GUARDRAILS.md` | Single-boundary path list | Migrate via `npx guards-md convert-guardrails GUARDRAILS.md` | Ad-hoc single-boundary text or path notes converted by `guards-md` into validated 5-boundary YAML frontmatter. |
+| `GUARDRAILS.md` | Pre-execution action permissions (`allow \| ask \| deny`) | 4-agent hooks or migrate via `npx guards-md convert-guardrails GUARDRAILS.md` | Local tool action rules and runner attestation; full dated comparison at `https://www.guards.md/vs/guardrails-md/`. |
 | `GUARDS.md` | Deterministic enforcement | Host SDKs, `PreToolUse` hooks, `mcp-guards` proxy, and CI | Declares strict YAML rules enforced outside model control flow across `input`, `tool_call`, `tool_output`, `stream_output`, and `memory_write`. |
 
 ## 2. Bootstrap & Runtime Packages (Zero Dependencies, Apache-2.0)
@@ -138,6 +138,7 @@ Never print a value from a denied path.
 - Interactive 4-Tab Policy Workbench & Offline Prompt Compiler: https://www.guards.md/editor/
 - Self-Hosting Guide & Open-Access Mission: https://www.guards.md/self-host/
 - Normative 1.0 Specification: https://www.guards.md/spec/
+- GUARDS.md vs GUARDRAILS.md vs AGENTS.md Comparison & Migration: https://www.guards.md/vs/guardrails-md/
 - Engineering FAQ: https://www.guards.md/faq/
 - Governance & Conformance Process: https://www.guards.md/about/
 - Approved Open-Source Catalog JSON (`17` packages + `7` complementary tools): https://www.guards.md/catalog.json

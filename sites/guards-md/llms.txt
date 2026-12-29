@@ -8,13 +8,14 @@
 - [Policy Editor, Configurator & Validator](https://www.guards.md/editor/): Four-tab browser-local workbench (`Templates`, `Config`, `Editor`, `Validator`) with an offline prompt-to-`GUARDS.md` compiler and BYOG `.guards/custom-detectors.json` builder.
 - [Self-Hosting Guide & Open-Access Stack](https://www.guards.md/self-host/): Deploy the static site, offline compiler, stateless HTTP API, stdio or Docker MCP server, private `catalog.json`, and local NER adapters on your own infrastructure under Apache-2.0.
 - [Full Specification (v1.0)](https://www.guards.md/spec/): Host-enforced check rules, model-judge limits, strict YAML schema, five check points, subfolder inheritance rules, all 36 built-in secret and PII detectors (including `PASSWORD`), BYOG custom detectors, 256-character default streaming buffer, session vault rules, multi-language portability rules, and CLI hook reference.
+- [GUARDS.md vs GUARDRAILS.md vs AGENTS.md](https://www.guards.md/vs/guardrails-md/): Dated 2026-12-29 side-by-side capability comparison across coding-agent hooks, runtime language SDKs, 256-character split-stream redaction, 36 built-in recognizers, BYOG detectors, MCP servers, `premise_guard`, and one-command `npx guards-md convert-guardrails GUARDRAILS.md` migration.
 - [Frequently Asked Questions](https://www.guards.md/faq/): Engineering answers on host control flow, bounded model checks, zero-install CLI bootstrap, coding-agent hooks, BYOG custom detectors, self-hosting, `mcp.guards.md`, and pattern-detector limits.
 - [About and Governance](https://www.guards.md/about/): Open-access mission, Apache-2.0 stewardship by Framers Lab, Inc., public RFC process, neutrality commitment, and relationship to `AGENTS.md` and `llms.txt`.
 - [Contact and Vulnerability Reporting](https://www.guards.md/contact/): GitHub issues, RFC proposals, and private vulnerability disclosure.
 
 ## Stateless HTTP API and Remote MCP Server
 
-- [Remote Streamable-HTTP MCP Server](https://mcp.guards.md/mcp): Stateless JSON-RPC 2.0 MCP endpoint exposing `guards_compile_policy`, `guards_validate_policy`, `guards_redact_sample`, `guards_check_path`, and `guards_list_catalog` with zero account requirements and `Cache-Control: no-store`.
+- [Remote Streamable-HTTP MCP Server](https://mcp.guards.md/mcp): Stateless JSON-RPC 2.0 MCP endpoint exposing `guards_compile_policy`, `guards_validate`, `guards_redact`, `guards_check_path`, and `guards_catalog` with zero account requirements and `Cache-Control: no-store`.
 - [OpenAPI 3.1 Specification](https://www.guards.md/openapi.json): Stateless REST endpoints `POST /api/v1/compile`, `POST /api/v1/validate`, `POST /api/v1/test-policy`, `POST /api/v1/redact`, `POST /api/v1/check-path`, and `GET /api/v1/catalog`.
 
 ## Raw Machine-Readable Files

@@ -81,3 +81,14 @@ Free plan allows 10 rules total; the script defines 6. Avoid adding rules that n
 If the API ever stops working, the same rules can be entered manually at
 https://dash.cloudflare.com → agentos.sh zone → Rules → Redirect Rules →
 + Create rule. Each rule uses **Custom filter expression** mode.
+
+## `guards.md` Pages Worker canonical redirects
+
+The `guards-md` Cloudflare Pages Advanced Mode Worker (`sites/guards-md/_worker.js`) owns host and legacy-route canonicalization on the `guards.md` zone:
+
+| # | Description | Match | Target |
+|---|---|---|---|
+| 1 | Apex canonical consolidation | `GET` or `HEAD` on `guards.md` (excluding `?go-get=1`, `/go.mod`, `/mcp`, `/api/v1/*`, `/openapi.json`, and `/api/event`) | `301` to `https://www.guards.md{pathname}{search}` |
+| 2 | Legacy verifier route | `/verifier` or `/verifier/` on `guards.md` or `www.guards.md` | `301` to `https://www.guards.md/editor/#validate` |
+
+Programmatic endpoints (`/mcp`, `/api/v1/*`, `/openapi.json`, `/api/event`) and `?go-get=1` Go module discovery run directly on both `guards.md` and `www.guards.md` without redirect hops so browser CORS `OPTIONS` preflights, MCP clients, and `go get guards.md@latest` operate cleanly.

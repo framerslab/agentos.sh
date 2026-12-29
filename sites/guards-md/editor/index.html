@@ -330,16 +330,20 @@
             <div class="wb-preview-pane">
               <div class="file-frame">
                 <div class="file-bar">
-                  <div class="file-tabs" role="tablist" aria-label="Preview file">
-                    <button type="button" class="file-tab" data-preview-file="guards" aria-selected="true">GUARDS.md</button>
-                    <button type="button" class="file-tab" data-preview-file="agents" aria-selected="false">AGENTS.md</button>
-                    <button type="button" class="file-tab" data-preview-file="byog" aria-selected="false">.guards/custom-detectors.json</button>
+                  <div class="cmd-carousel file-tabs-carousel" data-wb-prevfile-carousel>
+                    <button type="button" class="nav-arrow" data-wb-prevfile-prev aria-label="Scroll preview tabs left">‹</button>
+                    <div class="file-tabs" data-wb-prevfile-strip role="tablist" aria-label="Preview file">
+                      <button type="button" id="wb-prev-tab-guards" class="file-tab" role="tab" data-preview-file="guards" aria-selected="true" aria-controls="wb-live-preview" tabindex="0">GUARDS.md</button>
+                      <button type="button" id="wb-prev-tab-agents" class="file-tab" role="tab" data-preview-file="agents" aria-selected="false" aria-controls="wb-live-preview" tabindex="-1">AGENTS.md</button>
+                      <button type="button" id="wb-prev-tab-byog" class="file-tab" role="tab" data-preview-file="byog" aria-selected="false" aria-controls="wb-live-preview" tabindex="-1">.guards/custom-detectors.json</button>
+                    </div>
+                    <button type="button" class="nav-arrow" data-wb-prevfile-next aria-label="Scroll preview tabs right">›</button>
                   </div>
                   <div class="file-bar-actions">
                     <button id="wb-preview-copy" type="button" class="bar-btn">Copy</button>
                   </div>
                 </div>
-                <pre id="wb-live-preview" class="file-pre wb-preview-pre" tabindex="0"></pre>
+                <pre id="wb-live-preview" class="file-pre wb-preview-pre" role="tabpanel" aria-labelledby="wb-prev-tab-guards" tabindex="0"></pre>
               </div>
             </div>
           </div>
@@ -351,12 +355,12 @@
             Edit local copies of your policy files, then download them for your repository. Unknown YAML keys fail closed immediately.
           </p>
           <div class="wb-subtabs" role="tablist" aria-label="Source files">
-            <button type="button" class="seg-btn" data-src-file="guards" aria-selected="true">GUARDS.md</button>
-            <button type="button" class="seg-btn" data-src-file="agents" aria-selected="false">AGENTS.md (policy reference)</button>
-            <button type="button" class="seg-btn" data-src-file="byog" aria-selected="false">.guards/custom-detectors.json</button>
+            <button type="button" id="wb-src-tab-guards" class="seg-btn" role="tab" data-src-file="guards" aria-selected="true" aria-controls="wb-source-textarea" tabindex="0">GUARDS.md</button>
+            <button type="button" id="wb-src-tab-agents" class="seg-btn" role="tab" data-src-file="agents" aria-selected="false" aria-controls="wb-source-textarea" tabindex="-1">AGENTS.md (policy reference)</button>
+            <button type="button" id="wb-src-tab-byog" class="seg-btn" role="tab" data-src-file="byog" aria-selected="false" aria-controls="wb-source-textarea" tabindex="-1">.guards/custom-detectors.json</button>
           </div>
           <label class="visually-hidden" for="wb-source-textarea">Selected file contents</label>
-          <textarea id="wb-source-textarea" class="editor-field wb-source-area" rows="20" spellcheck="false" autocomplete="off"></textarea>
+          <textarea id="wb-source-textarea" class="editor-field wb-source-area" aria-label="Selected policy file contents" rows="20" spellcheck="false" autocomplete="off"></textarea>
           <p id="wb-source-error" class="error-line" role="alert" hidden></p>
           <div class="action-bar">
             <button id="wb-download-active-btn" type="button" class="plain-btn is-solid">Download active file</button>
@@ -370,33 +374,35 @@
             Verify strict GUARDS.md 1.0 schema compliance, test <code>deny_paths</code> globs, and compare buffered streaming with per-chunk scanning using your configured buffer size.
           </p>
 
-          <div class="table-scroll">
-            <table class="ruled-table">
-              <thead>
-                <tr>
-                  <th scope="col">Check</th>
-                  <th scope="col">Status</th>
-                  <th scope="col">Details</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td class="mono-cell">GUARDS.md 1.0 frontmatter</td>
-                  <td id="val-policy-badge" class="mono-cell">[PASS]</td>
-                  <td id="val-policy-detail">Valid GUARDS.md 1.0 policy</td>
-                </tr>
-                <tr>
-                  <td class="mono-cell">BYOG .guards/custom-detectors.json</td>
-                  <td id="val-byog-badge" class="mono-cell">[PASS]</td>
-                  <td id="val-byog-detail">0 custom rules declared</td>
-                </tr>
-                <tr>
-                  <td class="mono-cell">Does streaming match a single scan?</td>
-                  <td id="val-stream-badge" class="mono-cell">[NOT RUN]</td>
-                  <td id="val-stream-detail">Ready to test 200 random splits</td>
-                </tr>
-              </tbody>
-            </table>
+          <div class="table-carousel" data-wb-valtable-carousel>
+            <div class="table-scroll">
+              <table class="ruled-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Check</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Details</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="mono-cell">GUARDS.md 1.0 frontmatter</td>
+                    <td id="val-policy-badge" class="mono-cell">[PASS]</td>
+                    <td id="val-policy-detail">Valid GUARDS.md 1.0 policy</td>
+                  </tr>
+                  <tr>
+                    <td class="mono-cell">BYOG .guards/custom-detectors.json</td>
+                    <td id="val-byog-badge" class="mono-cell">[PASS]</td>
+                    <td id="val-byog-detail">0 custom rules declared</td>
+                  </tr>
+                  <tr>
+                    <td class="mono-cell">Does streaming match a single scan?</td>
+                    <td id="val-stream-badge" class="mono-cell">[NOT RUN]</td>
+                    <td id="val-stream-detail">Ready to test 200 random splits</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
 
           <div class="wb-path-tester">
@@ -425,11 +431,11 @@
           <div class="diff-grid">
             <div class="diff-col">
               <div class="diff-col-head">Stateless per-chunk regex</div>
-              <pre id="val-naive-pre" class="diff-pre" tabindex="0"></pre>
+              <pre id="val-naive-pre" class="diff-pre" role="region" aria-label="Stateless per-chunk regex output" tabindex="0"></pre>
             </div>
             <div class="diff-col">
               <div id="val-guarded-head" class="diff-col-head">256-character buffer (GUARDS.md + BYOG)</div>
-              <pre id="val-guarded-pre" class="diff-pre" tabindex="0"></pre>
+              <pre id="val-guarded-pre" class="diff-pre" role="region" aria-labelledby="val-guarded-head" tabindex="0"></pre>
             </div>
           </div>
         </div>
@@ -458,6 +464,7 @@
         <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">GitHub</a>
       </nav>
       <nav class="footer-links" aria-label="Governance and policies">
+        <a href="/vs/guardrails-md/">GUARDS.md vs GUARDRAILS.md</a>
         <a href="/faq/">FAQ</a>
         <a href="/about/">About</a>
         <a href="/contact/">Contact</a>

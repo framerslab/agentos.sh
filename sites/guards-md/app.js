@@ -582,34 +582,30 @@ export async function* streamClaude(prompt: string) {
     id: 'vercel-ai',
     label: 'Vercel AI SDK',
     file: 'app/api/chat/route.ts',
-    deps: 'Requires ai, @ai-sdk/openai, guards-core@1.3.0 (zero node:* imports)',
-    code: `import { streamText } from 'ai';
-import { openai } from '@ai-sdk/openai';
-import { createGuardPipeline, parseGuardsPolicy } from 'guards-core';
-import guardsMdRaw from '../../../GUARDS.md?raw';
+    deps: 'Requires ai@^5.0.0, @ai-sdk/openai@^2.0.0, guards-sdk@1.3.0',
+    code: `import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { convertToModelMessages, streamText, type UIMessage } from 'ai';
+import { createOpenAI } from '@ai-sdk/openai';
+import { createGuardedFetch, parseGuardsPolicy } from 'guards-sdk';
 
-const guards = createGuardPipeline({
-  policy: parseGuardsPolicy(guardsMdRaw),
+const policy = parseGuardsPolicy(
+  readFileSync(join(process.cwd(), 'GUARDS.md'), 'utf8'),
+);
+const openai = createOpenAI({
+  fetch: createGuardedFetch({ policy }),
 });
 
 export async function POST(req: Request) {
-  const { prompt } = await req.json();
-  const checkedIn = guards.guardInput(prompt);
-
+  const { messages }: { messages: UIMessage[] } = await req.json();
   const result = streamText({
     model: openai('gpt-4.1-mini'),
-    prompt: checkedIn.text,
+    messages: convertToModelMessages(messages),
   });
 
-  const guardedBody = result.textStream
-    .pipeThrough(guards.toTransformStream())
-    .pipeThrough(new TextEncoderStream());
-
-  return new Response(guardedBody, {
-    headers: { 'content-type': 'text/plain; charset=utf-8' },
-  });
+  return result.toUIMessageStreamResponse();
 }`,
-    note: 'Pipes Web ReadableStream text chunks directly through guards.toTransformStream() in Cloudflare Workers, Vercel Edge, or Node.',
+    note: 'Scrubs outbound prompts and split-chunk SSE deltas inside createGuardedFetch so Next.js App Router useChat() UI message streams work out of the box.',
   },
   {
     id: 'python-stdlib',
@@ -619,7 +615,12 @@ export async function POST(req: Request) {
     code: `from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import StreamingResponse
-from guards_md import guard_stream, match_deny_path, parse_guards_policy, redact_one_pass
+from guards_md import (
+    guard_stream,
+    match_deny_path,
+    parse_guards_policy,
+    redact_one_pass,
+)
 
 policy = parse_guards_policy(Path("GUARDS.md").read_text(encoding="utf-8"))
 app = FastAPI()
@@ -630,7 +631,7 @@ def check_file_tool(path: str) -> None:
 
 @app.post("/stream")
 async def stream_chat(prompt: str):
-    clean_prompt = redact_one_pass(prompt)
+    clean_prompt = redact_one_pass(prompt, policy=policy)
     if (
         policy["mode"] == "enforce"
         and policy["boundaries"]["input"] == "block"
@@ -639,10 +640,10 @@ async def stream_chat(prompt: str):
         raise HTTPException(status_code=422, detail="Blocked by GUARDS.md boundaries.input")
     token_iter = run_llm_stream(clean_prompt)
     return StreamingResponse(
-        guard_stream(token_iter, holdback_chars=policy["piiRedaction"]["holdbackChars"]),
-        media_type="text/plain",
+        guard_stream(token_iter, policy=policy),
+        media_type="text/plain; charset=utf-8",
     )`,
-    note: 'Bootstrap with uvx guards-md init and run streaming redaction with zero third-party Python dependencies.',
+    note: 'Bootstrap with uvx guards-md init and run streaming redaction via guard_stream with zero third-party Python dependencies.',
   },
   {
     id: 'go-module',
@@ -678,10 +679,27 @@ func StreamGuardedHandler(policyPath string, upstream func(prompt string) io.Rea
 		prompt, _ := io.ReadAll(io.LimitReader(r.Body, 1<<20))
 		cleanPrompt := guards.RedactWithOptions(string(prompt), opts)
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-		_, _ = io.Copy(w, guards.NewReader(upstream(cleanPrompt), opts))
+		w.Header().Set("Cache-Control", "no-cache")
+
+		reader := guards.NewReader(upstream(cleanPrompt), opts)
+		buf := make([]byte, 256)
+		for {
+			n, readErr := reader.Read(buf)
+			if n > 0 {
+				if _, writeErr := w.Write(buf[:n]); writeErr != nil {
+					return
+				}
+				if f, ok := w.(http.Flusher); ok {
+					f.Flush()
+				}
+			}
+			if readErr != nil {
+				return
+			}
+		}
 	}), nil
 }`,
-    note: 'Bootstrap with go run guards.md/cmd/guards-md@latest init and stream through Go linear-time RE2 with UTF-8 rune-safe windows.',
+    note: 'Bootstrap with go run guards.md/cmd/guards-md@latest init and flush 256-byte guarded chunks immediately through http.Flusher.',
   },
   {
     id: 'rust-crate',
@@ -1194,7 +1212,8 @@ function initHeroFileAndTemplateTabs() {
   const openEditorLink = document.getElementById('hero-open-editor');
   if (!fileTabs.length || !pre) return;
 
-  initHorizontalCarousel('[data-hero-tpl-carousel]', '[data-hero-tpl-strip]', '[data-hero-tpl-prev]', '[data-hero-tpl-next]');
+  const updateTplCarousel = initHorizontalCarousel('[data-hero-tpl-carousel]', '[data-hero-tpl-strip]', '[data-hero-tpl-prev]', '[data-hero-tpl-next]');
+  const updateFileCarousel = initHorizontalCarousel('[data-hero-file-carousel]', '[data-hero-file-strip]', '[data-hero-file-prev]', '[data-hero-file-next]');
 
   let activeTplKey = 'coding-agent';
   let activeFileKey = 'guards';
@@ -1233,14 +1252,17 @@ function initHeroFileAndTemplateTabs() {
       });
       pre.setAttribute('aria-labelledby', btn.id);
       renderCode();
+      if (updateFileCarousel) window.requestAnimationFrame(updateFileCarousel);
     });
     btn.addEventListener('keydown', (ev) => {
       if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') {
         ev.preventDefault();
+        ev.stopPropagation();
         const dir = ev.key === 'ArrowRight' ? 1 : -1;
         const next = fileTabs[(idx + dir + fileTabs.length) % fileTabs.length];
         next.click();
         next.focus();
+        next.scrollIntoView({ inline: 'nearest', block: 'nearest' });
       }
     });
   });
@@ -1254,14 +1276,17 @@ function initHeroFileAndTemplateTabs() {
         b.setAttribute('tabindex', sel ? '0' : '-1');
       });
       renderCode();
+      if (updateTplCarousel) window.requestAnimationFrame(updateTplCarousel);
     });
     btn.addEventListener('keydown', (ev) => {
       if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') {
         ev.preventDefault();
+        ev.stopPropagation();
         const dir = ev.key === 'ArrowRight' ? 1 : -1;
         const next = tplTabs[(idx + dir + tplTabs.length) % tplTabs.length];
         next.click();
         next.focus();
+        next.scrollIntoView({ inline: 'nearest', block: 'nearest' });
       }
     });
   });
