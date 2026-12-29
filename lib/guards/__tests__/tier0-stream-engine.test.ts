@@ -179,4 +179,82 @@ describe('tier0-stream-engine unit behavior', () => {
       expect(ordinary.priorClaimCueMatched, `Unexpected cue match for: ${nonClaim}`).toBe(false);
     }
   });
+
+  test('PASSWORD edge cases and 2KB..4KB multiline PEM streaming holdback without premature token drain', () => {
+    const dbPw = ['Sup3r', 'S3cret!'].join('');
+    const pgPw = ['example', '1234'].join('');
+    const mysqlPw = ['RootPass', '99!'].join('');
+    const cliPw = ['Winter', '2026!'].join('');
+    const flagPw = ['Secret', '12345!'].join('');
+    const spacedFlagPw = ['Secret', ' 12345!'].join('');
+    const longQuotedPw = `${'S'.repeat(72)}99!`;
+    const dottedPhrase = ['correct.horse', ' battery staple'].join('');
+    const quotedBoolPrefix = ['true-blue', '-secret-99'].join('');
+
+    // 1. Backtick and wholly-quoted passwords preserve surrounding delimiters
+    expect(redactOnePass(`Use \`DB_PASSWORD=${dbPw}\` in staging`)).toBe(
+      'Use `DB_PASSWORD=[PASSWORD_REDACTED]` in staging',
+    );
+    expect(redactOnePass(`- "POSTGRES_PASSWORD=${pgPw}"`)).toBe(
+      '- "POSTGRES_PASSWORD=[PASSWORD_REDACTED]"',
+    );
+    expect(redactOnePass(`Run \`mysql -p${mysqlPw}\` now`)).toBe(
+      'Run `mysql -p[PASSWORD_REDACTED]` now',
+    );
+    expect(redactOnePass(`"--password=${cliPw}"`)).toBe('"--password=[PASSWORD_REDACTED]"');
+    expect(redactOnePass(`\`--password=${cliPw}\``)).toBe('`--password=[PASSWORD_REDACTED]`');
+
+    // 2. Prefixed password CLI flags & JVM system properties
+    expect(redactOnePass(`pg_dump --db-password=${flagPw}`)).toBe(
+      'pg_dump --db-password=[PASSWORD_REDACTED]',
+    );
+    expect(redactOnePass(`cli --admin-passwd "${spacedFlagPw}"`)).toBe(
+      'cli --admin-passwd "[PASSWORD_REDACTED]"',
+    );
+    expect(redactOnePass(`java -Dspring.datasource.password=${flagPw} -jar app.jar`)).toBe(
+      'java -Dspring.datasource.password=[PASSWORD_REDACTED] -jar app.jar',
+    );
+    expect(
+      runAgentosGuardStream(
+        `cli --db-password="${longQuotedPw}" -Dspring.datasource.password="${longQuotedPw}"`,
+        '4-char',
+        { holdbackChars: 64 },
+      ).guardedOutput,
+    ).toBe('cli --db-password="[PASSWORD_REDACTED]" -Dspring.datasource.password="[PASSWORD_REDACTED]"');
+    expect(redactOnePass('connect --without-password target_host.internal')).toBe(
+      'connect --without-password target_host.internal',
+    );
+    expect(redactOnePass('cli --password --other-flag')).toBe('cli --password --other-flag');
+
+    // 3. Dotted quoted passphrases with spaces vs unquoted undefined/member expressions
+    expect(redactOnePass(`password="${dottedPhrase}"`)).toBe('password="[PASSWORD_REDACTED]"');
+    expect(redactOnePass(`password="${quotedBoolPrefix}"`)).toBe('password="[PASSWORD_REDACTED]"');
+    expect(redactOnePass('password = undefined')).toBe('password = undefined');
+    expect(redactOnePass('function init(password = undefined) {}')).toBe(
+      'function init(password = undefined) {}',
+    );
+    expect(redactOnePass('password = user.password')).toBe('password = user.password');
+
+    // 4. Multiline PEM block between 2,048 and 4,095 chars streamed in 16-char chunks
+    const pemLines: string[] = [];
+    const rawBody = 'M'.repeat(2600);
+    for (let i = 0; i < rawBody.length; i += 64) {
+      pemLines.push(rawBody.slice(i, i + 64));
+    }
+    const midPem = [
+      'Header',
+      '-----BEGIN RSA PRIVATE KEY-----',
+      ...pemLines,
+      '-----END RSA PRIVATE KEY-----',
+      'Footer',
+    ].join('\n');
+    expect(midPem.length).toBeGreaterThan(2048);
+    expect(midPem.length).toBeLessThan(4096);
+
+    const midPemRes = runAgentosGuardStream(midPem, '16-char');
+    expect(midPemRes.guardedOutput).toBe('Header\n[PEM_PRIVATE_KEY_REDACTED]\nFooter');
+    expect(midPemRes.guardedOutput).not.toContain('MMMMMMMM');
+    expect(midPemRes.overflowDrains).toBe(0);
+    expect(midPemRes.guardedLeakCount).toBe(0);
+  });
 });

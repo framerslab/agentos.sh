@@ -5,6 +5,7 @@ import {
   parseEditableGuardsPolicy,
   runAgentosGuardStream,
   runRandomCutEquivalence,
+  scanCustomDetectors,
   scanDeterministic,
   validateCustomDetectorsConfig,
 } from '../tier0-engine.js?v=20261229c';
@@ -692,26 +693,94 @@ if (wbShareBtn) {
       a: agentsSource,
       b: byogSource,
     });
-    if (statePayload.length > 16384) {
-      wbShareBtn.textContent = 'Too large (>16KB)';
+    const utf8Bytes = new TextEncoder().encode(statePayload).byteLength;
+    const encodedState = statePayload.length <= 24576 && utf8Bytes <= 24576
+      ? encodeBase64Url(statePayload)
+      : '';
+    if (statePayload.length > 24576 || utf8Bytes > 24576 || encodedState.length > 32768) {
+      wbShareBtn.textContent = 'Too large (>24KB)';
       window.setTimeout(() => { wbShareBtn.textContent = orig; }, 2200);
       return;
     }
     const parsedPolicy = parseEditableGuardsPolicy(guardsSource);
     const byogParsed = validateCustomDetectorsConfig(byogSource);
+    const policyDeclaredDenylist = new Set(parsedPolicy.ok ? parsedPolicy.policy.denylist : []);
+    const byogDetectors = byogParsed.ok ? byogParsed.detectors : [];
+    const byogDetectorIds = new Set(byogDetectors.map((d) => d.id));
+    const byogDeclaredSamples = new Set();
+    if (byogParsed.ok) {
+      try {
+        const rawByog = JSON.parse(byogSource);
+        if (rawByog && Array.isArray(rawByog.detectors)) {
+          for (const d of rawByog.detectors) {
+            if (!d || typeof d !== 'object') continue;
+            if (typeof d.literal === 'string' && d.literal) byogDeclaredSamples.add(d.literal);
+            if (typeof d.prefix === 'string' && d.prefix) byogDeclaredSamples.add(d.prefix);
+            for (const list of [d.must_match, d.must_not_match]) {
+              if (!Array.isArray(list)) continue;
+              for (const s of list) {
+                if (typeof s === 'string' && s) {
+                  byogDeclaredSamples.add(s);
+                  for (const m of scanCustomDetectors(s, byogDetectors)) {
+                    if (m.value) byogDeclaredSamples.add(m.value);
+                  }
+                }
+              }
+            }
+          }
+        }
+      } catch {
+        // Malformed BYOG JSON receives no sample exemptions.
+      }
+    }
+
+    const builtinHits = [
+      ...scanDeterministic(guardsSource, { presets: ['secrets'] }),
+      ...scanDeterministic(agentsSource, { presets: ['secrets'] }),
+      ...scanDeterministic(byogSource, { presets: ['secrets'] }),
+    ].filter((h) => h.isSecret);
+
     const shareScanOpts = {
       presets: ['secrets'],
       denylist: parsedPolicy.ok ? parsedPolicy.policy.denylist : [],
-      customDetectors: byogParsed.ok ? byogParsed.detectors : [],
+      customDetectors: byogDetectors,
     };
-    const combinedText = `${guardsSource}\n${agentsSource}\n${byogSource}`;
-    const secretHits = scanDeterministic(combinedText, shareScanOpts).filter((h) => h.isSecret);
-    if (secretHits.length > 0) {
+    const isBuiltinHit = (h) => !byogDetectorIds.has(h.category) && h.category !== 'CUSTOM_DENYLIST';
+
+    const guardsBlockingHits = scanDeterministic(guardsSource, shareScanOpts).filter((h) => {
+      if (!h.isSecret) return false;
+      if (isBuiltinHit(h)) return true;
+      if (h.category === 'CUSTOM_DENYLIST' && policyDeclaredDenylist.has(h.value)) return false;
+      if (byogDetectorIds.has(h.category) && byogDeclaredSamples.has(h.value)) return false;
+      return true;
+    });
+    const agentsBlockingHits = scanDeterministic(agentsSource, shareScanOpts).filter((h) => h.isSecret);
+    const byogBlockingHits = scanDeterministic(byogSource, shareScanOpts).filter((h) => {
+      if (!h.isSecret) return false;
+      if (isBuiltinHit(h)) return true;
+      if (byogDetectorIds.has(h.category) && byogDeclaredSamples.has(h.value)) return false;
+      if (
+        h.category === 'CUSTOM_DENYLIST'
+        && byogDeclaredSamples.has(h.value)
+        && byogDetectors.some(
+          (d) => (d.kind === 'prefix' && h.value.startsWith(d.prefix)) || (d.kind === 'literal' && h.value === d.literal),
+        )
+      ) {
+        return false;
+      }
+      return true;
+    });
+
+    if (
+      builtinHits.length > 0
+      || guardsBlockingHits.length > 0
+      || agentsBlockingHits.length > 0
+      || byogBlockingHits.length > 0
+    ) {
       wbShareBtn.textContent = 'Blocked (secret in YAML)';
       window.setTimeout(() => { wbShareBtn.textContent = orig; }, 2200);
       return;
     }
-    const encodedState = encodeBase64Url(statePayload);
     const shareUrl = `${window.location.origin}/editor/#state=${encodedState}`;
     window.history.replaceState(null, '', `#state=${encodedState}`);
     await copyTextWithFeedback(wbShareBtn, shareUrl);

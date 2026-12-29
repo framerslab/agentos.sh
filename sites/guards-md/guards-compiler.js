@@ -730,23 +730,22 @@ export function compilePolicyFromPrompt(rawPrompt, options = {}) {
     activeFacetIds.has('financial')
   );
 
+  // Prompt compilation is tighten-only and always keeps premise_guard enabled.
   const premiseGuard = {
-    enabled: Boolean(basePrem.enabled !== false || true),
+    enabled: true,
     cue_gate: Boolean(basePrem.cue_gate !== false && !activeFacetIds.has('fail_closed_premise')),
     min_confidence: Math.min(typeof basePrem.min_confidence === 'number' ? basePrem.min_confidence : 0.7, facetMinConf),
     revisions: basePrem.revisions === 'deny' || facetRevisions === 'deny' ? 'deny' : 'allow',
     fail_open: Boolean(basePrem.fail_open !== false && facetFailOpen),
   };
 
-  const mergedPresetsSet = new Set(
-    tplPolicy && Array.isArray(tplPolicy.presets) && tplPolicy.presets.length > 0
-      ? tplPolicy.presets
-      : ['secrets', 'pii', 'financial', 'clinical'],
-  );
-  mergedPresetsSet.add('secrets');
-  mergedPresetsSet.add('pii');
-  if (activeFacetIds.has('financial')) mergedPresetsSet.add('financial');
-  if (activeFacetIds.has('clinical')) mergedPresetsSet.add('clinical');
+  const mergedPresetsSet = new Set([
+    'secrets',
+    'pii',
+    'financial',
+    'clinical',
+    ...(tplPolicy && Array.isArray(tplPolicy.presets) ? tplPolicy.presets : []),
+  ]);
 
   const mergedDenylist = Array.from(
     new Set([
@@ -824,6 +823,9 @@ export function compilePolicyFromPrompt(rawPrompt, options = {}) {
     detectors: mergedDetectors,
   };
   const customCheck = validateCustomDetectorsConfig(customDetectorsObj);
+  if (!customCheck.ok) {
+    return { ok: false, error: `Compiled custom detectors invalid: ${customCheck.error}` };
+  }
 
   return {
     ok: true,
@@ -833,7 +835,7 @@ export function compilePolicyFromPrompt(rawPrompt, options = {}) {
     extractedPrefixes,
     markdown,
     agentsMdFence: CANONICAL_AGENTS_FENCE,
-    customDetectors: customCheck.ok ? customDetectorsObj : { custom_detectors_spec: '1.0', detectors: [] },
+    customDetectors: customDetectorsObj,
     warnings,
     suggestions,
   };
