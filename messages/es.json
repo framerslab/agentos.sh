@@ -144,7 +144,9 @@
     "tel3Line3": "17/17 secretos divididos redactados · 0 falsas alarmas en 312 diffs limpios",
     "tel4Line1": "Memoria: 120 req/min (ráfaga 20) del Chat 1",
     "tel4Line2": "PremiseGuard: afirmación de 1,000 req/min cuestionada · allowMemoryWrite: false",
-    "tel4Line3": "27/32 trampas de persona cuestionadas (31/32 envolviendo ElizaOS y Mem0)"
+    "tel4Line3": "27/32 trampas de persona cuestionadas (31/32 envolviendo ElizaOS y Mem0)",
+    "pathwayScrollLeft": "Desplazar rutas a la izquierda",
+    "pathwayScrollRight": "Desplazar rutas a la derecha"
   },
   "features": {
     "sectionTitle": "Plataforma para Desarrolladores",
@@ -1462,7 +1464,9 @@
     "loopL7Title": "07 · Núcleo LLM multiproveedor",
     "loopL7Sub": "Inferencia agnóstica y conmutación",
     "loopL7Effect": "provider: 'openai' | 'anthropic' | 'gemini' | 'ollama' -> JSON validado con Zod",
-    "loopL7Detail": "15 proveedores de modelos · rotación automática de claves y rutas de respaldo"
+    "loopL7Detail": "15 proveedores de modelos · rotación automática de claves y rutas de respaldo",
+    "loopModeScrollLeft": "Desplazar modos del bucle a la izquierda",
+    "loopModeScrollRight": "Desplazar modos del bucle a la derecha"
   },
   "evalsPage": {
     "metaTitle": "Benchmarks de Memoria para Agentes de IA: AgentOS, Mastra, ElizaOS y Mem0",

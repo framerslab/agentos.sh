@@ -106,13 +106,17 @@ describe('single-header navigation, distinct hero diagrams, and 8-locale parity'
       'utf8',
     );
 
-    // 1. Homepage uses HeroLivingConstellation in hero + 2-column transcript/lattice replay without duplicate hex diagram
+    // 1. Homepage uses fr split tracks, HeroLivingConstellation in hero, and externalPauseRevision sync
     expect(heroSrc).toContain('HeroLivingConstellation');
+    expect(heroSrc).toContain('minmax(0,47fr)_minmax(0,53fr)');
+    expect(heroSrc).not.toContain('minmax(0,47%)');
+    expect(heroSrc).toContain('externalPauseRevision');
+    expect(heroSrc).toContain("t('pathwayScrollLeft')");
     expect(replaySrc).not.toContain('GmiOrbitalConstellation');
+    expect(replaySrc).toContain('userStartedPlayback');
 
-    // Strict 6-node regular hexagonal symmetry (-120, -60, 0, 60, 120, 180)
+    // Strict 6-node regular hexagonal symmetry (-120, -60, 0, 60, 120, 180) + pathway-matched aria-pressed
     const angleMatches = constellationSrc.match(/angleDeg:\s*-?\d+/g) ?? [];
-    // Filter to the 6 peripheral socket declarations
     const socketBlock = constellationSrc.split('const PERIPHERAL_SOCKETS')[1]?.split('];')[0] ?? '';
     const socketIds = Array.from(socketBlock.matchAll(/id:\s*'([a-z]+)'/g)).map((m) => m[1]);
     expect(socketIds).toEqual([
@@ -124,17 +128,22 @@ describe('single-header navigation, distinct hero diagrams, and 8-locale parity'
       'redactor',
     ]);
     expect(angleMatches.length).toBeGreaterThanOrEqual(6);
+    expect(constellationSrc).toContain('aria-pressed={sock.pathwayIndex === activePathway}');
+    expect(constellationSrc).toContain("id === 'voice'");
 
-    // 2. /gmi/ uses top alignment, in-hero jump links, GmiHeroTurnLoop, and no duplicate GmiArchitectureSwitchboard
+    // 2. /gmi/ uses fr split tracks, top alignment, in-hero jump links, GmiHeroTurnLoop, and pure mode filtering
     expect(gmiPageSrc).toContain('lg:items-start');
+    expect(gmiPageSrc).toContain('minmax(0,43fr)_minmax(0,57fr)');
     expect(gmiPageSrc).toContain('GmiHeroTurnLoop');
     expect(gmiPageSrc).not.toContain('GmiArchitectureSwitchboard');
     expect(gmiPageSrc).toContain('hideDiagram');
     expect(gmiLoopSrc).toContain("id: 'channels'");
     expect(gmiLoopSrc).toContain("id: 'llmCore'");
+    expect(gmiLoopSrc).not.toContain('isActive ||');
 
-    // 3. /features/ uses top alignment and keeps GmiArchitectureSwitchboard exclusive to /features/
+    // 3. /features/ uses fr split tracks, top alignment, and keeps GmiArchitectureSwitchboard exclusive to /features/
     expect(featuresPageSrc).toContain('lg:items-start');
+    expect(featuresPageSrc).toContain('minmax(0,40fr)_minmax(0,60fr)');
     expect(featuresPageSrc).toContain('GmiArchitectureSwitchboard');
   });
 });

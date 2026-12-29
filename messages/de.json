@@ -144,7 +144,9 @@
     "tel3Line3": "17/17 geteilten Geheimnissen geschwärzt · 0 Fehlalarme in 312 Code-Diffs",
     "tel4Line1": "Gedächtnisabruf: 120 req/min (Burst 20) aus Chat 1",
     "tel4Line2": "PremiseGuard: 1,000-req/min-Behauptung hinterfragt · allowMemoryWrite: false",
-    "tel4Line3": "27/32 Persona-Fallen hinterfragt (31/32 mit ElizaOS & Mem0)"
+    "tel4Line3": "27/32 Persona-Fallen hinterfragt (31/32 mit ElizaOS & Mem0)",
+    "pathwayScrollLeft": "Laufzeitpfade nach links scrollen",
+    "pathwayScrollRight": "Laufzeitpfade nach rechts scrollen"
   },
   "features": {
     "sectionTitle": "Entwicklerfreundliche Plattform",
@@ -1462,7 +1464,9 @@
     "loopL7Title": "07 · Multi-Provider LLM Core",
     "loopL7Sub": "Anbieterunabhängige Inferenz & Failover",
     "loopL7Effect": "provider: 'openai' | 'anthropic' | 'gemini' | 'ollama' -> Zod-JSON",
-    "loopL7Detail": "15 Modellanbieter · automatische Schlüsselrotation & Fallback-Routing"
+    "loopL7Detail": "15 Modellanbieter · automatische Schlüsselrotation & Fallback-Routing",
+    "loopModeScrollLeft": "Loop-Modi nach links scrollen",
+    "loopModeScrollRight": "Loop-Modi nach rechts scrollen"
   },
   "evalsPage": {
     "metaTitle": "KI-Agenten-Gedächtnis-Benchmarks: AgentOS, Mastra, ElizaOS und Mem0",

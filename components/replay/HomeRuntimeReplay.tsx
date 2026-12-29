@@ -28,6 +28,8 @@ export type HomeReplayTurnIndex = 0 | 1 | 2 | 3;
 export interface HomeRuntimeReplayProps {
   activeIndex?: HomeReplayTurnIndex;
   onSelectIndex?: (index: HomeReplayTurnIndex) => void;
+  /** Incremented when an external control manually picks a pathway so replay autoplay pauses. */
+  externalPauseRevision?: number;
 }
 
 interface TokenBucketRequestCell {
@@ -568,10 +570,12 @@ function TurnTwoColumnPane({
 export function HomeRuntimeReplay({
   activeIndex: controlledIndex,
   onSelectIndex,
+  externalPauseRevision,
 }: HomeRuntimeReplayProps = {}) {
   const t = useTranslations('replay');
   const [internalIndex, setInternalIndex] = useState<HomeReplayTurnIndex>(3);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
+  const [userStartedPlayback, setUserStartedPlayback] = useState<boolean>(false);
   const [isPausedByPointer, setIsPausedByPointer] = useState<boolean>(false);
   const [reducedMotion, setReducedMotion] = useState<boolean>(false);
   const stepButtonRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -647,12 +651,20 @@ export function HomeRuntimeReplay({
   };
 
   useEffect(() => {
+    if (externalPauseRevision && externalPauseRevision > 0) {
+      setIsPlaying(false);
+      setUserStartedPlayback(false);
+    }
+  }, [externalPauseRevision]);
+
+  useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     const sync = () => {
       setReducedMotion(mq.matches);
       if (mq.matches) {
         setIsPlaying(false);
+        setUserStartedPlayback(false);
       }
     };
     sync();
@@ -661,25 +673,28 @@ export function HomeRuntimeReplay({
   }, []);
 
   useEffect(() => {
-    if (!isPlaying || isPausedByPointer || reducedMotion) return;
+    if (!isPlaying || isPausedByPointer || (reducedMotion && !userStartedPlayback)) return;
     const timer = window.setTimeout(() => {
       if (activeIndex >= 3) {
         setIsPlaying(false);
+        setUserStartedPlayback(false);
         return;
       }
       const next = (activeIndex + 1) as HomeReplayTurnIndex;
       setActiveIndex(next);
       if (next >= 3) {
         setIsPlaying(false);
+        setUserStartedPlayback(false);
       }
     }, AUTO_STEP_MS);
     return () => window.clearTimeout(timer);
-  }, [activeIndex, isPlaying, isPausedByPointer, reducedMotion, setActiveIndex]);
+  }, [activeIndex, isPlaying, isPausedByPointer, reducedMotion, userStartedPlayback, setActiveIndex]);
 
   const goToStep = useCallback(
     (index: number, focusStep = false) => {
       const clamped = Math.max(0, Math.min(turns.length - 1, index)) as HomeReplayTurnIndex;
       setIsPlaying(false);
+      setUserStartedPlayback(false);
       setActiveIndex(clamped);
       if (focusStep) {
         stepButtonRefs.current[clamped]?.focus();
@@ -689,10 +704,16 @@ export function HomeRuntimeReplay({
   );
 
   const togglePlay = useCallback(() => {
-    if (!isPlaying && activeIndex >= 3) {
+    if (isPlaying) {
+      setIsPlaying(false);
+      setUserStartedPlayback(false);
+      return;
+    }
+    if (activeIndex >= 3) {
       setActiveIndex(0);
     }
-    setIsPlaying((prev) => !prev);
+    setUserStartedPlayback(true);
+    setIsPlaying(true);
   }, [activeIndex, isPlaying, setActiveIndex]);
 
   const handleStepKeyDown = useCallback(

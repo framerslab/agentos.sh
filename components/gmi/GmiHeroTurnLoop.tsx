@@ -184,8 +184,6 @@ export function GmiHeroTurnLoop({
     [],
   );
 
-  const inboundOn = flowMode === 'loop' || flowMode === 'inbound';
-  const outboundOn = flowMode === 'loop' || flowMode === 'outbound';
   const cyanGlowId = `gmiLoopCyan-${uid}`;
   const indigoGlowId = `gmiLoopIndigo-${uid}`;
 
@@ -297,14 +295,10 @@ export function GmiHeroTurnLoop({
             const isRingFocused = focusedControl === `ring-${spec.id}`;
             const isInboundLayer = spec.packetDirection === 'inbound';
             const packetVisible =
-              isActive ||
-              (isInboundLayer && inboundOn && flowMode !== 'outbound') ||
-              (!isInboundLayer && outboundOn && flowMode !== 'inbound');
-            const toneColor = isActive
-              ? 'var(--ao-beam-cyan)'
-              : isInboundLayer
-                ? 'var(--ao-beam-cyan)'
-                : 'var(--ao-beam-indigo)';
+              flowMode === 'loop' ||
+              (flowMode === 'inbound' && isInboundLayer) ||
+              (flowMode === 'outbound' && !isInboundLayer);
+            const toneColor = isInboundLayer ? 'var(--ao-beam-cyan)' : 'var(--ao-beam-indigo)';
             const clockwise = !isInboundLayer;
             const chevAngle = -128 + spec.order * 34;
 
@@ -575,6 +569,15 @@ export function GmiHeroTurnLoop({
           {LAYER_SPECS.map((spec) => {
             const isActive = spec.id === activeId;
             const mobileR = Math.round(spec.radius * 0.96);
+            const isInboundLayer = spec.packetDirection === 'inbound';
+            const packetVisible =
+              flowMode === 'loop' ||
+              (flowMode === 'inbound' && isInboundLayer) ||
+              (flowMode === 'outbound' && !isInboundLayer);
+            const toneColor = isInboundLayer ? 'var(--ao-beam-cyan)' : 'var(--ao-beam-indigo)';
+            const clockwise = !isInboundLayer;
+            const chevAngle = -128 + spec.order * 34;
+
             return (
               <g key={`m-ring-${spec.id}`}>
                 {isActive && (
@@ -586,7 +589,16 @@ export function GmiHeroTurnLoop({
                     stroke="var(--ao-beam-cyan)"
                     strokeWidth={8}
                     strokeOpacity={0.22}
-                  />
+                  >
+                    {isPlaying && (
+                      <animate
+                        attributeName="stroke-opacity"
+                        values="0.14;0.34;0.14"
+                        dur="2.2s"
+                        repeatCount="indefinite"
+                      />
+                    )}
+                  </circle>
                 )}
                 <circle
                   cx={168}
@@ -598,6 +610,46 @@ export function GmiHeroTurnLoop({
                   onClick={() => setActiveId(spec.id)}
                   className="cursor-pointer"
                 />
+                {packetVisible && spec.id !== 'llmCore' && (
+                  <polygon
+                    points={orbitChevronPoints(168, 168, mobileR, chevAngle, clockwise)}
+                    fill={toneColor}
+                    opacity={isActive ? 0.98 : 0.72}
+                    pointerEvents="none"
+                  />
+                )}
+                {isPlaying && packetVisible && spec.id !== 'llmCore' && (
+                  <circle
+                    r={isActive ? 4.2 : 3.1}
+                    fill={toneColor}
+                    opacity="0"
+                    pointerEvents="none"
+                  >
+                    <animateMotion
+                      path={orbitMotionPath(168, 168, mobileR, clockwise)}
+                      dur={`${Math.max(4.4, 10.6 - spec.order * 0.85)}s`}
+                      begin={`${spec.order * 0.35}s`}
+                      repeatCount="indefinite"
+                    />
+                    <animate
+                      attributeName="opacity"
+                      values={isActive ? '0;1;1;0' : '0;0.82;0.82;0'}
+                      dur={`${Math.max(4.4, 10.6 - spec.order * 0.85)}s`}
+                      begin={`${spec.order * 0.35}s`}
+                      repeatCount="indefinite"
+                    />
+                  </circle>
+                )}
+                {!isPlaying && packetVisible && spec.id !== 'llmCore' && (
+                  <circle
+                    cx={(168 + mobileR * Math.cos(((chevAngle - 24) * Math.PI) / 180)).toFixed(1)}
+                    cy={(168 + mobileR * Math.sin(((chevAngle - 24) * Math.PI) / 180)).toFixed(1)}
+                    r={isActive ? 4.0 : 2.9}
+                    fill={toneColor}
+                    opacity={isActive ? 1 : 0.75}
+                    pointerEvents="none"
+                  />
+                )}
               </g>
             );
           })}

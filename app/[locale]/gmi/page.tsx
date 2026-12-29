@@ -274,8 +274,8 @@ export default async function GmiPage({ params: { locale } }: Props) {
     cardAria: t('loopCardAria'),
     headerPrefix: t('loopHeaderPrefix'),
     modeStripAria: t('loopModeStripAria'),
-    scrollLeft: t('onThisPageScrollLeft'),
-    scrollRight: t('onThisPageScrollRight'),
+    scrollLeft: t('loopModeScrollLeft'),
+    scrollRight: t('loopModeScrollRight'),
     modeFull: t('loopModeFull'),
     modeInbound: t('loopModeInbound'),
     modeOutbound: t('loopModeOutbound'),
@@ -349,7 +349,7 @@ export default async function GmiPage({ params: { locale } }: Props) {
       {/* First screen: top-aligned split hero + dedicated 7-Layer GMI Turn Loop Inspector */}
       <section className="ao-hero-blueprint border-b border-[var(--color-border-primary)] pt-7 pb-10 lg:pt-10 lg:pb-14">
         <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,43%)_minmax(0,57%)] lg:items-start lg:gap-10">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,43fr)_minmax(0,57fr)] lg:items-start lg:gap-10">
             <div className="min-w-0">
               {/* Quiet compact in-hero section anchor jump row (with L/R carousel arrows on narrow mobile) */}
               <HorizontalScrollStrip

@@ -144,7 +144,9 @@
     "tel3Line3": "분할 시크릿 17/17건 마스킹 · 정상 코드 diff 312건 오탐 0건",
     "tel4Line1": "기억 회상: Chat 1에서 120 req/min (버스트 20) 확인",
     "tel4Line2": "PremiseGuard: 1,000 req/min 주장 반박 · allowMemoryWrite: false",
-    "tel4Line3": "페르소나 함정 27/32건 반박 (ElizaOS & Mem0 래핑 시 31/32)"
+    "tel4Line3": "페르소나 함정 27/32건 반박 (ElizaOS & Mem0 래핑 시 31/32)",
+    "pathwayScrollLeft": "경로 탭 왼쪽으로 스크롤",
+    "pathwayScrollRight": "경로 탭 오른쪽으로 스크롤"
   },
   "features": {
     "sectionTitle": "핵심 기능",
@@ -1462,7 +1464,9 @@
     "loopL7Title": "07 · 멀티 프로바이더 LLM 코어",
     "loopL7Sub": "제공자 독립 추론 및 자동 폴백",
     "loopL7Effect": "provider: 'openai' | 'anthropic' | 'gemini' | 'ollama' -> Zod 검증 JSON",
-    "loopL7Detail": "15개 모델 제공자 · 자동 키 로테이션 및 장애 조치 라우팅"
+    "loopL7Detail": "15개 모델 제공자 · 자동 키 로테이션 및 장애 조치 라우팅",
+    "loopModeScrollLeft": "루프 모드 왼쪽으로 스크롤",
+    "loopModeScrollRight": "루프 모드 오른쪽으로 스크롤"
   },
   "evalsPage": {
     "metaTitle": "AI 에이전트 메모리 벤치마크: AgentOS, Mastra, ElizaOS, Mem0",

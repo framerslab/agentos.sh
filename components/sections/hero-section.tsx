@@ -29,6 +29,12 @@ export function HeroSection() {
   const { copied, copy: copyToClipboard } = useCopyToClipboard();
   const [githubStars, setGithubStars] = useState<number | null>(null);
   const [activePathway, setActivePathway] = useState<ConstellationPathwayIndex>(3);
+  const [manualSelectionRevision, setManualSelectionRevision] = useState<number>(0);
+
+  const handleHeroSelectPathway = useCallback((next: ConstellationPathwayIndex) => {
+    setActivePathway(next);
+    setManualSelectionRevision((rev) => rev + 1);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -53,8 +59,8 @@ export function HeroSection() {
   const constellationLabels: HeroLivingConstellationLabels = {
     cardAria: t('constellationCardAria'),
     pathwayStripAria: t('pathwayStripAria'),
-    pathwayScrollLeft: tReplay('scrollLeft'),
-    pathwayScrollRight: tReplay('scrollRight'),
+    pathwayScrollLeft: t('pathwayScrollLeft'),
+    pathwayScrollRight: t('pathwayScrollRight'),
     pathwayTabs: [
       t('pathway1Tab'),
       t('pathway2Tab'),
@@ -115,7 +121,7 @@ export function HeroSection() {
 
       <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
         {/* Balanced 2-Column Split Hero Above the Fold */}
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,47%)_minmax(0,53%)] lg:items-center lg:gap-10">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,47fr)_minmax(0,53fr)] lg:items-center lg:gap-10">
           {/* Left Column: Claim, 2-Sentence Lead, 2-Row Action Cluster & Verified Unit Economics */}
           <div className="min-w-0">
             <h1
@@ -226,7 +232,7 @@ export function HeroSection() {
           <div className="min-w-0">
             <HeroLivingConstellation
               activePathway={activePathway}
-              onSelectPathway={setActivePathway}
+              onSelectPathway={handleHeroSelectPathway}
               labels={constellationLabels}
             />
           </div>
@@ -237,6 +243,7 @@ export function HeroSection() {
           <HomeRuntimeReplay
             activeIndex={activePathway}
             onSelectIndex={setActivePathway}
+            externalPauseRevision={manualSelectionRevision}
           />
         </div>
       </div>

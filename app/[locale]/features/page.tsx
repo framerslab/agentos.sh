@@ -248,7 +248,7 @@ export default async function FeaturesPage({ params: { locale } }: Props) {
       {/* First screen: asymmetric 40/60 hero + interactive GMI Mind & Runtime Switchboard */}
       <section className="ao-hero-blueprint border-b border-[var(--color-border-primary)] pt-7 pb-10 lg:pt-10 lg:pb-14">
         <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,40%)_minmax(0,60%)] lg:items-start">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,40fr)_minmax(0,60fr)] lg:items-start">
             <div className="min-w-0">
               <h1 className="m-0 text-[32px] sm:text-[40px] lg:text-[44px] font-semibold leading-[1.12] tracking-[-0.02em] text-[var(--color-text-primary)]">
                 {t('heroTitle')}

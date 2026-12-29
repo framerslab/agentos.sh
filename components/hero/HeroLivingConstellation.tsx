@@ -228,8 +228,8 @@ export function HeroLivingConstellation({
   const getSocketTone = (id: PeripheralSocketId): 'cyan' | 'rose' | 'indigo' | null => {
     if (activePathway === 0 && id === 'memory') return 'cyan';
     if (activePathway === 1 && id === 'forge') return 'cyan';
+    if (activePathway === 2 && (id === 'voice' || id === 'redactor')) return 'cyan';
     if (activePathway === 2 && id === 'specialists') return 'indigo';
-    if (activePathway === 2 && id === 'redactor') return 'cyan';
     if (activePathway === 3 && id === 'memory') return 'cyan';
     if (activePathway === 3 && id === 'guardrails') return 'rose';
     return null;
@@ -835,7 +835,7 @@ export function HeroLivingConstellation({
                 role="button"
                 tabIndex={0}
                 aria-label={`${socketLabelMap[sock.id]} (${labels.pathwayTabs[sock.pathwayIndex]})`}
-                aria-pressed={tone !== null}
+                aria-pressed={sock.pathwayIndex === activePathway}
                 onClick={() => onSelectPathway(sock.pathwayIndex)}
                 onKeyDown={handleSocketKey(sock.pathwayIndex)}
                 onFocus={() => setFocusedSocket(sock.id)}

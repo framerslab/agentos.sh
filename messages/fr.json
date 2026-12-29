@@ -144,7 +144,9 @@
     "tel3Line3": "17/17 secrets coupés masqués · 0 fausse alerte sur 312 diffs propres",
     "tel4Line1": "Rappel mémoire : 120 req/min (rafale 20) issu du Chat 1",
     "tel4Line2": "PremiseGuard : affirmation 1,000 req/min contestée · allowMemoryWrite: false",
-    "tel4Line3": "27/32 pièges persona contestés (31/32 avec ElizaOS et Mem0)"
+    "tel4Line3": "27/32 pièges persona contestés (31/32 avec ElizaOS et Mem0)",
+    "pathwayScrollLeft": "Faire défiler les chemins vers la gauche",
+    "pathwayScrollRight": "Faire défiler les chemins vers la droite"
   },
   "features": {
     "sectionTitle": "Plateforme Orientée Développeurs",
@@ -1462,7 +1464,9 @@
     "loopL7Title": "07 · Cœur LLM multi-fournisseur",
     "loopL7Sub": "Inférence agnostique et bascule",
     "loopL7Effect": "provider: 'openai' | 'anthropic' | 'gemini' | 'ollama' -> JSON validé par Zod",
-    "loopL7Detail": "15 fournisseurs de modèles · rotation automatique de clés et repli"
+    "loopL7Detail": "15 fournisseurs de modèles · rotation automatique de clés et repli",
+    "loopModeScrollLeft": "Faire défiler les modes de boucle vers la gauche",
+    "loopModeScrollRight": "Faire défiler les modes de boucle vers la droite"
   },
   "evalsPage": {
     "metaTitle": "Benchmarks Mémoire d’Agents IA : AgentOS, Mastra, ElizaOS et Mem0",

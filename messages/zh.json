@@ -144,7 +144,9 @@
     "tel3Line3": "17/17 个跨块密钥已脱敏 · 312 份干净代码差异零误报",
     "tel4Line1": "记忆召回：来自对话 1 的 120 req/min (突发 20)",
     "tel4Line2": "PremiseGuard：质疑 1,000 req/min 陈述 · allowMemoryWrite: false",
-    "tel4Line3": "27/32 个人格陷阱被质疑 (封装 ElizaOS 与 Mem0 时达 31/32)"
+    "tel4Line3": "27/32 个人格陷阱被质疑 (封装 ElizaOS 与 Mem0 时达 31/32)",
+    "pathwayScrollLeft": "向左滚动运行时路径",
+    "pathwayScrollRight": "向右滚动运行时路径"
   },
   "features": {
     "sectionTitle": "核心功能",
@@ -1462,7 +1464,9 @@
     "loopL7Title": "07 · 多提供商 LLM 核心",
     "loopL7Sub": "跨提供商推理与自动故障转移",
     "loopL7Effect": "provider: 'openai' | 'anthropic' | 'gemini' | 'ollama' -> Zod 结构化 JSON",
-    "loopL7Detail": "15 家模型提供商 · 自动密钥轮换与回退路由"
+    "loopL7Detail": "15 家模型提供商 · 自动密钥轮换与回退路由",
+    "loopModeScrollLeft": "向左滚动循环模式",
+    "loopModeScrollRight": "向右滚动循环模式"
   },
   "evalsPage": {
     "metaTitle": "AI 智能体记忆基准测试：AgentOS、Mastra、ElizaOS 与 Mem0",

@@ -144,7 +144,9 @@
     "tel3Line3": "分割シークレット 17/17 件を秘匿 · 312 件の正常コード差分で誤検知 0",
     "tel4Line1": "記憶想起: Chat 1 から 120 req/min (バースト 20) を取得",
     "tel4Line2": "PremiseGuard: 1,000 req/min の主張を疑問視 · allowMemoryWrite: false",
-    "tel4Line3": "32 件中 27 件の虚偽前提を疑問視 (ElizaOS と Mem0 ラップ時は 31/32)"
+    "tel4Line3": "32 件中 27 件の虚偽前提を疑問視 (ElizaOS と Mem0 ラップ時は 31/32)",
+    "pathwayScrollLeft": "経路タブを左へスクロール",
+    "pathwayScrollRight": "経路タブを右へスクロール"
   },
   "features": {
     "sectionTitle": "コア機能",
@@ -1462,7 +1464,9 @@
     "loopL7Title": "07 · マルチプロバイダー LLM コア",
     "loopL7Sub": "プロバイダー非依存推論とフェイルオーバー",
     "loopL7Effect": "provider: 'openai' | 'anthropic' | 'gemini' | 'ollama' -> Zod 検証 JSON",
-    "loopL7Detail": "15 モデルプロバイダー · 自動キーローテーションとフォールバック"
+    "loopL7Detail": "15 モデルプロバイダー · 自動キーローテーションとフォールバック",
+    "loopModeScrollLeft": "ループモードを左へスクロール",
+    "loopModeScrollRight": "ループモードを右へスクロール"
   },
   "evalsPage": {
     "metaTitle": "AIエージェント記憶ベンチマーク: AgentOS・Mastra・ElizaOS・Mem0",
