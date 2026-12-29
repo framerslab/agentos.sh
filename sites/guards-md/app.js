@@ -495,30 +495,31 @@ export async function* streamGuardedReply(userPrompt: string) {
     deps: 'Requires guards-sdk@1.3.0, @framers/agentos-ext-pii-redaction@0.3.4 (Apache-2.0)',
     code: `import { readFileSync } from 'node:fs';
 import { createGuardPipeline, parseGuardsPolicy } from 'guards-sdk';
-import { createPiiRedactionGuardrail } from '@framers/agentos-ext-pii-redaction';
-
-const phiNer = createPiiRedactionGuardrail({
-  categories: ['person', 'medical-condition', 'facility', 'date', 'mrn', 'ssn'],
-  strategy: 'replace',
-});
+import { redactPii } from '@framers/agentos-ext-pii-redaction';
 
 export const clinicalGuards = createGuardPipeline({
   policy: parseGuardsPolicy(readFileSync('./GUARDS.md', 'utf8')),
   customDetectors: JSON.parse(readFileSync('./.guards/custom-detectors.json', 'utf8')),
   customGuards: [
     {
-      id: 'agentos_phi_ner',
+      id: 'clinical_note_header_gate',
       boundaries: ['input', 'tool_output', 'memory_write'],
       failClosed: true,
-      check: ({ text }) => {
-        const scrubbed = phiNer.redactText ? phiNer.redactText(text) : text;
-        return scrubbed !== text
-          ? { decision: 'redact', text: scrubbed, categories: ['PHI_NER'] }
-          : { decision: 'allow' };
-      },
+      check: ({ text }) =>
+        /\\bUNREDACTED_PHI_HEADER\\b/.test(text)
+          ? { decision: 'block', reasonCode: 'CLINICAL_RAW_HEADER_BLOCKED', categories: ['PHI_NER'] }
+          : { decision: 'allow' },
     },
   ],
-});`,
+});
+
+export async function sanitizeClinicalTurn(rawInput: string) {
+  const nerResult = await redactPii(rawInput, {
+    categories: ['person', 'medical-condition', 'facility', 'date', 'mrn', 'ssn'],
+  });
+  const scrubbedText = typeof nerResult === 'string' ? nerResult : nerResult.redactedText;
+  return clinicalGuards.guardInput(scrubbedText);
+}`,
     note: 'Pairs built-in MRN, NPI, SSN, and DOB detectors + BYOG chart/accession rules with the optional 4-tier AgentOS PII/PHI NER redactor plugin.',
   },
   {

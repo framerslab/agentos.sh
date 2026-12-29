@@ -795,15 +795,28 @@ function scanTextInternal(text, opts = {}) {
       }
     }
   }
-  hits.sort((a, b) => a.start - b.start || Number(b.isSecret) - Number(a.isSecret) || b.end - a.end);
-  const resolved = [];
-  let cursor = -1;
-  for (const h of hits) {
-    if (h.start < cursor) continue;
-    resolved.push(h);
-    cursor = h.end;
+  const secretHits = hits
+    .filter((h) => h.isSecret)
+    .sort((a, b) => a.start - b.start || b.end - a.end);
+  const keptSecrets = [];
+  let secCursor = -1;
+  for (const h of secretHits) {
+    if (h.start < secCursor) continue;
+    keptSecrets.push(h);
+    secCursor = h.end;
   }
-  return resolved;
+  const nonSecretHits = hits
+    .filter((h) => !h.isSecret)
+    .sort((a, b) => a.start - b.start || b.end - a.end);
+  const keptNonSecrets = [];
+  let nonSecCursor = -1;
+  for (const h of nonSecretHits) {
+    if (h.start < nonSecCursor) continue;
+    if (keptSecrets.some((s) => h.start < s.end && h.end > s.start)) continue;
+    keptNonSecrets.push(h);
+    nonSecCursor = h.end;
+  }
+  return [...keptSecrets, ...keptNonSecrets].sort((a, b) => a.start - b.start);
 }
 
 /** Scan text deterministically across all enabled Tier-0 built-in, denylist, and BYOG custom detectors. */

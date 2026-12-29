@@ -217,10 +217,16 @@ const pipeline = createGuardPipeline({
   customDetectors,
   customGuards: [
     {
-      id: 'local_presidio_ner',
+      id: 'local_clinical_term_gate',
       boundaries: ['input', 'tool_output'],
       failClosed: true,
-      check: ({ text }) => runLocalPresidioSidecar(text),
+      // customGuards.check runs synchronously (Promise returns fail closed):
+      check: ({ text }) =&gt; {
+        const scrubbed = text.replace(/\bPatient:\s+[A-Z][a-z]+\s+[A-Z][a-z]+\b/g, 'Patient: [PATIENT_NAME]');
+        return scrubbed !== text
+          ? { decision: 'redact', text: scrubbed, categories: ['PATIENT_NAME'] }
+          : { decision: 'allow' };
+      },
     },
   ],
 });</pre>
