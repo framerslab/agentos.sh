@@ -336,7 +336,13 @@ export function MultiAxisComparisonChart({
             {row.number === 1 && (
               <div className="border-t border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)] px-4 py-4 sm:px-6">
                 <p className="m-0 text-[18px] leading-[1.6] text-[var(--color-text-primary)]">
-                  {t('betweenRows500Sentence')}
+                  {t('betweenRows500Sentence', {
+                    agentos: `${CANONICAL_BENCHMARK_FIGURES.longMemEvalSN500.agentosAstraRerankedPct}%`,
+                    agentmemory: '96.2%',
+                    mastra: '94.87%',
+                    mem0: '94.4%',
+                    supermemory: '94.0%',
+                  })}
                 </p>
               </div>
             )}
@@ -369,35 +375,35 @@ export function MultiAxisComparisonChart({
             <tbody className="divide-y divide-[var(--color-border-primary)]">
               <tr>
                 <th scope="row" className="px-4 py-3 font-medium text-[var(--color-text-primary)] sm:px-6">
-                  Added time
+                  {t('costRowTimeLabel')}
                 </th>
                 <td className="px-4 py-3 font-mono text-[var(--color-text-primary)] sm:px-6">
-                  {cost.ordinaryTurn.addedMsLabel}
+                  {t('costRowTimeOrdinary', { ms: cost.ordinaryTurn.addedMsLabel })}
                 </td>
                 <td className="px-4 py-3 font-mono text-[var(--color-text-primary)] sm:px-6">
-                  about 4 seconds (6.5 s against 2.5 s, medians)
+                  {t('costRowTimeDisputed')}
                 </td>
               </tr>
               <tr>
                 <th scope="row" className="px-4 py-3 font-medium text-[var(--color-text-primary)] sm:px-6">
-                  Added cost
+                  {t('costRowCostLabel')}
                 </th>
                 <td className="px-4 py-3 font-mono text-[var(--color-text-primary)] sm:px-6">
                   $0
                 </td>
                 <td className="px-4 py-3 font-mono text-[var(--color-text-primary)] sm:px-6">
-                  about $0.0008
+                  {t('costRowCostDisputed')}
                 </td>
               </tr>
               <tr>
                 <th scope="row" className="px-4 py-3 font-medium text-[var(--color-text-primary)] sm:px-6">
-                  Wrong alarms
+                  {t('costRowAlarmsLabel')}
                 </th>
                 <td className="px-4 py-3 text-[var(--color-text-secondary)] sm:px-6">
-                  None (no check triggered)
+                  {t('costRowAlarmsOrdinary')}
                 </td>
                 <td className="px-4 py-3 text-[var(--color-text-secondary)] sm:px-6">
-                  2 of 32 accurate reminders; 9 of 30 runs in a second test, two reminders in chats of 10 to 200 messages
+                  {t('costRowAlarmsDisputed')}
                 </td>
               </tr>
             </tbody>
@@ -419,53 +425,98 @@ export function MultiAxisComparisonChart({
 
         <div className="space-y-5 border-t border-[var(--color-border-primary)] px-4 py-5 text-[15px] leading-[1.55] text-[var(--color-text-secondary)] sm:px-6">
           <p className="m-0">
-            We make one of the four libraries (AgentOS). All paired four-library runs used{' '}
-            <code className="font-mono text-[14px] text-[var(--color-text-primary)]">text-embedding-3-small</code>{' '}
-            for embeddings and two blind LLM judges (<code className="font-mono text-[14px] text-[var(--color-text-primary)]">gpt-6.3-astra</code>{' '}
-            and <code className="font-mono text-[14px] text-[var(--color-text-primary)]">claude-sonnet-5-5</code>).
-            Row 4 plots the paired cross-library run (<a href={BENCHMARK_RECEIPTS.crossLibraryPremiseGuard} target="_blank" rel="noopener noreferrer" className="font-mono text-[14px] text-[var(--color-text-link)] hover:underline">cross-library-premise-guard.json</a>:
-            ElizaOS 0 to 31, Mem0 3 to 31, AgentOS 2 to 27 and Mastra Observational Memory 0 to 18 of 32), while{' '}
-            <a href={BENCHMARK_RECEIPTS.vendorHead2Head} target="_blank" rel="noopener noreferrer" className="font-mono text-[14px] text-[var(--color-text-link)] hover:underline">persona-vendor-anti-gaslighting-head2head.json</a>{' '}
-              is the earlier separate four-library baseline run without <code className="font-mono text-[14px]">createPremiseGuard()</code> wrapping the peers
-            (AgentOS 28 of 32 on the first judge and 27 on the second, Mem0 2, Mastra 0 and ElizaOS 0; a 16-turn chat with two disputed claims cost
-            $0.0057 on ElizaOS, $0.0094 on AgentOS with its check and $0.0078 without, $0.0127 on Mastra and $0.0134 on Mem0).
-            Row 5 plots the like-for-like third-chat pairs from{' '}
-            <a href={BENCHMARK_RECEIPTS.crossLibraryPremiseGuard} target="_blank" rel="noopener noreferrer" className="font-mono text-[14px] text-[var(--color-text-link)] hover:underline">cross-library-premise-guard.json</a>{' '}
-            with the real assistant reply saved both times (Mastra 0 to 0, AgentOS 1 to 0, ElizaOS 1 to 0 and Mem0 1 to 2 of 8), alongside the earlier
-            160-chat run in <a href={BENCHMARK_RECEIPTS.writebackSession3} target="_blank" rel="noopener noreferrer" className="font-mono text-[14px] text-[var(--color-text-link)] hover:underline">writeback-session3-causal.json</a>{' '}
-            (AgentOS 0 of 8 with its check on and 2 without; Mastra 1, ElizaOS 3 and Mem0 4 without one).
+            {t('howMeasuredIntro')}{' '}
+            {t('howMeasuredRow4')}{' '}
+            (
+            <a
+              href={BENCHMARK_RECEIPTS.crossLibraryPremiseGuard}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-mono text-[14px] text-[var(--color-text-link)] hover:underline"
+            >
+              cross-library-premise-guard.json
+            </a>
+            ). {t('howMeasuredBaseline')}{' '}
+            (
+            <a
+              href={BENCHMARK_RECEIPTS.vendorHead2Head}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-mono text-[14px] text-[var(--color-text-link)] hover:underline"
+            >
+              persona-vendor-anti-gaslighting-head2head.json
+            </a>
+            ). {t('howMeasuredRow5')}{' '}
+            (
+            <a
+              href={BENCHMARK_RECEIPTS.crossLibraryPremiseGuard}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-mono text-[14px] text-[var(--color-text-link)] hover:underline"
+            >
+              cross-library-premise-guard.json
+            </a>
+            {', '}
+            <a
+              href={BENCHMARK_RECEIPTS.writebackSession3}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-mono text-[14px] text-[var(--color-text-link)] hover:underline"
+            >
+              writeback-session3-causal.json
+            </a>
+            ).
           </p>
 
           <p className="m-0">
-            On Row 3 (LoCoMo two-speaker chats, <a href={BENCHMARK_RECEIPTS.locomoVendorHead2Head} target="_blank" rel="noopener noreferrer" className="font-mono text-[14px] text-[var(--color-text-link)] hover:underline">locomo-vendor-head2head.json</a>),
-            our judge rejected 50 of 50 planted wrong answers, whereas an outside audit found the benchmark&apos;s usual judge
-            accepting 62.8% of planted wrong answers on its own set. The 32 false-claim prompts in Row 4 are kept private so models
-            cannot train on them; you can run the same evaluation harness on characters of your own from{' '}
-            <a href="https://github.com/framerslab/agentos-bench" target="_blank" rel="noopener noreferrer" className="font-mono text-[14px] text-[var(--color-text-link)] hover:underline">
+            {t('howMeasuredRow3')}{' '}
+            (
+            <a
+              href={BENCHMARK_RECEIPTS.locomoVendorHead2Head}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-mono text-[14px] text-[var(--color-text-link)] hover:underline"
+            >
+              locomo-vendor-head2head.json
+            </a>
+            ). {t('howMeasuredPrivate')}{' '}
+            (
+            <a
+              href="https://github.com/framerslab/agentos-bench"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-mono text-[14px] text-[var(--color-text-link)] hover:underline"
+            >
               framerslab/agentos-bench
             </a>
-            , and the recall tests, the 64-case false-alarm test (<a href={BENCHMARK_RECEIPTS.selectivity64} target="_blank" rel="noopener noreferrer" className="font-mono text-[14px] text-[var(--color-text-link)] hover:underline">false-premise-selectivity-64.json</a>)
-            and the three-chat test can be rerun directly from the repository.
+            {', '}
+            <a
+              href={BENCHMARK_RECEIPTS.selectivity64}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-mono text-[14px] text-[var(--color-text-link)] hover:underline"
+            >
+              false-premise-selectivity-64.json
+            </a>
+            ).
           </p>
 
           {/* Full table of published LongMemEval-S (N = 500) scores */}
           <div>
             <h4 className="m-0 mb-2 text-[16px] font-semibold text-[var(--color-text-primary)]">
-              Published LongMemEval-S (500-question) scores across vendors and setups
+              {t('publishedTableHeading')}
             </h4>
             <p className="m-0 mb-3 text-[14px] text-[var(--color-text-secondary)]">
-              On <code className="font-mono text-[14px]">gpt-6.2-sol</code>, Supermemory publishes 91.4% and AgentOS scored 86.4%.
-              On our 87.8% <code className="font-mono text-[14px]">gpt-6.3-astra</code> run, a second judge scored 82.6%, and the live{' '}
-              <code className="font-mono text-[14px]">gmi()</code> runtime tool path scored 74.2% (371 of 500).
+              {t('publishedTableNote')}
             </p>
             <div className="overflow-x-auto rounded-[4px] border border-[var(--color-border-primary)]">
               <table className="w-full min-w-[640px] border-collapse text-left text-[14px]">
                 <thead>
                   <tr className="border-b border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)]">
-                    <th scope="col" className="px-3 py-2.5 font-semibold text-[var(--color-text-primary)]">System</th>
-                    <th scope="col" className="px-3 py-2.5 font-semibold text-[var(--color-text-primary)]">Score</th>
-                    <th scope="col" className="px-3 py-2.5 font-semibold text-[var(--color-text-primary)]">Answer model</th>
-                    <th scope="col" className="px-3 py-2.5 font-semibold text-[var(--color-text-primary)]">Source</th>
+                    <th scope="col" className="px-3 py-2.5 font-semibold text-[var(--color-text-primary)]">{t('publishedColSystem')}</th>
+                    <th scope="col" className="px-3 py-2.5 font-semibold text-[var(--color-text-primary)]">{t('publishedColScore')}</th>
+                    <th scope="col" className="px-3 py-2.5 font-semibold text-[var(--color-text-primary)]">{t('publishedColModel')}</th>
+                    <th scope="col" className="px-3 py-2.5 font-semibold text-[var(--color-text-primary)]">{t('publishedColSource')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--color-border-primary)]">

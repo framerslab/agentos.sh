@@ -9,7 +9,8 @@ import { hreflangAlternates } from '@/lib/seo/hreflang';
 import { CapabilityStrip } from '@/components/CapabilityStrip';
 import { CodeSnippet } from '@/components/ui/CodeSnippet';
 import { HomeBottomInstallRow } from '@/components/sections/HomeBottomInstallRow';
-import { BENCHMARK_RECEIPTS } from '@/lib/data/benchmarks';
+import { GmiArchitectureSwitchboard } from '@/components/visuals/GmiArchitectureSwitchboard';
+import { BENCHMARK_RECEIPTS, RUNTIME_COUNTS } from '@/lib/data/benchmarks';
 
 type Props = {
   params: { locale: string };
@@ -180,7 +181,7 @@ export default async function FeaturesPage({ params: { locale } }: Props) {
 
   const packageRows = [
     {
-      capability: t('pkg1Cap'),
+      capability: t('pkg1Cap', { count: RUNTIME_COUNTS.llmProviders }),
       detail: t('pkg1Detail'),
       docsLabel: t('pkg1Docs'),
       docsHref: 'https://docs.agentos.sh/getting-started',
@@ -248,47 +249,57 @@ export default async function FeaturesPage({ params: { locale } }: Props) {
       {/* 44px single-row capability strip directly below header */}
       <CapabilityStrip active="features" />
 
-      {/* First screen (`COPY_AND_BLOG_AUDIT.md` Part 1 #2) */}
-      <section className="border-b border-[var(--color-border-primary)] pt-10 pb-12 lg:pt-14 lg:pb-16">
+      {/* First screen: asymmetric 40/60 hero + interactive GMI Mind & Runtime Switchboard (`b3_features_gmi_dark`) */}
+      <section className="border-b border-[var(--color-border-primary)] pt-6 pb-10 lg:pt-8 lg:pb-12">
         <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
-          <h1 className="m-0 max-w-4xl text-[32px] lg:text-[48px] font-semibold leading-[1.12] tracking-[-0.02em] text-[var(--color-text-primary)]">
-            {t('heroTitle')}
-          </h1>
-          <p className="m-0 mt-3 max-w-3xl text-[18px] lg:text-[20px] leading-[1.5] text-[var(--color-text-secondary)]">
-            {t('heroLead')}
-          </p>
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,40%)_minmax(0,60%)] lg:items-center">
+            <div className="min-w-0">
+              <h1 className="m-0 text-[30px] sm:text-[38px] lg:text-[42px] font-semibold leading-[1.12] tracking-[-0.02em] text-[var(--color-text-primary)]">
+                {t('heroTitle')}
+              </h1>
+              <p className="m-0 mt-3 text-[18px] leading-[1.55] text-[var(--color-text-secondary)]">
+                {t('heroLead')}
+              </p>
 
-          <div className="mt-6 flex flex-wrap items-center gap-2.5">
-            <a
-              href="https://docs.agentos.sh/getting-started"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-[4px] border border-[var(--color-accent-primary)] bg-[var(--color-accent-primary)] px-4 py-2 text-[15px] font-semibold text-[var(--ao-accent-ink)] transition-opacity duration-[120ms] hover:opacity-90"
-            >
-              <span>{t('ctaQuickstart')}</span>
-              <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-            </a>
-            <a
-              href="https://docs.agentos.sh/api/"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-[4px] border border-[var(--ao-edge)] bg-[var(--color-background-secondary)] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] transition-colors duration-[120ms] hover:border-[var(--color-accent-primary)] hover:bg-[var(--color-background-tertiary)]"
-            >
-              <span>{t('ctaDocs')}</span>
-              <ExternalLink className="h-4 w-4 shrink-0 text-[var(--ao-glyph)]" aria-hidden="true" />
-            </a>
+              <div className="mt-5 flex flex-wrap items-center gap-2.5">
+                <a
+                  href="https://docs.agentos.sh/getting-started"
+                  className="btn-primary min-h-[44px]"
+                >
+                  <span>{t('ctaQuickstart')}</span>
+                  <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                </a>
+                <a
+                  href="https://docs.agentos.sh/api/"
+                  className="btn-secondary min-h-[44px]"
+                >
+                  <span>{t('ctaDocs')}</span>
+                  <ExternalLink className="h-4 w-4 shrink-0 text-[var(--ao-glyph)]" aria-hidden="true" />
+                </a>
+              </div>
+
+              <p className="m-0 mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[15px] text-[var(--color-text-secondary)]">
+                <span>SQLite &amp; Postgres</span>
+                <span aria-hidden="true">·</span>
+                <span>Apache-2.0</span>
+                <span aria-hidden="true">·</span>
+                <span>{t('trustNode')}</span>
+                <span aria-hidden="true">·</span>
+                <a
+                  href="https://github.com/framerslab/agentos-bench"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[var(--color-text-link)] hover:underline underline-offset-4"
+                >
+                  {t('ctaBenchmarks')}
+                </a>
+              </p>
+            </div>
+
+            <div className="min-w-0">
+              <GmiArchitectureSwitchboard defaultNode="memory" />
+            </div>
           </div>
-
-          <p className="m-0 mt-5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[15px] text-[var(--color-text-secondary)]">
-            <span>Apache-2.0</span>
-            <span aria-hidden="true">·</span>
-            <span>{t('trustNode')}</span>
-            <span aria-hidden="true">·</span>
-            <a
-              href="https://github.com/framerslab/agentos-bench"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[var(--color-text-link)] hover:underline underline-offset-4"
-            >
-              {t('ctaBenchmarks')}
-            </a>
-          </p>
         </div>
       </section>
 

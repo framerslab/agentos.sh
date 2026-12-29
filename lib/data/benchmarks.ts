@@ -616,7 +616,7 @@ export const COMPARISON_CHART_ROWS: ReadonlyArray<ComparisonChartRowSpec> = [
         withoutPct: 0,
         withPct: 0,
         displayPair: '0 → 0 of 8',
-        tone: 'peer-lead',
+        tone: 'peer',
         note: 'Observational Memory',
       },
       {

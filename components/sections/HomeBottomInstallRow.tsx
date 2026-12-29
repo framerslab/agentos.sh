@@ -68,7 +68,7 @@ export function HomeBottomInstallRow({
       <div className="flex flex-wrap items-center gap-3">
         <a
           href="https://docs.agentos.sh/getting-started"
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-[4px] border border-[var(--color-accent-primary)] bg-[var(--color-accent-primary)] px-4 py-2 text-[15px] font-semibold text-[var(--ao-accent-ink)] transition-opacity duration-[120ms] hover:opacity-90"
+          className="btn-primary min-h-[44px]"
         >
           <span>{resolvedQuickstart}</span>
           <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -77,7 +77,7 @@ export function HomeBottomInstallRow({
           href="https://wilds.ai/discord"
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-[4px] border border-[var(--ao-edge)] bg-[var(--color-background-secondary)] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] transition-colors duration-[120ms] hover:border-[var(--color-accent-primary)] hover:bg-[var(--color-background-tertiary)]"
+          className="btn-secondary min-h-[44px]"
         >
           <span>{resolvedDiscord}</span>
         </a>

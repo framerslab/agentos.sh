@@ -116,6 +116,8 @@ describe('lib/data/benchmarks', () => {
         expect(pair.withPct).toBeLessThanOrEqual(100);
         if (pair.tone === 'self') {
           expect(pair.library).toBe('AgentOS');
+        } else {
+          expect(pair.tone).toBe('peer');
         }
       }
     }

@@ -17,6 +17,8 @@ const STRIP_LABELS: Record<
   string,
   {
     aria: string;
+    scrollLeft: string;
+    scrollRight: string;
     overview: string;
     personas: string;
     guard: string;
@@ -26,6 +28,8 @@ const STRIP_LABELS: Record<
 > = {
   en: {
     aria: 'AgentOS capabilities',
+    scrollLeft: 'Scroll capabilities left',
+    scrollRight: 'Scroll capabilities right',
     overview: 'Overview',
     personas: 'Personas and memory',
     guard: 'False-claim guard',
@@ -34,6 +38,8 @@ const STRIP_LABELS: Record<
   },
   de: {
     aria: 'AgentOS-Fähigkeiten',
+    scrollLeft: 'Fähigkeiten nach links scrollen',
+    scrollRight: 'Fähigkeiten nach rechts scrollen',
     overview: 'Überblick',
     personas: 'Personas und Gedächtnis',
     guard: 'Prüfung falscher Aussagen',
@@ -42,6 +48,8 @@ const STRIP_LABELS: Record<
   },
   es: {
     aria: 'Capacidades de AgentOS',
+    scrollLeft: 'Desplazar capacidades a la izquierda',
+    scrollRight: 'Desplazar capacidades a la derecha',
     overview: 'Resumen',
     personas: 'Personas y memoria',
     guard: 'Verificador de afirmaciones',
@@ -50,6 +58,8 @@ const STRIP_LABELS: Record<
   },
   fr: {
     aria: 'Capacités AgentOS',
+    scrollLeft: 'Faire défiler les capacités vers la gauche',
+    scrollRight: 'Faire défiler les capacités vers la droite',
     overview: 'Vue d’ensemble',
     personas: 'Personas et mémoire',
     guard: 'Vérification des affirmations',
@@ -58,6 +68,8 @@ const STRIP_LABELS: Record<
   },
   ja: {
     aria: 'AgentOS 機能ナビゲーション',
+    scrollLeft: '機能一覧を左へスクロール',
+    scrollRight: '機能一覧を右へスクロール',
     overview: '概要',
     personas: 'ペルソナと記憶',
     guard: '虚偽主張チェック',
@@ -66,6 +78,8 @@ const STRIP_LABELS: Record<
   },
   ko: {
     aria: 'AgentOS 기능 탐색',
+    scrollLeft: '기능 목록 왼쪽으로 스크롤',
+    scrollRight: '기능 목록 오른쪽으로 스크롤',
     overview: '개요',
     personas: '페르소나와 기억',
     guard: '거짓 주장 검증',
@@ -74,6 +88,8 @@ const STRIP_LABELS: Record<
   },
   pt: {
     aria: 'Capacidades do AgentOS',
+    scrollLeft: 'Rolar capacidades para a esquerda',
+    scrollRight: 'Rolar capacidades para a direita',
     overview: 'Visão geral',
     personas: 'Personas e memória',
     guard: 'Verificador de afirmações',
@@ -82,6 +98,8 @@ const STRIP_LABELS: Record<
   },
   zh: {
     aria: 'AgentOS 能力导航',
+    scrollLeft: '向左滚动能力导航',
+    scrollRight: '向右滚动能力导航',
     overview: '概览',
     personas: '角色与记忆',
     guard: '虚假陈述核查',
@@ -119,7 +137,13 @@ export function CapabilityStrip({ active, className = '' }: CapabilityStripProps
       className={`mt-[52px] min-[600px]:mt-14 w-full border-b border-[var(--color-border-primary)] bg-[var(--color-background-primary)] ${className}`}
     >
       <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
-        <HorizontalScrollStrip ariaLabel={ui.aria} hideScrollbar stepPx={200}>
+        <HorizontalScrollStrip
+          ariaLabel={ui.aria}
+          scrollLeftLabel={ui.scrollLeft}
+          scrollRightLabel={ui.scrollRight}
+          hideScrollbar
+          stepPx={200}
+        >
           <nav aria-label={ui.aria} className="flex h-11 flex-nowrap items-center gap-5">
             {items.map((item) => {
               const isActive = item.id === active;

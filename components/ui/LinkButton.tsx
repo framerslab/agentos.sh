@@ -18,10 +18,11 @@ interface LinkButtonProps extends React.ComponentProps<typeof Link> {
 
 const variantStyles: Record<LinkButtonVariant, string> = {
   primary: `
-    bg-[var(--color-accent-primary)]
-    text-[var(--ao-accent-ink)]
-    border border-[var(--color-accent-primary)]
-    hover:opacity-90
+    bg-[var(--ao-cta-bg)]
+    text-[var(--ao-cta-ink)]
+    border border-[var(--ao-cta-border)]
+    [box-shadow:var(--ao-cta-shadow)]
+    hover:bg-[var(--ao-cta-bg-hover)]
     transition-colors duration-[120ms]
   `,
 
@@ -54,7 +55,7 @@ export const LinkButton = React.forwardRef<HTMLAnchorElement, LinkButtonProps>(
         ref={ref}
         className={cn(
           'inline-flex items-center justify-center gap-2',
-          'rounded-[4px]',
+          'rounded-[6px]',
           'font-sans',
           'focus-visible:outline-none',
           'focus-visible:ring-2',

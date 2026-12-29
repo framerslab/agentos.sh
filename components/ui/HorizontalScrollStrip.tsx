@@ -6,6 +6,8 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 export interface HorizontalScrollStripProps {
   children: ReactNode;
   ariaLabel: string;
+  scrollLeftLabel?: string;
+  scrollRightLabel?: string;
   className?: string;
   scrollClassName?: string;
   stepPx?: number;
@@ -20,6 +22,8 @@ export interface HorizontalScrollStripProps {
 export function HorizontalScrollStrip({
   children,
   ariaLabel,
+  scrollLeftLabel,
+  scrollRightLabel,
   className = '',
   scrollClassName = '',
   stepPx = 280,
@@ -98,7 +102,7 @@ export function HorizontalScrollStrip({
           type="button"
           onClick={() => scrollByDirection(-1)}
           disabled={!canScrollLeft}
-          aria-label={`Scroll ${ariaLabel} left`}
+          aria-label={scrollLeftLabel ?? `Scroll ${ariaLabel} left`}
           className="inline-flex h-11 w-10 min-h-[44px] shrink-0 items-center justify-center rounded-md border border-[var(--color-border-primary)] bg-[var(--color-background-primary)] text-[var(--color-text-primary)] transition-colors hover:border-[var(--color-text-primary)] disabled:opacity-35 disabled:cursor-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-text-primary)]"
         >
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />
@@ -121,7 +125,7 @@ export function HorizontalScrollStrip({
           type="button"
           onClick={() => scrollByDirection(1)}
           disabled={!canScrollRight}
-          aria-label={`Scroll ${ariaLabel} right`}
+          aria-label={scrollRightLabel ?? `Scroll ${ariaLabel} right`}
           className="inline-flex h-11 w-10 min-h-[44px] shrink-0 items-center justify-center rounded-md border border-[var(--color-border-primary)] bg-[var(--color-background-primary)] text-[var(--color-text-primary)] transition-colors hover:border-[var(--color-text-primary)] disabled:opacity-35 disabled:cursor-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-text-primary)]"
         >
           <ChevronRight className="h-4 w-4" aria-hidden="true" />
