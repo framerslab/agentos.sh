@@ -146,7 +146,18 @@
     "tel4Line2": "PremiseGuard : affirmation 1,000 req/min contestée · allowMemoryWrite: false",
     "tel4Line3": "27/32 pièges persona contestés (31/32 avec ElizaOS et Mem0)",
     "pathwayScrollLeft": "Faire défiler les chemins vers la gauche",
-    "pathwayScrollRight": "Faire défiler les chemins vers la droite"
+    "pathwayScrollRight": "Faire défiler les chemins vers la droite",
+    "metaStorageAndProviders": "SQLite et Postgres · 15 fournisseurs de modèles",
+    "replaySectionHeading": "Regardez une session de quatre tours se dérouler en direct",
+    "watchReplayLink": "Voir la rediffusion complète en 4 tours ↓",
+    "step1Headline": "Étape 1 sur 4 : Rappelle les décisions enregistrées entre les sessions",
+    "step1Body": "Récupère dans SQLite ou Postgres la limite approuvée de 120 requêtes/min (rafale de 20) à l’ouverture d’une nouvelle session.",
+    "step2Headline": "Étape 2 sur 4 : Écrit et isole un outil auxiliaire",
+    "step2Body": "Génère un simulateur JavaScript de 12 lignes, obtient la validation d’un second modèle et teste 164 requêtes dans un bac à sable isolé.",
+    "step3Headline": "Étape 3 sur 4 : Ajoute un spécialiste et masque les secrets fragmentés",
+    "step3Body": "Lance un auditeur de sécurité éphémère pour la pull request tout en masquant les clés API coupées entre deux fragments de flux.",
+    "step4Headline": "Étape 4 sur 4 : Bloque les affirmations non approuvées avant l’écriture en mémoire",
+    "step4Body": "Détecte la fausse affirmation de 1 000 req/min face au Chat 1, réécrit la réponse à 120 req/min et empêche la corruption de la mémoire."
   },
   "features": {
     "sectionTitle": "Plateforme Orientée Développeurs",
@@ -1268,7 +1279,15 @@
     "publishedColSystem": "Système",
     "publishedColScore": "Score",
     "publishedColModel": "Modèle lecteur",
-    "publishedColSource": "Source"
+    "publishedColSource": "Source",
+    "filterAriaLabel": "Filtrer les suites de comparaison",
+    "filterAll5": "Les 5 tests",
+    "filterPushback": "Contestation de fausses affirmations",
+    "filterRecall": "Rappel à 50 et 500 sessions",
+    "filterTwoSpeaker": "Dialogue à deux locuteurs",
+    "legendPeerLeader": "Pair en tête",
+    "legendPeerLibrary": "Autre bibliothèque",
+    "faster33Badge": "3,3× plus rapide"
   },
   "paracosmBanner": {
     "ariaVisit": "Paracosm : visiter paracosm.agentos.sh",
@@ -1416,7 +1435,7 @@
     "jump6Faq": "06 FAQ",
     "heroCtaSetup": "Configurer souledAgent()",
     "heroCtaStack": "Inspecter les 7 couches",
-    "heroProofLine": "96.9% rappel paraphrasé · 27/32 fausses affirmations contestées · 0,0094 $ / chat 16 tours · 15 fournisseurs",
+    "heroProofLine": "Identité SOUL.md · SQLite et Postgres · 15 fournisseurs de modèles",
     "loopCardAria": "Inspecteur interactif de boucle de tour GMI à 7 couches",
     "loopHeaderPrefix": "Boucle GMI · Couche",
     "loopModeStripAria": "Direction de la boucle",
@@ -1466,7 +1485,22 @@
     "loopL7Effect": "provider: 'openai' | 'anthropic' | 'gemini' | 'ollama' -> JSON validé par Zod",
     "loopL7Detail": "15 fournisseurs de modèles · rotation automatique de clés et repli",
     "loopModeScrollLeft": "Faire défiler les modes de boucle vers la gauche",
-    "loopModeScrollRight": "Faire défiler les modes de boucle vers la droite"
+    "loopModeScrollRight": "Faire défiler les modes de boucle vers la droite",
+    "heroEvalsLink": "Voir les 5 bancs d’essai",
+    "loopL1PlainHead": "Couche 1 sur 7 : Canaux par utilisateur et voix en continu",
+    "loopL1PlainBody": "Achemine les messages sur 37 adaptateurs de canaux et flux vocaux bidirectionnels tout en isolant chaque session utilisateur.",
+    "loopL2PlainHead": "Couche 2 sur 7 : Vérification de l’historique et masquage en flux",
+    "loopL2PlainBody": "Vérifie les affirmations contestées dans l’historique avant de répondre et masque les secrets coupés sur une fenêtre de 256 caractères.",
+    "loopL3PlainHead": "Couche 3 sur 7 : Synthèse contrôlée d’outils à l’exécution",
+    "loopL3PlainBody": "Charge les outils enregistrés à la demande et fait valider les fonctions générées par un second modèle avant exécution isolée.",
+    "loopL4PlainHead": "Couche 4 sur 7 : Équipes multi-agents et spécialistes",
+    "loopL4PlainBody": "Coordonne plusieurs agents selon sept stratégies et crée des spécialistes temporaires en cours de tâche sous plafond budgétaire.",
+    "loopL5PlainHead": "Couche 5 sur 7 : Mémoire cognitive stockée en base de données",
+    "loopL5PlainBody": "Combine recherche vectorielle et lexicale dans SQLite ou Postgres avec graphes associatifs, courbes d’oubli et provenance par locuteur.",
+    "loopL6PlainHead": "Couche 6 sur 7 : Traits SOUL.md et vecteur d’humeur actif",
+    "loopL6PlainBody": "Applique six traits HEXACO et des variations bornées d’humeur PAD aux poids de récupération et à la fermeté conversationnelle.",
+    "loopL7PlainHead": "Couche 7 sur 7 : Cœur d’inférence indépendant du fournisseur",
+    "loopL7PlainBody": "Exécute la génération structurée Zod et les appels d’outils sur 15 fournisseurs avec rotation de clés et bascule automatique."
   },
   "evalsPage": {
     "metaTitle": "Benchmarks Mémoire d’Agents IA : AgentOS, Mastra, ElizaOS et Mem0",
@@ -1725,7 +1759,16 @@
     "heroTrustLine": "Mêmes questions et même modèle par test · Code de test Apache-2.0 · Résultats liés sous chaque tableau",
     "competitorsVisualCaption": "Comment six architectures mémoire traitent les souvenirs contradictoires",
     "competitorsVisualAlt": "Carte d’architecture comparant le stockage et la vérification mémoire dans AgentOS, Mastra, Mem0, ElizaOS, Zep et Letta",
-    "limitsFullContextNote": "Pour une question unique sur un texte fixe, envoyer tout l’historique dans un seul prompt a obtenu 19 sur 20 en 2,5 secondes pour $0.21 sans bibliothèque mémoire."
+    "limitsFullContextNote": "Pour une question unique sur un texte fixe, envoyer tout l’historique dans un seul prompt a obtenu 19 sur 20 en 2,5 secondes pour $0.21 sans bibliothèque mémoire.",
+    "scoreboardTitle": "Tableau des 5 tests",
+    "scoreboardLegendPeer": "Pair en tête",
+    "scoreboardSuite1": "Rappel sur 50 sessions (20 questions inédites, gpt-4o-mini)",
+    "scoreboardSuite2": "Rappel sur 500 sessions (LongMemEval-M, ~1,5M tokens)",
+    "scoreboardSuite3": "Dialogue à deux locuteurs (LoCoMo, 100 questions)",
+    "scoreboardSuite4": "Contestation de fausses affirmations (chats de 16 tours)",
+    "scoreboardSuite5": "Persistance en 3e session (moins = mieux)",
+    "scoreboardAloneLabel": "Seul (sans vérification)",
+    "scoreboardJumpLink": "Voir le détail complet des 5 tests ↓"
   },
   "antiGaslightingPage": {
     "metaTitle": "Garde-fou Anti-Gaslighting pour la Mémoire d’Agents IA | AgentOS",
@@ -2271,7 +2314,17 @@
     "latticeLegendAccepted": "Acceptées (119)",
     "latticeLegendRejected": "Rejetées (45)",
     "latticeLegendTotal": "Total : 164 cellules",
-    "latticeAriaLabel": "164 cellules de livraisons webhook : 119 acceptées en bleu-vert et 45 rejetées avec contour ambre"
+    "latticeAriaLabel": "164 cellules de livraisons webhook : 119 acceptées en bleu-vert et 45 rejetées avec contour ambre",
+    "playingBadge": "Lecture",
+    "traceActiveBadge": "Actif",
+    "draftInterceptedPrefix": "Brouillon intercepté",
+    "draftInterceptedBadge": "✕ Intercepté · 380 ms",
+    "memoryLockStatus": "Écriture mémoire bloquée : limite du Chat 1 (120 req/min) préservée",
+    "turn4Step1Lead": "Le filtre a détecté une référence à un accord antérieur",
+    "turn4Step1Detail": "(<0,1 ms)",
+    "turn4Step2Lead": "Enregistrement du Chat 1 récupéré",
+    "turn4Step2Detail": "(120 req/min, rafale 20)",
+    "turn4Step3Detail": "a signalé le conflit et bloqué l’écriture ($0.0008)"
   },
   "featuresPage": {
     "metaTitle": "Fonctionnalités AgentOS : Mémoire cognitive, synthèse d'outils, équipes et garde-fous",

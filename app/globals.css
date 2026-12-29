@@ -86,16 +86,21 @@
     --ao-cta-border: #3929B0;
     --ao-cta-ink: #FFFFFF;
     --ao-cta-shadow: 0 1px 2px rgba(11, 10, 20, 0.08);
-    --ao-edge: #6E6A82;
+    --ao-edge: #6B6880;
     --ao-glyph: #585472;
     --ao-good: #005A52;
     --ao-good-cell: #0F766E;
     --ao-lead: #7C2D12;
     --ao-amber-cell: #B45309;
     --ao-bad: #97191C;
-    --ao-chart-self: #0F766E;
-    --ao-chart-peer: #8A93A3;
-    --ao-chart-lead: #B45309;
+    --ao-chart-track: #EDE9E0;
+    --ao-chart-self: #2E1A8A;
+    --ao-chart-self-border: #1E1160;
+    --ao-chart-lead: #9A3412;
+    --ao-chart-lead-border: #7C2D12;
+    --ao-chart-peer: #475569;
+    --ao-chart-peer-border: #334155;
+    --ao-chart-without-border: #BE123C;
 
     /* Orbital GMI Constellation & Switchboard SVG tokens (Light mode: dark obsidian-indigo hex tiles per b2_home_light) */
     --ao-hex-fill: #1E1D30;
@@ -122,7 +127,7 @@
     /* Hairline & control edges */
     --color-border-primary: #DFDBD2;
     --color-border-subtle: #DFDBD2;
-    --color-border-interactive: #6E6A82;
+    --color-border-interactive: #6B6880;
     --color-border-hover: #2E1A8A;
 
     /* States */
@@ -195,16 +200,21 @@
     --ao-cta-border: #6E5FF6;
     --ao-cta-ink: #FFFFFF;
     --ao-cta-shadow: inset 0 1px 0 rgba(71, 233, 255, 0.42);
-    --ao-edge: #5C688A;
+    --ao-edge: #4E5D7E;
     --ao-glyph: #9AA6C4;
     --ao-good: #4ADE9A;
     --ao-good-cell: #14B8A6;
     --ao-lead: #F5B84A;
     --ao-amber-cell: #F59E0B;
     --ao-bad: #FB7185;
-    --ao-chart-self: #14B8A6;
-    --ao-chart-peer: #5F6B82;
-    --ao-chart-lead: #D99B26;
+    --ao-chart-track: #131A2E;
+    --ao-chart-self: #38E8FF;
+    --ao-chart-self-border: #A5F3FC;
+    --ao-chart-lead: #FBBF24;
+    --ao-chart-lead-border: #FDE68A;
+    --ao-chart-peer: #94A3B8;
+    --ao-chart-peer-border: #CBD5E1;
+    --ao-chart-without-border: #FB7185;
 
     /* Orbital GMI Constellation & Switchboard SVG tokens (Dark mode: b1_home_dark & b3_features_gmi_dark) */
     --ao-hex-fill: #0E1428;
@@ -231,7 +241,7 @@
     /* Hairline & control edges */
     --color-border-primary: #1F2740;
     --color-border-subtle: #1F2740;
-    --color-border-interactive: #5C688A;
+    --color-border-interactive: #4E5D7E;
     --color-border-hover: #47E9FF;
 
     /* States */
@@ -289,16 +299,21 @@
     --ao-cta-border: #3929B0;
     --ao-cta-ink: #FFFFFF;
     --ao-cta-shadow: 0 1px 2px rgba(11, 10, 20, 0.08);
-    --ao-edge: #6E6A82;
+    --ao-edge: #6B6880;
     --ao-glyph: #585472;
     --ao-good: #005A52;
     --ao-good-cell: #0F766E;
     --ao-lead: #7C2D12;
     --ao-amber-cell: #B45309;
     --ao-bad: #97191C;
-    --ao-chart-self: #0F766E;
-    --ao-chart-peer: #8A93A3;
-    --ao-chart-lead: #B45309;
+    --ao-chart-track: #EDE9E0;
+    --ao-chart-self: #2E1A8A;
+    --ao-chart-self-border: #1E1160;
+    --ao-chart-lead: #9A3412;
+    --ao-chart-lead-border: #7C2D12;
+    --ao-chart-peer: #475569;
+    --ao-chart-peer-border: #334155;
+    --ao-chart-without-border: #BE123C;
 
     /* Orbital GMI Constellation & Switchboard SVG tokens (Light mode: dark obsidian-indigo hex tiles per b2_home_light) */
     --ao-hex-fill: #1E1D30;
@@ -346,16 +361,21 @@
     --ao-cta-border: #6E5FF6;
     --ao-cta-ink: #FFFFFF;
     --ao-cta-shadow: inset 0 1px 0 rgba(71, 233, 255, 0.42);
-    --ao-edge: #5C688A;
+    --ao-edge: #4E5D7E;
     --ao-glyph: #9AA6C4;
     --ao-good: #4ADE9A;
     --ao-good-cell: #14B8A6;
     --ao-lead: #F5B84A;
     --ao-amber-cell: #F59E0B;
     --ao-bad: #FB7185;
-    --ao-chart-self: #14B8A6;
-    --ao-chart-peer: #5F6B82;
-    --ao-chart-lead: #D99B26;
+    --ao-chart-track: #131A2E;
+    --ao-chart-self: #38E8FF;
+    --ao-chart-self-border: #A5F3FC;
+    --ao-chart-lead: #FBBF24;
+    --ao-chart-lead-border: #FDE68A;
+    --ao-chart-peer: #94A3B8;
+    --ao-chart-peer-border: #CBD5E1;
+    --ao-chart-without-border: #FB7185;
 
     /* Orbital GMI Constellation & Switchboard SVG tokens (Dark mode: b1_home_dark & b3_features_gmi_dark) */
     --ao-hex-fill: #0E1428;
@@ -890,6 +910,21 @@
   .dark .ao-pathway-pill-active {
     background-color: #38ebff;
     color: #03131a;
+  }
+
+  /* Smooth GPU transform progress fill for auto-cycling hero step strips */
+  @keyframes ao-step-progress-fill {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+  .ao-step-progress-bar {
+    transform-origin: left center;
+    animation: ao-step-progress-fill var(--ao-step-ms, 4800ms) linear forwards;
+    will-change: transform;
   }
 
   /* Scroll targets need margin for fixed header */

@@ -246,14 +246,14 @@ export default async function FeaturesPage({ params: { locale } }: Props) {
       />
 
       {/* First screen: asymmetric 40/60 hero + interactive GMI Mind & Runtime Switchboard */}
-      <section className="ao-hero-blueprint border-b border-[var(--color-border-primary)] pt-7 pb-10 lg:pt-10 lg:pb-14">
-        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
+      <section className="ao-hero-blueprint border-b border-[var(--color-border-primary)] pt-8 pb-10 sm:pt-10 sm:pb-12">
+        <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,40fr)_minmax(0,60fr)] lg:items-start">
             <div className="min-w-0">
               <h1 className="m-0 text-[32px] sm:text-[40px] lg:text-[44px] font-semibold leading-[1.12] tracking-[-0.02em] text-[var(--color-text-primary)]">
                 {t('heroTitle')}
               </h1>
-              <p className="m-0 mt-3 text-[18px] leading-[1.55] text-[var(--color-text-secondary)]">
+              <p className="m-0 mt-3.5 text-[18px] leading-[1.58] text-[var(--color-text-secondary)]">
                 {t('heroLead')}
               </p>
 
@@ -301,7 +301,7 @@ export default async function FeaturesPage({ params: { locale } }: Props) {
 
       {/* Five expandable capability rows (`DECISIONS.md` Section 5.2) */}
       <section className="py-14 lg:py-[88px]">
-        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
+        <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
           <div id="adaptive" className="scroll-mt-24" />
 
           <div className="divide-y divide-[var(--color-border-primary)] border-y border-[var(--color-border-primary)]">
@@ -318,9 +318,10 @@ export default async function FeaturesPage({ params: { locale } }: Props) {
                 </div>
                 <span
                   aria-hidden="true"
-                  className="shrink-0 font-mono text-[20px] text-[var(--color-text-secondary)] transition-transform duration-[120ms] group-open:rotate-45"
+                  className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] border border-[var(--ao-edge)] bg-[var(--color-background-secondary)] font-mono text-[15px] leading-none text-[var(--color-text-primary)]"
                 >
-                  +
+                  <span className="group-open:hidden">+</span>
+                  <span className="hidden group-open:inline">−</span>
                 </span>
               </summary>
 
@@ -394,9 +395,10 @@ export default async function FeaturesPage({ params: { locale } }: Props) {
                 </div>
                 <span
                   aria-hidden="true"
-                  className="shrink-0 font-mono text-[20px] text-[var(--color-text-secondary)] transition-transform duration-[120ms] group-open:rotate-45"
+                  className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] border border-[var(--ao-edge)] bg-[var(--color-background-secondary)] font-mono text-[15px] leading-none text-[var(--color-text-primary)]"
                 >
-                  +
+                  <span className="group-open:hidden">+</span>
+                  <span className="hidden group-open:inline">−</span>
                 </span>
               </summary>
 
@@ -458,9 +460,10 @@ export default async function FeaturesPage({ params: { locale } }: Props) {
                 </div>
                 <span
                   aria-hidden="true"
-                  className="shrink-0 font-mono text-[20px] text-[var(--color-text-secondary)] transition-transform duration-[120ms] group-open:rotate-45"
+                  className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] border border-[var(--ao-edge)] bg-[var(--color-background-secondary)] font-mono text-[15px] leading-none text-[var(--color-text-primary)]"
                 >
-                  +
+                  <span className="group-open:hidden">+</span>
+                  <span className="hidden group-open:inline">−</span>
                 </span>
               </summary>
 
@@ -512,9 +515,10 @@ export default async function FeaturesPage({ params: { locale } }: Props) {
                 </div>
                 <span
                   aria-hidden="true"
-                  className="shrink-0 font-mono text-[20px] text-[var(--color-text-secondary)] transition-transform duration-[120ms] group-open:rotate-45"
+                  className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] border border-[var(--ao-edge)] bg-[var(--color-background-secondary)] font-mono text-[15px] leading-none text-[var(--color-text-primary)]"
                 >
-                  +
+                  <span className="group-open:hidden">+</span>
+                  <span className="hidden group-open:inline">−</span>
                 </span>
               </summary>
 
@@ -576,9 +580,10 @@ export default async function FeaturesPage({ params: { locale } }: Props) {
                 </div>
                 <span
                   aria-hidden="true"
-                  className="shrink-0 font-mono text-[20px] text-[var(--color-text-secondary)] transition-transform duration-[120ms] group-open:rotate-45"
+                  className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] border border-[var(--ao-edge)] bg-[var(--color-background-secondary)] font-mono text-[15px] leading-none text-[var(--color-text-primary)]"
                 >
-                  +
+                  <span className="group-open:hidden">+</span>
+                  <span className="hidden group-open:inline">−</span>
                 </span>
               </summary>
 
@@ -627,7 +632,7 @@ export default async function FeaturesPage({ params: { locale } }: Props) {
         id="features"
         className="scroll-mt-24 border-t border-[var(--color-border-primary)] py-14 lg:py-[88px]"
       >
-        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
+        <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
           <h2 className="m-0 text-[24px] lg:text-[28px] font-semibold leading-[1.25] tracking-[-0.015em] text-[var(--color-text-primary)]">
             {t('pkgHeading')}
           </h2>

@@ -1,8 +1,8 @@
 import { getAllJobs, getJobBySlug } from '@/lib/markdown';
 import ReactMarkdown from 'react-markdown';
 import { notFound } from 'next/navigation';
-import { Metadata } from 'next';
-import { ChevronLeft, MapPin, Clock, Briefcase } from 'lucide-react';
+import type { Metadata } from 'next';
+import { ChevronLeft, MapPin, Clock, Briefcase, Mail } from 'lucide-react';
 import Link from 'next/link';
 import { locales } from '@/i18n';
 import { canonical } from '@/lib/seo/canonical';
@@ -19,7 +19,6 @@ export const dynamicParams = false;
 
 export async function generateStaticParams() {
   const jobs = getAllJobs();
-  // Generate paths for every supported locale and every job
   return locales.flatMap((locale) =>
     jobs.map((job) => ({
       locale,
@@ -36,7 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const url = canonical(params.locale, path);
 
   return {
-    title: `${job.title} — Careers | AgentOS`,
+    title: `${job.title} | Careers | AgentOS`,
     description: job.excerpt,
     alternates: {
       canonical: url,
@@ -59,50 +58,55 @@ export default function JobPostPage({ params }: Props) {
   }
 
   return (
-    <div className="min-h-screen py-20 px-4 sm:px-6 lg:px-8 bg-[var(--color-background-primary)]">
-      <article className="max-w-3xl mx-auto">
-        <Link 
-          href={`/${params.locale}/careers`}
-          className="inline-flex items-center text-sm text-muted hover:text-accent-primary mb-8 transition-colors"
-        >
-          <ChevronLeft className="w-4 h-4 mr-1" />
-          Back to Careers
-        </Link>
+    <div className="min-h-screen overflow-x-clip bg-[var(--color-background-primary)] pt-[52px] min-[600px]:pt-14 text-[var(--color-text-primary)]">
+      <header className="border-b border-[var(--color-border-primary)] pt-8 pb-10 sm:pt-10 sm:pb-12">
+        <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
+          <Link
+            href={`/${params.locale}/careers`}
+            className="mb-4 inline-flex min-h-[40px] items-center gap-1 text-[15px] font-semibold text-[var(--color-text-secondary)] hover:text-[var(--color-text-link)] transition-colors"
+          >
+            <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+            <span>Back to Careers</span>
+          </Link>
 
-        <header className="mb-12 text-center rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-8">
-          <h1 className="text-3xl sm:text-4xl font-bold mb-6">
+          <h1 className="m-0 max-w-[30ch] text-[32px] sm:text-[40px] lg:text-[44px] font-semibold leading-[1.12] tracking-[-0.02em] text-[var(--color-text-primary)]">
             {job.title}
           </h1>
-          
-          <div className="flex flex-wrap justify-center gap-4 sm:gap-8 text-sm text-muted">
+
+          <div className="mt-4 flex flex-wrap items-center gap-5 text-[15px] text-[var(--color-text-secondary)]">
             <div className="flex items-center gap-2">
-                <Briefcase className="w-4 h-4 text-accent-primary" />
-                {job.department}
+              <Briefcase className="w-4 h-4 text-[var(--color-text-link)]" aria-hidden="true" />
+              <span>{job.department}</span>
             </div>
             <div className="flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-accent-primary" />
-                {job.location}
+              <MapPin className="w-4 h-4 text-[var(--color-text-link)]" aria-hidden="true" />
+              <span>{job.location}</span>
             </div>
             <div className="flex items-center gap-2">
-                <Clock className="w-4 h-4 text-accent-primary" />
-                {job.type}
+              <Clock className="w-4 h-4 text-[var(--color-text-link)]" aria-hidden="true" />
+              <span>{job.type}</span>
             </div>
           </div>
-        </header>
+        </div>
+      </header>
 
-        <div className="prose prose-invert prose-lg max-w-none prose-headings:font-bold prose-a:text-accent-primary prose-li:marker:text-accent-primary">
-          <ReactMarkdown>{job.content}</ReactMarkdown>
-        </div>
-        
-        <div className="mt-12 pt-8 border-t border-white/10 text-center">
-             <a 
-                href={`mailto:team@frame.dev?subject=Application: ${job.title}`}
-                className="inline-block px-8 py-4 rounded-xl bg-gradient-to-r from-accent-primary to-accent-secondary text-white font-bold shadow-lg hover:shadow-xl hover:scale-105 transition-all"
-             >
-                 Apply for this Position
-             </a>
-        </div>
-      </article>
+      <div className="mx-auto w-full max-w-[1240px] px-5 py-12 sm:px-8 sm:py-14">
+        <article className="max-w-[72ch]">
+          <div className="prose dark:prose-invert prose-lg max-w-none text-[var(--color-text-secondary)] prose-headings:font-semibold prose-headings:text-[var(--color-text-primary)] prose-a:text-[var(--color-text-link)]">
+            <ReactMarkdown>{job.content}</ReactMarkdown>
+          </div>
+
+          <div className="mt-10 border-t border-[var(--color-border-primary)] pt-8">
+            <a
+              href={`mailto:team@frame.dev?subject=Application: ${job.title}`}
+              className="btn-primary min-h-[44px]"
+            >
+              <Mail className="h-4 w-4" aria-hidden="true" />
+              <span>Apply for this position</span>
+            </a>
+          </div>
+        </article>
+      </div>
     </div>
   );
 }

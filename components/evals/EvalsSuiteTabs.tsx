@@ -317,7 +317,7 @@ export function EvalsSuiteTabs({
     <div>
       {/* Sticky Suite Tab Bar */}
       <div className="sticky top-[50px] sm:top-[56px] z-30 border-b border-[var(--color-border-subtle)] bg-[var(--color-background-primary)]/94 backdrop-blur-md">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
           <HorizontalScrollStrip ariaLabel={ariaLabel} scrollClassName="py-3">
             <div role="tablist" aria-label={ariaLabel} className="flex flex-nowrap items-center gap-2.5">
               {tabs.map((tab) => {
@@ -355,7 +355,7 @@ export function EvalsSuiteTabs({
 
       {/* Persistent Live JSON Receipts Rail */}
       <div className="border-b border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)]/70">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
           <HorizontalScrollStrip
             ariaLabel={RECEIPTS_RAIL_ARIA_BY_LOCALE[locale] ?? RECEIPTS_RAIL_ARIA_BY_LOCALE.en}
             scrollClassName="py-2.5"

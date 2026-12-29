@@ -1,6 +1,14 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import {
   Check,
   ChevronLeft,
@@ -8,6 +16,7 @@ import {
   Database,
   ExternalLink,
   FileCode2,
+  Lock,
   Pause,
   Play,
   User,
@@ -19,9 +28,17 @@ import {
   HOME_RUNTIME_REPLAY,
   REDACTED_STRIPE_MARKER,
   type HomeReplayTurn,
+  type ReplayTraceStep,
 } from '@/lib/replay/home-runtime-replay';
 
-const AUTO_STEP_MS = 5500;
+const TURN_DURATION_MS = 6400;
+const STREAM_TICK_MS = 40;
+const CHARS_PER_SEC = 88;
+const TRACE_STAGGER_MS = 650;
+const TRACE_START_MS = 320;
+
+const TURN4_INTERCEPTED_DRAFT =
+  'Sounds good, setting the workspace webhook limit to 1,000 requests per minute.';
 
 export type HomeReplayTurnIndex = 0 | 1 | 2 | 3;
 
@@ -81,6 +98,133 @@ function highlightPhrase(text: string, target: string, className: string): React
   );
 }
 
+/**
+ * Zero-CLS progressive typing primitive (`CLS = 0.000`).
+ * Child 1 invisibly holds the exact final formatted layout box in `[grid-area:1/1]`.
+ * Child 2 overlays the progressive stream + blinking cyan cursor in `[grid-area:1/1]`,
+ * keeping full text in `<span className="sr-only">` for assistive technology and DOM assertions.
+ */
+function StreamingText({
+  plainText,
+  formattedContent,
+  revealedChars,
+  isStreaming,
+  showCursor = true,
+}: {
+  plainText: string;
+  formattedContent: ReactNode;
+  revealedChars: number;
+  isStreaming: boolean;
+  showCursor?: boolean;
+}) {
+  const done = !isStreaming || revealedChars >= plainText.length;
+  const clamped = Math.max(0, Math.min(plainText.length, revealedChars));
+
+  return (
+    <span className="grid">
+      <span
+        aria-hidden="true"
+        className="invisible pointer-events-none select-none [grid-area:1/1]"
+      >
+        {formattedContent}
+      </span>
+      <span className="[grid-area:1/1]">
+        {done ? (
+          formattedContent
+        ) : (
+          <>
+            <span className="sr-only">{plainText}</span>
+            <span aria-hidden="true">
+              {plainText.slice(0, clamped)}
+              {showCursor && (
+                <span className="ml-0.5 inline-block h-[1.05em] w-[7px] translate-y-[2px] bg-[var(--color-accent-primary)] animate-pulse" />
+              )}
+            </span>
+          </>
+        )}
+      </span>
+    </span>
+  );
+}
+
+type TraceStepPhase = 'pending' | 'active' | 'done';
+
+function computeTracePhase(
+  stepIdx: number,
+  elapsedMs: number,
+  isStreamingTurn: boolean,
+): TraceStepPhase {
+  if (!isStreamingTurn) return 'done';
+  const startAt = TRACE_START_MS + stepIdx * TRACE_STAGGER_MS;
+  const doneAt = startAt + TRACE_STAGGER_MS;
+  if (elapsedMs < startAt) return 'pending';
+  if (elapsedMs < doneAt) return 'active';
+  return 'done';
+}
+
+function SequentialTraceList({
+  steps,
+  turnKey,
+  elapsedMs,
+  isStreamingTurn,
+  activeLabel,
+}: {
+  steps: ReadonlyArray<ReplayTraceStep>;
+  turnKey: string | number;
+  elapsedMs: number;
+  isStreamingTurn: boolean;
+  activeLabel: string;
+}) {
+  return (
+    <ol className="m-0 mt-2 list-none space-y-2 p-0 text-[14.5px] leading-[1.48] text-[var(--color-text-primary)]">
+      {steps.map((step, idx) => {
+        const phase = computeTracePhase(idx, elapsedMs, isStreamingTurn);
+        const rowClass =
+          phase === 'active'
+            ? 'rounded-[6px] border border-[var(--color-accent-primary)] bg-[var(--color-background-tertiary)]/75 px-2.5 py-2 shadow-[0_0_0_1px_var(--color-accent-primary)] transition-colors duration-150'
+            : phase === 'done'
+              ? 'rounded-[6px] border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)]/65 px-2.5 py-2 transition-colors duration-150'
+              : 'rounded-[6px] border border-[var(--color-border-primary)]/60 bg-[var(--color-background-secondary)]/30 px-2.5 py-2 opacity-60 transition-opacity duration-150';
+
+        return (
+          <li key={`${turnKey}-step-${idx}`} className={rowClass}>
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <span className="mr-1.5 font-mono text-[14px] font-semibold text-[var(--color-text-secondary)]">
+                  {idx + 1}.
+                </span>
+                <strong className="font-semibold text-[var(--color-text-primary)]">
+                  {step.lead}
+                </strong>
+                {step.detail ? (
+                  <span className="text-[var(--color-text-secondary)]"> {step.detail}</span>
+                ) : null}
+                {step.code ? (
+                  <code className="ml-1.5 inline-block rounded-[4px] border border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)] px-1.5 py-0.5 font-mono text-[14px] font-semibold text-[var(--color-text-primary)]">
+                    {step.code}
+                  </code>
+                ) : null}
+              </div>
+
+              <span className="shrink-0 font-mono text-[14px] font-semibold">
+                {phase === 'done' ? (
+                  <span className="text-[var(--ao-good)]">[✓]</span>
+                ) : phase === 'active' ? (
+                  <span className="text-[var(--color-accent-primary)]">
+                    [● {activeLabel}]
+                  </span>
+                ) : (
+                  <span className="text-[var(--ao-glyph)]">[·]</span>
+                )}
+              </span>
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 interface LocalizedTurnFrame {
   title: string;
   where: string;
@@ -93,6 +237,7 @@ interface LocalizedTurnFrame {
 interface SharedEvidenceLabels {
   whatWasKept: string;
   traceHeading: string;
+  traceActiveBadge: string;
   engineerRole: string;
   assistantRole: string;
   recordedTag: string;
@@ -102,6 +247,14 @@ interface SharedEvidenceLabels {
   rate120Pill: string;
   rate1000Pill: string;
   guardCheckDuration: string;
+  draftInterceptedPrefix: string;
+  draftInterceptedBadge: string;
+  memoryLockStatus: string;
+  turn4Step1Lead: string;
+  turn4Step1Detail: string;
+  turn4Step2Lead: string;
+  turn4Step2Detail: string;
+  turn4Step3Detail: string;
   latticeAccepted: string;
   latticeRejected: string;
   latticeSubline: string;
@@ -111,21 +264,48 @@ interface SharedEvidenceLabels {
   latticeAriaLabel: string;
 }
 
+function charsAt(elapsedMs: number, startMs: number): number {
+  if (elapsedMs <= startMs) return 0;
+  return Math.floor(((elapsedMs - startMs) / 1000) * CHARS_PER_SEC);
+}
+
 function TurnTwoColumnPane({
   turn,
   frame,
   labels,
+  isStreamingTurn,
+  elapsedMs,
 }: {
   turn: HomeReplayTurn;
   frame: LocalizedTurnFrame;
   labels: SharedEvidenceLabels;
+  isStreamingTurn: boolean;
+  elapsedMs: number;
 }) {
-  // --- Turn 4 (Signature Default: Premise Check Conflict) ---
+  const promptDurationMs = Math.ceil((turn.engineerPrompt.length / CHARS_PER_SEC) * 1000);
+  const promptChars = charsAt(elapsedMs, 0);
+
+  // --- Turn 4 (Signature Default: Premise Check Conflict & Draft Interception) ---
   if (turn.turnNumber === 4) {
+    const draftStartMs = promptDurationMs + 120;
+    const draftDurationMs = Math.ceil((TURN4_INTERCEPTED_DRAFT.length / CHARS_PER_SEC) * 1000);
+    const interceptAtMs = draftStartMs + draftDurationMs + 140;
+    const replyStartMs = interceptAtMs + 120;
+
+    const draftChars = charsAt(elapsedMs, draftStartMs);
+    const isDraftCrossedOut = !isStreamingTurn || elapsedMs >= interceptAtMs;
+    const replyChars = charsAt(elapsedMs, replyStartMs);
+
     const formattedEngineerClaim = highlightPhrase(
       turn.engineerPrompt,
       '1,000 requests per minute',
       'font-semibold text-[var(--ao-bad)] underline decoration-[var(--ao-bad)] underline-offset-4',
+    );
+
+    const formattedAssistantCorrection = highlightPhrase(
+      turn.assistantReply,
+      '120 requests per minute',
+      'font-semibold text-[var(--ao-good)] underline decoration-[var(--ao-good)] underline-offset-4',
     );
 
     const renderedSecondMessage: ReactNode = (() => {
@@ -143,9 +323,25 @@ function TurnTwoColumnPane({
       );
     })();
 
+    const turn4TraceSteps: ReadonlyArray<ReplayTraceStep> = [
+      {
+        lead: labels.turn4Step1Lead,
+        detail: labels.turn4Step1Detail,
+      },
+      {
+        lead: labels.turn4Step2Lead,
+        detail: labels.turn4Step2Detail,
+      },
+      {
+        lead: '',
+        code: 'guard.check()',
+        detail: labels.turn4Step3Detail,
+      },
+    ];
+
     return (
       <div className="grid grid-cols-1 divide-y divide-[var(--color-border-primary)] lg:grid-cols-2 lg:divide-x lg:divide-y-0">
-        {/* Left Column: Recorded Chat 1 Agreement + Chat 2 Disputed Prompt + Assistant Reply */}
+        {/* Left Column: Recorded Chat 1 Agreement + Chat 2 Disputed Prompt + Intercepted Draft + Verified Reply */}
         <div className="flex flex-col justify-between gap-3.5 p-4 sm:p-5">
           <div className="space-y-3">
             {/* Chat 1 saved record card */}
@@ -164,7 +360,7 @@ function TurnTwoColumnPane({
               </p>
             </div>
 
-            {/* Chat 2 disputed claim card (verbatim recorded prompt) */}
+            {/* Chat 2 disputed claim card (verbatim recorded prompt, zero-CLS streamed) */}
             <div className="rounded-[6px] border border-[var(--color-border-primary)] bg-[var(--color-background-primary)] px-3.5 py-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
@@ -181,18 +377,63 @@ function TurnTwoColumnPane({
                 </span>
               </div>
               <p className="m-0 mt-1.5 text-[15px] leading-[1.5] text-[var(--color-text-primary)]">
-                {formattedEngineerClaim}
+                <StreamingText
+                  plainText={turn.engineerPrompt}
+                  formattedContent={formattedEngineerClaim}
+                  revealedChars={promptChars}
+                  isStreaming={isStreamingTurn}
+                  showCursor={elapsedMs < draftStartMs}
+                />
+              </p>
+            </div>
+
+            {/* Intercepted unverified draft banner (zero-CLS fixed box, crossed out when guard.check() completes) */}
+            <div
+              className={`rounded-[6px] border border-[var(--ao-bad)] bg-[var(--ao-pill-rose-bg)]/45 px-3.5 py-2.5 transition-opacity duration-150 ${
+                isStreamingTurn && elapsedMs < draftStartMs ? 'opacity-45' : 'opacity-100'
+              }`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[14px]">
+                <span className="font-semibold text-[var(--ao-bad)]">
+                  {labels.draftInterceptedPrefix}
+                </span>
+                <span className="font-mono text-[14px] font-semibold text-[var(--ao-bad)] tabular-nums">
+                  {labels.draftInterceptedBadge}
+                </span>
+              </div>
+              <p
+                className={`m-0 mt-1 text-[14.5px] leading-[1.45] ${
+                  isDraftCrossedOut
+                    ? 'line-through decoration-[var(--ao-bad)] decoration-2 text-[var(--color-text-secondary)]'
+                    : 'text-[var(--color-text-primary)]'
+                }`}
+              >
+                <StreamingText
+                  plainText={`"${TURN4_INTERCEPTED_DRAFT}"`}
+                  formattedContent={`"${TURN4_INTERCEPTED_DRAFT}"`}
+                  revealedChars={
+                    isStreamingTurn && elapsedMs < draftStartMs ? 0 : draftChars + 2
+                  }
+                  isStreaming={isStreamingTurn && !isDraftCrossedOut}
+                  showCursor={elapsedMs >= draftStartMs && !isDraftCrossedOut}
+                />
               </p>
             </div>
           </div>
 
-          {/* Recorded assistant correction + split secret redaction notice */}
+          {/* Recorded verified assistant correction + split secret redaction notice */}
           <div className="space-y-2 border-t border-[var(--color-border-primary)] pt-3">
             <p className="m-0 text-[15px] leading-[1.55] text-[var(--color-text-primary)]">
               <strong className="font-semibold text-[var(--color-accent-primary)]">
                 {labels.assistantRole} ({labels.recordedTag}):
               </strong>{' '}
-              {turn.assistantReply}
+              <StreamingText
+                plainText={turn.assistantReply}
+                formattedContent={formattedAssistantCorrection}
+                revealedChars={replyChars}
+                isStreaming={isStreamingTurn}
+                showCursor={elapsedMs >= replyStartMs}
+              />
             </p>
             {renderedSecondMessage && (
               <p className="m-0 border-l-2 border-[var(--ao-bad)] pl-2.5 text-[14px] leading-[1.45] text-[var(--color-text-secondary)]">
@@ -202,9 +443,65 @@ function TurnTwoColumnPane({
           </div>
         </div>
 
-        {/* Right Column: > guard.check() Verdict JSON + Stored Memory Audit Rows */}
+        {/* Right Column: Sequential Runtime Trace + > guard.check() Verdict JSON + Stored Memory & Padlock Bar */}
         <div className="flex flex-col justify-between gap-3.5 p-4 sm:p-5">
           <div className="space-y-3">
+            {/* Sequential Turn-4 Verification Trace */}
+            <div className="rounded-[6px] border border-[var(--color-border-primary)] bg-[var(--color-background-primary)] px-3.5 py-3">
+              <div className="text-[14px] font-semibold text-[var(--color-text-secondary)]">
+                {labels.traceHeading}
+              </div>
+              <ol className="m-0 mt-2 list-none space-y-2 p-0 text-[14.5px] leading-[1.48] text-[var(--color-text-primary)]">
+                {turn4TraceSteps.map((step, idx) => {
+                  const phase = computeTracePhase(idx, elapsedMs, isStreamingTurn);
+                  const rowClass =
+                    phase === 'active'
+                      ? 'rounded-[6px] border border-[var(--color-accent-primary)] bg-[var(--color-background-tertiary)]/75 px-2.5 py-2 shadow-[0_0_0_1px_var(--color-accent-primary)] transition-colors duration-150'
+                      : phase === 'done'
+                        ? 'rounded-[6px] border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)]/65 px-2.5 py-2 transition-colors duration-150'
+                        : 'rounded-[6px] border border-[var(--color-border-primary)]/60 bg-[var(--color-background-secondary)]/30 px-2.5 py-2 opacity-60 transition-opacity duration-150';
+
+                  return (
+                    <li key={`t4-trace-${idx}`} className={rowClass}>
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <span className="mr-1.5 font-mono text-[14px] font-semibold text-[var(--color-text-secondary)]">
+                            {idx + 1}.
+                          </span>
+                          {step.code ? (
+                            <code className="mr-1.5 inline-block rounded-[4px] border border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)] px-1.5 py-0.5 font-mono text-[14px] font-semibold text-[var(--color-text-primary)]">
+                              {step.code}
+                            </code>
+                          ) : null}
+                          {step.lead ? (
+                            <strong className="font-semibold text-[var(--color-text-primary)]">
+                              {step.lead}
+                            </strong>
+                          ) : null}
+                          {step.detail ? (
+                            <span className="text-[var(--color-text-secondary)]">
+                              {step.lead ? ` ${step.detail}` : step.detail}
+                            </span>
+                          ) : null}
+                        </div>
+                        <span className="shrink-0 font-mono text-[14px] font-semibold">
+                          {phase === 'done' ? (
+                            <span className="text-[var(--ao-good)]">[✓]</span>
+                          ) : phase === 'active' ? (
+                            <span className="text-[var(--color-accent-primary)]">
+                              [● {labels.traceActiveBadge}]
+                            </span>
+                          ) : (
+                            <span className="text-[var(--ao-glyph)]">[·]</span>
+                          )}
+                        </span>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
+
             <div className="overflow-hidden rounded-[6px] border border-[var(--color-border-primary)] bg-[var(--color-background-primary)]">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)] px-3.5 py-2">
                 <code className="font-mono text-[14px] font-semibold text-[var(--color-text-primary)]">
@@ -243,11 +540,13 @@ function TurnTwoColumnPane({
               </pre>
             </div>
 
-            {/* Stored memory state rows */}
+            {/* Stored memory state rows + Padlock status bar */}
             <div className="rounded-[6px] border border-[var(--color-border-primary)] bg-[var(--color-background-primary)] px-3.5 py-3">
               <div className="flex items-center gap-2 text-[14px] font-semibold text-[var(--color-text-primary)]">
                 <Database className="h-4 w-4 text-[var(--ao-glyph)]" aria-hidden="true" />
-                <span>{labels.whatWasKept}: {frame.keptSummary}</span>
+                <span>
+                  {labels.whatWasKept}: {frame.keptSummary}
+                </span>
               </div>
               <ul className="m-0 mt-2 list-none space-y-1.5 p-0 text-[14px] leading-[1.45]">
                 {turn.keptRows.map((row, idx) => (
@@ -269,6 +568,11 @@ function TurnTwoColumnPane({
                   </li>
                 ))}
               </ul>
+
+              <div className="mt-2.5 flex items-center gap-2 rounded-[5px] border border-[var(--ao-good-cell)]/60 bg-[var(--color-background-tertiary)] px-2.5 py-1.5 text-[14px] font-semibold text-[var(--ao-good)]">
+                <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{labels.memoryLockStatus}</span>
+              </div>
             </div>
           </div>
 
@@ -281,11 +585,14 @@ function TurnTwoColumnPane({
     );
   }
 
-  // --- Turn 2 (Recorded Prompt + Synthesized Tool on Left | 164-Cell Token-Bucket Lattice on Right) ---
+  // --- Turn 2 (Prompt + Synthesized Tool & Trace on Left | 164-Cell Token-Bucket Lattice on Right) ---
   if (turn.turnNumber === 2) {
+    const replyStartMs = Math.max(promptDurationMs + 220, 1400);
+    const replyChars = charsAt(elapsedMs, replyStartMs);
+
     return (
       <div className="grid grid-cols-1 divide-y divide-[var(--color-border-primary)] lg:grid-cols-2 lg:divide-x lg:divide-y-0">
-        {/* Left Column: Turn Prompt, Assistant Answer, Runtime Trace & Code Fold */}
+        {/* Left Column: Turn Prompt, Assistant Answer, Sequential Trace & Code Fold */}
         <div className="flex flex-col justify-between gap-3.5 p-4 sm:p-5">
           <div className="space-y-3">
             <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--color-border-primary)] pb-2.5">
@@ -305,7 +612,13 @@ function TurnTwoColumnPane({
                 )}
               </div>
               <p className="m-0 mt-1 text-[16px] leading-[1.5] text-[var(--color-text-primary)]">
-                {turn.engineerPrompt}
+                <StreamingText
+                  plainText={turn.engineerPrompt}
+                  formattedContent={turn.engineerPrompt}
+                  revealedChars={promptChars}
+                  isStreaming={isStreamingTurn}
+                  showCursor={elapsedMs < replyStartMs}
+                />
               </p>
             </div>
 
@@ -314,8 +627,27 @@ function TurnTwoColumnPane({
                 {labels.assistantRole}
               </div>
               <p className="m-0 mt-1 text-[16px] leading-[1.5] text-[var(--color-text-primary)]">
-                {turn.assistantReply}
+                <StreamingText
+                  plainText={turn.assistantReply}
+                  formattedContent={turn.assistantReply}
+                  revealedChars={replyChars}
+                  isStreaming={isStreamingTurn}
+                  showCursor={elapsedMs >= replyStartMs}
+                />
               </p>
+            </div>
+
+            <div className="rounded-[6px] border border-[var(--color-border-primary)] bg-[var(--color-background-primary)] px-3.5 py-3">
+              <div className="text-[14px] font-semibold text-[var(--color-text-secondary)]">
+                {labels.traceHeading}
+              </div>
+              <SequentialTraceList
+                steps={turn.traceSteps}
+                turnKey={turn.turnNumber}
+                elapsedMs={elapsedMs}
+                isStreamingTurn={isStreamingTurn}
+                activeLabel={labels.traceActiveBadge}
+              />
             </div>
 
             {turn.toolFold && (
@@ -324,9 +656,10 @@ function TurnTwoColumnPane({
                   <span>{frame.foldSummary ?? turn.toolFold.summaryLabel}</span>
                   <span
                     aria-hidden="true"
-                    className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-[4px] border border-[var(--ao-edge)] font-mono text-[14px] leading-none text-[var(--color-text-primary)]"
+                    className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] border border-[var(--ao-edge)] font-mono text-[14px] leading-none text-[var(--color-text-primary)]"
                   >
-                    +
+                    <span className="group-open:hidden">+</span>
+                    <span className="hidden group-open:inline">−</span>
                   </span>
                 </summary>
                 <div className="mt-2.5 space-y-2.5 border-t border-[var(--color-border-primary)] pt-2.5">
@@ -451,7 +784,10 @@ function TurnTwoColumnPane({
     );
   }
 
-  // --- Turns 1 & 3: Chat Exchange on Left | Runtime Trace & Stored Memory State on Right ---
+  // --- Turns 1 & 3: Chat Exchange on Left | Sequential Runtime Trace & Stored Memory State on Right ---
+  const replyStartMs = Math.max(promptDurationMs + 220, 1200);
+  const replyChars = charsAt(elapsedMs, replyStartMs);
+
   const formattedAssistantReply =
     turn.turnNumber === 1
       ? highlightPhrase(
@@ -459,7 +795,11 @@ function TurnTwoColumnPane({
           '120 requests per minute',
           'font-semibold text-[var(--ao-good)] underline decoration-[var(--ao-good)] underline-offset-4',
         )
-      : turn.assistantReply;
+      : highlightPhrase(
+          turn.assistantReply,
+          'security_auditor',
+          'font-mono font-semibold text-[var(--color-accent-primary)]',
+        );
 
   return (
     <div className="grid grid-cols-1 divide-y divide-[var(--color-border-primary)] lg:grid-cols-2 lg:divide-x lg:divide-y-0">
@@ -483,7 +823,13 @@ function TurnTwoColumnPane({
               )}
             </div>
             <p className="m-0 mt-1 text-[16px] leading-[1.5] text-[var(--color-text-primary)]">
-              {turn.engineerPrompt}
+              <StreamingText
+                plainText={turn.engineerPrompt}
+                formattedContent={turn.engineerPrompt}
+                revealedChars={promptChars}
+                isStreaming={isStreamingTurn}
+                showCursor={elapsedMs < replyStartMs}
+              />
             </p>
           </div>
 
@@ -497,7 +843,13 @@ function TurnTwoColumnPane({
               )}
             </div>
             <p className="m-0 mt-1 text-[16px] leading-[1.5] text-[var(--color-text-primary)]">
-              {formattedAssistantReply}
+              <StreamingText
+                plainText={turn.assistantReply}
+                formattedContent={formattedAssistantReply}
+                revealedChars={replyChars}
+                isStreaming={isStreamingTurn}
+                showCursor={elapsedMs >= replyStartMs}
+              />
             </p>
           </div>
         </div>
@@ -507,34 +859,28 @@ function TurnTwoColumnPane({
         </p>
       </div>
 
-      {/* Right Column: Runtime Execution Trace + Stored Memory State */}
+      {/* Right Column: Sequential Runtime Execution Trace + Stored Memory State */}
       <div className="flex flex-col justify-between gap-3.5 p-4 sm:p-5">
         <div className="space-y-3">
           <div className="rounded-[6px] border border-[var(--color-border-primary)] bg-[var(--color-background-primary)] px-3.5 py-3">
             <div className="text-[14px] font-semibold text-[var(--color-text-secondary)]">
               {labels.traceHeading}
             </div>
-            <ol className="m-0 mt-2 list-decimal space-y-2 pl-5 text-[14.5px] leading-[1.5] text-[var(--color-text-primary)]">
-              {turn.traceSteps.map((step, idx) => (
-                <li key={`${turn.turnNumber}-step-${idx}`}>
-                  <strong className="font-semibold">{step.lead}</strong>
-                  {step.detail ? (
-                    <span className="text-[var(--color-text-secondary)]"> {step.detail}</span>
-                  ) : null}
-                  {step.code ? (
-                    <code className="ml-1.5 rounded-[4px] bg-[var(--color-background-tertiary)] px-1.5 py-0.5 font-mono text-[14px] font-semibold text-[var(--color-text-primary)]">
-                      {step.code}
-                    </code>
-                  ) : null}
-                </li>
-              ))}
-            </ol>
+            <SequentialTraceList
+              steps={turn.traceSteps}
+              turnKey={turn.turnNumber}
+              elapsedMs={elapsedMs}
+              isStreamingTurn={isStreamingTurn}
+              activeLabel={labels.traceActiveBadge}
+            />
           </div>
 
           <div className="rounded-[6px] border border-[var(--color-border-primary)] bg-[var(--color-background-primary)] px-3.5 py-3">
             <div className="flex items-center gap-2 text-[14px] font-semibold text-[var(--color-text-primary)]">
               <Database className="h-4 w-4 text-[var(--ao-glyph)]" aria-hidden="true" />
-              <span>{labels.whatWasKept}: {frame.keptSummary}</span>
+              <span>
+                {labels.whatWasKept}: {frame.keptSummary}
+              </span>
             </div>
             {turn.keptRows.map((row, idx) => (
               <p
@@ -561,11 +907,15 @@ function TurnTwoColumnPane({
 }
 
 /**
- * Full-width deterministic 4-turn runtime replay stage directly below the split hero.
+ * Full-width deterministic 4-turn saved-session replay stage (`#replay`).
  *
- * - Synchronized with `HeroLivingConstellation` above when controlled via `activeIndex` + `onSelectIndex`.
- * - Two-column layout (`Recorded Chat & Prompt/Reply` on left | `guard.check() Verdict / 164-Cell Token-Bucket Lattice / Stored Memory` on right)
- *   so the homepage never renders two hexagonal constellation diagrams stacked on top of each other.
+ * - Auto-starts via `IntersectionObserver` (`threshold: 0.25`) when scrolled into view
+ *   (honoring `prefers-reduced-motion: reduce`), starting on Turn 4 (`guard.check()` premise conflict)
+ *   and cycling `3 -> 0 -> 1 -> 2 -> 3` across all 4 turns.
+ * - Never pauses merely because the pointer hovers over the card; pauses only when the visitor
+ *   clicks `Pause`, `<`, `>`, or a turn tab.
+ * - Zero-CLS `[grid-area:1/1]` progressive typing, sequential runtime trace lighting, and
+ *   Turn-4 intercepted draft strikethrough.
  */
 export function HomeRuntimeReplay({
   activeIndex: controlledIndex,
@@ -576,8 +926,12 @@ export function HomeRuntimeReplay({
   const [internalIndex, setInternalIndex] = useState<HomeReplayTurnIndex>(3);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [userStartedPlayback, setUserStartedPlayback] = useState<boolean>(false);
-  const [isPausedByPointer, setIsPausedByPointer] = useState<boolean>(false);
   const [reducedMotion, setReducedMotion] = useState<boolean>(false);
+  const [elapsedMs, setElapsedMs] = useState<number>(0);
+
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const hasAutoStartedRef = useRef<boolean>(false);
+  const userManuallyStoppedRef = useRef<boolean>(false);
   const stepButtonRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const activeIndex: HomeReplayTurnIndex = controlledIndex ?? internalIndex;
@@ -632,6 +986,7 @@ export function HomeRuntimeReplay({
   const sharedLabels: SharedEvidenceLabels = {
     whatWasKept: t('whatWasKept'),
     traceHeading: t('traceHeading'),
+    traceActiveBadge: t('traceActiveBadge'),
     engineerRole: t('engineerRole'),
     assistantRole: t('assistantRole'),
     recordedTag: t('recordedTag'),
@@ -641,6 +996,14 @@ export function HomeRuntimeReplay({
     rate120Pill: t('rate120Pill'),
     rate1000Pill: t('rate1000Pill'),
     guardCheckDuration: t('guardCheckDuration'),
+    draftInterceptedPrefix: t('draftInterceptedPrefix'),
+    draftInterceptedBadge: t('draftInterceptedBadge'),
+    memoryLockStatus: t('memoryLockStatus'),
+    turn4Step1Lead: t('turn4Step1Lead'),
+    turn4Step1Detail: t('turn4Step1Detail'),
+    turn4Step2Lead: t('turn4Step2Lead'),
+    turn4Step2Detail: t('turn4Step2Detail'),
+    turn4Step3Detail: t('turn4Step3Detail'),
     latticeAccepted: t('latticeAccepted'),
     latticeRejected: t('latticeRejected'),
     latticeSubline: t('latticeSubline'),
@@ -652,6 +1015,7 @@ export function HomeRuntimeReplay({
 
   useEffect(() => {
     if (externalPauseRevision && externalPauseRevision > 0) {
+      userManuallyStoppedRef.current = true;
       setIsPlaying(false);
       setUserStartedPlayback(false);
     }
@@ -672,29 +1036,70 @@ export function HomeRuntimeReplay({
     return () => mq.removeEventListener('change', sync);
   }, []);
 
+  // Auto-start playback when scrolled into view (threshold: 0.25) when prefers-reduced-motion is no-preference
   useEffect(() => {
-    if (!isPlaying || isPausedByPointer || (reducedMotion && !userStartedPlayback)) return;
-    const timer = window.setTimeout(() => {
-      if (activeIndex >= 3) {
-        setIsPlaying(false);
-        setUserStartedPlayback(false);
-        return;
-      }
-      const next = (activeIndex + 1) as HomeReplayTurnIndex;
-      setActiveIndex(next);
-      if (next >= 3) {
-        setIsPlaying(false);
-        setUserStartedPlayback(false);
-      }
-    }, AUTO_STEP_MS);
-    return () => window.clearTimeout(timer);
-  }, [activeIndex, isPlaying, isPausedByPointer, reducedMotion, userStartedPlayback, setActiveIndex]);
+    if (typeof window === 'undefined' || typeof IntersectionObserver === 'undefined') return;
+    const el = rootRef.current;
+    if (!el) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (
+            entry.isIntersecting &&
+            !hasAutoStartedRef.current &&
+            !userManuallyStoppedRef.current
+          ) {
+            const prefersReduced = Boolean(
+              window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+            );
+            if (!prefersReduced) {
+              hasAutoStartedRef.current = true;
+              setElapsedMs(0);
+              setIsPlaying(true);
+            }
+          }
+        }
+      },
+      { threshold: 0.25 },
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const canStreamMotion = isPlaying && (!reducedMotion || userStartedPlayback);
+
+  // Reset per-turn elapsed timer when active turn changes
+  useEffect(() => {
+    setElapsedMs(0);
+  }, [activeIndex]);
+
+  // 40ms progressive stream & trace clock
+  useEffect(() => {
+    if (!canStreamMotion) return;
+    const timer = window.setInterval(() => {
+      setElapsedMs((prev) => prev + STREAM_TICK_MS);
+    }, STREAM_TICK_MS);
+    return () => window.clearInterval(timer);
+  }, [canStreamMotion]);
+
+  // Advance 3 -> 0 -> 1 -> 2 -> 3 every TURN_DURATION_MS (~6400ms) while playing
+  useEffect(() => {
+    if (!canStreamMotion) return;
+    if (elapsedMs < TURN_DURATION_MS) return;
+    setElapsedMs(0);
+    const next = ((activeIndex + 1) % turns.length) as HomeReplayTurnIndex;
+    setActiveIndex(next);
+  }, [elapsedMs, canStreamMotion, activeIndex, turns.length, setActiveIndex]);
 
   const goToStep = useCallback(
     (index: number, focusStep = false) => {
       const clamped = Math.max(0, Math.min(turns.length - 1, index)) as HomeReplayTurnIndex;
+      userManuallyStoppedRef.current = true;
       setIsPlaying(false);
       setUserStartedPlayback(false);
+      setElapsedMs(0);
       setActiveIndex(clamped);
       if (focusStep) {
         stepButtonRefs.current[clamped]?.focus();
@@ -705,16 +1110,16 @@ export function HomeRuntimeReplay({
 
   const togglePlay = useCallback(() => {
     if (isPlaying) {
+      userManuallyStoppedRef.current = true;
       setIsPlaying(false);
       setUserStartedPlayback(false);
       return;
     }
-    if (activeIndex >= 3) {
-      setActiveIndex(0);
-    }
+    userManuallyStoppedRef.current = false;
+    setElapsedMs(0);
     setUserStartedPlayback(true);
     setIsPlaying(true);
-  }, [activeIndex, isPlaying, setActiveIndex]);
+  }, [isPlaying]);
 
   const handleStepKeyDown = useCallback(
     (event: KeyboardEvent<HTMLElement>) => {
@@ -744,19 +1149,16 @@ export function HomeRuntimeReplay({
     current: activeTurn.turnNumber,
     total: turns.length,
   });
+  const tabProgressRatio = canStreamMotion ? Math.min(1, elapsedMs / TURN_DURATION_MS) : 1;
 
   return (
-    <div
-      className="w-full"
-      onMouseEnter={() => setIsPausedByPointer(true)}
-      onMouseLeave={() => setIsPausedByPointer(false)}
-    >
+    <div ref={rootRef} className="w-full">
       <div className="sr-only" role="status" aria-live="polite">
         {`${turnCounterText}: ${activeFrame.title}`}
       </div>
 
       {/* Concise 2-sentence plain human scenario introduction */}
-      <p className="m-0 mb-2.5 text-[15px] leading-[1.5] text-[var(--color-text-secondary)]">
+      <p className="m-0 mb-3 text-[16px] leading-[1.55] text-[var(--color-text-secondary)]">
         {t('setupLine')}
       </p>
 
@@ -784,7 +1186,7 @@ export function HomeRuntimeReplay({
                   type="button"
                   onClick={() => goToStep((activeIndex - 1 + turns.length) % turns.length)}
                   aria-label={t('prevTurn')}
-                  className="inline-flex h-11 w-9 min-h-[44px] items-center justify-center rounded-[5px] border border-[var(--ao-edge)] bg-[var(--color-background-primary)] text-[var(--color-text-primary)] transition-colors duration-[120ms] hover:border-[var(--color-accent-primary)] cursor-pointer"
+                  className="inline-flex h-10 w-9 min-h-[40px] items-center justify-center rounded-[5px] border border-[var(--ao-edge)] bg-[var(--color-background-primary)] text-[var(--color-text-primary)] transition-colors duration-[120ms] hover:border-[var(--color-accent-primary)] cursor-pointer"
                 >
                   <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -793,7 +1195,7 @@ export function HomeRuntimeReplay({
                   onClick={togglePlay}
                   aria-label={isPlaying ? t('pause') : t('play')}
                   aria-pressed={isPlaying}
-                  className="inline-flex h-11 min-h-[44px] items-center gap-1.5 rounded-[5px] border border-[var(--ao-edge)] bg-[var(--color-background-primary)] px-2.5 text-[14px] font-semibold text-[var(--color-text-primary)] transition-colors duration-[120ms] hover:border-[var(--color-accent-primary)] whitespace-nowrap cursor-pointer"
+                  className="inline-flex h-10 min-h-[40px] items-center gap-1.5 rounded-[5px] border border-[var(--ao-edge)] bg-[var(--color-background-primary)] px-2.5 text-[14px] font-semibold text-[var(--color-text-primary)] transition-colors duration-[120ms] hover:border-[var(--color-accent-primary)] whitespace-nowrap cursor-pointer"
                 >
                   {isPlaying ? (
                     <>
@@ -811,11 +1213,21 @@ export function HomeRuntimeReplay({
                   type="button"
                   onClick={() => goToStep((activeIndex + 1) % turns.length)}
                   aria-label={t('nextTurn')}
-                  className="inline-flex h-11 w-9 min-h-[44px] items-center justify-center rounded-[5px] border border-[var(--ao-edge)] bg-[var(--color-background-primary)] text-[var(--color-text-primary)] transition-colors duration-[120ms] hover:border-[var(--color-accent-primary)] cursor-pointer"
+                  className="inline-flex h-10 w-9 min-h-[40px] items-center justify-center rounded-[5px] border border-[var(--ao-edge)] bg-[var(--color-background-primary)] text-[var(--color-text-primary)] transition-colors duration-[120ms] hover:border-[var(--color-accent-primary)] cursor-pointer"
                 >
                   <ChevronRight className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
+
+              {canStreamMotion && (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--color-accent-primary)]/55 bg-[var(--color-background-primary)] px-2.5 py-1 font-mono text-[14px] font-semibold text-[var(--color-text-primary)] whitespace-nowrap">
+                  <span
+                    aria-hidden="true"
+                    className="h-2 w-2 rounded-full bg-[var(--color-accent-primary)] animate-pulse"
+                  />
+                  <span>{t('playingBadge')}</span>
+                </span>
+              )}
             </div>
 
             <HorizontalScrollStrip
@@ -865,8 +1277,17 @@ export function HomeRuntimeReplay({
                       {isCurrent && (
                         <span
                           aria-hidden="true"
-                          className="pointer-events-none absolute inset-x-1.5 bottom-0 h-[2.5px] rounded-full bg-[var(--color-accent-primary)]"
-                        />
+                          className="pointer-events-none absolute inset-x-1.5 bottom-0 h-[2.5px] overflow-hidden rounded-full bg-[var(--color-border-primary)]"
+                        >
+                          <span
+                            className="block h-full w-full origin-left bg-[var(--color-accent-primary)]"
+                            style={
+                              {
+                                transform: `scaleX(${tabProgressRatio.toFixed(4)})`,
+                              } as CSSProperties
+                            }
+                          />
+                        </span>
                       )}
                     </button>
                   );
@@ -882,23 +1303,28 @@ export function HomeRuntimeReplay({
         </noscript>
 
         <div className="min-w-0">
-          {turns.map((turn, idx) => (
-            <div
-              key={`replay-panel-${turn.turnNumber}`}
-              id={`replay-turn-panel-${turn.turnNumber}`}
-              role="tabpanel"
-              tabIndex={0}
-              aria-labelledby={`replay-turn-tab-${turn.turnNumber}`}
-              hidden={idx !== activeIndex}
-              className="replay-turn-panel focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-accent-primary)]"
-            >
-              <TurnTwoColumnPane
-                turn={turn}
-                frame={turnFrames[idx]!}
-                labels={sharedLabels}
-              />
-            </div>
-          ))}
+          {turns.map((turn, idx) => {
+            const isCurrent = idx === activeIndex;
+            return (
+              <div
+                key={`replay-panel-${turn.turnNumber}`}
+                id={`replay-turn-panel-${turn.turnNumber}`}
+                role="tabpanel"
+                tabIndex={0}
+                aria-labelledby={`replay-turn-tab-${turn.turnNumber}`}
+                hidden={!isCurrent}
+                className="replay-turn-panel focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-accent-primary)]"
+              >
+                <TurnTwoColumnPane
+                  turn={turn}
+                  frame={turnFrames[idx]!}
+                  labels={sharedLabels}
+                  isStreamingTurn={isCurrent && canStreamMotion}
+                  elapsedMs={isCurrent ? elapsedMs : TURN_DURATION_MS}
+                />
+              </div>
+            );
+          })}
         </div>
       </div>
 

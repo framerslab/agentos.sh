@@ -6,6 +6,7 @@ import type { Locale } from '../../i18n';
 import { HeroSection } from '../../components/sections/hero-section';
 import { SchemaMarkup } from '../../components/seo/seo-metadata';
 import { MultiAxisComparisonChart } from '../../components/evals/MultiAxisComparisonChart';
+import { HomeRuntimeReplay } from '../../components/replay/HomeRuntimeReplay';
 import { DropIntoYourStackTabs } from '../../components/anti-gaslighting/DropIntoYourStackTabs';
 import { HomeBottomInstallRow } from '../../components/sections/HomeBottomInstallRow';
 
@@ -75,15 +76,15 @@ export default async function LandingPage({ params: { locale } }: Props) {
 
       {/* Clears the fixed 52px / 56px single-row SiteHeader */}
       <div className="pt-[52px] min-[600px]:pt-14">
-        {/* Block 1: First screen + full-column deterministic 4-turn replay */}
+        {/* Block 1: First screen split hero + auto-cycling constellation */}
         <HeroSection />
 
-        {/* Block 2 (#benchmarks): 5-row multi-axis comparison chart, served as SSR HTML */}
+        {/* Block 2 (#benchmarks): 5-row multi-axis comparison chart immediately below the hero fold */}
         <section
           id="benchmarks"
-          className="scroll-mt-20 border-t border-[var(--color-border-primary)] bg-[var(--color-background-primary)] py-14 lg:py-[88px]"
+          className="scroll-mt-20 border-t border-[var(--color-border-primary)] bg-[var(--color-background-primary)] py-10 sm:py-14"
         >
-          <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
+          <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
             <MultiAxisComparisonChart
               heading={tBench('chartHeading')}
               lead={tBench('chartLead')}
@@ -91,7 +92,20 @@ export default async function LandingPage({ params: { locale } }: Props) {
           </div>
         </section>
 
-        {/* Block 3 (#code, #live-demo, #runtime-intelligence, #runtime-intelligence-pillar, #forge-demo):
+        {/* Block 3 (#replay): Deterministic 4-turn live typing & sequential trace session replay */}
+        <section
+          id="replay"
+          className="scroll-mt-20 border-t border-[var(--color-border-primary)] bg-[var(--color-background-primary)] py-12 lg:py-16"
+        >
+          <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
+            <h2 className="m-0 mb-3 text-[24px] lg:text-[28px] font-semibold leading-[1.25] tracking-[-0.015em] text-[var(--color-text-primary)]">
+              {tHero('replaySectionHeading')}
+            </h2>
+            <HomeRuntimeReplay />
+          </div>
+        </section>
+
+        {/* Block 4 (#code, #live-demo, #runtime-intelligence, #runtime-intelligence-pillar, #forge-demo):
             What the runtime does + 6-library integration code tabs */}
         <section
           id="code"
@@ -101,7 +115,7 @@ export default async function LandingPage({ params: { locale } }: Props) {
           <div id="runtime-intelligence" className="scroll-mt-20" />
           <div id="runtime-intelligence-pillar" className="scroll-mt-20" />
 
-          <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
+          <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
             <h2 className="m-0 text-[24px] lg:text-[28px] font-semibold leading-[1.25] tracking-[-0.015em] text-[var(--color-text-primary)]">
               {tHero('block3Heading')}
             </h2>
@@ -163,9 +177,9 @@ export default async function LandingPage({ params: { locale } }: Props) {
           </div>
         </section>
 
-        {/* Block 4: Built with AgentOS + closing install & quickstart row */}
+        {/* Block 5: Built with AgentOS + closing install & quickstart row */}
         <section className="border-t border-[var(--color-border-primary)] bg-[var(--color-background-primary)] py-14 lg:py-[88px]">
-          <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
+          <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
             <h2 className="m-0 text-[24px] lg:text-[28px] font-semibold leading-[1.25] tracking-[-0.015em] text-[var(--color-text-primary)]">
               {tHero('block4Heading')}
             </h2>

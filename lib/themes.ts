@@ -188,7 +188,7 @@ export const themes: Record<ThemeName, Theme> = {
       },
       border: {
         primary: '#DFDBD2',
-        interactive: '#6E6A82',
+        interactive: '#6B6880',
         subtle: '#DFDBD2'
       },
       glow: {
@@ -224,7 +224,7 @@ export const themes: Record<ThemeName, Theme> = {
       },
       border: {
         primary: '#1F2740',
-        interactive: '#5C688A',
+        interactive: '#4E5D7E',
         subtle: '#1F2740'
       },
       glow: {
@@ -616,9 +616,14 @@ export function applyTheme(
   root.style.setProperty('--ao-lead', useDarkMode ? '#F5B84A' : '#7C2D12');
   root.style.setProperty('--ao-amber-cell', useDarkMode ? '#F59E0B' : '#B45309');
   root.style.setProperty('--ao-bad', useDarkMode ? '#FB7185' : '#97191C');
-  root.style.setProperty('--ao-chart-self', useDarkMode ? '#14B8A6' : '#0F766E');
-  root.style.setProperty('--ao-chart-peer', useDarkMode ? '#5F6B82' : '#8A93A3');
-  root.style.setProperty('--ao-chart-lead', useDarkMode ? '#D99B26' : '#B45309');
+  root.style.setProperty('--ao-chart-track', useDarkMode ? '#131A2E' : '#EDE9E0');
+  root.style.setProperty('--ao-chart-self', useDarkMode ? '#38E8FF' : '#2E1A8A');
+  root.style.setProperty('--ao-chart-self-border', useDarkMode ? '#A5F3FC' : '#1E1160');
+  root.style.setProperty('--ao-chart-lead', useDarkMode ? '#FBBF24' : '#9A3412');
+  root.style.setProperty('--ao-chart-lead-border', useDarkMode ? '#FDE68A' : '#7C2D12');
+  root.style.setProperty('--ao-chart-peer', useDarkMode ? '#94A3B8' : '#475569');
+  root.style.setProperty('--ao-chart-peer-border', useDarkMode ? '#CBD5E1' : '#334155');
+  root.style.setProperty('--ao-chart-without-border', useDarkMode ? '#FB7185' : '#BE123C');
 
   if (themeName === 'twilight-neo') {
     root.style.setProperty('--color-text-link', useDarkMode ? '#47E9FF' : '#2E1A8A');

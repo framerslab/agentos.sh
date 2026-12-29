@@ -158,7 +158,7 @@ export default function GuidesPage({ params }: Props) {
   const categories = getGuideCategories();
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-[var(--color-background-primary)] text-[var(--color-text-primary)]">
+    <div className="min-h-screen overflow-x-clip bg-[var(--color-background-primary)] pt-[52px] min-[600px]:pt-14 text-[var(--color-text-primary)]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -174,32 +174,32 @@ export default function GuidesPage({ params }: Props) {
       />
 
       {/* Hero (`COPY_AND_BLOG_AUDIT.md` Part 1 #8) */}
-      <section className="border-b border-[var(--color-border-primary)] pt-12 pb-12 sm:pt-16 sm:pb-14">
-        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
-          <h1 className="max-w-[30ch] text-[32px] font-bold tracking-[-0.025em] text-[var(--color-text-primary)] sm:text-[46px] leading-[1.12]">
+      <section className="border-b border-[var(--color-border-primary)] pt-8 pb-10 sm:pt-10 sm:pb-12">
+        <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
+          <h1 className="m-0 max-w-[30ch] text-[32px] sm:text-[40px] lg:text-[44px] font-semibold leading-[1.12] tracking-[-0.02em] text-[var(--color-text-primary)]">
             Build your first AgentOS agent in TypeScript, then give it memory
           </h1>
-          <p className="mt-5 max-w-[66ch] text-[18px] sm:text-[19px] leading-[1.65] text-[var(--color-text-secondary)]">
+          <p className="m-0 mt-3.5 max-w-[66ch] text-[18px] leading-[1.58] text-[var(--color-text-secondary)]">
             Guides in the order you need them, from a first reply to memory across chats, the history check, a team of agents and going live. They open on docs.agentos.sh.
           </p>
 
-          <div className="mt-7 flex flex-wrap items-center gap-3">
+          <div className="mt-5 flex flex-wrap items-center gap-3">
             <a
               href="https://docs.agentos.sh/getting-started"
-              className="btn-primary inline-flex min-h-[42px] items-center gap-2 rounded px-4 py-2 text-[15px] font-semibold"
+              className="btn-primary min-h-[44px]"
             >
               <span>Start with the first agent</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </a>
           </div>
 
-          <p className="mt-5 text-[15px] text-[var(--color-text-secondary)]">
+          <p className="m-0 mt-4 text-[15px] text-[var(--color-text-secondary)]">
             Node 22 or newer · Apache-2.0 · Samples in TypeScript
           </p>
         </div>
       </section>
 
-      <div className="mx-auto w-full max-w-[1200px] px-4 py-14 sm:px-6 sm:py-16 space-y-12">
+      <div className="mx-auto w-full max-w-[1240px] px-5 py-14 sm:px-8 sm:py-16 space-y-12">
         {/* 5 Reader-Journey Groups (`DECISIONS.md` Section 5.6) */}
         {GUIDE_JOURNEY_GROUPS.map((group) => (
           <section key={group.heading} className="space-y-4">

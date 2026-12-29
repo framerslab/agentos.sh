@@ -170,10 +170,11 @@ function FAQItem({ question, children }: { question: string; children: ReactNode
       <summary className="flex cursor-pointer select-none list-none items-center justify-between gap-4 px-5 py-4 text-[17px] font-semibold text-[var(--color-text-primary)] hover:text-[var(--color-text-link)]">
         <span>{question}</span>
         <span
-          className="shrink-0 font-mono text-[18px] text-[var(--color-text-secondary)] transition-transform duration-[120ms] group-open:rotate-45"
+          className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] border border-[var(--ao-edge)] bg-[var(--color-background-secondary)] font-mono text-[15px] leading-none text-[var(--color-text-primary)]"
           aria-hidden="true"
         >
-          +
+          <span className="group-open:hidden">+</span>
+          <span className="hidden group-open:inline">−</span>
         </span>
       </summary>
       <div className="px-5 pb-5 text-[16px] leading-[1.65] text-[var(--color-text-secondary)] space-y-3">
@@ -229,7 +230,7 @@ export default async function FAQPage({ params: { locale } }: Props) {
   ] as const;
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-[var(--color-background-primary)] text-[var(--color-text-primary)]">
+    <div className="min-h-screen overflow-x-clip bg-[var(--color-background-primary)] pt-[52px] min-[600px]:pt-14 text-[var(--color-text-primary)]">
       <FAQJsonLd />
       <script
         type="application/ld+json"
@@ -246,20 +247,20 @@ export default async function FAQPage({ params: { locale } }: Props) {
       />
 
       {/* Hero (`COPY_AND_BLOG_AUDIT.md` Part 1 #9) */}
-      <section className="border-b border-[var(--color-border-primary)] pt-12 pb-12 sm:pt-16 sm:pb-14">
-        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
-          <h1 className="max-w-[30ch] text-[32px] font-bold tracking-[-0.025em] text-[var(--color-text-primary)] sm:text-[46px] leading-[1.12]">
+      <section className="border-b border-[var(--color-border-primary)] pt-8 pb-10 sm:pt-10 sm:pb-12">
+        <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
+          <h1 className="m-0 max-w-[30ch] text-[32px] sm:text-[40px] lg:text-[44px] font-semibold leading-[1.12] tracking-[-0.02em] text-[var(--color-text-primary)]">
             {t('title')}
           </h1>
-          <p className="mt-5 max-w-[66ch] text-[18px] sm:text-[19px] leading-[1.65] text-[var(--color-text-secondary)]">
+          <p className="m-0 mt-3.5 max-w-[66ch] text-[18px] leading-[1.58] text-[var(--color-text-secondary)]">
             {t('subtitle')}
           </p>
 
-          <div className="mt-7 flex flex-wrap items-center gap-3">
+          <div className="mt-5 flex flex-wrap items-center gap-3">
             {locale === 'en' ? (
               <a
                 href={contactHref}
-                className="btn-primary inline-flex min-h-[42px] items-center gap-2 rounded px-4 py-2 text-[15px] font-semibold"
+                className="btn-primary min-h-[44px]"
               >
                 <span>{t('primaryCta')}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -267,7 +268,7 @@ export default async function FAQPage({ params: { locale } }: Props) {
             ) : (
               <Link
                 href={contactHref as Route}
-                className="btn-primary inline-flex min-h-[42px] items-center gap-2 rounded px-4 py-2 text-[15px] font-semibold"
+                className="btn-primary min-h-[44px]"
               >
                 <span>{t('primaryCta')}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -275,13 +276,13 @@ export default async function FAQPage({ params: { locale } }: Props) {
             )}
           </div>
 
-          <p className="mt-5 text-[15px] text-[var(--color-text-secondary)]">
+          <p className="m-0 mt-4 text-[15px] text-[var(--color-text-secondary)]">
             {t('trustLine')}
           </p>
         </div>
       </section>
 
-      <div className="mx-auto w-full max-w-[1200px] px-4 py-14 sm:px-6 sm:py-16 space-y-12">
+      <div className="mx-auto w-full max-w-[1240px] px-5 py-14 sm:px-8 sm:py-16 space-y-12">
         <div className="max-w-4xl space-y-12">
           {/* General */}
           <FAQSection title={t('sections.general')}>
