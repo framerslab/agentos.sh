@@ -1,0 +1,214 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "GUARDS.md Stateless Policy, Validation & Compiler API",
+    "version": "1.3.0",
+    "description": "Free, stateless, zero-account HTTP API for compiling natural-language prompts into deterministic GUARDS.md 1.0 policies, validating GUARDS.md and BYOG .guards/custom-detectors.json files, testing split-stream redaction on synthetic vectors, and reading the open-source catalog. No request bodies are stored or logged.",
+    "license": {
+      "name": "Apache-2.0",
+      "url": "https://www.apache.org/licenses/LICENSE-2.0"
+    },
+    "contact": {
+      "name": "Framers Lab, Inc.",
+      "url": "https://www.guards.md/contact/",
+      "email": "team@manic.agency"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://www.guards.md",
+      "description": "Public stateless Cloudflare Worker endpoint"
+    }
+  ],
+  "paths": {
+    "/api/v1/compile": {
+      "post": {
+        "operationId": "compileGuardsPolicy",
+        "summary": "Compile a natural-language stack and risk description into a schema-verified GUARDS.md 1.0 policy",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["prompt"],
+                "additionalProperties": false,
+                "properties": {
+                  "prompt": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4096,
+                    "description": "Plain-English description of your application stack, sensitive paths, tools, and compliance or memory risks."
+                  },
+                  "template": {
+                    "type": "string",
+                    "enum": ["coding-agent", "fintech-pci", "healthcare-clinical", "support-vault", "byog-custom", "air-gapped"]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Compiled GUARDS.md 1.0 Markdown, early AGENTS.md fence, optional BYOG custom detectors, and compiler receipt"
+          }
+        }
+      }
+    },
+    "/api/v1/validate": {
+      "post": {
+        "operationId": "validateGuardsPolicy",
+        "summary": "Validate a GUARDS.md file and optional .guards/custom-detectors.json sidecar",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["markdown"],
+                "additionalProperties": false,
+                "properties": {
+                  "markdown": {
+                    "type": "string",
+                    "maxLength": 65536
+                  },
+                  "customDetectors": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Validation verdict and parsed effective policy"
+          }
+        }
+      }
+    },
+    "/api/v1/test-policy": {
+      "post": {
+        "operationId": "testGuardsPolicy",
+        "summary": "Test a GUARDS.md policy against built-in synthetic split-stream redaction vectors without sending live secrets",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["markdown"],
+                "additionalProperties": false,
+                "properties": {
+                  "markdown": {
+                    "type": "string",
+                    "maxLength": 65536
+                  },
+                  "customDetectors": {
+                    "type": "object"
+                  },
+                  "chunkSize": {
+                    "type": "string",
+                    "enum": ["4-char", "16-char", "64-char", "full"],
+                    "default": "16-char"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Synthetic split-stream test summary and 50-cut equivalence check"
+          }
+        }
+      }
+    },
+    "/api/v1/redact": {
+      "post": {
+        "operationId": "redactSyntheticSample",
+        "summary": "Run one-pass and 256-char split-stream redaction on a synthetic test sample (<= 32 KB; use local CLI or SDK for live secrets)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["text"],
+                "additionalProperties": false,
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "maxLength": 32768
+                  },
+                  "markdown": {
+                    "type": "string",
+                    "maxLength": 65536
+                  },
+                  "customDetectors": {
+                    "type": "object"
+                  },
+                  "chunkSize": {
+                    "type": "string",
+                    "enum": ["4-char", "16-char", "64-char", "full"],
+                    "default": "16-char"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Redacted synthetic output, counts by category, and split-stream equivalence"
+          }
+        }
+      }
+    },
+    "/api/v1/check-path": {
+      "post": {
+        "operationId": "checkLexicalDenyPath",
+        "summary": "Evaluate lexical deny_paths glob matching against a candidate relative path (filesystemVerified: false)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["path"],
+                "additionalProperties": false,
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "maxLength": 1024
+                  },
+                  "markdown": {
+                    "type": "string",
+                    "maxLength": 65536
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Lexical deny_paths match decision"
+          }
+        }
+      }
+    },
+    "/api/v1/catalog": {
+      "get": {
+        "operationId": "listOpenSourceCatalog",
+        "summary": "Return the open-source GUARDS.md 1.0 package and complementary tool catalog",
+        "responses": {
+          "200": {
+            "description": "catalog.json payload"
+          }
+        }
+      }
+    }
+  }
+}

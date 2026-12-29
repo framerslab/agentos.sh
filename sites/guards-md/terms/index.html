@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -8,25 +8,25 @@
   <link rel="canonical" href="https://www.guards.md/terms/" />
   <link rel="alternate" hreflang="en" href="https://www.guards.md/terms/" />
   <link rel="alternate" hreflang="x-default" href="https://www.guards.md/terms/" />
-  <meta name="theme-color" content="#ffffff" />
+  <meta name="theme-color" content="#060907" />
   <meta property="og:title" content="Terms of Use | GUARDS.md" />
   <meta property="og:description" content="Terms of Use and Apache-2.0 license notice for GUARDS.md, maintained by Framers Lab, Inc." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.guards.md/terms/" />
   <meta name="twitter:title" content="Terms of Use | GUARDS.md" />
   <meta name="twitter:description" content="Terms of Use and Apache-2.0 license notice for GUARDS.md, maintained by Framers Lab, Inc." />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261228j" />
-  <link rel="icon" href="/favicon.ico?v=20261228j" sizes="48x48" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=20261228j" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261228j" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261229c" />
+  <link rel="icon" href="/favicon.ico?v=20261229c" sizes="48x48" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=20261229c" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261229c" />
   <meta property="og:site_name" content="GUARDS.md" />
-  <meta property="og:image" content="https://www.guards.md/og-image.png?v=20261228j" />
+  <meta property="og:image" content="https://www.guards.md/og-image.png?v=20261229c" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:image" content="https://www.guards.md/og-image.png?v=20261228j" />
-  <script src="/theme-init.js?v=20261228j"></script>
-  <link rel="stylesheet" href="/styles.css?v=20261229b" />
+  <meta name="twitter:image" content="https://www.guards.md/og-image.png?v=20261229c" />
+  <script src="/theme-init.js?v=20261229c"></script>
+  <link rel="stylesheet" href="/styles.css?v=20261229c" />
 </head>
 <body>
   <header class="site-header">
@@ -42,7 +42,9 @@
         <div class="header-scroll" data-header-strip>
           <nav class="nav-links" aria-label="Primary navigation">
             <a href="/spec/">Spec</a>
-            <a href="/#live-diff">Verifier</a>
+            <a href="/editor/">Editor</a>
+            <a href="/#evals">Evals</a>
+            <a href="/self-host/">Self-Host</a>
             <a href="/#catalog">Catalog</a>
             <a href="/faq/">FAQ</a>
             <a href="/about/">About</a>
@@ -50,7 +52,7 @@
         </div>
         <button type="button" class="nav-arrow" data-header-next aria-label="Scroll navigation right">›</button>
       </div>
-      <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme">
+      <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to light theme" title="Switch to light theme">
         <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" focusable="false">
           <circle cx="8" cy="8" r="3"/><path d="M8 1.25v1.75M8 13v1.75M1.25 8H3M13 8h1.75M3.22 3.22l1.24 1.24M11.54 11.54l1.24 1.24M3.22 12.78l1.24-1.24M11.54 4.46l1.24-1.24"/>
         </svg>
@@ -71,15 +73,15 @@
       <div class="wrap">
         <p class="breadcrumb"><a href="/">GUARDS.md</a> / Terms of Use</p>
         <h1>Terms of Use</h1>
-        <p class="prose-muted">Last updated: December 28, 2026. Maintainer: Framers Lab, Inc.</p>
+        <p class="prose-muted">Last updated: December 29, 2026. Maintainer: Framers Lab, Inc.</p>
         <h2>1. Apache-2.0 license</h2>
-        <p class="prose">Framers Lab, Inc. maintains the <code>GUARDS.md</code> 1.0 format under the Apache License, Version 2.0. You may adopt, implement, and extend the specification in commercial or open-source software under those terms.</p>
+        <p class="prose">Framers Lab, Inc. maintains the <code>GUARDS.md</code> 1.0 format and reference implementations under the Apache License, Version 2.0. You may adopt, implement, self-host, and extend the specification in commercial or open-source software under those terms.</p>
         <h2>2. Engineering control notice</h2>
-        <p class="prose">Pattern redaction, path blocking, and memory checks are engineering controls provided on an "as is" basis without warranty. They do not by themselves establish HIPAA, PCI-DSS, GDPR, or SOC 2 compliance.</p>
-        <h2>3. Attribution</h2>
-        <p class="prose">Forks or derivative specifications should distinguish local modifications from upstream <code>GUARDS.md</code> 1.0.</p>
-        <h2>4. Contact</h2>
-        <p class="prose">Reach the maintainers at <a href="mailto:team@manic.agency">team@manic.agency</a> or via <a href="https://github.com/framerslab/guards.md">github.com/framerslab/guards.md</a>.</p>
+        <p class="prose">Pattern redaction, path blocking, prompt-to-policy compilation, and memory checks are engineering controls provided on an "as is" basis without warranty. They do not by themselves establish HIPAA, PCI-DSS, GDPR, or SOC 2 compliance.</p>
+        <h2>3. Fair use of free public endpoints</h2>
+        <p class="prose">The public stateless endpoints on <code>www.guards.md/api/v1/*</code> and <code>https://mcp.guards.md/mcp</code> enforce byte caps and per-IP burst limits to keep access free for everyone. High-volume production pipelines should <a href="/self-host/">run the engine locally or self-host</a>.</p>
+        <h2>4. Attribution and contact</h2>
+        <p class="prose">Forks or derivative specifications should distinguish local modifications from upstream <code>GUARDS.md</code> 1.0. Reach the maintainers at <a href="mailto:team@manic.agency">team@manic.agency</a> or via <a href="https://github.com/framerslab/guards.md">github.com/framerslab/guards.md</a>.</p>
       </div>
     </section>
   </main>
@@ -88,13 +90,14 @@
       <nav class="footer-links" aria-label="Specification files and references">
         <a href="/">Overview</a>
         <a href="/spec/">Spec</a>
+        <a href="/editor/">Editor</a>
+        <a href="/self-host/">Self-Host</a>
         <a href="/GUARDS.md">GUARDS.md</a>
         <a href="/AGENTS.md">AGENTS.md</a>
         <a href="/schemas/guards-md-v1.schema.json">Schema</a>
         <a href="/catalog.json">catalog.json</a>
+        <a href="/openapi.json">openapi.json</a>
         <a href="/llms.txt">llms.txt</a>
-        <a href="https://www.npmjs.com/package/guards-md" target="_blank" rel="noopener noreferrer">npm</a>
-        <a href="https://pypi.org/project/guards-md/" target="_blank" rel="noopener noreferrer">PyPI</a>
         <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">GitHub</a>
       </nav>
       <nav class="footer-links" aria-label="Governance and policies">
@@ -109,6 +112,6 @@
       </p>
     </div>
   </footer>
-  <script type="module" src="/app.js?v=20261228j"></script>
+  <script type="module" src="/app.js?v=20261229c"></script>
 </body>
 </html>

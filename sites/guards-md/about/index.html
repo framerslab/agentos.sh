@@ -1,32 +1,32 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>About GUARDS.md: Open Governance &amp; AGENTS.md Ecosystem</title>
-  <meta name="description" content="Apache-2.0 governance, public RFC process, 42-fixture conformance suite, and runtime neutrality for the GUARDS.md AI agent guardrails specification." />
+  <title>About GUARDS.md and how we maintain it</title>
+  <meta name="description" content="Open-access mission, Apache-2.0 governance, public RFC process, 46-fixture conformance suite, and runtime neutrality for the GUARDS.md specification." />
   <link rel="canonical" href="https://www.guards.md/about/" />
   <link rel="alternate" hreflang="en" href="https://www.guards.md/about/" />
   <link rel="alternate" hreflang="x-default" href="https://www.guards.md/about/" />
-  <meta name="theme-color" content="#ffffff" />
-  <meta property="og:title" content="About GUARDS.md: Open Governance &amp; AGENTS.md Ecosystem" />
-  <meta property="og:description" content="Apache-2.0 governance, public RFC process, 42-fixture conformance suite, and runtime neutrality for the GUARDS.md AI agent guardrails specification." />
-  <meta name="twitter:title" content="About GUARDS.md: Open Governance &amp; AGENTS.md Ecosystem" />
-  <meta name="twitter:description" content="Apache-2.0 governance, public RFC process, 42-fixture conformance suite, and runtime neutrality for the GUARDS.md AI agent guardrails specification." />
+  <meta name="theme-color" content="#060907" />
+  <meta property="og:title" content="About GUARDS.md and how we maintain it" />
+  <meta property="og:description" content="Open-access mission, Apache-2.0 governance, public RFC process, 46-fixture conformance suite, and runtime neutrality for the GUARDS.md specification." />
+  <meta name="twitter:title" content="About GUARDS.md and how we maintain it" />
+  <meta name="twitter:description" content="Open-access mission, Apache-2.0 governance, public RFC process, 46-fixture conformance suite, and runtime neutrality for the GUARDS.md specification." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.guards.md/about/" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261228j" />
-  <link rel="icon" href="/favicon.ico?v=20261228j" sizes="48x48" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=20261228j" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261228j" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261229c" />
+  <link rel="icon" href="/favicon.ico?v=20261229c" sizes="48x48" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=20261229c" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261229c" />
   <meta property="og:site_name" content="GUARDS.md" />
-  <meta property="og:image" content="https://www.guards.md/og-image.png?v=20261228j" />
+  <meta property="og:image" content="https://www.guards.md/og-image.png?v=20261229c" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:image" content="https://www.guards.md/og-image.png?v=20261228j" />
-  <script src="/theme-init.js?v=20261228j"></script>
-  <link rel="stylesheet" href="/styles.css?v=20261229b" />
+  <meta name="twitter:image" content="https://www.guards.md/og-image.png?v=20261229c" />
+  <script src="/theme-init.js?v=20261229c"></script>
+  <link rel="stylesheet" href="/styles.css?v=20261229c" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -72,7 +72,9 @@
         <div class="header-scroll" data-header-strip>
           <nav class="nav-links" aria-label="Primary navigation">
             <a href="/spec/">Spec</a>
-            <a href="/#live-diff">Verifier</a>
+            <a href="/editor/">Editor</a>
+            <a href="/#evals">Evals</a>
+            <a href="/self-host/">Self-Host</a>
             <a href="/#catalog">Catalog</a>
             <a href="/faq/">FAQ</a>
             <a href="/about/" aria-current="page">About</a>
@@ -80,7 +82,7 @@
         </div>
         <button type="button" class="nav-arrow" data-header-next aria-label="Scroll navigation right">›</button>
       </div>
-      <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme">
+      <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to light theme" title="Switch to light theme">
         <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" focusable="false">
           <circle cx="8" cy="8" r="3"/><path d="M8 1.25v1.75M8 13v1.75M1.25 8H3M13 8h1.75M3.22 3.22l1.24 1.24M11.54 11.54l1.24 1.24M3.22 12.78l1.24-1.24M11.54 4.46l1.24-1.24"/>
         </svg>
@@ -103,9 +105,21 @@
         <p class="breadcrumb"><a href="/">GUARDS.md</a> / About</p>
         <h1>About GUARDS.md</h1>
         <p class="prose">
-          <code>GUARDS.md</code> is an open Apache-2.0 file format specification and conformance
-          suite maintained by <a href="https://frame.dev" target="_blank" rel="noopener noreferrer">Framers Lab, Inc.</a>
-          for guardrails around AI agent loops.
+          <code>GUARDS.md</code> is an open Apache-2.0 file format specification and 46-check
+          conformance suite maintained by <a href="https://frame.dev" target="_blank" rel="noopener noreferrer">Framers Lab, Inc.</a>
+          for deterministic guardrails around AI agent loops.
+        </p>
+
+        <h2 id="mission" class="mt-12">What we publish and host</h2>
+        <p class="prose">
+          Our mission is to make deterministic AI guardrails accessible to all developers and teams.
+          We build and host <code>GUARDS.md</code>, the <a href="/editor/">browser-local policy editor</a>,
+          the offline prompt-to-policy compiler, <code>/api/v1/*</code>, and
+          <code>https://mcp.guards.md/mcp</code> for free, with no account required, so any team
+          can put deterministic boundaries around coding agents and streaming applications.
+          Every package, weight table, and Worker endpoint is open source under Apache-2.0 so
+          organizations can bring their own guardrail packages or <a href="/self-host/">self-host the entire stack</a>
+          on their own infrastructure.
         </p>
       </div>
     </section>
@@ -114,7 +128,7 @@
       <div class="wrap">
         <h2>Relationship to AGENTS.md and llms.txt</h2>
         <p class="prose">
-          Developer repositories use open Markdown files to interface cleanly with AI tools.
+          Repositories use Markdown files to give AI tools instructions and reference material.
           <code>GUARDS.md</code> separates advisory prompt guidance from machine-enforced host
           boundaries.
         </p>
@@ -147,35 +161,38 @@
           </table>
         </div>
 
-        <h2>Open-source stewardship, global namespace, and neutrality</h2>
+        <h2 class="mt-18">Who maintains GUARDS.md and how to use your own packages</h2>
         <p class="prose">
           <strong>Framers Lab, Inc.</strong> authored <code>GUARDS.md</code> 1.0 and manages
           specification updates through public pull requests and RFC issues in
           <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">github.com/framerslab/guards.md</a>.
           The reference runtime packages (<code>create-guards</code>, <code>guards-md</code>,
-          <code>guards-core</code>, <code>guards-sdk</code>, and <code>mcp-guards</code> on npm, and
-          <code>guards-md</code> on PyPI) are published unscoped with zero third-party dependencies
-          so any framework or CLI can integrate them without vendor-scoped imports.
+          <code>guards-core</code>, <code>guards-sdk</code>, and <code>mcp-guards</code> on npm,
+          <code>guards-md</code> on PyPI, <code>guards.md</code> on Go, <code>guards</code> on Rust,
+          and <code>md.guards:guards-md</code> on Java 17 / Scala / Kotlin) use unscoped names;
+          Node, Python, Go, and Java 17 use standard libraries only, while the Rust library depends
+          only on <code>regex-lite</code>.
         </p>
         <p class="prose">
           <a href="/catalog.json">catalog.json</a> separates conformant <code>GUARDS.md</code> 1.0
-          packages (verified against all 42 conformance fixtures) from independent open-source
-          complementary tools (<code>Presidio</code>, <code>Gitleaks</code>,
-          <code>Promptfoo</code>, <code>NeMo Guardrails</code>, and <code>Bubblewrap</code>). Every
-          listed project has a public repository, a direct public download link, and zero private
-          signup requirements. Once three independent conforming runtime implementations exist,
-          Framers Lab commits to transitioning specification stewardship to neutral
-          multi-stakeholder governance.
+          packages (verified against all 46 conformance fixtures) and optional plugins from
+          independent open-source complementary tools (<code>Presidio</code>, <code>GLiNER</code>,
+          <code>Gitleaks</code>, <code>detect-secrets</code>, <code>Promptfoo</code>,
+          <code>NeMo Guardrails</code>, and <code>Bubblewrap</code>). Teams can also register custom
+          detectors in <code>.guards/custom-detectors.json</code> or point
+          <code>guards-md catalog --catalog</code> at their own internal catalog. Once three
+          independent conforming runtime implementations exist, Framers Lab commits to transitioning
+          specification stewardship to neutral multi-stakeholder governance.
         </p>
 
-        <h2>Specification process and conformance</h2>
+        <h2 class="mt-18">Specification process and conformance</h2>
         <p class="prose">
           Normative changes to <code>GUARDS.md</code> follow a four-step public process: An open RFC
           issue in <a href="https://github.com/framerslab/guards.md/issues" target="_blank" rel="noopener noreferrer">github.com/framerslab/guards.md/issues</a>,
           a language-neutral test vector added to
           <a href="https://github.com/framerslab/guards.md/blob/main/conformance/guards-md-v1/fixtures.json" target="_blank" rel="noopener noreferrer">conformance/guards-md-v1/fixtures.json</a>,
-          passing CI verification across both the Node.js and Python reference parsers, and a
-          versioned JSON Schema update at <a href="/schemas/guards-md-v1.schema.json">/schemas/guards-md-v1.schema.json</a>.
+          passing CI verification across all six reference runtimes, and a versioned JSON Schema
+          update at <a href="/schemas/guards-md-v1.schema.json">/schemas/guards-md-v1.schema.json</a>.
         </p>
       </div>
     </section>
@@ -186,13 +203,14 @@
       <nav class="footer-links" aria-label="Specification files and references">
         <a href="/">Overview</a>
         <a href="/spec/">Spec</a>
+        <a href="/editor/">Editor</a>
+        <a href="/self-host/">Self-Host</a>
         <a href="/GUARDS.md">GUARDS.md</a>
         <a href="/AGENTS.md">AGENTS.md</a>
         <a href="/schemas/guards-md-v1.schema.json">Schema</a>
         <a href="/catalog.json">catalog.json</a>
+        <a href="/openapi.json">openapi.json</a>
         <a href="/llms.txt">llms.txt</a>
-        <a href="https://www.npmjs.com/package/guards-md" target="_blank" rel="noopener noreferrer">npm</a>
-        <a href="https://pypi.org/project/guards-md/" target="_blank" rel="noopener noreferrer">PyPI</a>
         <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">GitHub</a>
       </nav>
       <nav class="footer-links" aria-label="Governance and policies">
@@ -208,6 +226,6 @@
     </div>
   </footer>
 
-  <script type="module" src="/app.js?v=20261228j"></script>
+  <script type="module" src="/app.js?v=20261229c"></script>
 </body>
 </html>

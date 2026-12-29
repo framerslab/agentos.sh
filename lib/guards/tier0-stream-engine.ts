@@ -3,8 +3,8 @@
  * @description Zero-dependency pure-TypeScript Tier-0 PII/secret redaction and
  * bounded-lookahead streaming engine used directly in the browser on `/guards/`.
  *
- * Implements the GUARDS.md v1.0 contract across all 35 built-in categories:
- *   - Stage 1: 18 coding-agent & cloud secret recognizers (pre-immunity, non-vaultable)
+ * Implements the GUARDS.md v1.0 contract across all 36 built-in categories:
+ *   - Stage 1: 19 coding-agent & cloud secret recognizers (pre-immunity, non-vaultable)
  *   - Stage 2: Coding-artifact immunity (UUIDs, git SHAs/hunks, SRI hashes, 3-part semver, RFC 5737 IPs)
  *   - Stage 3: 17 checksum- and cue-validated financial, clinical, and structured PII recognizers
  *   - Bounded-lookahead streaming (`leftContextChars: 96`, `holdbackChars: 256`, `maxTokenChars: 2048`,
@@ -119,7 +119,7 @@ export interface Tier0CategorySpec {
 }
 
 export const TIER0_CATEGORIES: readonly Tier0CategorySpec[] = [
-  // Stage 1: 18 Coding-Agent & Cloud Secrets (Pre-Immunity, Non-Vaultable)
+  // Stage 1: 19 Coding-Agent & Cloud Secrets (Pre-Immunity, Non-Vaultable)
   { id: 'PEM_PRIVATE_KEY', group: 'secrets', validation: 'Complete & unterminated EOF PEM private key blocks', placeholder: '[PEM_PRIVATE_KEY_REDACTED]', vaultable: false },
   { id: 'OPENAI_KEY', group: 'secrets', validation: 'Project, service-account, admin, and legacy secret prefixes', placeholder: '[OPENAI_KEY_REDACTED]', vaultable: false },
   { id: 'ANTHROPIC_KEY', group: 'secrets', validation: 'Anthropic API and admin key prefixes', placeholder: '[ANTHROPIC_KEY_REDACTED]', vaultable: false },
@@ -136,7 +136,8 @@ export const TIER0_CATEGORIES: readonly Tier0CategorySpec[] = [
   { id: 'DOCKER_PAT', group: 'secrets', validation: 'Docker Hub personal access token prefix', placeholder: '[DOCKER_PAT_REDACTED]', vaultable: false },
   { id: 'DIGITALOCEAN_TOKEN', group: 'secrets', validation: 'DigitalOcean v1 64-hex token prefix', placeholder: '[DIGITALOCEAN_TOKEN_REDACTED]', vaultable: false },
   { id: 'TWILIO_KEY', group: 'secrets', validation: 'Context-cued 32-hex Twilio API key', placeholder: '[TWILIO_KEY_REDACTED]', vaultable: false },
-  { id: 'ENV_SECRET_ASSIGNMENT', group: 'secrets', validation: 'Explicit API_KEY, SECRET_ACCESS_KEY, SESSION_SECRET, DB_PASSWORD, JWT_SECRET assignments', placeholder: '[ENV_SECRET_ASSIGNMENT_REDACTED]', vaultable: false },
+  { id: 'ENV_SECRET_ASSIGNMENT', group: 'secrets', validation: 'Explicit API_KEY, SECRET_ACCESS_KEY, SESSION_SECRET, JWT_SECRET, CLIENT_SECRET assignments', placeholder: '[ENV_SECRET_ASSIGNMENT_REDACTED]', vaultable: false },
+  { id: 'PASSWORD', group: 'secrets', validation: 'Key-value password/passphrase/pwd assignments, CLI --password / mysql -p flags, and URL query passwords', placeholder: '[PASSWORD_REDACTED]', vaultable: false },
   { id: 'API_KEY', group: 'secrets', validation: 'Generic Authorization Bearer tokens', placeholder: '[API_KEY_REDACTED]', vaultable: false },
 
   // Stage 3: 4 Financial Categories
@@ -169,7 +170,109 @@ interface RuleDef {
   stage: 'pre' | 'post';
   re: RegExp;
   valueGroup?: number;
-  validate?: (value: string, fullText: string, start: number) => boolean;
+  validate?: (value: string, fullText: string, start: number, matchStart?: number) => boolean;
+  extractPassword?: (
+    match: RegExpExecArray,
+    fullText: string,
+  ) => { start: number; end: number; value: string } | null;
+}
+
+const CODE_EXPR_VALUE_RE =
+  /^(?:process\.env|import\.meta\.env|os\.environ|os\.getenv|std::env|\$\{?[A-Za-z_]|<[A-Za-z_]|https?:\/\/|(?:await|return|typeof|new|null|undefined|true|false)\b|[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)+|[A-Za-z_$][A-Za-z0-9_$.:]*\()/i;
+
+const PASSWORD_EXCLUDED_LITERALS = new Set([
+  'your_password', 'your-password', 'yourpassword', 'your_passwd', 'your-passwd',
+  'your_passphrase', 'your-passphrase', 'example_password', 'dummy_password',
+  'sample_password', 'change_me_placeholder', 'replace_me', 'replace-me',
+  'current-password', 'new-password', 'one-time-code', 'redacted',
+  'password', 'passphrase', 'passwd', 'secret',
+  'string', 'str', 'int', 'integer', 'float', 'number', 'bool', 'boolean',
+  'bytes', 'byte', 'char', 'varchar', 'text', 'json', 'jsonb', 'uuid', 'object',
+  'any', 'unknown', 'never', 'void', 'nil', 'none', 'null', 'undefined',
+  'true', 'false', 'optional', 'required', 'hidden', 'masked', 'encrypted', 'hashed',
+]);
+
+function isValidPasswordKey(rawKey: string): { ok: boolean; isPwd: boolean } {
+  if (!rawKey || rawKey === 'PWD' || rawKey === 'OLDPWD') {
+    return { ok: false, isPwd: false };
+  }
+  const lower = rawKey.toLowerCase();
+  if (
+    lower === 'password' ||
+    lower === 'passwd' ||
+    lower === 'passphrase' ||
+    lower.endsWith('_password') ||
+    lower.endsWith('-password') ||
+    lower.endsWith('.password') ||
+    lower.endsWith('_passwd') ||
+    lower.endsWith('-passwd') ||
+    lower.endsWith('.passwd') ||
+    lower.endsWith('_passphrase') ||
+    lower.endsWith('-passphrase') ||
+    lower.endsWith('.passphrase') ||
+    /^[a-z][A-Za-z0-9]{0,31}(?:Password|Passwd|Passphrase)$/.test(rawKey)
+  ) {
+    return { ok: true, isPwd: false };
+  }
+  if (
+    rawKey === 'pwd' ||
+    rawKey === 'Pwd' ||
+    /^(?:db|database|mysql|postgres|pg|redis|mongo|smtp|ldap|bind|auth|user|admin|root|svc|api)[_.-]pwd$/.test(lower) ||
+    /^(?:db|database|mysql|postgres|pg|redis|mongo|smtp|ldap|bind|auth|user|admin|root|svc|api)Pwd$/.test(rawKey)
+  ) {
+    return { ok: true, isPwd: true };
+  }
+  return { ok: false, isPwd: false };
+}
+
+function isValidPasswordValue(val: string, isQuoted: boolean, isPwd: boolean): boolean {
+  if (!val) return false;
+  const cpLen = Array.from(val).length;
+  if (cpLen < 8 || cpLen > 256) return false;
+  if (val.startsWith('=') || val.startsWith('>') || val.startsWith(':')) return false;
+  if (val === DOC_STRIPE_SAMPLE || val === DOC_AWS_SAMPLE || SYNTHETIC_PLACEHOLDER_RE.test(val)) return false;
+  const lower = val.toLowerCase();
+  if (PASSWORD_EXCLUDED_LITERALS.has(lower)) return false;
+  if (
+    lower.startsWith('op://') ||
+    lower.startsWith('vault:') ||
+    lower.startsWith('arn:aws:') ||
+    lower.startsWith('/run/secrets/') ||
+    val.startsWith('$(') ||
+    val.startsWith('${{') ||
+    val.startsWith('{{')
+  ) {
+    return false;
+  }
+  if (
+    (val.startsWith('<') && val.endsWith('>')) ||
+    (val.startsWith('{') && val.endsWith('}')) ||
+    (val.startsWith('[') && val.endsWith(']')) ||
+    val.startsWith('$') ||
+    /^%[A-Za-z0-9_]+%$/.test(val)
+  ) {
+    return false;
+  }
+  if (/^(?:\*+|[xX]+|\.+|•+|_+|-+)$/.test(val)) return false;
+  if (CODE_EXPR_VALUE_RE.test(val) || /^[A-Za-z_][A-Za-z0-9_]*(?:::[A-Za-z_][A-Za-z0-9_]*)+/.test(val)) {
+    return false;
+  }
+  if (!isQuoted) {
+    if (val.includes('(') || val.includes(')')) return false;
+    if (/^[a-z]+(?:[A-Z][a-z]+)+$/.test(val)) return false;
+  }
+  if (isPwd) {
+    if (
+      val.startsWith('/') ||
+      val.startsWith('./') ||
+      val.startsWith('../') ||
+      val.startsWith('~/') ||
+      /^[A-Za-z]:[\\/]/.test(val)
+    ) {
+      return false;
+    }
+  }
+  return true;
 }
 
 const DOC_STRIPE_SAMPLE = ['sk', 'test', '4eC39HqLyjWDarjtT1zdp7dc'].join('_');
@@ -378,9 +481,102 @@ const RULES: readonly RuleDef[] = [
     category: 'ENV_SECRET_ASSIGNMENT',
     isSecret: true,
     stage: 'pre',
-    re: /\b(?:[A-Z0-9_]{0,24}(?:API_KEY|SECRET_KEY|SECRET_ACCESS_KEY|SESSION_SECRET|WEBHOOK_SECRET|PRIVATE_KEY|ACCESS_TOKEN|AUTH_TOKEN|DB_PASSWORD|DATABASE_PASSWORD|JWT_SECRET|SIGNING_SECRET|CLIENT_SECRET))\s*[:=]\s*["']?([A-Za-z0-9+/_.:-]{16,256})["']?/g,
+    re: /\b(?:[A-Z0-9_]{0,24}(?:API_KEY|SECRET_KEY|SECRET_ACCESS_KEY|SESSION_SECRET|WEBHOOK_SECRET|PRIVATE_KEY|ACCESS_TOKEN|AUTH_TOKEN|JWT_SECRET|SIGNING_SECRET|CLIENT_SECRET))\s*[:=]\s*["']?([A-Za-z0-9+/_.:-]{16,256})["']?/g,
     valueGroup: 1,
     validate: (m) => !SYNTHETIC_PLACEHOLDER_RE.test(m),
+  },
+  {
+    category: 'PASSWORD',
+    isSecret: true,
+    stage: 'pre',
+    re: /(?<![A-Za-z0-9_])["']?([A-Za-z0-9_.-]{0,32}(?:password|passwd|passphrase|pwd))["']?[ \t]{0,16}(?::=|=|:)[ \t]{0,16}["']?([^ \t\r\n\x0b\x0c'"`,;]{8,256})["']?/gi,
+    extractPassword: (m, fullText) => {
+      const rawKey = m[1];
+      const val = m[2];
+      if (!rawKey || !val) return null;
+      const keyCheck = isValidPasswordKey(rawKey);
+      if (!keyCheck.ok) return null;
+      const fullMatch = m[0];
+      const keyPos = fullMatch.indexOf(rawKey);
+      const afterKey = keyPos >= 0 ? keyPos + rawKey.length : 0;
+      const opSlice = fullMatch.slice(afterKey);
+      let opLen = 0;
+      let opIdx = -1;
+      for (let i = 0; i < opSlice.length; i += 1) {
+        if (opSlice.startsWith(':=', i)) {
+          opIdx = afterKey + i;
+          opLen = 2;
+          break;
+        }
+        if (opSlice[i] === '=' || opSlice[i] === ':') {
+          opIdx = afterKey + i;
+          opLen = 1;
+          break;
+        }
+      }
+      if (opIdx < 0) return null;
+      const afterOp = opIdx + opLen;
+      const valRelInAfter = fullMatch.slice(afterOp).indexOf(val);
+      if (valRelInAfter < 0) return null;
+      const valRel = afterOp + valRelInAfter;
+      const between = fullMatch.slice(afterKey, valRel);
+      if (
+        between.includes('==') ||
+        between.includes('!=') ||
+        between.includes('<=') ||
+        between.includes('>=') ||
+        between.includes('=>') ||
+        between.includes('::')
+      ) {
+        return null;
+      }
+      const absValStart = m.index + valRel;
+      const prevCh = absValStart > 0 ? fullText[absValStart - 1] ?? '' : '';
+      const isQuoted = prevCh === '"' || prevCh === "'";
+      if (!isValidPasswordValue(val, isQuoted, keyCheck.isPwd)) return null;
+      return { start: absValStart, end: absValStart + val.length, value: val };
+    },
+  },
+  {
+    category: 'PASSWORD',
+    isSecret: true,
+    stage: 'pre',
+    re: /(?:^|(?<=[ \t\r\n'"(]))--(?:password|passwd|passphrase|pwd)(?:=|[ \t]{1,8})["']?([^ \t\r\n\x0b\x0c'"`;|&<>]{8,256})["']?/gi,
+    valueGroup: 1,
+    validate: (val, full, start) => {
+      const prevCh = start > 0 ? full[start - 1] ?? '' : '';
+      const isQuoted = prevCh === '"' || prevCh === "'";
+      return isValidPasswordValue(val, isQuoted, false);
+    },
+  },
+  {
+    category: 'PASSWORD',
+    isSecret: true,
+    stage: 'pre',
+    re: /(?<=[ \t])-p["']?([^ \t\r\n\x0b\x0c'"`;|&<>-][^ \t\r\n\x0b\x0c'"`;|&<>]{7,127})["']?/g,
+    valueGroup: 1,
+    validate: (val, full, start, matchStart = 0) => {
+      const leftStart = Math.max(0, matchStart - 64);
+      const leftCtx = full.slice(leftStart, matchStart);
+      if (!/(?:^|[^A-Za-z0-9_])(?:mysql|mysqldump|mysqladmin|mariadb)(?:$|[^A-Za-z0-9_])/i.test(leftCtx)) {
+        return false;
+      }
+      const prevCh = start > 0 ? full[start - 1] ?? '' : '';
+      const isQuoted = prevCh === '"' || prevCh === "'";
+      return isValidPasswordValue(val, isQuoted, false);
+    },
+  },
+  {
+    category: 'PASSWORD',
+    isSecret: true,
+    stage: 'pre',
+    re: /[?&](?:password|passwd|passphrase|pwd)=([^&# \t\r\n\x0b\x0c'"`<>]{8,256})/gi,
+    valueGroup: 1,
+    validate: (val) => {
+      const cpLen = Array.from(val).length;
+      if (cpLen < 8 || cpLen > 128) return false;
+      return isValidPasswordValue(val, false, false);
+    },
   },
   {
     category: 'API_KEY',
@@ -597,7 +793,13 @@ function scanTextInternal(text: string, opts?: ScanFilterOptions): SpanHit[] {
         let value = m[0];
         let start = m.index;
         let end = start + value.length;
-        if (rule.valueGroup && m[rule.valueGroup]) {
+        if (rule.extractPassword) {
+          const extracted = rule.extractPassword(m, text);
+          if (!extracted) continue;
+          start = extracted.start;
+          end = extracted.end;
+          value = extracted.value;
+        } else if (rule.valueGroup && m[rule.valueGroup]) {
           const inner = m[rule.valueGroup]!;
           const rel = m[0].lastIndexOf(inner);
           if (rel >= 0) {
@@ -609,7 +811,7 @@ function scanTextInternal(text: string, opts?: ScanFilterOptions): SpanHit[] {
         if (stage === 'post' && applyImmunity && immune.some((sp) => start < sp.end && end > sp.start)) {
           continue;
         }
-        if (rule.validate && !rule.validate(value, text, start)) {
+        if (!rule.extractPassword && rule.validate && !rule.validate(value, text, start, m.index)) {
           continue;
         }
         hits.push({ category: rule.category, isSecret: rule.isSecret, start, end, value });

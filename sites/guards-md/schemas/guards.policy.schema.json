@@ -95,7 +95,7 @@
           "type": "array",
           "uniqueItems": true,
           "items": { "type": "string", "enum": ["secrets", "pii", "financial", "clinical"] },
-          "description": "Active detector presets from the 35 built-in Tier-0 categories."
+          "description": "Active detector presets from the 36 built-in Tier-0 categories."
         },
         "categories": {
           "type": "array",
@@ -120,6 +120,7 @@
               "DIGITALOCEAN_TOKEN",
               "TWILIO_KEY",
               "ENV_SECRET_ASSIGNMENT",
+              "PASSWORD",
               "API_KEY",
               "CREDIT_CARD",
               "IBAN",
@@ -141,7 +142,7 @@
               "CUSTOM_DENYLIST"
             ]
           },
-          "description": "Optional explicit category subset from the 35 built-in Tier-0 detectors plus CUSTOM_DENYLIST."
+          "description": "Optional explicit category subset from the 36 built-in Tier-0 detectors plus CUSTOM_DENYLIST."
         },
         "style": {
           "type": "string",

@@ -1,32 +1,32 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>GUARDS.md 1.0 Spec: AI Agent Guardrails &amp; Stream Redaction</title>
-  <meta name="description" content="GUARDS.md 1.0 specification: Strict YAML header, five check points, 35 secret and PII detectors, 256-char default stream buffer, and portability rules." />
+  <meta name="description" content="GUARDS.md 1.0 specification: Strict YAML header, five check points, 36 secret and PII detectors, BYOG custom rules, 256-char stream buffer, and portability rules." />
   <link rel="canonical" href="https://www.guards.md/spec/" />
   <link rel="alternate" hreflang="en" href="https://www.guards.md/spec/" />
   <link rel="alternate" hreflang="x-default" href="https://www.guards.md/spec/" />
-  <meta name="theme-color" content="#ffffff" />
+  <meta name="theme-color" content="#060907" />
   <meta property="og:title" content="GUARDS.md 1.0 Spec: AI Agent Guardrails &amp; Stream Redaction" />
-  <meta property="og:description" content="GUARDS.md 1.0 specification: Strict YAML header, five check points, 35 secret and PII detectors, 256-char default stream buffer, and portability rules." />
+  <meta property="og:description" content="GUARDS.md 1.0 specification: Strict YAML header, five check points, 36 secret and PII detectors, BYOG custom rules, 256-char stream buffer, and portability rules." />
   <meta name="twitter:title" content="GUARDS.md 1.0 Spec: AI Agent Guardrails &amp; Stream Redaction" />
-  <meta name="twitter:description" content="GUARDS.md 1.0 specification: Strict YAML header, five check points, 35 secret and PII detectors, 256-char default stream buffer, and portability rules." />
+  <meta name="twitter:description" content="GUARDS.md 1.0 specification: Strict YAML header, five check points, 36 secret and PII detectors, BYOG custom rules, 256-char stream buffer, and portability rules." />
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://www.guards.md/spec/" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261228j" />
-  <link rel="icon" href="/favicon.ico?v=20261228j" sizes="48x48" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=20261228j" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261228j" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261229c" />
+  <link rel="icon" href="/favicon.ico?v=20261229c" sizes="48x48" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=20261229c" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261229c" />
   <meta property="og:site_name" content="GUARDS.md" />
-  <meta property="og:image" content="https://www.guards.md/og-image.png?v=20261228j" />
+  <meta property="og:image" content="https://www.guards.md/og-image.png?v=20261229c" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:image" content="https://www.guards.md/og-image.png?v=20261228j" />
-  <script src="/theme-init.js?v=20261228j"></script>
-  <link rel="stylesheet" href="/styles.css?v=20261229b" />
+  <meta name="twitter:image" content="https://www.guards.md/og-image.png?v=20261229c" />
+  <script src="/theme-init.js?v=20261229c"></script>
+  <link rel="stylesheet" href="/styles.css?v=20261229c" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -34,7 +34,7 @@
       {
         "@type": "TechArticle",
         "headline": "GUARDS.md 1.0 Specification",
-        "description": "GUARDS.md 1.0 specification for denied file paths, 35 secret and PII detectors, streaming chunk redaction, memory write checks, and cross-language portability.",
+        "description": "GUARDS.md 1.0 specification for denied file paths, 36 secret and PII detectors, BYOG custom rules, streaming chunk redaction, memory write checks, and cross-language portability.",
         "version": "1.0",
         "license": "https://www.apache.org/licenses/LICENSE-2.0",
         "url": "https://www.guards.md/spec/",
@@ -77,7 +77,9 @@
         <div class="header-scroll" data-header-strip>
           <nav class="nav-links" aria-label="Primary navigation">
             <a href="/spec/" aria-current="page">Spec</a>
-            <a href="/#live-diff">Verifier</a>
+            <a href="/editor/">Editor</a>
+            <a href="/#evals">Evals</a>
+            <a href="/self-host/">Self-Host</a>
             <a href="/#catalog">Catalog</a>
             <a href="/faq/">FAQ</a>
             <a href="/about/">About</a>
@@ -135,6 +137,8 @@ pii_redaction:
     - "**/*.pem"
     - "**/*.key"
     - "**/*id_rsa*"
+    - "**/*id_ed25519*"
+    - "**/*id_ecdsa*"
 ---
 
 # Guardrails for this repository
@@ -296,7 +300,7 @@ Agent loop (model owns the steps):
           <li><code>issuer</code>, <code>standard</code>, <code>license</code> (optional non-empty strings; omitting a field keeps its default): Metadata fields (defaults <code>"Framers Lab, Inc."</code>, <code>"AgentOS Guardrails"</code>, <code>"Apache-2.0"</code>).</li>
           <li><code>allow_subdir_relax</code> (optional boolean): Default <code>false</code>.</li>
           <li><code>boundaries</code> (optional object): Actions for <code>input</code> (default <code>"redact"</code>), <code>tool_call</code> (default <code>"block_secrets"</code>), <code>tool_output</code> (default <code>"redact"</code>), <code>stream_output</code> (default <code>"redact"</code>), and <code>memory_write</code> (default <code>"verify_and_redact"</code>).</li>
-          <li><code>pii_redaction</code> (optional object): <code>enabled</code> (default <code>true</code>), <code>presets</code> (<code>secrets</code>, <code>pii</code>, <code>financial</code>, <code>clinical</code>; default includes all four), <code>categories</code> (explicit subset of the 35 built-in detectors plus <code>CUSTOM_DENYLIST</code>; overrides <code>presets</code> for that file when set), <code>style</code> (<code>placeholder</code> default, <code>indexed-placeholder</code>, <code>mask</code>, <code>hash</code>, <code>category-tag</code>), <code>code_diff_immunity</code> (default <code>true</code>), <code>holdback_chars</code> (<code>64..1024</code>, default <code>256</code>), <code>max_token_chars</code> (<code>64..16384</code>, default <code>2048</code>), <code>max_block_chars</code> (<code>256..65536</code>, default <code>4096</code>), <code>vault_enabled</code> (default <code>false</code>), <code>vault_allow_tools</code> (map of tool names to allowed argument keys, default <code>{}</code>), <code>deny_paths</code> (default <code>["**/.env", "**/.env.*", "**/*.pem", "**/*.key", "**/*id_rsa*"]</code>), <code>allowlist</code> (default <code>[]</code>), and <code>denylist</code> (default <code>[]</code>).</li>
+          <li><code>pii_redaction</code> (optional object): <code>enabled</code> (default <code>true</code>), <code>presets</code> (<code>secrets</code>, <code>pii</code>, <code>financial</code>, <code>clinical</code>; default includes all four), <code>categories</code> (explicit subset of the 36 built-in detectors plus <code>CUSTOM_DENYLIST</code>; overrides <code>presets</code> for that file when set), <code>style</code> (<code>placeholder</code> default, <code>indexed-placeholder</code>, <code>mask</code>, <code>hash</code>, <code>category-tag</code>), <code>code_diff_immunity</code> (default <code>true</code>), <code>holdback_chars</code> (<code>64..1024</code>, default <code>256</code>), <code>max_token_chars</code> (<code>64..16384</code>, default <code>2048</code>), <code>max_block_chars</code> (<code>256..65536</code>, default <code>4096</code>), <code>vault_enabled</code> (default <code>false</code>), <code>vault_allow_tools</code> (map of tool names to allowed argument keys, default <code>{}</code>), <code>deny_paths</code> (default <code>["**/.env", "**/.env.*", "**/*.pem", "**/*.key", "**/*id_rsa*", "**/*id_ed25519*", "**/*id_ecdsa*"]</code>), <code>allowlist</code> (default <code>[]</code>), and <code>denylist</code> (default <code>[]</code>).</li>
           <li><code>premise_guard</code> (optional object; optional mutually-exclusive alias <code>anti_gaslighting</code> in <code>@framers/agentos</code> and <code>www.guards.md</code>): <code>enabled</code> (default <code>true</code>), <code>cue_gate</code> (default <code>true</code>, checking 8 prior-claim phrase groups), <code>min_confidence</code> (<code>0..1</code>, default <code>0.7</code>), <code>revisions</code> (<code>"allow"</code> default or <code>"deny"</code>), and <code>fail_open</code> (default <code>true</code>; when <code>true</code>, verifier timeouts or errors withhold the memory write and let the turn continue; when <code>false</code>, verifier timeouts or errors abort the turn and block the memory write).</li>
         </ul>
       </div>
@@ -396,13 +400,13 @@ Agent loop (model owns the steps):
         <span id="presets"></span>
         <h2>6. Built-in detectors and code artifacts left alone</h2>
         <p class="prose">
-          All 35 built-in pattern detectors run locally with no model calls or network requests. The
-          18 secret detectors always redact one-way; financial, clinical, and structured-PII
+          All 36 built-in pattern detectors run locally with no model calls or network requests. The
+          19 secret detectors always redact one-way; financial, clinical, and structured-PII
           detectors support optional session vaulting for allowlisted local tools.
         </p>
         <div id="category-groups">
           <ul class="plain-list">
-            <li><strong><code>secrets</code> (18; one-way redacted):</strong> <code>PEM_PRIVATE_KEY</code>, <code>OPENAI_KEY</code>, <code>ANTHROPIC_KEY</code>, <code>GITHUB_PAT</code>, <code>AWS_KEY</code>, <code>GCP_API_KEY</code>, <code>STRIPE_KEY</code>, <code>SLACK_TOKEN</code>, <code>JWT_BEARER</code>, <code>DATABASE_URI</code>, <code>NPM_TOKEN</code>, <code>SENDGRID_KEY</code>, <code>HUGGINGFACE_TOKEN</code>, <code>DOCKER_PAT</code>, <code>DIGITALOCEAN_TOKEN</code>, <code>TWILIO_KEY</code>, <code>ENV_SECRET_ASSIGNMENT</code>, and <code>API_KEY</code>.</li>
+            <li><strong><code>secrets</code> (19; one-way redacted):</strong> <code>PEM_PRIVATE_KEY</code>, <code>OPENAI_KEY</code>, <code>ANTHROPIC_KEY</code>, <code>GITHUB_PAT</code>, <code>AWS_KEY</code>, <code>GCP_API_KEY</code>, <code>STRIPE_KEY</code>, <code>SLACK_TOKEN</code>, <code>JWT_BEARER</code>, <code>DATABASE_URI</code>, <code>NPM_TOKEN</code>, <code>SENDGRID_KEY</code>, <code>HUGGINGFACE_TOKEN</code>, <code>DOCKER_PAT</code>, <code>DIGITALOCEAN_TOKEN</code>, <code>TWILIO_KEY</code>, <code>ENV_SECRET_ASSIGNMENT</code>, <code>PASSWORD</code>, and <code>API_KEY</code>.</li>
             <li><strong><code>financial</code> (4; checksum or prefix+cue validated):</strong> <code>CREDIT_CARD</code> (Luhn-10), <code>IBAN</code> (ISO 13616 mod-97), <code>ROUTING_NUMBER</code> (ABA mod-10 + cue), and <code>TIN_EIN</code> (IRS campus prefix + cue).</li>
             <li><strong><code>clinical</code> (2; checksum or cue validated):</strong> <code>NPI</code> (CMS 80840 Luhn-10 + cue) and <code>MRN</code> (cue-matched medical record number).</li>
             <li><strong><code>pii</code> (11; structured formats):</strong> <code>SSN</code>, <code>EMAIL</code>, <code>PHONE</code>, <code>IP_ADDRESS</code>, <code>MAC_ADDRESS</code>, <code>DATE_OF_BIRTH</code>, <code>PASSPORT</code>, <code>DRIVERS_LICENSE</code>, <code>STREET_ADDRESS</code>, <code>SOCIAL_HANDLE</code>, and <code>CRYPTO_ADDRESS</code>.</li>
@@ -480,7 +484,7 @@ Agent loop (model owns the steps):
       <div class="wrap">
         <h2>8. Session vault and memory writes</h2>
         <ul class="plain-list">
-          <li><strong>Secrets are never vaulted:</strong> All 18 <code>secrets</code> categories always redact one-way (<code>[&lt;CATEGORY&gt;_REDACTED]</code> in default <code>placeholder</code> style) and <strong>MUST NOT</strong> be stored in a reversible session vault or exempted through <code>vault_allow_tools</code>.</li>
+          <li><strong>Secrets are never vaulted:</strong> All 19 <code>secrets</code> categories always redact one-way (<code>[&lt;CATEGORY&gt;_REDACTED]</code> in default <code>placeholder</code> style) and <strong>MUST NOT</strong> be stored in a reversible session vault or exempted through <code>vault_allow_tools</code>.</li>
           <li><strong>Per-session handles:</strong> Runtimes that implement reversible session vaulting (<code>vault_enabled: true</code>) assign random per-session hex nonces (such as <code>[EMAIL_a7f2_1]</code>) to non-secret PII, financial, and clinical matches and restore original values only for tool names and argument keys listed in <code>vault_allow_tools</code>.</li>
           <li><strong>Escaping spoofed handles:</strong> Vault-enabled runtimes <strong>MUST</strong> escape literal handle lookalikes in untrusted user input or tool outputs before scanning so indirect prompt injection cannot spoof active session handles.</li>
           <li><strong>Saving to long-term memory:</strong> Before saving turns to durable memory, secrets <strong>MUST</strong> be scrubbed one-way and any per-session vault handles <strong>MUST</strong> normalize to unindexed placeholders (<code>[EMAIL]</code>, <code>[PHONE]</code>).</li>
@@ -501,7 +505,7 @@ Agent loop (model owns the steps):
           <li><strong>Use explicit ASCII character classes in ported patterns:</strong> Ported detector regular expressions <strong>MUST</strong> use explicit ASCII ranges such as <code>[0-9]</code> and <code>[A-Za-z0-9_]</code> instead of Unicode-sensitive <code>\d</code>, <code>\w</code>, or <code>\b</code>, whose character tables and word-boundary rules differ across ECMAScript, Python, Go RE2, Rust, and JDK 19+ engines.</li>
           <li><strong>Check token edges in host code where lookarounds are absent:</strong> In linear-time regular-expression engines without lookaround assertions (such as Go <code>regexp</code> and Rust <code>regex</code> or <code>regex-lite</code>), implementations <strong>MUST</strong> keep linear-time execution and enforce the same token-boundary checks in host code by inspecting the code point before the match start and after the match end.</li>
           <li><strong>Ship a strict built-in YAML subset parser:</strong> Runtime packages <strong>MUST</strong> parse frontmatter with a dedicated strict subset parser and <strong>MUST NOT</strong> delegate policy parsing to a permissive general-purpose third-party YAML library (which may accept anchors, tags, implicit booleans such as <code>off</code> or <code>no</code>, arbitrary nesting, or duplicate keys). The parser <strong>MUST</strong> fail closed on every invalid fixture in the conformance suite.</li>
-          <li><strong>Pass all 42 conformance checks:</strong> Every implementation <strong>MUST</strong> pass all <code>42</code> test vectors in <a href="https://github.com/framerslab/guards.md/blob/main/conformance/guards-md-v1/fixtures.json" target="_blank" rel="noopener noreferrer">conformance/guards-md-v1/fixtures.json</a> (<code>5</code> <code>parseValid</code>, <code>14</code> <code>parseInvalid</code>, <code>3</code> <code>mergeMonotonic</code>, <code>8</code> <code>denyPathCases</code>, <code>10</code> <code>streamingVectors</code>, and <code>2</code> <code>convertGuardrailsCases</code>). Standalone packages published outside the repository tree <strong>SHOULD</strong> bundle a byte-identical copy of <code>fixtures.json</code>, and the package's <code>verify-conformance</code> command or test target <strong>MUST</strong> print a line starting with <code>CONFORMANCE PASS: 42 checks</code> and exit <code>0</code> (or list failures and exit <code>1</code>).</li>
+          <li><strong>Pass all 46 conformance checks:</strong> Every implementation <strong>MUST</strong> pass all <code>46</code> test vectors in <a href="https://github.com/framerslab/guards.md/blob/main/conformance/guards-md-v1/fixtures.json" target="_blank" rel="noopener noreferrer">conformance/guards-md-v1/fixtures.json</a> (<code>6</code> <code>parseValid</code>, <code>14</code> <code>parseInvalid</code>, <code>3</code> <code>mergeMonotonic</code>, <code>8</code> <code>denyPathCases</code>, <code>13</code> <code>streamingVectors</code>, and <code>2</code> <code>convertGuardrailsCases</code>). Standalone packages published outside the repository tree <strong>SHOULD</strong> bundle a byte-identical copy of <code>fixtures.json</code>, and the package's <code>verify-conformance</code> command or test target <strong>MUST</strong> print a line starting with <code>CONFORMANCE PASS: 46 checks</code> and exit <code>0</code> (or list failures and exit <code>1</code>).</li>
         </ol>
       </div>
     </section>
@@ -509,19 +513,24 @@ Agent loop (model owns the steps):
     <section id="cli" class="doc-section">
       <div class="wrap">
         <span id="lifecycle"></span>
-        <h2>10. Set up once, then enforce on every turn</h2>
+        <h2>10. Set up once, bring your own guardrails, and enforce on every turn</h2>
         <p class="prose">
-          Run <code>npx guards-md init</code> or <code>npm create guards</code> directly on Node.js
-          18 or newer with no prior global install. Initialization runs locally offline, inspects
+          Run <code>npm create guards</code>, <code>npx guards-md init</code>,
+          <code>uvx guards-md init</code>, or <code>go run guards.md/cmd/guards-md@latest init</code>
+          with no prior global install. Initialization runs locally offline, inspects
           <code>.gitignore</code>, <code>AGENTS.md</code>, <code>CLAUDE.md</code>, and
-          <code>.mcp.json</code> read-only, and writes only <code>GUARDS.md</code> by default.
-          Autonomous agents reading repository Markdown at runtime <strong>MUST NOT</strong> execute
-          unreviewed package installs.
+          <code>.mcp.json</code> read-only, writes <code>GUARDS.md</code>, and when
+          <code>AGENTS.md</code> already exists inserts a fenced <code>guards-md:start</code>
+          reference block near the top right after the title and intro paragraph (pass
+          <code>--no-link-agents-md</code> to leave <code>AGENTS.md</code> untouched). Autonomous
+          agents reading repository Markdown at runtime <strong>MUST NOT</strong> execute unreviewed
+          package installs.
         </p>
         <ul class="plain-list">
-          <li><strong>Setup time (human-reviewed):</strong> A maintainer creates <code>GUARDS.md</code>, wires native tool hooks, ignore rules, and a fenced <code>guards-md:start</code> reference block in <code>AGENTS.md</code> (<code>npx guards-md init --hooks</code> for default and detected coding agents, or <code>--all-agents</code> across all 12 supported harnesses: Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, Windsurf, OpenCode, Cline, Continue, Aider, Roo Code, and Goose), converts legacy path lists (<code>npx guards-md convert-guardrails GUARDRAILS.md</code>), and selects pinned packages (<code>--save-exact --ignore-scripts</code>) from <a href="/catalog.json">catalog.json</a>.</li>
-          <li><strong>Runtime (programmatic and deterministic):</strong> At application startup, host code parses and compiles <code>GUARDS.md</code> frontmatter once into a fixed check pipeline (<code>parseGuardsPolicy</code> -&gt; <code>createGuardPipeline</code> / <code>guardStream</code>) and runs all five check points on every turn without relying on prompt instructions.</li>
-          <li><code>npx guards-md check . --json</code> and <code>npx guards-md verify-conformance</code>: Validates strict subdirectory inheritance and runs the 42 conformance vectors in CI.</li>
+          <li><strong>Setup time (human-reviewed):</strong> A maintainer creates <code>GUARDS.md</code>, wires native tool hooks and ignore rules across detected or all 12 supported coding-agent harnesses (<code>npx guards-md init --hooks</code>), converts legacy path lists (<code>npx guards-md convert-guardrails GUARDRAILS.md</code>), and selects pinned packages (<code>--save-exact --ignore-scripts</code>) from <a href="/catalog.json">catalog.json</a> or a private <code>--catalog</code> mirror.</li>
+          <li><strong>Bring your own guardrails (BYOG):</strong> Teams declare organization-specific linear-time <code>prefix</code> and <code>literal</code> detectors in <code>.guards/custom-detectors.json</code> (<a href="/schemas/custom-detectors-v1.schema.json">custom-detectors-v1.schema.json</a>) and register programmatic classifiers via <code>createGuardPipeline({ policy, customDetectors, customGuards })</code>.</li>
+          <li><strong>Runtime (programmatic and deterministic):</strong> At application startup, host code parses and compiles <code>GUARDS.md</code> frontmatter once into a fixed check pipeline and runs all five check points on every turn outside prompts.</li>
+          <li><code>npx guards-md check . --json</code> and <code>npx guards-md verify-conformance</code>: Validates strict subdirectory inheritance, BYOG detector self-tests, and all 46 conformance vectors in CI.</li>
         </ul>
       </div>
     </section>
@@ -531,8 +540,8 @@ Agent loop (model owns the steps):
         <span id="draft-extensions"></span>
         <h2>11. Known limits and v1.1 drafts</h2>
         <ul class="plain-list">
-          <li>Built-in pattern detectors match 35 structured formats and do not detect free-text person names, company names, clinical diagnoses, or unlabeled custom tokens. Add a local named-entity recognition classifier or <code>denylist</code> entries where needed.</li>
-          <li>File-tool hooks gate file tools and simple shell reads; unrestricted shell execution still requires an OS or container sandbox.</li>
+          <li>Built-in pattern detectors match 36 structured formats and do not detect free-text person names, company names, clinical diagnoses, or unlabeled custom tokens. Add <code>.guards/custom-detectors.json</code>, <code>denylist</code> entries, or a local named-entity recognition classifier (<code>customGuards</code>) where needed.</li>
+          <li>Coding-agent hooks gate file tools, shell commands that name a denied file or search a folder that holds one, and one-line programs that name one. They cannot see inside a script that an agent writes to a file and then runs, and they let a command copy or pack a whole folder; unrestricted shell execution still requires an OS or container sandbox.</li>
           <li>Guardrails are technical controls and do not by themselves establish HIPAA, PCI-DSS, GDPR, or SOC 2 compliance.</li>
           <li><strong>Draft v1.1 rule-pack RFCs:</strong> Proposals for declarative <code>guards.lock</code> YAML rule packs (<code>self-protect</code>, <code>destructive-ops</code>, <code>mcp-pin</code>, <code>egress-allowlist</code>, <code>taint-flow</code>, <code>done-proof</code>, <code>tenant-bind</code>, <code>loop-budget</code>) are tracked in <a href="https://github.com/framerslab/guards.md/issues" target="_blank" rel="noopener noreferrer">github.com/framerslab/guards.md/issues</a>; teams enforce them in middleware hooks today.</li>
         </ul>
@@ -581,6 +590,6 @@ Agent loop (model owns the steps):
     </div>
   </footer>
 
-  <script type="module" src="/app.js?v=20261228j"></script>
+  <script type="module" src="/app.js?v=20261229c"></script>
 </body>
 </html>
