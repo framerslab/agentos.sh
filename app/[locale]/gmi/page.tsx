@@ -6,13 +6,15 @@ import { ArrowRight, ExternalLink } from 'lucide-react';
 import type { Locale } from '../../../i18n';
 import { canonical } from '@/lib/seo/canonical';
 import { hreflangAlternates } from '@/lib/seo/hreflang';
-import { CapabilityStrip } from '@/components/CapabilityStrip';
 import { CodeSnippet } from '@/components/ui/CodeSnippet';
+import {
+  GmiHeroTurnLoop,
+  type GmiHeroTurnLoopLabels,
+} from '@/components/gmi/GmiHeroTurnLoop';
 import { GmiInteractiveArchitectureSvg } from '@/components/gmi/GmiInteractiveArchitectureSvg';
 import { GmiHybridPipelineSvg } from '@/components/gmi/GmiHybridPipelineSvg';
 import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip';
 import { HomeBottomInstallRow } from '@/components/sections/HomeBottomInstallRow';
-import { GmiArchitectureSwitchboard } from '@/components/visuals/GmiArchitectureSwitchboard';
 import { RUNTIME_COUNTS } from '@/lib/data/benchmarks';
 
 type Props = {
@@ -259,25 +261,131 @@ export default async function GmiPage({ params: { locale } }: Props) {
     ],
   };
 
+  const jumpLinks = [
+    { href: '#setup', label: t('jump1Quickstart') },
+    { href: '#architecture', label: t('jump2Stack') },
+    { href: '#personas', label: t('jump3Soul') },
+    { href: '#memory', label: t('jump4Memory') },
+    { href: '#sizing', label: t('jump5Sizing') },
+    { href: '#faq', label: t('jump6Faq') },
+  ] as const;
+
+  const turnLoopLabels: GmiHeroTurnLoopLabels = {
+    cardAria: t('loopCardAria'),
+    headerPrefix: t('loopHeaderPrefix'),
+    modeStripAria: t('loopModeStripAria'),
+    scrollLeft: t('onThisPageScrollLeft'),
+    scrollRight: t('onThisPageScrollRight'),
+    modeFull: t('loopModeFull'),
+    modeInbound: t('loopModeInbound'),
+    modeOutbound: t('loopModeOutbound'),
+    pauseLabel: t('loopPause'),
+    playLabel: t('loopPlay'),
+    pauseAria: t('loopPauseAria'),
+    playAria: t('loopPlayAria'),
+    svgAria: t('loopSvgAria'),
+    coreCenterTitle: t('loopCoreTitle'),
+    coreCenterSub: t('loopCoreSub'),
+    layers: {
+      channels: {
+        railLabel: t('loopL1Rail'),
+        title: t('loopL1Title'),
+        subtitle: t('loopL1Sub'),
+        effectLine: t('loopL1Effect'),
+        detailLine: t('loopL1Detail'),
+      },
+      guardrails: {
+        railLabel: t('loopL2Rail'),
+        title: t('loopL2Title'),
+        subtitle: t('loopL2Sub'),
+        effectLine: t('loopL2Effect'),
+        detailLine: t('loopL2Detail'),
+      },
+      tools: {
+        railLabel: t('loopL3Rail'),
+        title: t('loopL3Title'),
+        subtitle: t('loopL3Sub'),
+        effectLine: t('loopL3Effect'),
+        detailLine: t('loopL3Detail'),
+      },
+      agency: {
+        railLabel: t('loopL4Rail'),
+        title: t('loopL4Title'),
+        subtitle: t('loopL4Sub'),
+        effectLine: t('loopL4Effect'),
+        detailLine: t('loopL4Detail'),
+      },
+      memory: {
+        railLabel: t('loopL5Rail'),
+        title: t('loopL5Title'),
+        subtitle: t('loopL5Sub'),
+        effectLine: t('loopL5Effect'),
+        detailLine: t('loopL5Detail'),
+      },
+      soul: {
+        railLabel: t('loopL6Rail'),
+        title: t('loopL6Title'),
+        subtitle: t('loopL6Sub'),
+        effectLine: t('loopL6Effect'),
+        detailLine: t('loopL6Detail'),
+      },
+      llmCore: {
+        railLabel: t('loopL7Rail'),
+        title: t('loopL7Title'),
+        subtitle: t('loopL7Sub'),
+        effectLine: t('loopL7Effect'),
+        detailLine: t('loopL7Detail'),
+      },
+    },
+  };
+
   return (
-    <div className="min-h-screen overflow-x-clip bg-[var(--color-background-primary)] text-[var(--color-text-primary)]">
+    <div className="min-h-screen overflow-x-clip bg-[var(--color-background-primary)] pt-[52px] min-[600px]:pt-14 text-[var(--color-text-primary)]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      {/* 44px single-row capability strip directly below header */}
-      <CapabilityStrip active="gmi" />
-
-      {/* First screen: asymmetric 40/60 hero + interactive GMI Mind & Runtime Switchboard (`b3_features_gmi_dark`) */}
-      <section className="border-b border-[var(--color-border-primary)] pt-6 pb-10 lg:pt-8 lg:pb-12">
+      {/* First screen: top-aligned split hero + dedicated 7-Layer GMI Turn Loop Inspector */}
+      <section className="ao-hero-blueprint border-b border-[var(--color-border-primary)] pt-7 pb-10 lg:pt-10 lg:pb-14">
         <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,40%)_minmax(0,60%)] lg:items-center">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,43%)_minmax(0,57%)] lg:items-start lg:gap-10">
             <div className="min-w-0">
-              <h1 className="m-0 text-[30px] sm:text-[38px] lg:text-[42px] font-semibold leading-[1.12] tracking-[-0.02em] text-[var(--color-text-primary)]">
+              {/* Quiet compact in-hero section anchor jump row (with L/R carousel arrows on narrow mobile) */}
+              <HorizontalScrollStrip
+                ariaLabel={t('onThisPageAria')}
+                scrollLeftLabel={t('onThisPageScrollLeft')}
+                scrollRightLabel={t('onThisPageScrollRight')}
+                hideScrollbar
+                stepPx={180}
+                className="mb-3"
+              >
+                <nav
+                  aria-label={t('onThisPageAria')}
+                  className="flex flex-nowrap items-center gap-x-2 text-[14.5px] leading-[1.4] text-[var(--color-text-secondary)]"
+                >
+                  {jumpLinks.map((item, idx) => (
+                    <span key={item.href} className="inline-flex shrink-0 items-center gap-x-2">
+                      {idx > 0 && (
+                        <span aria-hidden="true" className="text-[var(--ao-glyph)]">
+                          ·
+                        </span>
+                      )}
+                      <a
+                        href={item.href}
+                        className="inline-flex min-h-[44px] sm:min-h-[34px] items-center whitespace-nowrap font-medium text-[var(--color-text-secondary)] transition-colors duration-[120ms] hover:text-[var(--color-text-primary)] hover:underline focus-visible:text-[var(--color-text-primary)] focus-visible:underline underline-offset-4"
+                      >
+                        {item.label}
+                      </a>
+                    </span>
+                  ))}
+                </nav>
+              </HorizontalScrollStrip>
+
+              <h1 className="m-0 text-[32px] sm:text-[40px] lg:text-[44px] font-semibold leading-[1.12] tracking-[-0.02em] text-[var(--color-text-primary)]">
                 {t('heroTitle')}
               </h1>
-              <p className="m-0 mt-3 text-[18px] leading-[1.55] text-[var(--color-text-secondary)]">
+              <p className="m-0 mt-3.5 text-[18px] leading-[1.55] text-[var(--color-text-secondary)]">
                 {t('heroLead')}
               </p>
 
@@ -286,28 +394,24 @@ export default async function GmiPage({ params: { locale } }: Props) {
                   href="#setup"
                   className="btn-primary min-h-[44px]"
                 >
-                  <span>Create your first persona</span>
+                  <span>{t('heroCtaSetup')}</span>
                   <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                 </a>
                 <a
                   href="#architecture"
                   className="btn-secondary min-h-[44px]"
                 >
-                  <span>See the architecture</span>
+                  <span>{t('heroCtaStack')}</span>
                 </a>
               </div>
 
-              <p className="m-0 mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[15px] text-[var(--color-text-secondary)]">
-                <span>SQLite or Postgres</span>
-                <span aria-hidden="true">·</span>
-                <span>Apache-2.0</span>
-                <span aria-hidden="true">·</span>
-                <span>Works with {RUNTIME_COUNTS.llmProviders} model providers</span>
+              <p className="m-0 mt-4 text-[15px] leading-[1.5] text-[var(--color-text-secondary)] tabular-nums">
+                {t('heroProofLine')}
               </p>
             </div>
 
             <div className="min-w-0">
-              <GmiArchitectureSwitchboard defaultNode="memory" />
+              <GmiHeroTurnLoop defaultLayer="memory" labels={turnLoopLabels} />
             </div>
           </div>
         </div>
@@ -352,7 +456,7 @@ export default async function GmiPage({ params: { locale } }: Props) {
             {t('archLead')}
           </p>
 
-          <GmiInteractiveArchitectureSvg initialLayer="personality" showLayerCards />
+          <GmiInteractiveArchitectureSvg initialLayer="memory" showLayerCards hideDiagram />
         </div>
       </section>
 

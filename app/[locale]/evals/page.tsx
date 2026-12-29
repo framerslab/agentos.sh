@@ -16,7 +16,6 @@ import type { Locale } from '../../../i18n';
 import { canonical } from '@/lib/seo/canonical';
 import { hreflangAlternates } from '@/lib/seo/hreflang';
 import { CrossLibraryLiftsBanner } from '@/components/anti-gaslighting/CrossLibraryLiftsBanner';
-import { CapabilityStrip } from '@/components/CapabilityStrip';
 import { MultiAxisComparisonChart } from '@/components/evals/MultiAxisComparisonChart';
 import { HomeBottomInstallRow } from '@/components/sections/HomeBottomInstallRow';
 import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip';
@@ -2171,13 +2170,11 @@ export default async function EvalsPage({ params: { locale } }: Props) {
   );
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-[var(--color-background-primary)] text-[var(--color-text-primary)]">
+    <div className="min-h-screen overflow-x-clip bg-[var(--color-background-primary)] pt-[52px] min-[600px]:pt-14 text-[var(--color-text-primary)]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
-
-      <CapabilityStrip active="evals" />
 
       {/* Hero */}
       <section className="border-b border-[var(--color-border-primary)] pt-12 pb-12 sm:pt-16 sm:pb-14">

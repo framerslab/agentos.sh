@@ -314,9 +314,11 @@ function leaderPathForLayer(layer: GmiLayerSpec): { path: string; anchorX: numbe
 export function GmiInteractiveArchitectureSvg({
   initialLayer = 'memory',
   showLayerCards = false,
+  hideDiagram = false,
 }: {
   initialLayer?: GmiLayerId;
   showLayerCards?: boolean;
+  hideDiagram?: boolean;
 }) {
   const tGmi = useTranslations('gmiSection');
   const uid = useId().replace(/:/g, '');
@@ -408,7 +410,51 @@ export function GmiInteractiveArchitectureSvg({
 
   return (
     <div className="mt-8">
-      <div className="overflow-hidden rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] shadow-2xl">
+      {hideDiagram && showLayerCards && (
+        <div className="mb-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+          {GMI_LAYERS.map((layer) => {
+            const Icon = layer.icon;
+            const isActive = layer.id === activeId;
+            return (
+              <button
+                key={`top-card-${layer.id}`}
+                type="button"
+                onClick={() => setActiveId(layer.id)}
+                aria-pressed={isActive}
+                className={`flex min-h-[52px] flex-col items-start justify-between rounded-xl border p-3.5 text-left transition-colors cursor-pointer ${
+                  isActive
+                    ? 'border-[var(--color-accent-primary)] bg-[var(--color-background-primary)] shadow-xs'
+                    : 'border-[var(--color-border-primary)] bg-[var(--color-background-primary)] hover:border-[var(--ao-edge)]'
+                }`}
+              >
+                <span className="flex items-center gap-2.5">
+                  <span
+                    className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border"
+                    style={{
+                      backgroundColor: layer.accentSoft,
+                      borderColor: layer.accent,
+                      color: 'var(--color-text-primary)',
+                    }}
+                    aria-hidden="true"
+                  >
+                    <Icon className="h-4 w-4" />
+                  </span>
+                  <span className="text-[15px] font-semibold text-[var(--color-text-primary)]">
+                    0{layer.order} · {localizedName(layer)}
+                  </span>
+                </span>
+                <span className="mt-1.5 text-[14px] leading-[1.4] text-[var(--color-text-secondary)]">
+                  {layer.tagline}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      <div className="overflow-hidden rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-card)] shadow-sm">
+        {!hideDiagram && (
+        <>
         {/* Compact single-row interactive control bar */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#070c1b] px-4 py-3 text-slate-200 sm:px-5">
           <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto" role="group" aria-label="Turn signal flow mode">
@@ -911,6 +957,8 @@ export function GmiInteractiveArchitectureSvg({
               Click any concentric ring or numbered node (or press Tab and arrow keys) to lock the inspector and jump straight to its docs.
             </p>
           </div>
+          </>
+          )}
 
           {/* 2-Column Live Feature & Documentation Reference Inspector */}
           <div className="grid grid-cols-1 gap-6 p-5 sm:p-6 md:min-h-[420px] md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] bg-[var(--color-background-card)]">
@@ -956,11 +1004,11 @@ export function GmiInteractiveArchitectureSvg({
                 </p>
 
                 {/* Config / API Hook */}
-                <div className="mt-4 rounded-xl border border-[var(--color-border-subtle)] bg-[#080d1c] px-3.5 py-2.5">
-                  <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                <div className="mt-4 rounded-xl border border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)] px-3.5 py-2.5">
+                  <div className="text-[14px] font-semibold text-[var(--color-text-secondary)]">
                     Runtime Hook / API Surface
                   </div>
-                  <code className="mt-1 block overflow-x-auto font-mono text-[13px] text-cyan-200 whitespace-nowrap">
+                  <code className="mt-1 block overflow-x-auto font-mono text-[14px] text-[var(--color-text-primary)] whitespace-nowrap">
                     {activeLayer.configHook}
                   </code>
                 </div>
@@ -1024,7 +1072,7 @@ export function GmiInteractiveArchitectureSvg({
       </div>
 
       {/* Optional synchronized clickable 7-layer index cards (keeps all layers indexable & clickable) */}
-      {showLayerCards && (
+      {showLayerCards && !hideDiagram && (
         <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {GMI_LAYERS.map((layer) => {
             const Icon = layer.icon;
