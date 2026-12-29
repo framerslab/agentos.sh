@@ -110,7 +110,7 @@ describe('guardsPage i18n parity, hygiene, and browser Tier-0 streaming engine',
     expect(catalogJson.eligibility_policy.applies_to).toBe('packages');
     expect(catalogJson.eligibility_policy.conformance_vectors_required).toBe(42);
     expect(catalogJson.complementary_tools_policy.applies_to).toBe('complementary_tools');
-    expect(catalogJson.packages).toHaveLength(9);
+    expect(catalogJson.packages).toHaveLength(12);
     for (const pkg of catalogJson.packages) {
       expect(pkg.open_source).toBe(true);
       expect(pkg.requires_signup).toBe(false);
@@ -167,6 +167,12 @@ describe('guardsPage i18n parity, hygiene, and browser Tier-0 streaming engine',
     expect(headersRaw).not.toContain('posthog.com');
     expect(indexHtmlRaw).toContain('id="cmd-tab-pip"');
     expect(indexHtmlRaw).toContain('data-init-cmd="pip install guards-md"');
+    expect(indexHtmlRaw).toContain('id="cmd-tab-go"');
+    expect(indexHtmlRaw).toContain('data-init-cmd="go get guards.md@v1.2.0"');
+    expect(indexHtmlRaw).toContain('id="cmd-tab-cargo"');
+    expect(indexHtmlRaw).toContain('id="cmd-tab-jvm"');
+    const workerRaw = readFileSync(path.join(rootDir, 'sites/guards-md/_worker.js'), 'utf8');
+    expect(workerRaw).toContain('<meta name="go-import" content="guards.md git https://github.com/framerslab/guards.md" />');
     const aboutHtmlRaw = readFileSync(path.join(rootDir, 'sites/guards-md/about/index.html'), 'utf8');
     expect(aboutHtmlRaw).not.toContain('Brand mark and assets');
     expect(aboutHtmlRaw).not.toContain('brand-showcase');
