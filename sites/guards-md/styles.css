@@ -115,6 +115,21 @@ pre {
   margin-top: 0;
 }
 
+.prose :not(pre) > code,
+.prose-muted :not(pre) > code,
+.plain-list :not(pre) > code,
+.hero-note :not(pre) > code,
+.prose a,
+.prose-muted a,
+.plain-list a,
+.hero-note a {
+  overflow-wrap: anywhere;
+}
+
+.hero-grid > * {
+  min-width: 0;
+}
+
 /* ---------------- Sleek Single-Row Open-Protocol Header ---------------- */
 
 .site-header {
@@ -367,6 +382,8 @@ h1 {
 
 .cmd-tabs {
   display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
   flex-wrap: nowrap;
   align-items: center;
   gap: 14px;
@@ -380,6 +397,7 @@ h1 {
 }
 
 .cmd-tab {
+  flex-shrink: 0;
   min-width: 36px;
   min-height: 32px;
   padding: 2px 0;
@@ -416,6 +434,7 @@ h1 {
 
 .cmd-line {
   display: flex;
+  flex: 1 1 auto;
   align-items: center;
   gap: 10px;
   padding: 10px 14px;
@@ -424,6 +443,16 @@ h1 {
   line-height: 1.45;
   color: var(--text);
   min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.cmd-line::-webkit-scrollbar {
+  display: none;
+}
+
+#init-cmd-text {
+  white-space: nowrap;
 }
 
 .cmd-prompt {
@@ -804,6 +833,7 @@ h3 {
 }
 
 .u-tab {
+  flex-shrink: 0;
   min-height: 42px;
   padding: 8px 0;
   border: 0;
@@ -1104,7 +1134,7 @@ h3 {
   .hero-grid,
   .two-col,
   .diff-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .hero-grid {
@@ -1184,6 +1214,13 @@ h3 {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
+  }
+
+  .action-bar .plain-btn {
+    white-space: normal;
+    text-align: center;
+    line-height: 1.25;
+    padding: 6px 10px;
   }
 
   .action-bar > :last-child:nth-child(odd) {
