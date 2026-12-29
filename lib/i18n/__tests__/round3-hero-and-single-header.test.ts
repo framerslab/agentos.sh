@@ -139,7 +139,8 @@ describe('single-header navigation, distinct hero diagrams, and 8-locale parity'
     expect(gmiPageSrc).toContain('hideDiagram');
     expect(gmiLoopSrc).toContain("id: 'channels'");
     expect(gmiLoopSrc).toContain("id: 'llmCore'");
-    expect(gmiLoopSrc).not.toContain('isActive ||');
+    expect(gmiLoopSrc).toContain("(flowMode === 'inbound' && isInboundLayer)");
+    expect(gmiLoopSrc).toContain("(flowMode === 'outbound' && !isInboundLayer)");
 
     // 3. /features/ uses fr split tracks, top alignment, and keeps GmiArchitectureSwitchboard exclusive to /features/
     expect(featuresPageSrc).toContain('lg:items-start');
