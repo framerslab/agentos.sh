@@ -857,6 +857,41 @@
     );
   }
 
+  /* Subtle 48x48 radial blueprint coordinate grid behind split heroes (nano_r3 + c1 graft) */
+  .ao-hero-blueprint {
+    position: relative;
+    isolation: isolate;
+  }
+  .ao-hero-blueprint::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, rgba(46, 26, 138, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(46, 26, 138, 0.045) 1px, transparent 1px);
+    background-size: 48px 48px;
+    -webkit-mask-image: radial-gradient(ellipse 82% 76% at 56% 45%, #000 28%, transparent 90%);
+    mask-image: radial-gradient(ellipse 82% 76% at 56% 45%, #000 28%, transparent 90%);
+  }
+  .dark .ao-hero-blueprint::before {
+    background-image:
+      linear-gradient(to right, rgba(148, 168, 224, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148, 168, 224, 0.045) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+
+  /* High-contrast active pathway / loop mode pill (#03131a on #38ebff dark; #ffffff on #4635c7 light) */
+  .ao-pathway-pill-active {
+    background-color: #4635c7;
+    color: #ffffff;
+  }
+  .dark .ao-pathway-pill-active {
+    background-color: #38ebff;
+    color: #03131a;
+  }
+
   /* Scroll targets need margin for fixed header */
   [id] {
     scroll-margin-top: 80px;

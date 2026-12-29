@@ -6,7 +6,6 @@ import { ArrowRight, ExternalLink } from 'lucide-react';
 import type { Locale } from '../../../i18n';
 import { canonical } from '@/lib/seo/canonical';
 import { hreflangAlternates } from '@/lib/seo/hreflang';
-import { CapabilityStrip } from '@/components/CapabilityStrip';
 import { CodeSnippet } from '@/components/ui/CodeSnippet';
 import { HomeBottomInstallRow } from '@/components/sections/HomeBottomInstallRow';
 import { GmiArchitectureSwitchboard } from '@/components/visuals/GmiArchitectureSwitchboard';
@@ -231,7 +230,7 @@ export default async function FeaturesPage({ params: { locale } }: Props) {
   ] as const;
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-[var(--color-background-primary)] text-[var(--color-text-primary)]">
+    <div className="min-h-screen overflow-x-clip bg-[var(--color-background-primary)] pt-[52px] min-[600px]:pt-14 text-[var(--color-text-primary)]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -246,15 +245,12 @@ export default async function FeaturesPage({ params: { locale } }: Props) {
         }}
       />
 
-      {/* 44px single-row capability strip directly below header */}
-      <CapabilityStrip active="features" />
-
-      {/* First screen: asymmetric 40/60 hero + interactive GMI Mind & Runtime Switchboard (`b3_features_gmi_dark`) */}
-      <section className="border-b border-[var(--color-border-primary)] pt-6 pb-10 lg:pt-8 lg:pb-12">
+      {/* First screen: asymmetric 40/60 hero + interactive GMI Mind & Runtime Switchboard */}
+      <section className="ao-hero-blueprint border-b border-[var(--color-border-primary)] pt-7 pb-10 lg:pt-10 lg:pb-14">
         <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,40%)_minmax(0,60%)] lg:items-center">
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,40fr)_minmax(0,60fr)] lg:items-start">
             <div className="min-w-0">
-              <h1 className="m-0 text-[30px] sm:text-[38px] lg:text-[42px] font-semibold leading-[1.12] tracking-[-0.02em] text-[var(--color-text-primary)]">
+              <h1 className="m-0 text-[32px] sm:text-[40px] lg:text-[44px] font-semibold leading-[1.12] tracking-[-0.02em] text-[var(--color-text-primary)]">
                 {t('heroTitle')}
               </h1>
               <p className="m-0 mt-3 text-[18px] leading-[1.55] text-[var(--color-text-secondary)]">

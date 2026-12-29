@@ -21,7 +21,6 @@ import {
 import { CrossLibraryLiftsBanner } from '@/components/anti-gaslighting/CrossLibraryLiftsBanner';
 import { DropIntoYourStackTabs } from '@/components/anti-gaslighting/DropIntoYourStackTabs';
 import { WritebackReplayVisual } from '@/components/blog/interactive/WritebackReplayVisual';
-import { CapabilityStrip } from '@/components/CapabilityStrip';
 import { HomeBottomInstallRow } from '@/components/sections/HomeBottomInstallRow';
 import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip';
 
@@ -539,13 +538,11 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
   };
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-[var(--color-background-primary)] text-[var(--color-text-primary)]">
+    <div className="min-h-screen overflow-x-clip bg-[var(--color-background-primary)] pt-[52px] min-[600px]:pt-14 text-[var(--color-text-primary)]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
-
-      <CapabilityStrip active="anti-gaslighting" />
 
       {/* Hero: Two-Column Workbench + Unboxed 3-Column Hairline Proof Ribbon */}
       <section className="border-b border-[var(--color-border-primary)] pt-8 pb-10 sm:pt-10 sm:pb-12">

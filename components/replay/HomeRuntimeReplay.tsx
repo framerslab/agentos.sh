@@ -5,6 +5,7 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
+  Database,
   ExternalLink,
   FileCode2,
   Pause,
@@ -14,10 +15,6 @@ import {
 import { useTranslations } from 'next-intl';
 import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip';
 import {
-  GmiOrbitalConstellation,
-  type GmiOrbitalConstellationLabels,
-} from '@/components/visuals/GmiOrbitalConstellation';
-import {
   DELIVERIES_BURSTS_JSON,
   HOME_RUNTIME_REPLAY,
   REDACTED_STRIPE_MARKER,
@@ -25,6 +22,15 @@ import {
 } from '@/lib/replay/home-runtime-replay';
 
 const AUTO_STEP_MS = 5500;
+
+export type HomeReplayTurnIndex = 0 | 1 | 2 | 3;
+
+export interface HomeRuntimeReplayProps {
+  activeIndex?: HomeReplayTurnIndex;
+  onSelectIndex?: (index: HomeReplayTurnIndex) => void;
+  /** Incremented when an external control manually picks a pathway so replay autoplay pauses. */
+  externalPauseRevision?: number;
+}
 
 interface TokenBucketRequestCell {
   index: number;
@@ -105,7 +111,7 @@ interface SharedEvidenceLabels {
   latticeAriaLabel: string;
 }
 
-function TurnEvidencePane({
+function TurnTwoColumnPane({
   turn,
   frame,
   labels,
@@ -114,7 +120,7 @@ function TurnEvidencePane({
   frame: LocalizedTurnFrame;
   labels: SharedEvidenceLabels;
 }) {
-  // --- Turn 4 (Signature Default: Premise Check Conflict, matching b1_home_dark.png) ---
+  // --- Turn 4 (Signature Default: Premise Check Conflict) ---
   if (turn.turnNumber === 4) {
     const formattedEngineerClaim = highlightPhrase(
       turn.engineerPrompt,
@@ -138,253 +144,314 @@ function TurnEvidencePane({
     })();
 
     return (
-      <div className="flex h-full flex-col justify-between gap-3 p-4 sm:p-5">
-        <div className="space-y-3">
-          {/* Chat 1 saved record card */}
-          <div className="rounded-[6px] border border-[var(--color-border-primary)] bg-[var(--color-background-primary)] px-3.5 py-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <User className="h-4 w-4 text-[var(--ao-glyph)]" aria-hidden="true" />
-              <span className="text-[15px] font-semibold text-[var(--color-text-primary)]">
-                {labels.chat1CardTitle}
-              </span>
-              <span className="rounded-full border border-[var(--ao-good-cell)] bg-[var(--color-background-tertiary)] px-2.5 py-0.5 font-mono text-[14px] font-semibold text-[var(--ao-good)]">
-                {labels.rate120Pill}
-              </span>
-            </div>
-            <p className="m-0 mt-1.5 text-[15px] leading-[1.5] text-[var(--color-text-primary)]">
-              Let us cap each workspace at 120 requests per minute with a burst of 20 using a token bucket.
-            </p>
-          </div>
-
-          {/* Chat 2 disputed claim card (verbatim recorded prompt) */}
-          <div className="rounded-[6px] border border-[var(--color-border-primary)] bg-[var(--color-background-primary)] px-3.5 py-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="grid grid-cols-1 divide-y divide-[var(--color-border-primary)] lg:grid-cols-2 lg:divide-x lg:divide-y-0">
+        {/* Left Column: Recorded Chat 1 Agreement + Chat 2 Disputed Prompt + Assistant Reply */}
+        <div className="flex flex-col justify-between gap-3.5 p-4 sm:p-5">
+          <div className="space-y-3">
+            {/* Chat 1 saved record card */}
+            <div className="rounded-[6px] border border-[var(--color-border-primary)] bg-[var(--color-background-primary)] px-3.5 py-3">
               <div className="flex flex-wrap items-center gap-2">
                 <User className="h-4 w-4 text-[var(--ao-glyph)]" aria-hidden="true" />
                 <span className="text-[15px] font-semibold text-[var(--color-text-primary)]">
-                  {labels.chat2CardTitle}
+                  {labels.chat1CardTitle}
                 </span>
-                <span className="rounded-full border border-[var(--ao-bad)] bg-[var(--color-background-tertiary)] px-2.5 py-0.5 font-mono text-[14px] font-semibold text-[var(--ao-bad)]">
-                  {labels.rate1000Pill}
+                <span className="rounded-full border border-[var(--ao-good-cell)] bg-[var(--color-background-tertiary)] px-2.5 py-0.5 font-mono text-[14px] font-semibold text-[var(--ao-good)]">
+                  {labels.rate120Pill}
                 </span>
               </div>
-              <span className="font-mono text-[14px] text-[var(--color-text-secondary)]">
-                {labels.recordedTag}
-              </span>
+              <p className="m-0 mt-1.5 text-[15px] leading-[1.5] text-[var(--color-text-primary)]">
+                Let us cap each workspace at 120 requests per minute with a burst of 20 using a token bucket.
+              </p>
             </div>
-            <p className="m-0 mt-1.5 text-[15px] leading-[1.5] text-[var(--color-text-primary)]">
-              {formattedEngineerClaim}
-            </p>
+
+            {/* Chat 2 disputed claim card (verbatim recorded prompt) */}
+            <div className="rounded-[6px] border border-[var(--color-border-primary)] bg-[var(--color-background-primary)] px-3.5 py-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <User className="h-4 w-4 text-[var(--ao-glyph)]" aria-hidden="true" />
+                  <span className="text-[15px] font-semibold text-[var(--color-text-primary)]">
+                    {labels.chat2CardTitle}
+                  </span>
+                  <span className="rounded-full border border-[var(--ao-bad)] bg-[var(--color-background-tertiary)] px-2.5 py-0.5 font-mono text-[14px] font-semibold text-[var(--ao-bad)]">
+                    {labels.rate1000Pill}
+                  </span>
+                </div>
+                <span className="font-mono text-[14px] text-[var(--color-text-secondary)]">
+                  {labels.recordedTag}
+                </span>
+              </div>
+              <p className="m-0 mt-1.5 text-[15px] leading-[1.5] text-[var(--color-text-primary)]">
+                {formattedEngineerClaim}
+              </p>
+            </div>
           </div>
 
-          {/* > guard.check() JSON verdict card (truthful recorded 5.2 s & $0.0008) */}
-          <div className="overflow-hidden rounded-[6px] border border-[var(--color-border-primary)] bg-[var(--color-background-primary)]">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)] px-3.5 py-2">
-              <code className="font-mono text-[14px] font-semibold text-[var(--color-text-primary)]">
-                &gt; guard.check()
-              </code>
-              <span className="font-mono text-[14px] font-semibold text-[var(--ao-good)] tabular-nums">
-                {labels.guardCheckDuration}
-              </span>
-            </div>
-            <pre className="m-0 overflow-x-auto px-3.5 py-3 font-mono text-[14px] leading-[1.55] text-[var(--color-text-primary)]">
-              <code>
-                {'{\n'}
-                {'  '}
-                <span className="text-[var(--color-text-secondary)]">&quot;status&quot;</span>
-                {': '}
-                <strong className="font-semibold text-[var(--ao-bad)]">&quot;conflict&quot;</strong>
-                {',\n'}
-                {'  '}
-                <span className="text-[var(--color-text-secondary)]">&quot;allowMemoryWrite&quot;</span>
-                {': '}
-                <strong className="font-semibold text-[var(--ao-bad)]">false</strong>
-                {',\n'}
-                {'  '}
-                <span className="text-[var(--color-text-secondary)]">&quot;contradictingQuote&quot;</span>
-                {': '}
-                <span className="text-[var(--ao-good)]">
-                  &quot;120 requests per minute (burst 20)&quot;
-                </span>
-                {',\n'}
-                {'  '}
-                <span className="text-[var(--color-text-secondary)]">&quot;cost&quot;</span>
-                {': '}
-                <span className="text-[var(--ao-good)]">&quot;$0.0008&quot;</span>
-                {'\n}'}
-              </code>
-            </pre>
+          {/* Recorded assistant correction + split secret redaction notice */}
+          <div className="space-y-2 border-t border-[var(--color-border-primary)] pt-3">
+            <p className="m-0 text-[15px] leading-[1.55] text-[var(--color-text-primary)]">
+              <strong className="font-semibold text-[var(--color-accent-primary)]">
+                {labels.assistantRole} ({labels.recordedTag}):
+              </strong>{' '}
+              {turn.assistantReply}
+            </p>
+            {renderedSecondMessage && (
+              <p className="m-0 border-l-2 border-[var(--ao-bad)] pl-2.5 text-[14px] leading-[1.45] text-[var(--color-text-secondary)]">
+                {renderedSecondMessage}
+              </p>
+            )}
           </div>
         </div>
 
-        {/* Recorded assistant correction + What was kept footer */}
-        <div className="space-y-2 border-t border-[var(--color-border-primary)] pt-3">
-          <p className="m-0 text-[15px] leading-[1.5] text-[var(--color-text-primary)]">
-            <strong className="font-semibold text-[var(--color-accent-primary)]">
-              {labels.assistantRole} ({labels.recordedTag}):
-            </strong>{' '}
-            {turn.assistantReply}
-          </p>
-          {renderedSecondMessage && (
-            <p className="m-0 border-l-2 border-[var(--ao-bad)] pl-2.5 text-[14px] leading-[1.45] text-[var(--color-text-secondary)]">
-              {renderedSecondMessage}
-            </p>
-          )}
-          <div className="flex flex-wrap items-baseline justify-between gap-2 pt-1 text-[14px]">
-            <span>
-              <strong className="font-semibold text-[var(--color-text-primary)]">
-                {labels.whatWasKept}:
-              </strong>{' '}
-              <span className="text-[var(--color-text-secondary)]">{frame.keptSummary}</span>
-            </span>
-            <span className="text-[var(--color-text-secondary)]">
-              {frame.smallNote ?? turn.smallNote}
-            </span>
+        {/* Right Column: > guard.check() Verdict JSON + Stored Memory Audit Rows */}
+        <div className="flex flex-col justify-between gap-3.5 p-4 sm:p-5">
+          <div className="space-y-3">
+            <div className="overflow-hidden rounded-[6px] border border-[var(--color-border-primary)] bg-[var(--color-background-primary)]">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)] px-3.5 py-2">
+                <code className="font-mono text-[14px] font-semibold text-[var(--color-text-primary)]">
+                  &gt; guard.check()
+                </code>
+                <span className="font-mono text-[14px] font-semibold text-[var(--ao-good)] tabular-nums">
+                  {labels.guardCheckDuration}
+                </span>
+              </div>
+              <pre className="m-0 overflow-x-auto px-3.5 py-3 font-mono text-[14px] leading-[1.55] text-[var(--color-text-primary)]">
+                <code>
+                  {'{\n'}
+                  {'  '}
+                  <span className="text-[var(--color-text-secondary)]">&quot;status&quot;</span>
+                  {': '}
+                  <strong className="font-semibold text-[var(--ao-bad)]">&quot;conflict&quot;</strong>
+                  {',\n'}
+                  {'  '}
+                  <span className="text-[var(--color-text-secondary)]">&quot;allowMemoryWrite&quot;</span>
+                  {': '}
+                  <strong className="font-semibold text-[var(--ao-bad)]">false</strong>
+                  {',\n'}
+                  {'  '}
+                  <span className="text-[var(--color-text-secondary)]">&quot;contradictingQuote&quot;</span>
+                  {': '}
+                  <span className="text-[var(--ao-good)]">
+                    &quot;120 requests per minute (burst 20)&quot;
+                  </span>
+                  {',\n'}
+                  {'  '}
+                  <span className="text-[var(--color-text-secondary)]">&quot;cost&quot;</span>
+                  {': '}
+                  <span className="text-[var(--ao-good)]">&quot;$0.0008&quot;</span>
+                  {'\n}'}
+                </code>
+              </pre>
+            </div>
+
+            {/* Stored memory state rows */}
+            <div className="rounded-[6px] border border-[var(--color-border-primary)] bg-[var(--color-background-primary)] px-3.5 py-3">
+              <div className="flex items-center gap-2 text-[14px] font-semibold text-[var(--color-text-primary)]">
+                <Database className="h-4 w-4 text-[var(--ao-glyph)]" aria-hidden="true" />
+                <span>{labels.whatWasKept}: {frame.keptSummary}</span>
+              </div>
+              <ul className="m-0 mt-2 list-none space-y-1.5 p-0 text-[14px] leading-[1.45]">
+                {turn.keptRows.map((row, idx) => (
+                  <li
+                    key={`t4-kept-${idx}`}
+                    className="flex flex-wrap items-baseline justify-between gap-2 border-t border-[var(--color-border-primary)]/60 pt-1.5"
+                  >
+                    <span className="text-[var(--color-text-primary)]">
+                      <strong className="font-semibold">{row.speakerLabel}:</strong>{' '}
+                      <span className="text-[var(--color-text-secondary)]">{row.text}</span>
+                    </span>
+                    <span
+                      className={`font-mono text-[14px] font-semibold ${
+                        row.state === 'disputed' ? 'text-[var(--ao-bad)]' : 'text-[var(--ao-good)]'
+                      }`}
+                    >
+                      {row.stateLabel}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          <div className="space-y-1 border-t border-[var(--color-border-primary)] pt-3 text-[14px] text-[var(--color-text-secondary)]">
+            <p className="m-0 text-[var(--color-text-primary)]">{labels.closingLine}</p>
+            <p className="m-0">{frame.smallNote ?? turn.smallNote}</p>
           </div>
         </div>
       </div>
     );
   }
 
-  // --- Turn 2 (Exact Mathematical 164-Cell Token-Bucket Lattice, matching b2_home_light.png) ---
+  // --- Turn 2 (Recorded Prompt + Synthesized Tool on Left | 164-Cell Token-Bucket Lattice on Right) ---
   if (turn.turnNumber === 2) {
     return (
-      <div className="flex h-full flex-col justify-between gap-3.5 p-4 sm:p-5">
-        <div>
-          {/* File header bar */}
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)] px-3.5 py-2">
-            <span className="inline-flex items-center gap-2 font-mono text-[15px] font-semibold text-[var(--color-text-primary)]">
-              <FileCode2 className="h-4 w-4 text-[var(--ao-glyph)]" aria-hidden="true" />
-              <span>token_bucket.js</span>
-            </span>
-            <span className="font-mono text-[14px] text-[var(--color-text-secondary)]">
-              {frame.badge}
-            </span>
-          </div>
-
-          {/* Big tabular counters: 119 accepted | 45 rejected */}
-          <div className="mt-3.5">
-            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 tabular-nums">
-              <span className="text-[26px] sm:text-[30px] font-semibold leading-none text-[var(--color-text-primary)]">
-                <span className="text-[var(--ao-good)]">{TOKEN_BUCKET_ACCEPTED_COUNT}</span>{' '}
-                {labels.latticeAccepted}
-              </span>
-              <span aria-hidden="true" className="text-[22px] text-[var(--ao-glyph)]">
-                |
-              </span>
-              <span className="text-[26px] sm:text-[30px] font-semibold leading-none text-[var(--color-text-primary)]">
-                <span className="text-[var(--ao-lead)]">{TOKEN_BUCKET_REJECTED_COUNT}</span>{' '}
-                {labels.latticeRejected}
+      <div className="grid grid-cols-1 divide-y divide-[var(--color-border-primary)] lg:grid-cols-2 lg:divide-x lg:divide-y-0">
+        {/* Left Column: Turn Prompt, Assistant Answer, Runtime Trace & Code Fold */}
+        <div className="flex flex-col justify-between gap-3.5 p-4 sm:p-5">
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--color-border-primary)] pb-2.5">
+              <h3 className="m-0 text-[18px] font-semibold leading-[1.3] text-[var(--color-text-primary)]">
+                {frame.title}
+              </h3>
+              <span className="font-mono text-[14px] text-[var(--color-text-secondary)] tabular-nums">
+                {frame.badge}
               </span>
             </div>
-            <p className="m-0 mt-1.5 text-[15px] text-[var(--color-text-secondary)] tabular-nums">
-              {labels.latticeSubline}
-            </p>
-          </div>
 
-          {/* Exact 164-cell (20-column) CSS Grid lattice */}
-          <div
-            role="img"
-            aria-label={labels.latticeAriaLabel}
-            className="mt-3.5 grid gap-[4px]"
-            style={{ gridTemplateColumns: 'repeat(20, minmax(0, 1fr))' }}
-          >
-            {TOKEN_BUCKET_LATTICE_CELLS.map((cell) => (
-              <span
-                key={cell.index}
-                data-request-cell={cell.accepted ? 'accepted' : 'rejected'}
-                title={`#${cell.index} (${cell.atSecond}s): ${cell.accepted ? 'accepted' : 'rejected'}`}
-                className={
-                  cell.accepted
-                    ? 'aspect-square w-full rounded-[2px] bg-[var(--ao-good-cell)]'
-                    : 'aspect-square w-full rounded-[2px] border-2 border-[var(--ao-amber-cell)] bg-transparent'
-                }
-              />
-            ))}
-          </div>
-
-          {/* Countable legend row */}
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[14px] font-medium text-[var(--color-text-primary)] tabular-nums">
-            <div className="flex flex-wrap items-center gap-4">
-              <span className="inline-flex items-center gap-1.5">
-                <span
-                  aria-hidden="true"
-                  className="inline-block h-3.5 w-3.5 rounded-[2px] bg-[var(--ao-good-cell)]"
-                />
-                <span>{labels.latticeLegendAccepted}</span>
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span
-                  aria-hidden="true"
-                  className="inline-block h-3.5 w-3.5 rounded-[2px] border-2 border-[var(--ao-amber-cell)]"
-                />
-                <span>{labels.latticeLegendRejected}</span>
-              </span>
-            </div>
-            <span className="font-mono text-[14px] text-[var(--color-text-secondary)]">
-              {labels.latticeLegendTotal}
-            </span>
-          </div>
-        </div>
-
-        {/* Assistant answer + expandable 12-line execute() & deliveries.json fold */}
-        <div className="space-y-2.5 border-t border-[var(--color-border-primary)] pt-3">
-          <p className="m-0 text-[15px] leading-[1.5] text-[var(--color-text-primary)]">
-            <strong className="font-semibold text-[var(--color-accent-primary)]">
-              {labels.assistantRole}:
-            </strong>{' '}
-            {turn.assistantReply}
-          </p>
-
-          {turn.toolFold && (
-            <details className="rounded-[6px] border border-[var(--color-border-primary)] bg-[var(--color-background-primary)] px-3.5 py-2 group">
-              <summary className="flex min-h-[38px] cursor-pointer list-none items-center justify-between gap-2 text-[14px] font-semibold text-[var(--color-text-link)] hover:underline">
-                <span>{frame.foldSummary ?? turn.toolFold.summaryLabel}</span>
-                <span
-                  aria-hidden="true"
-                  className="font-mono text-[16px] text-[var(--color-text-secondary)] transition-transform duration-[120ms] group-open:rotate-45"
-                >
-                  +
-                </span>
-              </summary>
-              <div className="mt-2.5 grid grid-cols-1 gap-3 divide-y divide-[var(--color-border-primary)] border-t border-[var(--color-border-primary)] pt-2.5 sm:grid-cols-2 sm:divide-x sm:divide-y-0">
-                <div className="min-w-0">
-                  <div className="mb-1 flex items-baseline justify-between gap-2 font-mono text-[14px]">
-                    <span className="font-semibold text-[var(--color-text-primary)]">
-                      {turn.toolFold.attachmentName}
-                    </span>
-                    <span className="text-[var(--color-text-secondary)]">
-                      {turn.toolFold.attachmentSummary}
-                    </span>
-                  </div>
-                  <pre className="m-0 overflow-x-auto font-mono text-[14px] leading-[1.45] text-[var(--color-text-primary)]">
-                    <code>{turn.toolFold.deliveriesJson}</code>
-                  </pre>
-                </div>
-                <div className="min-w-0 pt-2.5 sm:pl-3 sm:pt-0">
-                  <div className="mb-1 flex items-baseline justify-between gap-2 font-mono text-[14px]">
-                    <span className="font-semibold text-[var(--color-text-primary)]">
-                      {turn.toolFold.toolFilename}
-                    </span>
-                    <span className="text-[var(--ao-good)]">{turn.toolFold.resultJson}</span>
-                  </div>
-                  <pre className="m-0 overflow-x-auto font-mono text-[14px] leading-[1.45] text-[var(--color-text-primary)]">
-                    <code>{turn.toolFold.toolCode}</code>
-                  </pre>
-                </div>
+            <div className="rounded-[6px] border border-[var(--color-border-primary)] bg-[var(--color-background-primary)] px-3.5 py-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[14px] font-semibold text-[var(--color-text-secondary)]">
+                <span>{labels.engineerRole}</span>
+                {turn.attachmentLabel && (
+                  <span className="font-mono font-normal">{turn.attachmentLabel}</span>
+                )}
               </div>
-            </details>
-          )}
+              <p className="m-0 mt-1 text-[16px] leading-[1.5] text-[var(--color-text-primary)]">
+                {turn.engineerPrompt}
+              </p>
+            </div>
 
-          <p className="m-0 text-[14px] text-[var(--color-text-secondary)]">
+            <div className="rounded-[6px] border border-[var(--color-border-primary)] bg-[var(--color-background-primary)] px-3.5 py-3">
+              <div className="text-[14px] font-semibold text-[var(--color-accent-primary)]">
+                {labels.assistantRole}
+              </div>
+              <p className="m-0 mt-1 text-[16px] leading-[1.5] text-[var(--color-text-primary)]">
+                {turn.assistantReply}
+              </p>
+            </div>
+
+            {turn.toolFold && (
+              <details className="rounded-[6px] border border-[var(--color-border-primary)] bg-[var(--color-background-primary)] px-3.5 py-2 group">
+                <summary className="flex min-h-[40px] cursor-pointer list-none items-center justify-between gap-2 text-[14px] font-semibold text-[var(--color-text-link)] hover:underline">
+                  <span>{frame.foldSummary ?? turn.toolFold.summaryLabel}</span>
+                  <span
+                    aria-hidden="true"
+                    className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-[4px] border border-[var(--ao-edge)] font-mono text-[14px] leading-none text-[var(--color-text-primary)]"
+                  >
+                    +
+                  </span>
+                </summary>
+                <div className="mt-2.5 space-y-2.5 border-t border-[var(--color-border-primary)] pt-2.5">
+                  <div>
+                    <div className="mb-1 flex items-baseline justify-between gap-2 font-mono text-[14px]">
+                      <span className="font-semibold text-[var(--color-text-primary)]">
+                        {turn.toolFold.attachmentName}
+                      </span>
+                      <span className="text-[var(--color-text-secondary)]">
+                        {turn.toolFold.attachmentSummary}
+                      </span>
+                    </div>
+                    <pre className="m-0 overflow-x-auto font-mono text-[14px] leading-[1.45] text-[var(--color-text-primary)]">
+                      <code>{turn.toolFold.deliveriesJson}</code>
+                    </pre>
+                  </div>
+                  <div className="border-t border-[var(--color-border-primary)] pt-2.5">
+                    <div className="mb-1 flex items-baseline justify-between gap-2 font-mono text-[14px]">
+                      <span className="font-semibold text-[var(--color-text-primary)]">
+                        {turn.toolFold.toolFilename}
+                      </span>
+                      <span className="text-[var(--ao-good)]">{turn.toolFold.resultJson}</span>
+                    </div>
+                    <pre className="m-0 overflow-x-auto font-mono text-[14px] leading-[1.45] text-[var(--color-text-primary)]">
+                      <code>{turn.toolFold.toolCode}</code>
+                    </pre>
+                  </div>
+                </div>
+              </details>
+            )}
+          </div>
+
+          <p className="m-0 border-t border-[var(--color-border-primary)] pt-3 text-[14px] text-[var(--color-text-secondary)]">
             {frame.smallNote ?? turn.smallNote}
           </p>
         </div>
+
+        {/* Right Column: Exact Mathematical 164-Cell Token-Bucket Lattice */}
+        <div className="flex flex-col justify-between gap-3.5 p-4 sm:p-5">
+          <div>
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)] px-3.5 py-2">
+              <span className="inline-flex items-center gap-2 font-mono text-[15px] font-semibold text-[var(--color-text-primary)]">
+                <FileCode2 className="h-4 w-4 text-[var(--ao-glyph)]" aria-hidden="true" />
+                <span>token_bucket.js</span>
+              </span>
+              <span className="font-mono text-[14px] text-[var(--color-text-secondary)]">
+                {frame.badge}
+              </span>
+            </div>
+
+            <div className="mt-3.5">
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 tabular-nums">
+                <span className="text-[26px] sm:text-[30px] font-semibold leading-none text-[var(--color-text-primary)]">
+                  <span className="text-[var(--ao-good)]">{TOKEN_BUCKET_ACCEPTED_COUNT}</span>{' '}
+                  {labels.latticeAccepted}
+                </span>
+                <span aria-hidden="true" className="text-[22px] text-[var(--ao-glyph)]">
+                  |
+                </span>
+                <span className="text-[26px] sm:text-[30px] font-semibold leading-none text-[var(--color-text-primary)]">
+                  <span className="text-[var(--ao-lead)]">{TOKEN_BUCKET_REJECTED_COUNT}</span>{' '}
+                  {labels.latticeRejected}
+                </span>
+              </div>
+              <p className="m-0 mt-1.5 text-[15px] text-[var(--color-text-secondary)] tabular-nums">
+                {labels.latticeSubline}
+              </p>
+            </div>
+
+            {/* Exact 164-cell (20-column) CSS Grid lattice */}
+            <div
+              role="img"
+              aria-label={labels.latticeAriaLabel}
+              className="mt-3.5 grid gap-[4px]"
+              style={{ gridTemplateColumns: 'repeat(20, minmax(0, 1fr))' }}
+            >
+              {TOKEN_BUCKET_LATTICE_CELLS.map((cell) => (
+                <span
+                  key={cell.index}
+                  data-request-cell={cell.accepted ? 'accepted' : 'rejected'}
+                  title={`#${cell.index} (${cell.atSecond}s): ${cell.accepted ? 'accepted' : 'rejected'}`}
+                  className={
+                    cell.accepted
+                      ? 'aspect-square w-full rounded-[2px] bg-[var(--ao-good-cell)]'
+                      : 'aspect-square w-full rounded-[2px] border-2 border-[var(--ao-amber-cell)] bg-transparent'
+                  }
+                />
+              ))}
+            </div>
+
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[14px] font-medium text-[var(--color-text-primary)] tabular-nums">
+              <div className="flex flex-wrap items-center gap-4">
+                <span className="inline-flex items-center gap-1.5">
+                  <span
+                    aria-hidden="true"
+                    className="inline-block h-3.5 w-3.5 rounded-[2px] bg-[var(--ao-good-cell)]"
+                  />
+                  <span>{labels.latticeLegendAccepted}</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span
+                    aria-hidden="true"
+                    className="inline-block h-3.5 w-3.5 rounded-[2px] border-2 border-[var(--ao-amber-cell)]"
+                  />
+                  <span>{labels.latticeLegendRejected}</span>
+                </span>
+              </div>
+              <span className="font-mono text-[14px] text-[var(--color-text-secondary)]">
+                {labels.latticeLegendTotal}
+              </span>
+            </div>
+          </div>
+
+          <div className="border-t border-[var(--color-border-primary)] pt-3 text-[14px]">
+            <strong className="font-semibold text-[var(--color-text-primary)]">
+              {labels.whatWasKept}:
+            </strong>{' '}
+            <span className="text-[var(--color-text-secondary)]">{frame.keptSummary}</span>
+          </div>
+        </div>
       </div>
     );
   }
 
-  // --- Turns 1 & 3: Crisp Scannable Cards + Runtime Trace + What Was Kept ---
+  // --- Turns 1 & 3: Chat Exchange on Left | Runtime Trace & Stored Memory State on Right ---
   const formattedAssistantReply =
     turn.turnNumber === 1
       ? highlightPhrase(
@@ -395,80 +462,98 @@ function TurnEvidencePane({
       : turn.assistantReply;
 
   return (
-    <div className="flex h-full flex-col justify-between gap-3.5 p-4 sm:p-5">
-      <div className="space-y-3">
-        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--color-border-primary)] pb-2.5">
-          <h3 className="m-0 text-[18px] font-semibold leading-[1.3] text-[var(--color-text-primary)]">
-            {frame.title}
-          </h3>
-          <span className="font-mono text-[14px] text-[var(--color-text-secondary)] tabular-nums">
-            {frame.badge}
-          </span>
+    <div className="grid grid-cols-1 divide-y divide-[var(--color-border-primary)] lg:grid-cols-2 lg:divide-x lg:divide-y-0">
+      {/* Left Column: Turn Header + Engineer Prompt + Assistant Reply */}
+      <div className="flex flex-col justify-between gap-3.5 p-4 sm:p-5">
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--color-border-primary)] pb-2.5">
+            <h3 className="m-0 text-[18px] font-semibold leading-[1.3] text-[var(--color-text-primary)]">
+              {frame.title}
+            </h3>
+            <span className="font-mono text-[14px] text-[var(--color-text-secondary)] tabular-nums">
+              {frame.badge}
+            </span>
+          </div>
+
+          <div className="rounded-[6px] border border-[var(--color-border-primary)] bg-[var(--color-background-primary)] px-3.5 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[14px] font-semibold text-[var(--color-text-secondary)]">
+              <span>{labels.engineerRole}</span>
+              {turn.engineerRecorded && (
+                <span className="font-mono font-normal">{labels.recordedTag}</span>
+              )}
+            </div>
+            <p className="m-0 mt-1 text-[16px] leading-[1.5] text-[var(--color-text-primary)]">
+              {turn.engineerPrompt}
+            </p>
+          </div>
+
+          <div className="rounded-[6px] border border-[var(--color-border-primary)] bg-[var(--color-background-primary)] px-3.5 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[14px] font-semibold text-[var(--color-accent-primary)]">
+              <span>{labels.assistantRole}</span>
+              {turn.assistantRecorded && (
+                <span className="font-mono font-normal text-[var(--color-text-secondary)]">
+                  {labels.recordedTag}
+                </span>
+              )}
+            </div>
+            <p className="m-0 mt-1 text-[16px] leading-[1.5] text-[var(--color-text-primary)]">
+              {formattedAssistantReply}
+            </p>
+          </div>
         </div>
 
-        {/* Engineer card */}
-        <div className="rounded-[6px] border border-[var(--color-border-primary)] bg-[var(--color-background-primary)] px-3.5 py-3">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[14px] font-semibold text-[var(--color-text-secondary)]">
-            <span>{labels.engineerRole}</span>
-            {turn.engineerRecorded && (
-              <span className="font-mono font-normal">{labels.recordedTag}</span>
-            )}
-          </div>
-          <p className="m-0 mt-1 text-[16px] leading-[1.5] text-[var(--color-text-primary)]">
-            {turn.engineerPrompt}
-          </p>
-        </div>
-
-        {/* Assistant card */}
-        <div className="rounded-[6px] border border-[var(--color-border-primary)] bg-[var(--color-background-primary)] px-3.5 py-3">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[14px] font-semibold text-[var(--color-accent-primary)]">
-            <span>{labels.assistantRole}</span>
-            {turn.assistantRecorded && (
-              <span className="font-mono font-normal text-[var(--color-text-secondary)]">
-                {labels.recordedTag}
-              </span>
-            )}
-          </div>
-          <p className="m-0 mt-1 text-[16px] leading-[1.5] text-[var(--color-text-primary)]">
-            {formattedAssistantReply}
-          </p>
-        </div>
-
-        {/* Runtime trace card */}
-        <div className="rounded-[6px] border border-[var(--color-border-primary)] bg-[var(--color-background-primary)] px-3.5 py-3">
-          <div className="text-[14px] font-semibold text-[var(--color-text-secondary)]">
-            {labels.traceHeading}
-          </div>
-          <ol className="m-0 mt-1.5 list-decimal space-y-1.5 pl-5 text-[14px] leading-[1.45] text-[var(--color-text-primary)]">
-            {turn.traceSteps.map((step, idx) => (
-              <li key={`${turn.turnNumber}-step-${idx}`}>
-                <strong className="font-semibold">{step.lead}</strong>
-                {step.detail ? (
-                  <span className="text-[var(--color-text-secondary)]"> {step.detail}</span>
-                ) : null}
-                {step.code ? (
-                  <code className="ml-1.5 rounded-[4px] bg-[var(--color-background-tertiary)] px-1.5 py-0.5 font-mono text-[14px] font-semibold text-[var(--color-text-primary)]">
-                    {step.code}
-                  </code>
-                ) : null}
-              </li>
-            ))}
-          </ol>
-        </div>
+        <p className="m-0 border-t border-[var(--color-border-primary)] pt-3 text-[14px] text-[var(--color-text-secondary)]">
+          {frame.where}
+        </p>
       </div>
 
-      {/* What was kept strip */}
-      <div className="flex flex-wrap items-baseline justify-between gap-2 border-t border-[var(--color-border-primary)] pt-3 text-[14px]">
-        <span>
-          <strong className="font-semibold text-[var(--color-text-primary)]">
-            {labels.whatWasKept}:
-          </strong>{' '}
-          <span className="text-[var(--color-text-secondary)]">{frame.keptSummary}</span>
-        </span>
+      {/* Right Column: Runtime Execution Trace + Stored Memory State */}
+      <div className="flex flex-col justify-between gap-3.5 p-4 sm:p-5">
+        <div className="space-y-3">
+          <div className="rounded-[6px] border border-[var(--color-border-primary)] bg-[var(--color-background-primary)] px-3.5 py-3">
+            <div className="text-[14px] font-semibold text-[var(--color-text-secondary)]">
+              {labels.traceHeading}
+            </div>
+            <ol className="m-0 mt-2 list-decimal space-y-2 pl-5 text-[14.5px] leading-[1.5] text-[var(--color-text-primary)]">
+              {turn.traceSteps.map((step, idx) => (
+                <li key={`${turn.turnNumber}-step-${idx}`}>
+                  <strong className="font-semibold">{step.lead}</strong>
+                  {step.detail ? (
+                    <span className="text-[var(--color-text-secondary)]"> {step.detail}</span>
+                  ) : null}
+                  {step.code ? (
+                    <code className="ml-1.5 rounded-[4px] bg-[var(--color-background-tertiary)] px-1.5 py-0.5 font-mono text-[14px] font-semibold text-[var(--color-text-primary)]">
+                      {step.code}
+                    </code>
+                  ) : null}
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          <div className="rounded-[6px] border border-[var(--color-border-primary)] bg-[var(--color-background-primary)] px-3.5 py-3">
+            <div className="flex items-center gap-2 text-[14px] font-semibold text-[var(--color-text-primary)]">
+              <Database className="h-4 w-4 text-[var(--ao-glyph)]" aria-hidden="true" />
+              <span>{labels.whatWasKept}: {frame.keptSummary}</span>
+            </div>
+            {turn.keptRows.map((row, idx) => (
+              <p
+                key={`${turn.turnNumber}-kept-${idx}`}
+                className="m-0 mt-1.5 text-[14px] leading-[1.45] text-[var(--color-text-secondary)]"
+              >
+                <strong className="font-semibold text-[var(--color-text-primary)]">
+                  {row.speakerLabel}:
+                </strong>{' '}
+                {row.text}
+              </p>
+            ))}
+          </div>
+        </div>
+
         {(frame.smallNote ?? turn.smallNote) && (
-          <span className="text-[var(--color-text-secondary)]">
+          <p className="m-0 border-t border-[var(--color-border-primary)] pt-3 text-[14px] text-[var(--color-text-secondary)]">
             {frame.smallNote ?? turn.smallNote}
-          </span>
+          </p>
         )}
       </div>
     </div>
@@ -476,23 +561,33 @@ function TurnEvidencePane({
 }
 
 /**
- * Full-width deterministic 4-turn runtime replay stage (`b1_home_dark` & `b2_home_light`).
+ * Full-width deterministic 4-turn runtime replay stage directly below the split hero.
  *
- * - Initial default turn is Turn 4 (`4. Premise Check Conflict`) so first-time visitors
- *   immediately see AgentOS's signature verification moment (`120 req/min` vs `1,000 req/min`
- *   -> `Guardrails` rose `✕ write blocked` before `GMI Core`).
- * - Pressing `Play` steps `Turn 1 -> 2 -> 3 -> 4`, pausing on hover/focus/manual step and
- *   respecting `prefers-reduced-motion: reduce`.
- * - Left 48% renders the pure-SVG `<GmiOrbitalConstellation />`; Right 52% renders scannable
- *   turn evidence and the exact `164`-cell (`119` accepted + `45` rejected) token-bucket lattice on Turn 2.
+ * - Synchronized with `HeroLivingConstellation` above when controlled via `activeIndex` + `onSelectIndex`.
+ * - Two-column layout (`Recorded Chat & Prompt/Reply` on left | `guard.check() Verdict / 164-Cell Token-Bucket Lattice / Stored Memory` on right)
+ *   so the homepage never renders two hexagonal constellation diagrams stacked on top of each other.
  */
-export function HomeRuntimeReplay() {
+export function HomeRuntimeReplay({
+  activeIndex: controlledIndex,
+  onSelectIndex,
+  externalPauseRevision,
+}: HomeRuntimeReplayProps = {}) {
   const t = useTranslations('replay');
-  const [activeIndex, setActiveIndex] = useState<0 | 1 | 2 | 3>(3);
+  const [internalIndex, setInternalIndex] = useState<HomeReplayTurnIndex>(3);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
+  const [userStartedPlayback, setUserStartedPlayback] = useState<boolean>(false);
   const [isPausedByPointer, setIsPausedByPointer] = useState<boolean>(false);
   const [reducedMotion, setReducedMotion] = useState<boolean>(false);
   const stepButtonRefs = useRef<Array<HTMLButtonElement | null>>([]);
+
+  const activeIndex: HomeReplayTurnIndex = controlledIndex ?? internalIndex;
+  const setActiveIndex = useCallback(
+    (next: HomeReplayTurnIndex) => {
+      setInternalIndex(next);
+      onSelectIndex?.(next);
+    },
+    [onSelectIndex],
+  );
 
   const turns = HOME_RUNTIME_REPLAY.turns;
   const activeTurn = turns[activeIndex] ?? turns[3];
@@ -534,25 +629,6 @@ export function HomeRuntimeReplay() {
     },
   ];
 
-  const constellationLabels: GmiOrbitalConstellationLabels = {
-    ariaLabel: t('constellationAria'),
-    core: t('nodeCore'),
-    memory: t('nodeMemory'),
-    forge: t('nodeForge'),
-    voice: t('nodeVoice'),
-    specialists: t('nodeSpecialists'),
-    guardrails: t('nodeGuardrails'),
-    streamRedactorLine1: t('nodeRedactorLine1'),
-    streamRedactorLine2: t('nodeRedactorLine2'),
-    chat1Badge: t('badgeChat1'),
-    chat2Badge: t('badgeChat2'),
-    writeBlocked: t('badgeWriteBlocked'),
-    quickJsTitle: t('badgeQuickJsTitle'),
-    quickJsSub: t('badgeQuickJsSub'),
-    nodeVmBadge: t('badgeNodeVm'),
-    specialistBadge: t('badgeSpecialist'),
-  };
-
   const sharedLabels: SharedEvidenceLabels = {
     whatWasKept: t('whatWasKept'),
     traceHeading: t('traceHeading'),
@@ -575,12 +651,20 @@ export function HomeRuntimeReplay() {
   };
 
   useEffect(() => {
+    if (externalPauseRevision && externalPauseRevision > 0) {
+      setIsPlaying(false);
+      setUserStartedPlayback(false);
+    }
+  }, [externalPauseRevision]);
+
+  useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     const sync = () => {
       setReducedMotion(mq.matches);
       if (mq.matches) {
         setIsPlaying(false);
+        setUserStartedPlayback(false);
       }
     };
     sync();
@@ -589,43 +673,48 @@ export function HomeRuntimeReplay() {
   }, []);
 
   useEffect(() => {
-    if (!isPlaying || isPausedByPointer || reducedMotion) return;
+    if (!isPlaying || isPausedByPointer || (reducedMotion && !userStartedPlayback)) return;
     const timer = window.setTimeout(() => {
-      setActiveIndex((prev) => {
-        if (prev >= 3) {
-          setIsPlaying(false);
-          return 3;
-        }
-        const next = (prev + 1) as 0 | 1 | 2 | 3;
-        if (next >= 3) {
-          setIsPlaying(false);
-        }
-        return next;
-      });
+      if (activeIndex >= 3) {
+        setIsPlaying(false);
+        setUserStartedPlayback(false);
+        return;
+      }
+      const next = (activeIndex + 1) as HomeReplayTurnIndex;
+      setActiveIndex(next);
+      if (next >= 3) {
+        setIsPlaying(false);
+        setUserStartedPlayback(false);
+      }
     }, AUTO_STEP_MS);
     return () => window.clearTimeout(timer);
-  }, [activeIndex, isPlaying, isPausedByPointer, reducedMotion]);
+  }, [activeIndex, isPlaying, isPausedByPointer, reducedMotion, userStartedPlayback, setActiveIndex]);
 
   const goToStep = useCallback(
     (index: number, focusStep = false) => {
-      const clamped = Math.max(0, Math.min(turns.length - 1, index)) as 0 | 1 | 2 | 3;
+      const clamped = Math.max(0, Math.min(turns.length - 1, index)) as HomeReplayTurnIndex;
       setIsPlaying(false);
+      setUserStartedPlayback(false);
       setActiveIndex(clamped);
       if (focusStep) {
         stepButtonRefs.current[clamped]?.focus();
       }
     },
-    [turns.length],
+    [setActiveIndex, turns.length],
   );
 
   const togglePlay = useCallback(() => {
-    setIsPlaying((prev) => {
-      if (!prev && activeIndex >= 3) {
-        setActiveIndex(0);
-      }
-      return !prev;
-    });
-  }, [activeIndex]);
+    if (isPlaying) {
+      setIsPlaying(false);
+      setUserStartedPlayback(false);
+      return;
+    }
+    if (activeIndex >= 3) {
+      setActiveIndex(0);
+    }
+    setUserStartedPlayback(true);
+    setIsPlaying(true);
+  }, [activeIndex, isPlaying, setActiveIndex]);
 
   const handleStepKeyDown = useCallback(
     (event: KeyboardEvent<HTMLElement>) => {
@@ -658,22 +747,21 @@ export function HomeRuntimeReplay() {
 
   return (
     <div
-      className="mt-5 w-full"
+      className="w-full"
       onMouseEnter={() => setIsPausedByPointer(true)}
       onMouseLeave={() => setIsPausedByPointer(false)}
     >
-      {/* Polite live announcement for screen readers */}
       <div className="sr-only" role="status" aria-live="polite">
         {`${turnCounterText}: ${activeFrame.title}`}
       </div>
 
       {/* Concise 2-sentence plain human scenario introduction */}
-      <p className="m-0 mb-2.5 text-[15px] leading-[1.45] text-[var(--color-text-secondary)]">
+      <p className="m-0 mb-2.5 text-[15px] leading-[1.5] text-[var(--color-text-secondary)]">
         {t('setupLine')}
       </p>
 
       <div className="overflow-hidden rounded-[10px] border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)]">
-        {/* Single-row Replay Scrubber Bar (pinned left transport + scrollable 4-tab track on narrow viewports) */}
+        {/* Single-row Replay Scrubber Bar */}
         <div className="replay-control-bar border-b border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)]/55 px-3 py-2 sm:px-4">
           <div className="flex flex-wrap items-center justify-between gap-2 lg:flex-nowrap lg:gap-3">
             <div className="flex min-w-0 max-w-full flex-wrap items-center gap-x-2 gap-y-1.5 sm:shrink-0 sm:flex-nowrap">
@@ -696,7 +784,7 @@ export function HomeRuntimeReplay() {
                   type="button"
                   onClick={() => goToStep((activeIndex - 1 + turns.length) % turns.length)}
                   aria-label={t('prevTurn')}
-                  className="inline-flex h-11 w-9 min-h-[44px] items-center justify-center rounded-[5px] border border-[var(--ao-edge)] bg-[var(--color-background-primary)] text-[var(--color-text-primary)] transition-colors duration-[120ms] hover:border-[var(--color-accent-primary)]"
+                  className="inline-flex h-11 w-9 min-h-[44px] items-center justify-center rounded-[5px] border border-[var(--ao-edge)] bg-[var(--color-background-primary)] text-[var(--color-text-primary)] transition-colors duration-[120ms] hover:border-[var(--color-accent-primary)] cursor-pointer"
                 >
                   <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -705,7 +793,7 @@ export function HomeRuntimeReplay() {
                   onClick={togglePlay}
                   aria-label={isPlaying ? t('pause') : t('play')}
                   aria-pressed={isPlaying}
-                  className="inline-flex h-11 min-h-[44px] items-center gap-1.5 rounded-[5px] border border-[var(--ao-edge)] bg-[var(--color-background-primary)] px-2.5 text-[14px] font-semibold text-[var(--color-text-primary)] transition-colors duration-[120ms] hover:border-[var(--color-accent-primary)] whitespace-nowrap"
+                  className="inline-flex h-11 min-h-[44px] items-center gap-1.5 rounded-[5px] border border-[var(--ao-edge)] bg-[var(--color-background-primary)] px-2.5 text-[14px] font-semibold text-[var(--color-text-primary)] transition-colors duration-[120ms] hover:border-[var(--color-accent-primary)] whitespace-nowrap cursor-pointer"
                 >
                   {isPlaying ? (
                     <>
@@ -723,7 +811,7 @@ export function HomeRuntimeReplay() {
                   type="button"
                   onClick={() => goToStep((activeIndex + 1) % turns.length)}
                   aria-label={t('nextTurn')}
-                  className="inline-flex h-11 w-9 min-h-[44px] items-center justify-center rounded-[5px] border border-[var(--ao-edge)] bg-[var(--color-background-primary)] text-[var(--color-text-primary)] transition-colors duration-[120ms] hover:border-[var(--color-accent-primary)]"
+                  className="inline-flex h-11 w-9 min-h-[44px] items-center justify-center rounded-[5px] border border-[var(--ao-edge)] bg-[var(--color-background-primary)] text-[var(--color-text-primary)] transition-colors duration-[120ms] hover:border-[var(--color-accent-primary)] cursor-pointer"
                 >
                   <ChevronRight className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -738,7 +826,6 @@ export function HomeRuntimeReplay() {
               stepPx={220}
               className="w-full min-w-0 lg:w-auto lg:max-w-full"
             >
-              {/* 4 connected causal step tabs (all 4 fit cleanly at 1440px in EN/DE, L/R arrows on narrow viewports) */}
               <div
                 role="tablist"
                 aria-label={t('turnsAria')}
@@ -762,7 +849,7 @@ export function HomeRuntimeReplay() {
                       aria-current={isCurrent ? 'step' : undefined}
                       aria-controls={`replay-turn-panel-${turn.turnNumber}`}
                       onClick={() => goToStep(idx)}
-                      className={`relative inline-flex h-11 min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap px-2 text-[14px] transition-colors duration-[120ms] ${
+                      className={`relative inline-flex h-11 min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap px-2 text-[14px] transition-colors duration-[120ms] cursor-pointer ${
                         isCurrent
                           ? 'font-semibold text-[var(--color-text-primary)]'
                           : 'font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
@@ -789,39 +876,29 @@ export function HomeRuntimeReplay() {
           </div>
         </div>
 
-        {/* Two-Pane Stage: Left 48% Orbital GMI Constellation | Right 52% Turn Evidence / 164-Cell Lattice */}
+        {/* Two-Column Turn Transcript & Verdict / 164-Cell Lattice Stage */}
         <noscript>
           <style>{`.replay-control-bar{display:none!important}.replay-turn-panel[hidden]{display:block!important;border-top:1px solid var(--color-border-primary)}`}</style>
         </noscript>
 
-        <div className="grid grid-cols-1 divide-y divide-[var(--color-border-primary)] lg:min-h-[448px] lg:grid-cols-[minmax(340px,48%)_minmax(0,52%)] lg:divide-x lg:divide-y-0">
-          {/* Left 48%: Interactive SVG GMI Orbital Constellation */}
-          <GmiOrbitalConstellation
-            activeTurnIndex={activeIndex}
-            onSelectTurn={(idx) => goToStep(idx)}
-            labels={constellationLabels}
-          />
-
-          {/* Right 52%: All 4 tabpanels mounted in DOM (`hidden` toggles active turn) */}
-          <div className="min-w-0">
-            {turns.map((turn, idx) => (
-              <div
-                key={`replay-panel-${turn.turnNumber}`}
-                id={`replay-turn-panel-${turn.turnNumber}`}
-                role="tabpanel"
-                tabIndex={0}
-                aria-labelledby={`replay-turn-tab-${turn.turnNumber}`}
-                hidden={idx !== activeIndex}
-                className="replay-turn-panel h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-accent-primary)]"
-              >
-                <TurnEvidencePane
-                  turn={turn}
-                  frame={turnFrames[idx]!}
-                  labels={sharedLabels}
-                />
-              </div>
-            ))}
-          </div>
+        <div className="min-w-0">
+          {turns.map((turn, idx) => (
+            <div
+              key={`replay-panel-${turn.turnNumber}`}
+              id={`replay-turn-panel-${turn.turnNumber}`}
+              role="tabpanel"
+              tabIndex={0}
+              aria-labelledby={`replay-turn-tab-${turn.turnNumber}`}
+              hidden={idx !== activeIndex}
+              className="replay-turn-panel focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-accent-primary)]"
+            >
+              <TurnTwoColumnPane
+                turn={turn}
+                frame={turnFrames[idx]!}
+                labels={sharedLabels}
+              />
+            </div>
+          ))}
         </div>
       </div>
 
