@@ -123,6 +123,7 @@ export function GmiOrbitalConstellation({
             fill="var(--ao-hex-text)"
             fontSize="15.5"
             fontWeight="600"
+            pointerEvents="none"
           >
             {labels.streamRedactorLine1}
           </text>
@@ -134,6 +135,7 @@ export function GmiOrbitalConstellation({
             fill="var(--ao-hex-text)"
             fontSize="15.5"
             fontWeight="600"
+            pointerEvents="none"
           >
             {labels.streamRedactorLine2}
           </text>
@@ -156,8 +158,9 @@ export function GmiOrbitalConstellation({
         textAnchor="middle"
         dominantBaseline="central"
         fill="var(--ao-hex-text)"
-        fontSize="16.5"
+        fontSize="16"
         fontWeight="600"
+        pointerEvents="none"
       >
         {textMap[id]}
       </text>
@@ -383,6 +386,7 @@ export function GmiOrbitalConstellation({
             fill="var(--ao-hex-text)"
             fontSize="18.5"
             fontWeight="600"
+            pointerEvents="none"
           >
             {labels.core}
           </text>
@@ -427,7 +431,7 @@ export function GmiOrbitalConstellation({
 
         {/* Turn 1: Chat 1 · 120 req/min above-left of Memory */}
         {activeTurnIndex === 0 && (
-          <g>
+          <g pointerEvents="none">
             <line
               x1={194}
               y1={46}
@@ -462,9 +466,9 @@ export function GmiOrbitalConstellation({
           </g>
         )}
 
-        {/* Turn 2: QuickJS Sandbox satellite top-right + node:vm default bottom-right */}
+        {/* Turn 2: QuickJS Sandbox satellite top-right + node:vm default below Specialists */}
         {activeTurnIndex === 1 && (
-          <g>
+          <g pointerEvents="none">
             <line
               x1={454}
               y1={126}
@@ -507,10 +511,11 @@ export function GmiOrbitalConstellation({
               {labels.quickJsSub}
             </text>
 
+            {/* Placed strictly below Specialists bottom vertex (y=438) inside viewBox 480 */}
             <rect
-              x={362}
-              y={412}
-              width={224}
+              x={276}
+              y={442}
+              width={310}
               height={30}
               rx={15}
               fill="var(--ao-pill-cyan-bg)"
@@ -518,8 +523,8 @@ export function GmiOrbitalConstellation({
               strokeWidth="1.25"
             />
             <text
-              x={474}
-              y={427}
+              x={431}
+              y={457}
               textAnchor="middle"
               dominantBaseline="central"
               fill="var(--ao-pill-cyan-ink)"
@@ -534,7 +539,7 @@ export function GmiOrbitalConstellation({
 
         {/* Turn 3: security_auditor + [STRIPE_KEY_REDACTED] */}
         {activeTurnIndex === 2 && (
-          <g>
+          <g pointerEvents="none">
             <line
               x1={146}
               y1={129}
@@ -603,7 +608,7 @@ export function GmiOrbitalConstellation({
 
         {/* Turn 4 (Signature Default): Chat 1 · 120 req/min + Chat 2 · 1,000 req/min + ✕ write blocked */}
         {activeTurnIndex === 3 && (
-          <g>
+          <g pointerEvents="none">
             {/* Outer cyan badge -> Memory */}
             <line
               x1={216}
