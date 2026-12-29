@@ -119,9 +119,9 @@ export function HeroSection() {
       <meta itemProp="applicationCategory" content="DeveloperApplication" />
       <meta itemProp="operatingSystem" content="Any" />
 
-      <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
+      <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6">
         {/* Balanced 2-Column Split Hero Above the Fold */}
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,47fr)_minmax(0,53fr)] lg:items-center lg:gap-10">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,45fr)_minmax(0,55fr)] lg:items-center lg:gap-8">
           {/* Left Column: Claim, 2-Sentence Lead, 2-Row Action Cluster & Verified Unit Economics */}
           <div className="min-w-0">
             <h1
@@ -197,14 +197,15 @@ export function HeroSection() {
             {/* Compact unit-cost + standalone wrapper + license/benchmark ledger */}
             <div className="mt-3.5 space-y-1.5 text-[15px] leading-[1.48] text-[var(--color-text-secondary)] tabular-nums">
               <p className="m-0">{t('costLine')}</p>
-              <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1">
+              <p className="m-0">
                 <a
                   href={`${prefix}/anti-gaslighting/#quickstart`}
                   className="font-semibold text-[var(--color-text-link)] hover:underline underline-offset-4"
                 >
                   {t('standaloneLinkUnderKeys')} →
                 </a>
-                <span aria-hidden="true">·</span>
+              </p>
+              <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1">
                 <a
                   href="https://github.com/framerslab/agentos/blob/master/LICENSE"
                   target="_blank"

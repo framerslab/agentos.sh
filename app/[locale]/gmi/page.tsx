@@ -347,41 +347,41 @@ export default async function GmiPage({ params: { locale } }: Props) {
       />
 
       {/* First screen: top-aligned split hero + dedicated 7-Layer GMI Turn Loop Inspector */}
-      <section className="ao-hero-blueprint border-b border-[var(--color-border-primary)] pt-7 pb-10 lg:pt-10 lg:pb-14">
-        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
+      <section className="ao-hero-blueprint border-b border-[var(--color-border-primary)] pt-5 pb-10 lg:pt-7 lg:pb-14">
+        <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6">
+          {/* Full-width compact in-hero section anchor jump row (fits all 6 items on 1 row on desktop, L/R arrows on mobile) */}
+          <HorizontalScrollStrip
+            ariaLabel={t('onThisPageAria')}
+            scrollLeftLabel={t('onThisPageScrollLeft')}
+            scrollRightLabel={t('onThisPageScrollRight')}
+            hideScrollbar
+            stepPx={180}
+            className="mb-5 border-b border-[var(--color-border-primary)]/60 pb-2"
+          >
+            <nav
+              aria-label={t('onThisPageAria')}
+              className="flex flex-nowrap items-center gap-x-2.5 text-[14.5px] leading-[1.4] text-[var(--color-text-secondary)]"
+            >
+              {jumpLinks.map((item, idx) => (
+                <span key={item.href} className="inline-flex shrink-0 items-center gap-x-2.5">
+                  {idx > 0 && (
+                    <span aria-hidden="true" className="text-[var(--ao-glyph)]">
+                      ·
+                    </span>
+                  )}
+                  <a
+                    href={item.href}
+                    className="inline-flex min-h-[40px] sm:min-h-[32px] items-center whitespace-nowrap font-medium text-[var(--color-text-secondary)] transition-colors duration-[120ms] hover:text-[var(--color-text-primary)] hover:underline focus-visible:text-[var(--color-text-primary)] focus-visible:underline underline-offset-4"
+                  >
+                    {item.label}
+                  </a>
+                </span>
+              ))}
+            </nav>
+          </HorizontalScrollStrip>
+
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,43fr)_minmax(0,57fr)] lg:items-start lg:gap-10">
             <div className="min-w-0">
-              {/* Quiet compact in-hero section anchor jump row (with L/R carousel arrows on narrow mobile) */}
-              <HorizontalScrollStrip
-                ariaLabel={t('onThisPageAria')}
-                scrollLeftLabel={t('onThisPageScrollLeft')}
-                scrollRightLabel={t('onThisPageScrollRight')}
-                hideScrollbar
-                stepPx={180}
-                className="mb-3"
-              >
-                <nav
-                  aria-label={t('onThisPageAria')}
-                  className="flex flex-nowrap items-center gap-x-2 text-[14.5px] leading-[1.4] text-[var(--color-text-secondary)]"
-                >
-                  {jumpLinks.map((item, idx) => (
-                    <span key={item.href} className="inline-flex shrink-0 items-center gap-x-2">
-                      {idx > 0 && (
-                        <span aria-hidden="true" className="text-[var(--ao-glyph)]">
-                          ·
-                        </span>
-                      )}
-                      <a
-                        href={item.href}
-                        className="inline-flex min-h-[44px] sm:min-h-[34px] items-center whitespace-nowrap font-medium text-[var(--color-text-secondary)] transition-colors duration-[120ms] hover:text-[var(--color-text-primary)] hover:underline focus-visible:text-[var(--color-text-primary)] focus-visible:underline underline-offset-4"
-                      >
-                        {item.label}
-                      </a>
-                    </span>
-                  ))}
-                </nav>
-              </HorizontalScrollStrip>
-
               <h1 className="m-0 text-[32px] sm:text-[40px] lg:text-[44px] font-semibold leading-[1.12] tracking-[-0.02em] text-[var(--color-text-primary)]">
                 {t('heroTitle')}
               </h1>

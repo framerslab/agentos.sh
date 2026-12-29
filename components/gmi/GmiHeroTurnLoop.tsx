@@ -72,12 +72,12 @@ const RAIL_H = 36;
  */
 const LAYER_SPECS: ReadonlyArray<LayerGeometrySpec> = [
   { id: 'channels', order: 1, radius: 152, anchorAngleDeg: -54, elbowX: 342, railY: 18, packetDirection: 'outbound' },
-  { id: 'guardrails', order: 2, radius: 132, anchorAngleDeg: -36, elbowX: 352, railY: 65, packetDirection: 'inbound' },
-  { id: 'tools', order: 3, radius: 112, anchorAngleDeg: -18, elbowX: 362, railY: 112, packetDirection: 'outbound' },
-  { id: 'agency', order: 4, radius: 92, anchorAngleDeg: 0, elbowX: 366, railY: 160, packetDirection: 'inbound' },
-  { id: 'memory', order: 5, radius: 73, anchorAngleDeg: 14, elbowX: 358, railY: 207, packetDirection: 'inbound' },
-  { id: 'soul', order: 6, radius: 54, anchorAngleDeg: 32, elbowX: 342, railY: 254, packetDirection: 'outbound' },
-  { id: 'llmCore', order: 7, radius: 36, anchorAngleDeg: 72, elbowX: 326, railY: 301, packetDirection: 'inbound' },
+  { id: 'guardrails', order: 2, radius: 135, anchorAngleDeg: -36, elbowX: 352, railY: 65, packetDirection: 'inbound' },
+  { id: 'tools', order: 3, radius: 118, anchorAngleDeg: -18, elbowX: 362, railY: 112, packetDirection: 'outbound' },
+  { id: 'agency', order: 4, radius: 101, anchorAngleDeg: 0, elbowX: 366, railY: 160, packetDirection: 'inbound' },
+  { id: 'memory', order: 5, radius: 84, anchorAngleDeg: 14, elbowX: 358, railY: 207, packetDirection: 'inbound' },
+  { id: 'soul', order: 6, radius: 67, anchorAngleDeg: 32, elbowX: 342, railY: 254, packetDirection: 'outbound' },
+  { id: 'llmCore', order: 7, radius: 50, anchorAngleDeg: 68, elbowX: 326, railY: 301, packetDirection: 'inbound' },
 ];
 
 function computeLeader(spec: LayerGeometrySpec): {
@@ -227,7 +227,7 @@ export function GmiHeroTurnLoop({
                     type="button"
                     aria-pressed={selected}
                     onClick={() => setFlowMode(m.id)}
-                    className={`inline-flex min-h-[44px] sm:min-h-[36px] shrink-0 items-center justify-center rounded-[6px] px-2.5 text-[14px] whitespace-nowrap transition-colors duration-[120ms] cursor-pointer ${
+                    className={`inline-flex min-h-[40px] sm:min-h-[36px] shrink-0 items-center justify-center rounded-[6px] px-2 sm:px-2.5 text-[14px] whitespace-nowrap transition-colors duration-[120ms] cursor-pointer ${
                       selected
                         ? 'ao-pathway-pill-active font-semibold'
                         : 'font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
@@ -245,7 +245,7 @@ export function GmiHeroTurnLoop({
             onClick={() => setIsPlaying((prev) => !prev)}
             aria-pressed={isPlaying}
             aria-label={isPlaying ? labels.pauseAria : labels.playAria}
-            className="inline-flex min-h-[44px] sm:min-h-[36px] shrink-0 items-center gap-1.5 rounded-[8px] border border-[var(--ao-edge)] bg-[var(--color-background-primary)] px-2.5 text-[14px] font-medium text-[var(--color-text-primary)] transition-colors duration-[120ms] hover:border-[var(--color-accent-primary)] cursor-pointer"
+            className="inline-flex min-h-[40px] sm:min-h-[36px] shrink-0 items-center gap-1.5 rounded-[8px] border border-[var(--ao-edge)] bg-[var(--color-background-primary)] px-2 sm:px-2.5 text-[14px] font-medium text-[var(--color-text-primary)] transition-colors duration-[120ms] hover:border-[var(--color-accent-primary)] cursor-pointer"
           >
             {isPlaying ? (
               <>

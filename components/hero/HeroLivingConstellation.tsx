@@ -280,7 +280,7 @@ export function HeroLivingConstellation({
       className="overflow-hidden rounded-[12px] border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] shadow-sm"
     >
       {/* 1. Top 1-row interactive pathway bar + Pause/Play motion toggle */}
-      <div className="flex items-center justify-between gap-2 border-b border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)]/60 px-2.5 py-2 sm:px-3.5">
+      <div className="flex items-center justify-between gap-2 border-b border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)]/60 px-2.5 py-2 sm:px-3">
         <HorizontalScrollStrip
           ariaLabel={labels.pathwayStripAria}
           scrollLeftLabel={labels.pathwayScrollLeft}
@@ -309,7 +309,7 @@ export function HeroLivingConstellation({
                   tabIndex={isSelected ? 0 : -1}
                   aria-selected={isSelected}
                   onClick={() => onSelectPathway(pathwayIdx)}
-                  className={`inline-flex min-h-[44px] sm:min-h-[38px] shrink-0 items-center justify-center rounded-[6px] px-2.5 sm:px-3 text-[14px] whitespace-nowrap transition-colors duration-[120ms] cursor-pointer ${
+                  className={`inline-flex min-h-[42px] sm:min-h-[36px] shrink-0 items-center justify-center rounded-[6px] px-2 sm:px-2.5 text-[14px] whitespace-nowrap transition-colors duration-[120ms] cursor-pointer ${
                     isSelected
                       ? 'ao-pathway-pill-active font-semibold shadow-xs'
                       : 'font-medium text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
@@ -327,7 +327,7 @@ export function HeroLivingConstellation({
           onClick={() => setIsAnimating((prev) => !prev)}
           aria-pressed={isAnimating}
           aria-label={isAnimating ? labels.pauseAria : labels.playAria}
-          className="inline-flex min-h-[44px] sm:min-h-[38px] shrink-0 items-center gap-1.5 rounded-[8px] border border-[var(--ao-edge)] bg-[var(--color-background-primary)] px-2.5 sm:px-3 text-[14px] font-medium text-[var(--color-text-primary)] transition-colors duration-[120ms] hover:border-[var(--color-accent-primary)] cursor-pointer"
+          className="inline-flex min-h-[42px] sm:min-h-[36px] shrink-0 items-center gap-1.5 rounded-[8px] border border-[var(--ao-edge)] bg-[var(--color-background-primary)] px-2.5 text-[14px] font-medium text-[var(--color-text-primary)] transition-colors duration-[120ms] hover:border-[var(--color-accent-primary)] cursor-pointer"
         >
           {isAnimating ? (
             <>
