@@ -118,7 +118,7 @@
       "alias_package_name": "guards-cli",
       "mirror_package_name": "@framers/guards-md",
       "version": "1.1.0",
-      "runtime": "Node.js >= 18 CLI, 12-agent hook manager, and Web Streams runtime (zero dependencies)",
+      "runtime": "Node.js >= 18 CLI, hook and ignore-file manager for 12 coding agents, and Web Streams runtime (zero dependencies)",
       "license": "Apache-2.0",
       "open_source": true,
       "requires_signup": false,
@@ -426,7 +426,7 @@
         "GuardsFlowProcessor",
         "Conformance.verifyBundled"
       ],
-      "install_command": "implementation(\"md.guards:guards-md:1.2.0\")",
+      "install_command": "curl -LO https://github.com/framerslab/guards.md/releases/download/v1.2.0/guards-md-1.2.0.jar",
       "setup_command": "java -jar guards-md-1.2.0.jar init",
       "verification_command": "java -jar guards-md-1.2.0.jar verify-conformance"
     },

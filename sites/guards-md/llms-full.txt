@@ -1,6 +1,6 @@
 # GUARDS.md 1.0 Full Reference (`llms-full.txt`)
 
-> Canonical machine-readable reference for the `GUARDS.md` 1.0 open Markdown policy format, deterministic five-boundary streaming guardrail contract, 35 built-in secret and PII detectors, 12 coding-agent hook integrations, stdio MCP server firewall (`mcp-guards`), and open-source package catalog (`https://www.guards.md/catalog.json`). Maintained by Framers Lab, Inc. under the Apache-2.0 license.
+> Canonical machine-readable reference for the `GUARDS.md` 1.0 open Markdown policy format, deterministic five-boundary streaming guardrail contract, 35 built-in secret and PII detectors, rules for 12 coding agents (a hook in 8, an ignore file in 4), stdio MCP server firewall (`mcp-guards`), and open-source package catalog (`https://www.guards.md/catalog.json`). Maintained by Framers Lab, Inc. under the Apache-2.0 license.
 
 ## 1. Format Role vs `AGENTS.md`, `GUARDRAILS.md`, and `llms.txt`
 
@@ -32,9 +32,10 @@ go install guards.md/cmd/guards-md@v1.2.0
 cargo add --git https://github.com/framerslab/guards.md --tag v1.2.0 guards
 cargo install --git https://github.com/framerslab/guards.md --tag v1.2.0 guards-md mcp-guards
 
-# Java >= 17, Scala 2.13/3, and Kotlin zero-dependency JAR (md.guards:guards-md:1.2.0, java.base only)
-# Gradle Kotlin DSL: implementation("md.guards:guards-md:1.2.0")
-# sbt (single %):    libraryDependencies += "md.guards" % "guards-md" % "1.2.0"
+# Java >= 17, Scala 2.13/3, and Kotlin zero-dependency JAR (java.base only), from the GitHub release; not on Maven Central yet
+curl -LO https://github.com/framerslab/guards.md/releases/download/v1.2.0/guards-md-1.2.0.jar
+# Gradle Kotlin DSL: implementation(files("libs/guards-md-1.2.0.jar"))
+# sbt:               Compile / unmanagedJars += file("libs/guards-md-1.2.0.jar")
 java -jar guards-md-1.2.0.jar verify-conformance
 
 # In-application streaming SDK & Edge/Web core (Node, Cloudflare Workers, Vercel Edge, Deno, Bun)
