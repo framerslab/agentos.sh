@@ -108,7 +108,7 @@ describe('single-header navigation, distinct hero diagrams, and 8-locale parity'
 
     // 1. Homepage uses fr split tracks, HeroLivingConstellation in hero, and externalPauseRevision sync
     expect(heroSrc).toContain('HeroLivingConstellation');
-    expect(heroSrc).toContain('minmax(0,47fr)_minmax(0,53fr)');
+    expect(heroSrc).toContain('minmax(0,45fr)_minmax(0,55fr)');
     expect(heroSrc).not.toContain('minmax(0,47%)');
     expect(heroSrc).toContain('externalPauseRevision');
     expect(heroSrc).toContain("t('pathwayScrollLeft')");
