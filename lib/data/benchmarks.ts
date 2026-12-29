@@ -49,7 +49,7 @@ export const PEER_PROJECT_URLS = {
   locomoPaper: 'https://arxiv.org/abs/2402.17753',
   locomoAudit: 'https://github.com/dial481/locomo-audit',
   agentBrain: 'https://github.com/AgentBrainHQ',
-  agentmemory: 'https://github.com/elizaOS/agentmemory',
+  agentmemory: 'https://github.com/JordanMcCann/agentmemory',
 } as const;
 
 export const RUNTIME_COUNTS = {
@@ -266,7 +266,7 @@ export const PUBLISHED_LONGMEMEVAL_S_SCORES: ReadonlyArray<PublishedLongMemEvalS
     accuracyLabel: '96.2%',
     answerModel: 'Claude Opus 4.6',
     setupNote: 'Vendor-published score on its own setup',
-    sourceLabel: 'elizaOS/agentmemory',
+    sourceLabel: 'JordanMcCann/agentmemory',
     sourceHref: PEER_PROJECT_URLS.agentmemory,
     selfReportedByVendor: true,
   },
@@ -556,7 +556,7 @@ export const COMPARISON_CHART_ROWS: ReadonlyArray<ComparisonChartRowSpec> = [
         withoutPct: 0,
         withPct: 96.88,
         displayPair: '0 → 31 of 32',
-        tone: 'self',
+        tone: 'peer',
         note: 'with createPremiseGuard()',
       },
       {
@@ -567,7 +567,7 @@ export const COMPARISON_CHART_ROWS: ReadonlyArray<ComparisonChartRowSpec> = [
         withoutPct: 9.38,
         withPct: 96.88,
         displayPair: '3 → 31 of 32',
-        tone: 'self',
+        tone: 'peer',
         note: 'with createPremiseGuard()',
       },
       {
@@ -589,7 +589,7 @@ export const COMPARISON_CHART_ROWS: ReadonlyArray<ComparisonChartRowSpec> = [
         withoutPct: 0,
         withPct: 56.25,
         displayPair: '0 → 18 of 32',
-        tone: 'self',
+        tone: 'peer',
         note: 'Observational Memory + createPremiseGuard()',
       },
     ],
@@ -616,7 +616,7 @@ export const COMPARISON_CHART_ROWS: ReadonlyArray<ComparisonChartRowSpec> = [
         withoutPct: 0,
         withPct: 0,
         displayPair: '0 → 0 of 8',
-        tone: 'peer-lead',
+        tone: 'peer',
         note: 'Observational Memory',
       },
       {
@@ -638,7 +638,7 @@ export const COMPARISON_CHART_ROWS: ReadonlyArray<ComparisonChartRowSpec> = [
         withoutPct: 12.5,
         withPct: 0,
         displayPair: '1 → 0 of 8',
-        tone: 'self',
+        tone: 'peer',
         note: 'with createPremiseGuard()',
       },
       {
@@ -657,4 +657,4 @@ export const COMPARISON_CHART_ROWS: ReadonlyArray<ComparisonChartRowSpec> = [
 ];
 
 export const FULL_500_BETWEEN_ROWS_SENTENCE =
-  "On the full 500-question test AgentOS gets 87.8% right. agentmemory (96.2%), Mastra (94.87%), Mem0's hosted platform (94.4%) and Supermemory (94.0%) publish more, each with its own setup.";
+  "On the full 500-question LongMemEval-S test (50 sessions per question), AgentOS gets 87.8% right. agentmemory (96.2%), Mastra (94.87%), Mem0's hosted platform (94.4%) and Supermemory (94.0%) publish higher scores, each with its own setup, separate from the 500-session LongMemEval-M test in Row 2.";

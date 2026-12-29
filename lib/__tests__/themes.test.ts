@@ -1,5 +1,12 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { applyTheme, getDefaultTheme, THEME_VERSION, themes } from '../themes';
+import {
+  applyTheme,
+  getDefaultTheme,
+  getWcagContrastRatio,
+  THEME_VERSION,
+  themes,
+  type ThemeName,
+} from '../themes';
 
 interface FakeStorage {
   store: Map<string, string>;
@@ -98,45 +105,83 @@ describe('lib/themes', () => {
     }
   });
 
-  it('applies Obsidian & Paper WCAG AAA tokens in dark and light modes and dispatches theme-change event', () => {
+  it('applies Orbital Midnight & Daylight High-Contrast tokens in dark and light modes and dispatches theme-change event', () => {
     applyTheme('twilight-neo', true);
 
     expect(env.attrs.get('data-theme')).toBe('twilight-neo');
-    expect(env.props.get('--color-background-primary')).toBe('#07090e');
-    expect(env.props.get('--color-background-secondary')).toBe('#0d111a');
-    expect(env.props.get('--color-background-tertiary')).toBe('#131927');
-    expect(env.props.get('--color-text-primary')).toBe('#f2f5fa');
-    expect(env.props.get('--color-text-secondary')).toBe('#c3ccdb');
-    expect(env.props.get('--accent-primary')).toBe('#38ebff');
-    expect(env.props.get('--color-text-link')).toBe('#38ebff');
-    expect(env.props.get('--brand-text-start')).toBe('#38ebff');
-    expect(env.props.get('--ao-good')).toBe('#4ade9a');
-    expect(env.props.get('--ao-lead')).toBe('#f5b84a');
-    expect(env.props.get('--ao-bad')).toBe('#ff9a9a');
+    expect(env.props.get('--color-background-primary')).toBe('#060812');
+    expect(env.props.get('--color-background-secondary')).toBe('#0B0F1D');
+    expect(env.props.get('--color-background-tertiary')).toBe('#11172B');
+    expect(env.props.get('--color-border-primary')).toBe('#1F2740');
+    expect(env.props.get('--color-text-primary')).toBe('#F6F6FF');
+    expect(env.props.get('--color-text-secondary')).toBe('#CAD0EA');
+    expect(env.props.get('--accent-primary')).toBe('#47E9FF');
+    expect(env.props.get('--ao-accent-ink')).toBe('#04222a');
+    expect(env.props.get('--ao-cta-bg')).toBe('#4D3CCE');
+    expect(env.props.get('--ao-cta-ink')).toBe('#FFFFFF');
+    expect(env.props.get('--color-text-link')).toBe('#47E9FF');
+    expect(env.props.get('--brand-text-start')).toBe('#47E9FF');
+    expect(env.props.get('--ao-good')).toBe('#4ADE9A');
+    expect(env.props.get('--ao-good-cell')).toBe('#14B8A6');
+    expect(env.props.get('--ao-lead')).toBe('#F5B84A');
+    expect(env.props.get('--ao-amber-cell')).toBe('#F59E0B');
+    expect(env.props.get('--ao-bad')).toBe('#FB7185');
     expect(env.props.get('--glass-surface')).toBe(themes['twilight-neo'].dark.background.glass);
-    expect(env.props.get('--focus-ring')).toBe('0 0 0 3px #38ebff');
+    expect(env.props.get('--focus-ring')).toBe('0 0 0 3px #47E9FF');
     expect(env.storage.getItem('agentos-theme')).toBe('twilight-neo');
     expect(env.events).toEqual([{ type: 'agentos-theme-change', detail: { themeName: 'twilight-neo', isDark: true } }]);
 
     applyTheme('twilight-neo', false, { persist: false });
-    expect(env.props.get('--color-background-primary')).toBe('#faf8f5');
-    expect(env.props.get('--color-background-secondary')).toBe('#ffffff');
-    expect(env.props.get('--color-text-primary')).toBe('#12161f');
-    expect(env.props.get('--color-text-secondary')).toBe('#1d232f');
-    expect(env.props.get('--accent-primary')).toBe('#00566a');
-    expect(env.props.get('--color-text-link')).toBe('#00566a');
-    expect(env.props.get('--ao-good')).toBe('#075c3a');
-    expect(env.props.get('--ao-lead')).toBe('#6b4100');
-    expect(env.props.get('--ao-bad')).toBe('#97191c');
+    expect(env.props.get('--color-background-primary')).toBe('#FAF8F5');
+    expect(env.props.get('--color-background-secondary')).toBe('#FFFFFF');
+    expect(env.props.get('--color-border-primary')).toBe('#DFDBD2');
+    expect(env.props.get('--color-text-primary')).toBe('#0B0A14');
+    expect(env.props.get('--color-text-secondary')).toBe('#262338');
+    expect(env.props.get('--accent-primary')).toBe('#2E1A8A');
+    expect(env.props.get('--ao-accent-ink')).toBe('#ffffff');
+    expect(env.props.get('--ao-cta-bg')).toBe('#4635C7');
+    expect(env.props.get('--ao-cta-ink')).toBe('#FFFFFF');
+    expect(env.props.get('--color-text-link')).toBe('#2E1A8A');
+    expect(env.props.get('--ao-good')).toBe('#005A52');
+    expect(env.props.get('--ao-good-cell')).toBe('#0F766E');
+    expect(env.props.get('--ao-lead')).toBe('#7C2D12');
+    expect(env.props.get('--ao-amber-cell')).toBe('#B45309');
+    expect(env.props.get('--ao-bad')).toBe('#97191C');
     expect(env.events.at(-1)).toEqual({
       type: 'agentos-theme-change',
       detail: { themeName: 'twilight-neo', isDark: false },
     });
   });
 
+  it('maintains >= 4.5:1 WCAG contrast for --ao-accent-ink and --ao-cta-ink across all 5 themes in both light and dark modes', () => {
+    const themeNames = Object.keys(themes) as ThemeName[];
+    expect(themeNames).toHaveLength(5);
+
+    for (const themeName of themeNames) {
+      for (const isDark of [false, true]) {
+        applyTheme(themeName, isDark, { persist: false });
+        const accentBg = env.props.get('--accent-primary')!;
+        const accentInk = env.props.get('--ao-accent-ink')!;
+        const accentRatio = getWcagContrastRatio(accentInk, accentBg);
+        expect(
+          accentRatio,
+          `${themeName} (${isDark ? 'dark' : 'light'}): ${accentInk} on ${accentBg}`,
+        ).toBeGreaterThanOrEqual(4.5);
+
+        const ctaBg = env.props.get('--ao-cta-bg')!;
+        const ctaInk = env.props.get('--ao-cta-ink')!;
+        const ctaRatio = getWcagContrastRatio(ctaInk, ctaBg);
+        expect(
+          ctaRatio,
+          `${themeName} CTA (${isDark ? 'dark' : 'light'}): ${ctaInk} on ${ctaBg}`,
+        ).toBeGreaterThanOrEqual(7.0);
+      }
+    }
+  });
+
   it('removes Twilight Neo link override and updates per-theme tertiary & glass tokens when switching palettes', () => {
     applyTheme('twilight-neo', true);
-    expect(env.props.get('--color-text-link')).toBe('#38ebff');
+    expect(env.props.get('--color-text-link')).toBe('#47E9FF');
 
     applyTheme('retro-terminus', false);
     expect(env.attrs.get('data-theme')).toBe('retro-terminus');

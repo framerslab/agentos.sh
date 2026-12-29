@@ -548,29 +548,29 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
       <CapabilityStrip active="anti-gaslighting" />
 
       {/* Hero: Two-Column Workbench + Unboxed 3-Column Hairline Proof Ribbon */}
-      <section className="border-b border-[var(--color-border-primary)] pt-12 pb-12 sm:pt-16 sm:pb-14">
+      <section className="border-b border-[var(--color-border-primary)] pt-8 pb-10 sm:pt-10 sm:pb-12">
         <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
-          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:gap-10">
+          <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,0.86fr)_minmax(0,1.14fr)] lg:gap-8">
             <div className="min-w-0">
-              <h1 className="text-[32px] font-bold tracking-[-0.025em] text-[var(--color-text-primary)] sm:text-[42px] lg:text-[46px] leading-[1.12]">
+              <h1 className="text-[30px] font-semibold tracking-[-0.02em] text-[var(--color-text-primary)] sm:text-[38px] lg:text-[42px] leading-[1.12]">
                 {t('heroTitle')}
               </h1>
 
-              <p className="mt-5 max-w-xl text-[18px] sm:text-[19px] leading-[1.65] text-[var(--color-text-secondary)]">
+              <p className="mt-4 max-w-xl text-[18px] leading-[1.6] text-[var(--color-text-secondary)]">
                 {t('heroLead')}
               </p>
 
-              <div className="mt-6 flex flex-wrap items-center gap-3">
+              <div className="mt-5 flex flex-wrap items-center gap-3">
                 <a
                   href="#quickstart"
-                  className="btn-primary inline-flex min-h-[42px] items-center gap-2 rounded px-4 py-2 text-[15px] font-semibold"
+                  className="btn-primary min-h-[44px]"
                 >
                   <span>{t('heroPrimaryCta')}</span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </a>
                 <a
                   href="#evidence"
-                  className="btn-secondary inline-flex min-h-[42px] items-center gap-2 rounded px-4 py-2 text-[15px] font-semibold"
+                  className="btn-secondary min-h-[44px]"
                 >
                   <span>{t('heroSecondaryCta')}</span>
                 </a>

@@ -283,15 +283,17 @@ export function SiteHeader() {
       />
     ) : null;
 
-    if (item.external) {
+    if (item.external || locale === 'en') {
       return (
         <a
           key={item.id}
           href={item.href}
+          aria-current={!item.external && active ? 'page' : undefined}
           onClick={closeAll}
           className={linkClass}
         >
           <span>{item.label}</span>
+          {!item.external ? indicator : null}
         </a>
       );
     }
@@ -318,9 +320,15 @@ export function SiteHeader() {
         : 'text-[var(--color-text-secondary)] hover:bg-[var(--color-background-tertiary)] hover:text-[var(--color-text-primary)]'
     }`;
 
-    if (item.external) {
+    if (item.external || locale === 'en') {
       return (
-        <a key={item.id} href={item.href} onClick={closeAll} className={cls}>
+        <a
+          key={item.id}
+          href={item.href}
+          aria-current={!item.external && active ? 'page' : undefined}
+          onClick={closeAll}
+          className={cls}
+        >
           <span>{item.label}</span>
         </a>
       );
@@ -343,15 +351,27 @@ export function SiteHeader() {
     <header className="fixed top-0 z-50 w-full border-b border-[var(--color-border-primary)] bg-[var(--color-background-primary)]">
       <div className="mx-auto flex h-[52px] min-[600px]:h-14 w-full max-w-[1200px] items-center justify-between gap-2 px-4 sm:px-6">
         {/* Wordmark */}
-        <Link
-          href={homeHref as Route}
-          aria-label="AgentOS home"
-          onClick={closeAll}
-          className="inline-flex shrink-0 items-center leading-none transition-opacity duration-[120ms] hover:opacity-90"
-        >
-          <AgentOSWordmark className="h-7 sm:h-8 w-auto" size="md" />
-          <span className="sr-only">AgentOS</span>
-        </Link>
+        {locale === 'en' ? (
+          <a
+            href={homeHref}
+            aria-label="AgentOS home"
+            onClick={closeAll}
+            className="inline-flex shrink-0 items-center leading-none transition-opacity duration-[120ms] hover:opacity-90"
+          >
+            <AgentOSWordmark className="h-7 sm:h-8 w-auto" size="md" />
+            <span className="sr-only">AgentOS</span>
+          </a>
+        ) : (
+          <Link
+            href={homeHref as Route}
+            aria-label="AgentOS home"
+            onClick={closeAll}
+            className="inline-flex shrink-0 items-center leading-none transition-opacity duration-[120ms] hover:opacity-90"
+          >
+            <AgentOSWordmark className="h-7 sm:h-8 w-auto" size="md" />
+            <span className="sr-only">AgentOS</span>
+          </Link>
+        )}
 
         {/* Tier 1 (>=1120px): All 9 primary links in one row */}
         <nav
@@ -483,9 +503,15 @@ export function SiteHeader() {
                 ? 'font-semibold text-[var(--color-accent-primary)]'
                 : 'font-medium text-[var(--color-text-primary)]'
             }`;
-            if (item.external) {
+            if (item.external || locale === 'en') {
               return (
-                <a key={item.id} href={item.href} onClick={closeAll} className={cls}>
+                <a
+                  key={item.id}
+                  href={item.href}
+                  aria-current={!item.external && active ? 'page' : undefined}
+                  onClick={closeAll}
+                  className={cls}
+                >
                   <span>{item.label}</span>
                 </a>
               );

@@ -122,13 +122,23 @@ export default async function LandingPage({ params: { locale } }: Props) {
                     {row.sentence}
                   </p>
                   <div className="shrink-0">
-                    <Link
-                      href={row.href as Route}
-                      className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-[var(--color-text-link)] hover:underline underline-offset-4"
-                    >
-                      <span>{row.linkLabel}</span>
-                      <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    </Link>
+                    {locale === 'en' ? (
+                      <a
+                        href={row.href}
+                        className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-[var(--color-text-link)] hover:underline underline-offset-4"
+                      >
+                        <span>{row.linkLabel}</span>
+                        <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      </a>
+                    ) : (
+                      <Link
+                        href={row.href as Route}
+                        className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-[var(--color-text-link)] hover:underline underline-offset-4"
+                      >
+                        <span>{row.linkLabel}</span>
+                        <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      </Link>
+                    )}
                   </div>
                 </div>
               ))}

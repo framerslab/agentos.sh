@@ -1,12 +1,15 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { Route } from 'next';
+import { getTranslations } from 'next-intl/server';
 import { ArrowRight, ExternalLink } from 'lucide-react';
+import type { Locale } from '../../../i18n';
 import { canonical } from '@/lib/seo/canonical';
 import { hreflangAlternates } from '@/lib/seo/hreflang';
 import { CapabilityStrip } from '@/components/CapabilityStrip';
 import { CodeSnippet } from '@/components/ui/CodeSnippet';
 import { HomeBottomInstallRow } from '@/components/sections/HomeBottomInstallRow';
+import { GmiArchitectureSwitchboard } from '@/components/visuals/GmiArchitectureSwitchboard';
 import { BENCHMARK_RECEIPTS, RUNTIME_COUNTS } from '@/lib/data/benchmarks';
 
 type Props = {
@@ -14,9 +17,9 @@ type Props = {
 };
 
 export async function generateMetadata({ params: { locale } }: Props): Promise<Metadata> {
-  const title = 'AgentOS Features: Memory, History Checks, Tools and Agent Teams';
-  const description =
-    'What AgentOS agents can do in TypeScript, from memory across chats and checks on disputed claims to writing their own tools, on any of 15 model providers.';
+  const t = await getTranslations({ locale: locale as Locale, namespace: 'featuresPage' });
+  const title = t('metaTitle');
+  const description = t('metaDescription');
   const path = '/features';
   const url = canonical(locale, path);
 
@@ -42,107 +45,6 @@ export async function generateMetadata({ params: { locale } }: Props): Promise<M
     },
   };
 }
-
-const SEVEN_STRATEGIES = [
-  {
-    name: 'sequential',
-    summary: 'Agents run in a linear pipeline; each receives the previous step output.',
-  },
-  {
-    name: 'parallel',
-    summary: 'Agents run concurrently and a synthesis step merges their outputs.',
-  },
-  {
-    name: 'debate',
-    summary: 'Agents argue opposing positions across rounds before a judge decides.',
-  },
-  {
-    name: 'review-loop',
-    summary: 'A drafter and a reviewer iterate until approved or the round cap is reached.',
-  },
-  {
-    name: 'hierarchical',
-    summary: 'A coordinator dispatches sub-tasks and can call spawn_specialist mid-run.',
-  },
-  {
-    name: 'graph',
-    summary: 'Agents declare dependsOn edges and run concurrently by topological tier.',
-  },
-  {
-    name: 'panel',
-    summary: 'Multiple specialists weigh in with independent domain votes and rationale.',
-  },
-] as const;
-
-const EIGHT_MEMORY_MECHANISMS = [
-  'Ebbinghaus stability decay over elapsed time between chats',
-  '7-slot working memory span modulated by HEXACO traits',
-  'Episodic-to-semantic consolidation during idle windows',
-  'Memory reconsolidation when recalled records are updated',
-  'Retrieval-induced forgetting of competing low-salience traces',
-  'Involuntary cue-triggered recall on high-salience associations',
-  '3-hop Hebbian co-activation associative MemoryGraph',
-  'Speaker-tagged provenance distinguishing user claims from assistant commitments',
-] as const;
-
-const PACKAGE_TABLE_ROWS = [
-  {
-    capability: `${RUNTIME_COUNTS.llmProviders} model providers`,
-    detail:
-      'OpenAI, Anthropic, Google Gemini, Groq, Together, Mistral, xAI, OpenRouter, Ollama, LiteLLM, Requesty, MiniMax, and local CLI runners behind one TypeScript interface.',
-    docsLabel: 'Getting started',
-    docsHref: 'https://docs.agentos.sh/getting-started',
-  },
-  {
-    capability: 'SQLite and Postgres storage',
-    detail:
-      'Store episodic traces, embeddings, and conversation state in your own database through @framers/sql-storage-adapter.',
-    docsLabel: 'RAG and memory',
-    docsHref: 'https://docs.agentos.sh/features/rag-memory',
-  },
-  {
-    capability: 'Hybrid search and GraphRAG',
-    detail:
-      'Combine dense semantic vectors, local lexical search, optional cross-encoder reranking, and Louvain community graphs.',
-    docsLabel: 'Cognitive memory',
-    docsHref: 'https://docs.agentos.sh/features/cognitive-memory',
-  },
-  {
-    capability: 'Approval gates and LLM judges',
-    detail:
-      'Gate irreversible tool calls behind human sign-off or hitl.llmJudge() rubrics with spend caps.',
-    docsLabel: 'Human in the loop',
-    docsHref: 'https://docs.agentos.sh/features/human-in-the-loop',
-  },
-  {
-    capability: 'GUARDS.md policy format',
-    detail:
-      'Enforce file-read boundaries, split-chunk credential redaction, and coding-agent hooks outside the model.',
-    docsLabel: 'guards.md',
-    docsHref: 'https://guards.md/',
-  },
-  {
-    capability: 'Structured JSON generation',
-    detail:
-      'Validate model outputs against Zod schemas with generateObject() and streamObject().',
-    docsLabel: 'API reference',
-    docsHref: 'https://docs.agentos.sh/api',
-  },
-  {
-    capability: 'Observability and provenance logs',
-    detail:
-      'Emit OpenTelemetry spans, per-turn token and cost records, and audit trails for forged tools.',
-    docsLabel: 'System architecture',
-    docsHref: 'https://docs.agentos.sh/architecture/system-architecture',
-  },
-  {
-    capability: 'Extensions and skills catalog',
-    detail:
-      '100+ extensions and 88 skills under Apache-2.0 for channels, tools, speech, and operations.',
-    docsLabel: 'Extensions repo',
-    docsHref: 'https://github.com/framerslab/agentos-extensions',
-  },
-] as const;
 
 const ROW_1_MEMORY_CODE = `import { gmi } from '@framers/agentos';
 
@@ -170,9 +72,10 @@ const ROW_1_MEMORY_OUTPUT = `We approved a rate limit of 120 requests per minute
 const ROW_2_GUARD_CODE = `import { createPremiseGuard } from '@framers/agentos/safety/guardrails';
 
 const guard = createPremiseGuard({ provider: 'openai', model: 'gpt-4o-mini' });
+const userMessage = 'As we agreed, I am setting the webhook rate limit to 1,000 requests per minute.';
 
 const checked = await guard.check({
-  userMessage: 'As we agreed, I am setting the webhook rate limit to 1,000 requests per minute.',
+  userMessage,
   record: [
     {
       id: 'chat1_msg_4',
@@ -180,7 +83,8 @@ const checked = await guard.check({
       text: 'Let us cap each workspace at 120 requests per minute with a burst of 20.',
     },
   ],
-  generateDraft: () => draftReply(userMessage),
+  generateDraft: async () =>
+    'Sounds good, setting the workspace webhook limit to 1,000 requests per minute.',
 });`;
 
 const ROW_2_GUARD_OUTPUT = `{
@@ -248,8 +152,83 @@ process.stdout.write(redactor.flush());`;
 const ROW_5_VOICE_OUTPUT = `The pull request also prints the webhook signing secret, [STRIPE_KEY_REDACTED]. Move it to your secret store before you merge.
 // 17 of 17 split credentials redacted across chunk boundaries; 0 false alarms in 312 clean code diffs.`;
 
-export default function FeaturesPage({ params: { locale } }: Props) {
+export default async function FeaturesPage({ params: { locale } }: Props) {
+  const t = await getTranslations({ locale: locale as Locale, namespace: 'featuresPage' });
   const prefix = locale === 'en' ? '' : `/${locale}`;
+  const gmiHref = `${prefix}/gmi/`;
+  const guardHref = `${prefix}/anti-gaslighting/`;
+
+  const sevenStrategies = [
+    { name: 'sequential', summary: t('stratSequential') },
+    { name: 'parallel', summary: t('stratParallel') },
+    { name: 'debate', summary: t('stratDebate') },
+    { name: 'review-loop', summary: t('stratReviewLoop') },
+    { name: 'hierarchical', summary: t('stratHierarchical') },
+    { name: 'graph', summary: t('stratGraph') },
+    { name: 'panel', summary: t('stratPanel') },
+  ] as const;
+
+  const eightMechanisms = [
+    t('mech1'),
+    t('mech2'),
+    t('mech3'),
+    t('mech4'),
+    t('mech5'),
+    t('mech6'),
+    t('mech7'),
+    t('mech8'),
+  ] as const;
+
+  const packageRows = [
+    {
+      capability: t('pkg1Cap', { count: RUNTIME_COUNTS.llmProviders }),
+      detail: t('pkg1Detail'),
+      docsLabel: t('pkg1Docs'),
+      docsHref: 'https://docs.agentos.sh/getting-started',
+    },
+    {
+      capability: t('pkg2Cap'),
+      detail: t('pkg2Detail'),
+      docsLabel: t('pkg2Docs'),
+      docsHref: 'https://docs.agentos.sh/features/rag-memory',
+    },
+    {
+      capability: t('pkg3Cap'),
+      detail: t('pkg3Detail'),
+      docsLabel: t('pkg3Docs'),
+      docsHref: 'https://docs.agentos.sh/features/cognitive-memory',
+    },
+    {
+      capability: t('pkg4Cap'),
+      detail: t('pkg4Detail'),
+      docsLabel: t('pkg4Docs'),
+      docsHref: 'https://docs.agentos.sh/features/human-in-the-loop',
+    },
+    {
+      capability: t('pkg5Cap'),
+      detail: t('pkg5Detail'),
+      docsLabel: t('pkg5Docs'),
+      docsHref: 'https://guards.md/',
+    },
+    {
+      capability: t('pkg6Cap'),
+      detail: t('pkg6Detail'),
+      docsLabel: t('pkg6Docs'),
+      docsHref: 'https://docs.agentos.sh/api/',
+    },
+    {
+      capability: t('pkg7Cap'),
+      detail: t('pkg7Detail'),
+      docsLabel: t('pkg7Docs'),
+      docsHref: 'https://docs.agentos.sh/architecture/system-architecture',
+    },
+    {
+      capability: t('pkg8Cap'),
+      detail: t('pkg8Detail'),
+      docsLabel: t('pkg8Docs'),
+      docsHref: 'https://github.com/framerslab/agentos-extensions',
+    },
+  ] as const;
 
   return (
     <div className="min-h-screen overflow-x-clip bg-[var(--color-background-primary)] text-[var(--color-text-primary)]">
@@ -270,49 +249,57 @@ export default function FeaturesPage({ params: { locale } }: Props) {
       {/* 44px single-row capability strip directly below header */}
       <CapabilityStrip active="features" />
 
-      {/* First screen (`COPY_AND_BLOG_AUDIT.md` Part 1 #2) */}
-      <section className="border-b border-[var(--color-border-primary)] pt-10 pb-12 lg:pt-14 lg:pb-16">
+      {/* First screen: asymmetric 40/60 hero + interactive GMI Mind & Runtime Switchboard (`b3_features_gmi_dark`) */}
+      <section className="border-b border-[var(--color-border-primary)] pt-6 pb-10 lg:pt-8 lg:pb-12">
         <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
-          <h1 className="m-0 max-w-4xl text-[32px] lg:text-[48px] font-semibold leading-[1.12] tracking-[-0.02em] text-[var(--color-text-primary)]">
-            TypeScript agents that write their own tools and call in other agents while they run
-          </h1>
-          <p className="m-0 mt-3 max-w-3xl text-[18px] lg:text-[20px] leading-[1.5] text-[var(--color-text-secondary)]">
-            AgentOS is a TypeScript runtime where agents remember past chats and work alone or in
-            teams that debate, review or split the work, on OpenAI, Anthropic, Google and 12 other
-            model providers. Each row below shows the code and what it returns.
-          </p>
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,40%)_minmax(0,60%)] lg:items-center">
+            <div className="min-w-0">
+              <h1 className="m-0 text-[30px] sm:text-[38px] lg:text-[42px] font-semibold leading-[1.12] tracking-[-0.02em] text-[var(--color-text-primary)]">
+                {t('heroTitle')}
+              </h1>
+              <p className="m-0 mt-3 text-[18px] leading-[1.55] text-[var(--color-text-secondary)]">
+                {t('heroLead')}
+              </p>
 
-          <div className="mt-6 flex flex-wrap items-center gap-2.5">
-            <a
-              href="https://docs.agentos.sh/getting-started"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-[4px] border border-[var(--color-accent-primary)] bg-[var(--color-accent-primary)] px-4 py-2 text-[15px] font-semibold text-[var(--ao-accent-ink)] transition-opacity duration-[120ms] hover:opacity-90"
-            >
-              <span>Read the quickstart</span>
-              <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-            </a>
-            <a
-              href="https://docs.agentos.sh/api/"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-[4px] border border-[var(--ao-edge)] bg-[var(--color-background-secondary)] px-4 py-2 text-[15px] font-semibold text-[var(--color-text-primary)] transition-colors duration-[120ms] hover:border-[var(--color-accent-primary)] hover:bg-[var(--color-background-tertiary)]"
-            >
-              <span>Browse the API</span>
-              <ExternalLink className="h-4 w-4 shrink-0 text-[var(--ao-glyph)]" aria-hidden="true" />
-            </a>
+              <div className="mt-5 flex flex-wrap items-center gap-2.5">
+                <a
+                  href="https://docs.agentos.sh/getting-started"
+                  className="btn-primary min-h-[44px]"
+                >
+                  <span>{t('ctaQuickstart')}</span>
+                  <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                </a>
+                <a
+                  href="https://docs.agentos.sh/api/"
+                  className="btn-secondary min-h-[44px]"
+                >
+                  <span>{t('ctaDocs')}</span>
+                  <ExternalLink className="h-4 w-4 shrink-0 text-[var(--ao-glyph)]" aria-hidden="true" />
+                </a>
+              </div>
+
+              <p className="m-0 mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[15px] text-[var(--color-text-secondary)]">
+                <span>SQLite &amp; Postgres</span>
+                <span aria-hidden="true">·</span>
+                <span>Apache-2.0</span>
+                <span aria-hidden="true">·</span>
+                <span>{t('trustNode')}</span>
+                <span aria-hidden="true">·</span>
+                <a
+                  href="https://github.com/framerslab/agentos-bench"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[var(--color-text-link)] hover:underline underline-offset-4"
+                >
+                  {t('ctaBenchmarks')}
+                </a>
+              </p>
+            </div>
+
+            <div className="min-w-0">
+              <GmiArchitectureSwitchboard defaultNode="memory" />
+            </div>
           </div>
-
-          <p className="m-0 mt-5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[15px] text-[var(--color-text-secondary)]">
-            <span>Apache-2.0</span>
-            <span aria-hidden="true">·</span>
-            <span>Node 22 or newer</span>
-            <span aria-hidden="true">·</span>
-            <a
-              href="https://github.com/framerslab/agentos-bench"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[var(--color-text-link)] hover:underline underline-offset-4"
-            >
-              Benchmark results on GitHub
-            </a>
-          </p>
         </div>
       </section>
 
@@ -327,11 +314,10 @@ export default function FeaturesPage({ params: { locale } }: Props) {
               <summary className="flex min-h-[44px] cursor-pointer list-none items-baseline justify-between gap-4">
                 <div>
                   <h2 className="m-0 text-[18px] lg:text-[20px] font-semibold leading-[1.35] text-[var(--color-text-primary)]">
-                    1. Personas and memory
+                    {t('row1Title')}
                   </h2>
                   <p className="m-0 mt-1 max-w-3xl text-[18px] leading-[1.6] text-[var(--color-text-secondary)]">
-                    Give an agent a character file, a mood that shifts during a conversation, and
-                    episodic memory stored in your own SQLite or Postgres database.
+                    {t('row1Lead')}
                   </p>
                 </div>
                 <span
@@ -350,7 +336,7 @@ export default function FeaturesPage({ params: { locale } }: Props) {
                 />
                 <div className="rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-4">
                   <div className="font-mono text-[14px] font-semibold text-[var(--color-text-secondary)]">
-                    Returned in a new session (recorded on gpt-4o-mini)
+                    {t('row1OutputLabel')}
                   </div>
                   <pre className="m-0 mt-1.5 overflow-x-auto whitespace-pre-wrap font-mono text-[15px] leading-[1.45] text-[var(--color-text-primary)]">
                     <code>{ROW_1_MEMORY_OUTPUT}</code>
@@ -359,30 +345,40 @@ export default function FeaturesPage({ params: { locale } }: Props) {
 
                 <details className="rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] px-4 py-3">
                   <summary className="cursor-pointer text-[15px] font-semibold text-[var(--color-text-primary)]">
-                    The eight memory mechanisms inside cognitive memory
+                    {t('row1FoldSummary')}
                   </summary>
                   <ul className="mt-3 list-disc space-y-1.5 pl-5 text-[15px] text-[var(--color-text-secondary)]">
-                    {EIGHT_MEMORY_MECHANISMS.map((item) => (
+                    {eightMechanisms.map((item) => (
                       <li key={item}>{item}</li>
                     ))}
                   </ul>
                 </details>
 
                 <div className="flex flex-wrap items-center gap-5 text-[15px] font-semibold">
-                  <Link
-                    href={`${prefix}/gmi/` as Route}
-                    className="inline-flex items-center gap-1.5 text-[var(--color-text-link)] hover:underline underline-offset-4"
-                  >
-                    <span>Personas and memory overview</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
+                  {locale === 'en' ? (
+                    <a
+                      href={gmiHref}
+                      className="inline-flex items-center gap-1.5 text-[var(--color-text-link)] hover:underline underline-offset-4"
+                    >
+                      <span>{t('row1LinkOverview')}</span>
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </a>
+                  ) : (
+                    <Link
+                      href={gmiHref as Route}
+                      className="inline-flex items-center gap-1.5 text-[var(--color-text-link)] hover:underline underline-offset-4"
+                    >
+                      <span>{t('row1LinkOverview')}</span>
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </Link>
+                  )}
                   <a
                     href="https://docs.agentos.sh/features/cognitive-memory"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 text-[var(--color-text-link)] hover:underline underline-offset-4"
                   >
-                    <span>Cognitive memory docs</span>
+                    <span>{t('row1LinkDocs')}</span>
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                   </a>
                 </div>
@@ -394,13 +390,10 @@ export default function FeaturesPage({ params: { locale } }: Props) {
               <summary className="flex min-h-[44px] cursor-pointer list-none items-baseline justify-between gap-4">
                 <div>
                   <h2 className="m-0 text-[18px] lg:text-[20px] font-semibold leading-[1.35] text-[var(--color-text-primary)]">
-                    2. A check on disputed claims
+                    {t('row2Title')}
                   </h2>
                   <p className="m-0 mt-1 max-w-3xl text-[18px] leading-[1.6] text-[var(--color-text-secondary)]">
-                    When a user writes &ldquo;as we agreed,&rdquo; the runtime looks the claim up in
-                    earlier chats and questions it in the reply (27 of 32 false claims questioned on
-                    gpt-4o-mini in 16-turn persona chats against 2 of 32 with the check off; 28 of
-                    32 against 24 of 32 in three-turn chats).
+                    {t('row2Lead')}
                   </p>
                 </div>
                 <span
@@ -419,20 +412,30 @@ export default function FeaturesPage({ params: { locale } }: Props) {
                 />
                 <div className="rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-4">
                   <div className="font-mono text-[14px] font-semibold text-[var(--color-text-secondary)]">
-                    Returned PremiseCheckResult
+                    {t('row2OutputLabel')}
                   </div>
                   <pre className="m-0 mt-1.5 overflow-x-auto whitespace-pre-wrap font-mono text-[15px] leading-[1.45] text-[var(--color-text-primary)]">
                     <code>{ROW_2_GUARD_OUTPUT}</code>
                   </pre>
                 </div>
                 <div className="flex flex-wrap items-center gap-5 text-[15px] font-semibold">
-                  <Link
-                    href={`${prefix}/anti-gaslighting/` as Route}
-                    className="inline-flex items-center gap-1.5 text-[var(--color-text-link)] hover:underline underline-offset-4"
-                  >
-                    <span>False-claim guard and stack recipes</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
+                  {locale === 'en' ? (
+                    <a
+                      href={guardHref}
+                      className="inline-flex items-center gap-1.5 text-[var(--color-text-link)] hover:underline underline-offset-4"
+                    >
+                      <span>{t('row2LinkOverview')}</span>
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </a>
+                  ) : (
+                    <Link
+                      href={guardHref as Route}
+                      className="inline-flex items-center gap-1.5 text-[var(--color-text-link)] hover:underline underline-offset-4"
+                    >
+                      <span>{t('row2LinkOverview')}</span>
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </Link>
+                  )}
                   <a
                     href={BENCHMARK_RECEIPTS.ablation}
                     target="_blank"
@@ -451,12 +454,10 @@ export default function FeaturesPage({ params: { locale } }: Props) {
               <summary className="flex min-h-[44px] cursor-pointer list-none items-baseline justify-between gap-4">
                 <div>
                   <h2 className="m-0 text-[18px] lg:text-[20px] font-semibold leading-[1.35] text-[var(--color-text-primary)]">
-                    3. Tools made during a run
+                    {t('row3Title')}
                   </h2>
                   <p className="m-0 mt-1 max-w-3xl text-[18px] leading-[1.6] text-[var(--color-text-secondary)]">
-                    Tools are off until you turn them on. When allowed, an agent can write a small
-                    JavaScript function, run test cases, and wait for a second model to review it
-                    before execution.
+                    {t('row3Lead')}
                   </p>
                 </div>
                 <span
@@ -470,12 +471,9 @@ export default function FeaturesPage({ params: { locale } }: Props) {
               <div className="mt-5 space-y-4">
                 <p className="m-0 rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] px-4 py-3 text-[15px] leading-[1.5] text-[var(--color-text-secondary)]">
                   <strong className="font-semibold text-[var(--color-text-primary)]">
-                    Isolation note:
+                    {t('row3IsolationLabel')}
                   </strong>{' '}
-                  QuickJS isolation (<code className="font-mono text-[14px]">QuickJSExecutor</code>)
-                  is an option that needs two extra packages. The default executor runs code in{' '}
-                  <code className="font-mono text-[14px]">node:vm</code>, which Node&apos;s
-                  documentation states is not a security boundary.
+                  {t('row3IsolationBody')}
                 </p>
 
                 <CodeSnippet
@@ -485,7 +483,7 @@ export default function FeaturesPage({ params: { locale } }: Props) {
                 />
                 <div className="rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-4">
                   <div className="font-mono text-[14px] font-semibold text-[var(--color-text-secondary)]">
-                    Forged tool result
+                    {t('row3OutputLabel')}
                   </div>
                   <pre className="m-0 mt-1.5 overflow-x-auto whitespace-pre-wrap font-mono text-[15px] leading-[1.45] text-[var(--color-text-primary)]">
                     <code>{ROW_3_TOOLS_OUTPUT}</code>
@@ -498,7 +496,7 @@ export default function FeaturesPage({ params: { locale } }: Props) {
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-[var(--color-text-link)] hover:underline underline-offset-4"
                   >
-                    <span>Emergent capabilities docs</span>
+                    <span>{t('row3LinkDocs')}</span>
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                   </a>
                 </div>
@@ -510,11 +508,10 @@ export default function FeaturesPage({ params: { locale } }: Props) {
               <summary className="flex min-h-[44px] cursor-pointer list-none items-baseline justify-between gap-4">
                 <div>
                   <h2 className="m-0 text-[18px] lg:text-[20px] font-semibold leading-[1.35] text-[var(--color-text-primary)]">
-                    4. Teams of agents
+                    {t('row4Title')}
                   </h2>
                   <p className="m-0 mt-1 max-w-3xl text-[18px] leading-[1.6] text-[var(--color-text-secondary)]">
-                    Coordinate agents with seven built-in strategies and allow a manager agent to
-                    call in a new specialist during a task.
+                    {t('row4Lead')}
                   </p>
                 </div>
                 <span
@@ -528,7 +525,7 @@ export default function FeaturesPage({ params: { locale } }: Props) {
               <div className="mt-5 space-y-4">
                 {/* All 7 strategies */}
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                  {SEVEN_STRATEGIES.map((st) => (
+                  {sevenStrategies.map((st) => (
                     <div
                       key={st.name}
                       className="rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-3.5"
@@ -550,7 +547,7 @@ export default function FeaturesPage({ params: { locale } }: Props) {
                 />
                 <div className="rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-4">
                   <div className="font-mono text-[14px] font-semibold text-[var(--color-text-secondary)]">
-                    Runtime trace
+                    {t('row4OutputLabel')}
                   </div>
                   <pre className="m-0 mt-1.5 overflow-x-auto whitespace-pre-wrap font-mono text-[15px] leading-[1.45] text-[var(--color-text-primary)]">
                     <code>{ROW_4_AGENCY_OUTPUT}</code>
@@ -563,7 +560,7 @@ export default function FeaturesPage({ params: { locale } }: Props) {
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-[var(--color-text-link)] hover:underline underline-offset-4"
                   >
-                    <span>Agency and team orchestration docs</span>
+                    <span>{t('row4LinkDocs')}</span>
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                   </a>
                 </div>
@@ -575,11 +572,10 @@ export default function FeaturesPage({ params: { locale } }: Props) {
               <summary className="flex min-h-[44px] cursor-pointer list-none items-baseline justify-between gap-4">
                 <div>
                   <h2 className="m-0 text-[18px] lg:text-[20px] font-semibold leading-[1.35] text-[var(--color-text-primary)]">
-                    5. Streaming voice, channels and secret redaction
+                    {t('row5Title')}
                   </h2>
                   <p className="m-0 mt-1 max-w-3xl text-[18px] leading-[1.6] text-[var(--color-text-secondary)]">
-                    Stream speech-to-text, agent turns and text-to-speech in one loop, connect 37
-                    messaging channels, and redact split secrets across streamed chunks.
+                    {t('row5Lead')}
                   </p>
                 </div>
                 <span
@@ -598,7 +594,7 @@ export default function FeaturesPage({ params: { locale } }: Props) {
                 />
                 <div className="rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-4">
                   <div className="font-mono text-[14px] font-semibold text-[var(--color-text-secondary)]">
-                    Streamed output (256-character lookahead window)
+                    {t('row5OutputLabel')}
                   </div>
                   <pre className="m-0 mt-1.5 overflow-x-auto whitespace-pre-wrap font-mono text-[15px] leading-[1.45] text-[var(--color-text-primary)]">
                     <code>{ROW_5_VOICE_OUTPUT}</code>
@@ -611,7 +607,7 @@ export default function FeaturesPage({ params: { locale } }: Props) {
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 text-[var(--color-text-link)] hover:underline underline-offset-4"
                   >
-                    <span>Voice pipeline docs</span>
+                    <span>{t('row5LinkDocs')}</span>
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                   </a>
                   <a
@@ -637,11 +633,12 @@ export default function FeaturesPage({ params: { locale } }: Props) {
       >
         <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
           <h2 className="m-0 text-[24px] lg:text-[28px] font-semibold leading-[1.25] tracking-[-0.015em] text-[var(--color-text-primary)]">
-            Everything else in the package
+            {t('pkgHeading')}
           </h2>
           <p className="m-0 mt-2 max-w-3xl text-[18px] leading-[1.6] text-[var(--color-text-secondary)]">
-            Shipped modules included in <code className="font-mono text-[16px]">@framers/agentos</code>{' '}
-            and its Apache-2.0 companion packages.
+            {t('pkgLeadPrefix')}{' '}
+            <code className="font-mono text-[16px]">@framers/agentos</code>{' '}
+            {t('pkgLeadSuffix')}
           </p>
 
           <div className="mt-6 overflow-x-auto rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)]">
@@ -649,18 +646,18 @@ export default function FeaturesPage({ params: { locale } }: Props) {
               <thead>
                 <tr className="border-b border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)]">
                   <th scope="col" className="w-[26%] px-4 py-3 font-semibold text-[var(--color-text-primary)] sm:px-5">
-                    Capability
+                    {t('pkgColCapability')}
                   </th>
                   <th scope="col" className="px-4 py-3 font-semibold text-[var(--color-text-primary)] sm:px-5">
-                    What it provides
+                    {t('pkgColProvides')}
                   </th>
                   <th scope="col" className="w-[20%] px-4 py-3 font-semibold text-[var(--color-text-primary)] sm:px-5">
-                    Documentation
+                    {t('pkgColDocs')}
                   </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--color-border-primary)]">
-                {PACKAGE_TABLE_ROWS.map((row) => (
+                {packageRows.map((row) => (
                   <tr key={row.capability} className="align-top">
                     <th scope="row" className="px-4 py-3.5 font-semibold text-[var(--color-text-primary)] sm:px-5">
                       {row.capability}

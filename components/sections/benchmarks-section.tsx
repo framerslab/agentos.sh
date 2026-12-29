@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { ArrowRight, BookOpen, ExternalLink, Trophy, Github, ShieldCheck } from 'lucide-react'
 import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip'
 import { ThemedBlogVisual } from '@/components/ui/ThemedBlogVisual'
+import { PEER_PROJECT_URLS } from '@/lib/data/benchmarks'
 
 /**
  * Benchmark data is hardcoded (numbers + citations) since accuracy
@@ -35,7 +36,7 @@ const LONGMEMEVAL_S_ROWS: BenchmarkRow[] = [
     p50Latency: 'not published',
     source: {
       label: 'GitHub',
-      href: 'https://github.com/CaviraOSS/OpenMemory',
+      href: PEER_PROJECT_URLS.agentmemory,
     },
   },
   {

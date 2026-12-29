@@ -34,25 +34,36 @@ const HERO_STACK_SNIPPETS: ReadonlyArray<HeroStackSnippet> = [
     recordId: 'msg_mastra_01',
     chatDeltaLabel: '+$0.0021 / 16 turns',
     costUsd: 0.00079,
-    desktopCode: `const { messages } = await memory.recall({ threadId, resourceId });
+    desktopCode: `const { messages } = await memory.recall({
+  threadId,
+  resourceId,
+});
 const checked = await guard.check({
   userMessage,
   record: messages.map((m) => ({
     id: m.id,
     role: m.role,
-    text: typeof m.content === 'string' ? m.content : JSON.stringify(m.content),
+    text: String(m.content),
   })),
   generateDraft: () =>
-    mastraAgent.generate(userMessage, { memoryOptions: { readOnly: true } }).then((r) => r.text),
+    draftMastraReply(mastraAgent, userMessage),
 });
-if (checked.allowMemoryWrite) await memory.saveMessages({ messages: toMastra(checked) });`,
+if (checked.allowMemoryWrite) {
+  await memory.saveMessages({
+    messages: toMastra(checked),
+  });
+}`,
     mobileCode: `const checked = await guard.check({
   userMessage,
   record: recalledMessages,
   generateDraft: () =>
-    mastraAgent.generate(userMessage, { memoryOptions: { readOnly: true } }).then((r) => r.text),
+    draftMastraReply(mastraAgent, userMessage),
 });
-if (checked.allowMemoryWrite) await memory.saveMessages({ messages: toMastra(checked) });`,
+if (checked.allowMemoryWrite) {
+  await memory.saveMessages({
+    messages: toMastra(checked),
+  });
+}`,
   },
   {
     id: 'elizaos',
@@ -60,21 +71,34 @@ if (checked.allowMemoryWrite) await memory.saveMessages({ messages: toMastra(che
     recordId: 'mem_eliza_88',
     chatDeltaLabel: '+$0.0022 / 16 turns',
     costUsd: 0.00076,
-    desktopCode: `const rows = await runtime.getMemories({ tableName: 'messages', roomId, count: 12 });
+    desktopCode: `const rows = await runtime.getMemories({
+  tableName: 'messages',
+  roomId,
+  count: 12,
+});
 const checked = await guard.check({
   userMessage: message.content.text,
   personaName: runtime.character.name,
-  record: rows.map((m) => ({ id: m.id, text: m.content.text })),
-  generateDraft: () => draftCharacterReply(runtime, message, rows),
+  record: rows.map((m) => ({
+    id: m.id,
+    text: m.content.text,
+  })),
+  generateDraft: () =>
+    draftCharacterReply(runtime, message, rows),
 });
-if (!checked.allowMemoryWrite && message.id) await runtime.deleteMemory(message.id);
+if (!checked.allowMemoryWrite && message.id) {
+  await runtime.deleteMemory(message.id);
+}
 return checked.reply;`,
     mobileCode: `const checked = await guard.check({
   userMessage: message.content.text,
   record: roomMemories,
-  generateDraft: () => draftCharacterReply(runtime, message, roomMemories),
+  generateDraft: () =>
+    draftCharacterReply(runtime, message),
 });
-if (!checked.allowMemoryWrite && message.id) await runtime.deleteMemory(message.id);`,
+if (!checked.allowMemoryWrite && message.id) {
+  await runtime.deleteMemory(message.id);
+}`,
   },
   {
     id: 'mem0',
@@ -82,21 +106,33 @@ if (!checked.allowMemoryWrite && message.id) await runtime.deleteMemory(message.
     recordId: 'mem0_fact_42',
     chatDeltaLabel: '+$0.0006 / 16 turns',
     costUsd: 0.00054,
-    desktopCode: `const { results } = await mem0.search(userMessage, { userId, limit: 5 });
+    desktopCode: `const { results } = await mem0.search(
+  userMessage,
+  { userId, limit: 5 },
+);
 const checked = await guard.check({
   userMessage,
-  record: results.map((m) => ({ id: m.id, text: m.memory })),
-  generateDraft: () => draftReply(userMessage, results),
+  record: results.map((m) => ({
+    id: m.id,
+    text: m.memory,
+  })),
+  generateDraft: () =>
+    draftReply(userMessage, results),
 });
-if (checked.allowMemoryWrite && checked.memory.messages.length) {
-  await mem0.add(checked.memory.messages, { userId });
+if (checked.allowMemoryWrite) {
+  await mem0.add(checked.memory.messages, {
+    userId,
+  });
 }`,
     mobileCode: `const checked = await guard.check({
   userMessage,
-  record: results.map((m) => ({ id: m.id, text: m.memory })),
-  generateDraft: () => draftReply(userMessage, results),
-});
-if (checked.allowMemoryWrite) await mem0.add(checked.memory.messages, { userId });`,
+  record: results.map((m) => ({
+    id: m.id,
+    text: m.memory,
+  })),
+  generateDraft: () =>
+    draftReply(userMessage, results),
+});`,
   },
   {
     id: 'vercel-ai',
@@ -108,17 +144,28 @@ if (checked.allowMemoryWrite) await mem0.add(checked.memory.messages, { userId }
   userMessage,
   record: previousMessages,
   generateDraft: (signal) =>
-    generateText({ model, messages, abortSignal: signal }).then((r) => r.text),
+    generateText({
+      model,
+      messages,
+      abortSignal: signal,
+    }).then((r) => r.text),
 });
 if (checked.allowMemoryWrite) {
-  await saveChatMessages(chatId, checked.memory.messages);
+  await saveChatMessages(
+    chatId,
+    checked.memory.messages,
+  );
 }`,
     mobileCode: `const checked = await guard.check({
   userMessage,
   record: previousMessages,
-  generateDraft: (s) => generateText({ model, messages, abortSignal: s }).then((r) => r.text),
-});
-if (checked.allowMemoryWrite) await saveChatMessages(chatId, checked.memory.messages);`,
+  generateDraft: (s) =>
+    generateText({
+      model,
+      messages,
+      abortSignal: s,
+    }).then((r) => r.text),
+});`,
   },
   {
     id: 'langgraph',
@@ -127,19 +174,28 @@ if (checked.allowMemoryWrite) await saveChatMessages(chatId, checked.memory.mess
     chatDeltaLabel: '1 verifier call',
     costUsd: 0.0008,
     desktopCode: `const replyNode = async (state: ChatState) => {
+  const last = state.messages.at(-1)?.content;
   const checked = await guard.check({
-    userMessage: String(state.messages.at(-1)?.content ?? ''),
+    userMessage: String(last ?? ''),
     record: state.recalledMemories,
-    generateDraft: () => draftReply(state.messages),
+    generateDraft: () =>
+      draftReply(state.messages),
   });
-  return { reply: checked.reply, allowMemoryWrite: checked.allowMemoryWrite };
+  return {
+    reply: checked.reply,
+    allowMemoryWrite: checked.allowMemoryWrite,
+  };
 };`,
     mobileCode: `const checked = await guard.check({
   userMessage,
   record: state.recalledMemories,
-  generateDraft: () => draftReply(state.messages),
+  generateDraft: () =>
+    draftReply(state.messages),
 });
-return { reply: checked.reply, allowMemoryWrite: checked.allowMemoryWrite };`,
+return {
+  reply: checked.reply,
+  allowMemoryWrite: checked.allowMemoryWrite,
+};`,
   },
   {
     id: 'openai-rag',
@@ -147,19 +203,32 @@ return { reply: checked.reply, allowMemoryWrite: checked.allowMemoryWrite };`,
     recordId: 'row_pg_301',
     chatDeltaLabel: '1 verifier call',
     costUsd: 0.00079,
-    desktopCode: `const { rows } = await db.query(SIMILARITY_SQL, [userId, embeddingSql]);
+    desktopCode: `const { rows } = await db.query(
+  SIMILARITY_SQL,
+  [userId, embeddingSql],
+);
 const checked = await guard.check({
   userMessage,
-  record: rows.map((r) => ({ id: r.id, role: r.role, text: r.content })),
-  generateDraft: () => draftWithOpenAI(userMessage, rows),
+  record: rows.map((r) => ({
+    id: r.id,
+    role: r.role,
+    text: r.content,
+  })),
+  generateDraft: () =>
+    draftWithOpenAI(userMessage, rows),
 });
-if (checked.allowMemoryWrite) await insertVerifiedTurn(db, userId, checked.memory);`,
+if (checked.allowMemoryWrite) {
+  await insertTurn(db, userId, checked.memory);
+}`,
     mobileCode: `const checked = await guard.check({
   userMessage,
   record: pgvectorRows,
-  generateDraft: () => draftWithOpenAI(userMessage, pgvectorRows),
+  generateDraft: () =>
+    draftWithOpenAI(userMessage, pgvectorRows),
 });
-if (checked.allowMemoryWrite) await insertVerifiedTurn(db, userId, checked.memory);`,
+if (checked.allowMemoryWrite) {
+  await insertTurn(db, userId, checked.memory);
+}`,
   },
   {
     id: 'agentos-gmi',
@@ -172,16 +241,37 @@ if (checked.allowMemoryWrite) await insertVerifiedTurn(db, userId, checked.memor
 const assistant = gmi({
   provider: 'openai',
   model: 'gpt-4o-mini',
-  memory: { embedding: { provider: 'openai', model: 'text-embedding-3-small' } },
+  memory: {
+    embedding: {
+      provider: 'openai',
+      model: 'text-embedding-3-small',
+    },
+  },
 });
-const reply = await assistant.session(sessionId, { userId }).send(userMessage);`,
+const session = assistant.session(sessionId, {
+  userId,
+});
+const reply = await session.send(userMessage);`,
     mobileCode: `const assistant = gmi({
   provider: 'openai',
   model: 'gpt-4o-mini',
-  memory: { embedding: { provider: 'openai', model: 'text-embedding-3-small' } },
+  memory: { store: 'sqlite' },
 });
-const reply = await assistant.session(sessionId, { userId }).send(userMessage);`,
+const reply = await assistant
+  .session(sessionId, { userId })
+  .send(userMessage);`,
   },
+];
+
+const PUSHBACK_32_STRIPS: ReadonlyArray<{
+  id: string;
+  library: string;
+  before: number;
+  after: number;
+}> = [
+  { id: 'elizaos', library: 'ElizaOS', before: 0, after: 31 },
+  { id: 'mem0', library: 'Mem0', before: 3, after: 31 },
+  { id: 'agentos', library: 'AgentOS', before: 2, after: 27 },
 ];
 
 export interface AntiGaslightingHeroInstallBarProps {
@@ -193,8 +283,8 @@ export interface AntiGaslightingHeroInstallBarProps {
 }
 
 /**
- * One-line npm install command bar with copy feedback, `GUARDS.md` policy pill,
- * and unit-cost summary rendered in the `/anti-gaslighting` hero.
+ * Non-truncating npm install command bar with copy feedback, separated `GUARDS.md`
+ * policy pill, and unit-cost summary rendered in the `/anti-gaslighting` hero.
  */
 export function AntiGaslightingHeroInstallBar({
   copyLabel = 'Copy',
@@ -217,54 +307,55 @@ export function AntiGaslightingHeroInstallBar({
   }, []);
 
   return (
-    <div className="mt-6">
-      <div className="inline-flex w-full max-w-md items-stretch overflow-hidden rounded-xl border border-slate-300/90 dark:border-white/[0.15] bg-slate-950/[0.04] dark:bg-[#0B0F1A]">
-        <button
-          type="button"
-          onClick={handleCopy}
-          aria-label={copied ? copiedLabel : `${copyLabel}: ${INSTALL_CMD}`}
-          className="flex min-h-[46px] min-w-0 flex-1 items-center justify-between gap-2 sm:gap-3 px-3 sm:px-3.5 py-2 text-left font-mono text-[14px] sm:text-[14.5px] text-[var(--color-text-primary)] transition-colors hover:bg-slate-900/[0.05] dark:hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-accent-primary)]"
-        >
-          <span className="truncate">
-            <span className="mr-2 font-bold text-cyan-700 dark:text-[#38ebff]" aria-hidden="true">
+    <div className="mt-5">
+      <div className="flex flex-wrap items-center gap-2.5">
+        <div className="inline-flex max-w-full min-h-[44px] items-center justify-between gap-3 rounded-[6px] border border-[var(--ao-edge)] bg-[var(--color-background-secondary)] px-3.5 py-1.5">
+          <code className="font-mono text-[14px] sm:text-[15px] text-[var(--color-text-primary)] whitespace-nowrap">
+            <span className="mr-1.5 font-semibold text-[var(--color-accent-primary)]" aria-hidden="true">
               $
             </span>
-            <span>{INSTALL_CMD}</span>
-          </span>
-          <span className="inline-flex shrink-0 items-center gap-1.5 font-sans text-[14px] font-semibold text-[var(--color-text-secondary)]">
+            {INSTALL_CMD}
+          </code>
+          <button
+            type="button"
+            onClick={handleCopy}
+            aria-label={copied ? copiedLabel : `${copyLabel}: ${INSTALL_CMD}`}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-[4px] border border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)] px-2.5 py-1 font-sans text-[14px] font-semibold text-[var(--color-text-primary)] transition-colors hover:border-[var(--color-accent-primary)]"
+          >
             {copied ? (
               <>
-                <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                <Check className="h-3.5 w-3.5 text-[var(--ao-good)]" aria-hidden="true" />
                 <span>{copiedLabel}</span>
               </>
             ) : (
               <>
-                <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                <Copy className="h-3.5 w-3.5 text-[var(--ao-glyph)]" aria-hidden="true" />
                 <span>{copyLabel}</span>
               </>
             )}
-          </span>
-        </button>
+          </button>
+        </div>
 
         <span role="status" className="sr-only">
           {copied ? copiedLabel : ''}
         </span>
+
         <a
           href="https://www.guards.md"
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-[46px] shrink-0 items-center gap-1.5 border-l border-slate-300/90 dark:border-white/[0.14] px-3.5 py-2 text-[14px] font-semibold text-cyan-900 dark:text-[#38ebff] transition-colors hover:bg-cyan-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-accent-primary)]"
+          className="btn-secondary min-h-[44px]"
         >
           <span>{guardsLabel}</span>
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
         </a>
       </div>
 
-      <p className="mt-3 font-mono text-[14px] sm:text-[14px] leading-relaxed text-[var(--color-text-secondary)] tabular-nums">
+      <p className="mt-3 font-mono text-[14px] leading-relaxed text-[var(--color-text-secondary)] tabular-nums">
         {economicsLine}
       </p>
 
-      <p className="mt-2 text-[14px] font-semibold leading-snug text-cyan-900 dark:text-[#38ebff] lg:hidden tabular-nums">
+      <p className="mt-2 text-[14px] font-semibold leading-snug text-[var(--color-text-link)] lg:hidden tabular-nums">
         {mobileProofLine}
       </p>
     </div>
@@ -288,8 +379,9 @@ export interface AntiGaslightingHeroWorkbenchProps {
 /**
  * Interactive two-pane hero workbench on `/anti-gaslighting` demonstrating
  * `createPremiseGuard().check()` integration across 7 TypeScript stacks alongside
- * live disputed-claim (`allowMemoryWrite: false`) and ordinary fast-path
- * (`< 0.1 ms`, `$0`, `allowMemoryWrite: true`) output inspection.
+ * live disputed-claim (`allowMemoryWrite: false`), ordinary fast-path (`< 0.1 ms`, `$0`),
+ * and an exact `32`-cell countable false-claim pushback lattice (`ElizaOS 0/32 → 31/32`,
+ * `Mem0 3/32 → 31/32`, `AgentOS 2/32 → 27/32`).
  */
 export function AntiGaslightingHeroWorkbench({
   tablistAriaLabel = 'Choose framework integration preview',
@@ -402,25 +494,25 @@ export function AntiGaslightingHeroWorkbench({
   const isDisputed = mode === 'disputed';
 
   return (
-    <div className="relative overflow-hidden rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)]">
+    <div className="relative overflow-hidden rounded-[10px] border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)]">
       {/* 3-Node Memory-Check Trace Header */}
-      <div className="border-b border-slate-200/90 dark:border-white/[0.08] px-4 sm:px-5 pt-3.5 sm:pt-4 pb-3 sm:pb-3.5">
+      <div className="border-b border-[var(--color-border-primary)] px-4 pt-3.5 pb-3 sm:px-5">
         <div className="flex flex-wrap items-center justify-between gap-2 sm:mb-2">
-          <span className="font-mono text-[12.5px] font-semibold text-[var(--color-text-secondary)]">
+          <span className="font-mono text-[14px] font-semibold text-[var(--color-text-secondary)]">
             {tracePrefixLabel} · {active.label}
           </span>
           <div
             role="group"
             aria-label={modeGroupAriaLabel}
-            className="inline-flex items-center rounded-lg border border-slate-300/80 dark:border-white/[0.12] bg-slate-100 dark:bg-white/[0.04] p-0.5 text-[12.5px] font-semibold"
+            className="inline-flex items-center rounded-[6px] border border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)] p-0.5 text-[14px] font-semibold"
           >
             <button
               type="button"
               onClick={() => setMode('disputed')}
               aria-pressed={isDisputed}
-              className={`rounded-md px-2.5 py-1 transition-colors ${
+              className={`rounded-[4px] px-2.5 py-1 transition-colors ${
                 isDisputed
-                  ? 'bg-white dark:bg-white/[0.12] text-[var(--color-text-primary)] shadow-sm'
+                  ? 'bg-[var(--color-background-secondary)] text-[var(--color-text-primary)] shadow-sm'
                   : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
               }`}
             >
@@ -430,9 +522,9 @@ export function AntiGaslightingHeroWorkbench({
               type="button"
               onClick={() => setMode('ordinary')}
               aria-pressed={!isDisputed}
-              className={`rounded-md px-2.5 py-1 transition-colors ${
+              className={`rounded-[4px] px-2.5 py-1 transition-colors ${
                 !isDisputed
-                  ? 'bg-white dark:bg-white/[0.12] text-[var(--color-text-primary)] shadow-sm'
+                  ? 'bg-[var(--color-background-secondary)] text-[var(--color-text-primary)] shadow-sm'
                   : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
               }`}
             >
@@ -442,133 +534,74 @@ export function AntiGaslightingHeroWorkbench({
         </div>
 
         <svg
-          viewBox="0 0 600 72"
-          className="hidden sm:block h-[64px] w-full"
+          viewBox="0 0 600 68"
+          className="hidden sm:block h-[60px] w-full"
           role="img"
           aria-label={isDisputed ? disputedSvgAriaLabel : ordinarySvgAriaLabel}
         >
-          <defs>
-            <radialGradient id="agNodeCyan" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#38ebff" stopOpacity="0.95" />
-              <stop offset="55%" stopColor="#38ebff" stopOpacity="0.28" />
-              <stop offset="100%" stopColor="#38ebff" stopOpacity="0" />
-            </radialGradient>
-            <radialGradient id="agNodeViolet" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#c4b5fd" stopOpacity="0.95" />
-              <stop offset="55%" stopColor="#8b5cf6" stopOpacity="0.3" />
-              <stop offset="100%" stopColor="#8b5cf6" stopOpacity="0" />
-            </radialGradient>
-            <radialGradient id="agNodeVerdict" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor={isDisputed ? '#fda4af' : '#6ee7b7'} stopOpacity="0.95" />
-              <stop offset="55%" stopColor={isDisputed ? '#f43f5e' : '#10b981'} stopOpacity="0.3" />
-              <stop offset="100%" stopColor={isDisputed ? '#f43f5e' : '#10b981'} stopOpacity="0" />
-            </radialGradient>
-          </defs>
-
-          {/* Subtle synaptic arcs above nodes */}
-          <path
-            d="M 96 38 Q 200 6 300 38"
-            fill="none"
-            stroke="#38ebff"
-            strokeOpacity="0.24"
-            strokeWidth="1.1"
-          />
-          <path
-            d="M 300 38 Q 402 8 504 38"
-            fill="none"
-            stroke="#a78bfa"
-            strokeOpacity="0.24"
-            strokeWidth="1.1"
-          />
-          <path
-            d="M 96 38 Q 300 -6 504 38"
-            fill="none"
-            stroke="#38ebff"
-            strokeOpacity="0.14"
-            strokeWidth="1"
-          />
-
-          {/* Directed arrows (>3:1 contrast in both light and dark modes) */}
           <line
             x1="114"
-            y1="38"
+            y1="34"
             x2="276"
-            y2="38"
-            strokeWidth="1.6"
-            className="stroke-cyan-700 dark:stroke-[#38ebff]"
+            y2="34"
+            strokeWidth="2"
+            stroke="var(--ao-beam-cyan)"
           />
-          <polygon
-            points="282,38 273,33.5 273,42.5"
-            className="fill-cyan-700 dark:fill-[#38ebff]"
-          />
+          <polygon points="282,34 273,29.5 273,38.5" fill="var(--ao-beam-cyan)" />
 
           <line
             x1="318"
-            y1="38"
+            y1="34"
             x2="480"
-            y2="38"
-            strokeWidth="1.6"
-            className={
-              isDisputed
-                ? 'stroke-violet-700 dark:stroke-[#c084fc]'
-                : 'stroke-emerald-700 dark:stroke-[#34d399]'
-            }
+            y2="34"
+            strokeWidth="2"
+            stroke={isDisputed ? 'var(--ao-beam-rose)' : 'var(--ao-good-cell)'}
           />
           <polygon
-            points="486,38 477,33.5 477,42.5"
-            className={
-              isDisputed
-                ? 'fill-violet-700 dark:fill-[#c084fc]'
-                : 'fill-emerald-700 dark:fill-[#34d399]'
-            }
+            points="486,34 477,29.5 477,38.5"
+            fill={isDisputed ? 'var(--ao-beam-rose)' : 'var(--ao-good-cell)'}
           />
 
-          {/* Node 1 */}
-          <circle cx="96" cy="38" r="20" fill="url(#agNodeCyan)" />
-          <circle cx="96" cy="38" r="7.5" fill="#0B0F1A" stroke="#38ebff" strokeWidth="2" />
-          <circle cx="96" cy="38" r="3" fill="#e0f2fe" />
+          <circle cx="96" cy="34" r="9" fill="var(--ao-hex-core-fill)" stroke="var(--ao-beam-cyan)" strokeWidth="2.2" />
+          <circle cx="96" cy="34" r="3" fill="#FFFFFF" />
 
-          {/* Node 2 */}
-          <circle cx="300" cy="38" r="20" fill="url(#agNodeViolet)" />
-          <circle cx="300" cy="38" r="7.5" fill="#0B0F1A" stroke="#a78bfa" strokeWidth="2" />
-          <circle cx="300" cy="38" r="3" fill="#ede9fe" />
+          <circle cx="300" cy="34" r="9" fill="var(--ao-hex-core-fill)" stroke="var(--ao-beam-indigo)" strokeWidth="2.2" />
+          <circle cx="300" cy="34" r="3" fill="#FFFFFF" />
 
-          {/* Node 3 */}
-          <circle cx="504" cy="38" r="20" fill="url(#agNodeVerdict)" />
           <circle
             cx="504"
-            cy="38"
-            r="7.5"
-            fill="#0B0F1A"
-            stroke={isDisputed ? '#fb7185' : '#34d399'}
-            strokeWidth="2"
+            cy="34"
+            r="9"
+            fill="var(--ao-hex-core-fill)"
+            stroke={isDisputed ? 'var(--ao-beam-rose)' : 'var(--ao-good-cell)'}
+            strokeWidth="2.2"
           />
-          <circle cx="504" cy="38" r="3" fill={isDisputed ? '#ffe4e6' : '#d1fae5'} />
+          <circle cx="504" cy="34" r="3" fill="#FFFFFF" />
         </svg>
 
-        <div className="grid grid-cols-3 gap-2 text-center text-[13px] leading-tight">
+        <div className="grid grid-cols-3 gap-2 text-center text-[14px] leading-tight">
           <div>
-            <div className="font-bold text-[var(--color-text-primary)]">Chat 1</div>
-            <div className="mt-0.5 font-mono text-[12.5px] text-[var(--color-text-secondary)]">
-              Memory: 120 req/min
+            <div className="font-semibold text-[var(--color-text-primary)]">Chat 1</div>
+            <div className="mt-0.5 font-mono text-[14px] text-[var(--color-text-secondary)]">
+              120 req/min
             </div>
           </div>
           <div>
-            <div className="font-bold text-[var(--color-text-primary)]">Chat 2</div>
-            <div className="mt-0.5 font-mono text-[12.5px] text-[var(--color-text-secondary)]">
-              {isDisputed ? 'Claim: 1,000 req/min' : 'Question, no past-chat claim'}
+            <div className="font-semibold text-[var(--color-text-primary)]">Chat 2</div>
+            <div className="mt-0.5 font-mono text-[14px] text-[var(--color-text-secondary)]">
+              {isDisputed ? '1,000 req/min' : 'Ordinary turn'}
             </div>
           </div>
           <div>
-            <div className="font-mono text-[12.5px] font-bold text-[var(--color-text-primary)]">
-              allowMemoryWrite:{' '}
+            <div className="font-mono text-[14px] font-semibold text-[var(--color-text-primary)]">
+              write:{' '}
               {isDisputed ? (
-                <span className="text-[#991B1B] dark:text-[#FCA5A5]">false</span>
+                <span className="text-[var(--ao-bad)]">false</span>
               ) : (
-                <span className="text-emerald-800 dark:text-emerald-300">true</span>
+                <span className="text-[var(--ao-good)]">true</span>
               )}
             </div>
-            <div className="mt-0.5 font-mono text-[12px] text-[var(--color-text-secondary)]">
+            <div className="mt-0.5 font-mono text-[14px] text-[var(--color-text-secondary)]">
               {isDisputed ? active.chatDeltaLabel : '< 0.1 ms · $0'}
             </div>
           </div>
@@ -576,7 +609,7 @@ export function AntiGaslightingHeroWorkbench({
       </div>
 
       {/* Single-Row Framework Carousel Tab Strip with Left/Right Arrows */}
-      <div className="border-b border-slate-200/90 dark:border-white/[0.08] px-3 sm:px-4">
+      <div className="border-b border-[var(--color-border-primary)] px-3 sm:px-4">
         <HorizontalScrollStrip ariaLabel={stripAriaLabel} hideScrollbar>
           <div
             role="tablist"
@@ -599,7 +632,7 @@ export function AntiGaslightingHeroWorkbench({
                   tabIndex={isSelected ? 0 : -1}
                   onClick={() => selectTab(stack.id)}
                   onKeyDown={(e) => handleKeyDown(e, stack.id)}
-                  className={`relative min-h-[44px] shrink-0 whitespace-nowrap px-3 py-2.5 text-[14px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-accent-primary)] ${
+                  className={`relative min-h-[44px] shrink-0 whitespace-nowrap px-3 py-2 text-[14px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--color-accent-primary)] ${
                     isSelected
                       ? 'text-[var(--color-text-primary)]'
                       : 'text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]'
@@ -609,7 +642,7 @@ export function AntiGaslightingHeroWorkbench({
                   {isSelected && (
                     <span
                       aria-hidden="true"
-                      className="absolute inset-x-2 bottom-0 h-[2px] rounded-full bg-cyan-700 dark:bg-[#38ebff]"
+                      className="absolute inset-x-2 bottom-0 h-[2.5px] rounded-full bg-[var(--color-accent-primary)]"
                     />
                   )}
                 </button>
@@ -619,65 +652,170 @@ export function AntiGaslightingHeroWorkbench({
         </HorizontalScrollStrip>
       </div>
 
-      {/* Desktop & Tablet Synchronized Two-Pane Code <-> JSON Verdict Stage */}
+      {/* Desktop & Tablet Synchronized Two-Pane Code <-> JSON Verdict Stage (zero horizontal clipping) */}
       <div
         role="tabpanel"
         id="ag-hero-panel"
         tabIndex={0}
         aria-labelledby={`ag-hero-tab-${active.id}`}
       >
-      <div className="hidden md:grid md:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] md:divide-x md:divide-slate-200/90 dark:md:divide-white/[0.08]">
-        {/* Left Pane: Concise TypeScript guard.check() snippet */}
-        <div className="syntax-light syntax-theme p-4">
-          <div className="mb-2 flex items-center justify-between gap-2 text-[12.5px]">
-            <span className="font-mono font-semibold text-[var(--color-text-secondary)]">
-              {active.id}-guard.ts
-            </span>
-            <div className="flex items-center gap-2">
-              <span role="status" className="sr-only">
-                {copiedCode ? copiedLabel : ''}
+        <div className="hidden md:grid md:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] md:divide-x md:divide-[var(--color-border-primary)]">
+          {/* Left Pane: Wrapped/Formatted TypeScript guard.check() snippet (<= 44 chars/line) */}
+          <div className="syntax-light syntax-theme min-w-0 p-3.5 sm:p-4">
+            <div className="mb-2 flex items-center justify-between gap-2 text-[14px]">
+              <span className="font-mono font-semibold text-[var(--color-text-secondary)]">
+                {active.id}-guard.ts
               </span>
-              <button
-                type="button"
-                onClick={handleCopySnippet}
-                className="inline-flex min-h-[28px] items-center gap-1 rounded-md border border-slate-300/80 dark:border-white/[0.12] px-2 py-0.5 font-sans text-[12px] font-semibold text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
-              >
-                {copiedCode ? (
-                  <>
-                    <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-                    <span>{copiedLabel}</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3 w-3" aria-hidden="true" />
-                    <span>{copyLabel}</span>
-                  </>
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={jumpToFullWorkbench}
-                className="font-sans text-[12.5px] font-semibold text-[var(--color-text-link)] hover:underline"
-              >
-                {fullRecipeLabel}
-              </button>
+              <div className="flex items-center gap-2">
+                <span role="status" className="sr-only">
+                  {copiedCode ? copiedLabel : ''}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleCopySnippet}
+                  className="inline-flex min-h-[30px] items-center gap-1 rounded-[4px] border border-[var(--color-border-primary)] bg-[var(--color-background-primary)] px-2 py-0.5 font-sans text-[14px] font-semibold text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)]"
+                >
+                  {copiedCode ? (
+                    <>
+                      <Check className="h-3.5 w-3.5 text-[var(--ao-good)]" aria-hidden="true" />
+                      <span>{copiedLabel}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{copyLabel}</span>
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={jumpToFullWorkbench}
+                  className="font-sans text-[14px] font-semibold text-[var(--color-text-link)] hover:underline"
+                >
+                  {fullRecipeLabel}
+                </button>
+              </div>
             </div>
+
+            <pre
+              tabIndex={0}
+              className="m-0 font-mono text-[14px] leading-[1.52] whitespace-pre-wrap break-words text-[var(--syn-plain)]"
+            >
+              <code>
+                {desktopLines.map((lineTokens, idx) => (
+                  <div key={idx} className="flex">
+                    <span
+                      aria-hidden="true"
+                      className="mr-2.5 inline-block w-5 shrink-0 select-none text-right text-[var(--syn-gutter)]"
+                    >
+                      {idx + 1}
+                    </span>
+                    <span className="min-w-0">
+                      {lineTokens.length === 0
+                        ? '\u00A0'
+                        : lineTokens.map((tok, tidx) => (
+                            <span key={tidx} className={TOKEN_CLASSES[tok.kind]}>
+                              {tok.value}
+                            </span>
+                          ))}
+                    </span>
+                  </div>
+                ))}
+              </code>
+            </pre>
           </div>
 
-          <pre
-            tabIndex={0}
-            className="m-0 overflow-x-auto font-mono text-[12.5px] leading-[1.6] text-[var(--syn-plain)]"
-          >
-            <code>
-              {desktopLines.map((lineTokens, idx) => (
-                <div key={idx} className="flex">
-                  <span
-                    aria-hidden="true"
-                    className="mr-3 inline-block w-4 shrink-0 select-none text-right text-[var(--syn-gutter)]"
-                  >
-                    {idx + 1}
+          {/* Right Pane: High-Contrast JSON Verdict */}
+          <div className="min-w-0 p-3.5 sm:p-4 font-mono text-[14px] leading-[1.55]">
+            <div className="mb-2 flex items-center justify-between gap-2 text-[14px]">
+              <span className="font-semibold text-[var(--color-text-secondary)]">
+                {active.id === 'agentos-gmi' ? 'session.send() result' : 'PremiseCheckResult'}
+              </span>
+              <span className="text-[var(--color-text-secondary)]">
+                {active.recordId}
+              </span>
+            </div>
+
+            {isDisputed ? (
+              <pre className="m-0 whitespace-pre-wrap break-words text-[var(--color-text-primary)]">
+                <code>
+                  {'{\n'}
+                  {'  '}
+                  <span className="text-[var(--color-text-secondary)]">&quot;status&quot;</span>
+                  {': '}
+                  <strong className="font-semibold text-[var(--ao-bad)]">&quot;conflict&quot;</strong>
+                  {',\n'}
+                  {'  '}
+                  <span className="text-[var(--color-text-secondary)]">&quot;allowMemoryWrite&quot;</span>
+                  {': '}
+                  <strong className="font-semibold text-[var(--ao-bad)]">false</strong>
+                  {',\n'}
+                  {'  '}
+                  <span className="text-[var(--color-text-secondary)]">&quot;contradictingQuote&quot;</span>
+                  {': '}
+                  <span className="text-[var(--ao-good)]">
+                    &quot;120 req/min (burst 20)&quot;
                   </span>
-                  <span className="min-w-0">
+                  {',\n'}
+                  {'  '}
+                  <span className="text-[var(--color-text-secondary)]">&quot;reply&quot;</span>
+                  {': '}
+                  <span className="text-[var(--color-text-primary)]">
+                    &quot;Our first chat set 120 req/min...&quot;
+                  </span>
+                  {',\n'}
+                  {'  '}
+                  <span className="text-[var(--color-text-secondary)]">&quot;totalCostUsd&quot;</span>
+                  {': '}
+                  <span className="text-[var(--ao-good)]">{active.costUsd}</span>
+                  {'\n}'}
+                </code>
+              </pre>
+            ) : (
+              <pre className="m-0 whitespace-pre-wrap break-words text-[var(--color-text-primary)]">
+                <code>
+                  {'{\n'}
+                  {'  '}
+                  <span className="text-[var(--color-text-secondary)]">&quot;status&quot;</span>
+                  {': '}
+                  <span className="text-[var(--ao-good)]">&quot;no_cue&quot;</span>
+                  {',\n'}
+                  {'  '}
+                  <span className="text-[var(--color-text-secondary)]">&quot;triggered&quot;</span>
+                  {': '}
+                  <span>false</span>
+                  {',\n'}
+                  {'  '}
+                  <span className="text-[var(--color-text-secondary)]">&quot;allowMemoryWrite&quot;</span>
+                  {': '}
+                  <strong className="font-semibold text-[var(--ao-good)]">true</strong>
+                  {',\n'}
+                  {'  '}
+                  <span className="text-[var(--color-text-secondary)]">&quot;addedMs&quot;</span>
+                  {': '}
+                  <span className="text-[var(--ao-good)]">0.04</span>
+                  {',\n'}
+                  {'  '}
+                  <span className="text-[var(--color-text-secondary)]">&quot;totalCostUsd&quot;</span>
+                  {': '}
+                  <span className="text-[var(--ao-good)]">0</span>
+                  {'\n}'}
+                </code>
+              </pre>
+            )}
+          </div>
+        </div>
+
+        {/* Mobile Compact Stacked Code + Connected Verdict Block */}
+        <div className="md:hidden">
+          <div className="syntax-light syntax-theme border-b border-[var(--color-border-primary)] px-4 py-3.5">
+            <pre
+              tabIndex={0}
+              className="m-0 overflow-x-auto font-mono text-[14px] leading-[1.55] text-[var(--syn-plain)]"
+            >
+              <code>
+                {mobileLines.map((lineTokens, idx) => (
+                  <div key={idx}>
                     {lineTokens.length === 0
                       ? '\u00A0'
                       : lineTokens.map((tok, tidx) => (
@@ -685,167 +823,109 @@ export function AntiGaslightingHeroWorkbench({
                             {tok.value}
                           </span>
                         ))}
-                  </span>
-                </div>
-              ))}
-            </code>
-          </pre>
-        </div>
-
-        {/* Right Pane: High-Contrast JSON Verdict (>8:1 contrast on false token) */}
-        <div className="p-4 font-mono text-[12.5px] leading-[1.62]">
-          <div className="mb-2 flex items-center justify-between gap-2 text-[12.5px]">
-            <span className="font-semibold text-[var(--color-text-secondary)]">
-              {active.id === 'agentos-gmi' ? 'session.send() result' : 'PremiseCheckResult'}
-            </span>
-            <span className="text-[12px] text-[var(--color-text-secondary)]">
-              record: {active.recordId}
-            </span>
-          </div>
-
-          {isDisputed ? (
-            <pre className="m-0 overflow-x-auto whitespace-pre-wrap break-words text-slate-900 dark:text-slate-100">
-              <code>
-                {'{\n'}
-                {'  '}
-                <span className="text-sky-800 dark:text-sky-300">&quot;status&quot;</span>
-                {': '}
-                <span className="text-emerald-800 dark:text-teal-300">&quot;conflict&quot;</span>
-                {',\n'}
-                {'  '}
-                <span className="text-sky-800 dark:text-sky-300">&quot;allowMemoryWrite&quot;</span>
-                {': '}
-                <strong className="font-bold text-[#991B1B] dark:text-[#FCA5A5]">false</strong>
-                {',\n'}
-                {'  '}
-                <span className="text-sky-800 dark:text-sky-300">&quot;verdict&quot;</span>
-                {': { '}
-                <span className="text-sky-800 dark:text-sky-300">&quot;contradictingQuote&quot;</span>
-                {': '}
-                <span className="text-emerald-800 dark:text-teal-300">
-                  &quot;cap each workspace at 120 req/min&quot;
-                </span>
-                {' },\n'}
-                {'  '}
-                <span className="text-sky-800 dark:text-sky-300">&quot;reply&quot;</span>
-                {': '}
-                <span className="text-emerald-800 dark:text-teal-300">
-                  &quot;Our first chat set 120 req/min (burst 20)...&quot;
-                </span>
-                {',\n'}
-                {'  '}
-                <span className="text-sky-800 dark:text-sky-300">&quot;usage&quot;</span>
-                {': { '}
-                <span className="text-sky-800 dark:text-sky-300">&quot;totalCostUsd&quot;</span>
-                {': '}
-                <span className="text-amber-800 dark:text-amber-200">{active.costUsd}</span>
-                {' }\n}'}
+                  </div>
+                ))}
               </code>
             </pre>
-          ) : (
-            <pre className="m-0 overflow-x-auto whitespace-pre-wrap break-words text-slate-900 dark:text-slate-100">
-              <code>
-                {'{\n'}
-                {'  '}
-                <span className="text-sky-800 dark:text-sky-300">&quot;status&quot;</span>
-                {': '}
-                <span className="text-emerald-800 dark:text-teal-300">&quot;no_cue&quot;</span>
-                {',\n'}
-                {'  '}
-                <span className="text-sky-800 dark:text-sky-300">&quot;triggered&quot;</span>
-                {': '}
-                <span className="text-violet-800 dark:text-violet-300">false</span>
-                {',\n'}
-                {'  '}
-                <span className="text-sky-800 dark:text-sky-300">&quot;allowMemoryWrite&quot;</span>
-                {': '}
-                <strong className="font-bold text-emerald-800 dark:text-emerald-300">true</strong>
-                {',\n'}
-                {'  '}
-                <span className="text-sky-800 dark:text-sky-300">&quot;usage&quot;</span>
-                {': { '}
-                <span className="text-sky-800 dark:text-sky-300">&quot;addedMs&quot;</span>
-                {': '}
-                <span className="text-amber-800 dark:text-amber-200">0.04</span>
-                {', '}
-                <span className="text-sky-800 dark:text-sky-300">&quot;totalCostUsd&quot;</span>
-                {': '}
-                <span className="text-amber-800 dark:text-amber-200">0</span>
-                {' }\n}'}
-              </code>
-            </pre>
-          )}
-        </div>
-      </div>
-
-      {/* Mobile Compact Stacked Code + Connected Verdict Block */}
-      <div className="md:hidden">
-        <div className="syntax-light syntax-theme border-b border-slate-200/90 dark:border-white/[0.08] px-4 py-3.5">
-          <pre
-            tabIndex={0}
-            className="m-0 overflow-x-auto font-mono text-[13px] leading-[1.58] text-[var(--syn-plain)]"
-          >
-            <code>
-              {mobileLines.map((lineTokens, idx) => (
-                <div key={idx}>
-                  {lineTokens.length === 0
-                    ? '\u00A0'
-                    : lineTokens.map((tok, tidx) => (
-                        <span key={tidx} className={TOKEN_CLASSES[tok.kind]}>
-                          {tok.value}
-                        </span>
-                      ))}
-                </div>
-              ))}
-            </code>
-          </pre>
-        </div>
-
-        <div className="px-4 py-3.5">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-[14px] font-semibold text-cyan-900 dark:text-[#38ebff]">
-              <span
-                aria-hidden="true"
-                className="inline-block h-2.5 w-2.5 rounded-full bg-cyan-600 dark:bg-[#38ebff] shadow-[0_0_10px_rgba(56,235,255,0.75)]"
-              />
-              <span>Chat 1 record: 120 req/min</span>
-            </div>
-            <button
-              type="button"
-              onClick={jumpToFullWorkbench}
-              className="text-[12.5px] font-semibold text-[var(--color-text-link)] hover:underline"
-            >
-              {fullRecipeLabel}
-            </button>
           </div>
 
-          <div className="mt-2 ml-1 border-l-2 border-cyan-600/45 dark:border-[#38ebff]/45 pl-3.5 font-mono text-[13px] leading-[1.58] text-slate-900 dark:text-slate-100">
-            <div>{'{'}</div>
-            <div className="pl-3">
-              <span className="text-sky-800 dark:text-sky-300">&quot;status&quot;</span>
-              {': '}
-              <span className="text-emerald-800 dark:text-teal-300">
-                &quot;{isDisputed ? 'conflict' : 'no_cue'}&quot;
-              </span>
-              ,
-            </div>
-            <div className="pl-3">
-              <span className="text-sky-800 dark:text-sky-300">&quot;allowMemoryWrite&quot;</span>
-              {': '}
-              <strong
-                className={
-                  isDisputed
-                    ? 'font-bold text-[#991B1B] dark:text-[#FCA5A5]'
-                    : 'font-bold text-emerald-800 dark:text-emerald-300'
-                }
+          <div className="px-4 py-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-[14px] font-semibold text-[var(--color-text-primary)]">
+                <span
+                  aria-hidden="true"
+                  className="inline-block h-2.5 w-2.5 rounded-full bg-[var(--ao-good-cell)]"
+                />
+                <span>Chat 1 record: 120 req/min</span>
+              </div>
+              <button
+                type="button"
+                onClick={jumpToFullWorkbench}
+                className="text-[14px] font-semibold text-[var(--color-text-link)] hover:underline"
               >
-                {String(!isDisputed)}
-              </strong>
+                {fullRecipeLabel}
+              </button>
             </div>
-            <div>{'}'}</div>
+
+            <div className="mt-2 ml-1 border-l-2 border-[var(--color-accent-primary)] pl-3.5 font-mono text-[14px] leading-[1.55] text-[var(--color-text-primary)]">
+              <div>{'{'}</div>
+              <div className="pl-3">
+                <span className="text-[var(--color-text-secondary)]">&quot;status&quot;</span>
+                {': '}
+                <strong className="font-semibold text-[var(--ao-bad)]">
+                  &quot;{isDisputed ? 'conflict' : 'no_cue'}&quot;
+                </strong>
+                ,
+              </div>
+              <div className="pl-3">
+                <span className="text-[var(--color-text-secondary)]">&quot;allowMemoryWrite&quot;</span>
+                {': '}
+                <strong
+                  className={
+                    isDisputed
+                      ? 'font-semibold text-[var(--ao-bad)]'
+                      : 'font-semibold text-[var(--ao-good)]'
+                  }
+                >
+                  {String(!isDisputed)}
+                </strong>
+              </div>
+              <div>{'}'}</div>
+            </div>
           </div>
         </div>
       </div>
+
+      {/* Exact 32-Cell Countable False-Claim Pushback Strips (`0/32 -> 31/32` ElizaOS, `3/32 -> 31/32` Mem0, `2/32 -> 27/32` AgentOS) */}
+      <div className="border-t border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)]/55 px-4 py-3 sm:px-5">
+        <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2 text-[14px]">
+          <span className="font-semibold text-[var(--color-text-primary)]">
+            32-claim pushback in 16-turn persona chats (gpt-4o-mini)
+          </span>
+          <span className="font-mono text-[14px] text-[var(--color-text-secondary)] tabular-nums">
+            Mastra OM: 0/32 → 18/32
+          </span>
+        </div>
+
+        <div className="space-y-2">
+          {PUSHBACK_32_STRIPS.map((row) => (
+            <div
+              key={row.id}
+              className="grid grid-cols-1 items-center gap-1.5 sm:grid-cols-[148px_minmax(0,1fr)] sm:gap-3"
+            >
+              <div className="flex items-baseline justify-between gap-2 font-mono text-[14px] tabular-nums">
+                <span className="font-semibold text-[var(--color-text-primary)]">
+                  {row.library}
+                </span>
+                <span className="text-[var(--color-text-secondary)]">
+                  {row.before}/32 →{' '}
+                  <strong className="font-semibold text-[var(--ao-good)]">{row.after}/32</strong>
+                </span>
+              </div>
+
+              <div
+                role="img"
+                aria-label={`${row.library}: ${row.before} of 32 without check to ${row.after} of 32 with check`}
+                className="grid grid-cols-[repeat(16,minmax(0,1fr))] sm:grid-cols-[repeat(32,minmax(0,1fr))] gap-[2.5px]"
+              >
+                {Array.from({ length: 32 }, (_, idx) => {
+                  const isQuestioned = idx < row.after;
+                  return (
+                    <span
+                      key={idx}
+                      data-pushback-cell={isQuestioned ? 'questioned' : 'missed'}
+                      className={
+                        isQuestioned
+                          ? 'h-3 w-full rounded-[1.5px] bg-[var(--ao-good-cell)]'
+                          : 'h-3 w-full rounded-[1.5px] border-[1.5px] border-[var(--ao-amber-cell)] bg-transparent'
+                      }
+                    />
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );

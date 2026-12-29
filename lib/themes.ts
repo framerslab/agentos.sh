@@ -55,8 +55,8 @@ export interface Theme {
 /** Contrast-safe 3-stop text gradient colors per theme and mode (WCAG AA+ on theme surfaces). */
 const THEME_TEXT_GRADIENTS: Record<ThemeName, { light: [string, string, string]; dark: [string, string, string] }> = {
   'twilight-neo': {
-    light: ['#00566a', '#00566a', '#00566a'],
-    dark: ['#38ebff', '#38ebff', '#38ebff'],
+    light: ['#2E1A8A', '#2E1A8A', '#2E1A8A'],
+    dark: ['#47E9FF', '#47E9FF', '#47E9FF'],
   },
   'sakura-sunset': {
     light: ['#9d174d', '#be185d', '#7e22ce'],
@@ -96,11 +96,11 @@ export const themes: Record<ThemeName, Theme> = {
         contrast: 'hsl(340, 35%, 15%)'
       },
       accent: {
-        primary: 'hsl(335, 75%, 58%)',
+        primary: 'hsl(335, 75%, 61%)',
         secondary: 'hsl(345, 70%, 65%)',
-        hover: 'hsl(335, 80%, 52%)',
+        hover: 'hsl(335, 80%, 55%)',
         focus: 'hsl(335, 70%, 48%)',
-        gradient: 'linear-gradient(135deg, hsl(335, 75%, 58%), hsl(345, 70%, 65%))'
+        gradient: 'linear-gradient(135deg, hsl(335, 75%, 61%), hsl(345, 70%, 65%))'
       },
       border: {
         primary: 'hsl(340, 20%, 85%)',
@@ -163,78 +163,78 @@ export const themes: Record<ThemeName, Theme> = {
 
   'twilight-neo': {
     name: 'Obsidian & Paper',
-    description: 'High-contrast obsidian and warm paper system',
+    description: 'High-contrast orbital midnight indigo-obsidian and warm daylight paper system',
     descriptor: 'Default runtime look',
     light: {
       background: {
-        primary: '#faf8f5',
-        secondary: '#ffffff',
-        tertiary: '#f3efe8',
+        primary: '#FAF8F5',
+        secondary: '#FFFFFF',
+        tertiary: '#F2EFE9',
         glass: 'rgba(250, 248, 245, 0.96)'
       },
       text: {
-        primary: '#12161f',    // 17.1:1 on #faf8f5 ground
-        secondary: '#1d232f',  // >= 13.5:1 on ground & panel (passes 12:1 body floor)
-        muted: '#343d4b',      // 10.3:1 quiet words
-        placeholder: '#566072',// 6.0:1 glyphs/icons only
-        contrast: '#ffffff'    // 8.3:1 on #00566a accent button
+        primary: '#0B0A14',    // 19.1:1 on #FAF8F5 ground
+        secondary: '#262338',  // 14.5:1 on ground & panel (passes 12:1 body floor)
+        muted: '#38344E',      // 11.1:1 quiet words
+        placeholder: '#585472',// 6.2:1 glyphs/icons only
+        contrast: '#FFFFFF'
       },
       accent: {
-        primary: '#00566a',    // 7.8:1 on #faf8f5 ground
-        secondary: '#00566a',
-        hover: '#004455',
-        focus: '#00566a',
-        gradient: 'linear-gradient(135deg, #00566a, #00566a)'
+        primary: '#2E1A8A',    // 12.3:1 on #FAF8F5 ground
+        secondary: '#4635C7',
+        hover: '#3929B0',
+        focus: '#2E1A8A',
+        gradient: 'linear-gradient(135deg, #4635C7, #2E1A8A)'
       },
       border: {
-        primary: '#e2dcd1',
-        interactive: '#747d8d',
-        subtle: '#e2dcd1'
+        primary: '#DFDBD2',
+        interactive: '#6E6A82',
+        subtle: '#DFDBD2'
       },
       glow: {
-        color: '#00566a',
+        color: '#2E1A8A',
         intensity: '0'
       },
       neumorphic: {
         light: 'rgba(255, 255, 255, 0)',
-        dark: 'rgba(18, 22, 31, 0.06)',
-        ambient: 'rgba(0, 86, 106, 0.05)'
+        dark: 'rgba(11, 10, 20, 0.06)',
+        ambient: 'rgba(46, 26, 138, 0.05)'
       }
     },
     dark: {
       background: {
-        primary: '#07090e',
-        secondary: '#0d111a',
-        tertiary: '#131927',
-        glass: 'rgba(7, 9, 14, 0.96)'
+        primary: '#060812',
+        secondary: '#0B0F1D',
+        tertiary: '#11172B',
+        glass: 'rgba(6, 8, 18, 0.96)'
       },
       text: {
-        primary: '#f2f5fa',    // 18.2:1 on #07090e ground
-        secondary: '#c3ccdb',  // 12.3:1 on #07090e ground (passes 12:1 body floor)
-        muted: '#c3ccdb',      // 12.3:1 quiet words
-        placeholder: '#9aa6ba',// 8.1:1 glyphs/icons only
-        contrast: '#04222a'    // 11.4:1 on #38ebff accent button
+        primary: '#F6F6FF',    // 18.9:1 on #060812 ground
+        secondary: '#CAD0EA',  // 12.6:1 on #060812 ground (passes 12:1 body floor)
+        muted: '#CAD0EA',      // 12.6:1 quiet words
+        placeholder: '#9AA6C4',// 8.2:1 glyphs/icons only
+        contrast: '#04222a'
       },
       accent: {
-        primary: '#38ebff',    // 13.8:1 on #07090e ground
-        secondary: '#38ebff',
-        hover: '#67f0ff',
-        focus: '#38ebff',
-        gradient: 'linear-gradient(135deg, #38ebff, #38ebff)'
+        primary: '#47E9FF',    // 14.1:1 on #060812 ground
+        secondary: '#6E5FF6',
+        hover: '#70F0FF',
+        focus: '#47E9FF',
+        gradient: 'linear-gradient(135deg, #4D3CCE, #47E9FF)'
       },
       border: {
-        primary: '#232c3d',
-        interactive: '#66738c',
-        subtle: '#232c3d'
+        primary: '#1F2740',
+        interactive: '#5C688A',
+        subtle: '#1F2740'
       },
       glow: {
-        color: '#38ebff',
+        color: '#47E9FF',
         intensity: '0'
       },
       neumorphic: {
-        light: 'rgba(35, 44, 61, 0)',
-        dark: 'rgba(0, 0, 0, 0.35)',
-        ambient: 'rgba(56, 235, 255, 0.08)'
+        light: 'rgba(31, 39, 64, 0)',
+        dark: 'rgba(0, 0, 0, 0.4)',
+        ambient: 'rgba(71, 233, 255, 0.08)'
       }
     },
     animations: {
@@ -432,11 +432,11 @@ export const themes: Record<ThemeName, Theme> = {
         contrast: 'hsl(0, 0%, 5%)'
       },
       accent: {
-        primary: 'hsl(120, 85%, 30%)',
-        secondary: 'hsl(120, 80%, 35%)',
-        hover: 'hsl(120, 90%, 25%)',
-        focus: 'hsl(120, 85%, 28%)',
-        gradient: 'linear-gradient(135deg, hsl(120, 85%, 30%), hsl(120, 100%, 40%))'
+        primary: 'hsl(120, 85%, 27%)',
+        secondary: 'hsl(120, 80%, 33%)',
+        hover: 'hsl(120, 90%, 23%)',
+        focus: 'hsl(120, 85%, 26%)',
+        gradient: 'linear-gradient(135deg, hsl(120, 85%, 27%), hsl(120, 100%, 36%))'
       },
       border: {
         primary: 'hsl(0, 0%, 80%)',
@@ -498,6 +498,64 @@ export const themes: Record<ThemeName, Theme> = {
   }
 };
 
+/** Parse `#rgb`, `#rrggbb`, or `hsl(h, s%, l%)` / `hsla(...)` into `[r, g, b]` in `0..255`. */
+export function parseCssColorToRgb(input: string): [number, number, number] {
+  const s = input.trim();
+  const hex6 = s.match(/^#([0-9a-f]{6})$/i);
+  if (hex6) {
+    const n = parseInt(hex6[1]!, 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  const hex3 = s.match(/^#([0-9a-f]{3})$/i);
+  if (hex3) {
+    const [r, g, b] = hex3[1]!.split('').map((ch) => parseInt(ch + ch, 16));
+    return [r!, g!, b!];
+  }
+  const hsl = s.match(/^hsla?\(\s*([\d.]+)\s*,\s*([\d.]+)%\s*,\s*([\d.]+)%/i);
+  if (hsl) {
+    const h = ((parseFloat(hsl[1]!) % 360) + 360) % 360;
+    const sat = Math.max(0, Math.min(100, parseFloat(hsl[2]!))) / 100;
+    const l = Math.max(0, Math.min(100, parseFloat(hsl[3]!))) / 100;
+    const c = (1 - Math.abs(2 * l - 1)) * sat;
+    const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+    const m = l - c / 2;
+    let r1 = 0;
+    let g1 = 0;
+    let b1 = 0;
+    if (h < 60) [r1, g1, b1] = [c, x, 0];
+    else if (h < 120) [r1, g1, b1] = [x, c, 0];
+    else if (h < 180) [r1, g1, b1] = [0, c, x];
+    else if (h < 240) [r1, g1, b1] = [0, x, c];
+    else if (h < 300) [r1, g1, b1] = [x, 0, c];
+    else [r1, g1, b1] = [c, 0, x];
+    return [(r1 + m) * 255, (g1 + m) * 255, (b1 + m) * 255];
+  }
+  return [128, 128, 128];
+}
+
+/** WCAG 2.1 relative luminance for an sRGB triple in `0..255`. */
+export function getRelativeLuminance([r, g, b]: [number, number, number]): number {
+  const linearize = (channel: number) => {
+    const u = channel / 255;
+    return u <= 0.03928 ? u / 12.92 : Math.pow((u + 0.055) / 1.055, 2.4);
+  };
+  return 0.2126 * linearize(r) + 0.7152 * linearize(g) + 0.0722 * linearize(b);
+}
+
+/** WCAG 2.1 contrast ratio between two `#hex` or `hsl(...)` colors. */
+export function getWcagContrastRatio(foreground: string, background: string): number {
+  const l1 = getRelativeLuminance(parseCssColorToRgb(foreground));
+  const l2 = getRelativeLuminance(parseCssColorToRgb(background));
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+}
+
+/** Pick whichever of `#04222a` or `#ffffff` yields higher WCAG contrast on `accentBg`. */
+export function pickContrastInk(accentBg: string): '#04222a' | '#ffffff' {
+  const darkInkContrast = getWcagContrastRatio('#04222a', accentBg);
+  const lightInkContrast = getWcagContrastRatio('#ffffff', accentBg);
+  return darkInkContrast >= lightInkContrast ? '#04222a' : '#ffffff';
+}
+
 /** Type guard that accepts only own keys of `themes` (rejects prototype keys like `'constructor'`). */
 export function isThemeName(value: unknown): value is ThemeName {
   return typeof value === 'string' && Object.prototype.hasOwnProperty.call(themes, value);
@@ -541,17 +599,29 @@ export function applyTheme(
   root.style.setProperty('--glass-border', colors.border.primary);
   root.style.setProperty('--color-background-card', colors.background.secondary);
   root.style.setProperty('--ao-edge', colors.border.interactive);
-  root.style.setProperty('--ao-glyph', colors.text.placeholder ?? (useDarkMode ? '#9aa6ba' : '#566072'));
-  root.style.setProperty('--ao-accent-ink', useDarkMode ? '#04222a' : '#ffffff');
-  root.style.setProperty('--ao-good', useDarkMode ? '#4ade9a' : '#075c3a');
-  root.style.setProperty('--ao-lead', useDarkMode ? '#f5b84a' : '#6b4100');
-  root.style.setProperty('--ao-bad', useDarkMode ? '#ff9a9a' : '#97191c');
-  root.style.setProperty('--ao-chart-self', useDarkMode ? '#1aa3ba' : '#00819c');
-  root.style.setProperty('--ao-chart-peer', useDarkMode ? '#5f6b82' : '#8a93a3');
-  root.style.setProperty('--ao-chart-lead', useDarkMode ? '#c98a1c' : '#a86400');
+  root.style.setProperty('--ao-glyph', colors.text.placeholder ?? (useDarkMode ? '#9AA6C4' : '#585472'));
+  root.style.setProperty('--ao-accent-ink', pickContrastInk(colors.accent.primary));
+  root.style.setProperty('--ao-cta-bg', useDarkMode ? '#4D3CCE' : '#4635C7');
+  root.style.setProperty('--ao-cta-bg-hover', useDarkMode ? '#3F2FB8' : '#3929B0');
+  root.style.setProperty('--ao-cta-border', useDarkMode ? '#6E5FF6' : '#3929B0');
+  root.style.setProperty('--ao-cta-ink', '#FFFFFF');
+  root.style.setProperty(
+    '--ao-cta-shadow',
+    useDarkMode
+      ? 'inset 0 1px 0 rgba(71, 233, 255, 0.42)'
+      : '0 1px 2px rgba(11, 10, 20, 0.08)',
+  );
+  root.style.setProperty('--ao-good', useDarkMode ? '#4ADE9A' : '#005A52');
+  root.style.setProperty('--ao-good-cell', useDarkMode ? '#14B8A6' : '#0F766E');
+  root.style.setProperty('--ao-lead', useDarkMode ? '#F5B84A' : '#7C2D12');
+  root.style.setProperty('--ao-amber-cell', useDarkMode ? '#F59E0B' : '#B45309');
+  root.style.setProperty('--ao-bad', useDarkMode ? '#FB7185' : '#97191C');
+  root.style.setProperty('--ao-chart-self', useDarkMode ? '#14B8A6' : '#0F766E');
+  root.style.setProperty('--ao-chart-peer', useDarkMode ? '#5F6B82' : '#8A93A3');
+  root.style.setProperty('--ao-chart-lead', useDarkMode ? '#D99B26' : '#B45309');
 
   if (themeName === 'twilight-neo') {
-    root.style.setProperty('--color-text-link', useDarkMode ? '#38ebff' : '#00566a');
+    root.style.setProperty('--color-text-link', useDarkMode ? '#47E9FF' : '#2E1A8A');
   } else {
     root.style.removeProperty('--color-text-link');
   }
