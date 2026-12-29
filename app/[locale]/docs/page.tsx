@@ -1,7 +1,16 @@
-import Link from "next/link";
-import { BookOpen, Code2, FileCode, Github, Layers, Sparkles, ChevronRight } from "lucide-react";
-import { getAllGuides } from "../../../lib/guides";
-import { MethodologyCTA } from "../../../components/sections/methodology-cta";
+import Link from 'next/link';
+import {
+  ArrowRight,
+  BookOpen,
+  Code2,
+  ExternalLink,
+  FileCode,
+  Github,
+  Layers,
+  Sparkles,
+} from 'lucide-react';
+import { getAllGuides } from '../../../lib/guides';
+import { MethodologyCTA } from '../../../components/sections/methodology-cta';
 import { canonical } from '@/lib/seo/canonical';
 import { hreflangAlternates } from '@/lib/seo/hreflang';
 import { CodeSnippet } from '@/components/ui/CodeSnippet';
@@ -37,7 +46,7 @@ export default function DocsPage({ params }: Props) {
   const guideCount = guides.length;
 
   return (
-    <div className="min-h-screen bg-[var(--color-background-primary)]">
+    <div className="min-h-screen overflow-x-clip bg-[var(--color-background-primary)] pt-[52px] min-[600px]:pt-14 text-[var(--color-text-primary)]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -51,179 +60,238 @@ export default function DocsPage({ params }: Props) {
           }),
         }}
       />
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 pb-16">
-        <header className="mb-12 text-center">
-          <h1 className="text-3xl sm:text-4xl font-semibold text-[var(--color-text-primary)] mb-4">AgentOS Documentation</h1>
-          <p className="text-lg text-[var(--color-text-secondary)] max-w-2xl mx-auto">
-            API reference, guides and examples for building with AgentOS
-          </p>
-        </header>
 
+      {/* Left-aligned Hero */}
+      <section className="border-b border-[var(--color-border-primary)] pt-8 pb-10 sm:pt-10 sm:pb-12">
+        <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
+          <h1 className="m-0 max-w-[30ch] text-[32px] sm:text-[40px] lg:text-[44px] font-semibold leading-[1.12] tracking-[-0.02em] text-[var(--color-text-primary)]">
+            AgentOS Documentation
+          </h1>
+          <p className="m-0 mt-3.5 max-w-[66ch] text-[18px] leading-[1.58] text-[var(--color-text-secondary)]">
+            TypeDoc API reference, architecture guides, and runnable TypeScript examples for building persistent AI agents with AgentOS.
+          </p>
+
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            <a
+              href="https://docs.agentos.sh/getting-started"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-primary min-h-[44px]"
+            >
+              <span>Open docs.agentos.sh</span>
+              <ExternalLink className="h-4 w-4" aria-hidden="true" />
+            </a>
+            <a
+              href="https://docs.agentos.sh/api"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-secondary min-h-[44px]"
+            >
+              <BookOpen className="h-4 w-4" aria-hidden="true" />
+              <span>TypeDoc API Reference</span>
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <div className="mx-auto w-full max-w-[1240px] px-5 py-12 sm:px-8 sm:py-14">
         {/* Featured: Guides */}
-        <div className="mb-8">
-          <Link href={`/${params.locale}/guides`} className="block rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-6 sm:p-8 group transition-colors hover:border-[var(--color-accent-primary)]">
-            <div className="flex flex-col md:flex-row md:items-center gap-4 sm:gap-6">
-              <div className="p-3 sm:p-4 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-600 text-white shrink-0 w-fit">
-                <Layers className="h-6 w-6 sm:h-8 sm:w-8" />
-              </div>
-              <div className="flex-1">
-                <div className="flex flex-wrap items-center gap-2 mb-2">
-                  <h2 className="text-xl sm:text-2xl font-bold text-[var(--color-text-primary)] group-hover:text-[var(--color-accent-primary)] transition-colors">
-                    Guides & Tutorials
+        <div className="mb-6">
+          <Link
+            href={`/${params.locale}/guides`}
+            className="block rounded-[10px] border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-6 sm:p-7 group transition-colors hover:border-[var(--color-accent-primary)]"
+          >
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <Layers className="h-5 w-5 text-[var(--color-text-link)]" aria-hidden="true" />
+                  <h2 className="m-0 text-[20px] sm:text-[22px] font-semibold text-[var(--color-text-primary)] group-hover:text-[var(--color-text-link)] transition-colors">
+                    Guides &amp; Tutorials
                   </h2>
                   {guideCount > 0 && (
-                    <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-[var(--color-accent-primary)] text-white">
+                    <span className="rounded-[4px] border border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)] px-2 py-0.5 font-mono text-[14px] font-semibold text-[var(--color-text-primary)]">
                       {guideCount} guides
                     </span>
                   )}
                 </div>
-                <p className="text-[var(--color-text-secondary)] text-sm sm:text-base">
-                  Guides to the architecture, the planning engine, RAG and memory, human-in-the-loop approvals,
-                  multi-agent communication and more.
+                <p className="m-0 mt-2 max-w-3xl text-[16px] leading-[1.55] text-[var(--color-text-secondary)]">
+                  Guides to the architecture, the planning engine, RAG and memory, human-in-the-loop approvals, multi-agent communication and more.
                 </p>
               </div>
-              <ChevronRight className="w-6 h-6 text-[var(--color-accent-primary)] group-hover:translate-x-1 transition-transform shrink-0 hidden sm:block" />
+              <span className="inline-flex shrink-0 items-center gap-1.5 text-[15px] font-semibold text-[var(--color-text-link)] group-hover:underline underline-offset-4">
+                <span>Browse guides</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </span>
             </div>
           </Link>
         </div>
 
-        <div className="grid gap-6 sm:gap-8 md:grid-cols-2">
+        <div className="grid gap-6 md:grid-cols-2">
           {/* API Reference */}
-          <article className="rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-6 sm:p-8 group h-full">
-            <div className="flex items-center gap-3 text-[var(--color-accent-primary)] mb-4">
-              <Code2 className="h-6 w-6" aria-hidden="true" />
-              <h2 className="text-xl sm:text-2xl font-semibold text-[var(--color-text-primary)]">API Reference</h2>
-            </div>
-            <p className="text-[var(--color-text-secondary)] mb-6 text-sm sm:text-base">
-              TypeDoc reference for the classes, functions and interfaces that @framers/agentos exports,
-              generated from the TypeScript source.
-            </p>
-            <div className="flex flex-col gap-3">
-              <div className="flex flex-col sm:flex-row gap-3">
-                <a
-                  href="https://docs.agentos.sh/api"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-[linear-gradient(135deg,#0e7490_0%,#6d28d9_52%,#a21caf_100%)] px-6 py-3 text-sm font-semibold text-white border border-white/15 shadow-[0_4px_18px_rgba(109,40,217,0.32)] transition hover:shadow-xl hover:brightness-110"
-                >
-                  <BookOpen className="h-4 w-4" aria-hidden="true" />
+          <article className="flex flex-col justify-between rounded-[10px] border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-6 sm:p-7">
+            <div>
+              <div className="flex items-center gap-2.5 text-[var(--color-text-link)]">
+                <Code2 className="h-5 w-5" aria-hidden="true" />
+                <h2 className="m-0 text-[20px] font-semibold text-[var(--color-text-primary)]">
                   API Reference
-                </a>
+                </h2>
               </div>
+              <p className="m-0 mt-3 text-[16px] leading-[1.55] text-[var(--color-text-secondary)]">
+                TypeDoc reference for the classes, functions and interfaces that @framers/agentos exports, generated from the TypeScript source.
+              </p>
+            </div>
+            <div className="mt-6">
+              <a
+                href="https://docs.agentos.sh/api"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-primary min-h-[44px]"
+              >
+                <BookOpen className="h-4 w-4" aria-hidden="true" />
+                <span>API Reference</span>
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
             </div>
           </article>
 
           {/* Popular Guides */}
-          <article className="rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-6 sm:p-8 group h-full">
-            <div className="flex items-center gap-3 text-[var(--color-accent-primary)] mb-4">
-              <FileCode className="h-6 w-6" aria-hidden="true" />
-              <h2 className="text-xl sm:text-2xl font-semibold text-[var(--color-text-primary)]">Popular Guides</h2>
+          <article className="flex flex-col justify-between rounded-[10px] border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-6 sm:p-7">
+            <div>
+              <div className="flex items-center gap-2.5 text-[var(--color-text-link)]">
+                <FileCode className="h-5 w-5" aria-hidden="true" />
+                <h2 className="m-0 text-[20px] font-semibold text-[var(--color-text-primary)]">
+                  Popular Guides
+                </h2>
+              </div>
+              <ul className="mt-3 space-y-2.5 text-[15.5px]">
+                <li>
+                  <a
+                    href="https://docs.agentos.sh/architecture/system-architecture"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 text-[var(--color-text-secondary)] hover:text-[var(--color-text-link)] hover:underline underline-offset-4"
+                  >
+                    <span>Architecture Overview</span>
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://docs.agentos.sh/features/planning-engine"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 text-[var(--color-text-secondary)] hover:text-[var(--color-text-link)] hover:underline underline-offset-4"
+                  >
+                    <span>Planning Engine</span>
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://docs.agentos.sh/features/human-in-the-loop"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 text-[var(--color-text-secondary)] hover:text-[var(--color-text-link)] hover:underline underline-offset-4"
+                  >
+                    <span>Human-in-the-Loop</span>
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://docs.agentos.sh/features/rag-memory"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 text-[var(--color-text-secondary)] hover:text-[var(--color-text-link)] hover:underline underline-offset-4"
+                  >
+                    <span>RAG &amp; Memory</span>
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                </li>
+              </ul>
             </div>
-            <ul className="space-y-2 sm:space-y-3 mb-6">
-              <li>
-                <a href="https://docs.agentos.sh/architecture/system-architecture" target="_blank" rel="noopener noreferrer" className="text-[var(--color-text-secondary)] hover:text-[var(--color-accent-primary)] transition-colors flex items-center gap-2 text-sm sm:text-base">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent-primary)]" />
-                  Architecture Overview
-                </a>
-              </li>
-              <li>
-                <a href="https://docs.agentos.sh/features/planning-engine" target="_blank" rel="noopener noreferrer" className="text-[var(--color-text-secondary)] hover:text-[var(--color-accent-primary)] transition-colors flex items-center gap-2 text-sm sm:text-base">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent-secondary)]" />
-                  Planning Engine
-                </a>
-              </li>
-              <li>
-                <a href="https://docs.agentos.sh/features/human-in-the-loop" target="_blank" rel="noopener noreferrer" className="text-[var(--color-text-secondary)] hover:text-[var(--color-accent-primary)] transition-colors flex items-center gap-2 text-sm sm:text-base">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-accent-tertiary)]" />
-                  Human-in-the-Loop
-                </a>
-              </li>
-              <li>
-                <a href="https://docs.agentos.sh/features/rag-memory" target="_blank" rel="noopener noreferrer" className="text-[var(--color-text-secondary)] hover:text-[var(--color-accent-primary)] transition-colors flex items-center gap-2 text-sm sm:text-base">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                  RAG & Memory
-                </a>
-              </li>
-            </ul>
-            <Link
-              href={`/${params.locale}/guides`}
-              className="inline-flex items-center justify-center gap-2 rounded-lg border-2 border-[var(--color-border-primary)] bg-[var(--color-background-card)] px-6 py-3 text-sm font-semibold text-[var(--color-text-primary)] shadow-sm transition hover:border-[var(--color-accent-primary)] hover:text-[var(--color-accent-primary)]"
-            >
-              View All Guides
-            </Link>
+            <div className="mt-6">
+              <Link href={`/${params.locale}/guides`} className="btn-secondary min-h-[44px]">
+                <span>View all guides</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
           </article>
 
           {/* GitHub Repository */}
-          <article className="rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-6 sm:p-8 group h-full">
-            <div className="flex items-center gap-3 text-[var(--color-accent-primary)] mb-4">
-              <Github className="h-6 w-6" aria-hidden="true" />
-              <h2 className="text-xl sm:text-2xl font-semibold text-[var(--color-text-primary)]">Source Code</h2>
+          <article className="flex flex-col justify-between rounded-[10px] border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-6 sm:p-7">
+            <div>
+              <div className="flex items-center gap-2.5 text-[var(--color-text-link)]">
+                <Github className="h-5 w-5" aria-hidden="true" />
+                <h2 className="m-0 text-[20px] font-semibold text-[var(--color-text-primary)]">
+                  Source Code
+                </h2>
+              </div>
+              <p className="m-0 mt-3 text-[16px] leading-[1.55] text-[var(--color-text-secondary)]">
+                Explore the full source code, examples, and contribute to AgentOS on GitHub. Apache-2.0 licensed.
+              </p>
             </div>
-            <p className="text-[var(--color-text-secondary)] mb-6 text-sm sm:text-base">
-              Explore the full source code, examples, and contribute to AgentOS on GitHub. Apache 2.0 licensed.
-            </p>
-            <div className="flex flex-col gap-3">
+            <div className="mt-6">
               <a
                 href="https://github.com/framerslab/agentos"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border-2 border-[var(--color-border-primary)] bg-[var(--color-background-card)] px-6 py-3 text-sm font-semibold text-[var(--color-text-primary)] shadow-sm transition hover:border-[var(--color-accent-primary)] hover:text-[var(--color-text-link)] hover:bg-violet-500/10"
+                className="btn-secondary min-h-[44px]"
               >
                 <Github className="h-4 w-4" aria-hidden="true" />
-                View on GitHub
+                <span>View on GitHub</span>
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             </div>
           </article>
 
           {/* Quick Start */}
-          <article className="rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-6 sm:p-8 group h-full">
-            <div className="flex items-center gap-3 text-[var(--color-accent-primary)] mb-4">
-              <Sparkles className="h-6 w-6" aria-hidden="true" />
-              <h2 className="text-xl sm:text-2xl font-semibold text-[var(--color-text-primary)]">Getting Started</h2>
+          <article className="rounded-[10px] border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-6 sm:p-7">
+            <div className="flex items-center gap-2.5 text-[var(--color-text-link)]">
+              <Sparkles className="h-5 w-5" aria-hidden="true" />
+              <h2 className="m-0 text-[20px] font-semibold text-[var(--color-text-primary)]">
+                Getting Started
+              </h2>
             </div>
-            <p className="text-[var(--color-text-secondary)] mb-4 text-sm sm:text-base">
+            <p className="m-0 mt-3 mb-4 text-[16px] leading-[1.55] text-[var(--color-text-secondary)]">
               New to AgentOS? Start here with installation instructions and your first agent.
             </p>
-            <div>
-              <CodeSnippet
-                language="typescript"
-                code={`npm install @framers/agentos
+            <CodeSnippet
+              language="typescript"
+              code={`npm install @framers/agentos
 
-// Set a provider key via env or pass it inline
-// export OPENAI_API_KEY=sk-...
-import { generateText } from '@framers/agentos'
+import { generateText } from '@framers/agentos';
 
 const result = await generateText({
   provider: 'openai',
-  apiKey: process.env.OPENAI_API_KEY, // optional — auto-detected from env
   prompt: 'Explain quantum computing in one sentence.',
-})
-console.log(result.text)`}
-              />
-              <a
-                href="https://docs.agentos.sh/getting-started"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[var(--color-text-link)] hover:underline transition-colors"
-              >
-                Read the Getting Started guide →
-              </a>
-            </div>
+});
+console.log(result.text);`}
+            />
+            <a
+              href="https://docs.agentos.sh/getting-started"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 inline-flex items-center gap-1.5 text-[15px] font-semibold text-[var(--color-text-link)] hover:underline underline-offset-4"
+            >
+              <span>Read the Getting Started guide</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </a>
           </article>
         </div>
 
         {/* Where the reference comes from */}
-        <div className="mt-12 rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-6">
-          <h3 className="text-sm font-semibold uppercase tracking-wider text-[var(--color-text-muted)] mb-3">
+        <div className="mt-10 rounded-[10px] border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-6">
+          <h2 className="m-0 text-[18px] font-semibold text-[var(--color-text-primary)]">
             How the reference is built
-          </h3>
-          <p className="text-sm text-[var(--color-text-secondary)]">
-            The API reference is generated from the TypeScript source of framerslab/agentos with TypeDoc and
-            published on docs.agentos.sh, next to the guides.
+          </h2>
+          <p className="m-0 mt-2 text-[15.5px] leading-[1.55] text-[var(--color-text-secondary)]">
+            The API reference is generated from the TypeScript source of framerslab/agentos with TypeDoc and published on docs.agentos.sh, next to the guides.
           </p>
         </div>
 
-        {/* Benchmark methodology CTA: the agentos-bench leaderboard and the transparency audit */}
+        {/* Benchmark methodology CTA */}
         <MethodologyCTA />
       </div>
     </div>

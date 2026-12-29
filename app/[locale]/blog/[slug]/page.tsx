@@ -120,8 +120,8 @@ export default function BlogPostPage({ params: { locale, slug } }: Props) {
       </Link>
 
       {/* Post header — title leads directly without ornamental eyebrow above H1 */}
-      <header className="mb-5">
-        <h1 className="text-[2rem] font-extrabold leading-[1.12] tracking-tight text-[var(--color-text-primary)] [text-wrap:balance] sm:text-4xl lg:text-[2.75rem]">
+      <header className="mb-6 border-b border-[var(--color-border-primary)] pb-6">
+        <h1 className="m-0 text-[30px] sm:text-[38px] lg:text-[42px] font-semibold leading-[1.12] tracking-[-0.02em] text-[var(--color-text-primary)] [text-wrap:balance]">
           {post.title}
         </h1>
 
@@ -140,7 +140,7 @@ export default function BlogPostPage({ params: { locale, slug } }: Props) {
           <span>{readMinutes} min read</span>
         </div>
         {post.excerpt && (
-          <p className="mt-3 max-w-[36rem] text-lg leading-relaxed [text-wrap:pretty]">
+          <p className="m-0 mt-3 max-w-[72ch] text-[18px] leading-[1.58] text-[var(--color-text-secondary)] [text-wrap:pretty]">
             {post.excerpt}
           </p>
         )}
@@ -151,8 +151,8 @@ export default function BlogPostPage({ params: { locale, slug } }: Props) {
         <TableOfContents content={post.content} placement="inline" />
       )}
 
-      {/* Keep prose readable while tables, code, and interactive figures use the full column. */}
-      <div className="[&>article_:is(p,li)]:text-[var(--color-text-primary)] [&>article>:is(p,ul,ol,blockquote)]:max-w-[36rem] [&>article>p]:text-[1.125rem] [&>article>:is(blockquote,ul,ol)_p]:text-[1.125rem]">
+      {/* Keep prose readable (72ch) while tables, code, and interactive figures use the full column. */}
+      <div className="[&>article_:is(p,li)]:text-[var(--color-text-primary)] [&>article>:is(p,ul,ol,blockquote)]:max-w-[72ch] [&>article>p]:text-[1.125rem] [&>article>:is(blockquote,ul,ol)_p]:text-[1.125rem]">
         <MarkdownRenderer content={post.content} fullWidth />
       </div>
 
@@ -222,7 +222,7 @@ export default function BlogPostPage({ params: { locale, slug } }: Props) {
   );
 
   return (
-    <div className="relative overflow-x-clip bg-[var(--color-background-primary)] text-[var(--color-text-primary)]">
+    <div className="relative overflow-x-clip bg-[var(--color-background-primary)] pt-[52px] min-[600px]:pt-14 text-[var(--color-text-primary)]">
       <ReadingProgress />
 
       {/* BlogPosting JSON-LD */}
@@ -300,17 +300,15 @@ export default function BlogPostPage({ params: { locale, slug } }: Props) {
         }}
       />
 
-      <div className="relative z-10 mx-auto max-w-6xl px-4 pb-24 pt-20 sm:px-6 sm:pt-24 lg:px-10 2xl:max-w-[82rem] 2xl:px-12">
+      <div className="relative z-10 mx-auto w-full max-w-[1240px] px-5 pt-8 pb-16 sm:px-8">
         {hasToc ? (
-          <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_15rem] lg:gap-x-10 xl:grid-cols-[minmax(0,1fr)_16rem] xl:gap-x-12 2xl:grid-cols-[7.5rem_minmax(0,1fr)_16rem]">
-            {/* Left optical counterweight on 2xl+ viewports */}
-            <div aria-hidden="true" className="hidden 2xl:block" />
+          <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_15rem] lg:gap-x-10 xl:grid-cols-[minmax(0,1fr)_16rem] xl:gap-x-12">
             <div className="min-w-0">{mainColumn}</div>
             {/* Sticky right-rail table of contents (lg+ only) */}
             <TableOfContents content={post.content} />
           </div>
         ) : (
-          <div className="mx-auto min-w-0 max-w-4xl">{mainColumn}</div>
+          <div className="min-w-0 max-w-[72ch]">{mainColumn}</div>
         )}
       </div>
     </div>

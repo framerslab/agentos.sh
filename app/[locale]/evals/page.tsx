@@ -16,7 +16,9 @@ import type { Locale } from '../../../i18n';
 import { canonical } from '@/lib/seo/canonical';
 import { hreflangAlternates } from '@/lib/seo/hreflang';
 import { CrossLibraryLiftsBanner } from '@/components/anti-gaslighting/CrossLibraryLiftsBanner';
+import { EvalsHeroScoreboard } from '@/components/evals/EvalsHeroScoreboard';
 import { MultiAxisComparisonChart } from '@/components/evals/MultiAxisComparisonChart';
+import { PAGE_CONTAINER_CLASS } from '@/components/layout/PageShell';
 import { HomeBottomInstallRow } from '@/components/sections/HomeBottomInstallRow';
 import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip';
 import { EvalsSuiteTabs } from '@/components/evals/EvalsSuiteTabs';
@@ -919,7 +921,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
         id="cost-value"
         className="scroll-mt-32 border-b border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] py-14 sm:py-16"
       >
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
               {t('costValueHeading')}
@@ -1045,7 +1047,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
       {/* Guardrail Suite Section 2: Anti-Gaslighting Guardrail Pipeline & Dual-Judge Table */}
       <section
         id="guardrail"
-        className="mx-auto max-w-5xl scroll-mt-32 px-4 py-14 sm:px-6 sm:py-16 lg:px-8"
+        className="mx-auto w-full max-w-[1240px] scroll-mt-32 px-5 py-14 sm:px-8 sm:py-16"
       >
         <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
           {t('guardrailHeading')}
@@ -1130,7 +1132,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
           <details className="mt-4 rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-4 group">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-[15px] font-semibold text-[var(--color-text-primary)]">
               <span>How this was measured (dual-judge ablation table)</span>
-              <span aria-hidden="true" className="font-mono text-[18px] text-[var(--color-text-secondary)] transition-transform duration-[120ms] group-open:rotate-45">+</span>
+              <span aria-hidden="true" className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] border border-[var(--ao-edge)] bg-[var(--color-background-primary)] font-mono text-[15px] leading-none text-[var(--color-text-primary)]"><span className="group-open:hidden">+</span><span className="hidden group-open:inline">−</span></span>
             </summary>
           <div className="mt-4">
             <HorizontalScrollStrip
@@ -1206,7 +1208,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
           <details className="mt-4 rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-4 group">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-[15px] font-semibold text-[var(--color-text-primary)]">
               <span>How this was measured (4-library head-to-head table)</span>
-              <span aria-hidden="true" className="font-mono text-[18px] text-[var(--color-text-secondary)] transition-transform duration-[120ms] group-open:rotate-45">+</span>
+              <span aria-hidden="true" className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] border border-[var(--ao-edge)] bg-[var(--color-background-primary)] font-mono text-[15px] leading-none text-[var(--color-text-primary)]"><span className="group-open:hidden">+</span><span className="hidden group-open:inline">−</span></span>
             </summary>
           <div className="mt-4">
             <HorizontalScrollStrip
@@ -1310,7 +1312,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                   {tGuard('pairedTableLead')}
                 </p>
               </div>
-              <span aria-hidden="true" className="font-mono text-[18px] text-[var(--color-text-secondary)] transition-transform duration-[120ms] group-open:rotate-45">+</span>
+              <span aria-hidden="true" className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] border border-[var(--ao-edge)] bg-[var(--color-background-primary)] font-mono text-[15px] leading-none text-[var(--color-text-primary)]"><span className="group-open:hidden">+</span><span className="hidden group-open:inline">−</span></span>
             </summary>
 
             <div className="mt-5">
@@ -1401,7 +1403,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                   {tGuard('frontierLead')}
                 </p>
               </div>
-              <span aria-hidden="true" className="font-mono text-[18px] text-[var(--color-text-secondary)] transition-transform duration-[120ms] group-open:rotate-45">+</span>
+              <span aria-hidden="true" className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] border border-[var(--ao-edge)] bg-[var(--color-background-primary)] font-mono text-[15px] leading-none text-[var(--color-text-primary)]"><span className="group-open:hidden">+</span><span className="hidden group-open:inline">−</span></span>
             </summary>
 
             <div className="mt-5">
@@ -1490,7 +1492,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                 {t('selectivityLead')}
               </p>
             </div>
-            <span aria-hidden="true" className="font-mono text-[18px] text-[var(--color-text-secondary)] transition-transform duration-[120ms] group-open:rotate-45">+</span>
+            <span aria-hidden="true" className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] border border-[var(--ao-edge)] bg-[var(--color-background-primary)] font-mono text-[15px] leading-none text-[var(--color-text-primary)]"><span className="group-open:hidden">+</span><span className="hidden group-open:inline">−</span></span>
           </summary>
 
           <div className="mt-5">
@@ -1571,7 +1573,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                 {t('writebackLead')}
               </p>
             </div>
-            <span aria-hidden="true" className="font-mono text-[18px] text-[var(--color-text-secondary)] transition-transform duration-[120ms] group-open:rotate-45">+</span>
+            <span aria-hidden="true" className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] border border-[var(--ao-edge)] bg-[var(--color-background-primary)] font-mono text-[15px] leading-none text-[var(--color-text-primary)]"><span className="group-open:hidden">+</span><span className="hidden group-open:inline">−</span></span>
           </summary>
 
           <div className="mt-5">
@@ -1664,7 +1666,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
         id="memory"
         className="scroll-mt-32 border-b border-[var(--color-border-primary)] bg-[var(--color-background-primary)] py-14 sm:py-16"
       >
-        <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
+        <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
           <h2 className="m-0 text-[24px] lg:text-[28px] font-semibold leading-[1.25] text-[var(--color-text-primary)]">
             {t('memoryHeading')}
           </h2>
@@ -1741,7 +1743,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
           <details className="mt-8 rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-5 group">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-[16px] font-semibold text-[var(--color-text-primary)]">
               <span>How this was measured: 20 unseen 50-session questions across four libraries</span>
-              <span aria-hidden="true" className="font-mono text-[18px] text-[var(--color-text-secondary)] transition-transform duration-[120ms] group-open:rotate-45">+</span>
+              <span aria-hidden="true" className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] border border-[var(--ao-edge)] bg-[var(--color-background-primary)] font-mono text-[15px] leading-none text-[var(--color-text-primary)]"><span className="group-open:hidden">+</span><span className="hidden group-open:inline">−</span></span>
             </summary>
             <div className="mt-4">
               <HorizontalScrollStrip
@@ -1811,7 +1813,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                   {t('lme500Lead')}
                 </p>
               </div>
-              <span aria-hidden="true" className="font-mono text-[18px] text-[var(--color-text-secondary)] transition-transform duration-[120ms] group-open:rotate-45">+</span>
+              <span aria-hidden="true" className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] border border-[var(--ao-edge)] bg-[var(--color-background-primary)] font-mono text-[15px] leading-none text-[var(--color-text-primary)]"><span className="group-open:hidden">+</span><span className="hidden group-open:inline">−</span></span>
             </summary>
 
             <div className="mt-5">
@@ -1901,7 +1903,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                   {t('locomoLead')}
                 </p>
               </div>
-              <span aria-hidden="true" className="font-mono text-[18px] text-[var(--color-text-secondary)] transition-transform duration-[120ms] group-open:rotate-45">+</span>
+              <span aria-hidden="true" className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] border border-[var(--ao-edge)] bg-[var(--color-background-primary)] font-mono text-[15px] leading-none text-[var(--color-text-primary)]"><span className="group-open:hidden">+</span><span className="hidden group-open:inline">−</span></span>
             </summary>
 
             <div className="mt-5">
@@ -1980,7 +1982,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
         id="sizing"
         className="scroll-mt-32 border-b border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] py-10"
       >
-        <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-4 px-4 sm:px-6">
+        <div className="mx-auto flex w-full max-w-[1240px] flex-wrap items-center justify-between gap-4 px-5 sm:px-8">
           <div className="max-w-3xl">
             <h2 className="m-0 text-[22px] font-semibold text-[var(--color-text-primary)]">
               {t('sizingHeading')}
@@ -2002,7 +2004,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
       {/* Personas Suite Section 2: Plain-English Metric Glossary */}
       <section
         id="metrics"
-        className="mx-auto max-w-5xl scroll-mt-32 px-4 py-14 sm:px-6 sm:py-16 lg:px-8"
+        className="mx-auto w-full max-w-[1240px] scroll-mt-32 px-5 py-14 sm:px-8 sm:py-16"
       >
         <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
           {t('glossaryHeading')}
@@ -2044,7 +2046,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
         id="citations"
         className="scroll-mt-32 border-t border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] py-14 sm:py-16"
       >
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
             {t('citationsHeading')}
           </h2>
@@ -2176,50 +2178,91 @@ export default async function EvalsPage({ params: { locale } }: Props) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
 
-      {/* Hero */}
-      <section className="border-b border-[var(--color-border-primary)] pt-12 pb-12 sm:pt-16 sm:pb-14">
-        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
-          <h1 className="max-w-[30ch] text-[34px] font-bold tracking-[-0.025em] text-[var(--color-text-primary)] sm:text-[46px] leading-[1.12]">
-            {t('heroTitle')}
-          </h1>
-          <p className="mt-5 max-w-[66ch] text-[18px] sm:text-[19px] leading-[1.65] text-[var(--color-text-secondary)]">
-            {t('heroLead')}
-          </p>
+      {/* Hero: Two-Column Split Plumb-Line Hero + 5-Suite Scoreboard */}
+      <section className="ao-hero-blueprint border-b border-[var(--color-border-primary)] pt-8 pb-10 sm:pt-10 sm:pb-12">
+        <div className={PAGE_CONTAINER_CLASS}>
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,45fr)_minmax(0,55fr)] lg:items-start">
+            <div className="min-w-0">
+              <h1 className="m-0 text-[32px] sm:text-[40px] lg:text-[44px] font-semibold leading-[1.12] tracking-[-0.02em] text-[var(--color-text-primary)]">
+                {t('heroTitle')}
+              </h1>
+              <p className="m-0 mt-3.5 text-[18px] leading-[1.58] text-[var(--color-text-secondary)]">
+                {t('heroLead')}
+              </p>
 
-          <div className="mt-7 flex flex-wrap items-center gap-3">
-            <a
-              href="#competitors"
-              className="btn-primary inline-flex min-h-[42px] items-center gap-2 rounded px-4 py-2 text-[15px] font-semibold"
-            >
-              <span>{t('heroPrimaryCta')}</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </a>
-            <a
-              href="https://github.com/framerslab/agentos-bench"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-secondary inline-flex min-h-[42px] items-center gap-2 rounded px-4 py-2 text-[15px] font-semibold"
-            >
-              <Github className="h-4 w-4" aria-hidden="true" />
-              <span>{t('heroSecondaryCta')}</span>
-              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>
-            <a
-              href={`${prefix}/anti-gaslighting/`}
-              className="inline-flex min-h-[42px] items-center gap-1.5 px-2 py-2 text-[15px] font-semibold text-[var(--color-text-link)] hover:underline underline-offset-4"
-            >
-              <span>{t('ctaWhatIsGaslighting')}</span>
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+                <a
+                  href="#competitors"
+                  className="btn-primary min-h-[44px]"
+                >
+                  <span>{t('heroPrimaryCta')}</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+                <a
+                  href="https://github.com/framerslab/agentos-bench"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-secondary min-h-[44px]"
+                >
+                  <Github className="h-4 w-4" aria-hidden="true" />
+                  <span>{t('heroSecondaryCta')}</span>
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+                <a
+                  href={`${prefix}/anti-gaslighting/`}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 px-2 text-[15px] font-semibold text-[var(--color-text-link)] hover:underline underline-offset-4"
+                >
+                  <span>{t('ctaWhatIsGaslighting')}</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              </div>
+
+              <p className="m-0 mt-4 text-[15px] leading-[1.55] text-[var(--color-text-secondary)]">
+                {t('heroRerunDisclosure')}
+              </p>
+
+              <p className="m-0 mt-3 text-[14px] font-medium text-[var(--color-text-muted)]">
+                {t('heroTrustLine')}
+              </p>
+            </div>
+
+            <div className="min-w-0">
+              <EvalsHeroScoreboard
+                labels={{
+                  title: t('scoreboardTitle'),
+                  legendAgentos: t('scoreboardLegendAgentos'),
+                  legendWrappedPeer: t('scoreboardLegendWrapped'),
+                  legendPeerLeader: t('scoreboardLegendPeer'),
+                  suite1Label: t('scoreboardSuite1'),
+                  suite2Label: t('scoreboardSuite2'),
+                  suite3Label: t('scoreboardSuite3'),
+                  suite4Label: t('scoreboardSuite4'),
+                  suite5Label: t('scoreboardSuite5'),
+                  paperAuthorsLabel: t('scoreboardPaperAuthors'),
+                  wrappedPeersLabel: t('scoreboardWrappedPeers'),
+                  agentosGmiLabel: t('scoreboardAgentosGmi'),
+                  cleanTrioLabel: t('scoreboardCleanTrio'),
+                  mem0GuardLabel: t('scoreboardMem0Guard'),
+                  unguardedNoteTemplate: t('scoreboardUnguardedNote', {
+                    min: '__MIN__',
+                    maxAlone: '__MAX_ALONE__',
+                    total: '__TOTAL__',
+                  }),
+                  poisonedCountTemplate: t('scoreboardPoisonedCount', {
+                    count: '__COUNT__',
+                    max: '__MAX__',
+                  }),
+                  fasterBadgeTemplate: t('scoreboardFasterBadge', {
+                    ratio: '__RATIO__',
+                  }),
+                  receiptAriaTemplate: t('scoreboardReceiptAria', {
+                    suite: '__SUITE__',
+                  }),
+                  footerLinkLabel: t('scoreboardJumpLink'),
+                }}
+              />
+            </div>
           </div>
-
-          <p className="mt-4 max-w-[70ch] text-[15px] leading-[1.6] text-[var(--color-text-muted)]">
-            {t('heroRerunDisclosure')}
-          </p>
-
-          <p className="mt-4 text-[14px] font-medium text-[var(--color-text-muted)]">
-            {t('heroTrustLine')}
-          </p>
         </div>
       </section>
 
@@ -2228,7 +2271,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
         id="competitors"
         className="border-b border-[var(--color-border-primary)] py-12 sm:py-14 scroll-mt-24"
       >
-        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
+        <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
           <MultiAxisComparisonChart
             heading={t('competitorsHeading')}
             lead={t('competitorsLead')}
@@ -2279,7 +2322,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
       />
 
       <section className="border-t border-[var(--color-border-primary)] py-12 sm:py-14">
-        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
+        <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">
           <HomeBottomInstallRow />
         </div>
       </section>

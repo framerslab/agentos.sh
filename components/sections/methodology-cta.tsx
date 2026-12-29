@@ -1,151 +1,73 @@
-'use client';
-
-import { motion } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ExternalLink } from 'lucide-react';
 
 /**
- * MethodologyCTA points research-minded readers at how the memory
- * benchmarks were run: the agentos-bench leaderboard, which lists the
- * runs with their reader model, memory configuration, confidence
- * interval, latency and cost, and the transparency audit post.
- *
- * Visual identity matches the OG card / BlogPostHero family: deep
- * navy gradient background, hex-grid texture, cyan→purple corner
- * brackets and gradient bar accents.
- *
- * Used on:
- *   - agentos.sh landing page
- *   - agentos.sh docs page
+ * Left-aligned, theme-aware benchmark methodology summary card for `/docs`.
  */
 export function MethodologyCTA() {
   return (
     <section
       aria-label="Benchmark methodology"
-      className="relative w-full py-20"
+      className="mt-10 rounded-[10px] border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-6 sm:p-8"
     >
-      <div className="mx-auto max-w-5xl px-6">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-100px' }}
-          transition={{ duration: 0.5 }}
-          className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-[hsl(220,30%,8%)] via-[hsl(220,28%,10%)] to-[hsl(220,30%,8%)] p-8 sm:p-12"
-        >
-          {/* Hex-grid texture overlay */}
+      <h2 className="m-0 text-[22px] sm:text-[26px] font-semibold leading-[1.25] tracking-[-0.015em] text-[var(--color-text-primary)]">
+        How the memory numbers were measured
+      </h2>
+
+      <p className="m-0 mt-3 max-w-3xl text-[16px] sm:text-[17px] leading-[1.6] text-[var(--color-text-secondary)]">
+        agentos-bench is the Apache-2.0 harness behind the memory benchmarks on this site. Its
+        leaderboard lists the 87.8% (gpt-6.3-astra) and 86.4% (gpt-6.2-sol) zero-router
+        single-reader runs on LongMemEval-S (N = 500) alongside the 70.2% LongMemEval-M run, the
+        historical 85.6% routed run, and the 84.2% gpt-4o-only run, with reader model, confidence
+        interval, latency, and cost scope disclosed per row. Runs that made a score worse stay on
+        the list.
+      </p>
+
+      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        {[
+          {
+            title: 'Results',
+            body: '87.8% (gpt-6.3-astra) and 86.4% (gpt-6.2-sol) on LongMemEval-S (N = 500) with zero routing; 84.2% on gpt-4o alone; 70.2% on 1.5M-token LongMemEval-M.',
+          },
+          {
+            title: 'Judge checks',
+            body: 'The gpt-4o judge accepted 1% of deliberately wrong answers on LongMemEval-S, 2% on M and 0% on LoCoMo.',
+          },
+          {
+            title: 'Reproducibility',
+            body: 'One CLI reruns the benchmarks, --seed fixes the bootstrap resampling behind each interval, and the bench is Apache-2.0 at github.com/framerslab/agentos-bench.',
+          },
+        ].map((card) => (
           <div
-            aria-hidden
-            className="absolute inset-0 opacity-[0.06]"
-            style={{
-              backgroundImage:
-                "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='60' height='52' viewBox='0 0 60 52'><path d='M 30 0 L 60 17 L 60 35 L 30 52 L 0 35 L 0 17 Z' fill='none' stroke='hsl(180,95%,60%)' stroke-width='0.6' /></svg>\")",
-              backgroundRepeat: 'repeat',
-            }}
-          />
-
-          {/* Corner brackets (top + bottom, both sides) */}
-          {([
-            { className: 'left-3 top-3 border-l-2 border-t-2' },
-            { className: 'right-3 top-3 border-r-2 border-t-2' },
-            { className: 'left-3 bottom-3 border-l-2 border-b-2 opacity-60' },
-            { className: 'right-3 bottom-3 border-r-2 border-b-2 opacity-60' },
-          ] as const).map((bracket, i) => (
-            <div
-              key={i}
-              aria-hidden
-              className={`pointer-events-none absolute h-7 w-7 ${bracket.className}`}
-              style={{
-                borderImage:
-                  'linear-gradient(135deg, hsl(180,95%,60%), hsl(270,85%,65%)) 1',
-              }}
-            />
-          ))}
-
-          <div className="relative">
-            {/* Title */}
-            <h2 className="mb-4 text-center text-3xl sm:text-4xl font-bold tracking-tight text-white leading-tight">
-              <span
-                className="bg-clip-text text-transparent"
-                style={{
-                  backgroundImage:
-                    'linear-gradient(135deg, hsl(180, 95%, 60%) 0%, hsl(270, 85%, 65%) 100%)',
-                }}
-              >
-                How the memory numbers were measured
-              </span>
-            </h2>
-
-            {/* Dek */}
-            <p className="mx-auto mb-8 max-w-2xl text-center text-base sm:text-lg text-white/75 leading-relaxed">
-              agentos-bench is the Apache-2.0 harness behind the memory
-              benchmarks on this site. Its leaderboard lists the 87.8%
-              (gpt-6.3-astra) and 86.4% (gpt-6.2-sol) zero-router single-reader
-              runs on LongMemEval-S (N = 500) alongside the 70.2% LongMemEval-M
-              run, the historical 85.6% routed run, and the 84.2% gpt-4o-only
-              run, with reader model, confidence interval, latency, and cost
-              scope disclosed per row. Runs that made a score worse stay on the list.
+            key={card.title}
+            className="rounded-[8px] border border-[var(--color-border-primary)] bg-[var(--color-background-primary)] p-4 sm:p-5"
+          >
+            <div className="text-[15px] font-semibold text-[var(--color-text-primary)]">
+              {card.title}
+            </div>
+            <p className="m-0 mt-1.5 text-[14.5px] leading-[1.55] text-[var(--color-text-secondary)]">
+              {card.body}
             </p>
-
-            {/* What the leaderboard covers: 3-column grid */}
-            <div className="mb-10 grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mx-auto">
-              {[
-                {
-                  title: 'Results',
-                  body: '87.8% (gpt-6.3-astra) and 86.4% (gpt-6.2-sol) on LongMemEval-S (N = 500) with zero routing; 84.2% on gpt-4o alone; 70.2% on 1.5M-token LongMemEval-M',
-                },
-                {
-                  title: 'Judge checks',
-                  body: 'The gpt-4o judge accepted 1% of deliberately wrong answers on LongMemEval-S, 2% on M and 0% on LOCOMO',
-                },
-                {
-                  title: 'Reproducibility',
-                  body: 'One CLI reruns the benchmarks, --seed fixes the bootstrap resampling behind each interval, and the bench is Apache-2.0 at github.com/framerslab/agentos-bench',
-                },
-              ].map((card) => (
-                <div
-                  key={card.title}
-                  className="rounded-2xl border border-white/10 bg-white/[0.02] p-5"
-                >
-                  <div className="mb-2 text-sm font-bold text-cyan-300">
-                    {card.title}
-                  </div>
-                  <div className="text-sm text-white/85 leading-relaxed">
-                    {card.body}
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* CTAs */}
-            <div className="flex flex-wrap justify-center gap-3">
-              <a
-                href="https://github.com/framerslab/agentos-bench/blob/master/results/LEADERBOARD.md"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-semibold text-black transition-all hover:bg-white/90"
-              >
-                Read the leaderboard
-                <ArrowRight className="h-4 w-4" aria-hidden />
-              </a>
-              <a
-                href="https://agentos.sh/blog/memory-benchmark-transparency-audit/"
-                className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[0.03] px-6 py-3 text-sm font-semibold text-white transition-all hover:border-white/40 hover:bg-white/5"
-              >
-                Read the transparency audit
-                <ArrowRight className="h-4 w-4" aria-hidden />
-              </a>
-            </div>
           </div>
+        ))}
+      </div>
 
-          {/* Bottom gradient bar */}
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px]"
-            style={{
-              background:
-                'linear-gradient(90deg, hsl(180, 95%, 60%) 0%, hsl(270, 85%, 65%) 100%)',
-            }}
-          />
-        </motion.div>
+      <div className="mt-6 flex flex-wrap items-center gap-3">
+        <a
+          href="https://github.com/framerslab/agentos-bench/blob/master/results/LEADERBOARD.md"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="btn-primary min-h-[44px]"
+        >
+          <span>Read the leaderboard</span>
+          <ExternalLink className="h-4 w-4" aria-hidden="true" />
+        </a>
+        <a
+          href="/blog/memory-benchmark-transparency-audit/"
+          className="btn-secondary min-h-[44px]"
+        >
+          <span>Read the transparency audit</span>
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </a>
       </div>
     </section>
   );

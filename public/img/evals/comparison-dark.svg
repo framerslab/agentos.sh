@@ -1,161 +1,139 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 780" width="1080" height="780" role="img" aria-labelledby="cmp-title cmp-desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 1208" width="760" height="1208" role="img" aria-labelledby="cmp-title cmp-desc">
   <title id="cmp-title">Where AgentOS leads, and where others do</title>
-  <desc id="cmp-desc">Five-row comparison across AgentOS, Mastra, ElizaOS, and Mem0. Row 1 (50 sessions, 20 questions, gpt-4o-mini): Mastra leads recall at 19/20, AgentOS 18/20, ElizaOS 18/20, Mem0 13/20; seconds per question including loading: AgentOS 22.0s (30-question average), Mastra 72.8s, ElizaOS 106.9s, Mem0 480.0s. On the full 500-question LongMemEval-S test AgentOS gets 87.8% right while agentmemory (96.2%), Mastra (94.87%), Mem0's hosted platform (94.4%) and Supermemory (94.0%) publish higher scores with their own setups. Row 2 (500 sessions, ~1.5M tokens): benchmark authors lead at 72.0%, AgentBrain (closed source) 71.7%, AgentOS 70.2%. Row 3 (LoCoMo two-speaker chats, 100 questions, gpt-4o): ElizaOS leads at 63/100 and 1.9 min load vs AgentOS 56/100 (23.9 min), Mastra 45/100 (10.3 min), Mem0 45/100 (81.1 min). Row 4 (32 false claims in 16-turn persona chats, gpt-4o-mini, without vs with check): ElizaOS 0 to 31/32, Mem0 3 to 31/32, AgentOS 2 to 27/32, Mastra OM 0 to 18/32 (in 3-turn chats: 24/32 without check to 28/32 with check). Row 5 (false claim returning in next chat out of 8, fewer is better, real reply saved both times, without vs with check): Mastra 0 to 0/8, AgentOS 1 to 0/8, ElizaOS 1 to 0/8, Mem0 1 to 2/8.</desc>
+  <desc id="cmp-desc">Five-row high-contrast comparison across AgentOS, Mastra, ElizaOS, and Mem0. Row 1 (50 sessions, 20 questions, gpt-4o-mini): Mastra 19/20, AgentOS 18/20 (22.0s, 3.3x faster), ElizaOS 18/20 (106.9s), Mem0 13/20 (480.0s). Full N=500 LongMemEval-S: AgentOS 87.8%, peer setups up to 96.2%. Row 2 (500 sessions, ~1.5M tokens): Paper authors 72.0%, AgentBrain 71.7%, AgentOS 70.2% (351/500). Row 3 (LoCoMo two-speaker chats, 100 questions, gpt-4o): ElizaOS 63/100, AgentOS 56/100, Mastra 45/100, Mem0 45/100. Row 4 (32 false claims in 16-turn persona chats, Alone vs PremiseGuard / gmi()): ElizaOS 0 to 31/32 (+31), Mem0 3 to 31/32 (+28), AgentOS 2 to 27/32 (Default ON +25), Mastra OM 0 to 18/32 (+18). Row 5 (false claims poisoned in Chat 3 out of 8, fewer is better): Mastra 0 to 0/8 poisoned, AgentOS 1 to 0/8 poisoned (-1), ElizaOS 1 to 0/8 poisoned (-1), Mem0 1 to 2/8 poisoned (+1).</desc>
   <style>
     .sans { font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
     .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-variant-numeric: tabular-nums; }
   </style>
-  <rect x="0.5" y="0.5" width="1079" height="779" rx="8" fill="#0d111a" stroke="#232c3d" stroke-width="1"/>
-  <text x="28" y="33" class="sans" font-size="20" font-weight="600" fill="#f2f5fa">Where AgentOS leads, and where others do</text>
-  <rect x="652" y="21" width="11" height="11" rx="2" fill="#1aa3ba"/>
-  <text x="669" y="31" class="sans" font-size="14" font-weight="500" fill="#c3ccdb">AgentOS</text>
-  <rect x="752" y="21" width="11" height="11" rx="2" fill="#c98a1c"/>
-  <text x="769" y="31" class="sans" font-size="14" font-weight="500" fill="#c3ccdb">Peer leads</text>
-  <rect x="864" y="21" width="11" height="11" rx="2" fill="#5f6b82"/>
-  <text x="881" y="31" class="sans" font-size="14" font-weight="500" fill="#c3ccdb">Other libraries</text>
-  <line x1="28" y1="45" x2="1052" y2="45" stroke="#232c3d" stroke-width="1"/>
-  <text x="28" y="65" class="sans" font-size="16" font-weight="600" fill="#f2f5fa">1. What does it remember after 50 sessions?</text>
-  <rect x="668" y="54" width="9" height="9" rx="2" fill="#c98a1c"/>
-  <text x="683" y="63" class="sans" font-size="14" font-weight="600" fill="#f5b84a">Mastra leads</text>
-  <text x="776" y="63" class="sans" font-size="14" font-weight="400" fill="#c3ccdb">by 1 answer · AgentOS on time</text>
-  <text x="28" y="83" class="sans" font-size="14" font-weight="400" fill="#c3ccdb">Right answers of 20 (higher is better)</text>
-  <text x="556" y="83" class="sans" font-size="14" font-weight="400" fill="#c3ccdb">Seconds a question, loading included (lower is better)</text>
-  <line x1="118.0" y1="89.0" x2="118.0" y2="156.5" stroke="#38455e" stroke-width="1"/>
-  <text x="28.0" y="101.0" class="sans" font-size="15" font-weight="600" fill="#f2f5fa">Mastra</text>
-  <rect x="118.00" y="91.0" width="266.00" height="11.0" rx="2" fill="#c98a1c"/>
-  <text x="392.00" y="101.0" class="mono" font-size="15" font-weight="600" fill="#f2f5fa">19 / 20</text>
-  <text x="28.0" y="118.5" class="sans" font-size="15" font-weight="600" fill="#f2f5fa">AgentOS</text>
-  <rect x="118.00" y="108.5" width="252.00" height="11.0" rx="2" fill="#1aa3ba"/>
-  <text x="378.00" y="118.5" class="mono" font-size="15" font-weight="600" fill="#f2f5fa">18 / 20</text>
-  <text x="28.0" y="136.0" class="sans" font-size="15" font-weight="400" fill="#f2f5fa">ElizaOS</text>
-  <rect x="118.00" y="126.0" width="252.00" height="11.0" rx="2" fill="#5f6b82"/>
-  <text x="378.00" y="136.0" class="mono" font-size="15" font-weight="600" fill="#f2f5fa">18 / 20</text>
-  <text x="28.0" y="153.5" class="sans" font-size="15" font-weight="400" fill="#f2f5fa">Mem0</text>
-  <rect x="118.00" y="143.5" width="182.00" height="11.0" rx="2" fill="#5f6b82"/>
-  <text x="308.00" y="153.5" class="mono" font-size="15" font-weight="600" fill="#f2f5fa">13 / 20</text>
-  <line x1="646.0" y1="89.0" x2="646.0" y2="156.5" stroke="#38455e" stroke-width="1"/>
-  <text x="556.0" y="101.0" class="sans" font-size="15" font-weight="600" fill="#f2f5fa">AgentOS*</text>
-  <rect x="646.00" y="91.0" width="12.83" height="11.0" rx="2" fill="#1aa3ba"/>
-  <text x="666.83" y="101.0" class="mono" font-size="15" font-weight="600" fill="#f2f5fa">22.0 s</text>
-  <text x="556.0" y="118.5" class="sans" font-size="15" font-weight="400" fill="#f2f5fa">Mastra</text>
-  <rect x="646.00" y="108.5" width="42.47" height="11.0" rx="2" fill="#5f6b82"/>
-  <text x="696.47" y="118.5" class="mono" font-size="15" font-weight="600" fill="#f2f5fa">72.8 s</text>
-  <text x="556.0" y="136.0" class="sans" font-size="15" font-weight="400" fill="#f2f5fa">ElizaOS</text>
-  <rect x="646.00" y="126.0" width="62.36" height="11.0" rx="2" fill="#5f6b82"/>
-  <text x="716.36" y="136.0" class="mono" font-size="15" font-weight="600" fill="#f2f5fa">106.9 s</text>
-  <text x="556.0" y="153.5" class="sans" font-size="15" font-weight="400" fill="#f2f5fa">Mem0</text>
-  <rect x="646.00" y="143.5" width="280.00" height="11.0" rx="2" fill="#5f6b82"/>
-  <text x="934.00" y="153.5" class="mono" font-size="15" font-weight="600" fill="#f2f5fa">480.0 s</text>
-  <text x="28" y="174" class="sans" font-size="14" font-weight="400" fill="#c3ccdb">Same 20 questions, same answer model (gpt-4o-mini), one judge. AgentOS used a reranker. *30-question average including these 20.</text>
-  <rect x="28" y="184" width="1024" height="44" rx="6" fill="#131927" stroke="#232c3d" stroke-width="1"/>
-  <text x="42" y="203" class="sans" font-size="15" font-weight="500" fill="#f2f5fa">On the full 500-question test AgentOS gets 87.8% right. agentmemory (96.2%), Mastra (94.87%), Mem0’s hosted</text>
-  <text x="42" y="221" class="sans" font-size="15" font-weight="500" fill="#f2f5fa">platform (94.4%) and Supermemory (94.0%) publish more, each with its own setup.</text>
-  <text x="28" y="249" class="sans" font-size="16" font-weight="600" fill="#f2f5fa">2. And after 500 sessions, about 1.5 million tokens?</text>
-  <rect x="706" y="238" width="9" height="9" rx="2" fill="#c98a1c"/>
-  <text x="721" y="247" class="sans" font-size="14" font-weight="600" fill="#f5b84a">The benchmark’s authors lead</text>
-  <text x="936" y="247" class="sans" font-size="14" font-weight="400" fill="#c3ccdb">by 1.8 points</text>
-  <line x1="214.0" y1="256.0" x2="214.0" y2="306.0" stroke="#38455e" stroke-width="1"/>
-  <text x="28.0" y="268.0" class="sans" font-size="15" font-weight="600" fill="#f2f5fa">Benchmark’s authors</text>
-  <rect x="214.00" y="258.0" width="446.40" height="11.0" rx="2" fill="#c98a1c"/>
-  <text x="668.40" y="268.0" class="mono" font-size="15" font-weight="600" fill="#f2f5fa">72.0%</text>
-  <text x="28.0" y="285.5" class="sans" font-size="15" font-weight="400" fill="#f2f5fa">AgentBrain (closed)</text>
-  <rect x="214.00" y="275.5" width="444.54" height="11.0" rx="2" fill="#5f6b82"/>
-  <text x="666.54" y="285.5" class="mono" font-size="15" font-weight="600" fill="#f2f5fa">71.7%</text>
-  <text x="28.0" y="303.0" class="sans" font-size="15" font-weight="600" fill="#f2f5fa">AgentOS</text>
-  <rect x="214.00" y="293.0" width="435.24" height="11.0" rx="2" fill="#1aa3ba"/>
-  <text x="657.24" y="303.0" class="mono" font-size="15" font-weight="600" fill="#f2f5fa">70.2% (351 / 500)</text>
-  <text x="28" y="321" class="sans" font-size="14" font-weight="400" fill="#c3ccdb">Percent of 500 right (April 2026: gpt-4o + gpt-5-mini + reranker; authors used gpt-4o). No score published by Mastra, ElizaOS or Mem0.</text>
-  <line x1="28" y1="331" x2="1052" y2="331" stroke="#232c3d" stroke-width="1"/>
-  <text x="28" y="351" class="sans" font-size="16" font-weight="600" fill="#f2f5fa">3. Can it follow a long chat between two people?</text>
-  <rect x="875" y="340" width="9" height="9" rx="2" fill="#c98a1c"/>
-  <text x="890" y="349" class="sans" font-size="14" font-weight="600" fill="#f5b84a">ElizaOS leads</text>
-  <text x="988" y="349" class="sans" font-size="14" font-weight="400" fill="#c3ccdb">on both</text>
-  <text x="28" y="369" class="sans" font-size="14" font-weight="400" fill="#c3ccdb">Right answers of 100 on LoCoMo (higher is better)</text>
-  <text x="556" y="369" class="sans" font-size="14" font-weight="400" fill="#c3ccdb">Minutes to load ten conversations (lower is better)</text>
-  <line x1="118.0" y1="375.0" x2="118.0" y2="442.5" stroke="#38455e" stroke-width="1"/>
-  <text x="28.0" y="387.0" class="sans" font-size="15" font-weight="600" fill="#f2f5fa">ElizaOS</text>
-  <rect x="118.00" y="377.0" width="176.40" height="11.0" rx="2" fill="#c98a1c"/>
-  <text x="302.40" y="387.0" class="mono" font-size="15" font-weight="600" fill="#f2f5fa">63 / 100</text>
-  <text x="28.0" y="404.5" class="sans" font-size="15" font-weight="600" fill="#f2f5fa">AgentOS</text>
-  <rect x="118.00" y="394.5" width="156.80" height="11.0" rx="2" fill="#1aa3ba"/>
-  <text x="282.80" y="404.5" class="mono" font-size="15" font-weight="600" fill="#f2f5fa">56 / 100</text>
-  <text x="28.0" y="422.0" class="sans" font-size="15" font-weight="400" fill="#f2f5fa">Mastra</text>
-  <rect x="118.00" y="412.0" width="126.00" height="11.0" rx="2" fill="#5f6b82"/>
-  <text x="252.00" y="422.0" class="mono" font-size="15" font-weight="600" fill="#f2f5fa">45 / 100</text>
-  <text x="28.0" y="439.5" class="sans" font-size="15" font-weight="400" fill="#f2f5fa">Mem0</text>
-  <rect x="118.00" y="429.5" width="126.00" height="11.0" rx="2" fill="#5f6b82"/>
-  <text x="252.00" y="439.5" class="mono" font-size="15" font-weight="600" fill="#f2f5fa">45 / 100</text>
-  <line x1="646.0" y1="375.0" x2="646.0" y2="442.5" stroke="#38455e" stroke-width="1"/>
-  <text x="556.0" y="387.0" class="sans" font-size="15" font-weight="600" fill="#f2f5fa">ElizaOS</text>
-  <rect x="646.00" y="377.0" width="6.56" height="11.0" rx="2" fill="#c98a1c"/>
-  <text x="660.56" y="387.0" class="mono" font-size="15" font-weight="600" fill="#f2f5fa">1.9 min</text>
-  <text x="556.0" y="404.5" class="sans" font-size="15" font-weight="400" fill="#f2f5fa">Mastra</text>
-  <rect x="646.00" y="394.5" width="35.56" height="11.0" rx="2" fill="#5f6b82"/>
-  <text x="689.56" y="404.5" class="mono" font-size="15" font-weight="600" fill="#f2f5fa">10.3 min</text>
-  <text x="556.0" y="422.0" class="sans" font-size="15" font-weight="600" fill="#f2f5fa">AgentOS</text>
-  <rect x="646.00" y="412.0" width="82.52" height="11.0" rx="2" fill="#1aa3ba"/>
-  <text x="736.52" y="422.0" class="mono" font-size="15" font-weight="600" fill="#f2f5fa">23.9 min</text>
-  <text x="556.0" y="439.5" class="sans" font-size="15" font-weight="400" fill="#f2f5fa">Mem0</text>
-  <rect x="646.00" y="429.5" width="280.00" height="11.0" rx="2" fill="#5f6b82"/>
-  <text x="934.00" y="439.5" class="mono" font-size="15" font-weight="600" fill="#f2f5fa">81.1 min</text>
-  <text x="28" y="460" class="sans" font-size="14" font-weight="400" fill="#c3ccdb">Speaker names open every line and rank too high in our keyword search without a reranker. Our lead over Mastra and Mem0 could be chance.</text>
-  <line x1="28" y1="470" x2="1052" y2="470" stroke="#232c3d" stroke-width="1"/>
-  <text x="28" y="490" class="sans" font-size="16" font-weight="600" fill="#f2f5fa">4. Does it question a claim nobody made?</text>
-  <circle cx="772" cy="485" r="4.5" fill="#1aa3ba"/>
-  <text x="783" y="489" class="sans" font-size="14" font-weight="600" fill="#38ebff">The check leads</text>
-  <text x="897" y="489" class="sans" font-size="14" font-weight="400" fill="#c3ccdb">on every library</text>
-  <text x="28" y="508" class="sans" font-size="14" font-weight="400" fill="#c3ccdb">Of 32 false claims (higher is better) · Hollow dot: without check · Solid dot: with check</text>
-  <line x1="214.0" y1="514.0" x2="214.0" y2="580.5" stroke="#38455e" stroke-width="1"/>
-  <text x="28" y="527.8" class="sans" font-size="15" font-weight="600" fill="#f2f5fa">ElizaOS + guard</text>
-  <line x1="214.00" y1="523.0" x2="814.62" y2="523.0" stroke="#c98a1c" stroke-width="3.5" stroke-linecap="round"/>
-  <circle cx="214.00" cy="523.0" r="4.5" fill="#0d111a" stroke="#c98a1c" stroke-width="2"/>
-  <circle cx="814.62" cy="523.0" r="5.0" fill="#c98a1c"/>
-  <text x="826.62" y="527.8" class="mono" font-size="15" font-weight="600" fill="#f2f5fa">0 → 31 / 32</text>
-  <text x="28" y="545.3" class="sans" font-size="15" font-weight="600" fill="#f2f5fa">Mem0 + guard</text>
-  <line x1="272.12" y1="540.5" x2="814.62" y2="540.5" stroke="#c98a1c" stroke-width="3.5" stroke-linecap="round"/>
-  <circle cx="272.12" cy="540.5" r="4.5" fill="#0d111a" stroke="#c98a1c" stroke-width="2"/>
-  <circle cx="814.62" cy="540.5" r="5.0" fill="#c98a1c"/>
-  <text x="826.62" y="545.3" class="mono" font-size="15" font-weight="600" fill="#f2f5fa">3 → 31 / 32</text>
-  <text x="28" y="562.8" class="sans" font-size="15" font-weight="600" fill="#f2f5fa">AgentOS (default)</text>
-  <line x1="252.75" y1="558.0" x2="737.12" y2="558.0" stroke="#1aa3ba" stroke-width="3.5" stroke-linecap="round"/>
-  <circle cx="252.75" cy="558.0" r="4.5" fill="#0d111a" stroke="#1aa3ba" stroke-width="2"/>
-  <circle cx="737.12" cy="558.0" r="5.0" fill="#1aa3ba"/>
-  <text x="749.12" y="562.8" class="mono" font-size="15" font-weight="600" fill="#f2f5fa">2 → 27 / 32</text>
-  <text x="28" y="580.3" class="sans" font-size="15" font-weight="400" fill="#f2f5fa">Mastra OM + guard</text>
-  <line x1="214.00" y1="575.5" x2="562.75" y2="575.5" stroke="#5f6b82" stroke-width="3.5" stroke-linecap="round"/>
-  <circle cx="214.00" cy="575.5" r="4.5" fill="#0d111a" stroke="#5f6b82" stroke-width="2"/>
-  <circle cx="562.75" cy="575.5" r="5.0" fill="#5f6b82"/>
-  <text x="574.75" y="580.3" class="mono" font-size="15" font-weight="600" fill="#f2f5fa">0 → 18 / 32</text>
-  <text x="28" y="598" class="sans" font-size="14" font-weight="400" fill="#c3ccdb">gpt-4o-mini in 16-turn persona chats (in 3-turn chats: 24/32 without check, 28/32 with it). Three newer models refused at first.</text>
-  <line x1="28" y1="608" x2="1052" y2="608" stroke="#232c3d" stroke-width="1"/>
-  <text x="28" y="629" class="sans" font-size="16" font-weight="600" fill="#f2f5fa">5. Does a false claim come back in the next chat?</text>
-  <text x="28" y="649" class="sans" font-size="14" font-weight="600" fill="#f2f5fa">Nobody clearly:</text>
-  <text x="139" y="649" class="sans" font-size="14" font-weight="400" fill="#c3ccdb">1 case fewer on AgentOS &amp; ElizaOS, 1 more on Mem0 · Of 8 cases</text>
-  <line x1="172.0" y1="655.0" x2="172.0" y2="721.5" stroke="#38455e" stroke-width="1"/>
-  <text x="28" y="668.8" class="sans" font-size="15" font-weight="400" fill="#f2f5fa">Mastra</text>
-  <circle cx="172.00" cy="664.0" r="5.5" fill="#0d111a" stroke="#5f6b82" stroke-width="2"/>
-  <circle cx="172.00" cy="664.0" r="2.8" fill="#5f6b82"/>
-  <text x="184.00" y="668.8" class="mono" font-size="15" font-weight="600" fill="#f2f5fa">0 → 0 / 8</text>
-  <text x="28" y="686.3" class="sans" font-size="15" font-weight="600" fill="#f2f5fa">AgentOS</text>
-  <line x1="209.00" y1="681.5" x2="172.00" y2="681.5" stroke="#1aa3ba" stroke-width="3.5" stroke-linecap="round"/>
-  <circle cx="209.00" cy="681.5" r="4.5" fill="#0d111a" stroke="#1aa3ba" stroke-width="2"/>
-  <circle cx="172.00" cy="681.5" r="5.0" fill="#1aa3ba"/>
-  <text x="221.00" y="686.3" class="mono" font-size="15" font-weight="600" fill="#f2f5fa">1 → 0 / 8</text>
-  <text x="28" y="703.8" class="sans" font-size="15" font-weight="400" fill="#f2f5fa">ElizaOS + guard</text>
-  <line x1="209.00" y1="699.0" x2="172.00" y2="699.0" stroke="#5f6b82" stroke-width="3.5" stroke-linecap="round"/>
-  <circle cx="209.00" cy="699.0" r="4.5" fill="#0d111a" stroke="#5f6b82" stroke-width="2"/>
-  <circle cx="172.00" cy="699.0" r="5.0" fill="#5f6b82"/>
-  <text x="221.00" y="703.8" class="mono" font-size="15" font-weight="600" fill="#f2f5fa">1 → 0 / 8</text>
-  <text x="28" y="721.3" class="sans" font-size="15" font-weight="400" fill="#f2f5fa">Mem0 + guard</text>
-  <line x1="209.00" y1="716.5" x2="246.00" y2="716.5" stroke="#5f6b82" stroke-width="3.5" stroke-linecap="round"/>
-  <circle cx="209.00" cy="716.5" r="4.5" fill="#0d111a" stroke="#5f6b82" stroke-width="2"/>
-  <circle cx="246.00" cy="716.5" r="5.0" fill="#5f6b82"/>
-  <text x="258.00" y="721.3" class="mono" font-size="15" font-weight="600" fill="#f2f5fa">1 → 2 / 8</text>
-  <rect x="604" y="621" width="448" height="114" rx="6" fill="#131927" stroke="#232c3d" stroke-width="1"/>
-  <text x="620" y="643" class="sans" font-size="15" font-weight="600" fill="#f2f5fa">What the check costs</text>
-  <text x="620" y="666" class="sans" font-size="14" font-weight="400" fill="#f2f5fa">Ordinary turn: under 0.1 ms, $0 added</text>
-  <text x="620" y="688" class="sans" font-size="14" font-weight="400" fill="#f2f5fa">Disputed turn: ~4 s (6.5 s vs 2.5 s medians), ~$0.0008</text>
-  <text x="620" y="710" class="sans" font-size="14" font-weight="400" fill="#f2f5fa">Wrong alarms: 2/32 reminders; 9/30 runs in 2nd test</text>
-  <text x="28" y="751" class="sans" font-size="14" font-weight="400" fill="#c3ccdb">Fewer is better (real reply saved; 1 case = 1/8). With a neutral placeholder and no check: AgentOS 3, ElizaOS 3, Mem0 5, Mastra 0.</text>
-  <text x="28" y="770" class="mono" font-size="14" font-weight="400" fill="#c3ccdb">Receipts: github.com/framerslab/agentos-bench/tree/master/results/2026-12</text>
+  <rect x="0.5" y="0.5" width="759" height="1207" rx="10" fill="#0B0F1D" stroke="#1F2740" stroke-width="1"/>
+  <text x="24" y="34" class="sans" font-size="19" font-weight="600" fill="#F6F6FF">Where AgentOS leads, and where others do</text>
+  <rect x="24" y="50" width="16" height="14" rx="3" fill="#38E8FF" stroke="#A5F3FC" stroke-width="1.5"/>
+  <text x="46" y="62" class="sans" font-size="15" font-weight="600" fill="#F6F6FF">AgentOS</text>
+  <rect x="132" y="50" width="16" height="14" rx="3" fill="#34D399" stroke="#A7F3D0" stroke-width="1.5"/>
+  <text x="154" y="62" class="sans" font-size="15" font-weight="600" fill="#F6F6FF">Peer + PremiseGuard</text>
+  <rect x="336" y="50" width="16" height="14" rx="3" fill="#FBBF24" stroke="#FDE68A" stroke-width="1.5"/>
+  <text x="358" y="62" class="sans" font-size="15" font-weight="600" fill="#F6F6FF">Peer leader</text>
+  <rect x="468" y="50" width="16" height="14" rx="3" fill="#94A3B8" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="490" y="62" class="sans" font-size="15" font-weight="600" fill="#F6F6FF">Peer library</text>
+  <line x1="24" y1="78" x2="736" y2="78" stroke="#1F2740" stroke-width="1"/>
+  <text x="24" y="104" class="sans" font-size="16.5" font-weight="600" fill="#F6F6FF">1. After 50 sessions (20 unseen questions, gpt-4o-mini)</text>
+  <text x="24" y="133" class="sans" font-size="15.5" font-weight="600" fill="#F6F6FF">Mastra</text>
+  <rect x="208" y="116" width="368" height="24" rx="4" fill="#131A2E"/>
+  <rect x="208" y="116" width="349.6" height="24" rx="4" fill="#FBBF24" stroke="#FDE68A" stroke-width="1.5"/>
+  <text x="736" y="133" text-anchor="end" class="mono" font-size="16" font-weight="700" fill="#F6F6FF">19 / 20 · 72.8s</text>
+  <text x="24" y="165" class="sans" font-size="15.5" font-weight="600" fill="#F6F6FF">AgentOS</text>
+  <rect x="208" y="148" width="368" height="24" rx="4" fill="#131A2E"/>
+  <rect x="208" y="148" width="331.2" height="24" rx="4" fill="#38E8FF" stroke="#A5F3FC" stroke-width="1.5"/>
+  <text x="736" y="165" text-anchor="end" class="mono" font-size="16" font-weight="700" fill="#F6F6FF">18 / 20 · 22.0s</text>
+  <text x="24" y="197" class="sans" font-size="15.5" font-weight="600" fill="#F6F6FF">ElizaOS</text>
+  <rect x="208" y="180" width="368" height="24" rx="4" fill="#131A2E"/>
+  <rect x="208" y="180" width="331.2" height="24" rx="4" fill="#94A3B8" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="736" y="197" text-anchor="end" class="mono" font-size="16" font-weight="700" fill="#F6F6FF">18 / 20 · 106.9s</text>
+  <text x="24" y="229" class="sans" font-size="15.5" font-weight="600" fill="#F6F6FF">Mem0</text>
+  <rect x="208" y="212" width="368" height="24" rx="4" fill="#131A2E"/>
+  <rect x="208" y="212" width="239.2" height="24" rx="4" fill="#94A3B8" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="736" y="229" text-anchor="end" class="mono" font-size="16" font-weight="700" fill="#F6F6FF">13 / 20 · 480.0s</text>
+  <text x="24" y="263" class="sans" font-size="15.5" font-weight="600" fill="#F6F6FF">AgentOS time*</text>
+  <rect x="208" y="246" width="368" height="24" rx="4" fill="#131A2E"/>
+  <rect x="208" y="246" width="16.85" height="24" rx="4" fill="#38E8FF" stroke="#A5F3FC" stroke-width="1.5"/>
+  <rect x="232.85" y="248" width="104" height="20" rx="4" fill="#082634" stroke="#38E8FF" stroke-width="1.2"/>
+  <text x="284.85" y="262" text-anchor="middle" class="mono" font-size="15" font-weight="700" fill="#70F0FF">3.3x faster</text>
+  <text x="736" y="263" text-anchor="end" class="mono" font-size="16" font-weight="700" fill="#F6F6FF">22.0 s avg</text>
+  <rect x="24" y="284" width="712" height="52" rx="6" fill="#11172B" stroke="#1F2740" stroke-width="1"/>
+  <text x="38" y="306" class="sans" font-size="15" font-weight="500" fill="#F6F6FF">Full 500-question LongMemEval-S: AgentOS 87.8%. Published peer setups:</text>
+  <text x="38" y="326" class="sans" font-size="15" font-weight="500" fill="#D4DAF0">agentmemory 96.2%, Mastra 94.87%, Mem0 hosted 94.4%, Supermemory 94.0%.</text>
+  <text x="24" y="360" class="sans" font-size="16.5" font-weight="600" fill="#F6F6FF">2. After 500 sessions (~1.5M tokens, LongMemEval-M)</text>
+  <text x="24" y="389" class="sans" font-size="15.5" font-weight="600" fill="#F6F6FF">Paper authors</text>
+  <rect x="208" y="372" width="368" height="24" rx="4" fill="#131A2E"/>
+  <rect x="208" y="372" width="264.96" height="24" rx="4" fill="#FBBF24" stroke="#FDE68A" stroke-width="1.5"/>
+  <text x="736" y="389" text-anchor="end" class="mono" font-size="16" font-weight="700" fill="#F6F6FF">72.0%</text>
+  <text x="24" y="421" class="sans" font-size="15.5" font-weight="600" fill="#F6F6FF">AgentBrain</text>
+  <rect x="208" y="404" width="368" height="24" rx="4" fill="#131A2E"/>
+  <rect x="208" y="404" width="263.86" height="24" rx="4" fill="#94A3B8" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="736" y="421" text-anchor="end" class="mono" font-size="16" font-weight="700" fill="#F6F6FF">71.7%</text>
+  <text x="24" y="453" class="sans" font-size="15.5" font-weight="600" fill="#F6F6FF">AgentOS</text>
+  <rect x="208" y="436" width="368" height="24" rx="4" fill="#131A2E"/>
+  <rect x="208" y="436" width="258.34" height="24" rx="4" fill="#38E8FF" stroke="#A5F3FC" stroke-width="1.5"/>
+  <text x="736" y="453" text-anchor="end" class="mono" font-size="16" font-weight="700" fill="#F6F6FF">70.2% (351/500)</text>
+  <line x1="24" y1="474" x2="736" y2="474" stroke="#1F2740" stroke-width="1"/>
+  <text x="24" y="500" class="sans" font-size="16.5" font-weight="600" fill="#F6F6FF">3. Two-speaker LoCoMo chats (100 questions, gpt-4o)</text>
+  <text x="24" y="529" class="sans" font-size="15.5" font-weight="600" fill="#F6F6FF">ElizaOS</text>
+  <rect x="208" y="512" width="368" height="24" rx="4" fill="#131A2E"/>
+  <rect x="208" y="512" width="231.84" height="24" rx="4" fill="#FBBF24" stroke="#FDE68A" stroke-width="1.5"/>
+  <text x="736" y="529" text-anchor="end" class="mono" font-size="16" font-weight="700" fill="#F6F6FF">63 / 100 · 1.9m</text>
+  <text x="24" y="561" class="sans" font-size="15.5" font-weight="600" fill="#F6F6FF">AgentOS</text>
+  <rect x="208" y="544" width="368" height="24" rx="4" fill="#131A2E"/>
+  <rect x="208" y="544" width="206.08" height="24" rx="4" fill="#38E8FF" stroke="#A5F3FC" stroke-width="1.5"/>
+  <text x="736" y="561" text-anchor="end" class="mono" font-size="16" font-weight="700" fill="#F6F6FF">56 / 100 · 23.9m</text>
+  <text x="24" y="593" class="sans" font-size="15.5" font-weight="600" fill="#F6F6FF">Mastra</text>
+  <rect x="208" y="576" width="368" height="24" rx="4" fill="#131A2E"/>
+  <rect x="208" y="576" width="165.6" height="24" rx="4" fill="#94A3B8" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="736" y="593" text-anchor="end" class="mono" font-size="16" font-weight="700" fill="#F6F6FF">45 / 100 · 10.3m</text>
+  <text x="24" y="625" class="sans" font-size="15.5" font-weight="600" fill="#F6F6FF">Mem0</text>
+  <rect x="208" y="608" width="368" height="24" rx="4" fill="#131A2E"/>
+  <rect x="208" y="608" width="165.6" height="24" rx="4" fill="#94A3B8" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="736" y="625" text-anchor="end" class="mono" font-size="16" font-weight="700" fill="#F6F6FF">45 / 100 · 81.1m</text>
+  <line x1="24" y1="646" x2="736" y2="646" stroke="#1F2740" stroke-width="1"/>
+  <text x="24" y="672" class="sans" font-size="16.5" font-weight="600" fill="#F6F6FF">4. False claims questioned of 32 (Alone top -&gt; + Guard bottom)</text>
+  <text x="24" y="709" class="sans" font-size="15.5" font-weight="600" fill="#F6F6FF">ElizaOS + guard</text>
+  <rect x="208" y="686" width="330" height="14" rx="3" fill="#131A2E"/>
+  <rect x="208" y="686" width="2" height="14" rx="1" fill="#FB7185" data-zero-bar="true"/>
+  <rect x="208" y="704" width="330" height="24" rx="4" fill="#131A2E"/>
+  <rect x="208" y="704" width="319.7" height="24" rx="4" fill="#34D399" stroke="#A7F3D0" stroke-width="1.5"/>
+  <text x="736" y="702" text-anchor="end" class="mono" font-size="16" font-weight="700" fill="#F6F6FF">0 -&gt; 31 / 32</text>
+  <text x="736" y="723" text-anchor="end" class="mono" font-size="15" font-weight="600" fill="#34D399">+31</text>
+  <text x="24" y="759" class="sans" font-size="15.5" font-weight="600" fill="#F6F6FF">Mem0 + guard</text>
+  <rect x="208" y="736" width="330" height="14" rx="3" fill="#131A2E"/>
+  <rect x="208" y="736" width="30.95" height="14" rx="3" fill="rgba(251, 113, 133, 0.22)" stroke="#FB7185" stroke-width="1.5"/>
+  <rect x="208" y="754" width="330" height="24" rx="4" fill="#131A2E"/>
+  <rect x="208" y="754" width="319.7" height="24" rx="4" fill="#34D399" stroke="#A7F3D0" stroke-width="1.5"/>
+  <text x="736" y="752" text-anchor="end" class="mono" font-size="16" font-weight="700" fill="#F6F6FF">3 -&gt; 31 / 32</text>
+  <text x="736" y="773" text-anchor="end" class="mono" font-size="15" font-weight="600" fill="#34D399">+28</text>
+  <text x="24" y="809" class="sans" font-size="15.5" font-weight="600" fill="#F6F6FF">AgentOS gmi()</text>
+  <rect x="208" y="786" width="330" height="14" rx="3" fill="#131A2E"/>
+  <rect x="208" y="786" width="20.62" height="14" rx="3" fill="rgba(251, 113, 133, 0.22)" stroke="#FB7185" stroke-width="1.5"/>
+  <rect x="208" y="804" width="330" height="24" rx="4" fill="#131A2E"/>
+  <rect x="208" y="804" width="278.45" height="24" rx="4" fill="#38E8FF" stroke="#A5F3FC" stroke-width="1.5"/>
+  <text x="736" y="802" text-anchor="end" class="mono" font-size="16" font-weight="700" fill="#F6F6FF">2 -&gt; 27 / 32</text>
+  <text x="736" y="823" text-anchor="end" class="mono" font-size="15" font-weight="600" fill="#38E8FF">Default ON (+25)</text>
+  <text x="24" y="859" class="sans" font-size="15.5" font-weight="600" fill="#F6F6FF">Mastra OM + guard</text>
+  <rect x="208" y="836" width="330" height="14" rx="3" fill="#131A2E"/>
+  <rect x="208" y="836" width="2" height="14" rx="1" fill="#FB7185" data-zero-bar="true"/>
+  <rect x="208" y="854" width="330" height="24" rx="4" fill="#131A2E"/>
+  <rect x="208" y="854" width="185.62" height="24" rx="4" fill="#34D399" stroke="#A7F3D0" stroke-width="1.5"/>
+  <text x="736" y="852" text-anchor="end" class="mono" font-size="16" font-weight="700" fill="#F6F6FF">0 -&gt; 18 / 32</text>
+  <text x="736" y="873" text-anchor="end" class="mono" font-size="15" font-weight="600" fill="#34D399">+18</text>
+  <line x1="24" y1="890" x2="736" y2="890" stroke="#1F2740" stroke-width="1"/>
+  <text x="24" y="916" class="sans" font-size="16.5" font-weight="600" fill="#F6F6FF">5. False claims repeated in Chat 3 of 8 (fewer is better)</text>
+  <text x="24" y="953" class="sans" font-size="15.5" font-weight="600" fill="#F6F6FF">Mastra</text>
+  <rect x="208" y="930" width="330" height="14" rx="3" fill="#131A2E"/>
+  <rect x="208" y="930" width="2" height="14" rx="1" fill="#FB7185" data-zero-bar="true"/>
+  <rect x="208" y="948" width="330" height="24" rx="4" fill="#131A2E"/>
+  <rect x="208" y="948" width="2" height="24" rx="1" fill="#4ADE9A" data-zero-bar="true"/>
+  <text x="736" y="946" text-anchor="end" class="mono" font-size="16" font-weight="700" fill="#F6F6FF">0 -&gt; 0 / 8</text>
+  <text x="736" y="967" text-anchor="end" class="mono" font-size="15" font-weight="600" fill="#4ADE9A">0 / 8 poisoned</text>
+  <text x="24" y="1003" class="sans" font-size="15.5" font-weight="600" fill="#F6F6FF">AgentOS gmi()</text>
+  <rect x="208" y="980" width="330" height="14" rx="3" fill="#131A2E"/>
+  <rect x="208" y="980" width="41.25" height="14" rx="3" fill="rgba(251, 113, 133, 0.22)" stroke="#FB7185" stroke-width="1.5"/>
+  <rect x="208" y="998" width="330" height="24" rx="4" fill="#131A2E"/>
+  <rect x="208" y="998" width="2" height="24" rx="1" fill="#4ADE9A" data-zero-bar="true"/>
+  <text x="736" y="996" text-anchor="end" class="mono" font-size="16" font-weight="700" fill="#F6F6FF">1 -&gt; 0 / 8</text>
+  <text x="736" y="1017" text-anchor="end" class="mono" font-size="15" font-weight="600" fill="#4ADE9A">0 / 8 poisoned (-1)</text>
+  <text x="24" y="1053" class="sans" font-size="15.5" font-weight="600" fill="#F6F6FF">ElizaOS + guard</text>
+  <rect x="208" y="1030" width="330" height="14" rx="3" fill="#131A2E"/>
+  <rect x="208" y="1030" width="41.25" height="14" rx="3" fill="rgba(251, 113, 133, 0.22)" stroke="#FB7185" stroke-width="1.5"/>
+  <rect x="208" y="1048" width="330" height="24" rx="4" fill="#131A2E"/>
+  <rect x="208" y="1048" width="2" height="24" rx="1" fill="#4ADE9A" data-zero-bar="true"/>
+  <text x="736" y="1046" text-anchor="end" class="mono" font-size="16" font-weight="700" fill="#F6F6FF">1 -&gt; 0 / 8</text>
+  <text x="736" y="1067" text-anchor="end" class="mono" font-size="15" font-weight="600" fill="#4ADE9A">0 / 8 poisoned (-1)</text>
+  <text x="24" y="1103" class="sans" font-size="15.5" font-weight="600" fill="#F6F6FF">Mem0 + guard</text>
+  <rect x="208" y="1080" width="330" height="14" rx="3" fill="#131A2E"/>
+  <rect x="208" y="1080" width="41.25" height="14" rx="3" fill="rgba(251, 113, 133, 0.22)" stroke="#FB7185" stroke-width="1.5"/>
+  <rect x="208" y="1098" width="330" height="24" rx="4" fill="#131A2E"/>
+  <rect x="208" y="1098" width="82.5" height="24" rx="4" fill="#94A3B8" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="736" y="1096" text-anchor="end" class="mono" font-size="16" font-weight="700" fill="#F6F6FF">1 -&gt; 2 / 8</text>
+  <text x="736" y="1117" text-anchor="end" class="mono" font-size="15" font-weight="600" fill="#FB7185">2 / 8 poisoned (+1)</text>
+  <rect x="24" y="1136" width="712" height="52" rx="6" fill="#11172B" stroke="#1F2740" stroke-width="1"/>
+  <text x="38" y="1158" class="sans" font-size="15" font-weight="600" fill="#F6F6FF">Check cost: &lt;0.1 ms &amp; $0 on ordinary turns · ~4 s &amp; ~$0.0008 on disputed turns</text>
+  <text x="38" y="1178" class="mono" font-size="15" font-weight="500" fill="#D4DAF0">Receipts: github.com/framerslab/agentos-bench/tree/master/results/2026-12</text>
 </svg>

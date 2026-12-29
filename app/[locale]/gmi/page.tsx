@@ -15,6 +15,7 @@ import { GmiInteractiveArchitectureSvg } from '@/components/gmi/GmiInteractiveAr
 import { GmiHybridPipelineSvg } from '@/components/gmi/GmiHybridPipelineSvg';
 import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip';
 import { HomeBottomInstallRow } from '@/components/sections/HomeBottomInstallRow';
+import { PAGE_CONTAINER_CLASS } from '@/components/layout/PageShell';
 import { RUNTIME_COUNTS } from '@/lib/data/benchmarks';
 
 type Props = {
@@ -293,6 +294,8 @@ export default async function GmiPage({ params: { locale } }: Props) {
         subtitle: t('loopL1Sub'),
         effectLine: t('loopL1Effect'),
         detailLine: t('loopL1Detail'),
+        plainHeadline: t('loopL1PlainHead'),
+        plainBody: t('loopL1PlainBody'),
       },
       guardrails: {
         railLabel: t('loopL2Rail'),
@@ -300,6 +303,8 @@ export default async function GmiPage({ params: { locale } }: Props) {
         subtitle: t('loopL2Sub'),
         effectLine: t('loopL2Effect'),
         detailLine: t('loopL2Detail'),
+        plainHeadline: t('loopL2PlainHead'),
+        plainBody: t('loopL2PlainBody'),
       },
       tools: {
         railLabel: t('loopL3Rail'),
@@ -307,6 +312,8 @@ export default async function GmiPage({ params: { locale } }: Props) {
         subtitle: t('loopL3Sub'),
         effectLine: t('loopL3Effect'),
         detailLine: t('loopL3Detail'),
+        plainHeadline: t('loopL3PlainHead'),
+        plainBody: t('loopL3PlainBody'),
       },
       agency: {
         railLabel: t('loopL4Rail'),
@@ -314,6 +321,8 @@ export default async function GmiPage({ params: { locale } }: Props) {
         subtitle: t('loopL4Sub'),
         effectLine: t('loopL4Effect'),
         detailLine: t('loopL4Detail'),
+        plainHeadline: t('loopL4PlainHead'),
+        plainBody: t('loopL4PlainBody'),
       },
       memory: {
         railLabel: t('loopL5Rail'),
@@ -321,6 +330,8 @@ export default async function GmiPage({ params: { locale } }: Props) {
         subtitle: t('loopL5Sub'),
         effectLine: t('loopL5Effect'),
         detailLine: t('loopL5Detail'),
+        plainHeadline: t('loopL5PlainHead'),
+        plainBody: t('loopL5PlainBody'),
       },
       soul: {
         railLabel: t('loopL6Rail'),
@@ -328,6 +339,8 @@ export default async function GmiPage({ params: { locale } }: Props) {
         subtitle: t('loopL6Sub'),
         effectLine: t('loopL6Effect'),
         detailLine: t('loopL6Detail'),
+        plainHeadline: t('loopL6PlainHead'),
+        plainBody: t('loopL6PlainBody'),
       },
       llmCore: {
         railLabel: t('loopL7Rail'),
@@ -335,6 +348,8 @@ export default async function GmiPage({ params: { locale } }: Props) {
         subtitle: t('loopL7Sub'),
         effectLine: t('loopL7Effect'),
         detailLine: t('loopL7Detail'),
+        plainHeadline: t('loopL7PlainHead'),
+        plainBody: t('loopL7PlainBody'),
       },
     },
   };
@@ -347,16 +362,70 @@ export default async function GmiPage({ params: { locale } }: Props) {
       />
 
       {/* First screen: top-aligned split hero + dedicated 7-Layer GMI Turn Loop Inspector */}
-      <section className="ao-hero-blueprint border-b border-[var(--color-border-primary)] pt-5 pb-10 lg:pt-7 lg:pb-14">
-        <div className="mx-auto w-full max-w-[1280px] px-4 sm:px-6">
-          {/* Full-width compact in-hero section anchor jump row (fits all 6 items on 1 row on desktop, L/R arrows on mobile) */}
+      <section className="ao-hero-blueprint border-b border-[var(--color-border-primary)] pt-8 pb-10 sm:pt-10 sm:pb-12">
+        <div className={PAGE_CONTAINER_CLASS}>
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,43fr)_minmax(0,57fr)] lg:items-start lg:gap-10">
+            <div className="min-w-0">
+              <h1 className="m-0 text-[32px] sm:text-[40px] lg:text-[44px] font-semibold leading-[1.12] tracking-[-0.02em] text-[var(--color-text-primary)]">
+                {t('heroTitle')}
+              </h1>
+              <p className="m-0 mt-3.5 text-[18px] leading-[1.58] text-[var(--color-text-secondary)]">
+                {t('heroLead')}
+              </p>
+
+              <div className="mt-5 flex flex-wrap items-center gap-2.5">
+                <a
+                  href="#setup"
+                  className="btn-primary min-h-[44px]"
+                >
+                  <span>{t('heroCtaSetup')}</span>
+                  <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                </a>
+                <a
+                  href="#architecture"
+                  className="btn-secondary min-h-[44px]"
+                >
+                  <span>{t('heroCtaStack')}</span>
+                </a>
+              </div>
+
+              <p className="m-0 mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] leading-[1.5] text-[var(--color-text-secondary)]">
+                <span>{t('heroProofLine')}</span>
+                <span aria-hidden="true">·</span>
+                {locale === 'en' ? (
+                  <a
+                    href="/evals/"
+                    className="font-semibold text-[var(--color-text-link)] hover:underline underline-offset-4"
+                  >
+                    {t('heroEvalsLink')} →
+                  </a>
+                ) : (
+                  <Link
+                    href={`${prefix}/evals/` as Route}
+                    className="font-semibold text-[var(--color-text-link)] hover:underline underline-offset-4"
+                  >
+                    {t('heroEvalsLink')} →
+                  </Link>
+                )}
+              </p>
+            </div>
+
+            <div className="min-w-0">
+              <GmiHeroTurnLoop defaultLayer="memory" labels={turnLoopLabels} />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Slim section anchor jump bar BELOW the hero border so H1 top-aligns across all pages */}
+      <div className="border-b border-[var(--color-border-primary)] bg-[var(--color-background-secondary)]/85 py-2">
+        <div className={PAGE_CONTAINER_CLASS}>
           <HorizontalScrollStrip
             ariaLabel={t('onThisPageAria')}
             scrollLeftLabel={t('onThisPageScrollLeft')}
             scrollRightLabel={t('onThisPageScrollRight')}
             hideScrollbar
             stepPx={180}
-            className="mb-5 border-b border-[var(--color-border-primary)]/60 pb-2"
           >
             <nav
               aria-label={t('onThisPageAria')}
@@ -379,50 +448,15 @@ export default async function GmiPage({ params: { locale } }: Props) {
               ))}
             </nav>
           </HorizontalScrollStrip>
-
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,43fr)_minmax(0,57fr)] lg:items-start lg:gap-10">
-            <div className="min-w-0">
-              <h1 className="m-0 text-[32px] sm:text-[40px] lg:text-[44px] font-semibold leading-[1.12] tracking-[-0.02em] text-[var(--color-text-primary)]">
-                {t('heroTitle')}
-              </h1>
-              <p className="m-0 mt-3.5 text-[18px] leading-[1.55] text-[var(--color-text-secondary)]">
-                {t('heroLead')}
-              </p>
-
-              <div className="mt-5 flex flex-wrap items-center gap-2.5">
-                <a
-                  href="#setup"
-                  className="btn-primary min-h-[44px]"
-                >
-                  <span>{t('heroCtaSetup')}</span>
-                  <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-                </a>
-                <a
-                  href="#architecture"
-                  className="btn-secondary min-h-[44px]"
-                >
-                  <span>{t('heroCtaStack')}</span>
-                </a>
-              </div>
-
-              <p className="m-0 mt-4 text-[15px] leading-[1.5] text-[var(--color-text-secondary)] tabular-nums">
-                {t('heroProofLine')}
-              </p>
-            </div>
-
-            <div className="min-w-0">
-              <GmiHeroTurnLoop defaultLayer="memory" labels={turnLoopLabels} />
-            </div>
-          </div>
         </div>
-      </section>
+      </div>
 
       {/* Section 1 (moved up to second place per `DECISIONS.md` 5.3): #setup */}
       <section
         id="setup"
         className="scroll-mt-24 border-b border-[var(--color-border-primary)] py-14 lg:py-[88px]"
       >
-        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
+        <div className={PAGE_CONTAINER_CLASS}>
           <h2 className="m-0 text-[24px] lg:text-[28px] font-semibold leading-[1.25] tracking-[-0.015em] text-[var(--color-text-primary)]">
             {t('setupHeading')}
           </h2>
@@ -448,7 +482,7 @@ export default async function GmiPage({ params: { locale } }: Props) {
         id="architecture"
         className="scroll-mt-24 border-b border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] py-14 lg:py-[88px]"
       >
-        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
+        <div className={PAGE_CONTAINER_CLASS}>
           <h2 className="m-0 text-[24px] lg:text-[28px] font-semibold leading-[1.25] tracking-[-0.015em] text-[var(--color-text-primary)]">
             {t('archHeading')}
           </h2>
@@ -465,7 +499,7 @@ export default async function GmiPage({ params: { locale } }: Props) {
         id="personas"
         className="scroll-mt-24 border-b border-[var(--color-border-primary)] py-14 lg:py-[88px]"
       >
-        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
+        <div className={PAGE_CONTAINER_CLASS}>
           <h2 className="m-0 text-[24px] lg:text-[28px] font-semibold leading-[1.25] tracking-[-0.015em] text-[var(--color-text-primary)]">
             What a SOUL.md character file changes in the agent
           </h2>
@@ -527,7 +561,7 @@ export default async function GmiPage({ params: { locale } }: Props) {
         id="memory"
         className="scroll-mt-24 border-b border-[var(--color-border-primary)] py-14 lg:py-[88px]"
       >
-        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
+        <div className={PAGE_CONTAINER_CLASS}>
           <h2 className="m-0 text-[24px] lg:text-[28px] font-semibold leading-[1.25] tracking-[-0.015em] text-[var(--color-text-primary)]">
             {t('memoryHeading')}
           </h2>
@@ -634,7 +668,7 @@ export default async function GmiPage({ params: { locale } }: Props) {
         id="sizing"
         className="scroll-mt-24 border-b border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] py-14 lg:py-[88px]"
       >
-        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
+        <div className={PAGE_CONTAINER_CLASS}>
           <h2 className="m-0 text-[24px] lg:text-[28px] font-semibold leading-[1.25] tracking-[-0.015em] text-[var(--color-text-primary)]">
             {t('sizingLadderHeading')}
           </h2>
@@ -685,7 +719,7 @@ export default async function GmiPage({ params: { locale } }: Props) {
         id="faq"
         className="scroll-mt-24 py-14 lg:py-[88px]"
       >
-        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
+        <div className={PAGE_CONTAINER_CLASS}>
           <h2 className="m-0 text-[24px] lg:text-[28px] font-semibold leading-[1.25] tracking-[-0.015em] text-[var(--color-text-primary)]">
             {t('faqHeading')}
           </h2>
@@ -697,9 +731,10 @@ export default async function GmiPage({ params: { locale } }: Props) {
                   <span>{item.q}</span>
                   <span
                     aria-hidden="true"
-                    className="shrink-0 font-mono text-[20px] text-[var(--color-text-secondary)] transition-transform duration-[120ms] group-open:rotate-45"
+                    className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] border border-[var(--ao-edge)] bg-[var(--color-background-secondary)] font-mono text-[15px] leading-none text-[var(--color-text-primary)]"
                   >
-                    +
+                    <span className="group-open:hidden">+</span>
+                    <span className="hidden group-open:inline">−</span>
                   </span>
                 </summary>
                 <p className="m-0 mt-2 max-w-3xl pb-1 text-[16px] leading-[1.6] text-[var(--color-text-secondary)]">

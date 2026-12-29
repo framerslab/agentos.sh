@@ -11,6 +11,7 @@ import { ModeToggle } from './mode-toggle';
 import { ThemeSelector } from './theme-selector';
 import { LanguageSwitcher } from './language-switcher';
 import { DocSearch } from './docs/DocSearch';
+import { PAGE_CONTAINER_CLASS } from './layout/PageShell';
 import { keepRendered, tabWrapTarget } from '@/lib/ui/focus-trap';
 
 interface NavItem {
@@ -44,8 +45,8 @@ function normalizeRoutePath(pathname: string | null, locale: string): string {
 
 /**
  * Single-row SiteHeader (`DECISIONS.md` Section 4.1).
- * Solid ground (`#07090e` / `#faf8f5`) with 1px bottom hairline (`#232c3d` / `#e2dcd1`),
- * 15px navigation type, shared 1200px container edges, and progressive disclosure across
+ * Solid ground (`#060812` / `#FAF8F5`) with 1px bottom hairline,
+ * 15px navigation type, shared 1240px container edges, and progressive disclosure across
  * >=1120px, 860-1119px, 600-859px, and <600px.
  */
 export function SiteHeader() {
@@ -349,7 +350,7 @@ export function SiteHeader() {
 
   return (
     <header className="fixed top-0 z-50 w-full border-b border-[var(--color-border-primary)] bg-[var(--color-background-primary)]">
-      <div className="mx-auto flex h-[52px] min-[600px]:h-14 w-full max-w-[1200px] items-center justify-between gap-2 px-4 sm:px-6">
+      <div className={`${PAGE_CONTAINER_CLASS} flex h-[52px] min-[600px]:h-14 items-center justify-between gap-2`}>
         {/* Wordmark */}
         {locale === 'en' ? (
           <a
@@ -495,7 +496,7 @@ export function SiteHeader() {
         className="min-[600px]:hidden flex-col border-t border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] max-h-[calc(100dvh-52px)] overflow-y-auto overscroll-contain"
         style={{ display: menuOpen ? 'flex' : 'none' }}
       >
-        <nav className="flex flex-col divide-y divide-[var(--color-border-primary)] px-4" aria-label="Mobile navigation">
+        <nav className="flex flex-col divide-y divide-[var(--color-border-primary)] px-5" aria-label="Mobile navigation">
           {mobileMenuOrder.map((item) => {
             const active = isItemActive(item);
             const cls = `flex min-h-[44px] items-center justify-between py-2.5 text-[16px] ${
@@ -540,7 +541,7 @@ export function SiteHeader() {
           </a>
         </nav>
 
-        <div className="flex items-center justify-between gap-3 border-t border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)] px-4 py-3">
+        <div className="flex items-center justify-between gap-3 border-t border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)] px-5 py-3">
           <div className="flex items-center gap-2">
             <DocSearch
               triggerClassName="inline-flex h-9 items-center gap-1.5 rounded-[4px] border border-[var(--ao-edge)] bg-[var(--color-background-secondary)] px-3 text-[15px] font-medium text-[var(--color-text-primary)]"
