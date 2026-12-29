@@ -55,7 +55,7 @@
             "name": "Are all entries in catalog.json open-source without private signups?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes. All nine conformant GUARDS.md 1.0 packages in catalog.json are open-source under Apache-2.0, and the five independent complementary tools use open-source licenses (MIT, Apache-2.0, and LGPL-2.0-or-later). Every listed entry has a public GitHub repository and a direct public tarball or release download link. Private signups, waitlists, accounts, and proprietary API keys are disallowed."
+              "text": "Yes. All twelve conformant GUARDS.md 1.0 packages in catalog.json (covering Node.js, Edge, Python, Go, Rust, and Java 17 / Scala / Kotlin) are open-source under Apache-2.0, and the five independent complementary tools use open-source licenses (MIT, Apache-2.0, and LGPL-2.0-or-later). Every listed entry has a public GitHub repository and a direct public tarball, zip, or JAR download link. Private signups, waitlists, accounts, and proprietary API keys are disallowed."
             }
           }
         ]
@@ -131,11 +131,11 @@
           </article>
           <article class="faq-item">
             <h2>2. Do I have to install a package before running npx guards-md init, npm create guards, or pip install guards-md?</h2>
-            <p class="prose">No prior install is needed on Node.js 18 or newer: <code>npm create guards</code> and <code>npx guards-md init</code> download and run the zero-dependency initializer on the fly and write <code>GUARDS.md</code>. For Python 3.9 or newer, install the zero-dependency PyPI package via <code>pip install guards-md</code> inside a virtual environment (or <code>pipx install guards-md</code> / <code>uv tool install guards-md</code> globally on PEP 668 systems) and run <code>guards-md init</code>.</p>
+            <p class="prose">No prior install is needed on Node.js 18 or newer. Both <code>npm create guards</code> and <code>npx guards-md init</code> download and run the zero-dependency initializer on the fly and write <code>GUARDS.md</code>. For Python 3.9+, run <code>pip install guards-md</code> in a virtual environment (or <code>pipx install guards-md</code> / <code>uv tool install guards-md</code> globally); for Go 1.22+, run <code>go get guards.md@v1.2.0</code>; for Rust 1.74+, add <code>guards</code> via Cargo; and for Java 17+, Scala 2.13/3, or Kotlin, use <code>md.guards:guards-md:1.2.0</code>.</p>
           </article>
           <article class="faq-item">
             <h2>3. Are all entries in catalog.json open-source with public downloads?</h2>
-            <p class="prose">Yes. All nine conformant <code>GUARDS.md</code> 1.0 packages in <a href="/catalog.json">catalog.json</a> are open-source under Apache-2.0, and the five complementary open-source tools carry their upstream licenses (<code>MIT</code>, <code>Apache-2.0</code>, and <code>LGPL-2.0-or-later</code>). Every entry provides a public GitHub source repository and a direct public npm <code>.tgz</code> tarball, PyPI <code>.tar.gz</code> sdist, or GitHub release archive link. No private signups, waitlists, accounts, or vendor API keys are required.</p>
+            <p class="prose">Yes. All twelve conformant <code>GUARDS.md</code> 1.0 packages in <a href="/catalog.json">catalog.json</a> (Node.js, Edge, Python, Go, Rust, and Java 17 / Scala / Kotlin) are open-source under Apache-2.0, and the five complementary open-source tools carry their upstream licenses (<code>MIT</code>, <code>Apache-2.0</code>, and <code>LGPL-2.0-or-later</code>). Every entry provides a public GitHub source repository and a direct public npm <code>.tgz</code> tarball, PyPI <code>.tar.gz</code> sdist, Go module proxy <code>.zip</code>, or GitHub release <code>.jar</code> and archive link. No private signups, waitlists, accounts, or vendor API keys are required.</p>
           </article>
           <article class="faq-item">
             <h2>4. How does GUARDS.md relate to AGENTS.md and llms.txt?</h2>
@@ -151,7 +151,7 @@
           </article>
           <article class="faq-item">
             <h2>7. Does a GUARDS.md file enforce anything on its own?</h2>
-            <p class="prose">No. A Markdown file by itself is passive configuration. Enforcement runs when SDK middleware (<code>guards-sdk</code>, <code>guards-core</code>, or <code>guards_md.py</code>), the stdio MCP policy proxy (<code>mcp-guards</code>), coding-agent <code>PreToolUse</code> hooks, or the GitHub Action parse <code>GUARDS.md</code>.</p>
+            <p class="prose">No. A Markdown file by itself is passive configuration. Enforcement runs when SDK middleware (<code>guards-sdk</code>, <code>guards-core</code>, Python <code>guards_md</code>, Go <code>guards.md</code>, Rust <code>guards</code>, or Java/Scala/Kotlin <code>md.guards:guards-md</code>), the stdio MCP policy proxy (<code>mcp-guards</code>), coding-agent <code>PreToolUse</code> hooks, or the GitHub Action parse <code>GUARDS.md</code>.</p>
           </article>
           <article class="faq-item">
             <h2>8. Can I implement GUARDS.md without AgentOS?</h2>
@@ -194,6 +194,7 @@
         <a href="/llms.txt">llms.txt</a>
         <a href="https://www.npmjs.com/package/guards-md" target="_blank" rel="noopener noreferrer">npm</a>
         <a href="https://pypi.org/project/guards-md/" target="_blank" rel="noopener noreferrer">PyPI</a>
+        <a href="https://pkg.go.dev/guards.md" target="_blank" rel="noopener noreferrer">pkg.go.dev</a>
         <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">GitHub</a>
       </nav>
       <nav class="footer-links" aria-label="Governance and policies">
@@ -209,6 +210,6 @@
     </div>
   </footer>
 
-  <script type="module" src="/app.js?v=20261228j"></script>
+  <script type="module" src="/app.js?v=20261229a"></script>
 </body>
 </html>

@@ -1,12 +1,12 @@
 {
-  "catalog_version": "1.4",
+  "catalog_version": "1.5",
   "guards_spec": "1.0",
   "issuer": "Framers Lab, Inc.",
   "jurisdiction": "Los Angeles, California",
   "maintainer_url": "https://frame.dev",
   "linkedin_url": "https://www.linkedin.com/company/framerslab/",
   "catalog_url": "https://www.guards.md/catalog.json",
-  "updated_at": "2026-12-28",
+  "updated_at": "2026-12-29",
   "eligibility_policy": {
     "applies_to": "packages",
     "open_source_only": true,
@@ -47,7 +47,10 @@
       "Multi-Provider SSE TransformStream (OpenAI, Anthropic, Gemini, Responses, Vercel AI SDK)",
       "JavaScript AsyncIterable<string>",
       "Drop-In Guarded Fetch Wrapper (createGuardedFetch)",
-      "Python AsyncIterator[str] / Iterator[str]"
+      "Python AsyncIterator[str] / Iterator[str]",
+      "Go io.Reader / guards.StreamRedactor (UTF-8 rune-safe)",
+      "Rust guards::StreamRedactor (linear-time regex-lite, Unicode scalar window)",
+      "Java 17+ Flow.Processor<String, String> / md.guards.StreamRedactor (UTF-16 surrogate-safe)"
     ],
     "boundary_modes": {
       "sliding_window_chunk": {
@@ -316,6 +319,116 @@
         "guards-core",
         "guardrails-core"
       ]
+    },
+    {
+      "id": "guards-md-go",
+      "package_name": "guards.md",
+      "version": "1.2.0",
+      "runtime": "Go >= 1.22 standard-library root module and CLI (zero external dependencies; linear-time RE2)",
+      "license": "Apache-2.0",
+      "open_source": true,
+      "requires_signup": false,
+      "status": "approved",
+      "provenance": "Go Checksum Database (sum.golang.org, tag v1.2.0)",
+      "repository": "https://github.com/framerslab/guards.md",
+      "registry_url": "https://pkg.go.dev/guards.md@v1.2.0",
+      "download_url": "https://proxy.golang.org/guards.md/@v/v1.2.0.zip",
+      "directory": ".",
+      "boundaries": [
+        "input",
+        "tool_call",
+        "tool_output",
+        "stream_output"
+      ],
+      "streaming_modes": [
+        "sliding_window_chunk",
+        "assembled_frame_gate"
+      ],
+      "exports": [
+        "ParsePolicy",
+        "MergePolicies",
+        "MatchDenyPath",
+        "Redact",
+        "NewStreamRedactor",
+        "NewReader",
+        "ConvertGuardrails"
+      ],
+      "install_command": "go get guards.md@v1.2.0",
+      "setup_command": "go install guards.md/cmd/guards-md@v1.2.0",
+      "verification_command": "go run guards.md/cmd/guards-md@v1.2.0 verify-conformance"
+    },
+    {
+      "id": "guards-rs-workspace",
+      "package_name": "guards",
+      "alias_package_name": "guards-md",
+      "version": "1.2.0",
+      "runtime": "Rust >= 1.74 library (guards), CLI (guards-md), and native stdio MCP firewall (mcp-guards; regex-lite only)",
+      "license": "Apache-2.0",
+      "open_source": true,
+      "requires_signup": false,
+      "status": "approved",
+      "provenance": "GitHub repository tag v1.2.0",
+      "repository": "https://github.com/framerslab/guards.md",
+      "download_url": "https://github.com/framerslab/guards.md/archive/refs/tags/v1.2.0.tar.gz",
+      "directory": "packages/guards-rs",
+      "boundaries": [
+        "input",
+        "tool_call",
+        "tool_output",
+        "stream_output"
+      ],
+      "streaming_modes": [
+        "sliding_window_chunk",
+        "assembled_frame_gate"
+      ],
+      "exports": [
+        "parse_policy",
+        "merge_policies",
+        "match_deny_path",
+        "redact",
+        "StreamRedactor",
+        "convert_guardrails",
+        "verify_conformance"
+      ],
+      "install_command": "cargo add --git https://github.com/framerslab/guards.md --tag v1.2.0 guards",
+      "setup_command": "cargo install --git https://github.com/framerslab/guards.md --tag v1.2.0 guards-md mcp-guards",
+      "verification_command": "guards-md verify-conformance"
+    },
+    {
+      "id": "guards-md-jvm",
+      "package_name": "md.guards:guards-md",
+      "version": "1.2.0",
+      "runtime": "Java >= 17, Scala 2.13/3, and Kotlin zero-dependency JAR and Flow.Processor stream runtime",
+      "license": "Apache-2.0",
+      "open_source": true,
+      "requires_signup": false,
+      "status": "approved",
+      "provenance": "GitHub release v1.2.0",
+      "repository": "https://github.com/framerslab/guards.md",
+      "download_url": "https://github.com/framerslab/guards.md/releases/download/v1.2.0/guards-md-1.2.0.jar",
+      "directory": "packages/guards-md-java",
+      "boundaries": [
+        "input",
+        "tool_call",
+        "tool_output",
+        "stream_output"
+      ],
+      "streaming_modes": [
+        "sliding_window_chunk",
+        "assembled_frame_gate"
+      ],
+      "exports": [
+        "Guards.parsePolicy",
+        "Guards.mergePolicies",
+        "Guards.matchDenyPath",
+        "Guards.redact",
+        "StreamRedactor",
+        "GuardsFlowProcessor",
+        "Conformance.verifyBundled"
+      ],
+      "install_command": "implementation(\"md.guards:guards-md:1.2.0\")",
+      "setup_command": "java -jar guards-md-1.2.0.jar init",
+      "verification_command": "java -jar guards-md-1.2.0.jar verify-conformance"
     },
     {
       "id": "guards-github-action",
