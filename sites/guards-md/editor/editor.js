@@ -35,10 +35,87 @@ function initCarousel(shellSel, trackSel, prevSel, nextSel) {
   };
   prev.addEventListener('click', () => track.scrollBy({ left: -200, behavior: 'smooth' }));
   next.addEventListener('click', () => track.scrollBy({ left: 200, behavior: 'smooth' }));
+  track.addEventListener('keydown', (ev) => {
+    if (ev.defaultPrevented || ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+    if (ev.key === 'ArrowLeft') {
+      ev.preventDefault();
+      track.scrollBy({ left: -160, behavior: 'smooth' });
+    } else if (ev.key === 'ArrowRight') {
+      ev.preventDefault();
+      track.scrollBy({ left: 160, behavior: 'smooth' });
+    }
+  });
   track.addEventListener('scroll', update, { passive: true });
   window.addEventListener('resize', update);
+  if (typeof ResizeObserver === 'function') {
+    new ResizeObserver(update).observe(track);
+  }
   window.requestAnimationFrame(update);
   return update;
+}
+
+const tableCarouselUpdaters = [];
+
+function initTableScrollCarousels() {
+  document.querySelectorAll('.table-scroll').forEach((track, idx) => {
+    if (track.dataset.carouselBound === '1') return;
+    track.dataset.carouselBound = '1';
+    const initialTabIndex = track.getAttribute('tabindex');
+
+    const bar = document.createElement('div');
+    bar.className = 'table-carousel-bar';
+
+    const prev = document.createElement('button');
+    prev.type = 'button';
+    prev.className = 'nav-arrow visible';
+    prev.textContent = '‹';
+    prev.setAttribute('aria-label', `Scroll table ${idx + 1} left`);
+
+    const next = document.createElement('button');
+    next.type = 'button';
+    next.className = 'nav-arrow visible';
+    next.textContent = '›';
+    next.setAttribute('aria-label', `Scroll table ${idx + 1} right`);
+
+    bar.append(prev, next);
+    track.parentNode.insertBefore(bar, track);
+
+    const update = () => {
+      const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+      const overflow = maxScroll > 2;
+      bar.classList.toggle('visible', overflow);
+      if (initialTabIndex === null) {
+        if (overflow) track.setAttribute('tabindex', '0');
+        else track.removeAttribute('tabindex');
+      }
+      prev.disabled = !overflow || track.scrollLeft <= 2;
+      next.disabled = !overflow || maxScroll - track.scrollLeft <= 2;
+    };
+
+    prev.addEventListener('click', () => track.scrollBy({ left: -240, behavior: 'smooth' }));
+    next.addEventListener('click', () => track.scrollBy({ left: 240, behavior: 'smooth' }));
+    track.addEventListener('keydown', (ev) => {
+      if (ev.defaultPrevented || ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+      if (track.scrollWidth - track.clientWidth <= 2) return;
+      if (ev.key === 'ArrowLeft') {
+        ev.preventDefault();
+        track.scrollBy({ left: -180, behavior: 'smooth' });
+      } else if (ev.key === 'ArrowRight') {
+        ev.preventDefault();
+        track.scrollBy({ left: 180, behavior: 'smooth' });
+      }
+    });
+    track.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    if (typeof ResizeObserver === 'function') {
+      new ResizeObserver(update).observe(track);
+    }
+    if (typeof MutationObserver === 'function') {
+      new MutationObserver(update).observe(track, { childList: true, subtree: true });
+    }
+    tableCarouselUpdaters.push(update);
+    window.requestAnimationFrame(update);
+  });
 }
 
 function encodeBase64Url(str) {
@@ -58,6 +135,7 @@ function decodeBase64Url(b64) {
 }
 
 const defaultTpl = STARTER_TEMPLATES[0];
+let activeTemplateId = defaultTpl.id;
 let guardsSource = defaultTpl.guardsMd;
 let agentsSource = defaultTpl.agentsMd || EARLY_AGENTS_MD_SAMPLE;
 let byogSource = defaultTpl.customDetectorsJson;
@@ -77,6 +155,7 @@ function hydrateFromLocation() {
     if (tplId) {
       const found = STARTER_TEMPLATES.find((t) => t.id === tplId);
       if (found) {
+        activeTemplateId = found.id;
         guardsSource = found.guardsMd;
         agentsSource = found.agentsMd;
         byogSource = found.customDetectorsJson;
@@ -117,6 +196,8 @@ function hydrateFromLocation() {
 hydrateFromLocation();
 initCarousel('[data-header-carousel]', '[data-header-strip]', '[data-header-prev]', '[data-header-next]');
 const updateWbTabsCarousel = initCarousel('[data-wb-carousel]', '#wb-tablist', '[data-wb-prev]', '[data-wb-next]');
+const updatePrevFileCarousel = initCarousel('[data-wb-prevfile-carousel]', '[data-wb-prevfile-strip]', '[data-wb-prevfile-prev]', '[data-wb-prevfile-next]');
+initTableScrollCarousels();
 
 const tabButtons = Array.from(document.querySelectorAll('[data-wb-tab]'));
 const panels = {
@@ -353,6 +434,7 @@ function refreshAll(syncForm = true) {
   }
 
   renderValidatorTab(parsed, byogParsed);
+  syncTemplatePressedButtons();
 }
 
 function switchTab(nextTab, moveFocus = false) {
@@ -379,6 +461,8 @@ function switchTab(nextTab, moveFocus = false) {
     window.history.replaceState(null, '', `#${nextTab}`);
   }
   if (updateWbTabsCarousel) window.requestAnimationFrame(updateWbTabsCarousel);
+  if (updatePrevFileCarousel) window.requestAnimationFrame(updatePrevFileCarousel);
+  tableCarouselUpdaters.forEach((fn) => window.requestAnimationFrame(fn));
 }
 
 tabButtons.forEach((btn, idx) => {
@@ -394,6 +478,15 @@ tabButtons.forEach((btn, idx) => {
 });
 
 // Populate Templates Grid
+const templateLoadButtons = [];
+
+function syncTemplatePressedButtons() {
+  templateLoadButtons.forEach(({ tpl, btn }) => {
+    const isActive = tpl.id === activeTemplateId && guardsSource === tpl.guardsMd;
+    btn.setAttribute('aria-pressed', String(isActive));
+  });
+}
+
 const templateGrid = document.getElementById('wb-template-grid');
 if (templateGrid) {
   STARTER_TEMPLATES.forEach((tpl) => {
@@ -407,9 +500,11 @@ if (templateGrid) {
     desc.textContent = tpl.summary;
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'plain-btn is-solid';
+    btn.className = 'plain-btn';
+    btn.setAttribute('aria-pressed', String(tpl.id === activeTemplateId && guardsSource === tpl.guardsMd));
     btn.textContent = `Load ${tpl.shortLabel}`;
     btn.addEventListener('click', () => {
+      activeTemplateId = tpl.id;
       guardsSource = tpl.guardsMd;
       agentsSource = tpl.agentsMd;
       byogSource = tpl.customDetectorsJson;
@@ -417,6 +512,7 @@ if (templateGrid) {
       refreshAll(true);
       switchTab('config', false);
     });
+    templateLoadButtons.push({ tpl, btn });
     card.append(title, desc, btn);
     templateGrid.appendChild(card);
   });
@@ -478,35 +574,82 @@ if (byogAddBtn) {
       return;
     }
     byogSource = JSON.stringify(candidate, null, 2);
-    activePreviewFile = 'byog';
-    document.querySelectorAll('[data-preview-file]').forEach((b) => {
-      b.setAttribute('aria-selected', String(b.getAttribute('data-preview-file') === 'byog'));
-    });
+    setActivePreviewFile('byog', false);
     if (byogAddStatus) byogAddStatus.textContent = `Added ${idRaw} (${pfxRaw}*)`;
     refreshAll(false);
   });
 }
 
 // Preview sub-tabs in Config
-document.querySelectorAll('[data-preview-file]').forEach((btn) => {
+const previewFileTabs = Array.from(document.querySelectorAll('[data-preview-file]'));
+
+function setActivePreviewFile(nextFile, moveFocus = false) {
+  activePreviewFile = nextFile || 'guards';
+  let activeBtnId = 'wb-prev-tab-guards';
+  previewFileTabs.forEach((b) => {
+    const sel = b.getAttribute('data-preview-file') === activePreviewFile;
+    b.setAttribute('aria-selected', String(sel));
+    b.setAttribute('tabindex', sel ? '0' : '-1');
+    if (sel) {
+      if (b.id) activeBtnId = b.id;
+      if (moveFocus) {
+        b.focus();
+        b.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+      }
+    }
+  });
+  if (livePreviewEl) {
+    livePreviewEl.setAttribute('aria-labelledby', activeBtnId);
+    livePreviewEl.textContent = getPreviewContent(activePreviewFile);
+  }
+  if (updatePrevFileCarousel) window.requestAnimationFrame(updatePrevFileCarousel);
+}
+
+previewFileTabs.forEach((btn, idx) => {
   btn.addEventListener('click', () => {
-    activePreviewFile = btn.getAttribute('data-preview-file') || 'guards';
-    document.querySelectorAll('[data-preview-file]').forEach((b) => {
-      b.setAttribute('aria-selected', String(b === btn));
-    });
-    if (livePreviewEl) livePreviewEl.textContent = getPreviewContent(activePreviewFile);
+    setActivePreviewFile(btn.getAttribute('data-preview-file') || 'guards', false);
+  });
+  btn.addEventListener('keydown', (ev) => {
+    if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') {
+      ev.preventDefault();
+      ev.stopPropagation();
+      const dir = ev.key === 'ArrowRight' ? 1 : -1;
+      const target = previewFileTabs[(idx + dir + previewFileTabs.length) % previewFileTabs.length];
+      setActivePreviewFile(target.getAttribute('data-preview-file') || 'guards', true);
+    }
   });
 });
 
 // Source sub-tabs in Editor
-document.querySelectorAll('[data-src-file]').forEach((btn) => {
+const sourceFileTabs = Array.from(document.querySelectorAll('[data-src-file]'));
+
+function setActiveSourceFile(nextFile, moveFocus = false) {
+  activeSourceFile = nextFile || 'guards';
+  sourceFileTabs.forEach((b) => {
+    const sel = b.getAttribute('data-src-file') === activeSourceFile;
+    b.setAttribute('aria-selected', String(sel));
+    b.setAttribute('tabindex', sel ? '0' : '-1');
+    if (sel && moveFocus) {
+      b.focus();
+    }
+  });
+  if (sourceTextarea) sourceTextarea.value = getPreviewContent(activeSourceFile);
+}
+
+sourceFileTabs.forEach((btn, idx) => {
   btn.addEventListener('click', () => {
-    activeSourceFile = btn.getAttribute('data-src-file') || 'guards';
-    document.querySelectorAll('[data-src-file]').forEach((b) => {
-      b.setAttribute('aria-selected', String(b === btn));
-    });
-    if (sourceTextarea) sourceTextarea.value = getPreviewContent(activeSourceFile);
+    setActiveSourceFile(btn.getAttribute('data-src-file') || 'guards', false);
     refreshAll(false);
+  });
+  btn.addEventListener('keydown', (ev) => {
+    if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') {
+      ev.preventDefault();
+      ev.stopPropagation();
+      const dir = ev.key === 'ArrowRight' ? 1 : -1;
+      const target = sourceFileTabs[(idx + dir + sourceFileTabs.length) % sourceFileTabs.length];
+      setActiveSourceFile(target.getAttribute('data-src-file') || 'guards', true);
+      refreshAll(false);
+    }
   });
 });
 
@@ -547,7 +690,7 @@ if (compilerForm && promptInput) {
       2,
     );
     if (sourceTextarea) sourceTextarea.value = getPreviewContent(activeSourceFile);
-    const facetSummary = res.facets.length > 0 ? res.facets.map((f) => f.label).join(' · ') : 'Protective floor';
+    const facetSummary = res.facets.length > 0 ? res.facets.map((f) => f.label).join(' · ') : 'Default coding-agent baseline';
     const warnSummary = res.warnings.length > 0 ? ` · Warnings: ${res.warnings.map((w) => w.code).join(', ')}` : '';
     const sugSummary = res.suggestions.length > 0 ? ` · Note: ${res.suggestions[0]}` : '';
     compilerReceipt.textContent = `[COMPILED OFFLINE · ${res.compiler}] Recognized: ${facetSummary}${warnSummary}${sugSummary}`;
@@ -627,18 +770,14 @@ if (loadInput) {
     const text = await file.text();
     if (file.name.endsWith('.json')) {
       byogSource = text;
-      activeSourceFile = 'byog';
+      setActiveSourceFile('byog', false);
     } else if (file.name.toLowerCase().includes('agents')) {
       agentsSource = text;
-      activeSourceFile = 'agents';
+      setActiveSourceFile('agents', false);
     } else {
       guardsSource = text;
-      activeSourceFile = 'guards';
+      setActiveSourceFile('guards', false);
     }
-    document.querySelectorAll('[data-src-file]').forEach((b) => {
-      b.setAttribute('aria-selected', String(b.getAttribute('data-src-file') === activeSourceFile));
-    });
-    if (sourceTextarea) sourceTextarea.value = text;
     refreshAll(true);
     loadInput.value = '';
   });
@@ -676,6 +815,7 @@ if (wbDownloadActiveBtn) {
 const wbResetBtn = document.getElementById('wb-reset-btn');
 if (wbResetBtn) {
   wbResetBtn.addEventListener('click', () => {
+    activeTemplateId = defaultTpl.id;
     guardsSource = defaultTpl.guardsMd;
     agentsSource = defaultTpl.agentsMd;
     byogSource = defaultTpl.customDetectorsJson;

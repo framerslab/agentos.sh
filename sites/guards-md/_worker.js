@@ -2,12 +2,13 @@
  * Cloudflare Pages Advanced Mode Worker (_worker.js) for guards.md, www.guards.md, and mcp.guards.md.
  *
  * Request-time routes handled at the edge before static asset fallback:
- * - GET/HEAD /*?go-get=1: serves Go module vanity import metadata (<meta name="go-import">) for `go get guards.md`
- *   and subpackages such as `go run guards.md/cmd/guards-md@latest init` (blocking bare /go.mod with 404).
+ * - GET/HEAD /*?go-get=1: Serves Go module vanity import metadata (<meta name="go-import">) for `go get guards.md`
+ *   and subpackages such as `go run guards.md/cmd/guards-md@latest init` (directly on apex `guards.md` with 200 OK).
+ * - Apex `https://guards.md/*` (non-`go-get=1`): Canonical 301 (GET/HEAD) or 308 (POST/other) redirect to `https://www.guards.md/*`.
  * - /api/v1/{compile,validate,test-policy,redact,check-path,catalog} and /openapi.json:
- *   stateless public HTTP API with zero accounts, zero payload logging, Cache-Control: no-store, and stream-enforced byte caps.
- * - /mcp (and https://mcp.guards.md/mcp): stateless Streamable-HTTP JSON-RPC 2.0 MCP server exposing
- *   guards_compile_policy, guards_validate_policy, guards_redact_sample, guards_check_path, and guards_list_catalog.
+ *   Stateless public HTTP API with zero accounts, zero payload logging, Cache-Control: no-store, and stream-enforced byte caps.
+ * - /mcp (and https://mcp.guards.md/mcp): Stateless Streamable-HTTP JSON-RPC 2.0 MCP server exposing
+ *   guards_compile_policy, guards_validate, guards_redact, guards_check_path, and guards_catalog.
  * - /verifier: 301 redirect to /editor/#validate.
  * - POST /api/event: cookieless Plausible aggregate visit counts (honors Sec-GPC: 1 and DNT: 1; strips query strings, fragments, and referrers).
  */
@@ -53,10 +54,10 @@ const MCP_INFO_JSON = {
   retention: 'stateless_no_store',
   tools: [
     'guards_compile_policy',
-    'guards_validate_policy',
-    'guards_redact_sample',
+    'guards_validate',
+    'guards_redact',
     'guards_check_path',
-    'guards_list_catalog',
+    'guards_catalog',
   ],
   mcpConfigExample: {
     mcpServers: {
@@ -71,7 +72,7 @@ const MCP_INFO_JSON = {
 const REMOTE_MCP_TOOLS = [
   {
     name: 'guards_compile_policy',
-    description: 'Compile a plain-English application stack and risk description into a schema-verified GUARDS.md 1.0 policy (offline M1+M2 int8 monotonic compiler; scrubs credentials locally before extraction).',
+    description: 'Compile a plain-English application stack and risk description into a schema-verified GUARDS.md 1.0 policy (offline deterministic facet compiler; scrubs credentials locally before extraction).',
     inputSchema: {
       type: 'object',
       properties: {
@@ -90,7 +91,7 @@ const REMOTE_MCP_TOOLS = [
     },
   },
   {
-    name: 'guards_validate_policy',
+    name: 'guards_validate',
     description: 'Validate a GUARDS.md 1.0 policy document and optional BYOG .guards/custom-detectors.json configuration.',
     inputSchema: {
       type: 'object',
@@ -103,7 +104,7 @@ const REMOTE_MCP_TOOLS = [
     },
   },
   {
-    name: 'guards_redact_sample',
+    name: 'guards_redact',
     description: 'Test one-pass and 256-character split-stream redaction on a SYNTHETIC sample string (<= 32 KB). Never send live production secrets over remote HTTP; use local npx mcp-guards --server or guards-sdk for live data.',
     inputSchema: {
       type: 'object',
@@ -130,7 +131,7 @@ const REMOTE_MCP_TOOLS = [
     },
   },
   {
-    name: 'guards_list_catalog',
+    name: 'guards_catalog',
     description: 'Return the open-source GUARDS.md 1.0 conformant package and complementary tool catalog (catalog.json).',
     inputSchema: {
       type: 'object',
@@ -694,6 +695,11 @@ export default {
           'X-Content-Type-Options': 'nosniff',
         },
       });
+    }
+
+    if (url.hostname === 'guards.md') {
+      const status = request.method === 'GET' || request.method === 'HEAD' ? 301 : 308;
+      return Response.redirect(`https://www.guards.md${url.pathname}${url.search}`, status);
     }
 
     if (url.pathname === '/go.mod') {

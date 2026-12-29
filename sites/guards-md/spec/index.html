@@ -40,7 +40,7 @@
         "url": "https://www.guards.md/spec/",
         "datePublished": "2026-12-27",
         "dateModified": "2026-12-29",
-        "image": "https://www.guards.md/og-image.png?v=20261228j",
+        "image": "https://www.guards.md/og-image.png?v=20261229c",
         "author": {
           "@type": "Organization",
           "name": "Framers Lab, Inc.",
@@ -87,7 +87,7 @@
         </div>
         <button type="button" class="nav-arrow" data-header-next aria-label="Scroll navigation right">›</button>
       </div>
-      <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme">
+      <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to light theme" title="Switch to light theme">
         <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" focusable="false">
           <circle cx="8" cy="8" r="3"/><path d="M8 1.25v1.75M8 13v1.75M1.25 8H3M13 8h1.75M3.22 3.22l1.24 1.24M11.54 11.54l1.24 1.24M3.22 12.78l1.24-1.24M11.54 4.46l1.24-1.24"/>
         </svg>
@@ -297,7 +297,7 @@ Agent loop (model owns the steps):
           <li><code>guards_spec</code> (required string): Specification version (<code>"1.0"</code>).</li>
           <li><code>mode</code> (optional string): <code>"enforce"</code> (default) or <code>"dry-run"</code>.</li>
           <li><code>preset</code> (optional string): <code>"coding-agent"</code> (default), <code>"support-vault"</code>, <code>"clinical-building-block"</code>, or <code>"custom"</code>.</li>
-          <li><code>issuer</code>, <code>standard</code>, <code>license</code> (optional non-empty strings; omitting a field keeps its default): Metadata fields (defaults <code>"Framers Lab, Inc."</code>, <code>"AgentOS Guardrails"</code>, <code>"Apache-2.0"</code>).</li>
+          <li><code>issuer</code>, <code>standard</code>, <code>license</code> (optional non-empty strings; omitting a field keeps its default): Metadata fields (defaults <code>"Framers Lab, Inc."</code>, <code>"GUARDS.md 1.0"</code>, <code>"Apache-2.0"</code>).</li>
           <li><code>allow_subdir_relax</code> (optional boolean): Default <code>false</code>.</li>
           <li><code>boundaries</code> (optional object): Actions for <code>input</code> (default <code>"redact"</code>), <code>tool_call</code> (default <code>"block_secrets"</code>), <code>tool_output</code> (default <code>"redact"</code>), <code>stream_output</code> (default <code>"redact"</code>), and <code>memory_write</code> (default <code>"verify_and_redact"</code>).</li>
           <li><code>pii_redaction</code> (optional object): <code>enabled</code> (default <code>true</code>), <code>presets</code> (<code>secrets</code>, <code>pii</code>, <code>financial</code>, <code>clinical</code>; default includes all four), <code>categories</code> (explicit subset of the 36 built-in detectors plus <code>CUSTOM_DENYLIST</code>; overrides <code>presets</code> for that file when set), <code>style</code> (<code>placeholder</code> default, <code>indexed-placeholder</code>, <code>mask</code>, <code>hash</code>, <code>category-tag</code>), <code>code_diff_immunity</code> (default <code>true</code>), <code>holdback_chars</code> (<code>64..1024</code>, default <code>256</code>), <code>max_token_chars</code> (<code>64..16384</code>, default <code>2048</code>), <code>max_block_chars</code> (<code>256..65536</code>, default <code>4096</code>), <code>vault_enabled</code> (default <code>false</code>), <code>vault_allow_tools</code> (map of tool names to allowed argument keys, default <code>{}</code>), <code>deny_paths</code> (default <code>["**/.env", "**/.env.*", "**/*.pem", "**/*.key", "**/*id_rsa*", "**/*id_ed25519*", "**/*id_ecdsa*"]</code>), <code>allowlist</code> (default <code>[]</code>), and <code>denylist</code> (default <code>[]</code>).</li>
@@ -568,16 +568,22 @@ Agent loop (model owns the steps):
       <nav class="footer-links" aria-label="Specification files and references">
         <a href="/">Overview</a>
         <a href="/spec/">Spec</a>
+        <a href="/editor/">Editor</a>
+        <a href="/self-host/">Self-Host</a>
         <a href="/GUARDS.md">GUARDS.md</a>
         <a href="/AGENTS.md">AGENTS.md</a>
         <a href="/schemas/guards-md-v1.schema.json">Schema</a>
+        <a href="/schemas/custom-detectors-v1.schema.json">BYOG Schema</a>
         <a href="/catalog.json">catalog.json</a>
+        <a href="/openapi.json">openapi.json</a>
         <a href="/llms.txt">llms.txt</a>
         <a href="https://www.npmjs.com/package/guards-md" target="_blank" rel="noopener noreferrer">npm</a>
         <a href="https://pypi.org/project/guards-md/" target="_blank" rel="noopener noreferrer">PyPI</a>
+        <a href="https://pkg.go.dev/guards.md" target="_blank" rel="noopener noreferrer">pkg.go.dev</a>
         <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">GitHub</a>
       </nav>
       <nav class="footer-links" aria-label="Governance and policies">
+        <a href="/vs/guardrails-md/">GUARDS.md vs GUARDRAILS.md</a>
         <a href="/faq/">FAQ</a>
         <a href="/about/">About</a>
         <a href="/contact/">Contact</a>

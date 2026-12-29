@@ -95,7 +95,7 @@
         </div>
         <button type="button" class="nav-arrow" data-header-next aria-label="Scroll navigation right">›</button>
       </div>
-      <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark theme" title="Switch to dark theme">
+      <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to light theme" title="Switch to light theme">
         <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" focusable="false">
           <circle cx="8" cy="8" r="3"/><path d="M8 1.25v1.75M8 13v1.75M1.25 8H3M13 8h1.75M3.22 3.22l1.24 1.24M11.54 11.54l1.24 1.24M3.22 12.78l1.24-1.24M11.54 4.46l1.24-1.24"/>
         </svg>
@@ -165,7 +165,7 @@
           </article>
           <article class="faq-item">
             <h2>10. How do teams migrate an existing GUARDRAILS.md file?</h2>
-            <p class="prose">Run <code>npx guards-md convert-guardrails GUARDRAILS.md</code> in your repository root. The CLI converts single-boundary path lists into strict five-boundary <code>GUARDS.md</code> 1.0 YAML frontmatter and validates the output before writing.</p>
+            <p class="prose">Run <code>npx guards-md convert-guardrails GUARDRAILS.md</code> in your repository root. The CLI converts path and <code>filesystem.read</code> <code>deny</code> rules into strict five-boundary <code>GUARDS.md</code> 1.0 YAML frontmatter, preserves your Markdown rationale, and validates the output before writing. See <a href="/vs/guardrails-md/">GUARDS.md vs GUARDRAILS.md vs AGENTS.md</a> for a full side-by-side comparison.</p>
           </article>
           <article class="faq-item">
             <h2>11. What are the limits of the built-in pattern detectors and file hooks?</h2>
@@ -203,6 +203,7 @@
         <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">GitHub</a>
       </nav>
       <nav class="footer-links" aria-label="Governance and policies">
+        <a href="/vs/guardrails-md/">GUARDS.md vs GUARDRAILS.md</a>
         <a href="/faq/">FAQ</a>
         <a href="/about/">About</a>
         <a href="/contact/">Contact</a>

@@ -216,11 +216,15 @@
             <a id="hero-open-editor" class="hero-editor-link" href="/editor/?template=coding-agent">Open Editor ↗</a>
           </div>
           <div class="file-bar">
-            <div class="file-tabs" role="tablist" aria-label="Repository file examples">
-              <button type="button" class="file-tab" role="tab" id="hero-tab-guards" aria-selected="true" tabindex="0" aria-controls="hero-file-code" data-hero-file="guards">GUARDS.md</button>
-              <button type="button" class="file-tab" role="tab" id="hero-tab-agents" aria-selected="false" tabindex="-1" aria-controls="hero-file-code" data-hero-file="agents">AGENTS.md</button>
-              <button type="button" class="file-tab" role="tab" id="hero-tab-diff" aria-selected="false" tabindex="-1" aria-controls="hero-file-code" data-hero-file="diff">AGENTS.md diff</button>
-              <button type="button" class="file-tab" role="tab" id="hero-tab-byog" aria-selected="false" tabindex="-1" aria-controls="hero-file-code" data-hero-file="byog">.guards/custom-detectors.json</button>
+            <div class="cmd-carousel file-tabs-carousel" data-hero-file-carousel>
+              <button type="button" class="nav-arrow" data-hero-file-prev aria-label="Scroll example files left">‹</button>
+              <div class="file-tabs" data-hero-file-strip role="tablist" aria-label="Repository file examples">
+                <button type="button" class="file-tab" role="tab" id="hero-tab-guards" aria-selected="true" tabindex="0" aria-controls="hero-file-code" data-hero-file="guards">GUARDS.md</button>
+                <button type="button" class="file-tab" role="tab" id="hero-tab-agents" aria-selected="false" tabindex="-1" aria-controls="hero-file-code" data-hero-file="agents">AGENTS.md</button>
+                <button type="button" class="file-tab" role="tab" id="hero-tab-diff" aria-selected="false" tabindex="-1" aria-controls="hero-file-code" data-hero-file="diff">AGENTS.md diff</button>
+                <button type="button" class="file-tab" role="tab" id="hero-tab-byog" aria-selected="false" tabindex="-1" aria-controls="hero-file-code" data-hero-file="byog">.guards/custom-detectors.json</button>
+              </div>
+              <button type="button" class="nav-arrow" data-hero-file-next aria-label="Scroll example files right">›</button>
             </div>
             <div class="file-bar-actions">
               <a id="hero-raw-link" class="file-raw-link" href="/GUARDS.md">Raw</a>
@@ -417,9 +421,9 @@ Never print a value from a file matched by `deny_paths`.</pre>
               </tr>
               <tr>
                 <td class="mono-cell">GUARDRAILS.md</td>
-                <td>Single-boundary notes</td>
-                <td>Convert via <code>npx guards-md convert-guardrails GUARDRAILS.md</code></td>
-                <td>Ad-hoc file-path lists migrated into validated five-boundary YAML frontmatter.</td>
+                <td>Action permissions</td>
+                <td>4-agent hooks or convert via <code>npx guards-md convert-guardrails GUARDRAILS.md</code></td>
+                <td>Local <code>allow | ask | deny</code> action rules; see the <a href="/vs/guardrails-md/">GUARDS.md vs GUARDRAILS.md comparison</a>.</td>
               </tr>
               <tr>
                 <td class="mono-cell"><strong>GUARDS.md</strong></td>
@@ -882,6 +886,7 @@ export async function* streamGuardedReply(userPrompt: string) {
         <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">GitHub</a>
       </nav>
       <nav class="footer-links" aria-label="Governance and policies">
+        <a href="/vs/guardrails-md/">GUARDS.md vs GUARDRAILS.md</a>
         <a href="/faq/">FAQ</a>
         <a href="/about/">About</a>
         <a href="/contact/">Contact</a>
