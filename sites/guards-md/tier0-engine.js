@@ -1378,8 +1378,11 @@ const PEM_END_TAIL_CHARS = 64;
 const PEM_BEGIN_RE = /-----BEGIN [A-Z0-9 ]{0,24}PRIVATE KEY-----/g;
 const PEM_END_RE = /-----END [A-Z0-9 ]{0,24}PRIVATE KEY-----/;
 const DRAIN_CUSTOM_IDENT_RE = /^[A-Za-z0-9_.-]+/;
+const DRAIN_JWT_TOKEN_RE = /^[A-Za-z0-9_-]+/;
 const DRAIN_URI_RE = /^[^\s"'`<>]+/;
-const DRAIN_ENV_VAL_RE = /^[^\s'"`,;&|<>]+/;
+const DRAIN_ENV_VAL_RE = /^[^\s'"`,;]+/;
+const DRAIN_CLI_FLAG_VAL_RE = /^[^\s'"`;|&<>]+/;
+const DRAIN_URL_QUERY_VAL_RE = /^[^&#\s'"`<>]+/;
 const DRAIN_DOUBLE_QUOTED_VAL_RE = /^[^"\r\n]+/;
 const DRAIN_SINGLE_QUOTED_VAL_RE = /^[^'\r\n]+/;
 const DRAIN_GENERIC_TOKEN_RE = /^[^\s"'`<>()[\]{},;]+/;
@@ -1390,11 +1393,24 @@ const DRAIN_GENERIC_TOKEN_RE = /^[^\s"'`<>()[\]{},;]+/;
 // that oversized token across subsequent chunks without unbounded buffering.
 function getOversizedTokenDrainRe(hit, winText) {
   if (hit.category === 'CUSTOM_DENYLIST') return DRAIN_CUSTOM_IDENT_RE;
+  if (hit.category === 'JWT_BEARER') return DRAIN_JWT_TOKEN_RE;
   if (hit.category === 'DATABASE_URI') return DRAIN_URI_RE;
   if (hit.category === 'ENV_SECRET_ASSIGNMENT' || hit.category === 'PASSWORD') {
     const prevCh = winText && hit.start > 0 ? winText[hit.start - 1] : '';
     if (prevCh === '"') return DRAIN_DOUBLE_QUOTED_VAL_RE;
     if (prevCh === "'") return DRAIN_SINGLE_QUOTED_VAL_RE;
+    const leftSlice = winText ? winText.slice(Math.max(0, hit.start - 72), hit.start) : '';
+    if (hit.category === 'PASSWORD' && /[?&](?:password|passwd|passphrase|pwd)=$/i.test(leftSlice)) {
+      return DRAIN_URL_QUERY_VAL_RE;
+    }
+    if (
+      hit.category === 'PASSWORD' &&
+      /(?:--[A-Za-z0-9_.-]*(?:password|passwd|passphrase|pwd)(?:=|[ \t]{1,8})|-D[A-Za-z0-9_.-]+\.(?:password|passwd|passphrase|pwd)=|[ \t]-p)$/i.test(
+        leftSlice,
+      )
+    ) {
+      return DRAIN_CLI_FLAG_VAL_RE;
+    }
     return DRAIN_ENV_VAL_RE;
   }
   return DRAIN_GENERIC_TOKEN_RE;
@@ -1432,7 +1448,7 @@ function computeSafeCutIndex(
   let safeCut = defaultSafe;
   for (let i = 0; i < MULTI_PART_ANCHORS.length; i += 1) {
     const anchor = MULTI_PART_ANCHORS[i];
-    const anchorCap = i === 0 ? maxBlockChars : maxTokenChars;
+    const anchorCap = i === 0 ? maxBlockChars : i >= 4 ? Math.max(maxTokenChars, 336) : maxTokenChars;
     const m = anchor.exec(windowText);
     if (m && typeof m.index === 'number') {
       const pendingAnchorStart = Math.max(0, m.index - leftLen);
@@ -1622,7 +1638,7 @@ export function runAgentosGuardStream(rawText, splitMode, options = {}) {
         detections.push({ category: th.category, isSecret: th.isSecret, start: 0, end: pending.length, placeholder });
         countsByCategory[th.category] = (countsByCategory[th.category] ?? 0) + 1;
         overflowDrains += 1;
-        drainingTokenRe = getOversizedTokenDrainRe(th, leftContext + pending);
+        drainingTokenRe = getOversizedTokenDrainRe(th, windowText);
         leftContext = (leftContext + pending.slice(0, 32)).slice(-STREAM_LEFT_CONTEXT_CHARS);
         pending = '';
         drainedOversized = true;

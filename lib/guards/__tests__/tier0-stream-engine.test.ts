@@ -256,5 +256,45 @@ describe('tier0-stream-engine unit behavior', () => {
     expect(midPemRes.guardedOutput).not.toContain('MMMMMMMM');
     expect(midPemRes.overflowDrains).toBe(0);
     expect(midPemRes.guardedLeakCount).toBe(0);
+
+    // 5. Oversized 2,048+ char JWT_BEARER preserves trailing non-base64url punctuation (!TAIL )
+    const jwtHeader = `eyJ${'h'.repeat(512)}`;
+    const jwtPayload = `eyJ${'p'.repeat(1024)}`;
+    const jwtSig = 's'.repeat(600);
+    const oversizedJwtStream = runAgentosGuardStream(
+      `Session jwt ${jwtHeader}.${jwtPayload}.${jwtSig}!TAIL `,
+      '16-char',
+    );
+    expect(oversizedJwtStream.overflowDrains).toBe(1);
+    expect(oversizedJwtStream.guardedOutput).toBe('Session jwt [JWT_BEARER_REDACTED]!TAIL ');
+
+    // 6. Sub-rule-aware oversized PASSWORD drain: P1 env drains '&...' while P3 URL query preserves '&next=ok'
+    const envDrain = runAgentosGuardStream(
+      `DB_PASSWORD=${'A'.repeat(64)}&SensitiveTail99 `,
+      '4-char',
+      { holdbackChars: 64, maxTokenChars: 64 },
+    );
+    expect(envDrain.overflowDrains).toBe(1);
+    expect(envDrain.guardedOutput).toBe('DB_PASSWORD=[PASSWORD_REDACTED] ');
+    expect(envDrain.guardedOutput).not.toContain('SensitiveTail99');
+
+    const urlDrain = runAgentosGuardStream(
+      `?password=${'A'.repeat(64)}BBBB&next=ok`,
+      '4-char',
+      { holdbackChars: 64, maxTokenChars: 64 },
+    );
+    expect(urlDrain.overflowDrains).toBe(1);
+    expect(urlDrain.guardedOutput).toBe('?password=[PASSWORD_REDACTED]&next=ok');
+
+    // 7. Quoted passphrase (~121 chars) holds cleanly even when holdbackChars and maxTokenChars are lowered to 64
+    const longPhrase = `${'correct horse '.repeat(8)}staple99!`;
+    const phraseStream = runAgentosGuardStream(`password="${longPhrase}"`, '4-char', {
+      holdbackChars: 64,
+      maxTokenChars: 64,
+    });
+    expect(phraseStream.guardedOutput).toBe('password="[PASSWORD_REDACTED]"');
+    expect(phraseStream.guardedOutput).not.toContain('correct');
+    expect(phraseStream.guardedOutput).not.toContain('horse');
+    expect(phraseStream.guardedOutput).not.toContain('staple');
   });
 });

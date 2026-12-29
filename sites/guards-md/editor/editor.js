@@ -688,17 +688,24 @@ const wbShareBtn = document.getElementById('wb-share-btn');
 if (wbShareBtn) {
   wbShareBtn.addEventListener('click', async () => {
     const orig = wbShareBtn.textContent;
+    const exceedsFieldCap =
+      guardsSource.length > 16384 || agentsSource.length > 16384 || byogSource.length > 16384;
     const statePayload = JSON.stringify({
       g: guardsSource,
       a: agentsSource,
       b: byogSource,
     });
     const utf8Bytes = new TextEncoder().encode(statePayload).byteLength;
-    const encodedState = statePayload.length <= 24576 && utf8Bytes <= 24576
+    const encodedState = !exceedsFieldCap && statePayload.length <= 24576 && utf8Bytes <= 24576
       ? encodeBase64Url(statePayload)
       : '';
-    if (statePayload.length > 24576 || utf8Bytes > 24576 || encodedState.length > 32768) {
-      wbShareBtn.textContent = 'Too large (>24KB)';
+    if (
+      exceedsFieldCap
+      || statePayload.length > 24576
+      || utf8Bytes > 24576
+      || encodedState.length > 32768
+    ) {
+      wbShareBtn.textContent = exceedsFieldCap ? 'Too large (>16KB/file)' : 'Too large (>24KB)';
       window.setTimeout(() => { wbShareBtn.textContent = orig; }, 2200);
       return;
     }

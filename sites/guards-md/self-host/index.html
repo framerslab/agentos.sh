@@ -208,6 +208,7 @@ npx guards-md@1.3.0 catalog</pre>
           </div>
           <pre id="sh-byog-cmd" class="code-body" tabindex="0">import { readFileSync } from 'node:fs';
 import { createGuardPipeline, parseGuardsPolicy } from 'guards-sdk';
+import { redactClinicalEntitiesSync } from './local-gliner-ner.mjs';
 
 const policy = parseGuardsPolicy(readFileSync('./GUARDS.md', 'utf8'));
 const customDetectors = JSON.parse(readFileSync('./.guards/custom-detectors.json', 'utf8'));
@@ -217,14 +218,15 @@ const pipeline = createGuardPipeline({
   customDetectors,
   customGuards: [
     {
-      id: 'local_clinical_term_gate',
+      id: 'local_clinical_ner_gate',
       boundaries: ['input', 'tool_output'],
       failClosed: true,
-      // customGuards.check runs synchronously (Promise returns fail closed):
+      // Unstructured clinical notes require a local NER model (such as in-process
+      // ONNX GLiNER or Presidio) rather than fixed regexes; check runs synchronously:
       check: ({ text }) =&gt; {
-        const scrubbed = text.replace(/\bPatient:\s+[A-Z][a-z]+\s+[A-Z][a-z]+\b/g, 'Patient: [PATIENT_NAME]');
+        const { scrubbed, entities } = redactClinicalEntitiesSync(text);
         return scrubbed !== text
-          ? { decision: 'redact', text: scrubbed, categories: ['PATIENT_NAME'] }
+          ? { decision: 'redact', text: scrubbed, categories: entities }
           : { decision: 'allow' };
       },
     },
