@@ -12,7 +12,7 @@ export default async function TermsRootPage() {
   return (
     <LocaleLayout params={{ locale: defaultLocale }}>
       <LegalLayout>
-        <TermsPage params={{ locale: defaultLocale }} />
+        <TermsPage />
       </LegalLayout>
     </LocaleLayout>
   );

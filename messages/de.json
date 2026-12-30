@@ -1578,8 +1578,10 @@
     "hybridTraceTitle": "Live-Abrufspur-Vorschau",
     "hybridTraceZeroNouns": "0 gemeinsame Nomen zwischen Anfrage und Fakt aus Sitzung 1",
     "hybridTraceQueryHeading": "Rückfrage in Sitzung 2",
-    "hybridTracePromptHeading": "RRF-fusionierter <memory>-Promptblock",
-    "hybridStageSelectAria": "Pipeline-Knoten auswählen"
+    "hybridTracePromptHeading": "RRF-fusionierter {tag}-Promptblock",
+    "hybridStageSelectAria": "Pipeline-Knoten auswählen",
+    "hybridPauseAria": "Pipeline-Animation pausieren",
+    "hybridPlayAria": "Pipeline-Animation abspielen"
   },
   "evalsPage": {
     "metaTitle": "KI-Agenten-Gedächtnis-, Persona- & Guardrail-Benchmarks — LongMemEval, LoCoMo & GMI Evals | AgentOS",

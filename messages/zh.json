@@ -1578,8 +1578,10 @@
     "hybridTraceTitle": "实时记忆召回追踪预览",
     "hybridTraceZeroNouns": "用户提问与第 1 会话已存事实之间共享名词数：0",
     "hybridTraceQueryHeading": "第 2 会话回访提问",
-    "hybridTracePromptHeading": "RRF 融合 <memory> 提示词块",
-    "hybridStageSelectAria": "选择流水线阶段节点"
+    "hybridTracePromptHeading": "RRF 融合 {tag} 提示词块",
+    "hybridStageSelectAria": "选择流水线阶段节点",
+    "hybridPauseAria": "暂停检索流水线动画",
+    "hybridPlayAria": "播放检索流水线动画"
   },
   "evalsPage": {
     "metaTitle": "AI 智能体记忆、角色与护栏基准测试 — LongMemEval、LoCoMo 与 GMI 评测 | AgentOS",

@@ -1578,8 +1578,10 @@
     "hybridTraceTitle": "ライブ想起トレース・プレビュー",
     "hybridTraceZeroNouns": "質問とセッション1の記憶との共有名詞: 0語",
     "hybridTraceQueryHeading": "セッション2 再訪ユーザーの質問",
-    "hybridTracePromptHeading": "RRF融合 <memory> プロンプトブロック",
-    "hybridStageSelectAria": "パイプラインのステージノードを選択"
+    "hybridTracePromptHeading": "RRF融合 {tag} プロンプトブロック",
+    "hybridStageSelectAria": "パイプラインのステージノードを選択",
+    "hybridPauseAria": "パイプラインアニメーションを一時停止",
+    "hybridPlayAria": "パイプラインアニメーションを再生"
   },
   "evalsPage": {
     "metaTitle": "AIエージェント記憶・ペルソナ・ガードレールベンチマーク — LongMemEval・LoCoMo・GMI評価 | AgentOS",

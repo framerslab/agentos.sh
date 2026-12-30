@@ -158,6 +158,17 @@ describe('Deterministic webfont swap, 8-stage GMI circuit, 5-metric Persona Expl
 
     const hybridSrc = readRepoFile('components/gmi/GmiHybridPipelineSvg.tsx');
     expect(hybridSrc).toContain("useTranslations('gmiPage')");
+    expect(hybridSrc).toContain("t('hybridTracePromptHeading', { tag: '<memory>' })");
+    expect(hybridSrc).toContain("t('hybridPauseAria')");
+
+    for (const locale of LOCALES) {
+      const parsed = JSON.parse(readRepoFile(`messages/${locale}.json`)) as Record<
+        string,
+        Record<string, string>
+      >;
+      expect(parsed.gmiPage?.hybridTracePromptHeading).toContain('{tag}');
+      expect(parsed.gmiPage?.hybridTracePromptHeading).not.toContain('<memory>');
+    }
 
     const antiGaslightingTsx = readRepoFile('app/[locale]/anti-gaslighting/page.tsx');
     expect(antiGaslightingTsx).toContain('src/benchmarks/guardrails');

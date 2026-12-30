@@ -1578,8 +1578,10 @@
     "hybridTraceTitle": "Live Recall Trace Preview",
     "hybridTraceZeroNouns": "0 shared nouns between query and stored Session 1 fact",
     "hybridTraceQueryHeading": "Session 2 Returning Query",
-    "hybridTracePromptHeading": "RRF-Fused <memory> Prompt Block",
-    "hybridStageSelectAria": "Select pipeline stage node"
+    "hybridTracePromptHeading": "RRF-Fused {tag} Prompt Block",
+    "hybridStageSelectAria": "Select pipeline stage node",
+    "hybridPauseAria": "Pause pipeline flow animation",
+    "hybridPlayAria": "Play pipeline flow animation"
   },
   "evalsPage": {
     "metaTitle": "AI Agent Memory, Persona & Guardrail Benchmarks — LongMemEval, LoCoMo & GMI Evals | AgentOS",

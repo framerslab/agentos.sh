@@ -1578,8 +1578,10 @@
     "hybridTraceTitle": "Vista previa en vivo de recuperación",
     "hybridTraceZeroNouns": "0 sustantivos compartidos entre la consulta y el dato de la Sesión 1",
     "hybridTraceQueryHeading": "Consulta de retorno en Sesión 2",
-    "hybridTracePromptHeading": "Bloque de prompt <memory> fusionado por RRF",
-    "hybridStageSelectAria": "Seleccionar nodo de etapa de la canalización"
+    "hybridTracePromptHeading": "Bloque de prompt {tag} fusionado por RRF",
+    "hybridStageSelectAria": "Seleccionar nodo de etapa de la canalización",
+    "hybridPauseAria": "Pausar animación del flujo de canalización",
+    "hybridPlayAria": "Reproducir animación del flujo de canalización"
   },
   "evalsPage": {
     "metaTitle": "Benchmarks de Memoria, Personas y Guardrails para Agentes IA — LongMemEval, LoCoMo y GMI | AgentOS",

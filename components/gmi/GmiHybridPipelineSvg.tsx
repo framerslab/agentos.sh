@@ -533,7 +533,7 @@ export function GmiHybridPipelineSvg() {
               type="button"
               onClick={() => setIsPlaying((p) => !p)}
               aria-pressed={isPlaying}
-              aria-label={isPlaying ? t('loopPauseAria') : t('loopPlayAria')}
+              aria-label={isPlaying ? t('hybridPauseAria') : t('hybridPlayAria')}
               className="inline-flex min-h-[40px] sm:min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg border border-[var(--ao-edge)] bg-[var(--color-background-primary)] px-3 py-1.5 text-[14px] font-medium text-[var(--color-text-primary)] transition-colors hover:border-[var(--color-accent-primary)] cursor-pointer"
             >
               {isPlaying ? (
@@ -872,7 +872,7 @@ export function GmiHybridPipelineSvg() {
           <div className="flex min-w-0 flex-col justify-between rounded-[9px] border border-[var(--color-border-primary)] bg-[var(--color-background-primary)] p-3.5">
             <div className="mb-1.5 flex items-center justify-between gap-2 border-b border-[var(--color-border-primary)] pb-1.5">
               <span className="font-mono text-[14px] font-semibold text-[var(--color-text-primary)]">
-                {t('hybridTracePromptHeading')}
+                {t('hybridTracePromptHeading', { tag: '<memory>' })}
               </span>
               <span className="font-mono text-[14px] text-[var(--ao-good)]">
                 {presetInfo.fusionAttr}

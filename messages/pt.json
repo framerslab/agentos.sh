@@ -1578,8 +1578,10 @@
     "hybridTraceTitle": "Prévia ao vivo do traço de recuperação",
     "hybridTraceZeroNouns": "0 substantivos compartilhados entre a consulta e o fato da Sessão 1",
     "hybridTraceQueryHeading": "Consulta de retorno na Sessão 2",
-    "hybridTracePromptHeading": "Bloco de prompt <memory> fundido por RRF",
-    "hybridStageSelectAria": "Selecionar nó de etapa do pipeline"
+    "hybridTracePromptHeading": "Bloco de prompt {tag} fundido por RRF",
+    "hybridStageSelectAria": "Selecionar nó de etapa do pipeline",
+    "hybridPauseAria": "Pausar animação do fluxo do pipeline",
+    "hybridPlayAria": "Reproduzir animação do fluxo do pipeline"
   },
   "evalsPage": {
     "metaTitle": "Benchmarks de Memória, Personas e Guardrails para Agentes de IA — LongMemEval, LoCoMo e GMI | AgentOS",

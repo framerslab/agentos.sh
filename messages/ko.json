@@ -1578,8 +1578,10 @@
     "hybridTraceTitle": "실시간 회상 트레이스 미리보기",
     "hybridTraceZeroNouns": "질문과 세션 1 저장 기억 간 공유 명사 0개",
     "hybridTraceQueryHeading": "세션 2 재방문 사용자 질문",
-    "hybridTracePromptHeading": "RRF 융합 <memory> 프롬프트 블록",
-    "hybridStageSelectAria": "파이프라인 단계 노드 선택"
+    "hybridTracePromptHeading": "RRF 융합 {tag} 프롬프트 블록",
+    "hybridStageSelectAria": "파이프라인 단계 노드 선택",
+    "hybridPauseAria": "파이프라인 흐름 애니메이션 일시정지",
+    "hybridPlayAria": "파이프라인 흐름 애니메이션 재생"
   },
   "evalsPage": {
     "metaTitle": "AI 에이전트 메모리, 페르소나 및 가드레일 벤치마크 — LongMemEval, LoCoMo & GMI 평가 | AgentOS",

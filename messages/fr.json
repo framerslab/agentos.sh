@@ -1578,8 +1578,10 @@
     "hybridTraceTitle": "Aperçu en direct de la trace de rappel",
     "hybridTraceZeroNouns": "0 nom partagé entre la requête et le fait stocké en Session 1",
     "hybridTraceQueryHeading": "Requête de retour en Session 2",
-    "hybridTracePromptHeading": "Bloc de prompt <memory> fusionné par RRF",
-    "hybridStageSelectAria": "Sélectionner un nœud du pipeline"
+    "hybridTracePromptHeading": "Bloc de prompt {tag} fusionné par RRF",
+    "hybridStageSelectAria": "Sélectionner un nœud du pipeline",
+    "hybridPauseAria": "Mettre en pause l’animation du pipeline",
+    "hybridPlayAria": "Lancer l’animation du pipeline"
   },
   "evalsPage": {
     "metaTitle": "Benchmarks Mémoire, Personas & Garde-fous pour Agents IA — LongMemEval, LoCoMo & GMI | AgentOS",
