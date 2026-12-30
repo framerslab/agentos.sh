@@ -297,6 +297,7 @@ export default async function GmiPage({ params: { locale } }: Props) {
     bridgeMeta: t('loopBridgeMeta'),
     quarantinedBadge: t('loopQuarantinedBadge'),
     committedBadge: t('loopCommittedBadge'),
+    scenarioGroupAria: t('loopScenarioGroupAria'),
     scenarioDisputedLabel: t('loopScenarioDisputed'),
     scenarioCleanLabel: t('loopScenarioClean'),
     envelopeHeading: t('loopEnvelopeHeading'),

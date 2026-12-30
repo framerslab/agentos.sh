@@ -84,6 +84,7 @@ export interface GmiHeroTurnLoopLabels {
   bridgeMeta?: string;
   quarantinedBadge?: string;
   committedBadge?: string;
+  scenarioGroupAria?: string;
   scenarioDisputedLabel?: string;
   scenarioCleanLabel?: string;
   envelopeHeading?: string;
@@ -937,7 +938,7 @@ export function GmiHeroTurnLoop({
             ) : (
               <div
                 role="group"
-                aria-label="Turn premise trace scenario"
+                aria-label={labels.scenarioGroupAria ?? 'Turn premise trace scenario'}
                 className="inline-flex items-center gap-1 rounded-[6px] border border-[var(--color-border-primary)] bg-[var(--color-background-primary)] p-0.5"
               >
                 <button
