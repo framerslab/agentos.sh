@@ -464,7 +464,7 @@ export function PersonaMetricsExplorer({
         {/* Explorer Card */}
         <div
           id="persona-metrics"
-          className="mt-8 scroll-mt-32 overflow-hidden rounded-2xl border border-[var(--color-border-primary)] bg-[var(--color-background-card)] shadow-sm"
+          className="mt-8 scroll-mt-44 overflow-hidden rounded-2xl border border-[var(--color-border-primary)] bg-[var(--color-background-card)] shadow-sm"
         >
           {/* Single-Row 5-Metric Tab Bar inside HorizontalScrollStrip */}
           <div className="border-b border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)]/70 px-4 py-3 sm:px-5">
