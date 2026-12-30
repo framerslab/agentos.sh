@@ -165,7 +165,7 @@
           </article>
           <article class="faq-item">
             <h2>10. How do teams migrate an existing guardrail rule file?</h2>
-            <p class="prose">Run <code>npx guards-md convert-guardrails &lt;file&gt;</code> in your repository root. The CLI converts path and <code>filesystem.read</code> <code>deny</code> rules from a legacy Markdown or YAML rule file into strict five-boundary <code>GUARDS.md</code> 1.0 YAML frontmatter, preserves your Markdown rationale, and validates the output before writing. Add <code>--dry-run</code> to preview the result.</p>
+            <p class="prose">Run <code>npx guards-md convert-guardrails "path/to/legacy-rules.md"</code> in your repository root. The CLI converts path and <code>filesystem.read</code> <code>deny</code> rules from a legacy Markdown or YAML rule file into strict five-boundary <code>GUARDS.md</code> 1.0 YAML frontmatter, preserves your Markdown rationale, and validates the output before writing. Add <code>--dry-run</code> to preview the result.</p>
           </article>
           <article class="faq-item">
             <h2>11. What are the limits of the built-in pattern detectors and file hooks?</h2>
