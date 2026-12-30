@@ -149,6 +149,9 @@ describe('guardsPage i18n parity, hygiene, and browser Tier-0 streaming engine',
 
     const faviconSvg = readFileSync(path.join(rootDir, 'sites/guards-md/favicon.svg'), 'utf8');
     expect(faviconSvg).toContain('prefers-color-scheme: dark');
+    expect(faviconSvg).toContain('fill="#15854E"');
+    const logoSvg = readFileSync(path.join(rootDir, 'sites/guards-md/logo.svg'), 'utf8');
+    expect(logoSvg).toContain('fill="#15854E"');
 
     for (const jsRel of [
       'sites/guards-md/theme-init.js',
@@ -164,9 +167,16 @@ describe('guardsPage i18n parity, hygiene, and browser Tier-0 streaming engine',
     const headersRaw = readFileSync(path.join(rootDir, 'sites/guards-md/_headers'), 'utf8');
     expect(headersRaw).toContain("script-src 'self'");
     expect(headersRaw).toContain("connect-src 'self'");
+    expect(headersRaw).toContain('/guards.md\n  Content-Type: text/markdown; charset=utf-8\n  Access-Control-Allow-Origin: *\n  Cache-Control: public, max-age=300\n  X-Robots-Tag: noindex');
+    expect(headersRaw).toContain('/agents.md\n  Content-Type: text/markdown; charset=utf-8\n  Access-Control-Allow-Origin: *\n  Cache-Control: public, max-age=300\n  X-Robots-Tag: noindex');
+    expect(headersRaw).toContain('/blog/\n  Cache-Control: public, no-cache');
+    expect(headersRaw).toContain('/blog/*/\n  Cache-Control: public, no-cache');
     expect(headersRaw).not.toContain('googletagmanager');
     expect(headersRaw).not.toContain('clarity.ms');
     expect(headersRaw).not.toContain('posthog.com');
+    expect(indexHtmlRaw).toContain('"Guards MD"');
+    expect(indexHtmlRaw).toContain('"guards md"');
+    expect(indexHtmlRaw).toContain('<code>GUARDS.md</code> (Guards MD, <code>guards.md</code>)');
     expect(indexHtmlRaw).toContain('id="cmd-tab-uvx"');
     expect(indexHtmlRaw).toContain('data-init-cmd="uvx guards-md init"');
     expect(indexHtmlRaw).toContain('id="cmd-tab-pip"');
@@ -177,6 +187,21 @@ describe('guardsPage i18n parity, hygiene, and browser Tier-0 streaming engine',
     expect(indexHtmlRaw).toContain('id="cmd-tab-jvm"');
     const workerRaw = readFileSync(path.join(rootDir, 'sites/guards-md/_worker.js'), 'utf8');
     expect(workerRaw).toContain('<meta name="go-import" content="guards.md git https://github.com/framerslab/guards.md" />');
+    expect(workerRaw).toContain('https://github.com/framerslab/guards.md/tree/master{/dir}');
+    expect(workerRaw).toContain("headers.set('Cache-Control', 'public, no-cache')");
+    const specHtmlRaw = readFileSync(path.join(rootDir, 'sites/guards-md/spec/index.html'), 'utf8');
+    expect(specHtmlRaw).toContain('href="#detector-PASSWORD"');
+    expect(specHtmlRaw).toContain('Looking for <code>PASSWORD</code>?');
+    expect(appJsRaw).toContain('id="detector-${escapeHtml(c.id)}"');
+    expect(appJsRaw).toContain('href="#detector-PASSWORD"');
+    const sitemapRaw = readFileSync(path.join(rootDir, 'sites/guards-md/sitemap.xml'), 'utf8');
+    expect(sitemapRaw).toContain('https://www.guards.md/blog/');
+    expect(sitemapRaw).toContain('https://www.guards.md/blog/guards-md-vs-agents-md-vs-llms-txt/');
+    expect(sitemapRaw).toContain('https://www.guards.md/blog/why-passwords-redact-one-way-session-vaults/');
+    const siteLlmsRaw = readFileSync(path.join(rootDir, 'sites/guards-md/llms.txt'), 'utf8');
+    expect(siteLlmsRaw).toContain('https://www.guards.md/blog/');
+    expect(siteLlmsRaw).toContain('https://www.guards.md/blog/guards-md-vs-agents-md-vs-llms-txt/');
+    expect(siteLlmsRaw).toContain('https://www.guards.md/blog/why-passwords-redact-one-way-session-vaults/');
     const aboutHtmlRaw = readFileSync(path.join(rootDir, 'sites/guards-md/about/index.html'), 'utf8');
     expect(aboutHtmlRaw).not.toContain('Brand mark and assets');
     expect(aboutHtmlRaw).not.toContain('brand-showcase');
@@ -194,9 +219,15 @@ describe('guardsPage i18n parity, hygiene, and browser Tier-0 streaming engine',
       'sites/guards-md/privacy/index.html',
       'sites/guards-md/terms/index.html',
       'sites/guards-md/404.html',
+      'sites/guards-md/blog/index.html',
+      'sites/guards-md/blog/guards-md-vs-agents-md-vs-llms-txt/index.html',
+      'sites/guards-md/blog/why-passwords-redact-one-way-session-vaults/index.html',
     ]) {
       const htmlRaw = readFileSync(path.join(rootDir, htmlRel), 'utf8');
       expect(htmlRaw, `${htmlRel} must use single-icon theme toggle`).toContain('data-theme-toggle');
+      expect(htmlRaw, `${htmlRel} must use 3-layer eclipse theme-glyph SVG`).toContain('class="theme-glyph"');
+      expect(htmlRaw, `${htmlRel} must include unified Engineering notes footer link`).toContain('href="/blog/">Engineering notes</a>');
+      expect(htmlRaw, `${htmlRel} must include AgentOS Research footer link`).toContain('href="https://agentos.sh/blog/"');
       expect(htmlRaw, `${htmlRel} must not render legacy two-button theme-switch`).not.toContain('class="theme-switch"');
       expect(htmlRaw, `${htmlRel} must not contain inline style= under style-src 'self'`).not.toMatch(
         /\sstyle="/,

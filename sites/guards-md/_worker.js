@@ -36,7 +36,7 @@ const GO_VANITY_HTML = `<!doctype html>
   <meta name="robots" content="noindex" />
   <link rel="canonical" href="https://www.guards.md/" />
   <meta name="go-import" content="guards.md git https://github.com/framerslab/guards.md" />
-  <meta name="go-source" content="guards.md https://github.com/framerslab/guards.md https://github.com/framerslab/guards.md/tree/main{/dir} https://github.com/framerslab/guards.md/blob/main{/dir}/{file}#L{line}" />
+  <meta name="go-source" content="guards.md https://github.com/framerslab/guards.md https://github.com/framerslab/guards.md/tree/master{/dir} https://github.com/framerslab/guards.md/blob/master{/dir}/{file}#L{line}" />
 </head>
 <body>
   <p>Go module <code>guards.md</code>: <a href="https://pkg.go.dev/guards.md">pkg.go.dev/guards.md</a> · <a href="https://github.com/framerslab/guards.md">github.com/framerslab/guards.md</a></p>
@@ -745,6 +745,17 @@ export default {
       return Response.redirect(`https://www.guards.md${url.pathname}${url.search}`, 301);
     }
 
-    return env.ASSETS.fetch(request);
+    const res = await env.ASSETS.fetch(request);
+    const ct = (res.headers.get('content-type') || '').toLowerCase();
+    if (ct.includes('text/html')) {
+      const headers = new Headers(res.headers);
+      headers.set('Cache-Control', 'public, no-cache');
+      return new Response(res.body, {
+        status: res.status,
+        statusText: res.statusText,
+        headers,
+      });
+    }
+    return res;
   },
 };

@@ -88,7 +88,7 @@
   --page-max: 1160px;
   --measure: 68ch;
   --gutter: 24px;
-  --header-height: 56px;
+  --header-height: 52px;
 
   --hero-top: 26px;
   --hero-bottom: 22px;
@@ -153,7 +153,8 @@ html {
   font-size: 100%;
   text-size-adjust: 100%;
   -webkit-text-size-adjust: 100%;
-  scroll-padding-block-start: 12px;
+  scrollbar-gutter: stable;
+  scroll-padding-block-start: calc(var(--header-height) + 14px);
 }
 
 body {
@@ -443,13 +444,18 @@ blockquote {
 /* 05. Shared single-row terminal header */
 
 .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: var(--header-height);
   background: var(--bg);
   border-bottom: var(--border-subtle);
 }
 
 .header-inner {
   display: flex;
-  min-height: var(--header-height);
+  height: 100%;
+  min-height: 0;
   align-items: center;
   gap: 10px;
 }
@@ -481,6 +487,13 @@ blockquote {
 
 .wordmark:hover .wordmark-text {
   color: var(--accent);
+}
+
+.wordmark[aria-current="page"]:not([data-section-active="1"]) .wordmark-text {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 6px;
+  text-decoration-thickness: 2px;
 }
 
 .header-rail {
@@ -516,19 +529,21 @@ blockquote {
   align-items: center;
   justify-content: center;
   color: var(--muted);
-  font: 400 var(--ui-size)/1.35 var(--sans);
+  font: 500 var(--ui-size)/1.35 var(--sans);
   text-decoration: none;
   border-block: 2px solid transparent;
 }
 
 .nav-links a:hover {
   color: var(--accent);
+  font-weight: 500;
 }
 
-.nav-links a[aria-current="page"] {
+.nav-links a[aria-current="page"],
+.nav-links a[aria-current="location"] {
   color: var(--accent);
   border-bottom-color: var(--accent);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .theme-toggle,
@@ -539,13 +554,48 @@ blockquote {
 }
 
 .theme-toggle {
+  --snap: cubic-bezier(0.23, 1, 0.32, 1);
   width: var(--target);
   min-width: var(--target);
+  transition: transform 120ms var(--snap), border-color 160ms ease, background-color 160ms ease, color 160ms ease;
 }
 
-.theme-toggle svg {
-  width: 18px;
-  height: 18px;
+.theme-toggle:active {
+  transform: scale(0.95);
+}
+
+.theme-toggle .theme-glyph {
+  width: 19px;
+  height: 19px;
+}
+
+.theme-glyph > * {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+}
+
+:root[data-theme-ready="1"] .theme-glyph > * {
+  transition: transform 230ms var(--snap), opacity 155ms var(--snap);
+}
+
+.theme-glyph .crescent {
+  opacity: 0;
+  transform: translate(2px, -2px) rotate(-32deg) scale(0.62);
+}
+
+:root[data-theme="light"] .theme-glyph .sun-rays {
+  opacity: 0;
+  transform: rotate(35deg) scale(0.48);
+}
+
+:root[data-theme="light"] .theme-glyph .sun-core {
+  opacity: 0;
+  transform: scale(0.65);
+}
+
+:root[data-theme="light"] .theme-glyph .crescent {
+  opacity: 1;
+  transform: translate(0, 0) rotate(0deg) scale(1);
 }
 
 .github-cta {
@@ -565,11 +615,6 @@ blockquote {
   border-color: var(--accent);
   color: var(--accent);
   text-decoration: none;
-}
-
-:root:not([data-theme="light"]) .icon-moon,
-:root[data-theme="light"] .icon-sun {
-  display: none;
 }
 
 /* 06. Horizontal terminal tracks & L/R carousel arrows */
@@ -1788,17 +1833,133 @@ input[type="radio"] {
   line-height: 1.45;
 }
 
+.detector-xref {
+  max-width: 78ch;
+  margin: 6px 0 10px;
+  padding: 9px 12px;
+  border: var(--border-frame);
+  border-inline-start: 3px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 15.5px;
+  line-height: 1.5;
+}
+
+.detector-xref strong {
+  color: var(--accent);
+}
+
+.wb-preset-hint {
+  margin: 8px 0 0;
+  font-size: 14.5px;
+  line-height: 1.46;
+}
+
+.blog-list {
+  display: grid;
+  gap: 14px;
+  margin-top: 12px;
+  max-width: 78ch;
+}
+
+.blog-card {
+  padding: 14px 16px;
+  border: var(--border-frame);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.blog-card h2 {
+  margin: 4px 0 6px;
+  font-size: 20px;
+}
+
+.blog-card h2 a {
+  color: var(--text);
+  text-decoration: none;
+}
+
+.blog-card h2 a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.blog-meta {
+  margin-bottom: 6px;
+  color: var(--muted);
+  font: 400 14.5px/1.45 var(--mono);
+}
+
+.blog-install-bar {
+  max-width: 78ch;
+  margin: 10px 0 14px;
+  padding: 10px 13px;
+  border: var(--border-frame);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.back-to-top {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right, 16px));
+  bottom: max(16px, env(safe-area-inset-bottom, 16px));
+  z-index: 35;
+  min-height: 40px;
+  padding: 0 13px;
+  border: var(--border-control);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: 600 14px/1 var(--sans);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(8px) scale(0.96);
+  pointer-events: none;
+  transition:
+    opacity 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 180ms cubic-bezier(0.23, 1, 0.32, 1),
+    border-color 160ms ease,
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+.back-to-top[data-visible="true"] {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.back-to-top:hover {
+  background: var(--surface-elev);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.back-to-top:active {
+  transform: translateY(0) scale(0.96);
+}
+
 /* 17. Responsive breakpoints */
 
 @media (max-width: 960px) {
   :root {
     --gutter: 18px;
-    --header-height: 52px;
     --hero-top: 16px;
     --hero-bottom: 14px;
     --hero-gap: 16px;
     --section-y: 18px;
     --frame-pad: 12px;
+  }
+
+  .site-footer {
+    padding-bottom: calc(36px + 52px);
   }
 
   .hero-grid,
@@ -1825,10 +1986,19 @@ input[type="radio"] {
   }
 }
 
+@media (max-width: 768px) {
+  :root {
+    --header-height: 48px;
+  }
+
+  .back-to-top {
+    min-height: 44px;
+  }
+}
+
 @media (max-width: 640px) {
   :root {
     --gutter: 14px;
-    --header-height: 50px;
     --hero-top: 14px;
     --hero-bottom: 12px;
     --section-y: 15px;
@@ -1965,9 +2135,19 @@ input[type="radio"] {
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
-  *::after {
+  *::after,
+  .theme-toggle,
+  :root[data-theme-ready="1"] .theme-glyph > *,
+  .back-to-top {
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
+  }
+
+  .theme-toggle:active,
+  .back-to-top,
+  .back-to-top[data-visible="true"],
+  .back-to-top:active {
+    transform: none;
   }
 }

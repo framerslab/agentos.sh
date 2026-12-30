@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Why PASSWORD and credentials always redact one-way in GUARDS.md session vaults | GUARDS.md</title>
+  <meta name="description" content="Why PASSWORD, API keys, and database URIs belong to the one-way secrets preset in GUARDS.md 1.0 while structured PII such as EMAIL can use per-session vault handles." />
+  <link rel="canonical" href="https://www.guards.md/blog/why-passwords-redact-one-way-session-vaults/" />
+  <link rel="alternate" hreflang="en" href="https://www.guards.md/blog/why-passwords-redact-one-way-session-vaults/" />
+  <link rel="alternate" hreflang="x-default" href="https://www.guards.md/blog/why-passwords-redact-one-way-session-vaults/" />
+  <meta name="theme-color" content="#050706" />
+  <meta property="og:title" content="Why PASSWORD and credentials always redact one-way in GUARDS.md session vaults" />
+  <meta property="og:description" content="Why PASSWORD, API keys, and database URIs belong to the one-way secrets preset in GUARDS.md 1.0 while structured PII such as EMAIL can use per-session vault handles." />
+  <meta name="twitter:title" content="Why PASSWORD and credentials always redact one-way in GUARDS.md session vaults" />
+  <meta name="twitter:description" content="Why PASSWORD, API keys, and database URIs belong to the one-way secrets preset in GUARDS.md 1.0 while structured PII such as EMAIL can use per-session vault handles." />
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://www.guards.md/blog/why-passwords-redact-one-way-session-vaults/" />
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta property="og:site_name" content="GUARDS.md" />
+  <meta property="og:image" content="https://www.guards.md/og-image.png?v=20261229c" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://www.guards.md/og-image.png?v=20261229c" />
+  <script src="/theme-init.js?v=20261230b"></script>
+  <link rel="stylesheet" href="/styles.css?v=20261230b" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "@id": "https://www.guards.md/blog/why-passwords-redact-one-way-session-vaults/#article",
+        "headline": "Why PASSWORD and credentials always redact one-way in GUARDS.md session vaults",
+        "description": "Why PASSWORD, API keys, and database URIs belong to the one-way secrets preset in GUARDS.md 1.0 while structured PII such as EMAIL can use per-session vault handles.",
+        "datePublished": "2026-12-30",
+        "dateModified": "2026-12-30",
+        "url": "https://www.guards.md/blog/why-passwords-redact-one-way-session-vaults/",
+        "image": "https://www.guards.md/og-image.png?v=20261229c",
+        "author": {
+          "@type": "Organization",
+          "@id": "https://frame.dev/#organization",
+          "name": "Framers Lab, Inc.",
+          "url": "https://frame.dev"
+        },
+        "publisher": { "@id": "https://frame.dev/#organization" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "GUARDS.md", "item": "https://www.guards.md/" },
+          { "@type": "ListItem", "position": 2, "name": "Engineering notes", "item": "https://www.guards.md/blog/" },
+          { "@type": "ListItem", "position": 3, "name": "One-way PASSWORD redaction in session vaults", "item": "https://www.guards.md/blog/why-passwords-redact-one-way-session-vaults/" }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="wordmark" href="/">
+        <svg class="wordmark-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" focusable="false">
+          <path d="M2 2h10v3H5v7H2V2ZM15 8h3v10H8v-3h7V8ZM8 8h4v4H8V8Z" />
+        </svg>
+        <span class="wordmark-text">GUARDS.md</span>
+      </a>
+      <div class="header-rail" data-header-carousel>
+        <button type="button" class="nav-arrow" data-header-prev aria-label="Scroll navigation left">‹</button>
+        <div class="header-scroll" data-header-strip>
+          <nav class="nav-links" aria-label="Primary navigation">
+            <a href="/spec/">Spec</a>
+            <a href="/editor/">Editor</a>
+            <a href="/#evals">Evals</a>
+            <a href="/self-host/">Self-Host</a>
+            <a href="/#catalog">Catalog</a>
+            <a href="/faq/">FAQ</a>
+            <a href="/about/">About</a>
+          </nav>
+        </div>
+        <button type="button" class="nav-arrow" data-header-next aria-label="Scroll navigation right">›</button>
+      </div>
+      <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to light theme" title="Switch to light theme">
+        <svg class="theme-glyph" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true" focusable="false">
+          <g class="sun-rays" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/>
+          </g>
+          <circle class="sun-core" cx="12" cy="12" r="4.6"/>
+          <path class="crescent" d="M8.71 4.71A8 8 0 1 0 19.29 15.29 8 8 0 0 1 8.71 4.71Z"/>
+        </svg>
+      </button>
+      <a class="github-cta" href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer" aria-label="framerslab/guards.md on GitHub">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+        </svg>
+        <span>GitHub</span>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <article>
+      <section class="doc-section">
+        <div class="wrap">
+          <p class="breadcrumb"><a href="/">GUARDS.md</a> / <a href="/blog/">Engineering notes</a> / Session vaults</p>
+          <p class="blog-meta">2026-12-30 · Framers Lab Engineering</p>
+          <h1>Why PASSWORD and credentials always redact one-way in GUARDS.md session vaults</h1>
+          <div class="blog-install-bar">
+            <strong>Bootstrap in one command ($0, &lt; 0.2 ms local stream &amp; vault evaluation, zero external API calls):</strong>
+            <code>npm create guards</code> · <code>uvx guards-md init</code> · <code>go run guards.md/cmd/guards-md@latest init</code>
+          </div>
+          <p class="prose">
+            Engineers reviewing <a href="/spec/#detectors">Section 6 of the GUARDS.md 1.0 specification</a>
+            sometimes look for <code>PASSWORD</code> inside the 11-detector <code>pii</code> table
+            alongside <code>EMAIL</code>, <code>PHONE</code>, and <code>SSN</code>. In
+            <code>GUARDS.md</code>, <code>PASSWORD</code> and <code>ENV_SECRET_ASSIGNMENT</code>
+            belong to the 19-detector <code>secrets</code> preset because credentials and customer
+            identifiers need opposite vault semantics at tool-execution time.
+          </p>
+        </div>
+      </section>
+
+      <section class="doc-section">
+        <div class="wrap">
+          <h2>A support ticket carrying both an email and a leaked password</h2>
+          <p class="prose">
+            Consider a customer-support assistant helping an operator investigate a failed tenant
+            import. The operator pastes a user's email address together with a raw worker log line
+            that accidentally includes <code>DB_PASSWORD=...</code>, and asks the assistant to look
+            up the customer's account record in the internal CRM tool.
+          </p>
+          <p class="prose">
+            The assistant needs a way to pass the customer's real email address to the allowlisted
+            <code>lookup_customer</code> tool without exposing that email to the external LLM
+            provider. At the same time, no downstream tool call, prompt replay, or indirect prompt
+            injection should ever be able to recover or forward the pasted database password.
+          </p>
+        </div>
+      </section>
+
+      <section class="doc-section">
+        <div class="wrap">
+          <h2>Policy configuration with session vaulting</h2>
+          <p class="prose">
+            Setting <code>vault_enabled</code> to <code>true</code> and declaring
+            <code>vault_allow_tools</code> in <code>GUARDS.md</code> allows the host pipeline to
+            issue per-session hex-nonce handles for non-secret <code>pii</code>,
+            <code>financial</code>, and <code>clinical</code> matches while keeping every
+            <code>secrets</code> detector strictly one-way:
+          </p>
+          <div class="code-frame">
+            <div class="code-head">
+              <span>GUARDS.md policy for a support agent with allowlisted email lookup</span>
+              <button type="button" class="bar-btn" data-copy-target="#note2-policy">Copy</button>
+            </div>
+            <pre id="note2-policy" class="code-body" tabindex="0"><code>---
+guards_spec: "1.0"
+mode: enforce
+boundaries:
+  input: redact
+  tool_call: block_secrets
+  tool_output: redact
+  stream_output: redact
+  memory_write: redact
+pii_redaction:
+  presets: [secrets, pii]
+  code_diff_immunity: true
+  holdback_chars: 256
+  vault_enabled: true
+  vault_allow_tools:
+    lookup_customer: ["email"]
+---</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="doc-section">
+        <div class="wrap">
+          <h2>Boundary-by-boundary payload trace</h2>
+          <p class="prose">
+            With that policy loaded, the host pipeline transforms the turn across
+            <code>input</code>, <code>tool_call</code>, <code>stream_output</code>, and
+            <code>memory_write</code>:
+          </p>
+          <div class="code-frame">
+            <div class="code-head">
+              <span>Input, tool-call restoration, stream redaction, and durable memory normalization</span>
+              <button type="button" class="bar-btn" data-copy-target="#note2-trace">Copy</button>
+            </div>
+            <pre id="note2-trace" class="code-body" tabindex="0"><code>// 1. Raw operator input pasted into chat:
+"Check import status for clara.vance@northwind.io; worker log failed on DB_PASSWORD=Winter2026!Prod99 during sync."
+
+// 2. After guardInput() (sent to the LLM; session nonce = a7f2):
+//    - EMAIL (pii preset, vaultable: true)  -&gt; reversible handle [EMAIL_a7f2_1]
+//    - PASSWORD (secrets preset, one-way)   -&gt; irreversible [PASSWORD_REDACTED]
+"Check import status for [EMAIL_a7f2_1]; worker log failed on DB_PASSWORD=[PASSWORD_REDACTED] during sync."
+
+// 3. Model invokes allowlisted tool lookup_customer:
+//    Model arguments:  { "email": "[EMAIL_a7f2_1]" }
+//    Host restores allowlisted lookup_customer.email in-process only:
+//    Executed call:    { "email": "clara.vance@northwind.io" }
+//
+//    If a prompt injection attempts to pass a secret into lookup_customer.email,
+//    guardToolCall() blocks it because secrets are never vaulted and never exempted.
+
+// 4. Streamed reply chunks (guardStream() with 256-character holdback) and durable memory (guardMemoryWrite()):
+//    Streamed to UI:   "Account [EMAIL_a7f2_1] had a credential error (DB_PASSWORD=[PASSWORD_REDACTED]). Rotate the database secret."
+//    Saved to memory:  "Account [EMAIL] had a credential error (DB_PASSWORD=[PASSWORD_REDACTED]). Rotate the database secret."</code></pre>
+          </div>
+          <p class="prose">
+            Notice two additional safeguards in this flow. First, if untrusted user text or a tool
+            output literally contains the string <code>[EMAIL_a7f2_1]</code>, vault-enabled runtimes
+            escape lookalike handles before scanning so an attacker cannot trick the model into
+            replaying an active session handle into an allowlisted tool argument. Second, when the
+            turn flushes to durable memory, ephemeral session handles normalize to unindexed
+            <code>[EMAIL]</code> placeholders while <code>[PASSWORD_REDACTED]</code> remains
+            permanently scrubbed.
+          </p>
+          <p class="prose">
+            Meanwhile, <code>code_diff_immunity</code> (enabled by default) keeps ordinary password
+            identifiers in source code intact: Placeholders such as
+            <code>password = "YOUR_PASSWORD"</code>, secret manager URIs such as
+            <code>op://prod/db/password</code>, shell working-directory output
+            <code>PWD=/srv/app</code>, and comparisons such as
+            <code>if (password === confirmPassword)</code> pass through without false positives.
+          </p>
+          <div class="action-bar">
+            <a class="plain-btn is-solid" href="/spec/#detector-PASSWORD">Inspect PASSWORD in Section 6</a>
+            <a class="plain-btn" href="/editor/#validate">Test split-stream redaction</a>
+            <a class="plain-btn" href="/blog/guards-md-vs-agents-md-vs-llms-txt/">Previous note: GUARDS.md vs AGENTS.md &amp; llms.txt</a>
+          </div>
+        </div>
+      </section>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-rows">
+      <nav class="footer-links" aria-label="Specification files and references">
+        <a href="/">GUARDS.md overview</a>
+        <a href="/spec/">Spec</a>
+        <a href="/editor/">Editor</a>
+        <a href="/self-host/">Self-Host</a>
+        <a href="/GUARDS.md">Raw policy file</a>
+        <a href="/AGENTS.md">AGENTS.md</a>
+        <a href="/schemas/guards-md-v1.schema.json">Schema</a>
+        <a href="/schemas/custom-detectors-v1.schema.json">BYOG Schema</a>
+        <a href="/catalog.json">catalog.json</a>
+        <a href="/openapi.json">openapi.json</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="https://www.npmjs.com/package/guards-md" target="_blank" rel="noopener noreferrer">npm</a>
+        <a href="https://pypi.org/project/guards-md/" target="_blank" rel="noopener noreferrer">PyPI</a>
+        <a href="https://pkg.go.dev/guards.md" target="_blank" rel="noopener noreferrer">pkg.go.dev</a>
+        <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+      <nav class="footer-links" aria-label="Governance and resources">
+        <a href="/blog/">Engineering notes</a>
+        <a href="https://agentos.sh/blog/" target="_blank" rel="noopener noreferrer">AgentOS Research</a>
+        <a href="/faq/">FAQ</a>
+        <a href="/about/">About</a>
+        <a href="/contact/">Contact</a>
+        <a href="/privacy/">Privacy</a>
+        <a href="/terms/">Terms</a>
+      </nav>
+      <p class="footer-meta">
+        GUARDS.md 1.0 · Apache-2.0 · Maintained by <a href="https://frame.dev" target="_blank" rel="noopener noreferrer">Framers Lab, Inc.</a>
+      </p>
+    </div>
+  </footer>
+
+  <script type="module" src="/app.js?v=20261230b"></script>
+</body>
+</html>

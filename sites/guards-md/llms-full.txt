@@ -1,6 +1,6 @@
 # GUARDS.md 1.0 Full Reference (`llms-full.txt`)
 
-> Canonical machine-readable reference for the `GUARDS.md` 1.0 open Markdown policy format (`v1.3.1`), deterministic five-boundary streaming guardrail contract, 36 built-in secret and PII detectors, Bring-Your-Own-Guardrails (`.guards/custom-detectors.json`), browser policy workbench (`/editor/`), self-hosted and hosted stateless MCP/REST policy endpoints (`https://mcp.guards.md/mcp` and `/api/v1/*`), rules for 12 coding agents (`PreToolUse` hooks in 8, ignore files in 4), stdio MCP server firewall (`mcp-guards`), and open-source package catalog (`https://www.guards.md/catalog.json`). Maintained by Framers Lab, Inc. under the Apache-2.0 license.
+> Canonical machine-readable reference for the `GUARDS.md` 1.0 open Markdown policy format (`v1.3.1`, also typed without punctuation as `Guards MD` or `guards md` for the `.md` repository policy file hosted at `https://www.guards.md/`), deterministic five-boundary streaming guardrail contract, 36 built-in secret and PII detectors, Bring-Your-Own-Guardrails (`.guards/custom-detectors.json`), browser policy workbench (`/editor/`), self-hosted and hosted stateless MCP/REST policy endpoints (`https://mcp.guards.md/mcp` and `/api/v1/*`), rules for 12 coding agents (`PreToolUse` hooks in 8, ignore files in 4), stdio MCP server firewall (`mcp-guards`), and open-source package catalog (`https://www.guards.md/catalog.json`). Maintained by Framers Lab, Inc. under the Apache-2.0 license.
 
 ## 1. Format Role vs `AGENTS.md` and `llms.txt`
 
@@ -162,6 +162,10 @@ Never print a value from a denied path.
 - Normative 1.0 Specification: https://www.guards.md/spec/
 - Engineering FAQ: https://www.guards.md/faq/
 - Governance & Conformance Process: https://www.guards.md/about/
+- Engineering Notes Index: https://www.guards.md/blog/
+- Note: GUARDS.md, AGENTS.md, and llms.txt: https://www.guards.md/blog/guards-md-vs-agents-md-vs-llms-txt/
+- Note: One-Way PASSWORD Redaction in Session Vaults: https://www.guards.md/blog/why-passwords-redact-one-way-session-vaults/
+- AgentOS Research Articles: https://agentos.sh/blog/
 - Approved Open-Source Catalog JSON (`17` catalog packages: `10` core catalog runtime entries + `7` optional plugins, plus `7` complementary tools; repository also ships conformant Ruby 3.1+, .NET 8 / C#, PHP 8.1+, Homebrew, and GHCR container packages): https://www.guards.md/catalog.json
 - OpenAPI 3.1 Specification (`/api/v1/*` + `/mcp`): https://www.guards.md/openapi.json
 - Stateless Streamable-HTTP MCP Endpoint: https://mcp.guards.md/mcp

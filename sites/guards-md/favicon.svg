@@ -3,6 +3,6 @@
     .tile { fill: #15854E; }
     @media (prefers-color-scheme: dark) { .tile { fill: #179356; } }
   </style>
-  <rect class="tile" width="64" height="64" rx="12"/>
+  <rect class="tile" width="64" height="64" rx="12" fill="#15854E"/>
   <path fill="#FFFFFF" d="M10 10h25v8H18v17h-8V10Zm36 19h8v25H29v-8h17V29Zm-19-2h10v10H27V27Z"/>
 </svg>

@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Engineering notes | GUARDS.md</title>
+  <meta name="description" content="Practical engineering notes on GUARDS.md 1.0 repository guardrails, AGENTS.md and llms.txt roles, streaming redaction, and one-way PASSWORD handling in session vaults." />
+  <link rel="canonical" href="https://www.guards.md/blog/" />
+  <link rel="alternate" hreflang="en" href="https://www.guards.md/blog/" />
+  <link rel="alternate" hreflang="x-default" href="https://www.guards.md/blog/" />
+  <meta name="theme-color" content="#050706" />
+  <meta property="og:title" content="Engineering notes | GUARDS.md" />
+  <meta property="og:description" content="Practical engineering notes on GUARDS.md 1.0 repository guardrails, AGENTS.md and llms.txt roles, streaming redaction, and one-way PASSWORD handling in session vaults." />
+  <meta name="twitter:title" content="Engineering notes | GUARDS.md" />
+  <meta name="twitter:description" content="Practical engineering notes on GUARDS.md 1.0 repository guardrails, AGENTS.md and llms.txt roles, streaming redaction, and one-way PASSWORD handling in session vaults." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.guards.md/blog/" />
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta property="og:site_name" content="GUARDS.md" />
+  <meta property="og:image" content="https://www.guards.md/og-image.png?v=20261229c" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://www.guards.md/og-image.png?v=20261229c" />
+  <script src="/theme-init.js?v=20261230b"></script>
+  <link rel="stylesheet" href="/styles.css?v=20261230b" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": "https://www.guards.md/blog/#collection",
+        "name": "GUARDS.md Engineering notes",
+        "url": "https://www.guards.md/blog/",
+        "description": "Engineering notes from Framers Lab on GUARDS.md 1.0 repository guardrails, AGENTS.md and llms.txt boundaries, and one-way credential redaction.",
+        "isPartOf": { "@id": "https://www.guards.md/#website" },
+        "publisher": {
+          "@type": "Organization",
+          "@id": "https://frame.dev/#organization",
+          "name": "Framers Lab, Inc.",
+          "url": "https://frame.dev"
+        },
+        "hasPart": [
+          {
+            "@type": "TechArticle",
+            "headline": "GUARDS.md, AGENTS.md, and llms.txt: Which repository file does what",
+            "url": "https://www.guards.md/blog/guards-md-vs-agents-md-vs-llms-txt/",
+            "datePublished": "2026-12-30"
+          },
+          {
+            "@type": "TechArticle",
+            "headline": "Why PASSWORD and credentials always redact one-way in GUARDS.md session vaults",
+            "url": "https://www.guards.md/blog/why-passwords-redact-one-way-session-vaults/",
+            "datePublished": "2026-12-30"
+          }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "GUARDS.md", "item": "https://www.guards.md/" },
+          { "@type": "ListItem", "position": 2, "name": "Engineering notes", "item": "https://www.guards.md/blog/" }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="wordmark" href="/">
+        <svg class="wordmark-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" focusable="false">
+          <path d="M2 2h10v3H5v7H2V2ZM15 8h3v10H8v-3h7V8ZM8 8h4v4H8V8Z" />
+        </svg>
+        <span class="wordmark-text">GUARDS.md</span>
+      </a>
+      <div class="header-rail" data-header-carousel>
+        <button type="button" class="nav-arrow" data-header-prev aria-label="Scroll navigation left">‹</button>
+        <div class="header-scroll" data-header-strip>
+          <nav class="nav-links" aria-label="Primary navigation">
+            <a href="/spec/">Spec</a>
+            <a href="/editor/">Editor</a>
+            <a href="/#evals">Evals</a>
+            <a href="/self-host/">Self-Host</a>
+            <a href="/#catalog">Catalog</a>
+            <a href="/faq/">FAQ</a>
+            <a href="/about/">About</a>
+          </nav>
+        </div>
+        <button type="button" class="nav-arrow" data-header-next aria-label="Scroll navigation right">›</button>
+      </div>
+      <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to light theme" title="Switch to light theme">
+        <svg class="theme-glyph" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true" focusable="false">
+          <g class="sun-rays" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/>
+          </g>
+          <circle class="sun-core" cx="12" cy="12" r="4.6"/>
+          <path class="crescent" d="M8.71 4.71A8 8 0 1 0 19.29 15.29 8 8 0 0 1 8.71 4.71Z"/>
+        </svg>
+      </button>
+      <a class="github-cta" href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer" aria-label="framerslab/guards.md on GitHub">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+        </svg>
+        <span>GitHub</span>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <section class="doc-section">
+      <div class="wrap">
+        <p class="breadcrumb"><a href="/">GUARDS.md</a> / Engineering notes</p>
+        <h1>Engineering notes</h1>
+        <p class="prose">
+          Short technical notes from our team on designing and deploying <code>GUARDS.md</code> 1.0
+          policies alongside coding agents, application SDKs, and session vaults. For runtime
+          benchmarks and multi-turn memory verification write-ups, see
+          <a href="https://agentos.sh/blog/" target="_blank" rel="noopener noreferrer">AgentOS Research</a>.
+        </p>
+
+        <div class="blog-list">
+          <article class="blog-card">
+            <p class="blog-meta">2026-12-30 · Repository layout &amp; hook contracts</p>
+            <h2><a href="/blog/guards-md-vs-agents-md-vs-llms-txt/">GUARDS.md, AGENTS.md, and llms.txt: Which repository file does what</a></h2>
+            <p class="prose">
+              How crawler discovery (<code>llms.txt</code>), prompt instructions
+              (<code>AGENTS.md</code>), and host-enforced checks (<code>GUARDS.md</code>) fit
+              together in one monorepo, with a concrete directory layout and worked
+              <code>PreToolUse</code> JSON hook payloads.
+            </p>
+            <div class="action-bar">
+              <a class="plain-btn" href="/blog/guards-md-vs-agents-md-vs-llms-txt/">Read note</a>
+            </div>
+          </article>
+
+          <article class="blog-card">
+            <p class="blog-meta">2026-12-30 · Detectors &amp; session vaults</p>
+            <h2><a href="/blog/why-passwords-redact-one-way-session-vaults/">Why PASSWORD and credentials always redact one-way in GUARDS.md session vaults</a></h2>
+            <p class="prose">
+              Why <code>PASSWORD</code>, API keys, and database URIs live in <code>secrets</code>
+              instead of <code>pii</code>, and how a support agent can restore a vaulted customer
+              email (<code>[EMAIL_a7f2_1]</code>) for an allowlisted lookup tool while keeping a
+              pasted database password scrubbed one-way as <code>[PASSWORD_REDACTED]</code>.
+            </p>
+            <div class="action-bar">
+              <a class="plain-btn" href="/blog/why-passwords-redact-one-way-session-vaults/">Read note</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-rows">
+      <nav class="footer-links" aria-label="Specification files and references">
+        <a href="/">GUARDS.md overview</a>
+        <a href="/spec/">Spec</a>
+        <a href="/editor/">Editor</a>
+        <a href="/self-host/">Self-Host</a>
+        <a href="/GUARDS.md">Raw policy file</a>
+        <a href="/AGENTS.md">AGENTS.md</a>
+        <a href="/schemas/guards-md-v1.schema.json">Schema</a>
+        <a href="/schemas/custom-detectors-v1.schema.json">BYOG Schema</a>
+        <a href="/catalog.json">catalog.json</a>
+        <a href="/openapi.json">openapi.json</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="https://www.npmjs.com/package/guards-md" target="_blank" rel="noopener noreferrer">npm</a>
+        <a href="https://pypi.org/project/guards-md/" target="_blank" rel="noopener noreferrer">PyPI</a>
+        <a href="https://pkg.go.dev/guards.md" target="_blank" rel="noopener noreferrer">pkg.go.dev</a>
+        <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+      <nav class="footer-links" aria-label="Governance and resources">
+        <a href="/blog/">Engineering notes</a>
+        <a href="https://agentos.sh/blog/" target="_blank" rel="noopener noreferrer">AgentOS Research</a>
+        <a href="/faq/">FAQ</a>
+        <a href="/about/">About</a>
+        <a href="/contact/">Contact</a>
+        <a href="/privacy/">Privacy</a>
+        <a href="/terms/">Terms</a>
+      </nav>
+      <p class="footer-meta">
+        GUARDS.md 1.0 · Apache-2.0 · Maintained by <a href="https://frame.dev" target="_blank" rel="noopener noreferrer">Framers Lab, Inc.</a>
+      </p>
+    </div>
+  </footer>
+
+  <script type="module" src="/app.js?v=20261230b"></script>
+</body>
+</html>
