@@ -4,7 +4,7 @@ import {
   parseEditableGuardsPolicy,
   runAgentosGuardStream,
   runRandomCutEquivalence,
-} from './tier0-engine.js?v=20261230d';
+} from './tier0-engine.js?v=20261230e';
 
 const PLAUSIBLE_IGNORE_KEY = 'plausible_ignore';
 
@@ -1162,7 +1162,8 @@ function renderNaivePlainLine(line, guardedLine, leakedSecrets) {
   return `<span class="diff-line">${prefix}${html}</span>`;
 }
 
-const HERO_NOTE_NODE_HTML = `Writes <code>GUARDS.md</code>, links <code>AGENTS.md</code>, and (<code>--hooks</code>) wires file + shell <code>PreToolUse</code> hooks or ignore rules for 12 coding agents.`;
+const HERO_NOTE_NPX_HOOKS_HTML = `Configures Claude Code, Codex, OpenCode, and detected agents (<code>--all-agents</code> covers 8 enforcement hooks and 4 ignore-file integrations).`;
+const HERO_NOTE_NODE_HTML = `Writes <code>GUARDS.md</code> and links <code>AGENTS.md</code> in place (run <code>npx guards-md init --hooks</code> to wire coding-agent file and shell hooks).`;
 const HERO_NOTE_PYTHON_HTML = `Python 3.9+ stdlib CLI and <code>guard_stream</code> generator (zero pip dependencies; <code>guards-md</code> and <code>guards.md</code> both resolve).`;
 const HERO_NOTE_GO_HTML = `Go 1.22+ stdlib CLI and linear-time RE2 <code>io.Reader</code> stream middleware (<a href="https://pkg.go.dev/guards.md@v1.3.1" target="_blank" rel="noopener noreferrer">pkg.go.dev/guards.md</a>).`;
 const HERO_NOTE_RUST_HTML = `Rust 1.74+ <code>guards</code> crate, <code>guards-md</code> CLI, and native <code>mcp-guards</code> stdio proxy (<code>regex-lite</code> only).`;
@@ -1186,10 +1187,11 @@ function initHeroCmdTabs() {
       b.setAttribute('tabindex', sel ? '0' : '-1');
     });
     target.setAttribute('aria-labelledby', btn.id);
-    target.textContent = btn.getAttribute('data-init-cmd') || 'npm create guards';
-    const pmKey = btn.getAttribute('data-pm') || 'npm';
+    target.textContent = btn.getAttribute('data-init-cmd') || 'npx guards-md init --hooks';
+    const pmKey = btn.getAttribute('data-pm') || 'npx';
     if (noteEl) {
       noteEl.innerHTML =
+        pmKey === 'npx' ? HERO_NOTE_NPX_HOOKS_HTML :
         pmKey === 'pip' || pmKey === 'uvx' ? HERO_NOTE_PYTHON_HTML :
         pmKey === 'go' ? HERO_NOTE_GO_HTML :
         pmKey === 'cargo' ? HERO_NOTE_RUST_HTML :

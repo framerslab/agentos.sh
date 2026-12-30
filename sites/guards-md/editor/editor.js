@@ -8,13 +8,13 @@ import {
   scanCustomDetectors,
   scanDeterministic,
   validateCustomDetectorsConfig,
-} from '../tier0-engine.js?v=20261230b';
+} from '../tier0-engine.js?v=20261230e';
 import {
   EARLY_AGENTS_MD_SAMPLE,
   STARTER_TEMPLATES,
   compilePolicyFromPrompt,
   serializeGuardsPolicy,
-} from '../guards-compiler.js?v=20261230b';
+} from '../guards-compiler.js?v=20261230e';
 
 function initCarousel(shellSel, trackSel, prevSel, nextSel) {
   const shell = document.querySelector(shellSel);

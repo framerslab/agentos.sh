@@ -32,8 +32,8 @@
   <meta name="twitter:description" content="GUARDS.md (guards.md) is an open Markdown and YAML guardrail format: PreToolUse file and shell hooks for 8 coding agents, stdio MCP tool firewalls, 36 streaming secret/PII redactors, and memory checks." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.guards.md/" />
-  <script src="/theme-init.js?v=20261230d"></script>
-  <link rel="stylesheet" href="/styles.css?v=20261230d" />
+  <script src="/theme-init.js?v=20261230e"></script>
+  <link rel="stylesheet" href="/styles.css?v=20261230e" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -162,20 +162,20 @@
         <div>
           <h1>GUARDS.md <span class="h1-sub">Open guardrails for AI coding agents and apps</span></h1>
           <p class="hero-lead">
-            One repository file enforced outside the model by coding-agent <code>PreToolUse</code> hooks, stdio MCP proxies, zero-dependency SDKs, and CI.
+            <code>GUARDS.md</code> (Guards MD, <code>guards.md</code>) defines one repository policy for coding-agent hooks, stdio MCP tools, split-stream redaction, and <code>PremiseGuard</code> memory checks.
           </p>
           <ul class="hero-pillars">
-            <li><strong>Agent &amp; shell hooks:</strong> Block denied file reads, <code>-c</code>/<code>-e</code> scripts, <code>.env</code> dumps, and <code>git -n</code> across 8 coding agents.</li>
+            <li><strong>Agent &amp; shell hooks:</strong> Block denied file reads, <code>-c</code>/<code>-e</code> scripts, <code>.env</code> dumps, and <code>git -n</code> across 8 hooked agents (1,577 CI cases).</li>
             <li><strong>MCP tool firewall:</strong> Wrap stdio MCP servers (<code>mcp-guards</code>) with <code>deny_paths</code> and output redaction.</li>
             <li><strong>Stream redaction:</strong> Catch 36 secret, password, financial, clinical, and PII formats across 1-byte SSE splits.</li>
-            <li><strong>Memory check:</strong> Flag false prior-agreement claims at stream flush (<code>0 ms</code> TTFT).</li>
+            <li><strong>Memory check:</strong> Challenge false prior-agreement claims via <code>PremiseGuard</code> at stream flush (<code>0 ms</code> TTFT).</li>
           </ul>
 
           <div class="cmd-carousel" data-cmd-carousel>
             <button type="button" class="nav-arrow" data-cmd-prev aria-label="Scroll commands left">‹</button>
             <div class="cmd-tabs" data-cmd-strip role="tablist" aria-label="Bootstrap or install command">
-              <button type="button" class="cmd-tab" role="tab" id="cmd-tab-create" aria-selected="true" tabindex="0" aria-controls="init-cmd-text" data-pm="npm" data-init-cmd="npm create guards">npm</button>
-              <button type="button" class="cmd-tab" role="tab" id="cmd-tab-npx" aria-selected="false" tabindex="-1" aria-controls="init-cmd-text" data-pm="npx" data-init-cmd="npx guards-md init --hooks">npx --hooks</button>
+              <button type="button" class="cmd-tab" role="tab" id="cmd-tab-npx" aria-selected="true" tabindex="0" aria-controls="init-cmd-text" data-pm="npx" data-init-cmd="npx guards-md init --hooks">npx --hooks</button>
+              <button type="button" class="cmd-tab" role="tab" id="cmd-tab-create" aria-selected="false" tabindex="-1" aria-controls="init-cmd-text" data-pm="npm" data-init-cmd="npm create guards">npm</button>
               <button type="button" class="cmd-tab" role="tab" id="cmd-tab-brew" aria-selected="false" tabindex="-1" aria-controls="init-cmd-text" data-pm="brew" data-init-cmd="brew install framerslab/tap/guards-md">brew</button>
               <button type="button" class="cmd-tab" role="tab" id="cmd-tab-uvx" aria-selected="false" tabindex="-1" aria-controls="init-cmd-text" data-pm="uvx" data-init-cmd="uvx guards-md init">uvx</button>
               <button type="button" class="cmd-tab" role="tab" id="cmd-tab-go" aria-selected="false" tabindex="-1" aria-controls="init-cmd-text" data-pm="go" data-init-cmd="go run guards.md/cmd/guards-md@latest init">go</button>
@@ -193,13 +193,13 @@
           <div class="cmd-box">
             <div class="cmd-line">
               <span class="cmd-prompt" aria-hidden="true">&gt;</span>
-              <span id="init-cmd-text" role="tabpanel" aria-labelledby="cmd-tab-create">npm create guards</span>
+              <span id="init-cmd-text" role="tabpanel" aria-labelledby="cmd-tab-npx">npx guards-md init --hooks</span>
             </div>
             <button type="button" class="bar-btn" data-copy-target="#init-cmd-text">Copy</button>
           </div>
 
           <p id="hero-cmd-note" class="hero-note">
-            Writes <code>GUARDS.md</code>, links <code>AGENTS.md</code>, and (<code>--hooks</code>) installs file + shell hooks for 12 coding agents.
+            Configures Claude Code, Codex, OpenCode, and detected agents (<code>--all-agents</code> covers 8 enforcement hooks and 4 ignore-file integrations).
           </p>
           <p class="hero-mission-line">
             <a href="#hooks">Blocked shell commands</a> · <a href="/editor/">Policy editor &amp; validator</a> · <a href="/spec/">1.0 Spec</a> · <a href="/self-host/">MCP &amp; self-host (Apache-2.0)</a>
@@ -281,7 +281,7 @@ Never print a value from a file matched by `deny_paths`.</pre>
       <div class="wrap">
         <h2 id="hooks-title">Agent &amp; shell command hooks</h2>
         <p class="prose">
-          Run <code>npx guards-md init --hooks</code> to install <code>.guards/deny-paths-hook.mjs</code> and fail-closed <code>PreToolUse</code> hooks for 8 coding agents (Claude Code, Codex, OpenCode, Cursor, Windsurf, Cline, Gemini CLI, and GitHub Copilot), ignore rules for 4 more (Roo Code, Continue, Goose, and Aider), and optional Git <code>pre-commit</code> / <code>commit-msg</code> hooks (<code>--git</code>). Every file tool (<code>Read</code>, <code>Write</code>, <code>Edit</code>, <code>apply_patch</code>) and shell tool (<code>Bash</code>, <code>PowerShell</code>, <code>exec_command</code>) passes its call payload to the local parser before running; denied reads or hook-tampering commands exit with code <code>2</code> (blocked) and append a secret-free receipt to <code>.guards/receipts.jsonl</code>.
+          Run <code>npx guards-md init --hooks</code> (add <code>--all-agents</code> for all 12) to install <code>.guards/deny-paths-hook.mjs</code>: 8 coding agents receive enforcement hooks (Claude Code, Codex, OpenCode, Cursor, Windsurf, Cline, Gemini CLI, and GitHub Copilot), 4 receive ignore files (Roo Code, Continue, Goose, and Aider), and <code>--git</code> installs <code>pre-commit</code> and <code>commit-msg</code> hooks that append secret-free receipts to <code>.guards/receipts.jsonl</code>. Denied file or shell calls block before execution (exit code <code>2</code> on Claude Code, Codex, OpenCode, Cursor, and Windsurf; JSON protocol deny on Cline, Gemini CLI, and Copilot).
         </p>
 
         <div class="table-scroll" role="region" aria-label="Coding-agent file and shell command checks" tabindex="0">
@@ -289,7 +289,7 @@ Never print a value from a file matched by `deny_paths`.</pre>
             <thead>
               <tr>
                 <th scope="col">Command or tool call class</th>
-                <th scope="col">Examples tested before execution (<a href="https://github.com/framerslab/guards.md/blob/master/scripts/hook-calls.json" target="_blank" rel="noopener noreferrer">1,577 CI calls</a>)</th>
+                <th scope="col">Examples tested in CI (<a href="https://github.com/framerslab/guards.md/blob/master/scripts/hook-calls.json" target="_blank" rel="noopener noreferrer">1,577 Claude adapter cases</a> + <a href="https://github.com/framerslab/guards.md/blob/master/scripts/test-hook-calls.mjs" target="_blank" rel="noopener noreferrer">8-agent harness</a>)</th>
                 <th scope="col">Hook decision</th>
               </tr>
             </thead>
@@ -297,32 +297,32 @@ Never print a value from a file matched by `deny_paths`.</pre>
               <tr>
                 <th scope="row">Direct, glob &amp; recursive reads</th>
                 <td class="mono-cell cmd-cell"><code>cat .env*</code> · <code>head -5 certs/*.pem</code> · <code>grep -r KEY .</code> · <code>rg -uu KEY</code> · <code>find . -type f | xargs cat</code></td>
-                <td class="mono-cell decision-deny">Blocked (exit 2)</td>
+                <td class="mono-cell decision-deny">Blocked</td>
               </tr>
               <tr>
                 <th scope="row">Subshells, variables &amp; symlinks</th>
-                <td class="mono-cell cmd-cell"><code>cat $(echo .env)</code> · <code>f=.env; cat "$f"</code> · <code>bash -c "cat .env"</code> · <code>eval "cat .env"</code> · <code>cat linked/there/.env</code> · <code>Get-Content .env</code></td>
-                <td class="mono-cell decision-deny">Blocked (exit 2)</td>
+                <td class="mono-cell cmd-cell"><code>cat $(echo .env)</code> · <code>f=.env; cat "$f"</code> · <code>bash -c "cat .env"</code> · <code>rg -uu --follow KEY linked</code> · <code>Get-Content .env</code></td>
+                <td class="mono-cell decision-deny">Blocked</td>
               </tr>
               <tr>
                 <th scope="row">Inline Python, Node, Ruby &amp; Perl</th>
-                <td class="mono-cell cmd-cell"><code>python3 -c 'print(open(".env").read())'</code> · <code>node -e 'fs.readFileSync(".env")'</code> · <code>ruby -e 'puts File.read(".env")'</code></td>
-                <td class="mono-cell decision-deny">Blocked (exit 2)</td>
+                <td class="mono-cell cmd-cell"><code>python3 -c 'print(open(".env").read())'</code> · <code>node -e 'console.log(require("fs").readFileSync(".env","utf8"))'</code> · <code>ruby -e 'puts File.read(".env")'</code></td>
+                <td class="mono-cell decision-deny">Blocked</td>
               </tr>
               <tr>
                 <th scope="row">Framework <code>.env</code> dump commands</th>
                 <td class="mono-cell cmd-cell"><code>docker compose config</code> · <code>bun -p process.env</code> · <code>node --env-file-if-exists=.env -p process.env</code> · <code>npx dotenvx get</code></td>
-                <td class="mono-cell decision-deny">Blocked (exit 2)</td>
+                <td class="mono-cell decision-deny">Blocked</td>
               </tr>
               <tr>
                 <th scope="row">Policy tampering &amp; Git bypasses</th>
-                <td class="mono-cell cmd-cell"><code>rm GUARDS.md</code> · <code>rm -rf .guards</code> · <code>git commit -n</code> · <code>git restore .claude</code> · <code>npx guards-md uninstall</code></td>
-                <td class="mono-cell decision-deny">Blocked (exit 2)</td>
+                <td class="mono-cell cmd-cell"><code>rm GUARDS.md</code> · <code>rm -rf .guards</code> · <code>git commit -n -m x</code> · <code>git restore .claude</code> · <code>npx guards-md uninstall</code></td>
+                <td class="mono-cell decision-deny">Blocked</td>
               </tr>
               <tr>
                 <th scope="row">Everyday dev commands (560 tested)</th>
                 <td class="mono-cell cmd-cell"><code>rg KEY src</code> · <code>cat .env.example</code> · <code>Test-Path '.env'</code> · <code>git status</code> · <code>git stash</code> (once committed)</td>
-                <td class="mono-cell decision-allow">Allowed (exit 0)</td>
+                <td class="mono-cell decision-allow">Allowed</td>
               </tr>
             </tbody>
           </table>
@@ -338,7 +338,7 @@ Never print a value from a file matched by `deny_paths`.</pre>
           <div class="col-block">
             <h3>Static shell parsing vs OS sandboxing</h3>
             <p class="prose-muted">
-              The hook parses shell syntax, brace expansions, symlinks (<code>realpath</code>), inline <code>-c</code>/<code>-e</code> scripts, and subshells statically before execution. Pair hooks with OS or container filesystem sandboxing when an agent can compile binaries or run multi-file scripts that compute paths dynamically at runtime.
+              The hook parses shell syntax, brace expansions, symlinks (<code>realpath</code>), inline <code>-c</code>/<code>-e</code> scripts, and subshells statically before execution (Claude Code 2.1.295+ also enforces <code>onFailure: "block"</code> if the hook process fails to start). Pair hooks with OS or container filesystem sandboxing when an agent can compile binaries or run multi-file scripts that compute paths dynamically at runtime.
             </p>
           </div>
         </div>
@@ -372,7 +372,7 @@ Never print a value from a file matched by `deny_paths`.</pre>
               <span class="eval-value">386 / 386</span>
             </div>
             <div class="eval-row is-primary">
-              <span class="eval-label">Inline one-liners, globs &amp; .env dumps blocked</span>
+              <span class="eval-label">Recursive reads, globs, one-liners &amp; .env dumps blocked</span>
               <span class="eval-track" aria-hidden="true"><span class="eval-fill w-100"></span></span>
               <span class="eval-value">64 / 64</span>
             </div>
@@ -383,7 +383,7 @@ Never print a value from a file matched by `deny_paths`.</pre>
             </div>
           </div>
           <p class="eval-caption">
-            1,017 refused evasion calls + 560 allowed everyday commands verified on every CI commit via <code>scripts/test-hook-calls.mjs</code>.
+            1,017 refused evasion calls + 560 allowed control commands verified on every CI commit through the Claude Code hook adapter (plus 8-agent protocol checks) in <code>scripts/test-hook-calls.mjs</code>.
             Receipt: <a href="https://github.com/framerslab/guards.md/blob/master/scripts/hook-calls.json" target="_blank" rel="noopener noreferrer">hook-calls.json</a>.
           </p>
         </div>
@@ -420,7 +420,7 @@ Never print a value from a file matched by `deny_paths`.</pre>
           </div>
 
           <div class="eval-group">
-            <h3>False-premise memory writes blocked (32 traps)</h3>
+            <h3>False claims challenged across 32 memory tests</h3>
             <div class="eval-matrix">
               <div class="eval-row is-primary">
                 <span class="eval-label">Mem0 + PremiseGuard (from 3/32)</span>
@@ -444,7 +444,7 @@ Never print a value from a file matched by `deny_paths`.</pre>
               </div>
             </div>
             <p class="eval-caption">
-              Post-stream commit adds 0 ms to Time-To-First-Token (synchronous block median: 5.5 to 7.2 s; 7 of 10 unconfirmed revisions held).
+              Post-stream verification adds 0 ms to Time-To-First-Token (synchronous block median: 5.5 to 7.2 s; 7 of 10 unconfirmed revisions retained the earlier value). Multi-turn synthetic evaluation dialogues simulated with Paracosm on <a href="https://frame.dev" target="_blank" rel="noopener noreferrer">frame.dev</a>.
               Receipt: <a href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/cross-library-premise-guard.json" target="_blank" rel="noopener noreferrer">cross-library-premise-guard.json</a>.
             </p>
           </div>
@@ -686,8 +686,8 @@ Never print a value from a file matched by `deny_paths`.</pre>
             <p class="prose">
               <a href="/catalog.json">catalog.json</a> lists conformant <code>GUARDS.md</code> 1.0
               runtimes, optional Apache-2.0 guardrail and clinical PHI plugins, and independent
-              open-source tools. Every entry has a public GitHub repository, a direct public archive
-              download, and no account required. Bring your own private catalog via
+              open-source tools. Every entry links directly to its public GitHub repository and
+              downloadable archive. Bring your own private catalog via
               <code>guards-md catalog --catalog</code>.
             </p>
           </div>
@@ -696,7 +696,10 @@ Never print a value from a file matched by `deny_paths`.</pre>
 
         <h3 id="conformant-packages">Conformant GUARDS.md 1.0 packages &amp; optional guardrail plugins (17)</h3>
         <p class="prose-muted">
-          Core Node.js, Edge, Python, Go, Rust, and Java 17 / Scala / Kotlin packages pass all
+          Core Node.js, Edge, Python, Go, Rust (<code>regex-lite</code> only), Java 17 / Scala / Kotlin,
+          <a href="https://rubygems.org/gems/guards-md" target="_blank" rel="noopener noreferrer">Ruby (<code>guards-md</code> / <code>guards.md</code>)</a>,
+          and <a href="https://www.nuget.org/packages/Guards.Md" target="_blank" rel="noopener noreferrer">.NET 8 (<code>Guards.Md</code> / <code>guards-md</code>)</a>
+          packages pass all
           <a href="https://github.com/framerslab/guards.md/blob/master/conformance/guards-md-v1/fixtures.json" target="_blank" rel="noopener noreferrer">46 conformance fixtures</a>;
           optional <code>@framers/agentos-ext-*</code> plugins attach clinical PHI / NER redaction,
           factual grounding, citation checks, code analysis, and local ONNX classifiers.
@@ -839,7 +842,7 @@ Never print a value from a file matched by `deny_paths`.</pre>
 
         <h3 id="complementary-tools">Complementary open-source tools (7)</h3>
         <p class="prose-muted">
-          Independent open-source projects with direct public downloads and no account required that
+          Independent open-source projects with direct public archive downloads that
           pair with <code>GUARDS.md</code> for unstructured clinical PHI / person-name NER, Git
           history audits, CI red-team checks, conversational rails, and Linux sandboxing.
         </p>
@@ -1005,6 +1008,6 @@ export async function* streamGuardedReply(userPrompt: string) {
     </div>
   </footer>
 
-  <script type="module" src="/app.js?v=20261230d"></script>
+  <script type="module" src="/app.js?v=20261230e"></script>
 </body>
 </html>
