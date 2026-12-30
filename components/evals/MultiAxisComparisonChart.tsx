@@ -535,7 +535,9 @@ export function MultiAxisComparisonChart({
                       bars={row.secondaryBars}
                       receiptUrl={row.receiptUrl}
                       isDualColumn
-                      computeLeaderSpeedRatio={row.id === 'recall-50-sessions'}
+                      computeLeaderSpeedRatio={
+                        row.id === 'recall-50-sessions' || row.id === 'two-speaker-locomo'
+                      }
                       formatFasterRatio={(ratio) => t('fasterRatioBadge', { ratio })}
                       formatReceiptTitle={(library, value) =>
                         t('openReceiptTitle', { library, value })

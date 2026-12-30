@@ -135,8 +135,16 @@ describe('Deterministic webfont swap, 8-stage GMI circuit, 5-metric Persona Expl
     const llmsTxt = readRepoFile('public/llms.txt');
     expect(llmsTxt).toContain('https://agentos.sh/guards/');
     expect(llmsTxt).toContain('87.8%');
+    expect(llmsTxt).toContain('62/100');
+    expect(llmsTxt).toContain('23.2s');
     expect(llmsTxt).toContain('01 Paraphrase Recall (0-Overlap)');
     expect(llmsTxt).toContain('05 False-Premise Pushback');
     expect(llmsTxt).toContain('tests/helpers/personaFixture.ts');
+    expect(llmsTxt).toContain('src/benchmarks/guardrails');
+
+    const antiGaslightingTsx = readRepoFile('app/[locale]/anti-gaslighting/page.tsx');
+    expect(antiGaslightingTsx).toContain('src/benchmarks/guardrails');
+    expect(antiGaslightingTsx).not.toContain('tree/master/src/benchmarks/writeback');
+    expect(antiGaslightingTsx).not.toContain('tree/master/src/benchmarks/selectivity');
   });
 });

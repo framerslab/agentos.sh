@@ -255,7 +255,7 @@ const PRIMARY_BENCHMARK_CITATIONS: ReadonlyArray<{
   },
   {
     labelKey: 'citationWriteBackSuite',
-    href: 'https://github.com/framerslab/agentos-bench/tree/master/src/benchmarks/writeback',
+    href: 'https://github.com/framerslab/agentos-bench/tree/master/src/benchmarks/guardrails',
   },
 ]
 

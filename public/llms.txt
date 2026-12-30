@@ -6,7 +6,7 @@
 - Package: `@framers/agentos` on npm (`npm install @framers/agentos`)
 - License: Apache 2.0 (core runtime, curated extensions, guardrail packs, curated skills); `@framers/sql-storage-adapter` is MIT
 - Source: https://github.com/framerslab/agentos
-- Benchmarks: https://github.com/framerslab/agentos-bench (87.8% on LongMemEval-S N=500 with gpt-6.3-astra + Cohere rerank, 86.4% with gpt-6.2-sol, 84.4% un-reranked; LoCoMo two-speaker recall; 5 open-sourced Multi-Session Persona Continuity metrics; paired cross-library anti-gaslighting and streaming PII/secret redaction suites)
+- Benchmarks: https://github.com/framerslab/agentos-bench (87.8% on LongMemEval-S N=500 with gpt-6.3-astra + Cohere rerank, 86.4% with gpt-6.2-sol, 84.4% un-reranked; 62/100 #1 on matched 4-library LoCoMo two-speaker recall in 23.2s 10-chat ingest vs ElizaOS 60/100 in 77.7s, Mem0 OSS 44/100 in 88.6 min, Mastra 43/100 in 10.2 min, plus 54/100 on gpt-4o-mini; 5 open-sourced Multi-Session Persona Continuity metrics; paired cross-library anti-gaslighting and streaming PII/secret redaction suites)
 - Guardrails Policy Standard: https://www.guards.md/ (AgentOS route: https://agentos.sh/guards/, approved catalog: https://www.guards.md/catalog.json, raw template: https://www.guards.md/GUARDS.md, mirrored at https://agentos.sh/GUARDS.md)
 - Documentation: https://docs.agentos.sh/
 - API Reference: https://docs.agentos.sh/api
@@ -28,7 +28,8 @@
 - [Contact](https://agentos.sh/contact/): Discord, GitHub issues, direct email (`team@frame.dev`)
 
 ## Open-source 5-metric Persona Continuity suite (`agentos-bench`)
-- Harness: https://github.com/framerslab/agentos-bench/tree/master/src/benchmarks/persona
+- Persona Harness: https://github.com/framerslab/agentos-bench/tree/master/src/benchmarks/persona
+- Guardrail Suites (Premise, Selectivity, Write-back): https://github.com/framerslab/agentos-bench/tree/master/src/benchmarks/guardrails
 - Public 2-Card Synthetic Fixture (`Tamsin Rook` & `Orrin Vale`): https://github.com/framerslab/agentos-bench/blob/master/tests/helpers/personaFixture.ts
 - 5 Evaluated Metrics (16 personas, 256 turns/library, hard context reset between Session 1 and Session 2, blind OpenAI + Claude dual judges):
   1. `01 Paraphrase Recall (0-Overlap)`: 96.9% (31/32) AgentOS Guarded GMI & ElizaOS vs 90.6% Mastra OM, 78.1% Mem0 OSS, 43.8% Keyword FTS5
