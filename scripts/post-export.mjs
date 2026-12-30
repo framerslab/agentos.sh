@@ -145,7 +145,8 @@ async function run() {
         if (error.code === 'ENOENT') {
           console.warn(`[post-export] Skipped /${page}/: /en/${page}/ missing`);
         } else {
-          console.warn(`[post-export] Mirror /${page}/ failed:`, error.message);
+          console.error(`[post-export] Mirror /${page}/ failed:`, error.message);
+          throw error;
         }
       }
     })

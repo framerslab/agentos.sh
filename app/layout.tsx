@@ -7,9 +7,10 @@ import DiagramZoom from '../components/DiagramZoom';
 
 // `display: 'optional'` caused pages to render in system fallback on one load
 // and `Inter` on the next load whenever first-paint exceeded 100ms.
-// `display: 'swap'` paired with `preload: true` and Next.js's metric-matched
-// `adjustFontFallback: true` guarantees `Inter` and `JetBrains Mono` on 100%
-// of loads while keeping CLS ~0.000.
+// `display: 'swap'` paired with `preload: true`, Next.js's metric-matched
+// `adjustFontFallback: true`, fixed-height header/hero tracks, and unified
+// `var(--font-inter)` usage renders `Inter` and `JetBrains Mono` deterministically
+// across every load without fallback lottery.
 const inter = Inter({
   subsets: ['latin'],
   variable: '--font-inter',

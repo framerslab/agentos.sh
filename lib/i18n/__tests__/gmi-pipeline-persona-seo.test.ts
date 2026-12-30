@@ -102,19 +102,15 @@ describe('Deterministic webfont swap, 8-stage GMI circuit, 5-metric Persona Expl
     expect(evalsPage).toContain('<PersonaMetricsExplorer');
   });
 
-  test('4. configures root shortcut canonicals without /en/ hops, adds /guards to sitemap, and lists 5 persona metrics in public/llms.txt', () => {
-    const shortcuts: ReadonlyArray<[string, string]> = [
+  test('4. configures root alias canonicals without /en/ hops or self-redirects, excludes noindex /guards from sitemap, and lists 5 persona metrics in public/llms.txt', () => {
+    const aliasShortcuts: ReadonlyArray<[string, string]> = [
       ['app/privacy/page.tsx', '/legal/privacy/'],
       ['app/terms/page.tsx', '/legal/terms/'],
       ['app/cookies/page.tsx', '/legal/cookies/'],
       ['app/security/page.tsx', '/legal/security/'],
-      ['app/about/page.tsx', '/about/'],
-      ['app/faq/page.tsx', '/faq/'],
-      ['app/legal/privacy/page.tsx', '/legal/privacy/'],
-      ['app/legal/terms/page.tsx', '/legal/terms/'],
     ];
 
-    for (const [fileRel, targetPath] of shortcuts) {
+    for (const [fileRel, targetPath] of aliasShortcuts) {
       const src = readRepoFile(fileRel);
       expect(src, `${fileRel} still points to /en/`).not.toContain('/en/');
       expect(src, `${fileRel} missing defaultLocale-free redirect`).toContain(
@@ -126,13 +122,27 @@ describe('Deterministic webfont swap, 8-stage GMI circuit, 5-metric Persona Expl
       );
     }
 
+    const canonicalBarePages: ReadonlyArray<string> = [
+      'app/about/page.tsx',
+      'app/faq/page.tsx',
+      'app/legal/privacy/page.tsx',
+      'app/legal/terms/page.tsx',
+    ];
+    for (const fileRel of canonicalBarePages) {
+      const src = readRepoFile(fileRel);
+      expect(src, `${fileRel} must not self-redirect`).not.toContain('redirect(');
+      expect(src, `${fileRel} must render LocaleLayout directly`).toContain('LocaleLayout');
+      expect(src, `${fileRel} must forward generateMetadata`).toContain('generateMetadata');
+    }
+
     const sitemapSrc = readRepoFile('app/sitemap.ts');
-    expect(sitemapSrc).toContain("{ path: '/guards', lastModified: '2026-12-29' }");
+    expect(sitemapSrc).not.toContain("{ path: '/guards'");
     expect(sitemapSrc).toContain("{ path: '/', lastModified: '2026-12-29' }");
     expect(sitemapSrc).toContain("{ path: '/gmi', lastModified: '2026-12-29' }");
     expect(sitemapSrc).toContain("{ path: '/evals', lastModified: '2026-12-29' }");
 
     const llmsTxt = readRepoFile('public/llms.txt');
+    expect(llmsTxt).toContain('https://www.guards.md/');
     expect(llmsTxt).toContain('https://agentos.sh/guards/');
     expect(llmsTxt).toContain('87.8%');
     expect(llmsTxt).toContain('62/100');
@@ -141,6 +151,24 @@ describe('Deterministic webfont swap, 8-stage GMI circuit, 5-metric Persona Expl
     expect(llmsTxt).toContain('05 False-Premise Pushback');
     expect(llmsTxt).toContain('tests/helpers/personaFixture.ts');
     expect(llmsTxt).toContain('src/benchmarks/guardrails');
+
+    const explorerSrc = readRepoFile('components/evals/PersonaMetricsExplorer.tsx');
+    expect(explorerSrc).toContain("useTranslations('evalsPage')");
+    expect(explorerSrc).toContain('id="persona-metrics"');
+
+    const hybridSrc = readRepoFile('components/gmi/GmiHybridPipelineSvg.tsx');
+    expect(hybridSrc).toContain("useTranslations('gmiPage')");
+    expect(hybridSrc).toContain("t('hybridTracePromptHeading', { tag: '<memory>' })");
+    expect(hybridSrc).toContain("t('hybridPauseAria')");
+
+    for (const locale of LOCALES) {
+      const parsed = JSON.parse(readRepoFile(`messages/${locale}.json`)) as Record<
+        string,
+        Record<string, string>
+      >;
+      expect(parsed.gmiPage?.hybridTracePromptHeading).toContain('{tag}');
+      expect(parsed.gmiPage?.hybridTracePromptHeading).not.toContain('<memory>');
+    }
 
     const antiGaslightingTsx = readRepoFile('app/[locale]/anti-gaslighting/page.tsx');
     expect(antiGaslightingTsx).toContain('src/benchmarks/guardrails');
