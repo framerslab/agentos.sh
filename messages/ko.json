@@ -2245,8 +2245,6 @@
     "refPremiseBenchDesc": "메모리 쓰기 검증 전후 32개 함정 블라인드 평가: ElizaOS 0에서 30, Mem0 3에서 31, AgentOS 2에서 27, Mastra 0에서 17.",
     "refDocsLabel": "AgentOS TypeScript API 문서",
     "refDocsDesc": "createGuardPipeline(), guardStream(), createPiiGuard(), parseGuardsPolicy(), createPremiseGuard() 레퍼런스 문서입니다.",
-    "refGuardrailsDiffLabel": "GUARDRAILS.md와의 차이점",
-    "refGuardrailsDiffDesc": "두 파일 모두 훅 어댑터를 통해 .env 읽기를 막을 수 있습니다. GUARDS.md는 여기에 더해 프롬프트, 도구 출력, 스트리밍 응답, 메모리 쓰기 전반의 텍스트 마스킹 규칙까지 정의합니다.",
     "stewardLine": "Framers Lab, Inc.가 GUARDS.md 1.0을 작성했으며 Apache-2.0 라이선스로 유지보수합니다."
   },
   "installRow": {

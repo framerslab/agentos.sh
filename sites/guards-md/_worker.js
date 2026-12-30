@@ -44,7 +44,7 @@ const GO_VANITY_HTML = `<!doctype html>
 
 const MCP_INFO_JSON = {
   name: 'guards-md-remote',
-  version: '1.3.0',
+  version: '1.3.1',
   transport: 'streamable-http',
   endpoint: 'https://mcp.guards.md/mcp',
   spec: 'https://www.guards.md/spec/',
@@ -458,7 +458,7 @@ async function handleMcpJsonRpcItem(msg, env, origin) {
       result: {
         protocolVersion: requested,
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: 'guards-md-remote', version: '1.3.0' },
+        serverInfo: { name: 'guards-md-remote', version: '1.3.1' },
       },
     };
   }
@@ -729,6 +729,13 @@ export default {
     if (url.pathname === '/verifier' || url.pathname === '/verifier/') {
       const canonicalOrigin = url.hostname === 'guards.md' ? 'https://www.guards.md' : url.origin;
       return Response.redirect(`${canonicalOrigin}/editor/#validate`, 301);
+    }
+
+    if (url.pathname === '/vs' || url.pathname.startsWith('/vs/')) {
+      return new Response('Gone\n', {
+        status: 410,
+        headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Robots-Tag': 'noindex', 'Cache-Control': 'public, max-age=300' },
+      });
     }
 
     if (url.hostname === 'guards.md' && (request.method === 'GET' || request.method === 'HEAD')) {

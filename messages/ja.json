@@ -2245,8 +2245,6 @@
     "refPremiseBenchDesc": "メモリ書き込み検証前後の32件ブラインド評価：ElizaOS 0→30、Mem0 3→31、AgentOS 2→27、Mastra 0→17。",
     "refDocsLabel": "AgentOS TypeScript API ドキュメント",
     "refDocsDesc": "createGuardPipeline()、guardStream()、createPiiGuard()、parseGuardsPolicy()、createPremiseGuard() のリファレンス。",
-    "refGuardrailsDiffLabel": "GUARDRAILS.md との違い",
-    "refGuardrailsDiffDesc": "どちらのファイルもフックアダプター経由で .env の読み取りを止められます。GUARDS.md はさらに、入力・ツール出力・ストリーム応答・メモリ書き込み全体でのテキスト秘匿ルールを定義します。",
     "stewardLine": "Framers Lab, Inc. が GUARDS.md 1.0 を策定し、Apache-2.0 ライセンスで保守しています。"
   },
   "installRow": {
