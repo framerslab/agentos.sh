@@ -1,6 +1,12 @@
+import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
-import { defaultLocale } from '../../i18n';
+
+export const metadata: Metadata = {
+  title: 'Security Policy | AgentOS',
+  robots: { index: false, follow: true },
+  alternates: { canonical: 'https://agentos.sh/legal/security/' },
+};
 
 export default function SecurityShortcutPage() {
-  redirect(`/${defaultLocale}/legal/security`);
+  redirect('/legal/security/');
 }

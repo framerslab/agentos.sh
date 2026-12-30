@@ -10,20 +10,28 @@ type Props = { params: { locale: string } };
 export async function generateMetadata({ params: { locale } }: Props): Promise<Metadata> {
   const path = '/careers';
   const url = canonical(locale, path);
+  const title = 'Careers at Framers Lab — AgentOS TypeScript AI Runtime';
+  const description = 'Open roles at Framers Lab building AgentOS, an open-source TypeScript runtime for AI agents.';
   return {
-    title: 'Careers at AgentOS',
-    description: 'Open roles building AgentOS, an open-source TypeScript runtime for AI agents.',
+    title,
+    description,
     alternates: {
       canonical: url,
       languages: hreflangAlternates(path),
     },
     openGraph: {
-      title: 'Careers at AgentOS',
-      description: 'Open roles building AgentOS, an open-source TypeScript runtime for AI agents.',
+      title,
+      description,
       url,
       siteName: 'AgentOS',
       images: [{ url: '/og-image-v2.png' }],
       type: 'website',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: ['/og-image-v2.png'],
     },
   };
 }
@@ -33,6 +41,19 @@ export default async function CareersPage({ params: { locale } }: Props) {
 
   return (
     <div className="min-h-screen overflow-x-clip bg-[var(--color-background-primary)] pt-[52px] min-[600px]:pt-14 text-[var(--color-text-primary)]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Home', item: canonical(locale, '/') },
+              { '@type': 'ListItem', position: 2, name: 'Careers', item: canonical(locale, '/careers') },
+            ],
+          }).replace(/</g, '\\u003c'),
+        }}
+      />
       {/* Hero */}
       <section className="border-b border-[var(--color-border-primary)] pt-8 pb-10 sm:pt-10 sm:pb-12">
         <div className="mx-auto w-full max-w-[1240px] px-5 sm:px-8">

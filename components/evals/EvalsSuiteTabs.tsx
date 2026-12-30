@@ -180,6 +180,7 @@ const HASH_TO_SUITE = new Map<string, EvalSuiteId>([
   ['memory', 'memory'],
   ['locomo', 'memory'],
   ['personas', 'personas'],
+  ['persona-metrics', 'personas'],
   ['sizing', 'personas'],
   ['metrics', 'personas'],
   ['citations', 'personas'],
@@ -190,7 +191,7 @@ const HASH_TO_SUITE = new Map<string, EvalSuiteId>([
 const SUITE_PRIMARY_HASH: Record<Exclude<EvalSuiteId, 'all'>, string> = {
   guardrail: 'guardrail',
   memory: 'memory',
-  personas: 'receipts',
+  personas: 'personas',
 };
 
 const SUITE_ORDER: EvalSuiteId[] = ['guardrail', 'memory', 'personas', 'all'];

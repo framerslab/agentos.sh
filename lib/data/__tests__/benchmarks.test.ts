@@ -75,6 +75,43 @@ describe('lib/data/benchmarks', () => {
       withoutCheck: 0,
       withCheck: 0,
     });
+
+    // Row 3 verified @framers/agentos@0.27.1 LoCoMo 4-library figures
+    expect(CANONICAL_BENCHMARK_FIGURES.locomoTwoSpeaker.agentos).toMatchObject({
+      correct: 62,
+      loadSeconds: 23.2,
+      costPerQuestionUsd: 0.0053,
+      costPerCorrectUsd: 0.0085,
+      smallerModelCorrect: 54,
+      smallerModelCostPerQuestionUsd: 0.0004,
+    });
+    expect(CANONICAL_BENCHMARK_FIGURES.locomoTwoSpeaker.elizaos).toMatchObject({
+      correct: 60,
+      loadSeconds: 77.7,
+    });
+    expect(CANONICAL_BENCHMARK_FIGURES.locomoTwoSpeaker.mem0).toMatchObject({
+      correct: 44,
+      loadSeconds: 5318.2,
+      loadMinutes: 88.6,
+    });
+    expect(CANONICAL_BENCHMARK_FIGURES.locomoTwoSpeaker.mastra).toMatchObject({
+      correct: 43,
+      loadSeconds: 613.5,
+      loadMinutes: 10.2,
+    });
+
+    const locomoRow = COMPARISON_CHART_ROWS.find((r) => r.id === 'two-speaker-locomo');
+    expect(locomoRow?.leaderTone).toBe('good');
+    expect(locomoRow?.primaryBars?.[0]).toMatchObject({
+      library: 'AgentOS',
+      value: 62,
+      tone: 'self',
+    });
+    expect(locomoRow?.primaryBars?.[1]).toMatchObject({
+      library: 'ElizaOS',
+      value: 60,
+      tone: 'peer',
+    });
   });
 
   it('lists self-reported LongMemEval-S peer scores above AgentOS 87.8% at full visibility', () => {

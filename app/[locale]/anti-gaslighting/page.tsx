@@ -1572,21 +1572,30 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
                 <ExternalLink className="h-3.5 w-3.5 text-[var(--color-text-link)]" aria-hidden="true" />
               </a>
               <a
-                href="https://github.com/framerslab/agentos-bench/tree/master/src/benchmarks/writeback"
+                href="https://github.com/framerslab/agentos-bench/tree/master/src/benchmarks/guardrails"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-background-primary)] px-3 py-1.5 font-mono text-[13px] font-semibold text-[var(--color-text-secondary)] hover:border-[var(--color-accent-primary)] hover:text-[var(--color-text-primary)]"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-background-primary)] px-3 py-1.5 font-mono text-[14px] font-semibold text-[var(--color-text-secondary)] hover:border-[var(--color-accent-primary)] hover:text-[var(--color-text-primary)]"
               >
-                <span>src/benchmarks/writeback</span>
+                <span>src/benchmarks/guardrails</span>
                 <ExternalLink className="h-3.5 w-3.5 text-[var(--color-text-link)]" aria-hidden="true" />
               </a>
               <a
-                href="https://github.com/framerslab/agentos-bench/tree/master/src/benchmarks/selectivity"
+                href="https://github.com/framerslab/agentos-bench/tree/master/src/benchmarks/guardrails/writeback"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-background-primary)] px-3 py-1.5 font-mono text-[13px] font-semibold text-[var(--color-text-secondary)] hover:border-[var(--color-accent-primary)] hover:text-[var(--color-text-primary)]"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-background-primary)] px-3 py-1.5 font-mono text-[14px] font-semibold text-[var(--color-text-secondary)] hover:border-[var(--color-accent-primary)] hover:text-[var(--color-text-primary)]"
               >
-                <span>src/benchmarks/selectivity</span>
+                <span>src/benchmarks/guardrails/writeback</span>
+                <ExternalLink className="h-3.5 w-3.5 text-[var(--color-text-link)]" aria-hidden="true" />
+              </a>
+              <a
+                href="https://github.com/framerslab/agentos-bench/tree/master/src/benchmarks/guardrails/selectivity"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--color-border-subtle)] bg-[var(--color-background-primary)] px-3 py-1.5 font-mono text-[14px] font-semibold text-[var(--color-text-secondary)] hover:border-[var(--color-accent-primary)] hover:text-[var(--color-text-primary)]"
+              >
+                <span>src/benchmarks/guardrails/selectivity</span>
                 <ExternalLink className="h-3.5 w-3.5 text-[var(--color-text-link)]" aria-hidden="true" />
               </a>
             </div>

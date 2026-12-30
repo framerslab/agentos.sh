@@ -18,6 +18,7 @@ import { hreflangAlternates } from '@/lib/seo/hreflang';
 import { CrossLibraryLiftsBanner } from '@/components/anti-gaslighting/CrossLibraryLiftsBanner';
 import { EvalsHeroScoreboard } from '@/components/evals/EvalsHeroScoreboard';
 import { MultiAxisComparisonChart } from '@/components/evals/MultiAxisComparisonChart';
+import { PersonaMetricsExplorer } from '@/components/evals/PersonaMetricsExplorer';
 import { PAGE_CONTAINER_CLASS } from '@/components/layout/PageShell';
 import { HomeBottomInstallRow } from '@/components/sections/HomeBottomInstallRow';
 import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip';
@@ -508,58 +509,58 @@ const FULL_LME500_ROWS = [
 
 const LOCOMO_VENDOR_ROWS = [
   {
-    id: 'elizaos',
-    systemKey: 'locomoRowElizaSystem',
-    accuracy: '63.0%',
-    cases: '63/100',
-    wilsonCi: '[53.2%, 71.8%]',
-    ingestKey: 'locomoRowElizaIngest',
-    speedCostKey: 'locomoRowElizaSpeedCost',
-    noteKey: 'locomoRowElizaNote',
-    highlight: false,
-  },
-  {
     id: 'agentos-4o',
     systemKey: 'locomoRowAgentosSystem',
-    accuracy: '56.0%',
-    cases: '56/100',
-    wilsonCi: '[46.2%, 65.3%]',
+    accuracy: '62.0%',
+    cases: '62/100',
+    wilsonCi: '[52.2%, 70.9%]',
     ingestKey: 'locomoRowAgentosIngest',
     speedCostKey: 'locomoRowAgentosSpeedCost',
     noteKey: 'locomoRowAgentosNote',
     highlight: true,
   },
   {
+    id: 'elizaos',
+    systemKey: 'locomoRowElizaSystem',
+    accuracy: '60.0%',
+    cases: '60/100',
+    wilsonCi: '[50.2%, 69.1%]',
+    ingestKey: 'locomoRowElizaIngest',
+    speedCostKey: 'locomoRowElizaSpeedCost',
+    noteKey: 'locomoRowElizaNote',
+    highlight: false,
+  },
+  {
     id: 'agentos-mini',
     systemKey: 'locomoRowAgentosMiniSystem',
-    accuracy: '46.0%',
-    cases: '46/100',
-    wilsonCi: '[36.6%, 55.7%]',
+    accuracy: '54.0%',
+    cases: '54/100',
+    wilsonCi: '[44.3%, 63.4%]',
     ingestKey: 'locomoRowAgentosMiniIngest',
     speedCostKey: 'locomoRowAgentosMiniSpeedCost',
     noteKey: 'locomoRowAgentosMiniNote',
     highlight: true,
   },
   {
-    id: 'mastra',
-    systemKey: 'locomoRowMastraSystem',
-    accuracy: '45.0%',
-    cases: '45/100',
-    wilsonCi: '[35.6%, 54.8%]',
-    ingestKey: 'locomoRowMastraIngest',
-    speedCostKey: 'locomoRowMastraSpeedCost',
-    noteKey: 'locomoRowMastraNote',
-    highlight: false,
-  },
-  {
     id: 'mem0',
     systemKey: 'locomoRowMem0System',
-    accuracy: '45.0%',
-    cases: '45/100',
-    wilsonCi: '[35.6%, 54.8%]',
+    accuracy: '44.0%',
+    cases: '44/100',
+    wilsonCi: '[34.7%, 53.8%]',
     ingestKey: 'locomoRowMem0Ingest',
     speedCostKey: 'locomoRowMem0SpeedCost',
     noteKey: 'locomoRowMem0Note',
+    highlight: false,
+  },
+  {
+    id: 'mastra',
+    systemKey: 'locomoRowMastraSystem',
+    accuracy: '43.0%',
+    cases: '43/100',
+    wilsonCi: '[33.7%, 52.8%]',
+    ingestKey: 'locomoRowMastraIngest',
+    speedCostKey: 'locomoRowMastraSpeedCost',
+    noteKey: 'locomoRowMastraNote',
     highlight: false,
   },
   {
@@ -850,7 +851,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
         inLanguage: locale,
         image: 'https://agentos.sh/og-image-v2.png',
         datePublished: '2026-12-13',
-        dateModified: '2026-12-28',
+        dateModified: '2026-12-29',
         author: {
           '@type': 'Organization',
           '@id': 'https://frame.dev/#organization',
@@ -1548,7 +1549,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                 </tbody>
               </table>
             </HorizontalScrollStrip>
-            <div className="mt-3 flex flex-wrap items-center gap-3 text-[14px]">
+            <div className="mt-3 flex flex-wrap items-center gap-4 text-[14px]">
               <a
                 href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/false-premise-selectivity-64.json"
                 target="_blank"
@@ -1556,6 +1557,15 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                 className="inline-flex items-center gap-1.5 font-mono font-semibold text-[var(--color-text-link)] hover:underline"
               >
                 <span>false-premise-selectivity-64.json</span>
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+              <a
+                href="https://github.com/framerslab/agentos-bench/tree/master/src/benchmarks/guardrails/selectivity"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 font-mono font-semibold text-[var(--color-text-secondary)] hover:text-[var(--color-text-link)] hover:underline"
+              >
+                <span>src/benchmarks/guardrails/selectivity</span>
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             </div>
@@ -1644,6 +1654,15 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                 className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/35 bg-emerald-500/10 px-2.5 py-1 font-mono font-semibold text-emerald-700 dark:text-emerald-300 hover:brightness-110"
               >
                 <span>cross-library-premise-guard.json</span>
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+              <a
+                href="https://github.com/framerslab/agentos-bench/tree/master/src/benchmarks/guardrails/writeback"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 font-mono font-semibold text-[var(--color-text-secondary)] hover:text-[var(--color-text-link)] hover:underline"
+              >
+                <span>src/benchmarks/guardrails/writeback</span>
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
               <a
@@ -1977,7 +1996,16 @@ export default async function EvalsPage({ params: { locale } }: Props) {
 
   const personasPanel = (
     <>
-      {/* Personas Suite Section 1 (#sizing forwards to /gmi/#sizing per DECISIONS.md 5.4) */}
+      {/* Personas Suite Section 1: 5-Metric Multi-Session Persona Continuity Explorer */}
+      <PersonaMetricsExplorer
+        heading={t('personaExplorerHeading')}
+        intro={t('personaExplorerIntro')}
+        harnessLabel={t('personaHarnessLink')}
+        fixtureLabel={t('personaFixtureLink')}
+        tablistAriaLabel={t('personaTablistAria')}
+      />
+
+      {/* Personas Suite Section 2 (#sizing forwards to /gmi/#sizing per DECISIONS.md 5.4) */}
       <section
         id="sizing"
         className="scroll-mt-32 border-b border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] py-10"
@@ -2221,7 +2249,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                 {t('heroRerunDisclosure')}
               </p>
 
-              <p className="m-0 mt-3 text-[14px] font-medium text-[var(--color-text-muted)]">
+              <p className="m-0 mt-3 text-[14px] font-medium text-[var(--color-text-secondary)]">
                 {t('heroTrustLine')}
               </p>
             </div>

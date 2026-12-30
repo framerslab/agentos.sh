@@ -1,6 +1,12 @@
+import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
-import { defaultLocale } from '../../../i18n';
+
+export const metadata: Metadata = {
+  title: 'Terms of Use | AgentOS',
+  robots: { index: false, follow: true },
+  alternates: { canonical: 'https://agentos.sh/legal/terms/' },
+};
 
 export default function TermsRootPage() {
-  redirect(`/${defaultLocale}/legal/terms`);
+  redirect('/legal/terms/');
 }

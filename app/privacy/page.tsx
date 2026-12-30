@@ -1,6 +1,12 @@
+import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
-import { defaultLocale } from '../../i18n';
+
+export const metadata: Metadata = {
+  title: 'Privacy Guidance | AgentOS',
+  robots: { index: false, follow: true },
+  alternates: { canonical: 'https://agentos.sh/legal/privacy/' },
+};
 
 export default function PrivacyShortcutPage() {
-  redirect(`/${defaultLocale}/legal/privacy`);
+  redirect('/legal/privacy/');
 }

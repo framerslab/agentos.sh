@@ -57,7 +57,7 @@ body {
 
 /* Typography critical styles */
 h1 {
-  font-family: var(--font-grotesk);
+  font-family: var(--font-inter), 'Inter', system-ui, -apple-system, sans-serif;
   font-size: clamp(2rem, 5vw, 3.75rem);
   font-weight: 700;
   line-height: 1.1;

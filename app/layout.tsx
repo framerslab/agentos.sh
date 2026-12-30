@@ -5,17 +5,24 @@ import './globals.css';
 import { defaultLocale } from '../i18n';
 import DiagramZoom from '../components/DiagramZoom';
 
-// `display: 'optional'` swaps fonts only on a fast first connection
-// (within ~100ms). Slower connections render the fallback for the
-// session, which avoids the layout shift caused by `swap` (Lighthouse
-// called body-class swap out as ~0.29 CLS — the single biggest CLS
-// contributor on the hero). next/font's auto adjustFontFallback also
-// generates a metric-matched fallback so glyph widths stay close.
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'optional' });
+// `display: 'optional'` caused pages to render in system fallback on one load
+// and `Inter` on the next load whenever first-paint exceeded 100ms.
+// `display: 'swap'` paired with `preload: true` and Next.js's metric-matched
+// `adjustFontFallback: true` guarantees `Inter` and `JetBrains Mono` on 100%
+// of loads while keeping CLS ~0.000.
+const inter = Inter({
+  subsets: ['latin'],
+  variable: '--font-inter',
+  display: 'swap',
+  preload: true,
+  adjustFontFallback: true,
+});
 const jetbrainsMono = JetBrains_Mono({
   subsets: ['latin'],
   variable: '--font-jetbrains-mono',
-  display: 'optional',
+  display: 'swap',
+  preload: true,
+  adjustFontFallback: true,
 });
 
 export default function RootLayout({ children }: { children: ReactNode }) {

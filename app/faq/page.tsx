@@ -1,6 +1,12 @@
+import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
-import { defaultLocale } from '../../i18n';
+
+export const metadata: Metadata = {
+  title: 'AgentOS FAQ: Models, Memory, Cost and Licensing',
+  robots: { index: false, follow: true },
+  alternates: { canonical: 'https://agentos.sh/faq/' },
+};
 
 export default function FaqRootPage() {
-  redirect(`/${defaultLocale}/faq`);
+  redirect('/faq/');
 }

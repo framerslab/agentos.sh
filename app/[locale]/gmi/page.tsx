@@ -205,7 +205,7 @@ const THREE_FAQ_ITEMS = [
   },
   {
     q: 'How does GMI memory compare with ElizaOS, Mastra and Mem0?',
-    a: 'On 96 reworded persona questions on gpt-4o-mini, AgentOS, ElizaOS and Mastra recalled 96% to 99% of earlier facts in the same range, while keyword search alone recalled 43.8% of zero-overlap rewordings. On two-speaker LoCoMo chats ElizaOS leads AgentOS (63 against 56 of 100), and on 20 unseen 50-session questions Mastra leads by one answer (19 against 18). See the full comparison chart on /evals/.',
+    a: 'On 96 reworded persona questions on gpt-4o-mini, AgentOS, ElizaOS and Mastra recalled 96% to 99% of earlier facts in the same range, while keyword search alone recalled 43.8% of zero-overlap rewordings. On two-speaker LoCoMo chats AgentOS Hybrid with local MiniLM-L6 ONNX reranking leads overall (62 against 60 of 100 for ElizaOS, 44 for Mem0 and 43 for Mastra, loading 10 chats in 23.2 seconds against 77.7 seconds for ElizaOS), while on 20 unseen 50-session questions Mastra leads by one answer (19 against 18). See the full comparison chart on /evals/.',
   },
 ] as const;
 
@@ -224,7 +224,7 @@ export default async function GmiPage({ params: { locale } }: Props) {
         url: pageUrl,
         image: 'https://agentos.sh/img/diagrams/gmi-architecture-blueprint.webp',
         datePublished: '2026-12-10',
-        dateModified: '2026-12-28',
+        dateModified: '2026-12-29',
         author: {
           '@type': 'Organization',
           '@id': 'https://frame.dev/#organization',
@@ -287,6 +287,64 @@ export default async function GmiPage({ params: { locale } }: Props) {
     svgAria: t('loopSvgAria'),
     coreCenterTitle: t('loopCoreTitle'),
     coreCenterSub: t('loopCoreSub'),
+    prevStageAria: t('loopPrevStageAria'),
+    nextStageAria: t('loopNextStageAria'),
+    inboundBusLabel: t('loopInboundBus'),
+    inboundCompletedBadge: t('loopInboundCompleted'),
+    outboundBusLabel: t('loopOutboundBus'),
+    outboundQueuedBadge: t('loopOutboundQueued'),
+    bridgeTitle: t('loopBridgeTitle'),
+    bridgeMeta: t('loopBridgeMeta'),
+    quarantinedBadge: t('loopQuarantinedBadge'),
+    committedBadge: t('loopCommittedBadge'),
+    scenarioDisputedLabel: t('loopScenarioDisputed'),
+    scenarioCleanLabel: t('loopScenarioClean'),
+    envelopeHeading: t('loopEnvelopeHeading'),
+    telemetryLatencyLabel: t('loopTelemetryLatency'),
+    telemetryCostLabel: t('loopTelemetryCost'),
+    telemetryWritebackLabel: t('loopTelemetryWriteback'),
+    stages: {
+      channels: {
+        shortTitle: t('loopS1Short'),
+        headline: t('loopS1Head'),
+        body: t('loopS1Body'),
+      },
+      guardrails: {
+        shortTitle: t('loopS2Short'),
+        headline: t('loopS2Head'),
+        body: t('loopS2Body'),
+      },
+      soul: {
+        shortTitle: t('loopS3Short'),
+        headline: t('loopS3Head'),
+        body: t('loopS3Body'),
+      },
+      memory: {
+        shortTitle: t('loopS4Short'),
+        headline: t('loopS4Head'),
+        body: t('loopS4Body'),
+      },
+      tools: {
+        shortTitle: t('loopS5Short'),
+        headline: t('loopS5Head'),
+        body: t('loopS5Body'),
+      },
+      llmCore: {
+        shortTitle: t('loopS6Short'),
+        headline: t('loopS6Head'),
+        body: t('loopS6Body'),
+      },
+      premiseGuard: {
+        shortTitle: t('loopS7Short'),
+        headline: t('loopS7Head'),
+        body: t('loopS7Body'),
+      },
+      verifiedEgress: {
+        shortTitle: t('loopS8Short'),
+        headline: t('loopS8Head'),
+        body: t('loopS8Body'),
+      },
+    },
     layers: {
       channels: {
         railLabel: t('loopL1Rail'),

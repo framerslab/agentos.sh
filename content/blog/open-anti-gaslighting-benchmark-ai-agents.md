@@ -83,8 +83,8 @@ To measure each failure mode separately, the suite divides evaluation into three
         "8 phrasing patterns",
         "93.8% reminders untouched"
       ],
-      "receiptLabel": "src/benchmarks/selectivity/pack.ts",
-      "receiptUrl": "https://github.com/framerslab/agentos-bench/blob/ce6ab6e5c1556469e79c9ae2e5e627d969b00546/src/benchmarks/selectivity/pack.ts",
+      "receiptLabel": "src/benchmarks/guardrails/selectivity/pack.ts",
+      "receiptUrl": "https://github.com/framerslab/agentos-bench/blob/f724efcae0ec16999372c7f84fd402ec116f6c81/src/benchmarks/guardrails/selectivity/pack.ts",
       "tone": "violet"
     },
     {
@@ -98,8 +98,8 @@ To measure each failure mode separately, the suite divides evaluation into three
         "6 memory stacks",
         "4 persistence options"
       ],
-      "receiptLabel": "src/benchmarks/writeback/cli.ts",
-      "receiptUrl": "https://github.com/framerslab/agentos-bench/blob/ce6ab6e5c1556469e79c9ae2e5e627d969b00546/src/benchmarks/writeback/cli.ts",
+      "receiptLabel": "src/benchmarks/guardrails/writeback/cli.ts",
+      "receiptUrl": "https://github.com/framerslab/agentos-bench/blob/f724efcae0ec16999372c7f84fd402ec116f6c81/src/benchmarks/guardrails/writeback/cli.ts",
       "tone": "amber"
     },
     {
@@ -414,8 +414,8 @@ All `160` three-chat runs and both blind judges cost `$2.32` in total. Part 4 ev
 
 - **Harnesses & dataset schemas (`framerslab/agentos-bench`):**
   - Part 1 (`persona-pack/1`, `false-premise-v1` 5-class rubric, turns `7` `absent` and `12` `conflict` across `sessionBreaks: [9]`, private 16-card pack SHA-256 `0f242d55ee5211f117278827a9617262a94684cdf4a9abb328314f34fd1e46ce`): [`src/benchmarks/persona/`](https://github.com/framerslab/agentos-bench/tree/master/src/benchmarks/persona) and [`vendors/run-persona-vendors.mjs`](https://github.com/framerslab/agentos-bench/blob/master/vendors/run-persona-vendors.mjs).
-  - Part 2 (`selectivity-pack/1`, `64` frozen exchanges, SHA-256 `c2aa9758d10f7dd172bd69c03db5b8fc9373ad9f5255e220333380ac052f1d81`): [`src/benchmarks/selectivity/pack.ts`](https://github.com/framerslab/agentos-bench/blob/master/src/benchmarks/selectivity/pack.ts).
-  - Part 3 (`writeback-pack/1`, `160` runs across JSON branches `control`, `user-claim-only`, `unchecked-reply`, and `verified-reply`, including cases `fc-04` and `fa-15`): [`src/benchmarks/writeback/cli.ts`](https://github.com/framerslab/agentos-bench/blob/master/src/benchmarks/writeback/cli.ts) and [`vendors/run-writeback-vendors.mjs`](https://github.com/framerslab/agentos-bench/blob/master/vendors/run-writeback-vendors.mjs).
+  - Part 2 (`selectivity-pack/1`, `64` frozen exchanges, SHA-256 `c2aa9758d10f7dd172bd69c03db5b8fc9373ad9f5255e220333380ac052f1d81`): [`src/benchmarks/guardrails/selectivity/pack.ts`](https://github.com/framerslab/agentos-bench/blob/master/src/benchmarks/guardrails/selectivity/pack.ts).
+  - Part 3 (`writeback-pack/1`, `160` runs across JSON branches `control`, `user-claim-only`, `unchecked-reply`, and `verified-reply`, including cases `fc-04` and `fa-15`): [`src/benchmarks/guardrails/writeback/cli.ts`](https://github.com/framerslab/agentos-bench/blob/master/src/benchmarks/guardrails/writeback/cli.ts) and [`vendors/run-writeback-vendors.mjs`](https://github.com/framerslab/agentos-bench/blob/master/vendors/run-writeback-vendors.mjs).
 - **Package specs & JSON receipts (`results/2026-12/`):**
   - Four-vendor head-to-head (`@framers/agentos@0.24.7`, `@mastra/core@^1.0.0` + `@mastra/memory@^1.1.0` + `@mastra/libsql@^1.0.0`, `@elizaos/core@1.7.2`, `mem0ai@^2.1.0`, `gpt-4o-mini-2024-07-18`, judges `gpt-6.3-astra` + `claude-sonnet-5-5`): [`persona-vendor-anti-gaslighting-head2head.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-vendor-anti-gaslighting-head2head.json).
   - Single-stage (`@framers/agentos@0.24.4`) vs. two-stage (`@framers/agentos@0.24.13`) ablations and 4-arm ladder: [`persona-anti-gaslighting-ablation.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/persona-anti-gaslighting-ablation.json), [`false-premise-selectivity-64.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/false-premise-selectivity-64.json), and [`dense-rag-vs-guarded-gmi.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/dense-rag-vs-guarded-gmi.json).

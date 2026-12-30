@@ -89,8 +89,17 @@ export function EvalsHeroScoreboard({ labels }: EvalsHeroScoreboardProps) {
   const r2Lead = row2?.primaryBars?.find((b) => b.tone === 'peer-lead') ?? row2?.primaryBars?.[0];
   const r2Self = row2?.primaryBars?.find((b) => b.tone === 'self');
 
-  const r3Lead = row3?.primaryBars?.find((b) => b.tone === 'peer-lead') ?? row3?.primaryBars?.[0];
   const r3Self = row3?.primaryBars?.find((b) => b.tone === 'self');
+  const r3Peer = row3?.primaryBars?.find((b) => b.tone !== 'self');
+  const r3SelfTime = row3?.secondaryBars?.find((b) => b.tone === 'self');
+  const r3PeerTime = row3?.secondaryBars?.find((b) => b.library === r3Peer?.library);
+  const r3SpeedRatio =
+    r3SelfTime &&
+    r3PeerTime &&
+    r3SelfTime.value > 0 &&
+    r3PeerTime.value > r3SelfTime.value
+      ? (r3PeerTime.value / r3SelfTime.value).toFixed(1)
+      : null;
 
   const r4Wrapped = row4?.pairedBars?.find((b) => b.tone !== 'self');
   const r4Self = row4?.pairedBars?.find((b) => b.tone === 'self');
@@ -170,23 +179,30 @@ export function EvalsHeroScoreboard({ labels }: EvalsHeroScoreboardProps) {
       title: labels.suite3Label,
       receiptUrl: row3?.receiptUrl ?? '#competitors',
       bars: [
-        ...(r3Lead
-          ? [
-              {
-                label: r3Lead.library,
-                pct: r3Lead.pct,
-                valueText: `${r3Lead.value}/${r3Lead.max}`,
-                tone: 'lead' as const,
-              },
-            ]
-          : []),
         ...(r3Self
           ? [
               {
                 label: r3Self.library,
                 pct: r3Self.pct,
-                valueText: `${r3Self.value}/${r3Self.max}`,
+                valueText: r3SelfTime
+                  ? `${r3Self.value}/${r3Self.max} · ${r3SelfTime.value.toFixed(1)}s`
+                  : `${r3Self.value}/${r3Self.max}`,
                 tone: 'self' as const,
+                badge: r3SpeedRatio
+                  ? applyTokens(labels.fasterBadgeTemplate, { RATIO: r3SpeedRatio })
+                  : undefined,
+              },
+            ]
+          : []),
+        ...(r3Peer
+          ? [
+              {
+                label: r3Peer.library,
+                pct: r3Peer.pct,
+                valueText: r3PeerTime
+                  ? `${r3Peer.value}/${r3Peer.max} · ${r3PeerTime.value.toFixed(1)}s`
+                  : `${r3Peer.value}/${r3Peer.max}`,
+                tone: (r3Peer.tone === 'peer-lead' ? 'lead' : 'peer') as ScoreboardTone,
               },
             ]
           : []),
