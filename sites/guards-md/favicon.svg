@@ -1,12 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <style>
-    .tile { fill: #111111; }
-    .mark { fill: #ffffff; }
-    @media (prefers-color-scheme: dark) {
-      .tile { fill: #ededed; }
-      .mark { fill: #0c0c0c; }
-    }
+    .tile { fill: #15854E; }
+    @media (prefers-color-scheme: dark) { .tile { fill: #179356; } }
   </style>
-  <rect class="tile" width="16" height="16" rx="2.5" fill="#111111" />
-  <path class="mark" fill="#ffffff" d="M2 2h8v2H4v6H2V2ZM12 6h2v8H6v-2h6V6ZM6 6h4v4H6V6Z" />
+  <rect class="tile" width="64" height="64" rx="12"/>
+  <path fill="#FFFFFF" d="M10 10h25v8H18v17h-8V10Zm36 19h8v25H29v-8h17V29Zm-19-2h10v10H27V27Z"/>
 </svg>

@@ -33,6 +33,8 @@ const GO_VANITY_HTML = `<!doctype html>
 <head>
   <meta charset="utf-8" />
   <title>guards.md Go module</title>
+  <meta name="robots" content="noindex" />
+  <link rel="canonical" href="https://www.guards.md/" />
   <meta name="go-import" content="guards.md git https://github.com/framerslab/guards.md" />
   <meta name="go-source" content="guards.md https://github.com/framerslab/guards.md https://github.com/framerslab/guards.md/tree/main{/dir} https://github.com/framerslab/guards.md/blob/main{/dir}/{file}#L{line}" />
 </head>
@@ -700,6 +702,7 @@ export default {
           'Content-Type': 'text/html; charset=utf-8',
           'Cache-Control': 'public, max-age=300',
           'X-Content-Type-Options': 'nosniff',
+          'X-Robots-Tag': 'noindex',
         },
       });
     }

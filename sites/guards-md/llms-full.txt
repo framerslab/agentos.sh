@@ -13,20 +13,43 @@
 ## 2. Bootstrap & Runtime Packages (Zero Dependencies, Apache-2.0)
 
 ```bash
-# Node.js >= 18 zero-install repository bootstrap (writes GUARDS.md and updates early AGENTS.md fence)
+# Node.js >= 18 zero-install repository bootstrap (both guards-md and guards.md package names resolve)
 npm create guards
 npx guards-md init --hooks
+npx guards.md init --hooks
 pnpm create guards
 bun create guards
 
-# Python >= 3.9 zero-install uvx bootstrap or standard-library pip install (0 pip dependencies)
+# Homebrew native static Rust CLI & MCP binaries (macOS Apple Silicon & Linux x86_64)
+brew install framerslab/tap/guards-md
+# Dotted formula alias also available: brew install framerslab/tap/guards.md
+
+# Python >= 3.9 zero-install uvx bootstrap or standard-library pip install (0 pip dependencies; PEP 503 normalizes guards-md and guards.md)
 uvx guards-md init
 pip install guards-md
+pip install guards.md
 
 # Go >= 1.22 zero-install bootstrap, root module, and CLI (0 external dependencies; linear-time RE2)
 go run guards.md/cmd/guards-md@latest init
+go run guards.md/cmd/guards.md@latest init
 go get guards.md@v1.3.1
 go install guards.md/cmd/guards-md@v1.3.1
+
+# Ruby >= 3.1 zero-dependency standard-library gem and CLI on RubyGems (guards-md and guards.md)
+gem install guards-md
+gem install guards.md
+guards-md verify-conformance
+
+# .NET 8 / C# zero-dependency RegexOptions.NonBacktracking NuGet package (Guards.Md and guards-md)
+dotnet add package Guards.Md --version 1.3.1
+dotnet add package guards-md --version 1.3.1
+
+# PHP >= 8.1 runtime in packages/guards-php
+php packages/guards-php/test_guards.php
+
+# GHCR OCI container images (hyphenated and dotted tags)
+docker run --rm ghcr.io/framerslab/guards-md:1.3.1 verify-conformance
+docker run --rm -i ghcr.io/framerslab/mcp-guards:1.3.1
 
 # Rust >= 1.74 workspace (guards library, guards-md CLI, and native mcp-guards stdio firewall; regex-lite only)
 cargo add --git https://github.com/framerslab/guards.md --tag v1.3.1 guards
@@ -139,7 +162,7 @@ Never print a value from a denied path.
 - Normative 1.0 Specification: https://www.guards.md/spec/
 - Engineering FAQ: https://www.guards.md/faq/
 - Governance & Conformance Process: https://www.guards.md/about/
-- Approved Open-Source Catalog JSON (`17` packages + `7` complementary tools): https://www.guards.md/catalog.json
+- Approved Open-Source Catalog JSON (`17` catalog packages: `10` core catalog runtime entries + `7` optional plugins, plus `7` complementary tools; repository also ships conformant Ruby 3.1+, .NET 8 / C#, PHP 8.1+, Homebrew, and GHCR container packages): https://www.guards.md/catalog.json
 - OpenAPI 3.1 Specification (`/api/v1/*` + `/mcp`): https://www.guards.md/openapi.json
 - Stateless Streamable-HTTP MCP Endpoint: https://mcp.guards.md/mcp
 - Policy JSON Schema: https://www.guards.md/schemas/guards-md-v1.schema.json

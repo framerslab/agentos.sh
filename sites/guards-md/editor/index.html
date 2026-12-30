@@ -8,25 +8,27 @@
   <link rel="canonical" href="https://www.guards.md/editor/" />
   <link rel="alternate" hreflang="en" href="https://www.guards.md/editor/" />
   <link rel="alternate" hreflang="x-default" href="https://www.guards.md/editor/" />
-  <meta name="theme-color" content="#060907" />
+  <meta name="theme-color" content="#050706" />
   <meta property="og:title" content="GUARDS.md Policy Editor, Configurator &amp; Split-Stream Validator" />
   <meta property="og:description" content="Browser-local GUARDS.md 1.0 workbench: Starter templates, visual boundary and 36-detector configurator, BYOG custom-detectors.json builder, offline prompt compiler, and split-stream validator." />
   <meta name="twitter:title" content="GUARDS.md Policy Editor, Configurator &amp; Split-Stream Validator" />
   <meta name="twitter:description" content="Browser-local GUARDS.md 1.0 workbench: Starter templates, visual boundary and 36-detector configurator, BYOG custom-detectors.json builder, offline prompt compiler, and split-stream validator." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.guards.md/editor/" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261229c" />
-  <link rel="icon" href="/favicon.ico?v=20261229c" sizes="48x48" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=20261229c" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261229c" />
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
   <meta property="og:site_name" content="GUARDS.md" />
   <meta property="og:image" content="https://www.guards.md/og-image.png?v=20261229c" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://www.guards.md/og-image.png?v=20261229c" />
-  <script src="/theme-init.js?v=20261229c"></script>
-  <link rel="stylesheet" href="/styles.css?v=20261229c" />
+  <script src="/theme-init.js?v=20261230a"></script>
+  <link rel="stylesheet" href="/styles.css?v=20261230a" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -120,7 +122,7 @@
         </div>
 
         <form id="wb-compiler-form" class="wb-compiler-bar" autocomplete="off">
-          <label class="wb-prompt-label" for="wb-prompt-input">PROMPT&gt;</label>
+          <label class="wb-prompt-label" for="wb-prompt-input"><span aria-hidden="true">&gt;</span><span class="visually-hidden">Prompt to policy</span></label>
           <input
             id="wb-prompt-input"
             class="wb-prompt-input"
@@ -137,10 +139,10 @@
         <div class="tab-carousel" data-wb-carousel>
           <button type="button" class="nav-arrow" data-wb-prev aria-label="Scroll workbench tabs left">‹</button>
           <div id="wb-tablist" class="tab-strip" role="tablist" aria-label="Policy workbench views">
-            <button type="button" id="wb-tab-templates" class="u-tab" role="tab" data-wb-tab="templates" aria-selected="false" aria-controls="wb-panel-templates" tabindex="-1">01 Templates</button>
-            <button type="button" id="wb-tab-config" class="u-tab" role="tab" data-wb-tab="config" aria-selected="true" aria-controls="wb-panel-config" tabindex="0">02 Config</button>
-            <button type="button" id="wb-tab-source" class="u-tab" role="tab" data-wb-tab="source" aria-selected="false" aria-controls="wb-panel-source" tabindex="-1">03 Editor</button>
-            <button type="button" id="wb-tab-validate" class="u-tab" role="tab" data-wb-tab="validate" aria-selected="false" aria-controls="wb-panel-validate" tabindex="-1">04 Validator &amp; Stream Test</button>
+            <button type="button" id="wb-tab-templates" class="u-tab" role="tab" data-wb-tab="templates" aria-selected="false" aria-controls="wb-panel-templates" tabindex="-1">Templates</button>
+            <button type="button" id="wb-tab-config" class="u-tab" role="tab" data-wb-tab="config" aria-selected="true" aria-controls="wb-panel-config" tabindex="0">Config</button>
+            <button type="button" id="wb-tab-source" class="u-tab" role="tab" data-wb-tab="source" aria-selected="false" aria-controls="wb-panel-source" tabindex="-1">Editor</button>
+            <button type="button" id="wb-tab-validate" class="u-tab" role="tab" data-wb-tab="validate" aria-selected="false" aria-controls="wb-panel-validate" tabindex="-1">Validator &amp; Stream Test</button>
           </div>
           <button type="button" class="nav-arrow" data-wb-next aria-label="Scroll workbench tabs right">›</button>
         </div>
@@ -159,7 +161,7 @@
             Choose what host code enforces before your agent reads prompts, calls tools, streams output, or writes durable memory.
           </p>
           <p id="wb-config-lock-banner" class="error-line" role="alert" hidden>
-            Fix the YAML error in 03 Editor or load a template to use Config again.
+            Fix the YAML error in Editor or load a template to use Config again.
           </p>
           <div class="wb-split">
             <div id="wb-config-controls" class="wb-controls-pane">
@@ -406,7 +408,7 @@
           </div>
 
           <div class="wb-path-tester">
-            <label class="wb-prompt-label" for="val-path-input">TEST PATH&gt;</label>
+            <label class="wb-prompt-label" for="val-path-input">Test path</label>
             <input id="val-path-input" class="wb-prompt-input" type="text" spellcheck="false" autocomplete="off" value="packages/api/.env.production" />
             <span id="val-path-result" class="mono-cell deny-word">[DENIED: GUARDS_DENY_PATH]</span>
           </div>
@@ -450,11 +452,11 @@
   <footer class="site-footer">
     <div class="wrap footer-rows">
       <nav class="footer-links" aria-label="Specification files and references">
-        <a href="/">Overview</a>
+        <a href="/">GUARDS.md overview</a>
         <a href="/spec/">Spec</a>
         <a href="/editor/">Editor</a>
         <a href="/self-host/">Self-Host</a>
-        <a href="/GUARDS.md">GUARDS.md</a>
+        <a href="/GUARDS.md">Raw policy file</a>
         <a href="/AGENTS.md">AGENTS.md</a>
         <a href="/schemas/guards-md-v1.schema.json">Schema</a>
         <a href="/schemas/custom-detectors-v1.schema.json">BYOG Schema</a>
@@ -476,6 +478,6 @@
     </div>
   </footer>
 
-  <script type="module" src="/editor/editor.js?v=20261229c"></script>
+  <script type="module" src="/editor/editor.js?v=20261230a"></script>
 </body>
 </html>
