@@ -112,56 +112,55 @@
           <p class="blog-meta">2026-12-30 · Framers Lab Engineering</p>
           <h1>GUARDS.md, AGENTS.md, and llms.txt: Which repository file does what</h1>
           <div class="blog-install-bar">
-            <strong>Bootstrap in one command ($0, &lt; 0.2 ms local path &amp; stream evaluation, zero network calls):</strong>
+            <strong>Maintainers can choose one setup command (it may download a package):</strong>
             <code>npm create guards</code> · <code>uvx guards-md init</code> · <code>go run guards.md/cmd/guards-md@latest init</code>
           </div>
           <p class="prose">
-            Teams adopting coding agents and AI documentation indexes often end up with three
-            plain-text files near the root of a repository: <code>llms.txt</code>,
-            <code>AGENTS.md</code>, and <code>GUARDS.md</code>. Each file serves a distinct reader
-            and runs at a different point in the stack.
+            We publish links to our documentation in <code>llms.txt</code> and
+            give coding agents project instructions in <code>AGENTS.md</code>.
+            Our host reads the YAML header in <code>GUARDS.md</code> to decide
+            which checks to run.
           </p>
         </div>
       </section>
 
       <section class="doc-section">
         <div class="wrap">
-          <h2>Three readers, three execution layers</h2>
+          <h2>Who reads each file?</h2>
           <p class="prose">
-            Suppose a developer opens a monorepo in a coding agent to debug a webhook handler while
-            an external search indexer crawls the public documentation site. The crawler needs a
-            map of public pages, the coding agent needs build and style conventions in its prompt,
-            and the host process needs hard rules that block <code>.env.production</code> reads and
-            scrub leaked tokens even when prompt context is full or overridden.
+            A developer asks a coding agent to debug a webhook in a monorepo.
+            The agent needs the project's build instructions. The host must block
+            reads of <code>.env.production</code> and redact detected credentials.
+            A crawler visiting the public site needs links to the documentation.
           </p>
-          <div class="table-scroll" role="region" aria-label="Comparison of llms.txt, AGENTS.md, and GUARDS.md" tabindex="0">
+          <div class="table-scroll" role="region" aria-label="Comparison of llms.txt, AGENTS.md, and GUARDS.md">
             <table class="ruled-table">
               <thead>
                 <tr>
                   <th scope="col">File</th>
                   <th scope="col">Primary reader</th>
-                  <th scope="col">Where it runs</th>
-                  <th scope="col">What happens when violated</th>
+                  <th scope="col">How the reader uses it</th>
+                  <th scope="col">What it can enforce</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
                   <td class="mono-cell">llms.txt</td>
                   <td>External crawlers and doc retrievers</td>
-                  <td>HTTP GET on the public docs domain</td>
-                  <td>Advisory index only; does not gate local files or runtime calls.</td>
+                  <td>Fetch the index from the documentation site.</td>
+                  <td>The index lists public links and grants no file access.</td>
                 </tr>
                 <tr>
                   <td class="mono-cell">AGENTS.md</td>
-                  <td>Coding-agent model prompt</td>
-                  <td>Loaded into LLM context window at session start</td>
-                  <td>Model attempts to follow instructions, though long context or tool output can dilute prose rules.</td>
+                  <td>Coding agents</td>
+                  <td>Include repository instructions in the model's context.</td>
+                  <td>The instructions are advisory. The host controls tool access.</td>
                 </tr>
                 <tr>
                   <td class="mono-cell"><strong>GUARDS.md</strong></td>
                   <td>Host SDKs, agent hooks, MCP proxy, and CI</td>
-                  <td>Deterministic parser outside the model (&lt; 0.2 ms locally)</td>
-                  <td>Host blocks the tool call (exit <code>2</code> or JSON denial) or redacts matching tokens before emission.</td>
+                  <td>The host parses the YAML header and runs the configured checks.</td>
+                  <td>Depending on the policy, the host can flag a match, redact data, or block an action.</td>
                 </tr>
               </tbody>
             </table>
@@ -173,21 +172,22 @@
         <div class="wrap">
           <h2>Concrete monorepo layout</h2>
           <p class="prose">
-            In a multi-package repository, <code>llms.txt</code> lives in the public static site
-            directory, <code>AGENTS.md</code> sits at the root (with optional package notes), and
-            <code>GUARDS.md</code> sets a baseline at the root that child directories such as
-            <code>services/payments/GUARDS.md</code> can tighten monotonically:
+            In this example, we publish <code>llms.txt</code> at the documentation
+            site root. We keep <code>AGENTS.md</code> and the main
+            <code>GUARDS.md</code> at the repository root. By default, the payments
+            team can add restrictions in <code>services/payments/GUARDS.md</code>
+            while retaining the parent rules.
           </p>
           <div class="code-frame">
             <div class="code-head">
-              <span>Monorepo file layout with monotonic subfolder tightening</span>
+              <span>Repository layout and additional payments rules</span>
               <button type="button" class="bar-btn" data-copy-target="#note1-layout">Copy</button>
             </div>
             <pre id="note1-layout" class="code-body" tabindex="0"><code>acme-platform/
 ├── AGENTS.md                        # Build commands, test scripts, and early &lt;!-- guards-md:start --&gt; link block
-├── GUARDS.md                        # Root baseline: Presets [secrets, pii], deny_paths [**/.env, **/*.pem]
+├── GUARDS.md                        # Root policy in enforce mode. Presets [secrets, pii], deny_paths ["**/.env", "**/.env.*", "**/*.pem"]
 ├── .guards/
-│   ├── custom-detectors.json        # Optional linear-time BYOG token patterns (e.g. acme_live_*)
+│   ├── custom-detectors.json        # Optional rule for tokens starting with acme_live_
 │   └── deny-paths-hook.mjs          # Installed by `npx guards-md init --hooks` for local PreToolUse checks
 ├── apps/
 │   └── docs/
@@ -198,67 +198,90 @@
         └── GUARDS.md                # Child policy: Adds financial preset and denies **/settlement-*.csv</code></pre>
           </div>
           <p class="prose">
-            When you run <code>npm create guards</code> (or <code>npx guards-md init</code>) in a
-            repository that already contains <code>AGENTS.md</code>, the CLI writes
-            <code>GUARDS.md</code> and inserts a short fenced <code>&lt;!-- guards-md:start --&gt;</code>
-            pointer near the top of <code>AGENTS.md</code> so the coding agent sees the active
-            limits before spending a tool turn hitting a blocked path. Passing
-            <code>--no-link-agents-md</code> leaves <code>AGENTS.md</code> untouched.
+            When a maintainer runs <code>npm create guards</code> or
+            <code>npx guards-md init</code>, the CLI creates <code>GUARDS.md</code>
+            if it is missing. If <code>AGENTS.md</code> exists, the CLI inserts or
+            updates a section near the top that links to the policy. Use
+            <code>--no-link-agents-md</code> to leave <code>AGENTS.md</code> unchanged.
           </p>
         </div>
       </section>
 
       <section class="doc-section">
         <div class="wrap">
-          <h2>Worked PreToolUse hook input and output</h2>
+          <h2>How a file read gets blocked</h2>
           <p class="prose">
-            Before a coding agent executes a file read or shell command, its host runner pipes a
-            JSON payload describing the pending tool call to the configured hook process. In the
-            trace below, an agent attempts to read <code>services/payments/.env.production</code>
-            through a relative path, and <code>guards-md gate --json</code> (along with the
-            protocol hook for Cursor, Gemini CLI, or Copilot) returns a deterministic denial:
+            An agent requests a read of <code>services/payments/.env.production</code>.
+            Our root policy includes <code>**/.env.*</code> and uses
+            <code>tool_call: block_secrets</code>. The CLI and the installed hook
+            check the same path using different request formats.
+          </p>
+          <p class="prose">
+            From the repository root, pass this JSON to
+            <code>guards-md gate --json</code> on standard input.
           </p>
           <div class="code-frame">
             <div class="code-head">
-              <span>Tool-call input and host hook denial payload</span>
-              <button type="button" class="bar-btn" data-copy-target="#note1-hook">Copy</button>
+              <span>CLI input</span>
+              <button type="button" class="bar-btn" data-copy-target="#note1-gate">Copy CLI input</button>
             </div>
-            <pre id="note1-hook" class="code-body" tabindex="0"><code>// 1. Stdin JSON sent by the coding-agent host before running Read:
-{
+            <pre id="note1-gate" class="code-body" tabindex="0"><code>{"boundary":"tool_call","tool":"Read","path":"services/payments/.env.production"}</code></pre>
+          </div>
+          <p class="prose">The CLI exits with code 1 and writes this response.</p>
+          <pre class="code-body" tabindex="0"><code>{
+  "ok": false,
+  "decision": "block",
+  "boundary": "tool_call",
+  "reasonCode": "GUARDS_DENY_PATH",
+  "categories": ["DENY_PATH"],
+  "text": "{}"
+}</code></pre>
+          <p class="prose">
+            A <code>PreToolUse</code> host can send the following request to
+            <code>node .guards/deny-paths-hook.mjs --agent claude --event pre</code>
+            from the repository root. The hook also checks policies along the path.
+            It writes the denial to standard error and exits with code 2.
+          </p>
+          <div class="code-frame">
+            <div class="code-head">
+              <span>PreToolUse input</span>
+              <button type="button" class="bar-btn" data-copy-target="#note1-hook">Copy hook input</button>
+            </div>
+            <pre id="note1-hook" class="code-body" tabindex="0"><code>{
   "tool_name": "Read",
   "tool_input": {
     "file_path": "services/payments/.env.production"
   }
-}
-
-// 2. Deterministic evaluation (`npx guards-md gate --json`, exit code 1; PreToolUse hook exits 2):
-{
-  "ok": true,
-  "boundary": "tool_call",
-  "decision": "block",
-  "reasonCode": "GUARDS_DENY_PATH",
-  "matchedPattern": "**/.env.*",
-  "targetPath": "services/payments/.env.production"
-}
-
-// 3. Protocol JSON emitted when invoked with `--agent cursor --event pre`:
-{
-  "permission": "deny",
-  "user_message": "GUARDS.md deny_paths blocked services/payments/.env.production (**/.env.*)",
-  "agent_message": "Blocked by GUARDS.md deny_paths (**/.env.*). Do not read this path; ask the user or read an approved template such as .env.example."
 }</code></pre>
           </div>
           <p class="prose">
-            Keeping all three files separate avoids overloading any one format. Public URLs stay in
-            <code>llms.txt</code>, team workflow conventions stay readable in
-            <code>AGENTS.md</code>, and path, credential, and streaming redaction rules execute
-            deterministically from <code>GUARDS.md</code> across all nine conformant language
-            runtimes.
+            Cursor sends a <code>beforeReadFile</code> event to
+            <code>node .guards/deny-paths-hook.mjs --agent cursor --event pre</code>.
+          </p>
+          <div class="code-frame">
+            <div class="code-head">
+              <span>Cursor input</span>
+              <button type="button" class="bar-btn" data-copy-target="#note1-cursor">Copy Cursor input</button>
+            </div>
+            <pre id="note1-cursor" class="code-body" tabindex="0"><code>{
+  "hook_event_name": "beforeReadFile",
+  "file_path": "services/payments/.env.production"
+}</code></pre>
+          </div>
+          <p class="prose">The Cursor hook writes this JSON to standard output and exits with code 2.</p>
+          <pre class="code-body" tabindex="0"><code>{
+  "permission": "deny",
+  "user_message": "GUARDS.md deny_paths blocked Read on \"services/payments/.env.production\" (matched \"**/.env.*\")",
+  "agent_message": "GUARDS.md deny_paths blocked Read on \"services/payments/.env.production\" (matched \"**/.env.*\")"
+}</code></pre>
+          <p class="prose">
+            The language SDKs read the same <code>GUARDS.md</code> policy.
+            Homebrew and OCI images provide two ways to install or run the CLI.
           </p>
           <div class="action-bar">
             <a class="plain-btn is-solid" href="/editor/">Open Policy Editor</a>
             <a class="plain-btn" href="/spec/">Read GUARDS.md 1.0 spec</a>
-            <a class="plain-btn" href="/blog/why-passwords-redact-one-way-session-vaults/">Next note: One-way PASSWORD redaction</a>
+            <a class="plain-btn" href="/blog/why-passwords-redact-one-way-session-vaults/">Next note: Why GUARDS.md keeps passwords out of session vaults</a>
           </div>
         </div>
       </section>

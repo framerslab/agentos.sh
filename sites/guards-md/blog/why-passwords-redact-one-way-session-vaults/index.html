@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Why PASSWORD and credentials always redact one-way in GUARDS.md session vaults | GUARDS.md</title>
-  <meta name="description" content="Why PASSWORD, API keys, and database URIs belong to the one-way secrets preset in GUARDS.md 1.0 while structured PII such as EMAIL can use per-session vault handles." />
+  <title>Why GUARDS.md keeps passwords out of session vaults | GUARDS.md</title>
+  <meta name="description" content="Why PASSWORD, API keys, and database URIs belong to the one-way secrets preset in GUARDS.md 1.0 while structured PII such as EMAIL can use host-managed per-session vault handles." />
   <link rel="canonical" href="https://www.guards.md/blog/why-passwords-redact-one-way-session-vaults/" />
   <link rel="alternate" hreflang="en" href="https://www.guards.md/blog/why-passwords-redact-one-way-session-vaults/" />
   <link rel="alternate" hreflang="x-default" href="https://www.guards.md/blog/why-passwords-redact-one-way-session-vaults/" />
   <meta name="theme-color" content="#050706" />
-  <meta property="og:title" content="Why PASSWORD and credentials always redact one-way in GUARDS.md session vaults" />
-  <meta property="og:description" content="Why PASSWORD, API keys, and database URIs belong to the one-way secrets preset in GUARDS.md 1.0 while structured PII such as EMAIL can use per-session vault handles." />
-  <meta name="twitter:title" content="Why PASSWORD and credentials always redact one-way in GUARDS.md session vaults" />
-  <meta name="twitter:description" content="Why PASSWORD, API keys, and database URIs belong to the one-way secrets preset in GUARDS.md 1.0 while structured PII such as EMAIL can use per-session vault handles." />
+  <meta property="og:title" content="Why GUARDS.md keeps passwords out of session vaults" />
+  <meta property="og:description" content="Why PASSWORD, API keys, and database URIs belong to the one-way secrets preset in GUARDS.md 1.0 while structured PII such as EMAIL can use host-managed per-session vault handles." />
+  <meta name="twitter:title" content="Why GUARDS.md keeps passwords out of session vaults" />
+  <meta name="twitter:description" content="Why PASSWORD, API keys, and database URIs belong to the one-way secrets preset in GUARDS.md 1.0 while structured PII such as EMAIL can use host-managed per-session vault handles." />
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://www.guards.md/blog/why-passwords-redact-one-way-session-vaults/" />
   <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
@@ -36,8 +36,8 @@
       {
         "@type": "TechArticle",
         "@id": "https://www.guards.md/blog/why-passwords-redact-one-way-session-vaults/#article",
-        "headline": "Why PASSWORD and credentials always redact one-way in GUARDS.md session vaults",
-        "description": "Why PASSWORD, API keys, and database URIs belong to the one-way secrets preset in GUARDS.md 1.0 while structured PII such as EMAIL can use per-session vault handles.",
+        "headline": "Why GUARDS.md keeps passwords out of session vaults",
+        "description": "Why PASSWORD, API keys, and database URIs belong to the one-way secrets preset in GUARDS.md 1.0 while structured PII such as EMAIL can use host-managed per-session vault handles.",
         "datePublished": "2026-12-30",
         "dateModified": "2026-12-30",
         "url": "https://www.guards.md/blog/why-passwords-redact-one-way-session-vaults/",
@@ -110,36 +110,35 @@
         <div class="wrap">
           <p class="breadcrumb"><a href="/">GUARDS.md</a> / <a href="/blog/">Engineering notes</a> / Session vaults</p>
           <p class="blog-meta">2026-12-30 · Framers Lab Engineering</p>
-          <h1>Why PASSWORD and credentials always redact one-way in GUARDS.md session vaults</h1>
+          <h1>Why GUARDS.md keeps passwords out of session vaults</h1>
           <div class="blog-install-bar">
-            <strong>Bootstrap in one command ($0, &lt; 0.2 ms local stream &amp; vault evaluation, zero external API calls):</strong>
+            <strong>Maintainers can choose one setup command (it may download a package):</strong>
             <code>npm create guards</code> · <code>uvx guards-md init</code> · <code>go run guards.md/cmd/guards-md@latest init</code>
           </div>
           <p class="prose">
-            Engineers reviewing <a href="/spec/#detectors">Section 6 of the GUARDS.md 1.0 specification</a>
-            sometimes look for <code>PASSWORD</code> inside the 11-detector <code>pii</code> table
-            alongside <code>EMAIL</code>, <code>PHONE</code>, and <code>SSN</code>. In
-            <code>GUARDS.md</code>, <code>PASSWORD</code> and <code>ENV_SECRET_ASSIGNMENT</code>
-            belong to the 19-detector <code>secrets</code> preset because credentials and customer
-            identifiers need opposite vault semantics at tool-execution time.
+            <a href="/spec/#detectors">Section 6 of GUARDS.md 1.0</a> lists
+            <code>PASSWORD</code> and <code>ENV_SECRET_ASSIGNMENT</code>
+            among the 19 secret detectors. A host can restore a customer's
+            email for an approved lookup. Storing a password the same way
+            would let a tool recover a credential. For that reason, the host
+            must never store a detected secret in the session vault.
           </p>
         </div>
       </section>
 
       <section class="doc-section">
         <div class="wrap">
-          <h2>A support ticket carrying both an email and a leaked password</h2>
+          <h2>A support ticket with an email address and a database password</h2>
           <p class="prose">
-            Consider a customer-support assistant helping an operator investigate a failed tenant
-            import. The operator pastes a user's email address together with a raw worker log line
-            that accidentally includes <code>DB_PASSWORD=...</code>, and asks the assistant to look
-            up the customer's account record in the internal CRM tool.
+            An operator asks a support assistant to check a failed import in
+            the CRM. The ticket includes the customer's email address and a
+            worker log with a <code>DB_PASSWORD</code> assignment that matches
+            the password detector.
           </p>
           <p class="prose">
-            The assistant needs a way to pass the customer's real email address to the allowlisted
-            <code>lookup_customer</code> tool without exposing that email to the external LLM
-            provider. At the same time, no downstream tool call, prompt replay, or indirect prompt
-            injection should ever be able to recover or forward the pasted database password.
+            The operator wants the CRM to receive the email address while the
+            model sees only a session handle. The host should redact the
+            password before it sends the log to the model.
           </p>
         </div>
       </section>
@@ -148,11 +147,15 @@
         <div class="wrap">
           <h2>Policy configuration with session vaulting</h2>
           <p class="prose">
-            Setting <code>vault_enabled</code> to <code>true</code> and declaring
-            <code>vault_allow_tools</code> in <code>GUARDS.md</code> allows the host pipeline to
-            issue per-session hex-nonce handles for non-secret <code>pii</code>,
-            <code>financial</code>, and <code>clinical</code> matches while keeping every
-            <code>secrets</code> detector strictly one-way:
+            This policy enables the <code>secrets</code> and <code>pii</code>
+            presets. A host that implements the
+            <a href="/spec/#vault">Section 8 session vault</a> (such as
+            <code>@framers/agentos</code>) may restore
+            the email only for the <code>email</code> argument of
+            <code>lookup_customer</code>. The host must keep passwords out
+            of the vault. The standalone <code>guards-sdk</code> package parses
+            these settings while performing one-pass redaction; your host
+            application supplies the reversible vault store.
           </p>
           <div class="code-frame">
             <div class="code-head">
@@ -182,53 +185,57 @@ pii_redaction:
 
       <section class="doc-section">
         <div class="wrap">
-          <h2>Boundary-by-boundary payload trace</h2>
+          <h2>How the host handles the support request</h2>
           <p class="prose">
-            With that policy loaded, the host pipeline transforms the turn across
-            <code>input</code>, <code>tool_call</code>, <code>stream_output</code>, and
-            <code>memory_write</code>:
+            With this policy, standalone <code>guards-sdk</code> returns
+            <code>[EMAIL]</code> and <code>[PASSWORD_REDACTED]</code>
+            from <code>guardInput()</code> for the two matches.
+            The example below shows a host implementing a Section 8 session vault
+            with <code>a7f2</code> as the random per-session nonce:
           </p>
           <div class="code-frame">
             <div class="code-head">
-              <span>Input, tool-call restoration, stream redaction, and durable memory normalization</span>
-              <button type="button" class="bar-btn" data-copy-target="#note2-trace">Copy</button>
+              <span>Example with a host-managed session vault</span>
+              <button type="button" class="bar-btn" data-copy-target="#note2-trace">Copy example</button>
             </div>
-            <pre id="note2-trace" class="code-body" tabindex="0"><code>// 1. Raw operator input pasted into chat:
-"Check import status for clara.vance@northwind.io; worker log failed on DB_PASSWORD=Winter2026!Prod99 during sync."
+            <pre id="note2-trace" class="code-body" tabindex="0"><code>1. Input
+The operator supplies an email address and a DB_PASSWORD assignment.
+The host stores only the email in the session vault.
+The model receives "Check the import for [EMAIL_a7f2_1]. The log contains DB_PASSWORD=[PASSWORD_REDACTED] during sync."
 
-// 2. After guardInput() (sent to the LLM; session nonce = a7f2):
-//    - EMAIL (pii preset, vaultable: true)  -&gt; reversible handle [EMAIL_a7f2_1]
-//    - PASSWORD (secrets preset, one-way)   -&gt; irreversible [PASSWORD_REDACTED]
-"Check import status for [EMAIL_a7f2_1]; worker log failed on DB_PASSWORD=[PASSWORD_REDACTED] during sync."
+2. Tool call
+The model requests lookup_customer with {"email":"[EMAIL_a7f2_1]"}.
+The host checks the tool, argument key, and session handle before restoring the email for this call.
+The host checks the arguments for secrets before execution.
 
-// 3. Model invokes allowlisted tool lookup_customer:
-//    Model arguments:  { "email": "[EMAIL_a7f2_1]" }
-//    Host restores allowlisted lookup_customer.email in-process only:
-//    Executed call:    { "email": "clara.vance@northwind.io" }
-//
-//    If a prompt injection attempts to pass a secret into lookup_customer.email,
-//    guardToolCall() blocks it because secrets are never vaulted and never exempted.
+3. Tool output
+The host checks the result before returning it to the model.
+{"status":"Import failed during authentication"}
 
-// 4. Streamed reply chunks (guardStream() with 256-character holdback) and durable memory (guardMemoryWrite()):
-//    Streamed to UI:   "Account [EMAIL_a7f2_1] had a credential error (DB_PASSWORD=[PASSWORD_REDACTED]). Rotate the database secret."
-//    Saved to memory:  "Account [EMAIL] had a credential error (DB_PASSWORD=[PASSWORD_REDACTED]). Rotate the database secret."</code></pre>
+4. Streamed reply after scanning
+"Import failed for [EMAIL_a7f2_1] during authentication."
+
+5. Reply saved to memory
+"Import failed for [EMAIL] during authentication."</code></pre>
           </div>
           <p class="prose">
-            Notice two additional safeguards in this flow. First, if untrusted user text or a tool
-            output literally contains the string <code>[EMAIL_a7f2_1]</code>, vault-enabled runtimes
-            escape lookalike handles before scanning so an attacker cannot trick the model into
-            replaying an active session handle into an allowlisted tool argument. Second, when the
-            turn flushes to durable memory, ephemeral session handles normalize to unindexed
-            <code>[EMAIL]</code> placeholders while <code>[PASSWORD_REDACTED]</code> remains
-            permanently scrubbed.
+            With <code>block_secrets</code>, the host blocks detected secrets
+            even in <code>lookup_customer.email</code>. A bare password may
+            lack the assignment context the detector needs, so validate the email
+            argument format separately. A host with a vault must escape text that
+            looks like a handle in user input and tool results before scanning.
+            Before saving the turn, it replaces session handles with unindexed
+            tags such as <code>[EMAIL]</code> and keeps secrets redacted.
           </p>
           <p class="prose">
-            Meanwhile, <code>code_diff_immunity</code> (enabled by default) keeps ordinary password
-            identifiers in source code intact: Placeholders such as
-            <code>password = "YOUR_PASSWORD"</code>, secret manager URIs such as
-            <code>op://prod/db/password</code>, shell working-directory output
-            <code>PWD=/srv/app</code>, and comparisons such as
-            <code>if (password === confirmPassword)</code> pass through without false positives.
+            In the JavaScript SDK, <code>PASSWORD</code> checks the key,
+            operator, and value of an assignment. The value must be 8 to 256
+            characters long and pass additional checks. The detector skips
+            <code>password = "YOUR_PASSWORD"</code> and references such as
+            <code>password = "op://prod/db/password"</code>.
+            It ignores the shell variable <code>PWD</code> and comparisons
+            such as <code>password === confirmPassword</code>.
+            These checks apply even when <code>code_diff_immunity</code> is off.
           </p>
           <div class="action-bar">
             <a class="plain-btn is-solid" href="/spec/#detector-PASSWORD">Inspect PASSWORD in Section 6</a>

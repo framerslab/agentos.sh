@@ -4,15 +4,15 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Engineering notes | GUARDS.md</title>
-  <meta name="description" content="Practical engineering notes on GUARDS.md 1.0 repository guardrails, AGENTS.md and llms.txt roles, streaming redaction, and one-way PASSWORD handling in session vaults." />
+  <meta name="description" content="Engineering notes from Framers Lab on GUARDS.md, AGENTS.md, llms.txt, file access checks, and one-way password redaction in applications with session vaults." />
   <link rel="canonical" href="https://www.guards.md/blog/" />
   <link rel="alternate" hreflang="en" href="https://www.guards.md/blog/" />
   <link rel="alternate" hreflang="x-default" href="https://www.guards.md/blog/" />
   <meta name="theme-color" content="#050706" />
   <meta property="og:title" content="Engineering notes | GUARDS.md" />
-  <meta property="og:description" content="Practical engineering notes on GUARDS.md 1.0 repository guardrails, AGENTS.md and llms.txt roles, streaming redaction, and one-way PASSWORD handling in session vaults." />
+  <meta property="og:description" content="Engineering notes from Framers Lab on GUARDS.md, AGENTS.md, llms.txt, file access checks, and one-way password redaction in applications with session vaults." />
   <meta name="twitter:title" content="Engineering notes | GUARDS.md" />
-  <meta name="twitter:description" content="Practical engineering notes on GUARDS.md 1.0 repository guardrails, AGENTS.md and llms.txt roles, streaming redaction, and one-way PASSWORD handling in session vaults." />
+  <meta name="twitter:description" content="Engineering notes from Framers Lab on GUARDS.md, AGENTS.md, llms.txt, file access checks, and one-way password redaction in applications with session vaults." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.guards.md/blog/" />
   <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
@@ -55,7 +55,7 @@
           },
           {
             "@type": "TechArticle",
-            "headline": "Why PASSWORD and credentials always redact one-way in GUARDS.md session vaults",
+            "headline": "Why GUARDS.md keeps passwords out of session vaults",
             "url": "https://www.guards.md/blog/why-passwords-redact-one-way-session-vaults/",
             "datePublished": "2026-12-30"
           }
@@ -131,27 +131,26 @@
             <p class="blog-meta">2026-12-30 · Repository layout &amp; hook contracts</p>
             <h2><a href="/blog/guards-md-vs-agents-md-vs-llms-txt/">GUARDS.md, AGENTS.md, and llms.txt: Which repository file does what</a></h2>
             <p class="prose">
-              How crawler discovery (<code>llms.txt</code>), prompt instructions
-              (<code>AGENTS.md</code>), and host-enforced checks (<code>GUARDS.md</code>) fit
-              together in one monorepo, with a concrete directory layout and worked
-              <code>PreToolUse</code> JSON hook payloads.
+              See where each file belongs in a monorepo and how the CLI and
+              coding-agent hooks handle a request to read
+              <code>.env.production</code>.
             </p>
             <div class="action-bar">
-              <a class="plain-btn" href="/blog/guards-md-vs-agents-md-vs-llms-txt/">Read note</a>
+              <a class="plain-btn" href="/blog/guards-md-vs-agents-md-vs-llms-txt/">Compare repository files</a>
             </div>
           </article>
 
           <article class="blog-card">
             <p class="blog-meta">2026-12-30 · Detectors &amp; session vaults</p>
-            <h2><a href="/blog/why-passwords-redact-one-way-session-vaults/">Why PASSWORD and credentials always redact one-way in GUARDS.md session vaults</a></h2>
+            <h2><a href="/blog/why-passwords-redact-one-way-session-vaults/">Why GUARDS.md keeps passwords out of session vaults</a></h2>
             <p class="prose">
-              Why <code>PASSWORD</code>, API keys, and database URIs live in <code>secrets</code>
-              instead of <code>pii</code>, and how a support agent can restore a vaulted customer
-              email (<code>[EMAIL_a7f2_1]</code>) for an allowlisted lookup tool while keeping a
-              pasted database password scrubbed one-way as <code>[PASSWORD_REDACTED]</code>.
+              A support assistant needs a customer's email to look up an account.
+              We show how a host with a session vault can restore the email for
+              that lookup while replacing a detected database password with
+              <code>[PASSWORD_REDACTED]</code>.
             </p>
             <div class="action-bar">
-              <a class="plain-btn" href="/blog/why-passwords-redact-one-way-session-vaults/">Read note</a>
+              <a class="plain-btn" href="/blog/why-passwords-redact-one-way-session-vaults/">Read about password redaction</a>
             </div>
           </article>
         </div>

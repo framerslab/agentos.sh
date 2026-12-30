@@ -12,7 +12,7 @@
 - [About and Governance](https://www.guards.md/about/): Open-access mission, Apache-2.0 stewardship by Framers Lab, Inc., public RFC process, neutrality commitment, and relationship to `AGENTS.md` and `llms.txt`.
 - [Engineering Notes Index](https://www.guards.md/blog/): Technical notes on repository guardrail layouts, coding-agent hook payloads, and session vault semantics.
 - [GUARDS.md, AGENTS.md, and llms.txt: Which Repository File Does What](https://www.guards.md/blog/guards-md-vs-agents-md-vs-llms-txt/): Monorepo layout and worked `PreToolUse` JSON hook payloads separating crawler discovery, prompt instructions, and host-enforced checks.
-- [Why PASSWORD and Credentials Always Redact One-Way in Session Vaults](https://www.guards.md/blog/why-passwords-redact-one-way-session-vaults/): Worked `vault_enabled: true` and `vault_allow_tools` trace comparing reversible `[EMAIL_a7f2_1]` handles with irreversible `[PASSWORD_REDACTED]` scrubbing.
+- [Why GUARDS.md Keeps Passwords Out of Session Vaults](https://www.guards.md/blog/why-passwords-redact-one-way-session-vaults/): Worked `vault_enabled: true` and `vault_allow_tools` trace comparing host-managed reversible `[EMAIL_a7f2_1]` handles with one-way `[PASSWORD_REDACTED]` scrubbing.
 - [Contact and Vulnerability Reporting](https://www.guards.md/contact/): GitHub issues, RFC proposals, and private vulnerability disclosure.
 
 ## Stateless HTTP API and Remote MCP Server
