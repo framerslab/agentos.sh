@@ -4,7 +4,7 @@ import {
   parseEditableGuardsPolicy,
   runAgentosGuardStream,
   runRandomCutEquivalence,
-} from './tier0-engine.js?v=20261230b';
+} from './tier0-engine.js?v=20261230d';
 
 const PLAUSIBLE_IGNORE_KEY = 'plausible_ignore';
 
@@ -112,6 +112,33 @@ premise_guard:
   revisions: allow
   fail_open: true
 ---`;
+
+const CLAUDE_HOOKS_SAMPLE = `{
+  "permissions": {
+    "deny": [
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Read(**/*.pem)",
+      "Read(**/*.key)",
+      "Read(**/*id_rsa*)",
+      "Read(**/*id_ed25519*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "^(Read|Edit|MultiEdit|Write|NotebookEdit|Bash|PowerShell)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \\"\${CLAUDE_PROJECT_DIR:-.}/.guards/deny-paths-hook.mjs\\" --agent claude --event pre",
+            "onFailure": "block"
+          }
+        ]
+      }
+    ]
+  }
+}`;
 
 const EARLY_AGENTS_SAMPLE = `# AGENTS.md
 
@@ -1135,14 +1162,14 @@ function renderNaivePlainLine(line, guardedLine, leakedSecrets) {
   return `<span class="diff-line">${prefix}${html}</span>`;
 }
 
-const HERO_NOTE_NODE_HTML = `Global unscoped packages on Node.js 18 or later (both <code>npx guards-md</code> and <code>npx guards.md</code> resolve with no prior install needed). Writes <code>GUARDS.md</code> and, when <code>AGENTS.md</code> already exists, inserts a fenced reference block right near the top after the title (pass <code>--no-link-agents-md</code> to skip; switch to <code>AGENTS.md diff</code> on the right to preview). Add <code>--hooks</code> for 12 coding-agent path hooks.`;
-const HERO_NOTE_PYTHON_HTML = `Zero-install Python 3.9+ standard-library CLI and streaming generator runtime on PyPI (<code>0</code> third-party pip packages; both <code>guards-md</code> and <code>guards.md</code> resolve via PEP 503). Run <code>uvx guards-md init</code> (or <code>uvx guards.md init</code>) with no virtual environment setup, or <code>pip install guards-md==1.3.1</code> (or <code>pip install guards.md==1.3.1</code>) to import <code>guard_stream</code>.`;
-const HERO_NOTE_GO_HTML = `Zero-install Go 1.22+ one-liner and standard-library module (<code>import "guards.md"</code>) compiled on Go's linear-time RE2 engine with UTF-8 rune-safe <code>io.Reader</code> streaming. Both hyphenated and dotted commands work: Run <code>go run guards.md/cmd/guards-md@latest init</code> or <code>go run guards.md/cmd/guards.md@latest init</code>, or <code>go get guards.md@v1.3.1</code> for library use. See <a href="https://pkg.go.dev/guards.md@v1.3.1" target="_blank" rel="noopener noreferrer">pkg.go.dev/guards.md</a>.`;
-const HERO_NOTE_RUST_HTML = `Rust 1.74+ workspace in <code>packages/guards-rs</code> shipping the <code>guards</code> library (<code>regex-lite</code> only, zero transitive runtime dependencies), <code>guards-md</code> CLI, and native <code>mcp-guards</code> stdio firewall. Run <code>cargo add --git https://github.com/framerslab/guards.md --tag v1.3.1 guards</code> or <code>cargo install --git https://github.com/framerslab/guards.md --tag v1.3.1 guards-md mcp-guards</code>.`;
-const HERO_NOTE_JVM_HTML = `Single zero-dependency Java 17 JAR (<code>java.base</code> only) usable directly from Java 17+, Scala 2.13/3, and Kotlin. It is not on Maven Central yet: Put the JAR in <code>libs/</code> and add <code>implementation(files("libs/guards-md-1.3.1.jar"))</code> in Gradle, or <code>Compile / unmanagedJars += file("libs/guards-md-1.3.1.jar")</code> in sbt. Download <a href="https://github.com/framerslab/guards.md/releases/download/v1.3.1/guards-md-1.3.1.jar" target="_blank" rel="noopener noreferrer">guards-md-1.3.1.jar</a> and run <code>java -jar guards-md-1.3.1.jar init</code> or <code>verify-conformance</code>.`;
-const HERO_NOTE_BREW_HTML = `Native static Rust CLI and stdio MCP binaries on macOS (Apple Silicon) and Linux x86_64 with zero runtime interpreter required. Both <code>brew install framerslab/tap/guards-md</code> and <code>brew install framerslab/tap/guards.md</code> install <code>guards-md</code> and <code>mcp-guards</code>; run <code>guards-md init</code> or <code>guards-md verify-conformance</code> offline.`;
-const HERO_NOTE_GEM_HTML = `Zero-dependency Ruby 3.1+ standard-library gem and <code>guards-md</code> CLI on RubyGems (<code>0</code> runtime gem dependencies). Both hyphenated and dotted gems resolve: Run <code>gem install guards-md</code> or <code>gem install guards.md</code>, then execute <code>guards-md init</code> or <code>guards-md verify-conformance</code>, or <code>require "guards_md"</code> to call <code>GuardsMd.guard_stream</code>.`;
-const HERO_NOTE_DOTNET_HTML = `Zero-dependency .NET 8 / C# runtime built on linear-time <code>RegexOptions.NonBacktracking</code> with zero NuGet transitive dependencies. Both dotted and hyphenated NuGet package IDs resolve at version <code>1.3.1</code>: Run <code>dotnet add package Guards.Md</code> or <code>dotnet add package guards-md</code> to parse <code>GUARDS.md</code>, match <code>deny_paths</code>, and scrub split streams via <code>GuardsEngine.GuardStreamAsync</code>.`;
+const HERO_NOTE_NODE_HTML = `Writes <code>GUARDS.md</code>, links <code>AGENTS.md</code>, and (<code>--hooks</code>) wires file + shell <code>PreToolUse</code> hooks or ignore rules for 12 coding agents.`;
+const HERO_NOTE_PYTHON_HTML = `Python 3.9+ stdlib CLI and <code>guard_stream</code> generator (zero pip dependencies; <code>guards-md</code> and <code>guards.md</code> both resolve).`;
+const HERO_NOTE_GO_HTML = `Go 1.22+ stdlib CLI and linear-time RE2 <code>io.Reader</code> stream middleware (<a href="https://pkg.go.dev/guards.md@v1.3.1" target="_blank" rel="noopener noreferrer">pkg.go.dev/guards.md</a>).`;
+const HERO_NOTE_RUST_HTML = `Rust 1.74+ <code>guards</code> crate, <code>guards-md</code> CLI, and native <code>mcp-guards</code> stdio proxy (<code>regex-lite</code> only).`;
+const HERO_NOTE_JVM_HTML = `Zero-dependency Java 17 JAR (<a href="https://github.com/framerslab/guards.md/releases/download/v1.3.1/guards-md-1.3.1.jar" target="_blank" rel="noopener noreferrer">guards-md-1.3.1.jar</a>) for Java, Scala, and Kotlin.`;
+const HERO_NOTE_BREW_HTML = `Static macOS and Linux <code>guards-md</code> + <code>mcp-guards</code> binaries via <code>framerslab/tap</code> with no runtime required.`;
+const HERO_NOTE_GEM_HTML = `Zero-dependency Ruby 3.1+ gem and CLI (<code>guards-md</code> and <code>guards.md</code> on RubyGems).`;
+const HERO_NOTE_DOTNET_HTML = `Zero-dependency .NET 8 package (<code>Guards.Md</code> and <code>guards-md</code>) built on <code>RegexOptions.NonBacktracking</code>.`;
 
 function initHeroCmdTabs() {
   const tabs = Array.from(document.querySelectorAll('[data-init-cmd]'));
@@ -1226,7 +1253,9 @@ function initHeroFileAndTemplateTabs() {
 
   const renderCode = () => {
     const tpl = HERO_TEMPLATES[activeTplKey] || HERO_TEMPLATES['coding-agent'];
-    if (activeFileKey === 'agents') {
+    if (activeFileKey === 'hooks') {
+      pre.textContent = CLAUDE_HOOKS_SAMPLE;
+    } else if (activeFileKey === 'agents') {
       pre.textContent = EARLY_AGENTS_SAMPLE;
     } else if (activeFileKey === 'diff') {
       pre.textContent = EARLY_AGENTS_DIFF;
@@ -1238,9 +1267,11 @@ function initHeroFileAndTemplateTabs() {
     if (rawLink) {
       rawLink.setAttribute(
         'href',
-        activeFileKey === 'agents' || activeFileKey === 'diff'
-          ? '/AGENTS.md'
-          : (activeFileKey === 'byog' ? '/schemas/custom-detectors-v1.schema.json' : '/GUARDS.md'),
+        activeFileKey === 'hooks'
+          ? '#hooks'
+          : activeFileKey === 'agents' || activeFileKey === 'diff'
+            ? '/AGENTS.md'
+            : (activeFileKey === 'byog' ? '/schemas/custom-detectors-v1.schema.json' : '/GUARDS.md'),
       );
     }
     if (openEditorLink) {
