@@ -869,8 +869,8 @@ export function GmiHybridPipelineSvg() {
           </div>
 
           {/* Right: Resulting RRF-Fused <memory> Prompt Block */}
-          <div className="flex min-w-0 flex-col justify-between rounded-[9px] border border-[var(--color-border-primary)] bg-[var(--color-background-primary)] p-3.5">
-            <div className="mb-1.5 flex items-center justify-between gap-2 border-b border-[var(--color-border-primary)] pb-1.5">
+          <div className="flex min-w-0 flex-col justify-start gap-2 rounded-[9px] border border-[var(--color-border-primary)] bg-[var(--color-background-primary)] p-3.5">
+            <div className="flex items-center justify-between gap-2 border-b border-[var(--color-border-primary)] pb-1.5">
               <span className="font-mono text-[14px] font-semibold text-[var(--color-text-primary)]">
                 {t('hybridTracePromptHeading', { tag: '<memory>' })}
               </span>
@@ -878,7 +878,7 @@ export function GmiHybridPipelineSvg() {
                 {presetInfo.fusionAttr}
               </span>
             </div>
-            <pre className="m-0 overflow-x-auto font-mono text-[14px] leading-[1.45] text-[var(--color-text-primary)]">
+            <pre className="m-0 whitespace-pre-wrap break-words font-mono text-[14px] leading-[1.45] text-[var(--color-text-primary)]">
               <code>{presetInfo.promptBlock}</code>
             </pre>
           </div>
