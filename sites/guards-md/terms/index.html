@@ -27,8 +27,8 @@
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://www.guards.md/og-image.png?v=20261229c" />
-  <script src="/theme-init.js?v=20261230a"></script>
-  <link rel="stylesheet" href="/styles.css?v=20261230a" />
+  <script src="/theme-init.js?v=20261230b"></script>
+  <link rel="stylesheet" href="/styles.css?v=20261230b" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -83,11 +83,12 @@
         <button type="button" class="nav-arrow" data-header-next aria-label="Scroll navigation right">›</button>
       </div>
       <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to light theme" title="Switch to light theme">
-        <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" focusable="false">
-          <circle cx="8" cy="8" r="3"/><path d="M8 1.25v1.75M8 13v1.75M1.25 8H3M13 8h1.75M3.22 3.22l1.24 1.24M11.54 11.54l1.24 1.24M3.22 12.78l1.24-1.24M11.54 4.46l1.24-1.24"/>
-        </svg>
-        <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true" focusable="false">
-          <path d="M13.4 9.75A5.75 5.75 0 0 1 6.25 2.6a5.75 5.75 0 1 0 7.15 7.15Z"/>
+        <svg class="theme-glyph" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true" focusable="false">
+          <g class="sun-rays" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/>
+          </g>
+          <circle class="sun-core" cx="12" cy="12" r="4.6"/>
+          <path class="crescent" d="M8.71 4.71A8 8 0 1 0 19.29 15.29 8 8 0 0 1 8.71 4.71Z"/>
         </svg>
       </button>
       <a class="github-cta" href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer" aria-label="framerslab/guards.md on GitHub">
@@ -115,6 +116,7 @@
       </div>
     </section>
   </main>
+
   <footer class="site-footer">
     <div class="wrap footer-rows">
       <nav class="footer-links" aria-label="Specification files and references">
@@ -125,12 +127,18 @@
         <a href="/GUARDS.md">Raw policy file</a>
         <a href="/AGENTS.md">AGENTS.md</a>
         <a href="/schemas/guards-md-v1.schema.json">Schema</a>
+        <a href="/schemas/custom-detectors-v1.schema.json">BYOG Schema</a>
         <a href="/catalog.json">catalog.json</a>
         <a href="/openapi.json">openapi.json</a>
         <a href="/llms.txt">llms.txt</a>
+        <a href="https://www.npmjs.com/package/guards-md" target="_blank" rel="noopener noreferrer">npm</a>
+        <a href="https://pypi.org/project/guards-md/" target="_blank" rel="noopener noreferrer">PyPI</a>
+        <a href="https://pkg.go.dev/guards.md" target="_blank" rel="noopener noreferrer">pkg.go.dev</a>
         <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">GitHub</a>
       </nav>
-      <nav class="footer-links" aria-label="Governance and policies">
+      <nav class="footer-links" aria-label="Governance and resources">
+        <a href="/blog/">Engineering notes</a>
+        <a href="https://agentos.sh/blog/" target="_blank" rel="noopener noreferrer">AgentOS Research</a>
         <a href="/faq/">FAQ</a>
         <a href="/about/">About</a>
         <a href="/contact/">Contact</a>
@@ -142,6 +150,7 @@
       </p>
     </div>
   </footer>
-  <script type="module" src="/app.js?v=20261230a"></script>
+
+  <script type="module" src="/app.js?v=20261230b"></script>
 </body>
 </html>

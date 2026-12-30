@@ -32,8 +32,8 @@
   <meta name="twitter:description" content="GUARDS.md (guards.md) is an open Markdown and YAML format for AI agent guardrails. Block sensitive file reads, redact 36 secret and PII formats in streams, and enforce MCP firewalls." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.guards.md/" />
-  <script src="/theme-init.js?v=20261230a"></script>
-  <link rel="stylesheet" href="/styles.css?v=20261230a" />
+  <script src="/theme-init.js?v=20261230b"></script>
+  <link rel="stylesheet" href="/styles.css?v=20261230b" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -62,7 +62,7 @@
         "@type": "WebSite",
         "@id": "https://www.guards.md/#website",
         "name": "GUARDS.md",
-        "alternateName": ["guards.md", "guards-md", "GUARDS.md 1.0", "GUARDS.md Open Guardrails Format"],
+        "alternateName": ["guards.md", "Guards MD", "guards md", "guards-md", "GUARDS.md 1.0"],
         "url": "https://www.guards.md/",
         "image": "https://www.guards.md/og-image.png",
         "publisher": { "@id": "https://frame.dev/#organization" },
@@ -116,7 +116,7 @@
 <body>
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="wordmark" href="/">
+      <a class="wordmark" href="/" aria-current="page">
         <svg class="wordmark-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" focusable="false">
           <path d="M2 2h10v3H5v7H2V2ZM15 8h3v10H8v-3h7V8ZM8 8h4v4H8V8Z" />
         </svg>
@@ -138,11 +138,12 @@
         <button type="button" class="nav-arrow" data-header-next aria-label="Scroll navigation right">›</button>
       </div>
       <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to light theme" title="Switch to light theme">
-        <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true" focusable="false">
-          <circle cx="8" cy="8" r="3"/><path d="M8 1.25v1.75M8 13v1.75M1.25 8H3M13 8h1.75M3.22 3.22l1.24 1.24M11.54 11.54l1.24 1.24M3.22 12.78l1.24-1.24M11.54 4.46l1.24-1.24"/>
-        </svg>
-        <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true" focusable="false">
-          <path d="M13.4 9.75A5.75 5.75 0 0 1 6.25 2.6a5.75 5.75 0 1 0 7.15 7.15Z"/>
+        <svg class="theme-glyph" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true" focusable="false">
+          <g class="sun-rays" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/>
+          </g>
+          <circle class="sun-core" cx="12" cy="12" r="4.6"/>
+          <path class="crescent" d="M8.71 4.71A8 8 0 1 0 19.29 15.29 8 8 0 0 1 8.71 4.71Z"/>
         </svg>
       </button>
       <a class="github-cta" href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer" aria-label="framerslab/guards.md on GitHub">
@@ -160,7 +161,7 @@
         <div>
           <h1>GUARDS.md <span class="h1-sub">An open format for AI agent guardrails</span></h1>
           <p class="hero-lead">
-            <code>GUARDS.md</code> (<code>guards.md</code>) is an open Markdown policy file whose YAML header names the files an AI agent cannot read and the secrets or PII to redact across prompts, tool calls, streams, and memory. Application SDKs (<code>guards-md</code>), coding-agent hooks, and CI enforce the rules outside the model.
+            <code>GUARDS.md</code> (Guards MD, <code>guards.md</code>) is an open Markdown policy file whose YAML header names the files an AI agent cannot read and the secrets or PII to redact across prompts, tool calls, streams, and memory. Application SDKs (<code>guards-md</code>), coding-agent hooks, and CI enforce the rules outside the model.
           </p>
 
           <div class="cmd-carousel" data-cmd-carousel>
@@ -536,7 +537,9 @@ Never print a value from a file matched by `deny_paths`.</pre>
             <div id="editor-drawer" class="editor-panel" hidden>
               <p class="prose-muted mt-0">
                 The built-in detectors check 36 credential, password, financial, clinical, and
-                structured-PII formats (listed in <a href="/spec/#detectors">Section 6 of the specification</a>).
+                structured-PII formats (listed in <a href="/spec/#detectors">Section 6 of the specification</a>;
+                <code>PASSWORD</code> and credential assignments belong to <a href="/spec/#detector-PASSWORD"><code>secrets</code></a>
+                so they always redact one-way and never enter the reversible session vault).
                 Add custom prefixes in <code>denylist</code> or <code>.guards/custom-detectors.json</code>.
               </p>
               <div class="two-col">
@@ -591,7 +594,7 @@ Never print a value from a file matched by `deny_paths`.</pre>
         <h3 id="conformant-packages">Conformant GUARDS.md 1.0 packages &amp; optional guardrail plugins (17)</h3>
         <p class="prose-muted">
           Core Node.js, Edge, Python, Go, Rust, and Java 17 / Scala / Kotlin packages pass all
-          <a href="https://github.com/framerslab/guards.md/blob/main/conformance/guards-md-v1/fixtures.json" target="_blank" rel="noopener noreferrer">46 conformance fixtures</a>;
+          <a href="https://github.com/framerslab/guards.md/blob/master/conformance/guards-md-v1/fixtures.json" target="_blank" rel="noopener noreferrer">46 conformance fixtures</a>;
           optional <code>@framers/agentos-ext-*</code> plugins attach clinical PHI / NER redaction,
           factual grounding, citation checks, code analysis, and local ONNX classifiers.
         </p>
@@ -646,7 +649,7 @@ Never print a value from a file matched by `deny_paths`.</pre>
               <tr>
                 <th scope="row" class="mono-cell"><a href="https://pypi.org/project/guards-md/" target="_blank" rel="noopener noreferrer"><strong>guards-md==1.3.1 (PyPI)</strong></a></th>
                 <td>Python &gt;= 3.9 standard-library CLI and streaming generator runtime (zero pip dependencies)</td>
-                <td class="mono-cell"><a href="https://files.pythonhosted.org/packages/source/g/guards-md/guards_md-1.3.1.tar.gz" target="_blank" rel="noopener noreferrer">.tar.gz</a> · <a href="https://github.com/framerslab/guards.md/tree/main/packages/guards-md-py" target="_blank" rel="noopener noreferrer">GitHub</a></td>
+                <td class="mono-cell"><a href="https://files.pythonhosted.org/packages/source/g/guards-md/guards_md-1.3.1.tar.gz" target="_blank" rel="noopener noreferrer">.tar.gz</a> · <a href="https://github.com/framerslab/guards.md/tree/master/packages/guards-md-py" target="_blank" rel="noopener noreferrer">GitHub</a></td>
                 <td class="mono-cell cmd-cell"><code id="cat-cmd-guards-md-python">pip install guards-md==1.3.1</code></td>
                 <td><button type="button" class="plain-btn" data-cat-copy="guards-md-python">Copy</button></td>
               </tr>
@@ -658,16 +661,16 @@ Never print a value from a file matched by `deny_paths`.</pre>
                 <td><button type="button" class="plain-btn" data-cat-copy="guards-md-go">Copy</button></td>
               </tr>
               <tr>
-                <th scope="row" class="mono-cell"><a href="https://github.com/framerslab/guards.md/tree/main/packages/guards-rs" target="_blank" rel="noopener noreferrer"><strong>guards 1.3.1 (Rust)</strong></a></th>
+                <th scope="row" class="mono-cell"><a href="https://github.com/framerslab/guards.md/tree/master/packages/guards-rs" target="_blank" rel="noopener noreferrer"><strong>guards 1.3.1 (Rust)</strong></a></th>
                 <td>Rust &gt;= 1.74 library (guards), CLI (guards-md), and native stdio MCP firewall (mcp-guards; regex-lite only)</td>
-                <td class="mono-cell"><a href="https://github.com/framerslab/guards.md/archive/refs/tags/v1.3.1.tar.gz" target="_blank" rel="noopener noreferrer">.tar.gz</a> · <a href="https://github.com/framerslab/guards.md/tree/main/packages/guards-rs" target="_blank" rel="noopener noreferrer">GitHub</a></td>
+                <td class="mono-cell"><a href="https://github.com/framerslab/guards.md/archive/refs/tags/v1.3.1.tar.gz" target="_blank" rel="noopener noreferrer">.tar.gz</a> · <a href="https://github.com/framerslab/guards.md/tree/master/packages/guards-rs" target="_blank" rel="noopener noreferrer">GitHub</a></td>
                 <td class="mono-cell cmd-cell"><code id="cat-cmd-guards-rs-workspace">cargo add --git https://github.com/framerslab/guards.md --tag v1.3.1 guards</code></td>
                 <td><button type="button" class="plain-btn" data-cat-copy="guards-rs-workspace">Copy</button></td>
               </tr>
               <tr>
-                <th scope="row" class="mono-cell"><a href="https://github.com/framerslab/guards.md/tree/main/packages/guards-md-java" target="_blank" rel="noopener noreferrer"><strong>guards-md-1.3.1.jar</strong></a></th>
+                <th scope="row" class="mono-cell"><a href="https://github.com/framerslab/guards.md/tree/master/packages/guards-md-java" target="_blank" rel="noopener noreferrer"><strong>guards-md-1.3.1.jar</strong></a></th>
                 <td>Java &gt;= 17, Scala 2.13/3, and Kotlin zero-dependency JAR and Flow.Processor stream runtime</td>
-                <td class="mono-cell"><a href="https://github.com/framerslab/guards.md/releases/download/v1.3.1/guards-md-1.3.1.jar" target="_blank" rel="noopener noreferrer">.jar</a> · <a href="https://github.com/framerslab/guards.md/tree/main/packages/guards-md-java" target="_blank" rel="noopener noreferrer">GitHub</a></td>
+                <td class="mono-cell"><a href="https://github.com/framerslab/guards.md/releases/download/v1.3.1/guards-md-1.3.1.jar" target="_blank" rel="noopener noreferrer">.jar</a> · <a href="https://github.com/framerslab/guards.md/tree/master/packages/guards-md-java" target="_blank" rel="noopener noreferrer">GitHub</a></td>
                 <td class="mono-cell cmd-cell"><code id="cat-cmd-guards-md-jvm">curl -LO https://github.com/framerslab/guards.md/releases/download/v1.3.1/guards-md-1.3.1.jar</code></td>
                 <td><button type="button" class="plain-btn" data-cat-copy="guards-md-jvm">Copy</button></td>
               </tr>
@@ -806,7 +809,7 @@ Never print a value from a file matched by `deny_paths`.</pre>
         <h3 id="stacks">Usage examples</h3>
         <p class="prose-muted">
           Conforming runtimes must pass all 46 fixtures in
-          <a href="https://github.com/framerslab/guards.md/blob/main/conformance/guards-md-v1/fixtures.json" target="_blank" rel="noopener noreferrer">conformance/guards-md-v1/fixtures.json</a>
+          <a href="https://github.com/framerslab/guards.md/blob/master/conformance/guards-md-v1/fixtures.json" target="_blank" rel="noopener noreferrer">conformance/guards-md-v1/fixtures.json</a>
           and follow the enforcement and portability rules in <a href="/spec/">SPEC.md</a>. Conformance requires no Framers Lab service.
         </p>
 
@@ -884,7 +887,9 @@ export async function* streamGuardedReply(userPrompt: string) {
         <a href="https://pkg.go.dev/guards.md" target="_blank" rel="noopener noreferrer">pkg.go.dev</a>
         <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">GitHub</a>
       </nav>
-      <nav class="footer-links" aria-label="Governance and policies">
+      <nav class="footer-links" aria-label="Governance and resources">
+        <a href="/blog/">Engineering notes</a>
+        <a href="https://agentos.sh/blog/" target="_blank" rel="noopener noreferrer">AgentOS Research</a>
         <a href="/faq/">FAQ</a>
         <a href="/about/">About</a>
         <a href="/contact/">Contact</a>
@@ -897,6 +902,6 @@ export async function* streamGuardedReply(userPrompt: string) {
     </div>
   </footer>
 
-  <script type="module" src="/app.js?v=20261230a"></script>
+  <script type="module" src="/app.js?v=20261230b"></script>
 </body>
 </html>

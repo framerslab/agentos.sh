@@ -4,7 +4,7 @@ import {
   parseEditableGuardsPolicy,
   runAgentosGuardStream,
   runRandomCutEquivalence,
-} from './tier0-engine.js?v=20261230a';
+} from './tier0-engine.js?v=20261230b';
 
 const PLAUSIBLE_IGNORE_KEY = 'plausible_ignore';
 
@@ -890,7 +890,7 @@ const APPROVED_CATALOG = [
     runtime: 'Python >= 3.9 standard-library CLI and streaming generator runtime (zero pip dependencies)',
     downloadUrl: 'https://files.pythonhosted.org/packages/source/g/guards-md/guards_md-1.3.1.tar.gz',
     downloadLabel: '.tar.gz',
-    repoUrl: 'https://github.com/framerslab/guards.md/tree/main/packages/guards-md-py',
+    repoUrl: 'https://github.com/framerslab/guards.md/tree/master/packages/guards-md-py',
     install: 'pip install guards-md==1.3.1',
   },
   {
@@ -906,21 +906,21 @@ const APPROVED_CATALOG = [
   {
     id: 'guards-rs-workspace',
     name: 'guards 1.3.1 (Rust)',
-    href: 'https://github.com/framerslab/guards.md/tree/main/packages/guards-rs',
+    href: 'https://github.com/framerslab/guards.md/tree/master/packages/guards-rs',
     runtime: 'Rust >= 1.74 library (guards), CLI (guards-md), and native stdio MCP firewall (mcp-guards; regex-lite only)',
     downloadUrl: 'https://github.com/framerslab/guards.md/archive/refs/tags/v1.3.1.tar.gz',
     downloadLabel: '.tar.gz',
-    repoUrl: 'https://github.com/framerslab/guards.md/tree/main/packages/guards-rs',
+    repoUrl: 'https://github.com/framerslab/guards.md/tree/master/packages/guards-rs',
     install: 'cargo add --git https://github.com/framerslab/guards.md --tag v1.3.1 guards',
   },
   {
     id: 'guards-md-jvm',
     name: 'guards-md-1.3.1.jar',
-    href: 'https://github.com/framerslab/guards.md/tree/main/packages/guards-md-java',
+    href: 'https://github.com/framerslab/guards.md/tree/master/packages/guards-md-java',
     runtime: 'Java >= 17, Scala 2.13/3, and Kotlin zero-dependency JAR and Flow.Processor stream runtime',
     downloadUrl: 'https://github.com/framerslab/guards.md/releases/download/v1.3.1/guards-md-1.3.1.jar',
     downloadLabel: '.jar',
-    repoUrl: 'https://github.com/framerslab/guards.md/tree/main/packages/guards-md-java',
+    repoUrl: 'https://github.com/framerslab/guards.md/tree/master/packages/guards-md-java',
     install: 'curl -LO https://github.com/framerslab/guards.md/releases/download/v1.3.1/guards-md-1.3.1.jar',
   },
   {
@@ -1702,18 +1702,26 @@ function initCategories() {
     { key: 'clinical', title: 'Clinical identifiers (2; checksum or cue validated)' },
     { key: 'pii', title: 'Structured PII (11)' },
   ];
+  const secretPriority = { PASSWORD: 0, ENV_SECRET_ASSIGNMENT: 1 };
 
   host.innerHTML = groups.map((g) => {
-    const items = TIER0_CATEGORIES.filter((c) => c.group === g.key);
+    const rawItems = TIER0_CATEGORIES.filter((c) => c.group === g.key);
+    const items = g.key === 'secrets'
+      ? [...rawItems].sort((a, b) => (secretPriority[a.id] ?? 99) - (secretPriority[b.id] ?? 99))
+      : rawItems;
     const rows = items.map((c) => `
-      <tr>
+      <tr id="detector-${escapeHtml(c.id)}">
         <td class="mono-cell">${escapeHtml(c.id)}</td>
         <td>${escapeHtml(c.validation)}</td>
         <td>${c.vaultable ? 'Vault optional' : 'One-way redact'}</td>
       </tr>
     `).join('');
+    const piiXref = g.key === 'pii'
+      ? '<p class="prose-muted detector-xref"><strong>Looking for <code>PASSWORD</code>?</strong> Password assignments and CLI password flags are enforced under <a href="#detector-PASSWORD"><code>secrets</code></a> -&gt; <code>[PASSWORD_REDACTED]</code> so credentials always redact one-way and never enter the reversible session vault.</p>'
+      : '';
     return `
       <h3>${escapeHtml(g.title)}</h3>
+      ${piiXref}
       <div class="table-scroll">
         <table class="ruled-table">
           <thead><tr><th scope="col">Detector</th><th scope="col">Validation</th><th scope="col">Vault behavior</th></tr></thead>
