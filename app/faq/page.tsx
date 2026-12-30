@@ -1,12 +1,16 @@
 import type { Metadata } from 'next';
-import { redirect } from 'next/navigation';
+import { defaultLocale } from '@/i18n';
+import LocaleLayout from '@/app/[locale]/layout';
+import FAQPage, { generateMetadata as generateFaqMetadata } from '@/app/[locale]/faq/page';
 
-export const metadata: Metadata = {
-  title: 'AgentOS FAQ: Models, Memory, Cost and Licensing',
-  robots: { index: false, follow: true },
-  alternates: { canonical: 'https://agentos.sh/faq/' },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return generateFaqMetadata({ params: { locale: defaultLocale } });
+}
 
-export default function FaqRootPage() {
-  redirect('/faq/');
+export default async function FAQRootPage() {
+  return (
+    <LocaleLayout params={{ locale: defaultLocale }}>
+      <FAQPage params={{ locale: defaultLocale }} />
+    </LocaleLayout>
+  );
 }

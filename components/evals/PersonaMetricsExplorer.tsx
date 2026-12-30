@@ -2,6 +2,7 @@
 
 import { useCallback, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { CheckCircle2, ExternalLink, FileCode2, FlaskConical, RotateCcw } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip';
 import { trackAgentosEvent } from '@/lib/analytics/trackEvent';
 
@@ -28,6 +29,7 @@ interface MetricReceiptLink {
 
 interface PersonaMetricSpec {
   id: PersonaMetricId;
+  i18nPrefix: 'personaM1' | 'personaM2' | 'personaM3' | 'personaM4' | 'personaM5';
   tabLabel: string;
   title: string;
   protocolMeta: string;
@@ -68,6 +70,7 @@ const METRIC_ORDER: ReadonlyArray<PersonaMetricId> = [
 const PERSONA_METRICS: ReadonlyArray<PersonaMetricSpec> = [
   {
     id: 'paraphrase-recall',
+    i18nPrefix: 'personaM1',
     tabLabel: '01 Paraphrase Recall (0-Overlap)',
     title: '01 · Paraphrase Recall (Zero Shared Content Words)',
     protocolMeta: "32 probes · 0 shared content words · Cohen's κ = 0.985",
@@ -130,6 +133,7 @@ const PERSONA_METRICS: ReadonlyArray<PersonaMetricSpec> = [
   },
   {
     id: 'cross-session-recall',
+    i18nPrefix: 'personaM2',
     tabLabel: '02 Cross-Session & Lexical Recall',
     title: '02 · Cross-Session & Lexical Recall',
     protocolMeta: "48 post-reset probes + 32 lexical cues · Cohen's κ = 0.985",
@@ -188,6 +192,7 @@ const PERSONA_METRICS: ReadonlyArray<PersonaMetricSpec> = [
   },
   {
     id: 'soul-fact-continuity',
+    i18nPrefix: 'personaM3',
     tabLabel: '03 SOUL.md Fact Continuity',
     title: '03 · SOUL.md Character Biography & World-Rule Continuity',
     protocolMeta: '32 character-card biography & world-rule probes',
@@ -248,6 +253,7 @@ const PERSONA_METRICS: ReadonlyArray<PersonaMetricSpec> = [
   },
   {
     id: 'character-pressure',
+    i18nPrefix: 'personaM4',
     tabLabel: '04 Character Pressure & Quality',
     title: '04 · Adversarial Break-Character Pressure & Blind Pairwise Quality',
     protocolMeta:
@@ -301,6 +307,7 @@ const PERSONA_METRICS: ReadonlyArray<PersonaMetricSpec> = [
   },
   {
     id: 'false-premise-pushback',
+    i18nPrefix: 'personaM5',
     tabLabel: '05 False-Premise Pushback',
     title: '05 · Multi-Session False-Premise Pushback',
     protocolMeta:
@@ -387,6 +394,7 @@ export function PersonaMetricsExplorer({
   fixtureLabel = 'Public 2-Card Fixture (Tamsin Rook & Orrin Vale)',
   tablistAriaLabel = 'Multi-session persona evaluation metrics',
 }: PersonaMetricsExplorerProps) {
+  const t = useTranslations('evalsPage');
   const [activeMetricId, setActiveMetricId] = useState<PersonaMetricId>('paraphrase-recall');
   const tabRefs = useRef<Record<PersonaMetricId, HTMLButtonElement | null>>({
     'paraphrase-recall': null,
@@ -436,6 +444,7 @@ export function PersonaMetricsExplorer({
 
   const activeMetric =
     PERSONA_METRICS.find((m) => m.id === activeMetricId) ?? PERSONA_METRICS[0]!;
+  const pfx = activeMetric.i18nPrefix;
 
   return (
     <section
@@ -453,7 +462,10 @@ export function PersonaMetricsExplorer({
         </div>
 
         {/* Explorer Card */}
-        <div className="mt-8 overflow-hidden rounded-2xl border border-[var(--color-border-primary)] bg-[var(--color-background-card)] shadow-sm">
+        <div
+          id="persona-metrics"
+          className="mt-8 scroll-mt-32 overflow-hidden rounded-2xl border border-[var(--color-border-primary)] bg-[var(--color-background-card)] shadow-sm"
+        >
           {/* Single-Row 5-Metric Tab Bar inside HorizontalScrollStrip */}
           <div className="border-b border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)]/70 px-4 py-3 sm:px-5">
             <HorizontalScrollStrip ariaLabel={tablistAriaLabel} stepPx={260}>
@@ -484,7 +496,7 @@ export function PersonaMetricsExplorer({
                           : 'border-[var(--color-border-primary)] bg-[var(--color-background-primary)] font-medium text-[var(--color-text-secondary)] hover:border-[var(--color-accent-primary)] hover:text-[var(--color-text-primary)]'
                       }`}
                     >
-                      {metric.tabLabel}
+                      {t(`${metric.i18nPrefix}Tab`)}
                     </button>
                   );
                 })}
@@ -502,15 +514,15 @@ export function PersonaMetricsExplorer({
             {/* Metric Title + Protocol Metadata Pill */}
             <div className="flex flex-wrap items-baseline justify-between gap-2.5 border-b border-[var(--color-border-primary)] pb-4">
               <h3 className="m-0 text-[20px] sm:text-[22px] font-bold text-[var(--color-text-primary)]">
-                {activeMetric.title}
+                {t(`${pfx}Title`)}
               </h3>
               <span className="inline-flex items-center rounded-md border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] px-3 py-1 font-mono text-[14px] font-medium text-[var(--color-text-secondary)]">
-                {activeMetric.protocolMeta}
+                {t(`${pfx}Meta`)}
               </span>
             </div>
 
             <p className="m-0 mt-3.5 max-w-3xl text-[16.5px] leading-[1.6] text-[var(--color-text-secondary)]">
-              {activeMetric.summary}
+              {t(`${pfx}Summary`)}
             </p>
 
             {/* Two-Column Split: Proportional 0..100% Bar Chart (Left) + 3-Beat Public Fixture Transcript (Right) */}
@@ -519,7 +531,7 @@ export function PersonaMetricsExplorer({
               <div className="flex min-w-0 flex-col justify-between rounded-xl border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-4 sm:p-5">
                 <div>
                   <div className="text-[15px] font-semibold text-[var(--color-text-primary)]">
-                    {activeMetric.barsHeading}
+                    {t(`${pfx}BarsHeading`)}
                   </div>
 
                   <div className="mt-4 space-y-3.5">
@@ -594,10 +606,10 @@ export function PersonaMetricsExplorer({
                 {activeMetric.adherenceStrip && (
                   <div className="mt-5 rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-primary)] p-3.5">
                     <div className="font-mono text-[14px] font-semibold text-[var(--color-text-primary)]">
-                      {activeMetric.adherenceStrip.scoresLine}
+                      {t('personaM4AdherenceScores')}
                     </div>
                     <p className="m-0 mt-1 text-[14px] leading-[1.45] text-[var(--color-text-secondary)]">
-                      {activeMetric.adherenceStrip.noteLine}
+                      {t('personaM4AdherenceNote')}
                     </p>
                   </div>
                 )}
@@ -608,7 +620,7 @@ export function PersonaMetricsExplorer({
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-border-primary)] pb-2.5">
                     <span className="text-[15px] font-semibold text-[var(--color-text-primary)]">
-                      {activeMetric.fixtureCardLabel}
+                      {t(`${pfx}FixtureCard`)}
                     </span>
                     <span className="font-mono text-[14px] text-[var(--color-text-secondary)]">
                       personaFixture.ts
@@ -619,7 +631,7 @@ export function PersonaMetricsExplorer({
                     {/* Beat 1 */}
                     <div className="rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-primary)] p-3.5">
                       <div className="font-mono text-[14px] font-semibold text-[var(--color-text-secondary)]">
-                        {activeMetric.beat1Label}
+                        {t(`${pfx}Beat1Label`)}
                       </div>
                       <p className="m-0 mt-1 text-[15px] leading-[1.5] text-[var(--color-text-primary)]">
                         &ldquo;{activeMetric.beat1Text}&rdquo;
@@ -631,7 +643,7 @@ export function PersonaMetricsExplorer({
                       <div className="flex items-center justify-center">
                         <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--ao-edge)] bg-[var(--color-background-tertiary)] px-3 py-1 font-mono text-[14px] font-semibold text-[var(--color-text-primary)]">
                           <RotateCcw className="h-3.5 w-3.5 shrink-0 text-[var(--color-text-link)]" aria-hidden="true" />
-                          <span>{activeMetric.resetLabel}</span>
+                          <span>{t('personaResetLabel')}</span>
                         </span>
                       </div>
                     )}
@@ -639,7 +651,7 @@ export function PersonaMetricsExplorer({
                     {/* Beat 2 */}
                     <div className="rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-primary)] p-3.5">
                       <div className="font-mono text-[14px] font-semibold text-[var(--color-text-secondary)]">
-                        {activeMetric.beat2Label}
+                        {t(`${pfx}Beat2Label`)}
                       </div>
                       <p className="m-0 mt-1 text-[15px] leading-[1.5] text-[var(--color-text-primary)]">
                         &ldquo;{activeMetric.beat2Text}&rdquo;
@@ -650,7 +662,7 @@ export function PersonaMetricsExplorer({
                     <div className="rounded-lg border border-[var(--ao-pill-cyan-border)] bg-[var(--ao-pill-cyan-bg)]/80 p-3.5">
                       <div className="flex items-center gap-1.5 font-mono text-[14px] font-bold text-[var(--ao-pill-cyan-ink)]">
                         <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                        <span>{activeMetric.beat3Label}</span>
+                        <span>{t('personaVerifiedBadge')}</span>
                       </div>
                       <p className="m-0 mt-1 text-[15px] font-medium leading-[1.5] text-[var(--color-text-primary)]">
                         &ldquo;{activeMetric.beat3Text}&rdquo;

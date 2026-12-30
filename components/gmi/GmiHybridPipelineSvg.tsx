@@ -10,6 +10,7 @@ import {
   SlidersHorizontal,
   Sparkles,
 } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip';
 import { trackAgentosEvent } from '@/lib/analytics/trackEvent';
 
@@ -481,6 +482,15 @@ export function GmiHybridPipelineSvg() {
 
   const selectedNode = NODES.find((n) => n.id === selectedNodeId) ?? NODES[0]!;
   const presetInfo = PRESET_META[preset];
+  const t = useTranslations('gmiPage');
+  const presetIndexByKey: Record<PipelinePreset, '1' | '2' | '3'> = {
+    'semantic-graph': '1',
+    'hybrid-rerank': '2',
+    'full-graphrag': '3',
+  };
+  const activePresetNum = presetIndexByKey[preset];
+  const localizedPresetLabel = t(`hybridPreset${activePresetNum}Label`);
+  const localizedPresetBadge = t(`hybridPreset${activePresetNum}Badge`);
   const gridId = `pipe-grid-${uid}`;
 
   return (
@@ -513,7 +523,7 @@ export function GmiHybridPipelineSvg() {
                     }`}
                   >
                     <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span>{PRESET_META[key].shortLabel}</span>
+                    <span>{t(`hybridPreset${presetIndexByKey[key]}Label`)}</span>
                   </button>
                 );
               })}
@@ -523,18 +533,18 @@ export function GmiHybridPipelineSvg() {
               type="button"
               onClick={() => setIsPlaying((p) => !p)}
               aria-pressed={isPlaying}
-              aria-label={isPlaying ? 'Pause pipeline flow animation' : 'Play pipeline flow animation'}
+              aria-label={isPlaying ? t('hybridPauseAria') : t('hybridPlayAria')}
               className="inline-flex min-h-[40px] sm:min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg border border-[var(--ao-edge)] bg-[var(--color-background-primary)] px-3 py-1.5 text-[14px] font-medium text-[var(--color-text-primary)] transition-colors hover:border-[var(--color-accent-primary)] cursor-pointer"
             >
               {isPlaying ? (
                 <>
                   <Pause className="h-3.5 w-3.5 shrink-0 text-[var(--color-text-link)]" aria-hidden="true" />
-                  <span>Pause</span>
+                  <span>{t('loopPause')}</span>
                 </>
               ) : (
                 <>
                   <Play className="h-3.5 w-3.5 shrink-0 text-[var(--color-text-secondary)]" aria-hidden="true" />
-                  <span>Play</span>
+                  <span>{t('loopPlay')}</span>
                 </>
               )}
             </button>
@@ -550,8 +560,8 @@ export function GmiHybridPipelineSvg() {
           ) : (
             <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--ao-good)]" aria-hidden="true" />
           )}
-          <span className="font-semibold text-[var(--color-text-primary)]">{presetInfo.label}:</span>
-          <span>{presetInfo.badge}</span>
+          <span className="font-semibold text-[var(--color-text-primary)]">{localizedPresetLabel}:</span>
+          <span>{localizedPresetBadge}</span>
         </div>
       </div>
 
@@ -803,10 +813,10 @@ export function GmiHybridPipelineSvg() {
       <div className="border-b border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)]/55 px-4 py-4 sm:px-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div className="text-[15px] font-semibold text-[var(--color-text-primary)]">
-            Live Recall Trace Preview · {presetInfo.label}
+            {t('hybridTraceTitle')} · {localizedPresetLabel}
           </div>
           <span className="font-mono text-[14px] text-[var(--color-text-secondary)]">
-            0 shared nouns between query and stored Session 1 fact
+            {t('hybridTraceZeroNouns')}
           </span>
         </div>
 
@@ -815,7 +825,7 @@ export function GmiHybridPipelineSvg() {
           <div className="space-y-2.5">
             <div className="rounded-[9px] border border-[var(--color-border-primary)] bg-[var(--color-background-primary)] px-3.5 py-2.5">
               <div className="font-mono text-[14px] font-semibold text-[var(--color-text-secondary)]">
-                Session 2 Returning Query
+                {t('hybridTraceQueryHeading')}
               </div>
               <p className="m-0 mt-0.5 text-[15px] font-medium text-[var(--color-text-primary)]">
                 &ldquo;Where did I say my two-wheeler is being fixed?&rdquo;
@@ -823,35 +833,38 @@ export function GmiHybridPipelineSvg() {
             </div>
 
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-              {presetInfo.legs.map((leg) => (
-                <div
-                  key={leg.id}
-                  className={`rounded-[8px] border px-3 py-2 ${
-                    leg.active
-                      ? 'border-[var(--ao-pill-cyan-border)] bg-[var(--ao-pill-cyan-bg)]/75'
-                      : 'border-dashed border-[var(--color-border-primary)] bg-[var(--color-background-primary)]'
-                  }`}
-                >
+              {presetInfo.legs.map((leg, legIdx) => {
+                const legNum = (legIdx + 1) as 1 | 2 | 3;
+                return (
                   <div
-                    className={`font-mono text-[14px] font-semibold ${
+                    key={leg.id}
+                    className={`rounded-[8px] border px-3 py-2 ${
                       leg.active
-                        ? 'text-[var(--ao-pill-cyan-ink)]'
-                        : 'text-[#4A536B] dark:text-[#9AA6C4]'
+                        ? 'border-[var(--ao-pill-cyan-border)] bg-[var(--ao-pill-cyan-bg)]/75'
+                        : 'border-dashed border-[var(--color-border-primary)] bg-[var(--color-background-primary)]'
                     }`}
                   >
-                    {leg.label}
+                    <div
+                      className={`font-mono text-[14px] font-semibold ${
+                        leg.active
+                          ? 'text-[var(--ao-pill-cyan-ink)]'
+                          : 'text-[#4A536B] dark:text-[#9AA6C4]'
+                      }`}
+                    >
+                      {t(`hybridPreset${activePresetNum}Leg${legNum}Label`)}
+                    </div>
+                    <p
+                      className={`m-0 mt-0.5 text-[14px] leading-[1.35] ${
+                        leg.active
+                          ? 'text-[var(--color-text-primary)]'
+                          : 'text-[#4A536B] dark:text-[#9AA6C4]'
+                      }`}
+                    >
+                      {t(`hybridPreset${activePresetNum}Leg${legNum}Detail`)}
+                    </p>
                   </div>
-                  <p
-                    className={`m-0 mt-0.5 text-[14px] leading-[1.35] ${
-                      leg.active
-                        ? 'text-[var(--color-text-primary)]'
-                        : 'text-[#4A536B] dark:text-[#9AA6C4]'
-                    }`}
-                  >
-                    {leg.detail}
-                  </p>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
 
@@ -859,7 +872,7 @@ export function GmiHybridPipelineSvg() {
           <div className="flex min-w-0 flex-col justify-between rounded-[9px] border border-[var(--color-border-primary)] bg-[var(--color-background-primary)] p-3.5">
             <div className="mb-1.5 flex items-center justify-between gap-2 border-b border-[var(--color-border-primary)] pb-1.5">
               <span className="font-mono text-[14px] font-semibold text-[var(--color-text-primary)]">
-                RRF-Fused &lt;memory&gt; Prompt Block
+                {t('hybridTracePromptHeading', { tag: '<memory>' })}
               </span>
               <span className="font-mono text-[14px] text-[var(--ao-good)]">
                 {presetInfo.fusionAttr}
@@ -875,7 +888,7 @@ export function GmiHybridPipelineSvg() {
       {/* Single-Row Scrollable Quick-Select Stage Pills (with L/R overflow arrows) */}
       <div className="border-b border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] px-4 py-2.5 sm:px-5">
         <HorizontalScrollStrip
-          ariaLabel="Select pipeline stage node"
+          ariaLabel={t('hybridStageSelectAria')}
           hideScrollbar
           stepPx={220}
         >
@@ -928,8 +941,8 @@ export function GmiHybridPipelineSvg() {
             {selectedNode.summary}
           </p>
           <p className="m-0 mt-2.5 text-[14.5px] leading-snug text-[var(--color-text-secondary)]">
-            <strong className="text-[var(--color-text-primary)]">Profile note:</strong>{' '}
-            {presetInfo.summary}
+            <strong className="text-[var(--color-text-primary)]">{localizedPresetLabel}:</strong>{' '}
+            {t(`hybridPreset${activePresetNum}Summary`)}
           </p>
         </div>
 

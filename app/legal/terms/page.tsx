@@ -1,12 +1,19 @@
 import type { Metadata } from 'next';
-import { redirect } from 'next/navigation';
+import { defaultLocale } from '@/i18n';
+import LocaleLayout from '@/app/[locale]/layout';
+import LegalLayout from '@/app/[locale]/legal/layout';
+import TermsPage, { generateMetadata as generateTermsMetadata } from '@/app/[locale]/legal/terms/page';
 
-export const metadata: Metadata = {
-  title: 'Terms of Use | AgentOS',
-  robots: { index: false, follow: true },
-  alternates: { canonical: 'https://agentos.sh/legal/terms/' },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return generateTermsMetadata({ params: { locale: defaultLocale } });
+}
 
-export default function TermsRootPage() {
-  redirect('/legal/terms/');
+export default async function TermsRootPage() {
+  return (
+    <LocaleLayout params={{ locale: defaultLocale }}>
+      <LegalLayout>
+        <TermsPage />
+      </LegalLayout>
+    </LocaleLayout>
+  );
 }
