@@ -55,7 +55,7 @@ npx mcp-guards wrap-config .mcp.json --dry-run
 # Remote stateless MCP endpoint: POST https://mcp.guards.md/mcp
 
 # Convert a legacy guardrail rule file into validated GUARDS.md 1.0 YAML frontmatter
-npx guards-md convert-guardrails <file>
+npx guards-md convert-guardrails "path/to/legacy-rules.md"
 
 # Validate policy inheritance (including .guards/custom-detectors.json) and run all 46 conformance fixtures
 npx guards-md check . --json

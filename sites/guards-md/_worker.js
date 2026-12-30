@@ -683,6 +683,13 @@ async function handlePlausibleEvent(request, env) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === '/vs' || url.pathname.startsWith('/vs/')) {
+      return new Response('Gone\n', {
+        status: 410,
+        headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Robots-Tag': 'noindex', 'Cache-Control': 'public, max-age=300' },
+      });
+    }
+
     if (url.searchParams.get('go-get') === '1') {
       if (request.method !== 'GET' && request.method !== 'HEAD') {
         return new Response(null, { status: 405 });
@@ -729,13 +736,6 @@ export default {
     if (url.pathname === '/verifier' || url.pathname === '/verifier/') {
       const canonicalOrigin = url.hostname === 'guards.md' ? 'https://www.guards.md' : url.origin;
       return Response.redirect(`${canonicalOrigin}/editor/#validate`, 301);
-    }
-
-    if (url.pathname === '/vs' || url.pathname.startsWith('/vs/')) {
-      return new Response('Gone\n', {
-        status: 410,
-        headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Robots-Tag': 'noindex', 'Cache-Control': 'public, max-age=300' },
-      });
     }
 
     if (url.hostname === 'guards.md' && (request.method === 'GET' || request.method === 'HEAD')) {
