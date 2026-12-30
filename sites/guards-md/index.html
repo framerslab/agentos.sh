@@ -175,6 +175,7 @@
               <button type="button" class="cmd-tab" role="tab" id="cmd-tab-bun" aria-selected="false" tabindex="-1" aria-controls="init-cmd-text" data-pm="bun" data-init-cmd="bun create guards">bun</button>
               <button type="button" class="cmd-tab" role="tab" id="cmd-tab-pip" aria-selected="false" tabindex="-1" aria-controls="init-cmd-text" data-pm="pip" data-init-cmd="pip install guards-md">pip</button>
               <button type="button" class="cmd-tab" role="tab" id="cmd-tab-gem" aria-selected="false" tabindex="-1" aria-controls="init-cmd-text" data-pm="gem" data-init-cmd="gem install guards-md">gem</button>
+              <button type="button" class="cmd-tab" role="tab" id="cmd-tab-dotnet" aria-selected="false" tabindex="-1" aria-controls="init-cmd-text" data-pm="dotnet" data-init-cmd="dotnet add package Guards.Md">dotnet</button>
               <button type="button" class="cmd-tab" role="tab" id="cmd-tab-cargo" aria-selected="false" tabindex="-1" aria-controls="init-cmd-text" data-pm="cargo" data-init-cmd="cargo add --git https://github.com/framerslab/guards.md --tag v1.3.1 guards">cargo</button>
               <button type="button" class="cmd-tab" role="tab" id="cmd-tab-jvm" aria-selected="false" tabindex="-1" aria-controls="init-cmd-text" data-pm="jvm" data-init-cmd="java -jar guards-md-1.3.1.jar init">java / scala</button>
             </div>
@@ -190,12 +191,12 @@
           </div>
 
           <p id="hero-cmd-note" class="hero-note">
-            Requires Node.js 18 or later. No prior package installation needed. Writes
+            Global unscoped packages on Node.js 18 or later (both <code>npx guards-md</code> and
+            <code>npx guards.md</code> resolve with no prior install needed). Writes
             <code>GUARDS.md</code> and, when <code>AGENTS.md</code> already exists, inserts a fenced
             reference block near the top after the title (pass <code>--no-link-agents-md</code> to
             skip; switch to <code>AGENTS.md diff</code> on the right to preview). Add
-            <code>--hooks</code> for default and detected agents, or <code>--all-agents</code> for
-            all 12.
+            <code>--hooks</code> for 12 coding-agent path hooks.
           </p>
           <p class="hero-mission-line">
             Free to use · No account required · <a href="/editor/">Edit or compile offline</a> · Connect <code>https://mcp.guards.md/mcp</code> · <a href="/self-host/">Self-host (Apache-2.0)</a>

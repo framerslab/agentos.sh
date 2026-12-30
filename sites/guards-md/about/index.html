@@ -168,12 +168,16 @@
           <strong>Framers Lab, Inc.</strong> authored <code>GUARDS.md</code> 1.0 and manages
           specification updates through public pull requests and RFC issues in
           <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">github.com/framerslab/guards.md</a>.
-          The reference runtime packages (<code>create-guards</code>, <code>guards-md</code>,
-          <code>guards-core</code>, <code>guards-sdk</code>, and <code>mcp-guards</code> on npm,
-          <code>guards-md</code> on PyPI, <code>guards.md</code> on Go, <code>guards</code> on Rust,
-          and <code>md.guards:guards-md</code> on Java 17 / Scala / Kotlin) use unscoped names;
-          Node, Python, Go, and Java 17 use standard libraries only, while the Rust library depends
-          only on <code>regex-lite</code>.
+          The shipped runtime packages (<code>create-guards</code>, <code>guards-md</code> /
+          <code>guards.md</code>, <code>guards-core</code>, <code>guards-sdk</code>, and
+          <code>mcp-guards</code> / <code>mcp.guards</code> on npm, <code>guards-md</code> /
+          <code>guards.md</code> on PyPI, <code>guards.md</code> on Go, <code>guards</code> on Rust,
+          <code>md.guards:guards-md</code> on Java 17 / Scala / Kotlin, <code>guards-md</code> /
+          <code>guards.md</code> on RubyGems, <code>Guards.Md</code> / <code>guards-md</code> on
+          NuGet, <code>packages/guards-php</code> on PHP 8.1+, <code>framerslab/tap/guards-md</code>
+          on Homebrew, and <code>ghcr.io/framerslab/guards-md</code> OCI containers) use unscoped
+          names; Node, Web/Edge, Python, Go, Java 17, Ruby, .NET 8, and PHP use standard libraries
+          only, while the Rust library depends only on <code>regex-lite</code>.
         </p>
         <p class="prose">
           <a href="/catalog.json">catalog.json</a> separates conformant <code>GUARDS.md</code> 1.0
@@ -193,7 +197,8 @@
           issue in <a href="https://github.com/framerslab/guards.md/issues" target="_blank" rel="noopener noreferrer">github.com/framerslab/guards.md/issues</a>,
           a language-neutral test vector added to
           <a href="https://github.com/framerslab/guards.md/blob/main/conformance/guards-md-v1/fixtures.json" target="_blank" rel="noopener noreferrer">conformance/guards-md-v1/fixtures.json</a>,
-          passing CI verification across all six reference runtimes, and a versioned JSON Schema
+          passing CI verification across all nine shipped runtimes (Node.js, Web/Edge, Python, Go,
+          Rust, Java 17 / Scala / Kotlin, Ruby, .NET 8 / C#, and PHP), and a versioned JSON Schema
           update at <a href="/schemas/guards-md-v1.schema.json">/schemas/guards-md-v1.schema.json</a>.
         </p>
       </div>
