@@ -1987,7 +1987,9 @@ input[type="radio"] {
 }
 
 @media (max-width: 768px) {
-  :root {
+  :root,
+  :root[data-theme="dark"],
+  :root[data-theme="light"] {
     --header-height: 48px;
   }
 
@@ -1997,7 +1999,9 @@ input[type="radio"] {
 }
 
 @media (max-width: 640px) {
-  :root {
+  :root,
+  :root[data-theme="dark"],
+  :root[data-theme="light"] {
     --gutter: 14px;
     --hero-top: 14px;
     --hero-bottom: 12px;
