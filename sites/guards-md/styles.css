@@ -489,13 +489,6 @@ blockquote {
   color: var(--accent);
 }
 
-.wordmark[aria-current="page"]:not([data-section-active="1"]) .wordmark-text {
-  text-decoration: underline;
-  text-decoration-color: var(--accent);
-  text-underline-offset: 6px;
-  text-decoration-thickness: 2px;
-}
-
 .header-rail {
   display: flex;
   flex: 1 1 auto;
@@ -756,17 +749,33 @@ blockquote {
 
 .hero-lead {
   margin: 0 0 10px;
-  max-width: 60ch;
-  font-size: 17.5px;
-  line-height: 1.52;
+  max-width: 58ch;
+  font-size: 17px;
+  line-height: 1.48;
+}
+
+.hero-pillars {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 5px;
+  font-size: 14.5px;
+  line-height: 1.42;
+  color: var(--muted);
+}
+
+.hero-pillars strong {
+  color: var(--text);
+  font-weight: 600;
 }
 
 .hero-note {
-  max-width: 68ch;
-  margin: 8px 0 0;
+  max-width: 64ch;
+  margin: 7px 0 0;
   color: var(--muted);
-  font-size: 15.5px;
-  line-height: 1.48;
+  font-size: 14.5px;
+  line-height: 1.44;
 }
 
 .hero-note code {
@@ -1207,6 +1216,18 @@ main > .doc-section:first-child {
 .sort-btn:hover,
 .sort-glyph {
   color: var(--accent);
+}
+
+.decision-deny {
+  color: var(--deny);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.decision-allow {
+  color: var(--accent);
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .two-col {

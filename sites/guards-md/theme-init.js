@@ -188,24 +188,29 @@
   function initHomeSectionObserver() {
     if (window.location.pathname !== '/' && window.location.pathname !== '/index.html') return;
     if (typeof window.IntersectionObserver !== 'function') return;
+    var hooksEl = document.getElementById('hooks');
     var evalsEl = document.getElementById('evals');
     var catalogEl = document.getElementById('catalog');
-    if (!evalsEl && !catalogEl) return;
+    if (!hooksEl && !evalsEl && !catalogEl) return;
 
+    var hooksLink = document.querySelector('.nav-links a[href="#hooks"]');
     var evalsLink = document.querySelector('.nav-links a[href="#evals"]');
     var catalogLink = document.querySelector('.nav-links a[href="#catalog"]');
-    var wordmark = document.querySelector('.wordmark');
-    var activeState = { evals: false, catalog: false };
+    var activeState = { hooks: false, evals: false, catalog: false };
 
     var observer = new window.IntersectionObserver(
       function (entries) {
         for (var i = 0; i < entries.length; i += 1) {
           var id = entries[i].target && entries[i].target.id;
-          if (id === 'evals' || id === 'catalog') {
+          if (id === 'hooks' || id === 'evals' || id === 'catalog') {
             activeState[id] = entries[i].isIntersecting;
           }
         }
-        var current = activeState.catalog ? 'catalog' : activeState.evals ? 'evals' : null;
+        var current = activeState.catalog ? 'catalog' : activeState.evals ? 'evals' : activeState.hooks ? 'hooks' : null;
+        if (hooksLink) {
+          if (current === 'hooks') hooksLink.setAttribute('aria-current', 'location');
+          else hooksLink.removeAttribute('aria-current');
+        }
         if (evalsLink) {
           if (current === 'evals') evalsLink.setAttribute('aria-current', 'location');
           else evalsLink.removeAttribute('aria-current');
@@ -214,14 +219,11 @@
           if (current === 'catalog') catalogLink.setAttribute('aria-current', 'location');
           else catalogLink.removeAttribute('aria-current');
         }
-        if (wordmark) {
-          if (current) wordmark.setAttribute('data-section-active', '1');
-          else wordmark.removeAttribute('data-section-active');
-        }
       },
       { rootMargin: '-18% 0px -62% 0px' }
     );
 
+    if (hooksEl) observer.observe(hooksEl);
     if (evalsEl) observer.observe(evalsEl);
     if (catalogEl) observer.observe(catalogEl);
   }
