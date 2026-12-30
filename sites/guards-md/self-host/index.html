@@ -8,25 +8,27 @@
   <link rel="canonical" href="https://www.guards.md/self-host/" />
   <link rel="alternate" hreflang="en" href="https://www.guards.md/self-host/" />
   <link rel="alternate" hreflang="x-default" href="https://www.guards.md/self-host/" />
-  <meta name="theme-color" content="#060907" />
+  <meta name="theme-color" content="#050706" />
   <meta property="og:title" content="Self-Host GUARDS.md: Offline Site, Policy API, MCP Server &amp; Catalog" />
   <meta property="og:description" content="Run the GUARDS.md editor, offline prompt-to-policy compiler, HTTP API, stdio or Docker MCP server, and private catalog on your own infrastructure under Apache-2.0." />
   <meta name="twitter:title" content="Self-Host GUARDS.md: Offline Site, Policy API, MCP Server &amp; Catalog" />
   <meta name="twitter:description" content="Run the GUARDS.md editor, offline prompt-to-policy compiler, HTTP API, stdio or Docker MCP server, and private catalog on your own infrastructure under Apache-2.0." />
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://www.guards.md/self-host/" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261229c" />
-  <link rel="icon" href="/favicon.ico?v=20261229c" sizes="48x48" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=20261229c" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261229c" />
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
   <meta property="og:site_name" content="GUARDS.md" />
   <meta property="og:image" content="https://www.guards.md/og-image.png?v=20261229c" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://www.guards.md/og-image.png?v=20261229c" />
-  <script src="/theme-init.js?v=20261229c"></script>
-  <link rel="stylesheet" href="/styles.css?v=20261229c" />
+  <script src="/theme-init.js?v=20261230a"></script>
+  <link rel="stylesheet" href="/styles.css?v=20261230a" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -122,7 +124,7 @@
 
     <section class="doc-section">
       <div class="wrap">
-        <h2 id="static-site">01 // Static site, policy editor, and stateless HTTP API</h2>
+        <h2 id="static-site">Static site, policy editor, and stateless HTTP API</h2>
         <p class="prose">
           The <code>site/</code> directory in
           <a href="https://github.com/framerslab/guards.md/tree/main/site" target="_blank" rel="noopener noreferrer">framerslab/guards.md</a>
@@ -145,7 +147,7 @@ python3 -m http.server 8080 --bind 127.0.0.1
 npx wrangler pages deploy . --project-name internal-guards-md</pre>
         </div>
 
-        <h2 id="local-mcp" class="mt-18">02 // Local stdio and air-gapped Docker MCP server</h2>
+        <h2 id="local-mcp" class="mt-18">Local stdio and air-gapped Docker MCP server</h2>
         <p class="prose">
           For local coding agents (Claude Code, Codex, Cursor, Windsurf, Gemini CLI, OpenCode), run
           the stdio MCP server or firewall proxy directly on your workstation so prompts and files
@@ -174,7 +176,7 @@ docker run --rm -i \
   node:22-alpine node /opt/guards-cli/guards-md.mjs mcp-server --dir /workspace</pre>
         </div>
 
-        <h2 id="private-catalog" class="mt-18">03 // Private catalog.json</h2>
+        <h2 id="private-catalog" class="mt-18">Private catalog.json</h2>
         <p class="prose">
           Enterprise teams can host an internal <code>catalog.json</code> listing approved internal
           guardrail libraries and pinned artifact tarballs. When <code>--catalog</code> or
@@ -194,7 +196,7 @@ export GUARDS_CATALOG_URL="https://artifacts.internal.example/guards/catalog.jso
 npx guards-md@1.3.1 catalog</pre>
         </div>
 
-        <h2 id="byog-adapters" class="mt-18">04 // Bring your own guardrails (BYOG files &amp; local NER adapters)</h2>
+        <h2 id="byog-adapters" class="mt-18">Bring your own guardrails (BYOG files &amp; local NER adapters)</h2>
         <p class="prose">
           Keep <code>GUARDS.md</code> portable while adding organization-specific token formats in
           <code>.guards/custom-detectors.json</code> (inert declarative <code>prefix</code> and
@@ -234,7 +236,7 @@ const pipeline = createGuardPipeline({
 });</pre>
         </div>
 
-        <h2 id="offline-ci" class="mt-18">05 // Air-gapped CI conformance across six runtimes</h2>
+        <h2 id="offline-ci" class="mt-18">Air-gapped CI conformance across nine runtimes</h2>
         <p class="prose">
           Every runtime ships a self-contained copy of the 46 conformance checks so offline CI
           runners can verify parser, inheritance, path-denial, and split-stream equivalence with
@@ -265,11 +267,11 @@ java -jar guards-md-1.3.1.jar verify-conformance</pre>
   <footer class="site-footer">
     <div class="wrap footer-rows">
       <nav class="footer-links" aria-label="Specification files and references">
-        <a href="/">Overview</a>
+        <a href="/">GUARDS.md overview</a>
         <a href="/spec/">Spec</a>
         <a href="/editor/">Editor</a>
         <a href="/self-host/">Self-Host</a>
-        <a href="/GUARDS.md">GUARDS.md</a>
+        <a href="/GUARDS.md">Raw policy file</a>
         <a href="/AGENTS.md">AGENTS.md</a>
         <a href="/schemas/guards-md-v1.schema.json">Schema</a>
         <a href="/catalog.json">catalog.json</a>
@@ -290,6 +292,6 @@ java -jar guards-md-1.3.1.jar verify-conformance</pre>
     </div>
   </footer>
 
-  <script type="module" src="/app.js?v=20261229c"></script>
+  <script type="module" src="/app.js?v=20261230a"></script>
 </body>
 </html>

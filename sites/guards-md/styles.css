@@ -51,17 +51,22 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --bg: #060907;
-  --surface: #0D1510;
-  --text: #E7F2EA;
-  --muted: #B0C5B7;
-  --accent: #7DE6A2;
-  --rule: #81998A;
+  --bg: #050706;
+  --surface: #0A0F0C;
+  --surface-elev: #0F1612;
+  --text: #ECF4EE;
+  --muted: #ACBFB3;
+  --accent: #9EF59B;
   --deny: #FFACA6;
+
+  --rule-subtle: #1B261F;
+  --rule-frame: #25342B;
+  --control: #6B8675;
+  --rule: var(--rule-frame);
+  --radius: 3px;
 
   --link: var(--accent);
   --ok: var(--accent);
-  --control: var(--rule);
 
   --sans:
     "Atkinson Hyperlegible Next",
@@ -85,14 +90,14 @@
   --gutter: 24px;
   --header-height: 56px;
 
-  --hero-top: 20px;
-  --hero-bottom: 16px;
-  --hero-gap: 26px;
+  --hero-top: 26px;
+  --hero-bottom: 22px;
+  --hero-gap: 30px;
 
-  --section-y: 20px;
-  --heading-top: 18px;
+  --section-y: 26px;
+  --heading-top: 20px;
   --heading-bottom: 8px;
-  --frame-pad: 13px;
+  --frame-pad: 15px;
 
   --footer-top: 16px;
   --footer-bottom: 22px;
@@ -104,19 +109,27 @@
   --code-size: 14.5px;
   --command-size: 15.5px;
 
-  --border: 1px solid var(--rule);
+  --border-subtle: 1px solid var(--rule-subtle);
+  --border-frame: 1px solid var(--rule-frame);
+  --border-control: 1px solid var(--control);
+  --border: var(--border-frame);
 }
 
 :root[data-theme="light"] {
   color-scheme: light;
 
-  --bg: #F8FAF5;
-  --surface: #EEF3EC;
-  --text: #112219;
-  --muted: #394F42;
-  --accent: #00542E;
-  --rule: #55695B;
-  --deny: #86241F;
+  --bg: #F8FAF7;
+  --surface: #EFF4F0;
+  --surface-elev: #E5ECE7;
+  --text: #0E1C14;
+  --muted: #384D40;
+  --accent: #0B5D34;
+  --deny: #8A221D;
+
+  --rule-subtle: #D6E0D9;
+  --rule-frame: #C3CFC7;
+  --control: #5B7162;
+  --rule: var(--rule-frame);
 }
 
 /* 03. Global reset */
@@ -125,7 +138,6 @@
 *::before,
 *::after {
   box-sizing: border-box;
-  border-radius: 0;
   box-shadow: none;
   text-shadow: none;
 }
@@ -257,7 +269,7 @@ hr {
   height: 0;
   margin: 14px 0;
   border: 0;
-  border-top: var(--border);
+  border-top: var(--border-subtle);
 }
 
 small {
@@ -307,7 +319,8 @@ pre code {
 kbd {
   display: inline-block;
   padding: 1px 5px;
-  border: var(--border);
+  border: var(--border-control);
+  border-radius: var(--radius);
   background: var(--surface);
   font-size: 14px;
 }
@@ -355,32 +368,32 @@ h5,
 h6 {
   color: var(--text);
   overflow-wrap: anywhere;
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 
 h1 {
   margin-bottom: 10px;
-  font: 600 36px/1.15 var(--mono);
-  letter-spacing: -0.03em;
+  font: 600 36px/1.15 var(--sans);
+  letter-spacing: -0.025em;
 }
 
 h2 {
   margin-bottom: 8px;
-  font: 600 23px/1.26 var(--mono);
-  letter-spacing: -0.02em;
+  font: 600 23px/1.26 var(--sans);
+  letter-spacing: -0.018em;
 }
 
 h3 {
   margin: var(--heading-top) 0 var(--heading-bottom);
-  font: 600 19px/1.34 var(--mono);
-  letter-spacing: -0.015em;
+  font: 600 19px/1.34 var(--sans);
+  letter-spacing: -0.012em;
 }
 
 h4,
 h5,
 h6 {
   margin: 14px 0 6px;
-  font: 600 17px/1.4 var(--mono);
+  font: 600 17px/1.4 var(--sans);
 }
 
 .prose,
@@ -410,7 +423,6 @@ h6 {
 
 .plain-list li::marker {
   color: var(--accent);
-  font-family: var(--mono);
 }
 
 blockquote {
@@ -418,7 +430,7 @@ blockquote {
   margin-block: 12px;
   padding-inline-start: 14px;
   color: var(--muted);
-  border-inline-start: 2px solid var(--rule);
+  border-inline-start: 2px solid var(--rule-frame);
 }
 
 .doc-section .wrap > :last-child,
@@ -432,7 +444,7 @@ blockquote {
 
 .site-header {
   background: var(--bg);
-  border-bottom: var(--border);
+  border-bottom: var(--border-subtle);
 }
 
 .header-inner {
@@ -504,7 +516,7 @@ blockquote {
   align-items: center;
   justify-content: center;
   color: var(--muted);
-  font: 400 var(--ui-size)/1.35 var(--mono);
+  font: 400 var(--ui-size)/1.35 var(--sans);
   text-decoration: none;
   border-block: 2px solid transparent;
 }
@@ -521,7 +533,8 @@ blockquote {
 
 .theme-toggle,
 .github-cta {
-  border: var(--border);
+  border: var(--border-control);
+  border-radius: var(--radius);
   background: var(--bg);
 }
 
@@ -537,7 +550,7 @@ blockquote {
 
 .github-cta {
   padding-inline: 12px;
-  font: 600 var(--ui-size)/1.35 var(--mono);
+  font: 600 var(--ui-size)/1.35 var(--sans);
 }
 
 .github-cta svg {
@@ -585,7 +598,7 @@ blockquote {
 }
 
 .tab-strip {
-  border-bottom: var(--border);
+  border-bottom: var(--border-subtle);
 }
 
 .header-scroll::-webkit-scrollbar,
@@ -602,10 +615,11 @@ blockquote {
   height: var(--target);
   align-items: center;
   justify-content: center;
-  border: var(--border);
+  border: var(--border-control);
+  border-radius: var(--radius);
   background: var(--bg);
   color: var(--accent);
-  font: 400 24px/1 var(--mono);
+  font: 400 24px/1 var(--sans);
 }
 
 .nav-arrow.visible {
@@ -618,7 +632,7 @@ blockquote {
 
 .nav-arrow:disabled {
   color: var(--muted);
-  border-color: var(--rule);
+  border-color: var(--rule-frame);
   background: var(--surface);
 }
 
@@ -648,7 +662,7 @@ blockquote {
   color: var(--muted);
   border-block: 2px solid transparent;
   background: transparent;
-  font: 400 var(--ui-size)/1.35 var(--mono);
+  font: 400 var(--ui-size)/1.35 var(--sans);
   white-space: nowrap;
 }
 
@@ -682,15 +696,16 @@ blockquote {
 
 .hero h1 {
   margin-bottom: 10px;
-  font: 600 44px/1.08 var(--mono);
-  letter-spacing: -0.04em;
+  font: 600 44px/1.08 var(--sans);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
 }
 
 .h1-sub {
   display: block;
   margin-top: 6px;
-  color: var(--text);
-  font: 400 21px/1.3 var(--sans);
+  color: var(--muted);
+  font: 400 21px/1.32 var(--sans);
   letter-spacing: -0.01em;
 }
 
@@ -716,8 +731,8 @@ blockquote {
 .hero-mission-line {
   margin: 8px 0 0;
   padding-top: 8px;
-  border-top: 1px dashed var(--rule);
-  font: 400 14.5px/1.45 var(--mono);
+  border-top: var(--border-subtle);
+  font: 400 14.5px/1.45 var(--sans);
   color: var(--muted);
 }
 
@@ -733,7 +748,8 @@ blockquote {
   min-width: 0;
   align-items: stretch;
   background: var(--surface);
-  border: var(--border);
+  border: var(--border-frame);
+  border-radius: var(--radius);
 }
 
 .cmd-line {
@@ -772,9 +788,9 @@ blockquote {
   justify-content: center;
   padding-inline: 11px;
   color: var(--text);
-  border-left: var(--border);
+  border-left: var(--border-subtle);
   background: transparent;
-  font: 400 14px/1.35 var(--mono);
+  font: 400 14px/1.35 var(--sans);
   text-decoration: none;
   white-space: nowrap;
 }
@@ -800,7 +816,8 @@ blockquote {
   min-width: 0;
   max-width: 100%;
   background: var(--surface);
-  border: var(--border);
+  border: var(--border-frame);
+  border-radius: var(--radius);
 }
 
 .file-frame {
@@ -813,7 +830,7 @@ blockquote {
   align-items: stretch;
   justify-content: space-between;
   min-height: 40px;
-  border-bottom: var(--border);
+  border-bottom: var(--border-subtle);
   background: var(--bg);
 }
 
@@ -834,9 +851,9 @@ blockquote {
   min-height: 40px;
   padding-inline: 11px;
   align-items: center;
-  border-left: var(--border);
+  border-left: var(--border-subtle);
   color: var(--accent);
-  font: 600 14px/1.2 var(--mono);
+  font: 600 14px/1.2 var(--sans);
   text-decoration: none;
   white-space: nowrap;
 }
@@ -855,7 +872,7 @@ blockquote {
   min-height: 42px;
   align-items: stretch;
   justify-content: space-between;
-  border-bottom: var(--border);
+  border-bottom: var(--border-subtle);
   background: var(--bg);
 }
 
@@ -889,6 +906,7 @@ blockquote {
 .file-tab {
   min-height: 42px;
   padding-inline: 10px;
+  font-family: var(--mono);
   font-size: 14px;
 }
 
@@ -905,7 +923,7 @@ blockquote {
   overflow-wrap: anywhere;
   overflow: auto;
   scrollbar-gutter: stable;
-  scrollbar-color: var(--rule) var(--surface);
+  scrollbar-color: var(--control) var(--surface);
 }
 
 .file-pre:focus-visible,
@@ -941,7 +959,7 @@ blockquote {
   align-items: center;
   padding: 7px 12px;
   color: var(--text);
-  font: 600 14px/1.4 var(--mono);
+  font: 600 14px/1.4 var(--sans);
   overflow-wrap: anywhere;
 }
 
@@ -975,15 +993,15 @@ blockquote {
 .table-scroll::-webkit-scrollbar-thumb,
 .wb-controls-pane::-webkit-scrollbar-thumb,
 .wb-preview-pre::-webkit-scrollbar-thumb {
-  background: var(--rule);
+  background: var(--control);
   border: 2px solid var(--surface);
 }
 
-/* 10. Document sections and automatic 01 // homepage numbering */
+/* 10. Document sections */
 
 .doc-section {
   padding-block: var(--section-y);
-  border-top: var(--border);
+  border-top: var(--border-subtle);
 }
 
 main > .doc-section:first-child {
@@ -1016,28 +1034,10 @@ main > .doc-section:first-child {
   flex: 0 0 auto;
 }
 
-main:has(> .hero),
-main.numbered-sections {
-  counter-reset: terminal-section;
-}
-
-:is(main:has(> .hero), main.numbered-sections) > .doc-section {
-  counter-increment: terminal-section;
-}
-
-:is(main:has(> .hero), main.numbered-sections) > .doc-section > .wrap > h2:first-of-type::before,
-:is(main:has(> .hero), main.numbered-sections) > .doc-section > .wrap > .section-head-row > div > h2:first-of-type::before {
-  content: counter(terminal-section, decimal-leading-zero) " // ";
-  color: var(--accent);
-  font-family: var(--mono);
-  font-weight: 600;
-  letter-spacing: -0.015em;
-}
-
 .breadcrumb {
   margin-bottom: 6px;
   color: var(--muted);
-  font: 400 14px/1.4 var(--mono);
+  font: 400 14px/1.4 var(--sans);
 }
 
 .breadcrumb a {
@@ -1054,7 +1054,7 @@ main.numbered-sections {
   margin-block: 10px;
   overflow-x: auto;
   overflow-y: hidden;
-  scrollbar-color: var(--rule) var(--surface);
+  scrollbar-color: var(--control) var(--surface);
 }
 
 .table-carousel-bar {
@@ -1089,10 +1089,11 @@ main.numbered-sections {
 .ruled-table td,
 .eval-table th,
 .eval-table td {
-  padding: 8px 11px;
+  padding: 10px 12px;
   vertical-align: top;
   text-align: left;
-  border: var(--border);
+  border: 0;
+  border-bottom: var(--border-subtle);
 }
 
 .ruled-table th,
@@ -1107,9 +1108,10 @@ main.numbered-sections {
 
 .ruled-table thead th,
 .eval-table thead th {
-  background: var(--surface);
-  color: var(--text);
-  font: 600 14.5px/1.38 var(--mono);
+  background: transparent;
+  color: var(--muted);
+  border-bottom: var(--border-frame);
+  font: 600 14.5px/1.38 var(--sans);
 }
 
 .ruled-table tbody th,
@@ -1152,7 +1154,7 @@ main.numbered-sections {
   min-height: 36px;
   align-items: center;
   gap: 6px;
-  color: var(--text);
+  color: inherit;
   font: inherit;
   text-align: left;
 }
@@ -1205,7 +1207,8 @@ main.numbered-sections {
 }
 
 .eval-matrix {
-  border: var(--border);
+  border: var(--border-frame);
+  border-radius: var(--radius);
   background: var(--surface);
 }
 
@@ -1219,12 +1222,12 @@ main.numbered-sections {
 }
 
 .eval-row + .eval-row {
-  border-top: var(--border);
+  border-top: var(--border-subtle);
 }
 
 .eval-label {
   min-width: 0;
-  font: 400 14px/1.4 var(--mono);
+  font: 400 14px/1.4 var(--sans);
 }
 
 .eval-value {
@@ -1250,7 +1253,8 @@ main.numbered-sections {
   align-items: stretch;
   padding: 2px;
   background: var(--bg);
-  border: var(--border);
+  border: var(--border-control);
+  border-radius: var(--radius);
 }
 
 .eval-fill {
@@ -1309,10 +1313,11 @@ main.numbered-sections {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border: var(--border);
+  border: var(--border-control);
+  border-radius: var(--radius);
   background: var(--bg);
   color: var(--text);
-  font: 400 14px/1.35 var(--mono);
+  font: 400 14px/1.35 var(--sans);
   text-align: center;
   text-decoration: none;
   overflow-wrap: anywhere;
@@ -1348,7 +1353,7 @@ main.numbered-sections {
 
 .plain-btn:disabled,
 .seg-btn:disabled {
-  border-color: var(--rule);
+  border-color: var(--rule-frame);
   background: var(--surface);
   color: var(--muted);
   cursor: default;
@@ -1380,11 +1385,23 @@ select {
   width: 100%;
   min-height: 40px;
   padding: 8px 10px;
-  border: var(--border);
+  border: var(--border-control);
+  border-radius: var(--radius);
   background: var(--bg);
   color: var(--text);
-  font: 400 14.5px/1.45 var(--mono);
+  font: 400 14.5px/1.45 var(--sans);
   caret-color: var(--accent);
+}
+
+.editor-field,
+#cfg-deny-paths,
+#cfg-denylist,
+#byog-id,
+#byog-prefix,
+#val-path-input,
+#wb-source-editor,
+#wb-source-textarea {
+  font-family: var(--mono);
 }
 
 textarea {
@@ -1415,7 +1432,8 @@ input[type="radio"] {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   margin-top: 10px;
-  border: var(--border);
+  border: var(--border-frame);
+  border-radius: var(--radius);
   background: var(--surface);
 }
 
@@ -1424,7 +1442,7 @@ input[type="radio"] {
 }
 
 .diff-col + .diff-col {
-  border-left: var(--border);
+  border-left: var(--border-subtle);
 }
 
 .diff-col-head {
@@ -1432,10 +1450,10 @@ input[type="radio"] {
   min-height: 40px;
   padding: 7px 12px;
   align-items: center;
-  border-bottom: var(--border);
+  border-bottom: var(--border-subtle);
   background: var(--bg);
   color: var(--text);
-  font: 600 14px/1.4 var(--mono);
+  font: 600 14px/1.4 var(--sans);
 }
 
 .diff-pre {
@@ -1449,7 +1467,7 @@ input[type="radio"] {
   overflow-wrap: anywhere;
   font: 400 14px/1.48 var(--mono);
   scrollbar-gutter: stable;
-  scrollbar-color: var(--rule) var(--surface);
+  scrollbar-color: var(--control) var(--surface);
 }
 
 .diff-line {
@@ -1472,14 +1490,14 @@ input[type="radio"] {
 
 .verifier-more {
   margin-top: 10px;
-  border-top: var(--border);
+  border-top: var(--border-subtle);
 }
 
 .verifier-summary {
   min-height: 42px;
   padding-block: 8px;
   color: var(--text);
-  font: 600 15px/1.45 var(--mono);
+  font: 600 15px/1.45 var(--sans);
   cursor: pointer;
 }
 
@@ -1491,7 +1509,7 @@ input[type="radio"] {
 .status-note {
   margin-block: 6px;
   color: var(--muted);
-  font: 400 14.5px/1.48 var(--mono);
+  font: 400 14.5px/1.48 var(--sans);
 }
 
 .status-note:empty {
@@ -1505,7 +1523,7 @@ input[type="radio"] {
 
 .error-line {
   margin: 8px 0;
-  font: 600 14.5px/1.45 var(--mono);
+  font: 600 14.5px/1.45 var(--sans);
 }
 
 .ok-word {
@@ -1517,7 +1535,8 @@ input[type="radio"] {
   margin-top: 10px;
   padding: var(--frame-pad);
   background: var(--surface);
-  border: var(--border);
+  border: var(--border-frame);
+  border-radius: var(--radius);
 }
 
 .editor-field {
@@ -1548,7 +1567,8 @@ input[type="radio"] {
   gap: 10px;
   padding: 6px 10px;
   margin: 10px 0;
-  border: var(--border);
+  border: var(--border-control);
+  border-radius: var(--radius);
   background: var(--surface);
 }
 
@@ -1572,10 +1592,11 @@ input[type="radio"] {
 .wb-receipt-line {
   margin: 6px 0 8px;
   padding: 7px 10px;
-  border: var(--border);
+  border: var(--border-frame);
+  border-radius: var(--radius);
   background: var(--surface);
   color: var(--accent);
-  font: 400 14px/1.45 var(--mono);
+  font: 400 14px/1.45 var(--sans);
 }
 
 .wb-panel {
@@ -1595,7 +1616,8 @@ input[type="radio"] {
   justify-content: space-between;
   gap: 10px;
   padding: 13px;
-  border: var(--border);
+  border: var(--border-frame);
+  border-radius: var(--radius);
   background: var(--surface);
 }
 
@@ -1621,14 +1643,16 @@ input[type="radio"] {
 
 .wb-field-group {
   padding: 11px 12px;
-  border: var(--border);
+  border: var(--border-frame);
+  border-radius: var(--radius);
   background: var(--surface);
 }
 
 .wb-group-title {
   margin: 0 0 8px;
-  font: 600 15px/1.35 var(--mono);
+  font: 600 15px/1.35 var(--sans);
   color: var(--accent);
+  text-wrap: balance;
 }
 
 .wb-row-2 {
@@ -1684,10 +1708,11 @@ input[type="radio"] {
 .wb-status-bar {
   margin-top: 12px;
   padding: 9px 12px;
-  border: var(--border);
+  border: var(--border-frame);
+  border-radius: var(--radius);
   background: var(--surface);
   color: var(--accent);
-  font: 600 14px/1.45 var(--mono);
+  font: 600 14px/1.45 var(--sans);
 }
 
 .wb-status-bar.is-error {
@@ -1703,7 +1728,7 @@ input[type="radio"] {
 
 .faq-item {
   padding-block: 14px;
-  border-top: var(--border);
+  border-top: var(--border-subtle);
 }
 
 .faq-item:first-child {
@@ -1717,12 +1742,13 @@ input[type="radio"] {
 
 .faq-item h2 {
   margin: 0 0 6px;
-  font: 600 19px/1.38 var(--mono);
+  font: 600 19px/1.38 var(--sans);
+  text-wrap: balance;
 }
 
 .site-footer {
   padding: var(--footer-top) 0 var(--footer-bottom);
-  border-top: var(--border);
+  border-top: var(--border-subtle);
   background: var(--bg);
 }
 
@@ -1744,7 +1770,7 @@ input[type="radio"] {
   min-height: 40px;
   align-items: center;
   color: var(--muted);
-  font: 400 14.5px/1.4 var(--mono);
+  font: 400 14.5px/1.4 var(--sans);
   text-decoration: none;
 }
 
@@ -1795,7 +1821,7 @@ input[type="radio"] {
 
   .diff-col + .diff-col {
     border-left: 0;
-    border-top: var(--border);
+    border-top: var(--border-subtle);
   }
 }
 
@@ -1889,6 +1915,12 @@ input[type="radio"] {
   .wb-compiler-bar,
   .wb-path-tester {
     flex-wrap: wrap;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  textarea,
+  select {
+    font-size: 16px;
   }
 }
 

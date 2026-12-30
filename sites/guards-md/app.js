@@ -4,7 +4,7 @@ import {
   parseEditableGuardsPolicy,
   runAgentosGuardStream,
   runRandomCutEquivalence,
-} from './tier0-engine.js?v=20261229c';
+} from './tier0-engine.js?v=20261230a';
 
 const PLAUSIBLE_IGNORE_KEY = 'plausible_ignore';
 
@@ -1140,6 +1140,8 @@ const HERO_NOTE_PYTHON_HTML = `Zero-install Python 3.9+ standard-library CLI and
 const HERO_NOTE_GO_HTML = `Zero-install Go 1.22+ one-liner and standard-library module (<code>import "guards.md"</code>) compiled on Go's linear-time RE2 engine with UTF-8 rune-safe <code>io.Reader</code> streaming. Run <code>go run guards.md/cmd/guards-md@latest init</code> to initialize immediately or <code>go get guards.md@v1.3.1</code> for library use. See <a href="https://pkg.go.dev/guards.md@v1.3.1" target="_blank" rel="noopener noreferrer">pkg.go.dev/guards.md</a>.`;
 const HERO_NOTE_RUST_HTML = `Rust 1.74+ workspace in <code>packages/guards-rs</code> shipping the <code>guards</code> library (<code>regex-lite</code> only, zero transitive runtime dependencies), <code>guards-md</code> CLI, and native <code>mcp-guards</code> stdio firewall. Run <code>cargo add --git https://github.com/framerslab/guards.md --tag v1.3.1 guards</code> or <code>cargo install --git https://github.com/framerslab/guards.md --tag v1.3.1 guards-md mcp-guards</code>.`;
 const HERO_NOTE_JVM_HTML = `Single zero-dependency Java 17 JAR (<code>java.base</code> only) usable directly from Java 17+, Scala 2.13/3, and Kotlin. It is not on Maven Central yet: Put the JAR in <code>libs/</code> and add <code>implementation(files("libs/guards-md-1.3.1.jar"))</code> in Gradle, or <code>Compile / unmanagedJars += file("libs/guards-md-1.3.1.jar")</code> in sbt. Download <a href="https://github.com/framerslab/guards.md/releases/download/v1.3.1/guards-md-1.3.1.jar" target="_blank" rel="noopener noreferrer">guards-md-1.3.1.jar</a> and run <code>java -jar guards-md-1.3.1.jar init</code> or <code>verify-conformance</code>.`;
+const HERO_NOTE_BREW_HTML = `Native static Rust CLI and stdio MCP binaries on macOS (Apple Silicon) and Linux x86_64 with zero runtime interpreter required. Installs <code>guards-md</code> and <code>mcp-guards</code> from <code>framerslab/tap</code>; run <code>guards-md init</code> to write <code>GUARDS.md</code> or <code>guards-md verify-conformance</code> to run all 46 checks offline.`;
+const HERO_NOTE_GEM_HTML = `Zero-dependency Ruby 3.1+ standard-library gem and <code>guards-md</code> CLI on RubyGems (<code>0</code> runtime gem dependencies). Run <code>gem install guards-md</code> and execute <code>guards-md init</code> or <code>guards-md verify-conformance</code>, or <code>require "guards_md"</code> to call <code>GuardsMd.guard_stream</code>.`;
 
 function initHeroCmdTabs() {
   const tabs = Array.from(document.querySelectorAll('[data-init-cmd]'));
@@ -1164,6 +1166,8 @@ function initHeroCmdTabs() {
         pmKey === 'go' ? HERO_NOTE_GO_HTML :
         pmKey === 'cargo' ? HERO_NOTE_RUST_HTML :
         pmKey === 'jvm' ? HERO_NOTE_JVM_HTML :
+        pmKey === 'brew' ? HERO_NOTE_BREW_HTML :
+        pmKey === 'gem' ? HERO_NOTE_GEM_HTML :
         HERO_NOTE_NODE_HTML;
     }
     try {

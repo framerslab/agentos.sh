@@ -6,8 +6,8 @@
   var root = document.documentElement;
 
   var COLORS = {
-    dark: '#060907',
-    light: '#F8FAF5',
+    dark: '#050706',
+    light: '#F8FAF7',
   };
 
   function readTheme() {
