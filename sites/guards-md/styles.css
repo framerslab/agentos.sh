@@ -489,13 +489,6 @@ blockquote {
   color: var(--accent);
 }
 
-.wordmark[aria-current="page"]:not([data-section-active="1"]) .wordmark-text {
-  text-decoration: underline;
-  text-decoration-color: var(--accent);
-  text-underline-offset: 6px;
-  text-decoration-thickness: 2px;
-}
-
 .header-rail {
   display: flex;
   flex: 1 1 auto;

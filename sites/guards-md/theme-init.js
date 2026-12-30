@@ -194,7 +194,6 @@
 
     var evalsLink = document.querySelector('.nav-links a[href="#evals"]');
     var catalogLink = document.querySelector('.nav-links a[href="#catalog"]');
-    var wordmark = document.querySelector('.wordmark');
     var activeState = { evals: false, catalog: false };
 
     var observer = new window.IntersectionObserver(
@@ -213,10 +212,6 @@
         if (catalogLink) {
           if (current === 'catalog') catalogLink.setAttribute('aria-current', 'location');
           else catalogLink.removeAttribute('aria-current');
-        }
-        if (wordmark) {
-          if (current) wordmark.setAttribute('data-section-active', '1');
-          else wordmark.removeAttribute('data-section-active');
         }
       },
       { rootMargin: '-18% 0px -62% 0px' }
