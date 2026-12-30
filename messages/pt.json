@@ -2245,8 +2245,6 @@
     "refPremiseBenchDesc": "Avaliação cega de 32 armadilhas antes e depois da verificação de escrita em memória: ElizaOS 0 para 30, Mem0 3 para 31, AgentOS 2 para 27, Mastra 0 para 17.",
     "refDocsLabel": "Documentação da API TypeScript do AgentOS",
     "refDocsDesc": "Referência de createGuardPipeline(), guardStream(), createPiiGuard(), parseGuardsPolicy() e createPremiseGuard().",
-    "refGuardrailsDiffLabel": "Diferença em relação ao GUARDRAILS.md",
-    "refGuardrailsDiffDesc": "Ambos os arquivos podem bloquear leituras de .env por meio de adaptadores de hooks. O GUARDS.md também define regras de ocultação de texto em prompts, saídas de ferramentas, respostas em streaming e gravações em memória.",
     "stewardLine": "Framers Lab, Inc. escreveu GUARDS.md 1.0 e mantem o formato sob a licenca Apache-2.0."
   },
   "installRow": {

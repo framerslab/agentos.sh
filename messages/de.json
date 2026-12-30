@@ -2245,8 +2245,6 @@
     "refPremiseBenchDesc": "Blind geprüfter Widerspruchstest mit 32 Fallen vor und nach Speicherprüfung: ElizaOS 0 auf 30, Mem0 3 auf 31, AgentOS 2 auf 27, Mastra 0 auf 17.",
     "refDocsLabel": "AgentOS TypeScript-API-Dokumentation",
     "refDocsDesc": "Referenzdokumentation für createGuardPipeline(), guardStream(), createPiiGuard(), parseGuardsPolicy() und createPremiseGuard().",
-    "refGuardrailsDiffLabel": "Unterschied zu GUARDRAILS.md",
-    "refGuardrailsDiffDesc": "Beide Dateien können das Lesen von .env per Hook-Adapter blockieren. GUARDS.md legt zusätzlich Textschwärzungsregeln für Eingaben, Werkzeugausgaben, gestreamte Antworten und Speichereinträge fest.",
     "stewardLine": "Framers Lab, Inc. hat GUARDS.md 1.0 verfasst und pflegt das Format unter der Apache-2.0-Lizenz."
   },
   "installRow": {
