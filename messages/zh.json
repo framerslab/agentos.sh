@@ -2290,8 +2290,6 @@
     "refPremiseBenchDesc": "加入记忆写入校验前后 32 组盲评纠偏结果：ElizaOS 0 至 30、Mem0 3 至 31、AgentOS 2 至 27、Mastra 0 至 17。",
     "refDocsLabel": "AgentOS TypeScript API 文档",
     "refDocsDesc": "createGuardPipeline()、guardStream()、createPiiGuard()、parseGuardsPolicy() 与 createPremiseGuard() 参考文档。",
-    "refGuardrailsDiffLabel": "与 GUARDRAILS.md 的区别",
-    "refGuardrailsDiffDesc": "两者都能通过钩子适配器阻止读取 .env 文件。GUARDS.md 还定义了跨提示词、工具输出、流式回复与记忆写入的文本脱敏规则。",
     "stewardLine": "Framers Lab, Inc. 编写了 GUARDS.md 1.0 并依据 Apache-2.0 协议维护。"
   },
   "installRow": {

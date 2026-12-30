@@ -8,25 +8,27 @@
   <link rel="canonical" href="https://www.guards.md/about/" />
   <link rel="alternate" hreflang="en" href="https://www.guards.md/about/" />
   <link rel="alternate" hreflang="x-default" href="https://www.guards.md/about/" />
-  <meta name="theme-color" content="#060907" />
+  <meta name="theme-color" content="#050706" />
   <meta property="og:title" content="About GUARDS.md and how we maintain it" />
   <meta property="og:description" content="Open-access mission, Apache-2.0 governance, public RFC process, 46-fixture conformance suite, and runtime neutrality for the GUARDS.md specification." />
   <meta name="twitter:title" content="About GUARDS.md and how we maintain it" />
   <meta name="twitter:description" content="Open-access mission, Apache-2.0 governance, public RFC process, 46-fixture conformance suite, and runtime neutrality for the GUARDS.md specification." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.guards.md/about/" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=20261229c" />
-  <link rel="icon" href="/favicon.ico?v=20261229c" sizes="48x48" />
-  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=20261229c" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=20261229c" />
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
   <meta property="og:site_name" content="GUARDS.md" />
   <meta property="og:image" content="https://www.guards.md/og-image.png?v=20261229c" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://www.guards.md/og-image.png?v=20261229c" />
-  <script src="/theme-init.js?v=20261229c"></script>
-  <link rel="stylesheet" href="/styles.css?v=20261229c" />
+  <script src="/theme-init.js?v=20261230a"></script>
+  <link rel="stylesheet" href="/styles.css?v=20261230a" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -166,12 +168,16 @@
           <strong>Framers Lab, Inc.</strong> authored <code>GUARDS.md</code> 1.0 and manages
           specification updates through public pull requests and RFC issues in
           <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">github.com/framerslab/guards.md</a>.
-          The reference runtime packages (<code>create-guards</code>, <code>guards-md</code>,
-          <code>guards-core</code>, <code>guards-sdk</code>, and <code>mcp-guards</code> on npm,
-          <code>guards-md</code> on PyPI, <code>guards.md</code> on Go, <code>guards</code> on Rust,
-          and <code>md.guards:guards-md</code> on Java 17 / Scala / Kotlin) use unscoped names;
-          Node, Python, Go, and Java 17 use standard libraries only, while the Rust library depends
-          only on <code>regex-lite</code>.
+          The shipped runtime packages (<code>create-guards</code>, <code>guards-md</code> /
+          <code>guards.md</code>, <code>guards-core</code>, <code>guards-sdk</code>, and
+          <code>mcp-guards</code> / <code>mcp.guards</code> on npm, <code>guards-md</code> /
+          <code>guards.md</code> on PyPI, <code>guards.md</code> on Go, <code>guards</code> on Rust,
+          <code>md.guards:guards-md</code> on Java 17 / Scala / Kotlin, <code>guards-md</code> /
+          <code>guards.md</code> on RubyGems, <code>Guards.Md</code> / <code>guards-md</code> on
+          NuGet, <code>packages/guards-php</code> on PHP 8.1+, <code>framerslab/tap/guards-md</code>
+          on Homebrew, and <code>ghcr.io/framerslab/guards-md</code> OCI containers) use unscoped
+          names; Node, Web/Edge, Python, Go, Java 17, Ruby, .NET 8, and PHP use standard libraries
+          only, while the Rust library depends only on <code>regex-lite</code>.
         </p>
         <p class="prose">
           <a href="/catalog.json">catalog.json</a> separates conformant <code>GUARDS.md</code> 1.0
@@ -191,7 +197,8 @@
           issue in <a href="https://github.com/framerslab/guards.md/issues" target="_blank" rel="noopener noreferrer">github.com/framerslab/guards.md/issues</a>,
           a language-neutral test vector added to
           <a href="https://github.com/framerslab/guards.md/blob/main/conformance/guards-md-v1/fixtures.json" target="_blank" rel="noopener noreferrer">conformance/guards-md-v1/fixtures.json</a>,
-          passing CI verification across all six reference runtimes, and a versioned JSON Schema
+          passing CI verification across all nine shipped runtimes (Node.js, Web/Edge, Python, Go,
+          Rust, Java 17 / Scala / Kotlin, Ruby, .NET 8 / C#, and PHP), and a versioned JSON Schema
           update at <a href="/schemas/guards-md-v1.schema.json">/schemas/guards-md-v1.schema.json</a>.
         </p>
       </div>
@@ -201,11 +208,11 @@
   <footer class="site-footer">
     <div class="wrap footer-rows">
       <nav class="footer-links" aria-label="Specification files and references">
-        <a href="/">Overview</a>
+        <a href="/">GUARDS.md overview</a>
         <a href="/spec/">Spec</a>
         <a href="/editor/">Editor</a>
         <a href="/self-host/">Self-Host</a>
-        <a href="/GUARDS.md">GUARDS.md</a>
+        <a href="/GUARDS.md">Raw policy file</a>
         <a href="/AGENTS.md">AGENTS.md</a>
         <a href="/schemas/guards-md-v1.schema.json">Schema</a>
         <a href="/catalog.json">catalog.json</a>
@@ -226,6 +233,6 @@
     </div>
   </footer>
 
-  <script type="module" src="/app.js?v=20261229c"></script>
+  <script type="module" src="/app.js?v=20261230a"></script>
 </body>
 </html>

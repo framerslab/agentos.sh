@@ -70,7 +70,6 @@ describe('guardsPage i18n parity, hygiene, and browser Tier-0 streaming engine',
       'refStreamBenchLabel',
       'refPremiseBenchLabel',
       'refDocsLabel',
-      'refGuardrailsDiffLabel',
       'stewardLine',
     ]) {
       expect(cur[key], `${locale}.guardsPage.${key} should be localized`).not.toBe(en[key]);

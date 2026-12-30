@@ -2,12 +2,13 @@
  * Cloudflare Pages Advanced Mode Worker (_worker.js) for guards.md, www.guards.md, and mcp.guards.md.
  *
  * Request-time routes handled at the edge before static asset fallback:
- * - GET/HEAD /*?go-get=1: serves Go module vanity import metadata (<meta name="go-import">) for `go get guards.md`
- *   and subpackages such as `go run guards.md/cmd/guards-md@latest init` (blocking bare /go.mod with 404).
+ * - GET/HEAD /*?go-get=1: Serves Go module vanity import metadata (<meta name="go-import">) for `go get guards.md`
+ *   and subpackages such as `go run guards.md/cmd/guards-md@latest init` (directly on apex `guards.md` with 200 OK).
+ * - Apex `https://guards.md/*` (non-`go-get=1`): Canonical 301 (GET/HEAD) or 308 (POST/other) redirect to `https://www.guards.md/*`.
  * - /api/v1/{compile,validate,test-policy,redact,check-path,catalog} and /openapi.json:
- *   stateless public HTTP API with zero accounts, zero payload logging, Cache-Control: no-store, and stream-enforced byte caps.
- * - /mcp (and https://mcp.guards.md/mcp): stateless Streamable-HTTP JSON-RPC 2.0 MCP server exposing
- *   guards_compile_policy, guards_validate_policy, guards_redact_sample, guards_check_path, and guards_list_catalog.
+ *   Stateless public HTTP API with zero accounts, zero payload logging, Cache-Control: no-store, and stream-enforced byte caps.
+ * - /mcp (and https://mcp.guards.md/mcp): Stateless Streamable-HTTP JSON-RPC 2.0 MCP server exposing
+ *   guards_compile_policy, guards_validate, guards_redact, guards_check_path, and guards_catalog.
  * - /verifier: 301 redirect to /editor/#validate.
  * - POST /api/event: cookieless Plausible aggregate visit counts (honors Sec-GPC: 1 and DNT: 1; strips query strings, fragments, and referrers).
  */
@@ -32,6 +33,8 @@ const GO_VANITY_HTML = `<!doctype html>
 <head>
   <meta charset="utf-8" />
   <title>guards.md Go module</title>
+  <meta name="robots" content="noindex" />
+  <link rel="canonical" href="https://www.guards.md/" />
   <meta name="go-import" content="guards.md git https://github.com/framerslab/guards.md" />
   <meta name="go-source" content="guards.md https://github.com/framerslab/guards.md https://github.com/framerslab/guards.md/tree/main{/dir} https://github.com/framerslab/guards.md/blob/main{/dir}/{file}#L{line}" />
 </head>
@@ -43,7 +46,7 @@ const GO_VANITY_HTML = `<!doctype html>
 
 const MCP_INFO_JSON = {
   name: 'guards-md-remote',
-  version: '1.3.0',
+  version: '1.3.1',
   transport: 'streamable-http',
   endpoint: 'https://mcp.guards.md/mcp',
   spec: 'https://www.guards.md/spec/',
@@ -53,10 +56,10 @@ const MCP_INFO_JSON = {
   retention: 'stateless_no_store',
   tools: [
     'guards_compile_policy',
-    'guards_validate_policy',
-    'guards_redact_sample',
+    'guards_validate',
+    'guards_redact',
     'guards_check_path',
-    'guards_list_catalog',
+    'guards_catalog',
   ],
   mcpConfigExample: {
     mcpServers: {
@@ -71,7 +74,7 @@ const MCP_INFO_JSON = {
 const REMOTE_MCP_TOOLS = [
   {
     name: 'guards_compile_policy',
-    description: 'Compile a plain-English application stack and risk description into a schema-verified GUARDS.md 1.0 policy (offline M1+M2 int8 monotonic compiler; scrubs credentials locally before extraction).',
+    description: 'Compile a plain-English application stack and risk description into a schema-verified GUARDS.md 1.0 policy (offline deterministic facet compiler; scrubs credentials locally before extraction).',
     inputSchema: {
       type: 'object',
       properties: {
@@ -90,7 +93,7 @@ const REMOTE_MCP_TOOLS = [
     },
   },
   {
-    name: 'guards_validate_policy',
+    name: 'guards_validate',
     description: 'Validate a GUARDS.md 1.0 policy document and optional BYOG .guards/custom-detectors.json configuration.',
     inputSchema: {
       type: 'object',
@@ -103,7 +106,7 @@ const REMOTE_MCP_TOOLS = [
     },
   },
   {
-    name: 'guards_redact_sample',
+    name: 'guards_redact',
     description: 'Test one-pass and 256-character split-stream redaction on a SYNTHETIC sample string (<= 32 KB). Never send live production secrets over remote HTTP; use local npx mcp-guards --server or guards-sdk for live data.',
     inputSchema: {
       type: 'object',
@@ -130,7 +133,7 @@ const REMOTE_MCP_TOOLS = [
     },
   },
   {
-    name: 'guards_list_catalog',
+    name: 'guards_catalog',
     description: 'Return the open-source GUARDS.md 1.0 conformant package and complementary tool catalog (catalog.json).',
     inputSchema: {
       type: 'object',
@@ -457,7 +460,7 @@ async function handleMcpJsonRpcItem(msg, env, origin) {
       result: {
         protocolVersion: requested,
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: 'guards-md-remote', version: '1.3.0' },
+        serverInfo: { name: 'guards-md-remote', version: '1.3.1' },
       },
     };
   }
@@ -682,6 +685,13 @@ async function handlePlausibleEvent(request, env) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === '/vs' || url.pathname.startsWith('/vs/')) {
+      return new Response('Gone\n', {
+        status: 410,
+        headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Robots-Tag': 'noindex', 'Cache-Control': 'public, max-age=300' },
+      });
+    }
+
     if (url.searchParams.get('go-get') === '1') {
       if (request.method !== 'GET' && request.method !== 'HEAD') {
         return new Response(null, { status: 405 });
@@ -692,6 +702,7 @@ export default {
           'Content-Type': 'text/html; charset=utf-8',
           'Cache-Control': 'public, max-age=300',
           'X-Content-Type-Options': 'nosniff',
+          'X-Robots-Tag': 'noindex',
         },
       });
     }
@@ -718,15 +729,20 @@ export default {
       return handleApiV1(request, env, url);
     }
 
-    if (url.pathname === '/verifier' || url.pathname === '/verifier/') {
-      return Response.redirect(`${url.origin}/editor/#validate`, 301);
-    }
-
     if (url.pathname === '/api/event') {
       if (request.method === 'POST') {
         return handlePlausibleEvent(request, env);
       }
       return new Response(null, { status: 405 });
+    }
+
+    if (url.pathname === '/verifier' || url.pathname === '/verifier/') {
+      const canonicalOrigin = url.hostname === 'guards.md' ? 'https://www.guards.md' : url.origin;
+      return Response.redirect(`${canonicalOrigin}/editor/#validate`, 301);
+    }
+
+    if (url.hostname === 'guards.md' && (request.method === 'GET' || request.method === 'HEAD')) {
+      return Response.redirect(`https://www.guards.md${url.pathname}${url.search}`, 301);
     }
 
     return env.ASSETS.fetch(request);
