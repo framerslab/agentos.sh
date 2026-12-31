@@ -73,7 +73,7 @@ const LONGMEMEVAL_S_ROWS: BenchmarkRow[] = [
     },
   },
   {
-    system: 'rohitg00/agentmemory (Claude Sonnet 5.5 reader, 463/500, self-reported)',
+    system: 'rohitg00/agentmemory (Claude Sonnet 5.5 reader, 463/500, self-reported; its report marks the run as not comparable)',
     accuracy: '92.6%',
     ci: 'not published',
     costPerCorrect: 'not published',
