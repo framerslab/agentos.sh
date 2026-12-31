@@ -4,7 +4,7 @@ import {
   parseEditableGuardsPolicy,
   runAgentosGuardStream,
   runRandomCutEquivalence,
-} from './tier0-engine.js?v=20261230e';
+} from './tier0-engine.js?v=20261230g';
 
 const PLAUSIBLE_IGNORE_KEY = 'plausible_ignore';
 
@@ -484,7 +484,7 @@ const STACK_EXAMPLES = [
     id: 'openai-sdk',
     label: 'OpenAI SDK',
     file: 'openai-guarded-loop.ts',
-    deps: 'Requires openai, guards-sdk@1.3.1',
+    deps: 'Requires openai, guards-sdk@1.3.2',
     code: `import { readFileSync } from 'node:fs';
 import OpenAI from 'openai';
 import { createGuardPipeline, parseGuardsPolicy } from 'guards-sdk';
@@ -519,7 +519,7 @@ export async function* streamGuardedReply(userPrompt: string) {
     id: 'phi-clinical-redactor',
     label: 'Healthcare / PHI Plugin',
     file: 'clinical-phi-pipeline.ts',
-    deps: 'Requires guards-sdk@1.3.1, @framers/agentos-ext-pii-redaction@0.3.4 (Apache-2.0)',
+    deps: 'Requires guards-sdk@1.3.2, @framers/agentos-ext-pii-redaction@0.3.4 (Apache-2.0)',
     code: `import { readFileSync } from 'node:fs';
 import { createGuardPipeline, parseGuardsPolicy } from 'guards-sdk';
 import { redactPii } from '@framers/agentos-ext-pii-redaction';
@@ -553,7 +553,7 @@ export async function sanitizeClinicalTurn(rawInput: string) {
     id: 'byog-mcp-remote',
     label: 'BYOG & mcp.guards.md',
     file: '.mcp.json + .guards/custom-detectors.json',
-    deps: 'Stateless remote MCP or local npx mcp-guards@1.3.1 --server',
+    deps: 'Stateless remote MCP or local npx mcp-guards@1.3.2 --server',
     code: `// 1. Connect any MCP-capable coding agent to https://mcp.guards.md/mcp (zero account)
 {
   "mcpServers": {
@@ -565,15 +565,15 @@ export async function sanitizeClinicalTurn(rawInput: string) {
 }
 
 // 2. Or compile a policy offline from the CLI and validate BYOG custom-detectors.json
-// $ npx guards-md@1.3.1 compile "FastAPI clinical triage service with Postgres and custom clinic_live_ tokens" --out GUARDS.md --write-custom-detectors
-// $ npx guards-md@1.3.1 check . --json`,
+// $ npx guards-md@1.3.2 compile "FastAPI clinical triage service with Postgres and custom clinic_live_ tokens" --out GUARDS.md --write-custom-detectors
+// $ npx guards-md@1.3.2 check . --json`,
     note: 'Connects coding agents to stateless remote or local MCP policy tools and verifies repo-local BYOG custom detectors.',
   },
   {
     id: 'anthropic-sdk',
     label: 'Anthropic SDK',
     file: 'anthropic-guarded-stream.ts',
-    deps: 'Requires @anthropic-ai/sdk, guards-sdk@1.3.1',
+    deps: 'Requires @anthropic-ai/sdk, guards-sdk@1.3.2',
     code: `import { readFileSync } from 'node:fs';
 import Anthropic from '@anthropic-ai/sdk';
 import { createGuardPipeline, parseGuardsPolicy } from 'guards-sdk';
@@ -609,7 +609,7 @@ export async function* streamClaude(prompt: string) {
     id: 'vercel-ai',
     label: 'Vercel AI SDK',
     file: 'app/api/chat/route.ts',
-    deps: 'Requires ai@^5.0.0, @ai-sdk/openai@^2.0.0, guards-sdk@1.3.1',
+    deps: 'Requires ai@^5.0.0, @ai-sdk/openai@^2.0.0, guards-sdk@1.3.2',
     code: `import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { convertToModelMessages, streamText, type UIMessage } from 'ai';
@@ -638,7 +638,7 @@ export async function POST(req: Request) {
     id: 'python-stdlib',
     label: 'Python 3.9+ (stdlib)',
     file: 'fastapi_guards.py',
-    deps: 'Requires fastapi, guards-md==1.3.1 (0 pip dependencies in guards_md)',
+    deps: 'Requires fastapi, guards-md==1.3.2 (0 pip dependencies in guards_md)',
     code: `from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import StreamingResponse
@@ -676,7 +676,7 @@ async def stream_chat(prompt: str):
     id: 'go-module',
     label: 'Go 1.22+ (guards.md)',
     file: 'guards_stream.go',
-    deps: 'go get guards.md@v1.3.1 (0 external dependencies; linear-time RE2)',
+    deps: 'go get guards.md@v1.3.2 (0 external dependencies; linear-time RE2)',
     code: `package main
 
 import (
@@ -732,7 +732,7 @@ func StreamGuardedHandler(policyPath string, upstream func(prompt string) io.Rea
     id: 'rust-crate',
     label: 'Rust 1.74+ (guards)',
     file: 'src/main.rs',
-    deps: 'guards 1.3.1 (regex-lite only, 0 transitive runtime deps, MSRV 1.74)',
+    deps: 'guards 1.3.2 (regex-lite only, 0 transitive runtime deps, MSRV 1.74)',
     code: `use std::fs;
 use guards::{match_deny_path, parse_policy, redact_with_policy, StreamRedactor};
 
@@ -768,7 +768,7 @@ pub fn stream_guarded_chunks<'a>(
     id: 'jvm-jar',
     label: 'Java 17 / Scala / Kotlin',
     file: 'GuardedStream.java',
-    deps: 'guards-md-1.3.1.jar from the GitHub release (java.base only, 0 runtime dependencies)',
+    deps: 'guards-md-1.3.2.jar from the GitHub release (java.base only, 0 runtime dependencies)',
     code: `import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -776,9 +776,9 @@ import md.guards.Guards;
 import md.guards.GuardsPolicy;
 import md.guards.StreamRedactor;
 
-// With guards-md-1.3.1.jar from the release in libs/ (not on Maven Central yet):
-// Gradle Kotlin DSL: implementation(files("libs/guards-md-1.3.1.jar"))
-// sbt (Scala 2.13 / 3): Compile / unmanagedJars += file("libs/guards-md-1.3.1.jar")
+// With guards-md-1.3.2.jar from the release in libs/ (not on Maven Central yet):
+// Gradle Kotlin DSL: implementation(files("libs/guards-md-1.3.2.jar"))
+// sbt (Scala 2.13 / 3): Compile / unmanagedJars += file("libs/guards-md-1.3.2.jar")
 public final class GuardedStream {
   private final GuardsPolicy policy;
 
@@ -807,7 +807,7 @@ public final class GuardedStream {
     id: 'coding-hooks',
     label: '12 Coding Agents & Hooks',
     file: 'shell (no prior install required)',
-    deps: 'Open-source on npm: guards-md@1.3.1, create-guards@1.3.1, mcp-guards@1.3.1',
+    deps: 'Open-source on npm: guards-md@1.3.2, create-guards@1.3.2, mcp-guards@1.3.2',
     code: `# 1. Write GUARDS.md and update existing AGENTS.md near the top (no prior install)
 npm create guards
 
@@ -862,103 +862,103 @@ export async function guardedTurn(
 const APPROVED_CATALOG = [
   {
     id: 'guards-md-cli',
-    name: 'guards-md@1.3.1',
+    name: 'guards-md@1.3.2',
     href: 'https://www.npmjs.com/package/guards-md',
     runtime: 'Node.js >= 18 CLI, hook and ignore-file manager for 12 coding agents, offline prompt compiler, and Web Streams runtime (zero dependencies)',
-    downloadUrl: 'https://registry.npmjs.org/guards-md/-/guards-md-1.3.1.tgz',
+    downloadUrl: 'https://registry.npmjs.org/guards-md/-/guards-md-1.3.2.tgz',
     downloadLabel: '.tgz',
     repoUrl: 'https://github.com/framerslab/guards.md',
-    install: 'npx guards-md@1.3.1 init --hooks',
+    install: 'npx guards-md@1.3.2 init --hooks',
   },
   {
     id: 'create-guards-initializer',
-    name: 'create-guards@1.3.1',
+    name: 'create-guards@1.3.2',
     href: 'https://www.npmjs.com/package/create-guards',
     runtime: 'Node.js >= 18 repo initializer for npm, pnpm, and bun create (zero dependencies)',
-    downloadUrl: 'https://registry.npmjs.org/create-guards/-/create-guards-1.3.1.tgz',
+    downloadUrl: 'https://registry.npmjs.org/create-guards/-/create-guards-1.3.2.tgz',
     downloadLabel: '.tgz',
     repoUrl: 'https://github.com/framerslab/guards.md',
-    install: 'npm create guards@1.3.1',
+    install: 'npm create guards@1.3.2',
   },
   {
     id: 'guards-core-edge',
-    name: 'guards-core@1.3.1',
+    name: 'guards-core@1.3.2',
     href: 'https://www.npmjs.com/package/guards-core',
     runtime: 'Cloudflare Workers, Vercel Edge, Deno, Bun, Browser, and Node.js >= 18 (zero node:* imports)',
-    downloadUrl: 'https://registry.npmjs.org/guards-core/-/guards-core-1.3.1.tgz',
+    downloadUrl: 'https://registry.npmjs.org/guards-core/-/guards-core-1.3.2.tgz',
     downloadLabel: '.tgz',
     repoUrl: 'https://github.com/framerslab/guards.md',
-    install: 'npm install --save-exact --ignore-scripts guards-core@1.3.1',
+    install: 'npm install --save-exact --ignore-scripts guards-core@1.3.2',
   },
   {
     id: 'guards-sdk-pipeline',
-    name: 'guards-sdk@1.3.1',
+    name: 'guards-sdk@1.3.2',
     href: 'https://www.npmjs.com/package/guards-sdk',
     runtime: 'Edge, Browser, and Node.js >= 18 five-boundary pipeline, BYOG customGuards, and SSE fetch wrapper',
-    downloadUrl: 'https://registry.npmjs.org/guards-sdk/-/guards-sdk-1.3.1.tgz',
+    downloadUrl: 'https://registry.npmjs.org/guards-sdk/-/guards-sdk-1.3.2.tgz',
     downloadLabel: '.tgz',
     repoUrl: 'https://github.com/framerslab/guards.md',
-    install: 'npm install --save-exact --ignore-scripts guards-sdk@1.3.1',
+    install: 'npm install --save-exact --ignore-scripts guards-sdk@1.3.2',
   },
   {
     id: 'mcp-guards-proxy',
-    name: 'mcp-guards@1.3.1',
+    name: 'mcp-guards@1.3.2',
     href: 'https://www.npmjs.com/package/mcp-guards',
     runtime: 'Node.js >= 18 stdio JSON-RPC 2.0 MCP policy proxy and 5-tool local MCP server (zero dependencies)',
-    downloadUrl: 'https://registry.npmjs.org/mcp-guards/-/mcp-guards-1.3.1.tgz',
+    downloadUrl: 'https://registry.npmjs.org/mcp-guards/-/mcp-guards-1.3.2.tgz',
     downloadLabel: '.tgz',
     repoUrl: 'https://github.com/framerslab/guards.md',
-    install: 'npm install --save-exact --ignore-scripts mcp-guards@1.3.1',
+    install: 'npm install --save-exact --ignore-scripts mcp-guards@1.3.2',
   },
   {
     id: 'guards-md-python',
-    name: 'guards-md==1.3.1 (PyPI)',
+    name: 'guards-md==1.3.2 (PyPI)',
     href: 'https://pypi.org/project/guards-md/',
     runtime: 'Python >= 3.9 standard-library CLI and streaming generator runtime (zero pip dependencies)',
-    downloadUrl: 'https://files.pythonhosted.org/packages/source/g/guards-md/guards_md-1.3.1.tar.gz',
+    downloadUrl: 'https://files.pythonhosted.org/packages/source/g/guards-md/guards_md-1.3.2.tar.gz',
     downloadLabel: '.tar.gz',
     repoUrl: 'https://github.com/framerslab/guards.md/tree/master/packages/guards-md-py',
-    install: 'pip install guards-md==1.3.1',
+    install: 'pip install guards-md==1.3.2',
   },
   {
     id: 'guards-md-go',
-    name: 'guards.md@v1.3.1 (Go)',
-    href: 'https://pkg.go.dev/guards.md@v1.3.1',
+    name: 'guards.md@v1.3.2 (Go)',
+    href: 'https://pkg.go.dev/guards.md@v1.3.2',
     runtime: 'Go >= 1.22 standard-library root module and CLI (zero external dependencies; linear-time RE2)',
-    downloadUrl: 'https://proxy.golang.org/guards.md/@v/v1.3.1.zip',
+    downloadUrl: 'https://proxy.golang.org/guards.md/@v/v1.3.2.zip',
     downloadLabel: '.zip',
     repoUrl: 'https://github.com/framerslab/guards.md',
     install: 'go run guards.md/cmd/guards-md@latest init',
   },
   {
     id: 'guards-rs-workspace',
-    name: 'guards 1.3.1 (Rust)',
+    name: 'guards 1.3.2 (Rust)',
     href: 'https://github.com/framerslab/guards.md/tree/master/packages/guards-rs',
     runtime: 'Rust >= 1.74 library (guards), CLI (guards-md), and native stdio MCP firewall (mcp-guards; regex-lite only)',
-    downloadUrl: 'https://github.com/framerslab/guards.md/archive/refs/tags/v1.3.1.tar.gz',
+    downloadUrl: 'https://github.com/framerslab/guards.md/archive/refs/tags/v1.3.2.tar.gz',
     downloadLabel: '.tar.gz',
     repoUrl: 'https://github.com/framerslab/guards.md/tree/master/packages/guards-rs',
-    install: 'cargo add --git https://github.com/framerslab/guards.md --tag v1.3.1 guards',
+    install: 'cargo add --git https://github.com/framerslab/guards.md --tag v1.3.2 guards',
   },
   {
     id: 'guards-md-jvm',
-    name: 'guards-md-1.3.1.jar',
+    name: 'guards-md-1.3.2.jar',
     href: 'https://github.com/framerslab/guards.md/tree/master/packages/guards-md-java',
     runtime: 'Java >= 17, Scala 2.13/3, and Kotlin zero-dependency JAR and Flow.Processor stream runtime',
-    downloadUrl: 'https://github.com/framerslab/guards.md/releases/download/v1.3.1/guards-md-1.3.1.jar',
+    downloadUrl: 'https://github.com/framerslab/guards.md/releases/download/v1.3.2/guards-md-1.3.2.jar',
     downloadLabel: '.jar',
     repoUrl: 'https://github.com/framerslab/guards.md/tree/master/packages/guards-md-java',
-    install: 'curl -LO https://github.com/framerslab/guards.md/releases/download/v1.3.1/guards-md-1.3.1.jar',
+    install: 'curl -LO https://github.com/framerslab/guards.md/releases/download/v1.3.2/guards-md-1.3.2.jar',
   },
   {
     id: 'guards-github-action',
-    name: 'framerslab/guards.md@v1.3.1',
-    href: 'https://github.com/framerslab/guards.md/releases/tag/v1.3.1',
+    name: 'framerslab/guards.md@v1.3.2',
+    href: 'https://github.com/framerslab/guards.md/releases/tag/v1.3.2',
     runtime: 'GitHub Actions CI composite check for root, nested, and BYOG GUARDS.md files',
-    downloadUrl: 'https://github.com/framerslab/guards.md/archive/refs/tags/v1.3.1.tar.gz',
+    downloadUrl: 'https://github.com/framerslab/guards.md/archive/refs/tags/v1.3.2.tar.gz',
     downloadLabel: '.tar.gz',
     repoUrl: 'https://github.com/framerslab/guards.md',
-    install: 'uses: framerslab/guards.md@v1.3.1',
+    install: 'uses: framerslab/guards.md@v1.3.2',
   },
   {
     id: 'agentos-safety-guardrails',
@@ -1165,9 +1165,9 @@ function renderNaivePlainLine(line, guardedLine, leakedSecrets) {
 const HERO_NOTE_NPX_HOOKS_HTML = `Configures Claude Code, Codex, OpenCode, and detected agents (<code>--all-agents</code> covers 8 enforcement hooks and 4 ignore-file integrations).`;
 const HERO_NOTE_NODE_HTML = `Writes <code>GUARDS.md</code> and links <code>AGENTS.md</code> in place (run <code>npx guards-md init --hooks</code> to wire coding-agent file and shell hooks).`;
 const HERO_NOTE_PYTHON_HTML = `Python 3.9+ stdlib CLI and <code>guard_stream</code> generator (zero pip dependencies; <code>guards-md</code> and <code>guards.md</code> both resolve).`;
-const HERO_NOTE_GO_HTML = `Go 1.22+ stdlib CLI and linear-time RE2 <code>io.Reader</code> stream middleware (<a href="https://pkg.go.dev/guards.md@v1.3.1" target="_blank" rel="noopener noreferrer">pkg.go.dev/guards.md</a>).`;
+const HERO_NOTE_GO_HTML = `Go 1.22+ stdlib CLI and linear-time RE2 <code>io.Reader</code> stream middleware (<a href="https://pkg.go.dev/guards.md@v1.3.2" target="_blank" rel="noopener noreferrer">pkg.go.dev/guards.md</a>).`;
 const HERO_NOTE_RUST_HTML = `Rust 1.74+ <code>guards</code> crate, <code>guards-md</code> CLI, and native <code>mcp-guards</code> stdio proxy (<code>regex-lite</code> only).`;
-const HERO_NOTE_JVM_HTML = `Zero-dependency Java 17 JAR (<a href="https://github.com/framerslab/guards.md/releases/download/v1.3.1/guards-md-1.3.1.jar" target="_blank" rel="noopener noreferrer">guards-md-1.3.1.jar</a>) for Java, Scala, and Kotlin.`;
+const HERO_NOTE_JVM_HTML = `Zero-dependency Java 17 JAR (<a href="https://github.com/framerslab/guards.md/releases/download/v1.3.2/guards-md-1.3.2.jar" target="_blank" rel="noopener noreferrer">guards-md-1.3.2.jar</a>) for Java, Scala, and Kotlin.`;
 const HERO_NOTE_BREW_HTML = `Static macOS and Linux <code>guards-md</code> + <code>mcp-guards</code> binaries via <code>framerslab/tap</code> with no runtime required.`;
 const HERO_NOTE_GEM_HTML = `Zero-dependency Ruby 3.1+ gem and CLI (<code>guards-md</code> and <code>guards.md</code> on RubyGems).`;
 const HERO_NOTE_DOTNET_HTML = `Zero-dependency .NET 8 package (<code>Guards.Md</code> and <code>guards-md</code>) built on <code>RegexOptions.NonBacktracking</code>.`;
