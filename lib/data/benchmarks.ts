@@ -49,6 +49,9 @@ export const PEER_PROJECT_URLS = {
   locomoPaper: 'https://arxiv.org/abs/2402.17753',
   locomoAudit: 'https://github.com/dial481/locomo-audit',
   agentBrain: 'https://github.com/AgentBrainHQ',
+  contextStream: 'https://contextstream.io/benchmarks',
+  hindsight: 'https://benchmarks.hindsight.ai/benchmarks',
+  honcho: 'https://honcho.dev/evals/',
   agentmemoryJordanMcCann: 'https://github.com/JordanMcCann/agentmemory',
   agentmemoryRohitg00:
     'https://github.com/rohitg00/agentmemory/blob/03e50c6491c61261e3bdcb089bf32d4ab21e5e09/website/public/longmemeval-answers.json',
@@ -282,10 +285,21 @@ export interface PublishedLongMemEvalScore {
 
 /**
  * Full published LongMemEval-S (N = 500) score table, ordered highest to lowest
- * so peer scores above AgentOS (96.2%, 94.87%, 94.4%, 94.0%, 92.6%) stand at equal size.
+ * so peer scores above AgentOS (96.8% down to 90.4%) stand at equal size.
  * Two projects by different authors are called agentmemory, so both rows carry the GitHub owner.
  */
 export const PUBLISHED_LONGMEMEVAL_S_SCORES: ReadonlyArray<PublishedLongMemEvalScore> = [
+  {
+    id: 'contextstream',
+    system: 'ContextStream',
+    accuracyPct: 96.8,
+    accuracyLabel: '96.8% (484/500)',
+    answerModel: 'Claude Opus 5.5',
+    setupNote: 'Vendor-published with a GPT-4o judge; 96.0% on the 249 questions held out from tuning',
+    sourceLabel: 'contextstream.io',
+    sourceHref: PEER_PROJECT_URLS.contextStream,
+    selfReportedByVendor: true,
+  },
   {
     id: 'agentmemory-jordanmccann',
     system: 'JordanMcCann/agentmemory',
@@ -295,6 +309,17 @@ export const PUBLISHED_LONGMEMEVAL_S_SCORES: ReadonlyArray<PublishedLongMemEvalS
     setupNote: 'Vendor-published score on its own setup',
     sourceLabel: 'JordanMcCann/agentmemory',
     sourceHref: PEER_PROJECT_URLS.agentmemoryJordanMcCann,
+    selfReportedByVendor: true,
+  },
+  {
+    id: 'hindsight',
+    system: 'Hindsight',
+    accuracyPct: 94.6,
+    accuracyLabel: '94.6%',
+    answerModel: 'Gemini 3.1 Pro',
+    setupNote: 'Vendor-published, graded by Gemini 2.5 Flash-Lite',
+    sourceLabel: 'benchmarks.hindsight.ai',
+    sourceHref: PEER_PROJECT_URLS.hindsight,
     selfReportedByVendor: true,
   },
   {
@@ -340,6 +365,17 @@ export const PUBLISHED_LONGMEMEVAL_S_SCORES: ReadonlyArray<PublishedLongMemEvalS
       'BM25 search component with a custom reader prompt capped at 5,012 tokens; its own report marks the run as not comparable',
     sourceLabel: 'rohitg00/agentmemory',
     sourceHref: PEER_PROJECT_URLS.agentmemoryRohitg00,
+    selfReportedByVendor: true,
+  },
+  {
+    id: 'honcho',
+    system: 'Honcho',
+    accuracyPct: 90.4,
+    accuracyLabel: '90.4%',
+    answerModel: 'Claude Haiku 4.5',
+    setupNote: 'Vendor-published; 92.6% with Gemini 3 Pro',
+    sourceLabel: 'honcho.dev',
+    sourceHref: PEER_PROJECT_URLS.honcho,
     selfReportedByVendor: true,
   },
   {
