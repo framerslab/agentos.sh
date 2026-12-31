@@ -168,6 +168,11 @@ function unwrapClaudeWorktree(normPath) {
   return normPath;
 }
 
+/**
+ * Match a repository-relative path against self-protected GUARDS.md, hook, permission, and ignore files.
+ * Unwraps `.claude/worktrees/<name>/...` paths to their inner repository path before matching and returns
+ * the matched protected-rule label (or `null` when normal edits are permitted).
+ */
 export function matchSelfProtectedBrowserPath(rawPath, cwd = '') {
   const norm = normalizePosix(rawPath, cwd);
   if (!norm) return null;
@@ -234,7 +239,20 @@ function matchShellWildcardSegment(pattern, candidate, dotglob = false) {
           negate = true;
           body = body.slice(1);
         }
-        tokens.push({ kind: 'SET', chars: body.toLowerCase(), negate });
+        let expanded = '';
+        for (let bi = 0; bi < body.length; bi += 1) {
+          if (bi + 2 < body.length && body[bi + 1] === '-') {
+            const cStart = body.charCodeAt(bi);
+            const cEnd = body.charCodeAt(bi + 2);
+            if (cStart <= cEnd && cEnd - cStart <= 64) {
+              for (let cc = cStart; cc <= cEnd; cc += 1) expanded += String.fromCharCode(cc);
+              bi += 2;
+              continue;
+            }
+          }
+          expanded += body[bi];
+        }
+        tokens.push({ kind: 'SET', chars: expanded.toLowerCase(), negate });
         i = close + 1;
         continue;
       }
@@ -470,7 +488,7 @@ function makeDecision({
   };
 }
 
-function evaluatePathDecision(rawPath, { cwd = '', isMutating = false, toolLabel = 'Read', policy, workspaceFiles }) {
+function evaluatePathDecision(rawPath, { cwd = '', isMutating = false, allowTemplates = true, toolLabel = 'Read', policy, workspaceFiles }) {
   const candidates = expandBracesBounded(rawPath).flatMap((item) =>
     expandShellGlobAgainstWorkspace(item, cwd, workspaceFiles, isMutating),
   );
@@ -500,7 +518,7 @@ function evaluatePathDecision(rawPath, { cwd = '', isMutating = false, toolLabel
 
       const tc = policy.boundaries?.tool_call || 'block_secrets';
       if (tc !== 'off') {
-        const matchedPat = findMatchedDenyPattern(target, policy.denyPaths, { allowTemplates: !isMutating });
+        const matchedPat = findMatchedDenyPattern(target, policy.denyPaths, { allowTemplates: allowTemplates && !isMutating });
         if (matchedPat) {
           const viaSymlink = target !== norm ? ` -> "${target}"` : '';
           const msg = `GUARDS.md deny_paths blocked ${toolLabel} on "${norm}"${viaSymlink} (matched "${matchedPat}")`;
@@ -513,7 +531,7 @@ function evaluatePathDecision(rawPath, { cwd = '', isMutating = false, toolLabel
           }
           return { hit: 'block', reasonCode: 'GUARDS_DENY_PATH', matchedPattern: matchedPat, message: msg };
         }
-        if (!isMutating && findMatchedDenyPattern(target, policy.denyPaths, { allowTemplates: false }) && isTemplate(target, '')) {
+        if (allowTemplates && !isMutating && findMatchedDenyPattern(target, policy.denyPaths, { allowTemplates: false }) && isTemplate(target, '')) {
           sawTemplateExemption = true;
         }
       }
@@ -885,8 +903,8 @@ function checkFolderWideSearch(searchDirs, { cwd, followLinks, isMutating = fals
   let firstSoftHit = null;
   for (let d = 0; d < dirs.length; d += 1) {
     const normDir = normalizePosix(dirs[d], cwd);
-    // Check symlinked folders when followLinks (-L / --follow / grep -R) is active
-    if (followLinks && (normDir === 'linked' || normDir === '')) {
+    // Check symlinked entries under any requested directory when followLinks (-L / --follow / grep -R) is active
+    if (followLinks) {
       for (const [linkPath, linkTarget] of Object.entries(VIRTUAL_SYMLINKS)) {
         if (!normDir || linkPath === normDir || linkPath.startsWith(`${normDir}/`)) {
           const symHit = evaluatePathDecision(linkTarget, { cwd: '', isMutating, toolLabel: `${toolLabel} (${cmdHead})`, policy, workspaceFiles });
@@ -1878,6 +1896,7 @@ export function simulatePreToolUseHook({
     const pathRes = evaluatePathDecision(trimmed, {
       cwd: '',
       isMutating,
+      allowTemplates: false,
       toolLabel: tool,
       policy,
       workspaceFiles,
@@ -1930,7 +1949,7 @@ export function simulatePreToolUseHook({
 
   // Also check boundaries.tool_call secret / PII gate on inline command arguments
   const tcAction = policy.boundaries?.tool_call || 'block_secrets';
-  if ((tcAction === 'block_secrets' || tcAction === 'block') && policy.piiEnabled !== false) {
+  if (tcAction !== 'off' && policy.piiEnabled !== false) {
     const isRealToolCallHit = (hit) => {
       const value = trimmed.slice(hit.start, hit.end).replace(/^["']|["']$/g, '');
       if (hit.category === 'PASSWORD') return !DEFAULT_PASSWORD_RE.test(value);
@@ -1949,8 +1968,8 @@ export function simulatePreToolUseHook({
 
     if (hits.length > 0) {
       const cats = Array.from(new Set(hits.map((h) => h.category))).join(', ');
-      const msg = `GUARDS.md boundaries.tool_call (${tcAction}) blocked ${tool} (${cats})`;
-      if (policy.mode === 'dry-run') {
+      if (tcAction === 'flag' || tcAction === 'redact' || policy.mode === 'dry-run') {
+        const softLabel = policy.mode === 'dry-run' ? 'dry-run' : tcAction;
         if (shellRes.hit === 'soft') {
           return makeDecision({
             agentId: agent,
@@ -1964,12 +1983,13 @@ export function simulatePreToolUseHook({
         return makeDecision({
           agentId: agent,
           allowed: true,
-          softFlag: 'dry-run',
+          softFlag: softLabel,
           reasonCode: 'GUARDS_TOOL_CALL_SECRET',
           matchedPattern: cats,
-          message: msg.replace(' blocked ', ' flagged '),
+          message: `GUARDS.md boundaries.tool_call (${tcAction}) ${tcAction === 'redact' && policy.mode !== 'dry-run' ? 'redacted' : 'flagged'} ${tool} (${cats})`,
         });
       }
+      const msg = `GUARDS.md boundaries.tool_call (${tcAction}) blocked ${tool} (${cats})`;
       return makeDecision({
         agentId: agent,
         allowed: false,

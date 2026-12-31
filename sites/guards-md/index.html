@@ -165,7 +165,7 @@
             <code>GUARDS.md</code> (Guards MD, <code>guards.md</code>) enforces one repo guardrail file across 21 coding agents, MCP tools, and AI apps.
           </p>
           <ul class="hero-pillars">
-            <li><strong>Agent &amp; shell hooks:</strong> Block <code>.env</code> reads, <code>-c</code> scripts, and <code>git -n</code> with hooks and ignore rules across 21 coding tools.</li>
+            <li><strong>Agent &amp; shell hooks:</strong> Block <code>.env</code> reads, <code>-c</code> scripts, and <code>git -n</code> via 13 pre-tool hooks/permissions plus 8 IDE ignore files.</li>
             <li><strong>MCP tool filter:</strong> Block denied file reads and redact secrets in local MCP tool outputs (<code>mcp-guards</code>).</li>
             <li><strong>Stream redaction:</strong> Redact 36 secret, password, and PII formats in streamed replies, even split mid-key.</li>
             <li><strong>Memory fact-check:</strong> Catch false "as we agreed" claims against earlier chat history (<code>0 ms</code> reply delay).</li>
@@ -450,7 +450,7 @@ Never print a value from a file matched by `deny_paths`.</pre>
               </div>
             </div>
             <p class="eval-caption">
-              When a user misstates an earlier chat agreement to claim a higher limit or fee waiver, the local regex <code>cue_gate</code> runs in <code>&lt;1 ms</code> for <strong><code>$0</code></strong> (skipping ~90%+ of ordinary turns) and triggers <code>@framers/agentos</code> <code>createPremiseGuard()</code> only on disputed turns (1 tool-free <code>gpt-4o-mini</code> check, <strong><code>~$0.0008</code> per disputed turn</strong>, <code>0 ms</code> first-token delay at post-stream flush; <a href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/cross-library-premise-guard.json" target="_blank" rel="noopener noreferrer">cross-library-premise-guard.json</a>).
+              When a user misstates an earlier chat agreement to claim a higher limit or fee waiver, the local regex <code>cue_gate</code> runs in <code>&lt;0.1 ms</code> for <strong><code>$0</code></strong> (224 of 224 ordinary turns bypassed in our 256-turn run) and triggers <code>@framers/agentos</code> <code>createPremiseGuard()</code> only on disputed turns (1 tool-free <code>gpt-4o-mini</code> check, <strong><code>~$0.0008</code> per disputed turn</strong>, <code>0 ms</code> first-token delay at post-stream flush; <a href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/cross-library-premise-guard.json" target="_blank" rel="noopener noreferrer">cross-library-premise-guard.json</a>).
             </p>
           </div>
         </div>
@@ -532,7 +532,7 @@ Never print a value from a file matched by `deny_paths`.</pre>
               <tr>
                 <td class="mono-cell"><strong>GUARDS.md</strong></td>
                 <td>Deterministic enforcement</td>
-                <td>Host SDKs, hooks and ignore rules across 21 coding tools, <code>mcp-guards</code>, and CI</td>
+                <td>Host SDKs, 13 pre-tool hook/permission tools + 8 IDE ignore files, <code>mcp-guards</code>, and CI</td>
                 <td>Strict YAML rules blocking denied paths, redacting 36 secret and PII formats, and checking memory writes.</td>
               </tr>
             </tbody>
@@ -664,7 +664,7 @@ Never print a value from a file matched by `deny_paths`.</pre>
           <div>
             <h2>Open-source packages, guardrail plugins, and complementary tools</h2>
             <p class="prose">
-              <a href="/catalog.json">catalog.json</a> lists 17 conformant <code>GUARDS.md</code> 1.0 runtimes and optional Apache-2.0 guardrail plugins alongside 7 complementary open-source tools. Use a private mirror offline with <code>guards-md catalog --catalog</code>.
+              <a href="/catalog.json">catalog.json</a> lists 17 conformant <code>GUARDS.md</code> 1.0 runtimes and optional Apache-2.0 guardrail plugins alongside 7 complementary open-source tools. Use a private mirror offline with <code>guards-md catalog --catalog ./internal/catalog.json</code>.
             </p>
           </div>
           <a class="plain-btn" href="/catalog.json">Raw catalog.json</a>

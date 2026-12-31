@@ -873,7 +873,7 @@ export async function guardedTurn(
   }
   return checked.reply;
 }`,
-    note: 'Local regex cue_gate skips ~90%+ of ordinary turns in <1 ms for $0, calling createPremiseGuard() only on disputed prior-agreement claims (~$0.0008 per disputed turn on gpt-4o-mini).',
+    note: 'Local regex cue_gate checks ordinary turns in <0.1 ms for $0 (224 of 224 ordinary turns bypassed in our 256-turn run), calling createPremiseGuard() only on disputed prior-agreement claims (~$0.0008 per disputed turn on gpt-4o-mini).',
   },
 ];
 
@@ -1149,10 +1149,29 @@ function renderGuardedPlainLine(line, naiveLine) {
   return `<span class="diff-line">${prefix}${body}</span>`;
 }
 
+function renderLineWithRanges(line, ranges) {
+  if (!ranges.length) return escapeHtml(line);
+  ranges.sort((a, b) => a.start - b.start || (b.end - b.start) - (a.end - a.start));
+  let out = '';
+  let cursor = 0;
+  for (let i = 0; i < ranges.length; i += 1) {
+    const r = ranges[i];
+    if (r.start < cursor) continue;
+    if (r.start > cursor) out += escapeHtml(line.slice(cursor, r.start));
+    out += `<span class="${r.cls}">${escapeHtml(line.slice(r.start, r.end))}</span>`;
+    cursor = r.end;
+  }
+  if (cursor < line.length) out += escapeHtml(line.slice(cursor));
+  return out;
+}
+
 function renderNaivePlainLine(line, guardedLine, leakedSecrets) {
-  let html = escapeHtml(line).replace(PLACEHOLDER_RE, (tok) => (
-    `<span class="redact-token">${escapeHtml(tok)}</span>`
-  ));
+  const ranges = [];
+  const phRe = new RegExp(PLACEHOLDER_RE.source, 'g');
+  let pm;
+  while ((pm = phRe.exec(line)) !== null) {
+    ranges.push({ start: pm.index, end: pm.index + pm[0].length, cls: 'redact-token' });
+  }
 
   for (const sec of leakedSecrets) {
     if (!sec) continue;
@@ -1170,14 +1189,14 @@ function renderNaivePlainLine(line, guardedLine, leakedSecrets) {
       }
     }
     if (bestSub.length >= Math.min(sec.length, 8)) {
-      const escSub = escapeHtml(bestSub);
-      html = html.replace(escSub, () => `<span class="leak-span">${escSub}</span>`);
+      const idx = line.indexOf(bestSub);
+      if (idx !== -1) ranges.push({ start: idx, end: idx + bestSub.length, cls: 'leak-span' });
     }
   }
 
   const changedVsGuarded = guardedLine !== undefined && line !== guardedLine;
   const prefix = changedVsGuarded ? '- ' : '  ';
-  return `<span class="diff-line">${prefix}${html}</span>`;
+  return `<span class="diff-line">${prefix}${renderLineWithRanges(line, ranges)}</span>`;
 }
 
 const HERO_NOTE_NPX_HOOKS_HTML = `Installs file and shell hooks for Claude Code, Codex, Kimi Code, Cursor, and detected tools (<code>--all-agents</code> covers 21).`;
@@ -1557,11 +1576,11 @@ function initLiveTool() {
     naivePre.innerHTML = naiveLines
       .slice(startLine)
       .map((l, idx) => renderNaivePlainLine(l, guardedLines[startLine + idx], res.leakedValuesNaive))
-      .join('');
+      .join('\n');
     guardedPre.innerHTML = guardedLines
       .slice(startLine)
       .map((l, idx) => renderGuardedPlainLine(l, naiveLines[startLine + idx]))
-      .join('');
+      .join('\n');
 
     const totalTargets = res.effectiveCheckTotal;
     const chunkLabel =

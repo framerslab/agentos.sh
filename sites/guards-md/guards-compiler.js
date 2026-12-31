@@ -843,7 +843,7 @@ export function compilePolicyFromPrompt(rawPrompt, options = {}) {
 
 /** Generate live .claude/settings.json permissions + fail-closed PreToolUse hook from the active deny_paths list. */
 export function generateClaudeSettingsJson(denyPaths = BASE_DENY_PATHS) {
-  const effectivePaths = Array.isArray(denyPaths) && denyPaths.length > 0 ? denyPaths : BASE_DENY_PATHS;
+  const effectivePaths = Array.isArray(denyPaths) ? denyPaths : BASE_DENY_PATHS;
   const denySet = new Set();
   for (const pat of effectivePaths) {
     if (!pat) continue;
@@ -944,6 +944,7 @@ export function generateWrappedMcpJson() {
             'npx',
             '-y',
             '@modelcontextprotocol/server-postgres',
+            'postgresql://localhost:5432/app_dev',
           ],
         },
       },

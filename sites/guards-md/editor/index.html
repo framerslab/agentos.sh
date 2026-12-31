@@ -317,7 +317,7 @@
                   </label>
                   <label class="wb-check-row">
                     <input id="cfg-prem-cuegate" type="checkbox" checked />
-                    <span><code>cue_gate</code> (<code>&lt;1 ms</code> local check, <code>$0</code> on ~90%+ ordinary turns)</span>
+                    <span><code>cue_gate</code> (<code>&lt;0.1 ms</code> local check, <code>$0</code> on ordinary turns without a prior-agreement cue)</span>
                   </label>
                 </div>
                 <div class="wb-row-3 mt-12">
@@ -546,7 +546,7 @@
           <!-- SUB-TAB 3: MEMORY FACT-CHECK SIMULATOR -->
           <div id="val-subpanel-memory" class="wb-val-subpanel" role="tabpanel" aria-labelledby="val-subtab-memory" hidden>
             <p class="prose-muted">
-              Checks user messages that claim an earlier agreement ("as we agreed", "you promised") so your app verifies chat history before saving false numbers or waivers to memory. The local regex <code>cue_gate</code> runs in <code>&lt;1 ms</code> for <strong><code>$0</code></strong> and skips ~90%+ of ordinary turns with zero model calls; in stateful apps (<code>Mem0</code>, <code>ElizaOS</code>, <code>AgentOS</code>, <code>Mastra</code>), <code>@framers/agentos</code> <code>createPremiseGuard()</code> verifies disputed turns in 1 tool-free model check (<strong><code>~$0.0008</code> per disputed turn</strong> on <code>gpt-4o-mini</code>, <code>0 ms</code> first-token delay at post-stream flush).
+              Checks user messages that claim an earlier agreement ("as we agreed", "you promised") so your app verifies chat history before saving false numbers or waivers to memory. The local regex <code>cue_gate</code> runs in <code>&lt;0.1 ms</code> for <strong><code>$0</code></strong> and skips ordinary turns without a prior-agreement cue (224 of 224 bypassed in our 256-turn run); in stateful apps (<code>Mem0</code>, <code>ElizaOS</code>, <code>AgentOS</code>, <code>Mastra</code>), <code>@framers/agentos</code> <code>createPremiseGuard()</code> verifies disputed turns in 1 tool-free model check (<strong><code>~$0.0008</code> per disputed turn</strong> on <code>gpt-4o-mini</code>, <code>0 ms</code> first-token delay at post-stream flush).
             </p>
             <div class="wb-sim-card">
               <form id="val-mem-form" class="wb-mem-controls" autocomplete="off">

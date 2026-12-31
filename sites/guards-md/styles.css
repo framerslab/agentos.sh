@@ -1566,8 +1566,7 @@ input[type="radio"] {
 }
 
 .diff-line {
-  display: block;
-  min-height: 1.48em;
+  display: inline;
 }
 
 .leak-span {

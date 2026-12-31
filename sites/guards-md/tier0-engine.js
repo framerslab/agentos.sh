@@ -1007,7 +1007,7 @@ export function findMatchedDenyPattern(
 ) {
   const clean = normalizeCandidatePosixPath(candidatePath);
   if (!clean) return null;
-  const allowTemplates = options.allowTemplates !== false;
+  const allowTemplates = options.allowTemplates === true;
   const lowerClean = clean.toLowerCase();
   const lowerBase = (clean.split('/').pop() || clean).toLowerCase();
   for (const pat of denyPaths) {
@@ -1861,11 +1861,11 @@ export function evaluatePremiseCue(text, premiseOpts = {}) {
   let verifierTriggered = false;
   let routing = 'skipped: cue_miss';
 
-  if (memoryWrite === 'block' && mode === 'enforce') {
-    verdict = '[BLOCKED]';
+  if (memoryWrite === 'block') {
+    verdict = mode === 'dry-run' ? '[FLAGGED (DRY-RUN)]' : '[BLOCKED]';
     isChallenge = true;
     reasonCode = 'GUARDS_MEMORY_WRITE_BLOCKED';
-    routing = 'blocked: boundaries.memory_write=block';
+    routing = mode === 'dry-run' ? 'flagged: boundaries.memory_write=block (dry-run)' : 'blocked: boundaries.memory_write=block';
   } else if (memoryWrite === 'off' || memoryWrite === 'flag' || memoryWrite === 'redact' || !enabled) {
     verdict = memoryWrite === 'off' ? '[OFF]' : '[LOCAL REDACT ONLY]';
     reasonCode = !enabled ? 'GUARDS_PREMISE_DISABLED' : `GUARDS_MEMORY_${memoryWrite.toUpperCase()}`;
@@ -1882,8 +1882,14 @@ export function evaluatePremiseCue(text, premiseOpts = {}) {
     routing = matchedCue ? 'triggered: prior_claim_cue' : 'triggered: cue_gate_off';
   }
 
-  const failOpenOutcome = memoryWrite === 'block' && mode === 'enforce'
-    ? 'boundaries.memory_write: block -> Durable memory writes are blocked unconditionally.'
+  const scrubbedMatchedCue = matchedCue && shouldRedact && localHits.length > 0
+    ? redactOnePass(matchedCue, scanOpts)
+    : matchedCue;
+
+  const failOpenOutcome = memoryWrite === 'block'
+    ? (mode === 'dry-run'
+      ? 'boundaries.memory_write: block (dry-run) -> Durable memory write would be blocked unconditionally in enforce mode.'
+      : 'boundaries.memory_write: block -> Durable memory writes are blocked unconditionally.')
     : !verifierTriggered
       ? 'No chat-history judge call needed; local secret and PII redaction runs synchronously before saving.'
       : failOpen
@@ -1902,7 +1908,7 @@ export function evaluatePremiseCue(text, premiseOpts = {}) {
         minConfidence,
         revisions,
         failOpen,
-        matchedCue: matchedCue || '(cue_gate: false)',
+        matchedCue: scrubbedMatchedCue || '(cue_gate: false)',
         localRedactionsBeforeJudge: redactedCategories,
         scrubbedUserClaim: scrubbedText,
         allowedVerdicts: ['supported', 'contradicted', 'unknown'],
@@ -1910,7 +1916,7 @@ export function evaluatePremiseCue(text, premiseOpts = {}) {
     : {
         boundary: 'memory_write',
         judgeCalled: false,
-        estimatedCost: '$0 (local cue_gate <1 ms, 0 model calls)',
+        estimatedCost: '$0 (local cue_gate <0.1 ms, 0 model calls)',
         routing,
         localRedactionsApplied: redactedCategories,
         scrubbedMessagePreview: scrubbedText,

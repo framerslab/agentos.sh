@@ -345,6 +345,8 @@ function highlightMarkdownInline(buf, line) {
     }
   };
   let i = 0;
+  let nextCloseBr = -2;
+  let nextCloseParen = -2;
   while (i < line.length) {
     if (line.startsWith('<!--', i)) {
       const endC = line.indexOf('-->', i + 4);
@@ -371,14 +373,18 @@ function highlightMarkdownInline(buf, line) {
         i = badge.end;
         continue;
       }
-      const closeBr = line.indexOf(']', i + 1);
-      if (closeBr !== -1 && line[closeBr + 1] === '(') {
-        const closeParen = line.indexOf(')', closeBr + 2);
-        if (closeParen !== -1) {
+      if (nextCloseBr !== -1 && nextCloseBr <= i) {
+        nextCloseBr = line.indexOf(']', i + 1);
+      }
+      if (nextCloseBr !== -1 && line[nextCloseBr + 1] === '(') {
+        if (nextCloseParen !== -1 && nextCloseParen <= nextCloseBr + 1) {
+          nextCloseParen = line.indexOf(')', nextCloseBr + 2);
+        }
+        if (nextCloseParen !== -1) {
           flush();
-          buf.span('hl-key', line.slice(i, closeBr + 1));
-          buf.span('hl-str', line.slice(closeBr + 1, closeParen + 1));
-          i = closeParen + 1;
+          buf.span('hl-key', line.slice(i, nextCloseBr + 1));
+          buf.span('hl-str', line.slice(nextCloseBr + 1, nextCloseParen + 1));
+          i = nextCloseParen + 1;
           continue;
         }
       }

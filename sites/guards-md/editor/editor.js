@@ -43,10 +43,29 @@ function renderGuardedPlainLine(line, naiveLine) {
   return `<span class="diff-line">${prefix}${body}</span>`;
 }
 
+function renderLineWithRanges(line, ranges) {
+  if (!ranges.length) return escapeHtml(line);
+  ranges.sort((a, b) => a.start - b.start || (b.end - b.start) - (a.end - a.start));
+  let out = '';
+  let cursor = 0;
+  for (let i = 0; i < ranges.length; i += 1) {
+    const r = ranges[i];
+    if (r.start < cursor) continue;
+    if (r.start > cursor) out += escapeHtml(line.slice(cursor, r.start));
+    out += `<span class="${r.cls}">${escapeHtml(line.slice(r.start, r.end))}</span>`;
+    cursor = r.end;
+  }
+  if (cursor < line.length) out += escapeHtml(line.slice(cursor));
+  return out;
+}
+
 function renderNaivePlainLine(line, guardedLine, leakedSecrets) {
-  let html = escapeHtml(line).replace(PLACEHOLDER_RE, (tok) => (
-    `<span class="redact-token">${escapeHtml(tok)}</span>`
-  ));
+  const ranges = [];
+  const phRe = new RegExp(PLACEHOLDER_RE.source, 'g');
+  let pm;
+  while ((pm = phRe.exec(line)) !== null) {
+    ranges.push({ start: pm.index, end: pm.index + pm[0].length, cls: 'redact-token' });
+  }
   for (const sec of leakedSecrets) {
     if (!sec) continue;
     let bestSub = '';
@@ -63,13 +82,13 @@ function renderNaivePlainLine(line, guardedLine, leakedSecrets) {
       }
     }
     if (bestSub.length >= Math.min(sec.length, 8)) {
-      const escSub = escapeHtml(bestSub);
-      html = html.replace(escSub, () => `<span class="leak-span">${escSub}</span>`);
+      const idx = line.indexOf(bestSub);
+      if (idx !== -1) ranges.push({ start: idx, end: idx + bestSub.length, cls: 'leak-span' });
     }
   }
   const changedVsGuarded = guardedLine !== undefined && line !== guardedLine;
   const prefix = changedVsGuarded ? '- ' : '  ';
-  return `<span class="diff-line">${prefix}${html}</span>`;
+  return `<span class="diff-line">${prefix}${renderLineWithRanges(line, ranges)}</span>`;
 }
 
 function initCarousel(shellSel, trackSel, prevSel, nextSel) {
@@ -601,10 +620,10 @@ function renderValidatorTab(parsedPolicy, byogParsed) {
   const guardedLines = res.guardedOutput.split('\n');
   valNaivePre.innerHTML = naiveLines
     .map((line, idx) => renderNaivePlainLine(line, guardedLines[idx], res.leakedValuesNaive))
-    .join('');
+    .join('\n');
   valGuardedPre.innerHTML = guardedLines
     .map((line, idx) => renderGuardedPlainLine(line, naiveLines[idx]))
-    .join('');
+    .join('\n');
   if (valDiffSummary) {
     valDiffSummary.textContent = `Chunk mode ${activeChunkMode}: Stateless per-chunk scan exposed ${res.naiveLeakCount} of ${res.effectiveCheckTotal} detected values; ${pol.holdbackChars}-char buffer exposed ${res.guardedLeakCount} of ${res.effectiveCheckTotal} (${res.detections.length} redactions in ${res.elapsedMs} ms).`;
   }
@@ -663,7 +682,7 @@ function refreshAll(syncForm = true) {
   syncTemplatePressedButtons();
 }
 
-function switchValSubtab(nextSub, moveFocus = false) {
+function switchValSubtab(nextSub, moveFocus = false, syncUrl = false) {
   if (!valSubpanels[nextSub]) return;
   activeValSubtab = nextSub;
   valSubtabButtons.forEach((btn) => {
@@ -678,12 +697,24 @@ function switchValSubtab(nextSub, moveFocus = false) {
   Object.entries(valSubpanels).forEach(([k, el]) => {
     if (el) el.hidden = k !== nextSub;
   });
+  if (
+    syncUrl
+    && activeTab === 'validate'
+    && !window.location.hash.startsWith('#state=')
+    && !window.location.hash.startsWith('#policy=')
+    && !window.location.hash.startsWith('#p=')
+  ) {
+    const nextHash = nextSub === 'hooks' ? '#validate' : `#validate-${nextSub}`;
+    if (window.location.hash !== nextHash) {
+      window.history.replaceState(null, '', nextHash);
+    }
+  }
   if (updateValSubCarousel) window.requestAnimationFrame(updateValSubCarousel);
   tableCarouselUpdaters.forEach((fn) => window.requestAnimationFrame(fn));
 }
 
 valSubtabButtons.forEach((btn, idx) => {
-  btn.addEventListener('click', () => switchValSubtab(btn.getAttribute('data-val-subtab'), false));
+  btn.addEventListener('click', () => switchValSubtab(btn.getAttribute('data-val-subtab'), false, true));
   btn.addEventListener('keydown', (ev) => {
     if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft' || ev.key === 'Home' || ev.key === 'End') {
       ev.preventDefault();
@@ -694,7 +725,7 @@ valSubtabButtons.forEach((btn, idx) => {
           ? valSubtabButtons.length - 1
           : (idx + (ev.key === 'ArrowRight' ? 1 : -1) + valSubtabButtons.length) % valSubtabButtons.length;
       const target = valSubtabButtons[nextIdx];
-      switchValSubtab(target.getAttribute('data-val-subtab'), true);
+      switchValSubtab(target.getAttribute('data-val-subtab'), true, true);
     }
   });
 });
@@ -714,13 +745,16 @@ function switchTab(nextTab, moveFocus = false) {
   if (sourceTextarea) {
     sourceTextarea.value = getPreviewContent(activeSourceFile);
   }
+  const desiredHash = nextTab === 'validate' && activeValSubtab !== 'hooks'
+    ? `#validate-${activeValSubtab}`
+    : `#${nextTab}`;
   if (
-    window.location.hash !== `#${nextTab}`
+    window.location.hash !== desiredHash
     && !window.location.hash.startsWith('#state=')
     && !window.location.hash.startsWith('#policy=')
     && !window.location.hash.startsWith('#p=')
   ) {
-    window.history.replaceState(null, '', `#${nextTab}`);
+    window.history.replaceState(null, '', desiredHash);
   }
   if (updateWbTabsCarousel) window.requestAnimationFrame(updateWbTabsCarousel);
   if (updatePrevFileCarousel) window.requestAnimationFrame(updatePrevFileCarousel);
