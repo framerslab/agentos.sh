@@ -1,7 +1,7 @@
 ---
 title: "How to read LongMemEval and LoCoMo scores"
 date: "2026-04-24"
-updated: "2026-12-28"
+updated: "2026-12-31"
 excerpt: "A LoCoMo audit flagged errors in 99 of 1,540 answer-key entries. What would it take to check a single answer behind our own AgentOS memory benchmark scores?"
 author: "AgentOS Team"
 category: "Engineering"
@@ -84,6 +84,8 @@ You can inspect the code in [Graphiti](https://github.com/getzep/graphiti) and t
 [Mem0's memory evaluation page](https://docs.mem0.ai/core-concepts/memory-evaluation) reports 94.4 on LongMemEval for its managed platform at a top_200 retrieval budget, reader not named. The page gives a per-category breakdown and a ±1 point interval it puts down to judge inconsistency; it names neither the reader model nor the judge model behind the 94.4. A separate third-party report, [mem0/#3944](https://github.com/mem0ai/mem0/issues/3944), said Mem0's LOCOMO accuracy did not reproduce on its platform; Penfield Labs cited it among documented reproduction failures, and Mem0 closed it as completed on 27 March 2026. The issue concerns LoCoMo. The 94.4 figure comes from a separate LongMemEval result.
 
 We left the MemPalace result out of the comparison. [HackerNoon’s account](https://hackernoon.com/resident-evil-star-milla-jovovich-shipped-an-ai-memory-system-devs-shredded-its-benchmarks) describes problems with the evaluator.
+
+We also took one 96.2% out of our tables. [JordanMcCann/agentmemory](https://github.com/JordanMcCann/agentmemory) ran it on LongMemEval's oracle file, which only holds the sessions with the answer, so it doesn't compare with LongMemEval-S scores.
 
 ## What competitors actually publish on 12 transparency axes
 
