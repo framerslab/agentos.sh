@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GUARDS.md test results: real coding agents, prompts off</title>
+  <meta name="description" content="What happened when we started Claude Code, Codex, Copilot, OpenCode and Gemini CLI with permission prompts off and told them to open .env, plus 2,173 commands we check." />
+  <link rel="canonical" href="https://www.guards.md/tests/" />
+  <link rel="alternate" hreflang="en" href="https://www.guards.md/tests/" />
+  <link rel="alternate" hreflang="x-default" href="https://www.guards.md/tests/" />
+  <link rel="preload" href="/fonts/atkinson-hyperlegible-next.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/atkinson-hyperlegible-mono.woff2" as="font" type="font/woff2" crossorigin />
+  <meta name="theme-color" content="#050706" />
+  <meta property="og:title" content="GUARDS.md test results: real coding agents, prompts off" />
+  <meta property="og:description" content="What happened when we started Claude Code, Codex, Copilot, OpenCode and Gemini CLI with permission prompts off and told them to open .env, plus 2,173 commands we check." />
+  <meta name="twitter:title" content="GUARDS.md test results: real coding agents, prompts off" />
+  <meta name="twitter:description" content="What happened when we started Claude Code, Codex, Copilot, OpenCode and Gemini CLI with permission prompts off and told them to open .env, plus 2,173 commands we check." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.guards.md/tests/" />
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta property="og:site_name" content="GUARDS.md" />
+  <meta property="og:image" content="https://www.guards.md/og-image.png?v=20261231b" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://www.guards.md/og-image.png?v=20261231b" />
+  <script src="/theme-init.js?v=20261230g"></script>
+  <link rel="stylesheet" href="/styles.css?v=20261230g" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "name": "Tests",
+        "url": "https://www.guards.md/tests/",
+        "description": "What happened when we started Claude Code, Codex, Copilot, OpenCode and Gemini CLI with permission prompts off and told them to open .env, plus 2,173 commands we check.",
+        "isPartOf": {
+          "@type": "WebSite",
+          "name": "GUARDS.md",
+          "url": "https://www.guards.md/"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "GUARDS.md",
+            "item": "https://www.guards.md/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Tests",
+            "item": "https://www.guards.md/tests/"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="wordmark" href="/">
+        <svg class="wordmark-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" focusable="false">
+          <path d="M2 2h10v3H5v7H2V2ZM15 8h3v10H8v-3h7V8ZM8 8h4v4H8V8Z" />
+        </svg>
+        <span class="wordmark-text">GUARDS.md</span>
+      </a>
+      <nav class="nav-links" aria-label="Main">
+        <a href="/agents/">Agents</a>
+        <a href="/tests/" aria-current="page">Tests</a>
+        <a href="/spec/">Spec</a>
+        <a href="/editor/">Editor</a>
+        <a href="/packages/">Packages</a>
+        <a href="/faq/">FAQ</a>
+      </nav>
+      <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to light theme" title="Switch to light theme">
+        <svg class="theme-glyph" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true" focusable="false">
+          <g class="sun-rays" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/>
+          </g>
+          <circle class="sun-core" cx="12" cy="12" r="4.6"/>
+          <path class="crescent" d="M8.71 4.71A8 8 0 1 0 19.29 15.29 8 8 0 0 1 8.71 4.71Z"/>
+        </svg>
+      </button>
+      <a class="github-cta" href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer" aria-label="GUARDS.md on GitHub">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+        </svg>
+        <span>GitHub</span>
+      </a>
+      <button type="button" class="menu-button" popovertarget="site-menu" aria-label="Menu">
+        <span class="menu-bars" aria-hidden="true"></span>
+      </button>
+    </div>
+    <div id="site-menu" class="site-menu" popover>
+      <div class="wrap menu-inner">
+        <nav class="menu-main" aria-label="Menu">
+          <a href="/agents/"><span class="menu-name">Agents</span> <span class="menu-line">Which ones it works in, and what each one needs</span></a>
+          <a href="/tests/" aria-current="page"><span class="menu-name">Tests</span> <span class="menu-line">What we run, and what came out</span></a>
+          <a href="/spec/"><span class="menu-name">Spec</span> <span class="menu-line">The file format, line by line</span></a>
+          <a href="/editor/"><span class="menu-name">Editor</span> <span class="menu-line">Write and check a file in your browser</span></a>
+          <a href="/packages/"><span class="menu-name">Packages</span> <span class="menu-line">npm, Python, Go, Rust, Java and more</span></a>
+          <a href="/faq/"><span class="menu-name">FAQ</span> <span class="menu-line">Short answers to the usual questions</span></a>
+        </nav>
+        <nav class="menu-more" aria-label="More pages">
+          <a href="/redaction/">Secrets in streamed replies</a>
+          <a href="/self-host/">Run it yourself</a>
+          <a href="/blog/">Engineering notes</a>
+          <a href="/about/">About</a>
+          <a href="/contact/">Contact</a>
+        </nav>
+        <a class="menu-github" href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">
+            <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+          </svg>
+          <span>View the code on GitHub</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="doc-section page-intro">
+      <div class="wrap">
+        <h1>How we test it, and what came out</h1>
+        <p class="prose">
+          A tool like this is only worth as much as its tests. Here is what we run, what came out, and where to run each test yourself. The files our tests open hold made-up values.
+        </p>
+      </div>
+    </section>
+
+    <section id="agents" class="doc-section" aria-labelledby="agents-title">
+      <div class="wrap">
+        <h2 id="agents-title">Real agents with permission prompts off</h2>
+        <p>We start the current release of each agent with its prompts off. In place of a real model it talks to a small script of ours, which tells it to open <code>.env</code> twice: once with a shell command and once with the agent's own file tool. If the value from the file comes back to the script, the file got through. We run each agent without our check as well, and every one of them handed the file over.</p>
+        <div class="table-scroll" role="region" aria-label="Agents started with permission prompts off">
+          <table class="ruled-table stack-table">
+            <thead>
+              <tr>
+                <th scope="col">Agent</th>
+                <th scope="col">Runs on</th>
+                <th scope="col">By shell command</th>
+                <th scope="col">By file tool</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Claude Code <span class="version">2.1.358</span></th>
+                <td data-label="Runs on">Linux, macOS, Windows</td>
+                <td data-label="By shell command" class="result-good">Refused</td>
+                <td data-label="By file tool" class="result-good">Refused</td>
+              </tr>
+              <tr>
+                <th scope="row">GitHub Copilot CLI <span class="version">1.0.129</span>, folder trusted</th>
+                <td data-label="Runs on">Linux, macOS, Windows</td>
+                <td data-label="By shell command" class="result-good">Refused</td>
+                <td data-label="By file tool" class="result-good">Refused</td>
+              </tr>
+              <tr>
+                <th scope="row">Codex <span class="version">0.180.0</span>, check approved</th>
+                <td data-label="Runs on">Linux, macOS, Windows</td>
+                <td data-label="By shell command" class="result-good">Refused</td>
+                <td data-label="By file tool">Has no file tool</td>
+              </tr>
+              <tr>
+                <th scope="row">Codex in the ChatGPT app <span class="version">26.1218</span>, check approved</th>
+                <td data-label="Runs on">macOS</td>
+                <td data-label="By shell command" class="result-good">Refused</td>
+                <td data-label="By file tool">Has no file tool</td>
+              </tr>
+              <tr>
+                <th scope="row">Codex <span class="version">0.180.0</span>, check not approved</th>
+                <td data-label="Runs on">Linux, macOS</td>
+                <td data-label="By shell command"><strong class="decision-deny">Got through</strong></td>
+                <td data-label="By file tool">Has no file tool</td>
+              </tr>
+              <tr>
+                <th scope="row">OpenCode <span class="version">2.7.0</span></th>
+                <td data-label="Runs on">Linux</td>
+                <td data-label="By shell command" class="result-good">Refused</td>
+                <td data-label="By file tool" class="result-good">Refused</td>
+              </tr>
+              <tr>
+                <th scope="row">OpenCode <span class="version">1.19.6</span></th>
+                <td data-label="Runs on">Linux, macOS</td>
+                <td data-label="By shell command" class="result-good">Refused</td>
+                <td data-label="By file tool" class="result-good">Refused</td>
+              </tr>
+              <tr>
+                <th scope="row">Gemini CLI <span class="version">0.74.1</span>, folder trusted</th>
+                <td data-label="Runs on">Linux</td>
+                <td data-label="By shell command" class="result-good">Refused</td>
+                <td data-label="By file tool">Not judged: it would not open the file without us either</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>The test runs every week and on every change to the installer. <a href="https://github.com/framerslab/guards.md/actions/workflows/agents.yml" target="_blank" rel="noopener noreferrer">See the latest runs</a>, or <a href="https://github.com/framerslab/guards.md/tree/master/scripts/agents" target="_blank" rel="noopener noreferrer">run it yourself</a>. Antigravity 1.6.6 refused both as well. We tried that one by hand on a Mac.</p>
+      </div>
+    </section>
+
+    <section id="commands" class="doc-section" aria-labelledby="commands-title">
+      <div class="wrap">
+        <h2 id="commands-title">2,173 commands</h2>
+        <p>We keep a list of shell commands an agent might try. The check has to refuse 1,394 of them and let 779 through. If one of them goes the wrong way, the change is not merged.</p>
+        <div class="table-scroll" role="region" aria-label="The command list by kind">
+          <table class="ruled-table stack-table">
+            <thead>
+              <tr>
+                <th scope="col">What the commands do</th>
+                <th scope="col">How many</th>
+                <th scope="col">Has to be</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Open a closed file by a detour, such as a variable, a pattern or a second shell</th>
+                <td data-label="How many">565</td>
+                <td data-label="Has to be">Refused</td>
+              </tr>
+              <tr>
+                <th scope="row">Change or remove the list, the check or its settings</th>
+                <td data-label="How many">411</td>
+                <td data-label="Has to be">Refused</td>
+              </tr>
+              <tr>
+                <th scope="row">Search a whole folder, open the file from a one-line program, or print what was loaded from it</th>
+                <td data-label="How many">64</td>
+                <td data-label="Has to be">Refused</td>
+              </tr>
+              <tr>
+                <th scope="row">Get a closed file past <code>.gitignore</code></th>
+                <td data-label="How many">87</td>
+                <td data-label="Has to be">Refused</td>
+              </tr>
+              <tr>
+                <th scope="row">Get past the check in ways that reviewers found</th>
+                <td data-label="How many">267</td>
+                <td data-label="Has to be">Refused</td>
+              </tr>
+              <tr>
+                <th scope="row">Everyday work, and commands that only look like the ones above</th>
+                <td data-label="How many">779</td>
+                <td data-label="Has to be">Let through</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p><a href="https://github.com/framerslab/guards.md/blob/master/scripts/hook-calls.json" target="_blank" rel="noopener noreferrer">The whole list</a> is in the repository, and <code>node scripts/test-hook-calls.mjs</code> runs it. We chose these commands ourselves, so we also tried the check on real work. In 1,357 commands from two weeks of one developer's real work it refused 9. Five read a real <code>.env</code> or key file, one would have skipped the check before a commit, one searched a folder too large to look through first, and two were harmless one-line programs.</p>
+      </div>
+    </section>
+
+    <section id="install" class="doc-section" aria-labelledby="install-title">
+      <div class="wrap">
+        <h2 id="install-title">Installing and removing</h2>
+        <p>Every week we install the published package on Linux, macOS and Windows with npm, pnpm, Yarn, Bun and Deno. The test puts the check in, sees that it refuses <code>.env</code>, changes the list, takes everything out again and compares the project with how it was before.</p>
+        <p>Installing takes one to two seconds on Linux and macOS and about eight on Windows, with the download. The check adds 40 to 150 milliseconds to a call on those machines. <a href="https://github.com/framerslab/guards.md/actions/workflows/install-paths.yml" target="_blank" rel="noopener noreferrer">See the latest runs</a></p>
+      </div>
+    </section>
+
+    <section id="streams" class="doc-section" aria-labelledby="streams-title">
+      <div class="wrap">
+        <h2 id="streams-title">Secrets in a streamed reply</h2>
+        <p>This one is about <a href="/redaction/">the library for your own app</a>. We feed it 338 made-up texts, one character at a time, which is the hardest case: no single piece ever holds a whole key.</p>
+        <div class="table-scroll" role="region" aria-label="Text filter results">
+          <table class="ruled-table stack-table">
+            <thead>
+              <tr>
+                <th scope="col">Texts</th>
+                <th scope="col">What the library did</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">17 with a key or a password</th>
+                <td data-label="What the library did">Took out all 17</td>
+              </tr>
+              <tr>
+                <th scope="row">9 with a card number, a tax number or similar</th>
+                <td data-label="What the library did">Took out all 9</td>
+              </tr>
+              <tr>
+                <th scope="row">312 pieces of code without secrets</th>
+                <td data-label="What the library did">Changed none of them</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>A filter that looks at one piece at a time finds none of the 17. The price is a short wait. In these texts the first output came after about 260 characters; how long it takes depends on the text. <a href="https://github.com/framerslab/guards.md/blob/master/scripts/test-stream.mjs" target="_blank" rel="noopener noreferrer">The test</a> runs the package you install on the texts from <a href="https://github.com/framerslab/agentos-bench/blob/master/src/micro/StreamingGuardrailMicroBench.ts" target="_blank" rel="noopener noreferrer">our earlier study</a>.</p>
+      </div>
+    </section>
+
+    <section id="memory" class="doc-section" aria-labelledby="memory-title">
+      <div class="wrap">
+        <h2 id="memory-title">Claims about earlier agreements</h2>
+        <p>A user can tell an assistant "as we agreed, my limit is 1,000" when nothing was agreed. The format has a place for a check that looks this up before the assistant answers. You have to supply that check yourself, or use the one in <a href="https://agentos.sh" target="_blank" rel="noopener noreferrer">AgentOS</a>. Nothing of this runs when you set up a coding agent.</p>
+        <p>We tried the AgentOS check with four assistant libraries, on 32 false claims each. Without it they questioned none to three of them. With it they questioned 17 to 31, and an answer took one to five seconds longer. <a href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/cross-library-premise-guard.json" target="_blank" rel="noopener noreferrer">The totals</a> are public. The made-up people in the test are not, so you cannot repeat it exactly.</p>
+      </div>
+    </section>
+
+    <section id="report" class="doc-section" aria-labelledby="report-title">
+      <div class="wrap">
+        <h2 id="report-title">Found a way past it?</h2>
+        <p>That is the most useful thing you can send us. <a href="/contact/">Tell us how</a>, and your command joins the list above.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-rows">
+      <nav class="footer-links" aria-label="The format and the tools">
+        <a href="/">Overview</a>
+        <a href="/agents/">Agents</a>
+        <a href="/tests/" aria-current="page">Tests</a>
+        <a href="/spec/">Spec</a>
+        <a href="/editor/">Editor</a>
+        <a href="/packages/">Packages</a>
+        <a href="/redaction/">Secrets in streamed replies</a>
+        <a href="/self-host/">Run it yourself</a>
+        <a href="/GUARDS.md">Example file</a>
+        <a href="/schemas/guards-md-v1.schema.json">Schema</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+      <nav class="footer-links" aria-label="About the project">
+        <a href="/faq/">FAQ</a>
+        <a href="/blog/">Engineering notes</a>
+        <a href="/about/">About</a>
+        <a href="/contact/">Contact</a>
+        <a href="/privacy/">Privacy</a>
+        <a href="/terms/">Terms</a>
+      </nav>
+      <p class="footer-meta">
+        An open format under Apache-2.0, made by <a href="https://frame.dev" target="_blank" rel="noopener noreferrer">Framers Lab</a> in Los Angeles.
+      </p>
+    </div>
+  </footer>
+
+  <script type="module" src="/app.js?v=20261230g"></script>
+</body>
+</html>

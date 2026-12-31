@@ -106,6 +106,18 @@
 /
   Cache-Control: public, no-cache
 
+/agents/
+  Cache-Control: public, no-cache
+
+/tests/
+  Cache-Control: public, no-cache
+
+/packages/
+  Cache-Control: public, no-cache
+
+/redaction/
+  Cache-Control: public, no-cache
+
 /spec/
   Cache-Control: public, no-cache
 

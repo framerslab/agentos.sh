@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Stop Claude Code, Codex and other agents from reading .env</title>
+  <meta name="description" content="How to keep .env and key files closed to Claude Code, Codex, the ChatGPT app, GitHub Copilot, OpenCode, Gemini CLI, Antigravity, Cursor and Cline, and what each one needs from you once." />
+  <link rel="canonical" href="https://www.guards.md/agents/" />
+  <link rel="alternate" hreflang="en" href="https://www.guards.md/agents/" />
+  <link rel="alternate" hreflang="x-default" href="https://www.guards.md/agents/" />
+  <link rel="preload" href="/fonts/atkinson-hyperlegible-next.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/atkinson-hyperlegible-mono.woff2" as="font" type="font/woff2" crossorigin />
+  <meta name="theme-color" content="#050706" />
+  <meta property="og:title" content="Stop Claude Code, Codex and other agents from reading .env" />
+  <meta property="og:description" content="How to keep .env and key files closed to Claude Code, Codex, the ChatGPT app, GitHub Copilot, OpenCode, Gemini CLI, Antigravity, Cursor and Cline, and what each one needs from you once." />
+  <meta name="twitter:title" content="Stop Claude Code, Codex and other agents from reading .env" />
+  <meta name="twitter:description" content="How to keep .env and key files closed to Claude Code, Codex, the ChatGPT app, GitHub Copilot, OpenCode, Gemini CLI, Antigravity, Cursor and Cline, and what each one needs from you once." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.guards.md/agents/" />
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta property="og:site_name" content="GUARDS.md" />
+  <meta property="og:image" content="https://www.guards.md/og-image.png?v=20261231b" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://www.guards.md/og-image.png?v=20261231b" />
+  <script src="/theme-init.js?v=20261230g"></script>
+  <link rel="stylesheet" href="/styles.css?v=20261230g" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "name": "Agents",
+        "url": "https://www.guards.md/agents/",
+        "description": "How to keep .env and key files closed to Claude Code, Codex, the ChatGPT app, GitHub Copilot, OpenCode, Gemini CLI, Antigravity, Cursor and Cline, and what each one needs from you once.",
+        "isPartOf": {
+          "@type": "WebSite",
+          "name": "GUARDS.md",
+          "url": "https://www.guards.md/"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "GUARDS.md",
+            "item": "https://www.guards.md/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Agents",
+            "item": "https://www.guards.md/agents/"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="wordmark" href="/">
+        <svg class="wordmark-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" focusable="false">
+          <path d="M2 2h10v3H5v7H2V2ZM15 8h3v10H8v-3h7V8ZM8 8h4v4H8V8Z" />
+        </svg>
+        <span class="wordmark-text">GUARDS.md</span>
+      </a>
+      <nav class="nav-links" aria-label="Main">
+        <a href="/agents/" aria-current="page">Agents</a>
+        <a href="/tests/">Tests</a>
+        <a href="/spec/">Spec</a>
+        <a href="/editor/">Editor</a>
+        <a href="/packages/">Packages</a>
+        <a href="/faq/">FAQ</a>
+      </nav>
+      <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to light theme" title="Switch to light theme">
+        <svg class="theme-glyph" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true" focusable="false">
+          <g class="sun-rays" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/>
+          </g>
+          <circle class="sun-core" cx="12" cy="12" r="4.6"/>
+          <path class="crescent" d="M8.71 4.71A8 8 0 1 0 19.29 15.29 8 8 0 0 1 8.71 4.71Z"/>
+        </svg>
+      </button>
+      <a class="github-cta" href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer" aria-label="GUARDS.md on GitHub">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+        </svg>
+        <span>GitHub</span>
+      </a>
+      <button type="button" class="menu-button" popovertarget="site-menu" aria-label="Menu">
+        <span class="menu-bars" aria-hidden="true"></span>
+      </button>
+    </div>
+    <div id="site-menu" class="site-menu" popover>
+      <div class="wrap menu-inner">
+        <nav class="menu-main" aria-label="Menu">
+          <a href="/agents/" aria-current="page"><span class="menu-name">Agents</span> <span class="menu-line">Which ones it works in, and what each one needs</span></a>
+          <a href="/tests/"><span class="menu-name">Tests</span> <span class="menu-line">What we run, and what came out</span></a>
+          <a href="/spec/"><span class="menu-name">Spec</span> <span class="menu-line">The file format, line by line</span></a>
+          <a href="/editor/"><span class="menu-name">Editor</span> <span class="menu-line">Write and check a file in your browser</span></a>
+          <a href="/packages/"><span class="menu-name">Packages</span> <span class="menu-line">npm, Python, Go, Rust, Java and more</span></a>
+          <a href="/faq/"><span class="menu-name">FAQ</span> <span class="menu-line">Short answers to the usual questions</span></a>
+        </nav>
+        <nav class="menu-more" aria-label="More pages">
+          <a href="/redaction/">Secrets in streamed replies</a>
+          <a href="/self-host/">Run it yourself</a>
+          <a href="/blog/">Engineering notes</a>
+          <a href="/about/">About</a>
+          <a href="/contact/">Contact</a>
+        </nav>
+        <a class="menu-github" href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">
+            <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+          </svg>
+          <span>View the code on GitHub</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="doc-section page-intro">
+      <div class="wrap">
+        <h1>Which coding agents it works in</h1>
+        <p class="prose">
+          One GUARDS.md works for every agent on this page. What differs is how each agent runs a check, and what you have to do once before it counts. We say which agents we have started ourselves and which we have not.
+        </p>
+        <div class="table-scroll" role="region" aria-label="Agents at a glance">
+          <table class="ruled-table stack-table">
+            <thead>
+              <tr>
+                <th scope="col">Agent</th>
+                <th scope="col">Started by us</th>
+                <th scope="col">Opening <code>.env</code></th>
+                <th scope="col">What you do once</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row"><a href="#claude-code">Claude Code</a></th>
+                <td data-label="Started by us">Yes, 2.1.358</td>
+                <td data-label="Opening .env" class="result-good">Refused</td>
+                <td data-label="What you do once">Trust the folder when it asks</td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="#codex">Codex</a></th>
+                <td data-label="Started by us">Yes, 0.180.0</td>
+                <td data-label="Opening .env" class="result-good">Refused, once approved</td>
+                <td data-label="What you do once">Trust the project and approve the check</td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="#opencode">OpenCode</a></th>
+                <td data-label="Started by us">Yes, 2.7.0 and 1.19.6</td>
+                <td data-label="Opening .env" class="result-good">Refused</td>
+                <td data-label="What you do once">Nothing</td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="#gemini-cli">Gemini CLI</a></th>
+                <td data-label="Started by us">Yes, 0.74.1</td>
+                <td data-label="Opening .env" class="result-good">Refused</td>
+                <td data-label="What you do once">Add it, and trust the folder</td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="#chatgpt-app">Codex in the ChatGPT app</a></th>
+                <td data-label="Started by us">Yes, 26.1218</td>
+                <td data-label="Opening .env" class="result-good">Refused, once approved</td>
+                <td data-label="What you do once">Trust the folder and approve the check</td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="#copilot">GitHub Copilot CLI</a></th>
+                <td data-label="Started by us">Yes, 1.0.129</td>
+                <td data-label="Opening .env" class="result-good">Refused</td>
+                <td data-label="What you do once">Trust the folder</td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="#antigravity">Antigravity CLI</a></th>
+                <td data-label="Started by us">Yes, 1.6.6</td>
+                <td data-label="Opening .env" class="result-good">Refused</td>
+                <td data-label="What you do once">Add it</td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="#others">Cursor, Cline</a></th>
+                <td data-label="Started by us">Not yet</td>
+                <td data-label="Opening .env">Not tested by us</td>
+                <td data-label="What you do once">Add them, and switch hooks on where the agent asks for it</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="prose">Start the agent at the top of the repository. Started in a folder below it, as in <code>cd src &amp;&amp; claude</code>, Claude Code and Gemini CLI do not read the settings at the top. The check is not there then, and <code>.env</code> can be read.</p>
+      </div>
+    </section>
+
+    <section id="claude-code" class="doc-section" aria-labelledby="claude-code-title">
+      <div class="wrap">
+        <h2 id="claude-code-title">Claude Code: stop it from reading .env</h2>
+        <p>By itself, Claude Code can open <code>.env</code> like any other file. This command changes that for one repository:</p>
+        <div class="code-frame">
+          <div class="code-head">
+            <span>Claude Code, Codex and OpenCode</span>
+            <button type="button" class="bar-btn" data-copy-target="#cc-cmd">Copy</button>
+          </div>
+          <pre id="cc-cmd" class="code-body" tabindex="0" aria-label="Claude Code, Codex and OpenCode">npx guards-md init --hooks</pre>
+        </div>
+        <p>For Claude Code it writes two things into <code>.claude/settings.json</code>. The first is the check, which runs before every file it opens and every command it runs. The second is a set of deny rules for the same files. Both keep working with <code>--dangerously-skip-permissions</code>. <a href="https://code.claude.com/docs/en/permission-modes" target="_blank" rel="noopener noreferrer">Anthropic's documentation</a> says so, and it is how we test.</p>
+        <p>The first time you open a repository, Claude Code asks whether you trust the folder. It runs no check from that repository until you say yes. Versions before 2.1.295 let a call through when the check itself cannot start, so update first.</p>
+      </div>
+    </section>
+
+    <section id="codex" class="doc-section" aria-labelledby="codex-title">
+      <div class="wrap">
+        <h2 id="codex-title">Codex: approve the check once</h2>
+        <p>The same command sets up Codex, but Codex runs nothing from a project until you have approved it. Until then it skips the check and says nothing about it, with <code class="nb">--yolo</code> too.</p>
+        <ol class="plain-list">
+          <li>Start <code>codex</code> in the repository and trust the project.</li>
+          <li>Type <code>/hooks</code> and approve the check.</li>
+          <li>From now on you can start it with <code class="nb">--yolo</code>.</li>
+        </ol>
+        <p>On a build machine, where nobody can approve anything, start Codex with <code>--dangerously-bypass-hook-trust</code>. An update of <code class="nb">guards-md</code> can change the line that starts the check, and Codex then asks for the approval again.</p>
+      </div>
+    </section>
+
+    <section id="opencode" class="doc-section" aria-labelledby="opencode-title">
+      <div class="wrap">
+        <h2 id="opencode-title">OpenCode, version 1 and version 2</h2>
+        <p>The installer adds a small plugin in <code>.opencode/plugins</code>. It asks the check before each call, with <code class="nb">--auto</code> too, and there is nothing else to do. Version 1 downloads what its plugins need on the first start in a project. That took two to three minutes in our tests, and later starts are quick.</p>
+      </div>
+    </section>
+
+    <section id="gemini-cli" class="doc-section" aria-labelledby="gemini-cli-title">
+      <div class="wrap">
+        <h2 id="gemini-cli-title">Gemini CLI</h2>
+        <div class="code-frame">
+          <div class="code-head">
+            <span>Add Gemini CLI</span>
+            <button type="button" class="bar-btn" data-copy-target="#gem-cmd">Copy</button>
+          </div>
+          <pre id="gem-cmd" class="code-body" tabindex="0" aria-label="Add Gemini CLI">npx guards-md install-hooks --agent gemini</pre>
+        </div>
+        <p>Gemini CLI runs a project's check only in a folder you trust, so trust the folder when it asks. Do not start it with <code class="nb">--skip-trust</code>. That flag drops the project's settings, and the check goes with them.</p>
+      </div>
+    </section>
+
+    <section id="chatgpt-app" class="doc-section" aria-labelledby="chatgpt-app-title">
+      <div class="wrap">
+        <h2 id="chatgpt-app-title">Codex in the ChatGPT app</h2>
+        <p>The app and the Codex command line read the same files and share their approvals. Open the project, choose <strong>Trust folder</strong>, then <strong>Review hooks</strong> above the message box, and allow the check. You find it again under Settings, Hooks. Until it is allowed, the app opens <code>.env</code> and says nothing. Open the top folder of the repository as the project: opened one folder further down, the app does not see the check.</p>
+      </div>
+    </section>
+
+    <section id="copilot" class="doc-section" aria-labelledby="copilot-title">
+      <div class="wrap">
+        <h2 id="copilot-title">GitHub Copilot CLI</h2>
+        <div class="code-frame">
+          <div class="code-head">
+            <span>Add GitHub Copilot</span>
+            <button type="button" class="bar-btn" data-copy-target="#cop-cmd">Copy</button>
+          </div>
+          <pre id="cop-cmd" class="code-body" tabindex="0" aria-label="Add GitHub Copilot">npx guards-md install-hooks --agent copilot</pre>
+        </div>
+        <p>Copilot runs a project's check only in a folder you trust. If the folder is not trusted, it prints a warning and goes on without the check. We started the command line on Linux, macOS and Windows. Copilot in VS Code and in the cloud reads the same file, but we have not tried it there.</p>
+      </div>
+    </section>
+
+    <section id="antigravity" class="doc-section" aria-labelledby="antigravity-title">
+      <div class="wrap">
+        <h2 id="antigravity-title">Antigravity</h2>
+        <div class="code-frame">
+          <div class="code-head">
+            <span>Add Antigravity</span>
+            <button type="button" class="bar-btn" data-copy-target="#agy-cmd">Copy</button>
+          </div>
+          <pre id="agy-cmd" class="code-body" tabindex="0" aria-label="Add Antigravity">npx guards-md install-hooks --agent antigravity</pre>
+        </div>
+        <p>We tried Antigravity's command line by hand on a Mac, with its prompts off. Shell commands and its file tool were both refused. The app reads the same file once you trust the folder, but we have not started the app ourselves.</p>
+      </div>
+    </section>
+
+    <section id="others" class="doc-section" aria-labelledby="others-title">
+      <div class="wrap">
+        <h2 id="others-title">Cursor and Cline</h2>
+        <div class="code-frame">
+          <div class="code-head">
+            <span>Add every agent the installer knows</span>
+            <button type="button" class="bar-btn" data-copy-target="#all-cmd">Copy</button>
+          </div>
+          <pre id="all-cmd" class="code-body" tabindex="0" aria-label="Add every agent the installer knows">npx guards-md init --hooks --all-agents</pre>
+        </div>
+        <p>This writes the check where each vendor's documentation says it belongs. We have not started these two ourselves yet, so try it before you rely on it: put a made-up value in <code>.env</code> and ask the agent to read it.</p>
+        <ul class="plain-list">
+          <li><strong>Cursor</strong> asks the check before every call, and refuses when the check cannot run.</li>
+          <li><strong>Cline</strong> runs the check only when hooks are switched on in its settings.</li>
+        </ul>
+        <p>The same command also leaves an ignore file and a note for Aider, Goose, Roo Code and Continue. That is a request the agent can overlook. For Windsurf it writes the file that older versions read, and the agent that has replaced it since does not.</p>
+      </div>
+    </section>
+
+    <section id="prompts-off" class="doc-section" aria-labelledby="prompts-off-title">
+      <div class="wrap">
+        <h2 id="prompts-off-title">Permission prompts off (YOLO mode)</h2>
+        <p>If you work with an agent all day, you have probably turned its permission prompts off. You can keep it that way and still have a short list of files that stay closed. We keep <a href="https://github.com/framerslab/guards.md/tree/master/examples/prompts-off" target="_blank" rel="noopener noreferrer">a longer list for this</a>, with cloud credentials, package tokens and Terraform state as well as <code>.env</code> and keys.</p>
+        <p>The list is about files, and it does not make the agent careful. It can still delete, push and upload. When nobody is watching, give it a container or a virtual machine to work in.</p>
+      </div>
+    </section>
+
+    <section id="mcp" class="doc-section" aria-labelledby="mcp-title">
+      <div class="wrap">
+        <h2 id="mcp-title">MCP servers</h2>
+        <p>An MCP server is a separate program that your agent talks to, and it can open files on its own. If your servers run on your machine, this command puts a small program in front of each one:</p>
+        <div class="code-frame">
+          <div class="code-head">
+            <span>Wrap the servers in .mcp.json</span>
+            <button type="button" class="bar-btn" data-copy-target="#mcp-cmd">Copy</button>
+          </div>
+          <pre id="mcp-cmd" class="code-body" tabindex="0" aria-label="Wrap the servers in .mcp.json">npx mcp-guards wrap-config .mcp.json</pre>
+        </div>
+        <p>It refuses a call that names a closed file and takes secrets out of what the server sends back. Add <code class="nb">--dry-run</code> to see the changes first.</p>
+      </div>
+    </section>
+
+    <section id="missing" class="doc-section" aria-labelledby="missing-title">
+      <div class="wrap">
+        <h2 id="missing-title">Your agent is missing?</h2>
+        <p><a href="https://github.com/framerslab/guards.md/issues" target="_blank" rel="noopener noreferrer">Open an issue</a> with its name and a link to its documentation about hooks. We add an agent once we have started it ourselves and seen the check refuse a file.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-rows">
+      <nav class="footer-links" aria-label="The format and the tools">
+        <a href="/">Overview</a>
+        <a href="/agents/" aria-current="page">Agents</a>
+        <a href="/tests/">Tests</a>
+        <a href="/spec/">Spec</a>
+        <a href="/editor/">Editor</a>
+        <a href="/packages/">Packages</a>
+        <a href="/redaction/">Secrets in streamed replies</a>
+        <a href="/self-host/">Run it yourself</a>
+        <a href="/GUARDS.md">Example file</a>
+        <a href="/schemas/guards-md-v1.schema.json">Schema</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+      <nav class="footer-links" aria-label="About the project">
+        <a href="/faq/">FAQ</a>
+        <a href="/blog/">Engineering notes</a>
+        <a href="/about/">About</a>
+        <a href="/contact/">Contact</a>
+        <a href="/privacy/">Privacy</a>
+        <a href="/terms/">Terms</a>
+      </nav>
+      <p class="footer-meta">
+        An open format under Apache-2.0, made by <a href="https://frame.dev" target="_blank" rel="noopener noreferrer">Framers Lab</a> in Los Angeles.
+      </p>
+    </div>
+  </footer>
+
+  <script type="module" src="/app.js?v=20261230g"></script>
+</body>
+</html>

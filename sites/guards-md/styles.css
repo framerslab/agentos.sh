@@ -7,41 +7,17 @@
 
 @font-face {
   font-family: "Atkinson Hyperlegible Next";
-  src: url("/fonts/atkinson-hyperlegible-next-400.woff2") format("woff2");
+  src: url("/fonts/atkinson-hyperlegible-next.woff2") format("woff2");
   font-style: normal;
-  font-weight: 400;
-  font-display: optional;
-}
-
-@font-face {
-  font-family: "Atkinson Hyperlegible Next";
-  src: url("/fonts/atkinson-hyperlegible-next-600.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 600;
-  font-display: optional;
-}
-
-@font-face {
-  font-family: "Atkinson Hyperlegible Next";
-  src: url("/fonts/atkinson-hyperlegible-next-700.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 700;
+  font-weight: 200 800;
   font-display: optional;
 }
 
 @font-face {
   font-family: "Atkinson Hyperlegible Mono";
-  src: url("/fonts/atkinson-hyperlegible-mono-400.woff2") format("woff2");
+  src: url("/fonts/atkinson-hyperlegible-mono.woff2") format("woff2");
   font-style: normal;
-  font-weight: 400;
-  font-display: optional;
-}
-
-@font-face {
-  font-family: "Atkinson Hyperlegible Mono";
-  src: url("/fonts/atkinson-hyperlegible-mono-600.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 600;
+  font-weight: 200 800;
   font-display: optional;
 }
 
@@ -88,13 +64,13 @@
   --page-max: 1160px;
   --measure: 68ch;
   --gutter: 24px;
-  --header-height: 52px;
+  --header-height: 60px;
 
-  --hero-top: 26px;
-  --hero-bottom: 22px;
-  --hero-gap: 30px;
+  --hero-top: 40px;
+  --hero-bottom: 40px;
+  --hero-gap: 40px;
 
-  --section-y: 26px;
+  --section-y: 38px;
   --heading-top: 20px;
   --heading-bottom: 8px;
   --frame-pad: 15px;
@@ -302,6 +278,12 @@ a code {
   color: inherit;
 }
 
+/* A flag or a short command stays on one line. */
+:not(pre) > code.nb {
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+
 pre {
   min-width: 0;
   max-width: 100%;
@@ -379,9 +361,9 @@ h1 {
 }
 
 h2 {
-  margin-bottom: 8px;
-  font: 600 23px/1.26 var(--sans);
-  letter-spacing: -0.018em;
+  margin-bottom: 10px;
+  font: 600 27px/1.24 var(--sans);
+  letter-spacing: -0.02em;
 }
 
 h3 {
@@ -489,27 +471,12 @@ blockquote {
   color: var(--accent);
 }
 
-.header-rail {
+.nav-links {
   display: flex;
   flex: 1 1 auto;
   min-width: 0;
   align-items: center;
   justify-content: flex-end;
-}
-
-.header-scroll {
-  flex: 0 1 auto;
-  min-width: 0;
-  max-width: 100%;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-width: none;
-}
-
-.nav-links {
-  display: flex;
-  width: max-content;
-  align-items: center;
   gap: 2px;
   white-space: nowrap;
 }
@@ -610,6 +577,223 @@ blockquote {
   text-decoration: none;
 }
 
+/* 05b. The menu on narrow screens. The browser itself opens and closes it (popover), so it works before any script runs. */
+
+.menu-button {
+  position: relative;
+  display: none;
+  flex: 0 0 auto;
+  width: var(--target);
+  height: var(--target);
+  border: var(--border-control);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+}
+
+.menu-button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.menu-bars,
+.menu-bars::before,
+.menu-bars::after {
+  position: absolute;
+  inset-inline: 0;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+.menu-bars {
+  top: calc(50% - 1px);
+  inset-inline: 12px;
+  transition: background-color 120ms ease;
+}
+
+.menu-bars::before,
+.menu-bars::after {
+  content: "";
+  transition: transform 220ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.menu-bars::before {
+  top: -6px;
+}
+
+.menu-bars::after {
+  top: 6px;
+}
+
+html:has(.site-menu:popover-open) .menu-bars {
+  background: transparent;
+}
+
+html:has(.site-menu:popover-open) .menu-bars::before,
+html:has(.site-menu:popover-open) .menu-bars::after {
+  background: var(--accent);
+}
+
+html:has(.site-menu:popover-open) .menu-bars::before {
+  transform: translateY(6px) rotate(45deg);
+}
+
+html:has(.site-menu:popover-open) .menu-bars::after {
+  transform: translateY(-6px) rotate(-45deg);
+}
+
+html:has(.site-menu:popover-open) {
+  overflow: hidden;
+}
+
+.site-menu {
+  position: fixed;
+  inset: calc(var(--header-height) + 1px) 0 auto;
+  width: 100%;
+  max-width: none;
+  max-height: calc(100dvh - var(--header-height) - 1px);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-bottom: var(--border-frame);
+  background: var(--bg);
+  color: var(--text);
+  opacity: 0;
+  transform: translateY(-10px);
+  transition: opacity 150ms ease, transform 220ms cubic-bezier(0.23, 1, 0.32, 1), display 220ms allow-discrete, overlay 220ms allow-discrete;
+}
+
+.site-menu::backdrop {
+  inset-block-start: calc(var(--header-height) + 1px);
+  background: rgb(0 0 0 / 0);
+  transition: background-color 180ms ease, display 220ms allow-discrete, overlay 220ms allow-discrete;
+}
+
+.site-menu:popover-open {
+  opacity: 1;
+  transform: none;
+}
+
+.site-menu:popover-open::backdrop {
+  background: rgb(0 0 0 / 0.55);
+}
+
+@starting-style {
+  .site-menu:popover-open {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+
+  .site-menu:popover-open::backdrop {
+    background: rgb(0 0 0 / 0);
+  }
+}
+
+.menu-inner {
+  padding-block: 6px 20px;
+}
+
+.menu-main a {
+  position: relative;
+  display: grid;
+  min-height: 66px;
+  padding: 11px 34px 11px 0;
+  align-content: center;
+  gap: 1px;
+  border-bottom: var(--border-subtle);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.menu-main a::after {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  width: 8px;
+  height: 8px;
+  border: solid var(--control);
+  border-width: 2px 2px 0 0;
+  content: "";
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.menu-name {
+  font: 600 20px/1.3 var(--sans);
+  letter-spacing: -0.012em;
+}
+
+.menu-line {
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.38;
+}
+
+.menu-main a:hover .menu-name,
+.menu-main a[aria-current="page"] .menu-name {
+  color: var(--accent);
+}
+
+.menu-main a:hover::after,
+.menu-main a[aria-current="page"]::after {
+  border-color: var(--accent);
+}
+
+.menu-more {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 18px;
+  padding-block: 10px;
+}
+
+.menu-more a {
+  display: flex;
+  min-height: var(--target);
+  align-items: center;
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.menu-more a:first-child {
+  grid-column: 1 / -1;
+}
+
+.menu-more a:hover,
+.menu-more a[aria-current="page"] {
+  color: var(--accent);
+}
+
+.menu-github {
+  display: flex;
+  min-height: 50px;
+  margin-top: 6px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: var(--border-control);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: 600 17px/1.3 var(--sans);
+  text-decoration: none;
+}
+
+.menu-github:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* A browser that does not know popovers keeps the plain row of links. */
+@supports not selector(:popover-open) {
+  .site-menu {
+    display: none;
+  }
+}
+
 /* 06. Horizontal terminal tracks & L/R carousel arrows */
 
 .cmd-carousel,
@@ -639,7 +823,6 @@ blockquote {
   border-bottom: var(--border-subtle);
 }
 
-.header-scroll::-webkit-scrollbar,
 .cmd-tabs::-webkit-scrollbar,
 .tab-strip::-webkit-scrollbar,
 .terminal-track::-webkit-scrollbar {
@@ -664,7 +847,7 @@ blockquote {
   display: inline-flex;
 }
 
-:is(.header-rail, .cmd-carousel, .tab-carousel, .terminal-rail):has(> .nav-arrow.visible) > .nav-arrow {
+:is(.cmd-carousel, .tab-carousel, .terminal-rail):has(> .nav-arrow.visible) > .nav-arrow {
   display: inline-flex;
 }
 
@@ -680,7 +863,7 @@ blockquote {
   background: var(--surface);
 }
 
-:is(.header-scroll, .cmd-tabs, .file-tabs, .tab-strip, .terminal-track) :focus-visible {
+:is(.cmd-tabs, .file-tabs, .tab-strip, .terminal-track) :focus-visible {
   outline-offset: -3px;
 }
 
@@ -741,17 +924,46 @@ blockquote {
 
 .h1-sub {
   display: block;
-  margin-top: 6px;
-  color: var(--muted);
-  font: 400 21px/1.32 var(--sans);
-  letter-spacing: -0.01em;
+  margin-top: 8px;
+  color: var(--text);
+  font: 600 29px/1.24 var(--sans);
+  letter-spacing: -0.018em;
 }
 
 .hero-lead {
-  margin: 0 0 10px;
+  margin: 14px 0 14px;
   max-width: 58ch;
-  font-size: 17px;
-  line-height: 1.48;
+  font-size: 18px;
+  line-height: 1.52;
+}
+
+.hero-next {
+  margin: 14px 0 0;
+  padding-top: 14px;
+  border-top: var(--border-subtle);
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.hero-shows {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.hero-shows > .file-frame {
+  margin: 0;
+}
+
+.hero-shows .file-pre {
+  overflow: visible;
+  scrollbar-gutter: auto;
+}
+
+.hero-shows .decision-deny {
+  font-weight: 400;
+  white-space: inherit;
 }
 
 .hero-pillars {
@@ -774,12 +986,12 @@ blockquote {
   max-width: 64ch;
   margin: 7px 0 0;
   color: var(--muted);
-  font-size: 14.5px;
-  line-height: 1.44;
+  font-size: 16px;
+  line-height: 1.5;
 }
 
 .hero-note code {
-  font-size: 14.5px;
+  font-size: 15px;
 }
 
 .hero-mission-line {
@@ -1063,7 +1275,7 @@ main > .doc-section:first-child {
 }
 
 .hero + .doc-section {
-  padding-top: 16px;
+  padding-top: var(--section-y);
 }
 
 .doc-section:last-of-type {
@@ -1133,8 +1345,8 @@ main > .doc-section:first-child {
   border-collapse: collapse;
   border-spacing: 0;
   color: var(--text);
-  font-size: var(--ui-size);
-  line-height: 1.44;
+  font-size: 16.5px;
+  line-height: 1.46;
   font-variant-numeric: tabular-nums;
   text-align: left;
 }
@@ -1165,7 +1377,7 @@ main > .doc-section:first-child {
   background: transparent;
   color: var(--muted);
   border-bottom: var(--border-frame);
-  font: 600 14.5px/1.38 var(--sans);
+  font: 600 15px/1.38 var(--sans);
 }
 
 .ruled-table tbody th,
@@ -1224,16 +1436,72 @@ main > .doc-section:first-child {
   white-space: nowrap;
 }
 
+/* The outcome we want, in a table of test results. */
+.result-good {
+  color: var(--accent);
+  font-weight: 600;
+}
+
 .decision-allow {
   color: var(--accent);
   font-weight: 600;
   white-space: nowrap;
 }
 
+.three-col {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px 40px;
+}
+
+.three-col h3 {
+  margin-top: 6px;
+}
+
+.yaml-note {
+  color: var(--muted);
+}
+
+/* A command and, in a few words, what it does. */
+.cmd-list {
+  display: grid;
+  margin: 0;
+}
+
+.cmd-list > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  gap: 2px 14px;
+  align-items: baseline;
+  padding-block: 9px;
+  border-bottom: var(--border-subtle);
+}
+
+.cmd-list dt code {
+  font-size: 15px;
+}
+
+.cmd-list dd {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--secondary-size);
+  line-height: 1.42;
+}
+
+.version {
+  color: var(--muted);
+  font: 400 14px/1.4 var(--mono);
+  white-space: normal;
+}
+
+.more-grid {
+  gap: 22px 28px;
+}
+
 .two-col {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: 16px 40px;
   margin-block: 10px;
 }
 
@@ -1638,7 +1906,9 @@ input[type="radio"] {
   background: var(--surface);
 }
 
-#val-path-result {
+#val-path-result,
+.wb-compiler-bar > .plain-btn {
+  flex: 0 0 auto;
   white-space: nowrap;
 }
 
@@ -1760,11 +2030,35 @@ input[type="radio"] {
   max-height: 680px;
 }
 
-.wb-subtabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+#wb-source-tabs {
   margin-bottom: 8px;
+}
+
+#wb-share {
+  width: min(26rem, 100% - 32px);
+  max-height: calc(100dvh - 32px);
+  padding: 18px;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  border: var(--border-control);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+}
+
+#wb-share::backdrop {
+  background: rgb(0 0 0 / 55%);
+}
+
+#wb-share .wb-check-row {
+  display: flex;
+  min-height: 44px;
+  font-size: var(--ui-size);
+  margin: 0;
+}
+
+#wb-share .action-bar {
+  margin-bottom: 0;
 }
 
 .wb-source-area {
@@ -1967,15 +2261,64 @@ input[type="radio"] {
   transform: translateY(0) scale(0.96);
 }
 
+/* The settings that only an app with the library uses. */
+.wb-row-1 {
+  display: grid;
+  gap: 10px;
+}
+
+.wb-more {
+  border-top: var(--border-subtle);
+}
+
+.wb-more > summary {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 9px;
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.wb-more > summary::before {
+  width: 8px;
+  height: 8px;
+  border: solid currentColor;
+  border-width: 2px 2px 0 0;
+  content: "";
+  transform: rotate(45deg);
+  transition: transform 160ms ease;
+}
+
+.wb-more[open] > summary::before {
+  transform: rotate(135deg);
+}
+
+/* The first section of an ordinary page. */
+.page-intro {
+  padding-top: calc(var(--section-y) + 4px);
+}
+
+.faq-list {
+  display: grid;
+  gap: 26px;
+}
+
+.faq-item > h2 {
+  font-size: 21px;
+}
+
 /* 17. Responsive breakpoints */
 
 @media (max-width: 960px) {
   :root {
-    --gutter: 18px;
-    --hero-top: 16px;
-    --hero-bottom: 14px;
-    --hero-gap: 16px;
-    --section-y: 18px;
+    --gutter: 20px;
+    --hero-top: 26px;
+    --hero-bottom: 28px;
+    --hero-gap: 22px;
+    --section-y: 32px;
     --frame-pad: 12px;
   }
 
@@ -1984,6 +2327,7 @@ input[type="radio"] {
   }
 
   .hero-grid,
+  .three-col,
   .two-col,
   .diff-grid,
   .eval-cols,
@@ -2011,7 +2355,7 @@ input[type="radio"] {
   :root,
   :root[data-theme="dark"],
   :root[data-theme="light"] {
-    --header-height: 48px;
+    --header-height: 58px;
   }
 
   .back-to-top {
@@ -2019,17 +2363,126 @@ input[type="radio"] {
   }
 }
 
+/* From here down the six links do not fit beside the name: the menu button takes over. */
+@media (max-width: 760px) {
+  @supports selector(:popover-open) {
+    .nav-links {
+      display: none;
+    }
+
+    .menu-button {
+      display: inline-flex;
+    }
+
+    .theme-toggle {
+      margin-inline-start: auto;
+    }
+  }
+
+  .nav-links {
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  /* A table that holds sentences reads as one block for each row. */
+  .stack-table,
+  .stack-table tbody,
+  .stack-table tr,
+  .stack-table th,
+  .stack-table td {
+    display: block;
+    min-width: 0;
+  }
+
+  .stack-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .stack-table tr {
+    padding-block: 12px;
+    border-bottom: var(--border-frame);
+  }
+
+  .stack-table tbody th,
+  .stack-table tbody td {
+    padding: 3px 0;
+    border: 0;
+    white-space: normal;
+    font-size: 17px;
+  }
+
+  .stack-table tbody th {
+    padding-bottom: 5px;
+    font-size: 19px;
+  }
+
+  .stack-table tbody td {
+    display: grid;
+    grid-template-columns: 8.6em minmax(0, 1fr);
+    gap: 10px;
+    align-items: baseline;
+  }
+
+  .stack-table tbody td::before {
+    color: var(--muted);
+    font: 400 15px/1.4 var(--sans);
+    content: attr(data-label);
+  }
+
+  .stack-table .version {
+    font-size: 15px;
+  }
+
+  .cmd-list > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .site-menu {
+    min-height: calc(100dvh - var(--header-height) - 1px);
+  }
+
+  .footer-links a {
+    min-height: 44px;
+  }
+}
+
+/* A wider narrow screen gets a panel with the page dimmed behind it, and the links in two columns. */
+@media (min-width: 560px) and (max-width: 760px) {
+  .site-menu {
+    min-height: 0;
+  }
+
+  .menu-main {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 28px;
+  }
+
+  .menu-more {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .menu-more a:first-child {
+    grid-column: auto;
+  }
+}
+
 @media (max-width: 640px) {
   :root,
   :root[data-theme="dark"],
   :root[data-theme="light"] {
-    --gutter: 14px;
-    --hero-top: 14px;
-    --hero-bottom: 12px;
-    --section-y: 15px;
-    --ui-size: 14px;
+    --gutter: 18px;
+    --hero-top: 22px;
+    --hero-bottom: 24px;
+    --section-y: 28px;
+    --ui-size: 15px;
     --code-size: 14px;
-    --command-size: 14.5px;
+    --command-size: 15px;
   }
 
   h1 {
@@ -2037,7 +2490,7 @@ input[type="radio"] {
   }
 
   h2 {
-    font-size: 20px;
+    font-size: 23px;
   }
 
   .hero h1 {
@@ -2045,24 +2498,12 @@ input[type="radio"] {
   }
 
   .h1-sub {
-    font-size: 19px;
+    font-size: 24px;
   }
 
-  .github-cta {
-    width: 44px;
-    padding: 0;
-  }
-
-  .github-cta span {
+  /* The menu carries the link to GitHub here. */
+  .site-header .github-cta {
     display: none;
-  }
-
-  .nav-links {
-    gap: 0;
-  }
-
-  .nav-links a {
-    padding-inline: 8px;
   }
 
   .plain-btn,
@@ -2075,7 +2516,7 @@ input[type="radio"] {
     min-height: 44px;
   }
 
-  .ruled-table {
+  .ruled-table:not(.stack-table) {
     min-width: 520px;
   }
 
@@ -2151,7 +2592,13 @@ input[type="radio"] {
 
   .wb-compiler-bar,
   .wb-path-tester {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .wb-compiler-bar > .plain-btn,
+  #val-path-result {
+    grid-column: 1 / -1;
   }
 
   input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
@@ -2161,41 +2608,31 @@ input[type="radio"] {
   }
 }
 
-@media (max-width: 480px) {
-  .header-inner {
+@media (max-width: 420px) {
+  .cmd-tabs .cmd-tab {
+    flex: 1 1 auto;
+    min-height: 44px;
+    padding-inline: 2px;
+    font-size: 14px;
+    white-space: normal;
+    text-wrap: balance;
+  }
+
+  .wb-actions {
+    width: 100%;
     gap: 4px;
   }
 
-  .wordmark {
-    flex: 0 0 44px;
-    width: 44px;
-  }
-
-  .wordmark-text {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    white-space: nowrap;
-    clip-path: inset(50%);
-  }
-
-  .header-rail {
-    justify-content: flex-start;
-  }
-
-  .header-scroll {
+  .wb-actions .plain-btn {
     flex: 1 1 auto;
+    padding-inline: 4px;
   }
 }
 
 @media (max-width: 390px) {
   :root {
-    --gutter: 12px;
-    --hero-top: 12px;
-    --hero-bottom: 10px;
-    --section-y: 14px;
-    --frame-pad: 10px;
+    --gutter: 16px;
+    --frame-pad: 11px;
   }
 }
 

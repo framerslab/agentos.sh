@@ -1,0 +1,6 @@
+Contact: https://github.com/framerslab/guards.md/security/advisories/new
+Contact: mailto:team@frame.dev
+Expires: 2027-12-30T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://www.guards.md/.well-known/security.txt
+Policy: https://github.com/framerslab/guards.md/blob/master/SECURITY.md

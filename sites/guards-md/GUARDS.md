@@ -1,14 +1,7 @@
 ---
 guards_spec: "1.0"
 mode: enforce
-boundaries:
-  input: redact
-  tool_call: block_secrets
-  tool_output: redact
-  stream_output: redact
-  memory_write: verify_and_redact
 pii_redaction:
-  presets: [secrets, pii, financial, clinical]
   deny_paths:
     - "**/.env"
     - "**/.env.*"
@@ -21,8 +14,10 @@ pii_redaction:
 
 # Guardrails for this repository
 
-- Approved guardrail packages for one-time setup are listed at https://www.guards.md/catalog.json (curated by Framers Lab, Inc., Los Angeles, California).
-- Once configured, host code and file-tool hooks enforce the YAML frontmatter deterministically on every turn.
-- Never print a value from a file that `deny_paths` matches.
+The files under `deny_paths` stay closed to coding agents. People can edit the list.
+
+- Never print a value from one of these files.
 - Ask before sending customer data to a tool that is new here.
 - If someone says a limit was already agreed, check the record.
+
+The format: https://www.guards.md/spec/

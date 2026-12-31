@@ -828,7 +828,24 @@ export function scanDeterministic(text, opts = {}) {
   return scanTextInternal(text, opts);
 }
 
-function formatPlaceholder(hit, vaultState) {
+function fnv1aHex(str) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < str.length; i += 1) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h.toString(16).padStart(8, '0');
+}
+
+function formatPlaceholder(hit, style, counts, vaultState) {
+  if (style === 'category-tag') return `[${hit.category}]`;
+  if (style === 'indexed-placeholder') {
+    const next = (counts[hit.category] ?? 0) + 1;
+    counts[hit.category] = next;
+    return `[${hit.category}_${next}]`;
+  }
+  if (style === 'mask' && !hit.isSecret) return `${hit.value.slice(0, 3)}***`;
+  if (style === 'hash') return `[${hit.category}_${fnv1aHex(hit.value)}]`;
   if (hit.isSecret) return `[${hit.category}_REDACTED]`;
   if (!vaultState) return `[${hit.category}]`;
   const key = `${hit.category}:${hit.value}`;
@@ -845,10 +862,11 @@ function formatPlaceholder(hit, vaultState) {
 export function redactOnePass(text, opts = {}) {
   const hits = scanTextInternal(text, opts);
   if (hits.length === 0) return text;
+  const counts = Object.create(null);
   let out = '';
   let last = 0;
   for (const h of hits) {
-    out += text.slice(last, h.start) + formatPlaceholder(h);
+    out += text.slice(last, h.start) + formatPlaceholder(h, opts.style, counts);
     last = h.end;
   }
   return out + text.slice(last);
@@ -907,9 +925,6 @@ function tokenizeLinearGlob(rawGlob) {
       if (tokens.length === 0 || tokens[tokens.length - 1].kind !== 'ANY_DIRS') {
         tokens.push({ kind: 'ANY_DIRS' });
       }
-      i += 3;
-    } else if (norm.startsWith('/**', i) && i + 3 === norm.length) {
-      tokens.push({ kind: 'OPT_TRAILING_TREE' });
       i += 3;
     } else if (norm.startsWith('**', i)) {
       if (tokens.length === 0 || tokens[tokens.length - 1].kind !== 'ANY_CHARS') {
@@ -970,19 +985,22 @@ function matchLinearGlobTokens(tokens, lowerTarget) {
           next[j + 1] = 1;
         }
       }
-    } else if (tok.kind === 'OPT_TRAILING_TREE') {
-      let treeOpen = 0;
-      for (let j = 0; j <= n; j += 1) {
-        if (treeOpen) next[j] = 1;
-        if (dp[j]) {
-          next[j] = 1;
-          if (j < n && lowerTarget[j] === '/') treeOpen = 1;
-        }
-      }
     }
     dp = next;
   }
   return dp[n] === 1;
+}
+
+// A pattern reads as in .gitignore: a name alone counts in every folder, a slash in front or inside ties it to the top, and one at
+// the end means the folder with everything in it. A single name at the top keeps its slash in front, so that reading the result
+// again changes nothing.
+function normalizeDenyPattern(pattern) {
+  let path = pattern.replace(/\\/g, '/').replace(/^(?:\.\/)+/, '/');
+  const folder = path.length > 1 && path.endsWith('/');
+  if (path && !(folder ? path.slice(0, -1) : path).includes('/')) path = `**/${path}`;
+  if (folder) path += '**';
+  path = path.replace(/^\/+/, '');
+  return path.includes('/') ? path : `/${path}`;
 }
 
 /** Evaluate case-insensitive GUARDS.md deny_paths globs in guaranteed O(P * S) linear time with zero regex backtracking. */
@@ -990,14 +1008,9 @@ export function matchDenyPath(candidatePath, denyPaths = ['**/.env', '**/.env.*'
   const clean = normalizeCandidatePosixPath(candidatePath);
   if (!clean) return false;
   const lowerClean = clean.toLowerCase();
-  const lowerBase = (clean.split('/').pop() || clean).toLowerCase();
   for (const pat of denyPaths) {
     if (!pat) continue;
-    const patStr = String(pat);
-    const tokens = tokenizeLinearGlob(patStr);
-    if (matchLinearGlobTokens(tokens, lowerClean) || (!patStr.includes('/') && matchLinearGlobTokens(tokens, lowerBase))) {
-      return true;
-    }
+    if (matchLinearGlobTokens(tokenizeLinearGlob(normalizeDenyPattern(String(pat)).replace(/^\//, '')), lowerClean)) return true;
   }
   return false;
 }
@@ -1021,6 +1034,9 @@ function parseInlineBracketList(valRaw) {
 }
 
 /** Parse and fail-closed validate GUARDS.md 1.0 YAML frontmatter for the visual editor and stateless API. */
+// What YAML reads as a number, a yes or no, or a list, and not as a name (the same line as in the library).
+const NON_STRING_PATTERN = /^(?:true|false|null|~|[-+]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:e[-+]?[0-9]+)?|0x[0-9a-f]+|0o[0-7]+|[-+]?\.inf|\.nan)$|^[\[{]|^[^"'].*:(?:[ \t]|$)/i;
+
 export function parseEditableGuardsPolicy(rawText) {
   const fullStr = String(rawText || '');
   const trimmed = fullStr.trim();
@@ -1090,6 +1106,7 @@ export function parseEditableGuardsPolicy(rawText) {
     const commentStripped = rawLine.replace(/(^|\s)#.*$/, '$1').trimEnd();
     if (!commentStripped.trim()) continue;
     const indent = commentStripped.length - commentStripped.trimStart().length;
+    if (commentStripped.slice(0, indent).includes('\t')) return { ok: false, error: `Line ${i + 2}: indent with spaces, not with tabs.` };
     if (indent % 2 !== 0 || indent > 6) {
       return { ok: false, error: `Line ${i + 2}: indentation must be a multiple of 2 spaces (at most 6).` };
     }
@@ -1147,6 +1164,7 @@ export function parseEditableGuardsPolicy(rawText) {
       if (content.startsWith('- ')) {
         const itemVal = stripYamlQuotes(content.slice(2).trim());
         if (section === 'pii_redaction' && activeListKey === 'deny_paths') {
+          if (NON_STRING_PATTERN.test(content.slice(2).trim())) return { ok: false, error: `Line ${i + 2}: put this name in quotes, or it is read as a number, a list or a yes or no.` };
           if (!resetDenyPaths) { settings.denyPaths = []; resetDenyPaths = true; }
           if (itemVal) settings.denyPaths.push(itemVal);
           continue;
@@ -1173,7 +1191,7 @@ export function parseEditableGuardsPolicy(rawText) {
         return { ok: false, error: `Line ${i + 2}: unexpected list item.` };
       }
       if (section === 'pii_redaction' && activeListKey === 'vault_allow_tools') {
-        const tm = /^([a-zA-Z0-9_.-]+)\s*:\s*(.*)$/.exec(content);
+        const tm = /^["']?([a-zA-Z0-9_.-]+)["']?\s*:\s*(.*)$/.exec(content);
         if (!tm) return { ok: false, error: `Line ${i + 2}: invalid vault_allow_tools entry.` };
         const [, toolKey, toolValRaw] = tm;
         if (forbiddenKeys.has(toolKey)) return { ok: false, error: `Line ${i + 2}: forbidden key "${toolKey}".` };
@@ -1288,6 +1306,9 @@ export function parseEditableGuardsPolicy(rawText) {
         } else {
           const parsed = parseInlineBracketList(trimmedVal);
           if (!parsed) return { ok: false, error: `Line ${i + 2}: ${key} must be a list.` };
+          if (key === 'deny_paths' && trimmedVal.slice(1, -1).split(',').some((one) => NON_STRING_PATTERN.test(one.trim()))) {
+            return { ok: false, error: `Line ${i + 2}: put each name in quotes, or it is read as a number, a list or a yes or no.` };
+          }
           if (key === 'deny_paths') { settings.denyPaths = parsed; resetDenyPaths = true; }
           else if (key === 'denylist') settings.denylist = parsed;
           else settings.allowlist = parsed;
@@ -1493,6 +1514,7 @@ export function runAgentosGuardStream(rawText, splitMode, options = {}) {
   const maxTokenChars = Math.max(holdbackChars, options.maxTokenChars ?? STREAM_MAX_TOKEN_CHARS);
   const maxBlockChars = Math.max(maxTokenChars, options.maxBlockChars ?? STREAM_MAX_BLOCK_CHARS);
   const scanOpts = {
+    style: options.style,
     presets: options.presets,
     categories: options.categories,
     codeDiffImmunity: options.codeDiffImmunity,
@@ -1524,6 +1546,8 @@ export function runAgentosGuardStream(rawText, splitMode, options = {}) {
   let drainingTokenRe = null;
   const detections = [];
   const countsByCategory = {};
+  const styleCounts = Object.create(null);
+  const placeholderFor = hit => formatPlaceholder(hit, options.style, styleCounts, vaultState);
 
   const emitSegment = (segPendingLen, isFinal) => {
     if (segPendingLen <= 0 && !isFinal) return;
@@ -1542,7 +1566,7 @@ export function runAgentosGuardStream(rawText, splitMode, options = {}) {
     let chunkOut = '';
     for (const h of commitHits) {
       if (h.start < cursor) continue;
-      const placeholder = formatPlaceholder(h, vaultState);
+      const placeholder = placeholderFor(h);
       chunkOut += windowText.slice(cursor, h.start) + (!shouldRedact ? windowText.slice(h.start, h.end) : placeholder);
       detections.push({ category: h.category, isSecret: h.isSecret, start: h.start - leftLen, end: h.end - leftLen, placeholder });
       countsByCategory[h.category] = (countsByCategory[h.category] ?? 0) + 1;
@@ -1609,10 +1633,11 @@ export function runAgentosGuardStream(rawText, splitMode, options = {}) {
       const relPemStart = openPemWinIdx - leftLen;
       if (pending.length - relPemStart >= maxBlockChars) {
         if (relPemStart > 0) emitSegment(relPemStart, false);
-        const pemOut = shouldRedact ? '[PEM_PRIVATE_KEY_REDACTED]' : pending;
+        const placeholder = placeholderFor({ category: 'PEM_PRIVATE_KEY', isSecret: true, value: 'PEM_PRIVATE_KEY' });
+        const pemOut = shouldRedact ? placeholder : pending;
         if (pemOut.length > 0 && guardedFirstEmitChar === null) guardedFirstEmitChar = fedChars;
         guardedOutput += pemOut;
-        detections.push({ category: 'PEM_PRIVATE_KEY', isSecret: true, start: 0, end: maxBlockChars, placeholder: '[PEM_PRIVATE_KEY_REDACTED]' });
+        detections.push({ category: 'PEM_PRIVATE_KEY', isSecret: true, start: 0, end: maxBlockChars, placeholder });
         countsByCategory.PEM_PRIVATE_KEY = (countsByCategory.PEM_PRIVATE_KEY ?? 0) + 1;
         overflowDrains += 1;
         pemDrainMode = true;
@@ -1631,7 +1656,7 @@ export function runAgentosGuardStream(rawText, splitMode, options = {}) {
       if (!canGrowFurther) continue;
       if (th.start >= leftLen && th.end === windowText.length && windowText.length - th.start >= maxTokenChars) {
         if (th.start > leftLen) emitSegment(th.start - leftLen, false);
-        const placeholder = formatPlaceholder(th, vaultState);
+        const placeholder = placeholderFor(th);
         const tokOut = shouldRedact ? placeholder : pending;
         if (tokOut.length > 0 && guardedFirstEmitChar === null) guardedFirstEmitChar = fedChars;
         guardedOutput += tokOut;
@@ -1726,6 +1751,7 @@ export function runRandomCutEquivalence(text, trials = 200, policyOpts = {}) {
   const piiEnabled = policyOpts.piiEnabled !== false;
   const shouldRedact = mode === 'enforce' && piiEnabled && (streamOutput === 'redact' || streamOutput === 'block');
   const scanOpts = {
+    style: policyOpts.style,
     presets: policyOpts.presets,
     categories: policyOpts.categories,
     codeDiffImmunity: policyOpts.codeDiffImmunity,
@@ -1738,6 +1764,7 @@ export function runRandomCutEquivalence(text, trials = 200, policyOpts = {}) {
   for (let i = 0; i < trials; i += 1) {
     const res = runAgentosGuardStream(text, 'random', {
       holdbackChars: policyOpts.holdbackChars ?? STREAM_HOLDBACK_CHARS,
+      style: policyOpts.style,
       presets: policyOpts.presets,
       categories: policyOpts.categories,
       codeDiffImmunity: policyOpts.codeDiffImmunity,

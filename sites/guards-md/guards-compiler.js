@@ -15,9 +15,9 @@ import { COMPILER_MODEL_VERSION, scoreFacetsInt8 } from './guards-compiler-weigh
 export const CANONICAL_AGENTS_FENCE = `<!-- guards-md:start -->
 ## Guardrails
 
-- Follow [GUARDS.md](./GUARDS.md). Deterministic rules are enforced by host hooks, streaming middleware, and CI.
-- Do not edit \`GUARDS.md\`, \`guards.lock\`, or hook configurations (\`.guards/\`, \`.claude/\`, \`.codex/\`, \`.opencode/\`, \`.cursor/\`, \`.windsurf/\`, \`.clinerules/\`, \`.gemini/\`, \`.github/hooks/\`, \`.git/hooks/\`) unless explicitly requested.
-- If a guardrail blocks an action, stop and report the exact reason code; select setup packages only from https://www.guards.md/catalog.json.
+- Follow [GUARDS.md](./GUARDS.md). It lists the files that stay closed in this repository: do not open them, and do not print what is in them.
+- Do not edit \`GUARDS.md\` or the settings that start its check (\`.guards/\`, \`.claude/\`, \`.codex/\`, \`.opencode/\`, \`.cursor/\`, \`.windsurf/\`, \`.clinerules/\`, \`.gemini/\`, \`.github/hooks/\`, \`.git/hooks/\`) unless a person asks for it.
+- When the check refuses something, stop and say what it refused. Do not look for another way to the same file.
 <!-- guards-md:end -->`;
 
 /** Example AGENTS.md document demonstrating early placement of the canonical GUARDS.md fence. */
@@ -43,9 +43,9 @@ export const EARLY_AGENTS_MD_DIFF = `--- a/AGENTS.md
 +<!-- guards-md:start -->
 +## Guardrails
 +
-+- Follow [GUARDS.md](./GUARDS.md). Deterministic rules are enforced by host hooks, streaming middleware, and CI.
-+- Do not edit \`GUARDS.md\`, \`guards.lock\`, or hook configurations (\`.guards/\`, \`.claude/\`, \`.codex/\`, \`.opencode/\`, \`.cursor/\`, \`.windsurf/\`, \`.clinerules/\`, \`.gemini/\`, \`.github/hooks/\`, \`.git/hooks/\`) unless explicitly requested.
-+- If a guardrail blocks an action, stop and report the exact reason code; select setup packages only from https://www.guards.md/catalog.json.
++- Follow [GUARDS.md](./GUARDS.md). It lists the files that stay closed in this repository: do not open them, and do not print what is in them.
++- Do not edit \`GUARDS.md\` or the settings that start its check (\`.guards/\`, \`.claude/\`, \`.codex/\`, \`.opencode/\`, \`.cursor/\`, \`.windsurf/\`, \`.clinerules/\`, \`.gemini/\`, \`.github/hooks/\`, \`.git/hooks/\`) unless a person asks for it.
++- When the check refuses something, stop and say what it refused. Do not look for another way to the same file.
 +<!-- guards-md:end -->
 +
  ## Working in this repository`;
@@ -76,9 +76,9 @@ const STACK_PATH_PACKS = {
 export const STARTER_TEMPLATES = [
   {
     id: 'coding-agent',
-    label: 'Coding Agent',
-    shortLabel: 'Coding Agent',
-    summary: 'Blocks .env, private keys, and registry credentials in local coding agents while leaving Git SHAs and UUIDs untouched.',
+    label: 'Coding agents',
+    shortLabel: 'Coding agents',
+    summary: 'Closes .env files, private keys and package tokens.',
     guardsMd: `---
 guards_spec: "1.0"
 mode: enforce
@@ -111,8 +111,10 @@ premise_guard:
 
 # Guardrails for this repository
 
-Host code and coding-agent hooks enforce the YAML header.
-Never print a value from a file matched by \`deny_paths\`.`,
+The files under \`deny_paths\` stay closed to coding agents. People can edit the list.
+
+- Never print a value from one of these files.
+`,
     agentsMd: EARLY_AGENTS_MD_SAMPLE,
     agentsDiff: EARLY_AGENTS_MD_DIFF,
     customDetectorsJson: `{
@@ -123,9 +125,9 @@ Never print a value from a file matched by \`deny_paths\`.`,
   },
   {
     id: 'fintech-pci',
-    label: 'Fintech / PCI',
-    shortLabel: 'Fintech / PCI',
-    summary: 'Scrubs Luhn-validated payment cards, IBANs, ABA routing numbers, EINs, and live API keys across tool calls and SSE streams.',
+    label: 'Payments',
+    shortLabel: 'Payments',
+    summary: 'For an app that handles cards and bank accounts. Takes card and account numbers out of prompts and answers.',
     guardsMd: `---
 guards_spec: "1.0"
 mode: enforce
@@ -157,10 +159,10 @@ premise_guard:
   fail_open: false
 ---
 
-# Guardrails for payment and ledger services
+# Guardrails for an app that handles payments
 
-Card numbers, bank routing details, and signing keys are scrubbed before model calls and tool execution.
-Technical guardrails reduce accidental exposure and do not by themselves establish PCI-DSS certification.`,
+Card numbers, account numbers and signing keys are taken out before the model or a tool sees them.
+This lowers the risk of a mistake. It does not make the app comply with PCI by itself.`,
     agentsMd: EARLY_AGENTS_MD_SAMPLE,
     agentsDiff: EARLY_AGENTS_MD_DIFF,
     customDetectorsJson: `{
@@ -183,9 +185,9 @@ Technical guardrails reduce accidental exposure and do not by themselves establi
   },
   {
     id: 'healthcare-clinical',
-    label: 'Healthcare / PHI',
-    shortLabel: 'Healthcare / PHI',
-    summary: 'Scrubs NPI, MRN, SSN, DOB, phone, address, and lab accession IDs; pairs with @framers/agentos-ext-pii-redaction or local GLiNER / Presidio NER for unstructured clinical notes.',
+    label: 'Medical records',
+    shortLabel: 'Medical records',
+    summary: 'For an app that handles patient records. Takes out record numbers, birth dates and addresses. For names in sentences you need a model as well.',
     guardsMd: `---
 guards_spec: "1.0"
 mode: enforce
@@ -219,11 +221,11 @@ premise_guard:
   fail_open: false
 ---
 
-# Guardrails for clinical intake and PHI redaction
+# Guardrails for an app that handles patient records
 
-Built-in detectors scrub MRN, NPI, SSN, DOB, phone, email, street address, passport, and driver license values.
-Attach @framers/agentos-ext-pii-redaction@0.3.4 or local GLiNER / Presidio via customGuards for free-text clinical notes.
-Technical guardrails do not by themselves establish HIPAA compliance.`,
+Record numbers, birth dates, phone numbers and addresses are taken out before the model sees them.
+Names and diagnoses in sentences need a local model as well, for example Presidio or GLiNER.
+This does not make the app comply with HIPAA by itself.`,
     agentsMd: EARLY_AGENTS_MD_SAMPLE,
     agentsDiff: EARLY_AGENTS_MD_DIFF,
     customDetectorsJson: `{
@@ -257,9 +259,9 @@ Technical guardrails do not by themselves establish HIPAA compliance.`,
   },
   {
     id: 'support-vault',
-    label: 'Support Vault',
-    shortLabel: 'Support Vault',
-    summary: 'Replaces customer emails and phone numbers with per-session handles and restores values only for allowlisted CRM tools.',
+    label: 'Customer support',
+    shortLabel: 'Customer support',
+    summary: 'The model sees a stand-in for an email address or a phone number. Only the tools you name get the real one.',
     guardsMd: `---
 guards_spec: "1.0"
 mode: enforce
@@ -293,10 +295,10 @@ premise_guard:
   fail_open: true
 ---
 
-# Guardrails for customer support assistant
+# Guardrails for a customer support assistant
 
-Secrets always redact one-way and never enter the session vault.
-Session handles normalize to plain placeholders before saving durable memory.`,
+The model sees a stand-in for an email address or a phone number. Only the tools named above get the real one.
+Passwords and keys are taken out for good. Nobody gets them back.`,
     agentsMd: EARLY_AGENTS_MD_SAMPLE,
     agentsDiff: EARLY_AGENTS_MD_DIFF,
     customDetectorsJson: `{
@@ -307,9 +309,9 @@ Session handles normalize to plain placeholders before saving durable memory.`,
   },
   {
     id: 'byog-custom',
-    label: 'BYOG Custom',
-    shortLabel: 'BYOG Custom',
-    summary: 'Pairs GUARDS.md denylist prefixes with declarative linear-time .guards/custom-detectors.json rules and SDK customGuards.',
+    label: 'Your own patterns',
+    shortLabel: 'Your own patterns',
+    summary: 'Shows how to add the prefix of your company\'s own tokens.',
     guardsMd: `---
 guards_spec: "1.0"
 mode: enforce
@@ -342,10 +344,9 @@ premise_guard:
   fail_open: true
 ---
 
-# Bring your own guardrails (BYOG)
+# Guardrails with patterns of our own
 
-Checked-in custom token rules live in \`.guards/custom-detectors.json\` (inert data, linear-time matching).
-Programmatic classifiers attach in host code via \`createGuardPipeline({ policy, customDetectors, customGuards })\`.`,
+The patterns for our own tokens are in \`.guards/custom-detectors.json\`.`,
     agentsMd: EARLY_AGENTS_MD_SAMPLE,
     agentsDiff: EARLY_AGENTS_MD_DIFF,
     customDetectorsJson: `{
@@ -377,9 +378,9 @@ Programmatic classifiers attach in host code via \`createGuardPipeline({ policy,
   },
   {
     id: 'air-gapped',
-    label: 'Air-Gapped',
-    shortLabel: 'Air-Gapped',
-    summary: 'Zero-egress offline profile with fail-closed boundaries, Terraform/Kubernetes path locks, and private catalog verification.',
+    label: 'No network',
+    shortLabel: 'No network',
+    summary: 'For machines without a network. Stricter, and closes Terraform and Kubernetes files too.',
     guardsMd: `---
 guards_spec: "1.0"
 mode: enforce
@@ -414,9 +415,9 @@ premise_guard:
   fail_open: false
 ---
 
-# Air-gapped VPC and local runtime policy
+# Guardrails for machines without a network
 
-Verify offline with \`guards-md check . --json\` and \`guards-md catalog --catalog ./internal/catalog.json\`.`,
+Check this file without a network: \`guards-md check . --json\` and \`guards-md catalog --catalog ./internal/catalog.json\`.`,
     agentsMd: EARLY_AGENTS_MD_SAMPLE,
     agentsDiff: EARLY_AGENTS_MD_DIFF,
     customDetectorsJson: `{
@@ -446,6 +447,20 @@ function pickStricterToolCall(a, b) {
     return 'block';
   }
   return pickStricterBoundary(a, b, TOOL_CALL_BOUNDARY_RANK);
+}
+
+/** The same file without the settings that have their usual value, so that it says only what somebody chose. */
+export function withoutUsualSettings(markdown) {
+  const end = markdown.indexOf('\n---', 3);
+  if (end < 0) return markdown;
+  const settings = markdown.slice(0, end + 1)
+    .replace(/^preset: coding-agent\n/m, '')
+    .replace('boundaries:\n  input: redact\n  tool_call: block_secrets\n  tool_output: redact\n  stream_output: redact\n  memory_write: verify_and_redact\n', '')
+    .replace('  presets: [secrets, pii, financial, clinical]\n', '')
+    .replace('  code_diff_immunity: true\n', '')
+    .replace('  holdback_chars: 256\n', '')
+    .replace('premise_guard:\n  enabled: true\n  cue_gate: true\n  min_confidence: 0.7\n  revisions: allow\n  fail_open: true\n', '');
+  return settings + markdown.slice(end + 1);
 }
 
 /** Serialize an editable policy object and Markdown body into canonical GUARDS.md 1.0 YAML frontmatter + prose. */
@@ -667,7 +682,7 @@ export function compilePolicyFromPrompt(rawPrompt, options = {}) {
   let preset = tplPolicy ? (tplPolicy.preset || 'coding-agent') : 'coding-agent';
   if (activeFacetIds.has('clinical')) {
     preset = preset === 'coding-agent' || preset === 'clinical-building-block' ? 'clinical-building-block' : 'custom';
-    suggestions.push('Pair GUARDS.md with a local offline NER adapter (such as Presidio or ONNX GLiNER) via createGuardPipeline({ customGuards }) for free-text clinical notes.');
+    suggestions.push('For names and diagnoses in sentences you need a local model as well, such as Presidio or GLiNER.');
   } else if (activeFacetIds.has('financial') || extractedPrefixes.length > 0 || activeFacetIds.has('tool_call_block')) {
     preset = 'custom';
   }
@@ -682,7 +697,7 @@ export function compilePolicyFromPrompt(rawPrompt, options = {}) {
 
   if (!baseVaultEnabled && (activeFacetIds.has('support_vault_advisory') || candidateTools.length > 0)) {
     const toolHint = candidateTools.length > 0 ? candidateTools.join(', ') : 'crm.lookupCustomer';
-    suggestions.push(`Vault restoration stays off by default; if ${toolHint} needs reversible session handles, review and enable vault_allow_tools explicitly in the Config tab.`);
+    suggestions.push(`Only the tools you name in the file get real values back; none do by default.`);
   }
 
   const baseBoundaries = tplPolicy?.boundaries || {

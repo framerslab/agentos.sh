@@ -3,18 +3,20 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Privacy Policy | Framers Lab</title>
-  <meta name="description" content="Browser-local policy editing, stateless Cloudflare Worker validation endpoints, and cookieless aggregate visit counts with zero stored payloads or tracking cookies." />
+  <title>Privacy at guards.md</title>
+  <meta name="description" content="The tools send nothing. The site sets no cookies and counts page views without knowing who you are. What is sent, where it goes, and how to turn it off." />
   <link rel="canonical" href="https://www.guards.md/privacy/" />
   <link rel="alternate" hreflang="en" href="https://www.guards.md/privacy/" />
   <link rel="alternate" hreflang="x-default" href="https://www.guards.md/privacy/" />
+  <link rel="preload" href="/fonts/atkinson-hyperlegible-next.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/atkinson-hyperlegible-mono.woff2" as="font" type="font/woff2" crossorigin />
   <meta name="theme-color" content="#050706" />
-  <meta property="og:title" content="Privacy Policy | Framers Lab" />
-  <meta property="og:description" content="Browser-local policy editing, stateless Cloudflare Worker validation endpoints, and cookieless aggregate visit counts with zero stored payloads or tracking cookies." />
+  <meta property="og:title" content="Privacy at guards.md" />
+  <meta property="og:description" content="The tools send nothing. The site sets no cookies and counts page views without knowing who you are. What is sent, where it goes, and how to turn it off." />
+  <meta name="twitter:title" content="Privacy at guards.md" />
+  <meta name="twitter:description" content="The tools send nothing. The site sets no cookies and counts page views without knowing who you are. What is sent, where it goes, and how to turn it off." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.guards.md/privacy/" />
-  <meta name="twitter:title" content="Privacy Policy | Framers Lab" />
-  <meta name="twitter:description" content="Browser-local policy editing, stateless Cloudflare Worker validation endpoints, and cookieless aggregate visit counts with zero stored payloads or tracking cookies." />
   <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
   <link rel="icon" href="/favicon.ico" sizes="48x48" />
   <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
@@ -22,11 +24,11 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/site.webmanifest" />
   <meta property="og:site_name" content="GUARDS.md" />
-  <meta property="og:image" content="https://www.guards.md/og-image.png?v=20261229c" />
+  <meta property="og:image" content="https://www.guards.md/og-image.png?v=20261231b" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:image" content="https://www.guards.md/og-image.png?v=20261229c" />
+  <meta name="twitter:image" content="https://www.guards.md/og-image.png?v=20261231b" />
   <script src="/theme-init.js?v=20261230g"></script>
   <link rel="stylesheet" href="/styles.css?v=20261230g" />
   <script type="application/ld+json">
@@ -35,22 +37,30 @@
     "@graph": [
       {
         "@type": "WebPage",
-        "@id": "https://www.guards.md/privacy/#page",
-        "name": "Privacy Policy | Framers Lab",
-        "description": "Browser-local policy editing, stateless Cloudflare Worker validation endpoints, and cookieless aggregate visit counts with zero stored payloads or tracking cookies.",
+        "name": "Privacy",
         "url": "https://www.guards.md/privacy/",
-        "dateModified": "2026-12-29",
-        "publisher": {
-          "@type": "Organization",
-          "name": "Framers Lab, Inc.",
-          "url": "https://frame.dev"
+        "description": "The tools send nothing. The site sets no cookies and counts page views without knowing who you are. What is sent, where it goes, and how to turn it off.",
+        "isPartOf": {
+          "@type": "WebSite",
+          "name": "GUARDS.md",
+          "url": "https://www.guards.md/"
         }
       },
       {
         "@type": "BreadcrumbList",
         "itemListElement": [
-          { "@type": "ListItem", "position": 1, "name": "GUARDS.md", "item": "https://www.guards.md/" },
-          { "@type": "ListItem", "position": 2, "name": "Privacy Policy", "item": "https://www.guards.md/privacy/" }
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "GUARDS.md",
+            "item": "https://www.guards.md/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Privacy",
+            "item": "https://www.guards.md/privacy/"
+          }
         ]
       }
     ]
@@ -66,22 +76,14 @@
         </svg>
         <span class="wordmark-text">GUARDS.md</span>
       </a>
-      <div class="header-rail" data-header-carousel>
-        <button type="button" class="nav-arrow" data-header-prev aria-label="Scroll navigation left">‹</button>
-        <div class="header-scroll" data-header-strip>
-          <nav class="nav-links" aria-label="Primary navigation">
-            <a href="/#hooks">Hooks</a>
-            <a href="/spec/">Spec</a>
-            <a href="/editor/">Editor</a>
-            <a href="/#evals">Evals</a>
-            <a href="/self-host/">Self-Host</a>
-            <a href="/#catalog">Catalog</a>
-            <a href="/faq/">FAQ</a>
-            <a href="/about/">About</a>
-          </nav>
-        </div>
-        <button type="button" class="nav-arrow" data-header-next aria-label="Scroll navigation right">›</button>
-      </div>
+      <nav class="nav-links" aria-label="Main">
+        <a href="/agents/">Agents</a>
+        <a href="/tests/">Tests</a>
+        <a href="/spec/">Spec</a>
+        <a href="/editor/">Editor</a>
+        <a href="/packages/">Packages</a>
+        <a href="/faq/">FAQ</a>
+      </nav>
       <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to light theme" title="Switch to light theme">
         <svg class="theme-glyph" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true" focusable="false">
           <g class="sun-rays" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
@@ -91,65 +93,123 @@
           <path class="crescent" d="M8.71 4.71A8 8 0 1 0 19.29 15.29 8 8 0 0 1 8.71 4.71Z"/>
         </svg>
       </button>
-      <a class="github-cta" href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer" aria-label="framerslab/guards.md on GitHub">
+      <a class="github-cta" href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer" aria-label="GUARDS.md on GitHub">
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">
           <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
         </svg>
         <span>GitHub</span>
       </a>
+      <button type="button" class="menu-button" popovertarget="site-menu" aria-label="Menu">
+        <span class="menu-bars" aria-hidden="true"></span>
+      </button>
+    </div>
+    <div id="site-menu" class="site-menu" popover>
+      <div class="wrap menu-inner">
+        <nav class="menu-main" aria-label="Menu">
+          <a href="/agents/"><span class="menu-name">Agents</span> <span class="menu-line">Which ones it works in, and what each one needs</span></a>
+          <a href="/tests/"><span class="menu-name">Tests</span> <span class="menu-line">What we run, and what came out</span></a>
+          <a href="/spec/"><span class="menu-name">Spec</span> <span class="menu-line">The file format, line by line</span></a>
+          <a href="/editor/"><span class="menu-name">Editor</span> <span class="menu-line">Write and check a file in your browser</span></a>
+          <a href="/packages/"><span class="menu-name">Packages</span> <span class="menu-line">npm, Python, Go, Rust, Java and more</span></a>
+          <a href="/faq/"><span class="menu-name">FAQ</span> <span class="menu-line">Short answers to the usual questions</span></a>
+        </nav>
+        <nav class="menu-more" aria-label="More pages">
+          <a href="/redaction/">Secrets in streamed replies</a>
+          <a href="/self-host/">Run it yourself</a>
+          <a href="/blog/">Engineering notes</a>
+          <a href="/about/">About</a>
+          <a href="/contact/">Contact</a>
+        </nav>
+        <a class="menu-github" href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">
+            <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+          </svg>
+          <span>View the code on GitHub</span>
+        </a>
+      </div>
     </div>
   </header>
+
   <main>
-    <section class="doc-section">
+    <section class="doc-section page-intro">
       <div class="wrap">
-        <p class="breadcrumb"><a href="/">GUARDS.md</a> / Privacy Policy</p>
-        <h1>Privacy Policy</h1>
-        <p class="prose-muted">Effective: December 29, 2026. Maintainer: Framers Lab, Inc. (Los Angeles, California). Applies to the <a href="/">GUARDS.md overview</a>, browser policy editor, and stateless public endpoints.</p>
-        <h2>1. What runs in your browser</h2>
-        <p class="prose">The <a href="/editor/">policy editor</a>, prompt-to-policy compiler, and split-stream verifier on <code>www.guards.md</code> process your text locally in the browser and exclude it from analytics. Clicking Share link encodes your active policy into the URL fragment (<code>#state=...</code> or <code>#policy=...</code>), which stays client-side and is not sent in HTTP requests.</p>
-        <h2>2. Stateless API and remote MCP endpoints</h2>
-        <p class="prose">Requests sent to <code>/api/v1/*</code> and <code>https://mcp.guards.md/mcp</code> run statelessly in Cloudflare Workers memory with <code>Cache-Control: no-store</code>. We do not log request bodies or save them to a database. Do not send live production credentials over remote HTTP; use <a href="/self-host/">local CLI, SDK, or self-hosted deployments</a> for sensitive data.</p>
-        <h2>3. Static hosting and browser restrictions</h2>
-        <p class="prose">Pages are served through Cloudflare Pages under a strict <code>script-src 'self'; style-src 'self'; connect-src 'self'</code> Content-Security-Policy. Cloudflare processes standard HTTP transport metadata (IP address, user agent, requested URL) to deliver responses and mitigate abuse.</p>
-        <h2>4. Cookieless aggregate counts only</h2>
-        <p class="prose"><code>guards.md</code> sets no tracking cookies, loads no third-party scripts, and displays no cookie banner. Aggregate page views and command-copy counts are sent without cookies through <code>/api/event</code> to our self-hosted Plausible Community Edition instance. Browser privacy signals (<code>Sec-GPC: 1</code> or <code>Do Not Track</code>) disable even this cookieless count automatically.</p>
-        <div id="plausible-optout-host" class="mt-12"></div>
-        <h2 class="mt-18">5. Contact</h2>
-        <p class="prose">Questions can be sent to <a href="mailto:team@manic.agency">team@manic.agency</a> or opened at <a href="https://github.com/framerslab/guards.md">github.com/framerslab/guards.md</a>.</p>
+        <h1>Privacy</h1>
+        <p class="prose">What the tools and this site send, where it goes, and how long it is kept. The tools send us nothing. The site sets no cookies, has no accounts and shows no advertising.</p>
+        <p class="prose">Framers Lab, Inc., a Delaware company in Los Angeles, California, is responsible for what this page describes. Write to <a href="mailto:team@frame.dev">team@frame.dev</a>. This page is from 31 December 2026.</p>
+      </div>
+    </section>
+
+    <section id="tools" class="doc-section" aria-labelledby="tools-title">
+      <div class="wrap">
+        <h2 id="tools-title">The tools on your computer</h2>
+        <p>The command line tools, the check that is written into your repository, <code class="nb">mcp-guards</code> and the libraries send nothing to us, no usage counts either. Your package manager downloads them from npm, PyPI and the other registries, which have privacy rules of their own.</p>
+        <p>When the check refuses a commit, it adds a line to <code>.guards/receipts.jsonl</code> in your repository: the time, the kind of rule and how often it matched, never the text itself. Git ignores that file, and <code>npx guards-md uninstall</code> deletes it.</p>
+      </div>
+    </section>
+
+    <section id="browser" class="doc-section" aria-labelledby="browser-title">
+      <div class="wrap">
+        <h2 id="browser-title">What you type on this site</h2>
+        <p>The editor and the example with the streamed reply run in your browser. The text you put in is not sent anywhere.</p>
+        <p>When you copy a link in the editor, the link itself contains the text of the file on screen and any other files you tick. Anyone with the link can read that text. It comes after the <code>#</code>, so your browser leaves it out when asking the site for the page.</p>
+        <p>Your browser remembers up to three things for this site, on your computer only: light or dark colours, the installation tab you chose last, and whether you turned the counting off.</p>
+      </div>
+    </section>
+
+    <section id="counts" class="doc-section" aria-labelledby="counts-title">
+      <div class="wrap">
+        <h2 id="counts-title">What we count</h2>
+        <p>We count page views, and clicks on buttons such as Copy, Share and the menu. For that your browser sends us the path of the page and the name of the button, and with it, as with every request, your IP address and the kind of browser you use. We leave out the page you came from and everything behind a <code>?</code> or a <code>#</code>.</p>
+        <p>The counter is <a href="https://plausible.io/data-policy" target="_blank" rel="noopener noreferrer">Plausible</a>, on a server of our own at <code>analytics.manic.agency</code>, which Manic Agency LLC runs for us. It uses the IP address and the browser to tell visits apart within one day and to work out country, region and city, and then drops both: they are not stored. What stays are counts, without an end date. We do not sell them or give them to anybody.</p>
+        <p>If your browser sends Global Privacy Control or Do Not Track, nothing is counted. You can also turn it off here:</p>
+        <div id="plausible-optout-host"></div>
+      </div>
+    </section>
+
+    <section id="servers" class="doc-section" aria-labelledby="servers-title">
+      <div class="wrap">
+        <h2 id="servers-title">What our servers see</h2>
+        <p>The site runs on Cloudflare. To send you a page and to keep attacks off, <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare</a> handles your IP address, your browser and the address you asked for, as it does for every website it serves.</p>
+        <p>The free web API and the MCP server at <code>mcp.guards.md</code> work on what you send them, answer, and keep nothing: we write neither the request nor the answer to a log or a database. They are there for trying things out. Do not send them real secrets or other people's personal data.</p>
+        <p>If you write to us, we keep the mail for as long as it takes to deal with it.</p>
+      </div>
+    </section>
+
+    <section id="rights" class="doc-section" aria-labelledby="rights-title">
+      <div class="wrap">
+        <h2 id="rights-title">Your rights</h2>
+        <p>You can ask us what we hold about you, have it corrected or deleted, and object to its use. Most of the time the answer will be that we hold nothing we could find you by. If you live in the European Union, the United Kingdom or Switzerland: we rely on our legitimate interest in keeping the site running and safe and in knowing which pages are read (Article 6(1)(f) of the GDPR), the site is run from the United States, and you can complain to the data protection authority where you live. If you live in California: we do not sell or share personal information.</p>
+        <p>If this page changes, the date at the top changes, and <a href="https://github.com/framerslab/guards.md/commits/master/site/privacy/index.html" target="_blank" rel="noopener noreferrer">every earlier version</a> stays readable.</p>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="wrap footer-rows">
-      <nav class="footer-links" aria-label="Specification files and references">
-        <a href="/">GUARDS.md overview</a>
+      <nav class="footer-links" aria-label="The format and the tools">
+        <a href="/">Overview</a>
+        <a href="/agents/">Agents</a>
+        <a href="/tests/">Tests</a>
         <a href="/spec/">Spec</a>
         <a href="/editor/">Editor</a>
-        <a href="/self-host/">Self-Host</a>
-        <a href="/GUARDS.md">Raw policy file</a>
-        <a href="/AGENTS.md">AGENTS.md</a>
+        <a href="/packages/">Packages</a>
+        <a href="/redaction/">Secrets in streamed replies</a>
+        <a href="/self-host/">Run it yourself</a>
+        <a href="/GUARDS.md">Example file</a>
         <a href="/schemas/guards-md-v1.schema.json">Schema</a>
-        <a href="/schemas/custom-detectors-v1.schema.json">BYOG Schema</a>
-        <a href="/catalog.json">catalog.json</a>
-        <a href="/openapi.json">openapi.json</a>
         <a href="/llms.txt">llms.txt</a>
-        <a href="https://www.npmjs.com/package/guards-md" target="_blank" rel="noopener noreferrer">npm</a>
-        <a href="https://pypi.org/project/guards-md/" target="_blank" rel="noopener noreferrer">PyPI</a>
-        <a href="https://pkg.go.dev/guards.md" target="_blank" rel="noopener noreferrer">pkg.go.dev</a>
         <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">GitHub</a>
       </nav>
-      <nav class="footer-links" aria-label="Governance and resources">
-        <a href="/blog/">Engineering notes</a>
-        <a href="https://agentos.sh/blog/" target="_blank" rel="noopener noreferrer">AgentOS Research</a>
+      <nav class="footer-links" aria-label="About the project">
         <a href="/faq/">FAQ</a>
+        <a href="/blog/">Engineering notes</a>
         <a href="/about/">About</a>
         <a href="/contact/">Contact</a>
-        <a href="/privacy/">Privacy</a>
+        <a href="/privacy/" aria-current="page">Privacy</a>
         <a href="/terms/">Terms</a>
       </nav>
       <p class="footer-meta">
-        GUARDS.md 1.0 · Apache-2.0 · Maintained by <a href="https://frame.dev" target="_blank" rel="noopener noreferrer">Framers Lab, Inc.</a>
+        An open format under Apache-2.0, made by <a href="https://frame.dev" target="_blank" rel="noopener noreferrer">Framers Lab</a> in Los Angeles.
       </p>
     </div>
   </footer>

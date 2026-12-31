@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GUARDS.md for JavaScript, Python, Go, Rust, Java, .NET, Ruby</title>
+  <meta name="description" content="Install GUARDS.md for coding agents with npx, or read the file from your own program in Python, Go, Rust, Java, .NET, Ruby or PHP. All open source." />
+  <link rel="canonical" href="https://www.guards.md/packages/" />
+  <link rel="alternate" hreflang="en" href="https://www.guards.md/packages/" />
+  <link rel="alternate" hreflang="x-default" href="https://www.guards.md/packages/" />
+  <link rel="preload" href="/fonts/atkinson-hyperlegible-next.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/atkinson-hyperlegible-mono.woff2" as="font" type="font/woff2" crossorigin />
+  <meta name="theme-color" content="#050706" />
+  <meta property="og:title" content="GUARDS.md for JavaScript, Python, Go, Rust, Java, .NET, Ruby" />
+  <meta property="og:description" content="Install GUARDS.md for coding agents with npx, or read the file from your own program in Python, Go, Rust, Java, .NET, Ruby or PHP. All open source." />
+  <meta name="twitter:title" content="GUARDS.md for JavaScript, Python, Go, Rust, Java, .NET, Ruby" />
+  <meta name="twitter:description" content="Install GUARDS.md for coding agents with npx, or read the file from your own program in Python, Go, Rust, Java, .NET, Ruby or PHP. All open source." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.guards.md/packages/" />
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta property="og:site_name" content="GUARDS.md" />
+  <meta property="og:image" content="https://www.guards.md/og-image.png?v=20261231b" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://www.guards.md/og-image.png?v=20261231b" />
+  <script src="/theme-init.js?v=20261230g"></script>
+  <link rel="stylesheet" href="/styles.css?v=20261230g" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "name": "Packages",
+        "url": "https://www.guards.md/packages/",
+        "description": "Install GUARDS.md for coding agents with npx, or read the file from your own program in Python, Go, Rust, Java, .NET, Ruby or PHP. All open source.",
+        "isPartOf": {
+          "@type": "WebSite",
+          "name": "GUARDS.md",
+          "url": "https://www.guards.md/"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "GUARDS.md",
+            "item": "https://www.guards.md/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Packages",
+            "item": "https://www.guards.md/packages/"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="wordmark" href="/">
+        <svg class="wordmark-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" focusable="false">
+          <path d="M2 2h10v3H5v7H2V2ZM15 8h3v10H8v-3h7V8ZM8 8h4v4H8V8Z" />
+        </svg>
+        <span class="wordmark-text">GUARDS.md</span>
+      </a>
+      <nav class="nav-links" aria-label="Main">
+        <a href="/agents/">Agents</a>
+        <a href="/tests/">Tests</a>
+        <a href="/spec/">Spec</a>
+        <a href="/editor/">Editor</a>
+        <a href="/packages/" aria-current="page">Packages</a>
+        <a href="/faq/">FAQ</a>
+      </nav>
+      <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to light theme" title="Switch to light theme">
+        <svg class="theme-glyph" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true" focusable="false">
+          <g class="sun-rays" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/>
+          </g>
+          <circle class="sun-core" cx="12" cy="12" r="4.6"/>
+          <path class="crescent" d="M8.71 4.71A8 8 0 1 0 19.29 15.29 8 8 0 0 1 8.71 4.71Z"/>
+        </svg>
+      </button>
+      <a class="github-cta" href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer" aria-label="GUARDS.md on GitHub">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+        </svg>
+        <span>GitHub</span>
+      </a>
+      <button type="button" class="menu-button" popovertarget="site-menu" aria-label="Menu">
+        <span class="menu-bars" aria-hidden="true"></span>
+      </button>
+    </div>
+    <div id="site-menu" class="site-menu" popover>
+      <div class="wrap menu-inner">
+        <nav class="menu-main" aria-label="Menu">
+          <a href="/agents/"><span class="menu-name">Agents</span> <span class="menu-line">Which ones it works in, and what each one needs</span></a>
+          <a href="/tests/"><span class="menu-name">Tests</span> <span class="menu-line">What we run, and what came out</span></a>
+          <a href="/spec/"><span class="menu-name">Spec</span> <span class="menu-line">The file format, line by line</span></a>
+          <a href="/editor/"><span class="menu-name">Editor</span> <span class="menu-line">Write and check a file in your browser</span></a>
+          <a href="/packages/" aria-current="page"><span class="menu-name">Packages</span> <span class="menu-line">npm, Python, Go, Rust, Java and more</span></a>
+          <a href="/faq/"><span class="menu-name">FAQ</span> <span class="menu-line">Short answers to the usual questions</span></a>
+        </nav>
+        <nav class="menu-more" aria-label="More pages">
+          <a href="/redaction/">Secrets in streamed replies</a>
+          <a href="/self-host/">Run it yourself</a>
+          <a href="/blog/">Engineering notes</a>
+          <a href="/about/">About</a>
+          <a href="/contact/">Contact</a>
+        </nav>
+        <a class="menu-github" href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">
+            <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+          </svg>
+          <span>View the code on GitHub</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="doc-section page-intro">
+      <div class="wrap">
+        <h1>Packages</h1>
+        <p class="prose">
+          To set up coding agents you need one command, and it comes from npm. Everything else on this page is for people who want to read a GUARDS.md from their own program.
+        </p>
+        <div class="code-frame">
+          <div class="code-head">
+            <span>Set up Claude Code, Codex and OpenCode</span>
+            <button type="button" class="bar-btn" data-copy-target="#pk-cmd">Copy</button>
+          </div>
+          <pre id="pk-cmd" class="code-body" tabindex="0" aria-label="Set up Claude Code, Codex and OpenCode">npx guards-md init --hooks</pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="languages" class="doc-section" aria-labelledby="languages-title">
+      <div class="wrap">
+        <h2 id="languages-title">By language</h2>
+        <div class="table-scroll" role="region" aria-label="Packages by language">
+          <table class="ruled-table stack-table">
+            <thead>
+              <tr>
+                <th scope="col">Language</th>
+                <th scope="col">Install</th>
+                <th scope="col">What you get</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">JavaScript</th>
+                <td data-label="Install"><code>npx guards-md init --hooks</code></td>
+                <td data-label="What you get">Sets up coding agents. This is the only package that does.</td>
+              </tr>
+              <tr>
+                <th scope="row">JavaScript, in your app</th>
+                <td data-label="Install"><code>npm install guards-sdk</code></td>
+                <td data-label="What you get">Library for your own app: reads the file, checks paths, takes secrets out of text and streams. Works on Node, Deno, Bun and Cloudflare.</td>
+              </tr>
+              <tr>
+                <th scope="row">Python</th>
+                <td data-label="Install"><code>pip install guards-md</code></td>
+                <td data-label="What you get">Reads the file, checks paths, takes secrets out of text and streams. Python 3.11 to 3.13 are tested.</td>
+              </tr>
+              <tr>
+                <th scope="row">Go</th>
+                <td data-label="Install"><code>go get guards.md@v1.3.3</code></td>
+                <td data-label="What you get">The same for Go 1.22 and newer, with a small command line tool.</td>
+              </tr>
+              <tr>
+                <th scope="row">Rust</th>
+                <td data-label="Install"><code>cargo add --git https://github.com/framerslab/guards.md --tag v1.3.3 guards</code></td>
+                <td data-label="What you get">The same for Rust 1.74 and newer. Not on crates.io yet.</td>
+              </tr>
+              <tr>
+                <th scope="row">Java, Kotlin, Scala</th>
+                <td data-label="Install"><a href="https://github.com/framerslab/guards.md/releases/download/v1.3.3/guards-md-1.3.3.jar" target="_blank" rel="noopener noreferrer">guards-md-1.3.3.jar</a></td>
+                <td data-label="What you get">The same for Java 17 and newer. Not on Maven Central yet.</td>
+              </tr>
+              <tr>
+                <th scope="row">.NET</th>
+                <td data-label="Install"><code>dotnet add package Guards.Md</code></td>
+                <td data-label="What you get">The same for .NET 8.</td>
+              </tr>
+              <tr>
+                <th scope="row">Ruby</th>
+                <td data-label="Install"><code>gem install guards-md</code></td>
+                <td data-label="What you get">The same for Ruby 3.1 and newer.</td>
+              </tr>
+              <tr>
+                <th scope="row">PHP</th>
+                <td data-label="Install"><a href="https://github.com/framerslab/guards.md/tree/master/packages/guards-php" target="_blank" rel="noopener noreferrer">from the repository</a></td>
+                <td data-label="What you get">The same for PHP 8.1 and newer. Not on Packagist yet.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>None of them needs an account, and all of them are under Apache-2.0. The JavaScript, Python, Go, Rust, Java and Ruby versions run the same <a href="https://github.com/framerslab/guards.md/blob/master/conformance/guards-md-v1/fixtures.json" target="_blank" rel="noopener noreferrer">69 shared test cases</a> on every change. The .NET and PHP versions have tests of their own.</p>
+      </div>
+    </section>
+
+    <section id="more-ways" class="doc-section" aria-labelledby="more-ways-title">
+      <div class="wrap">
+        <h2 id="more-ways-title">Other ways to run it</h2>
+        <div class="table-scroll" role="region" aria-label="Other ways to run it">
+          <table class="ruled-table stack-table">
+            <thead>
+              <tr>
+                <th scope="col">What</th>
+                <th scope="col">How</th>
+                <th scope="col">Good to know</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">GitHub Action</th>
+                <td data-label="How"><code>uses: framerslab/guards.md@v1</code></td>
+                <td data-label="Good to know">Checks that every GUARDS.md in a repository is valid. It refuses nothing by itself.</td>
+              </tr>
+              <tr>
+                <th scope="row">Homebrew</th>
+                <td data-label="How"><code>brew install framerslab/tap/guards-md</code></td>
+                <td data-label="Good to know">A single program that writes and checks the file. It does not set up agents.</td>
+              </tr>
+              <tr>
+                <th scope="row">Docker</th>
+                <td data-label="How"><code>docker run --rm -v "$PWD:/w" -w /w ghcr.io/framerslab/guards-md check .</code></td>
+                <td data-label="Good to know">The same program in a container.</td>
+              </tr>
+              <tr>
+                <th scope="row">MCP servers</th>
+                <td data-label="How"><code>npx mcp-guards wrap-config .mcp.json</code></td>
+                <td data-label="Good to know">Puts the list in front of the MCP servers on your machine. <a href="/agents/#mcp">How that works</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="agentos" class="doc-section" aria-labelledby="agentos-title">
+      <div class="wrap">
+        <h2 id="agentos-title">Add-ons from AgentOS</h2>
+        <p><a href="https://agentos.sh" target="_blank" rel="noopener noreferrer">AgentOS</a> is our own library for building assistants. It uses GUARDS.md, and these add-ons for it can do what a pattern cannot. You do not need any of them.</p>
+        <div class="table-scroll" role="region" aria-label="Add-ons from AgentOS">
+          <table class="ruled-table stack-table">
+            <thead>
+              <tr>
+                <th scope="col">Add-on</th>
+                <th scope="col">What it does</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row"><a href="https://www.npmjs.com/package/@framers/agentos-ext-pii-redaction" target="_blank" rel="noopener noreferrer">agentos-ext-pii-redaction</a></th>
+                <td data-label="What it does">Finds names and medical details in ordinary sentences.</td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="https://www.npmjs.com/package/@framers/agentos-ext-grounding-guard" target="_blank" rel="noopener noreferrer">agentos-ext-grounding-guard</a></th>
+                <td data-label="What it does">Compares an answer with the documents it was given.</td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="https://www.npmjs.com/package/@framers/agentos-ext-citation-check" target="_blank" rel="noopener noreferrer">agentos-ext-citation-check</a></th>
+                <td data-label="What it does">Looks up whether a quoted source says what is quoted.</td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="https://www.npmjs.com/package/@framers/agentos-ext-code-safety" target="_blank" rel="noopener noreferrer">agentos-ext-code-safety</a></th>
+                <td data-label="What it does">Looks for dangerous patterns in code that a model wrote.</td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="https://www.npmjs.com/package/@framers/agentos-ext-ml-classifiers" target="_blank" rel="noopener noreferrer">agentos-ext-ml-classifiers</a></th>
+                <td data-label="What it does">Flags insults and threats with a small local model.</td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="https://www.npmjs.com/package/@framers/agentos-ext-topicality" target="_blank" rel="noopener noreferrer">agentos-ext-topicality</a></th>
+                <td data-label="What it does">Keeps an assistant on its subject.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="others" class="doc-section" aria-labelledby="others-title">
+      <div class="wrap">
+        <h2 id="others-title">Tools from other people that go well with it</h2>
+        <p>GUARDS.md is about files and secrets while an agent works. These open source projects cover what it does not.</p>
+        <div class="table-scroll" role="region" aria-label="Tools from other people">
+          <table class="ruled-table stack-table">
+            <thead>
+              <tr>
+                <th scope="col">Tool</th>
+                <th scope="col">What it adds</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row"><a href="https://github.com/gitleaks/gitleaks" target="_blank" rel="noopener noreferrer">Gitleaks</a></th>
+                <td data-label="What it adds">Searches a repository and its history for secrets that are already in there.</td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="https://github.com/Yelp/detect-secrets" target="_blank" rel="noopener noreferrer">detect-secrets</a></th>
+                <td data-label="What it adds">Stops new secrets at commit time, with a list of known exceptions.</td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="https://github.com/containers/bubblewrap" target="_blank" rel="noopener noreferrer">Bubblewrap</a></th>
+                <td data-label="What it adds">Runs a program in its own small sandbox on Linux.</td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="https://github.com/data-privacy-stack/presidio" target="_blank" rel="noopener noreferrer">Presidio</a></th>
+                <td data-label="What it adds">Finds personal data in text, names with it.</td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="https://github.com/urchade/GLiNER" target="_blank" rel="noopener noreferrer">GLiNER</a></th>
+                <td data-label="What it adds">Finds kinds of words that you name yourself, with a small local model.</td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="https://github.com/promptfoo/promptfoo" target="_blank" rel="noopener noreferrer">Promptfoo</a></th>
+                <td data-label="What it adds">Tests prompts, and attacks them for you.</td>
+              </tr>
+              <tr>
+                <th scope="row"><a href="https://github.com/NVIDIA-NeMo/Guardrails" target="_blank" rel="noopener noreferrer">NeMo Guardrails</a></th>
+                <td data-label="What it adds">Sets rules for how a conversation may go.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="data" class="doc-section" aria-labelledby="data-title">
+      <div class="wrap">
+        <h2 id="data-title">The list as data</h2>
+        <p><a href="/catalog.json">catalog.json</a> holds these packages with version, licence and download address. If your company keeps its own list, <code>npx guards-md catalog --catalog &lt;file or address&gt;</code> reads that one instead. To propose a package, <a href="https://github.com/framerslab/guards.md/blob/master/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">see the rules</a>.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-rows">
+      <nav class="footer-links" aria-label="The format and the tools">
+        <a href="/">Overview</a>
+        <a href="/agents/">Agents</a>
+        <a href="/tests/">Tests</a>
+        <a href="/spec/">Spec</a>
+        <a href="/editor/">Editor</a>
+        <a href="/packages/" aria-current="page">Packages</a>
+        <a href="/redaction/">Secrets in streamed replies</a>
+        <a href="/self-host/">Run it yourself</a>
+        <a href="/GUARDS.md">Example file</a>
+        <a href="/schemas/guards-md-v1.schema.json">Schema</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+      <nav class="footer-links" aria-label="About the project">
+        <a href="/faq/">FAQ</a>
+        <a href="/blog/">Engineering notes</a>
+        <a href="/about/">About</a>
+        <a href="/contact/">Contact</a>
+        <a href="/privacy/">Privacy</a>
+        <a href="/terms/">Terms</a>
+      </nav>
+      <p class="footer-meta">
+        An open format under Apache-2.0, made by <a href="https://frame.dev" target="_blank" rel="noopener noreferrer">Framers Lab</a> in Los Angeles.
+      </p>
+    </div>
+  </footer>
+
+  <script type="module" src="/app.js?v=20261230g"></script>
+</body>
+</html>

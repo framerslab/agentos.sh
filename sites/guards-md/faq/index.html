@@ -3,16 +3,18 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>GUARDS.md FAQ: AGENTS.md Guardrails, BYOG, MCP Firewall &amp; CLI</title>
-  <meta name="description" content="Engineering FAQ on GUARDS.md 1.0: pairing with AGENTS.md, BYOG custom detectors, self-hosting, mcp.guards.md, streaming PII redaction, and limits." />
+  <title>GUARDS.md FAQ: .env files, YOLO mode, deny rules and limits</title>
+  <meta name="description" content="How to stop Claude Code and other agents from reading .env, whether it works in YOLO mode, what it does not stop, and how to change or remove it." />
   <link rel="canonical" href="https://www.guards.md/faq/" />
   <link rel="alternate" hreflang="en" href="https://www.guards.md/faq/" />
   <link rel="alternate" hreflang="x-default" href="https://www.guards.md/faq/" />
+  <link rel="preload" href="/fonts/atkinson-hyperlegible-next.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/atkinson-hyperlegible-mono.woff2" as="font" type="font/woff2" crossorigin />
   <meta name="theme-color" content="#050706" />
-  <meta property="og:title" content="GUARDS.md FAQ: AGENTS.md Guardrails, BYOG, MCP Firewall &amp; CLI" />
-  <meta property="og:description" content="Engineering FAQ on GUARDS.md 1.0: pairing with AGENTS.md, BYOG custom detectors, self-hosting, mcp.guards.md, streaming PII redaction, and limits." />
-  <meta name="twitter:title" content="GUARDS.md FAQ: AGENTS.md Guardrails, BYOG, MCP Firewall &amp; CLI" />
-  <meta name="twitter:description" content="Engineering FAQ on GUARDS.md 1.0: pairing with AGENTS.md, BYOG custom detectors, self-hosting, mcp.guards.md, streaming PII redaction, and limits." />
+  <meta property="og:title" content="GUARDS.md FAQ: .env files, YOLO mode, deny rules and limits" />
+  <meta property="og:description" content="How to stop Claude Code and other agents from reading .env, whether it works in YOLO mode, what it does not stop, and how to change or remove it." />
+  <meta name="twitter:title" content="GUARDS.md FAQ: .env files, YOLO mode, deny rules and limits" />
+  <meta name="twitter:description" content="How to stop Claude Code and other agents from reading .env, whether it works in YOLO mode, what it does not stop, and how to change or remove it." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.guards.md/faq/" />
   <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
@@ -22,11 +24,11 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/site.webmanifest" />
   <meta property="og:site_name" content="GUARDS.md" />
-  <meta property="og:image" content="https://www.guards.md/og-image.png?v=20261229c" />
+  <meta property="og:image" content="https://www.guards.md/og-image.png?v=20261231b" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:image" content="https://www.guards.md/og-image.png?v=20261229c" />
+  <meta name="twitter:image" content="https://www.guards.md/og-image.png?v=20261231b" />
   <script src="/theme-init.js?v=20261230g"></script>
   <link rel="stylesheet" href="/styles.css?v=20261230g" />
   <script type="application/ld+json">
@@ -35,29 +37,197 @@
     "@graph": [
       {
         "@type": "FAQPage",
+        "name": "FAQ",
+        "url": "https://www.guards.md/faq/",
+        "description": "How to stop Claude Code and other agents from reading .env, whether it works in YOLO mode, what it does not stop, and how to change or remove it.",
+        "isPartOf": {
+          "@type": "WebSite",
+          "name": "GUARDS.md",
+          "url": "https://www.guards.md/"
+        },
         "mainEntity": [
           {
             "@type": "Question",
             "name": "What is GUARDS.md?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "GUARDS.md is an open Apache-2.0 Markdown file format and five-boundary runtime contract for AI agent guardrails. Host code, coding-agent hooks, and CI parse its YAML frontmatter across prompts, tool calls, tool outputs, streamed replies, and memory writes. When typed without punctuation as Guards MD or guards md, the .md suffix refers to the repository Markdown policy file (GUARDS.md) hosted at https://www.guards.md/."
+              "text": "A simple, open format for AI agent guardrails. One file at the top of your repository says what an AI agent may read, send and save: which files stay closed, and what happens to keys and personal data. A program checks the rules in coding agents, in front of MCP servers, and in your own app."
             }
           },
           {
             "@type": "Question",
-            "name": "Do these commands require a prior installation?",
+            "name": "How do I stop Claude Code from reading .env?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No prior package installation is required on any machine with Node.js 18 or newer, uv, or Go 1.22+. Commands such as npm create guards, npx guards-md init (or npx guards.md init), uvx guards-md init (or uvx guards.md init), and go run guards.md/cmd/guards-md@latest init (or go run guards.md/cmd/guards.md@latest init) fetch the CLI on demand and generate GUARDS.md in one command. Packages are also available for Rust, Java 17 / Scala / Kotlin, Ruby 3.1+ (guards-md and guards.md on RubyGems), .NET 8 / C# (Guards.Md and guards-md on NuGet), PHP 8.1+ (packages/guards-php), Homebrew (framerslab/tap/guards-md and framerslab/tap/guards.md), and GHCR containers."
+              "text": "Run npx guards-md init --hooks at the top of the repository. It adds a check that runs before every file and every command, and it writes Claude Code's own deny rules for the same files. More about Claude Code"
             }
           },
           {
             "@type": "Question",
-            "name": "Are all entries in catalog.json open-source without private signups?",
+            "name": "Does Claude Code leave .env alone by itself?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes. All 17 catalog packages in catalog.json (10 core catalog runtime entries across Node.js, Web/Edge, Python, Go, Rust, Java 17 / Scala / Kotlin, and the GitHub Action plus 7 optional guardrail and clinical PHI plugins) are open-source under Apache-2.0, and the seven independent complementary tools use open-source licenses (MIT, Apache-2.0, and LGPL-2.0-or-later). The repository also ships conformant Ruby 3.1+ (guards-md and guards.md on RubyGems), .NET 8 / C# (Guards.Md and guards-md on NuGet), PHP 8.1+ (packages/guards-php), Homebrew (framerslab/tap/guards-md and framerslab/tap/guards.md), and GHCR container packages under Apache-2.0. Every listed entry has a public GitHub repository and a direct public tarball, zip, or JAR download link. Private signups, waitlists, accounts, and proprietary API keys are disallowed."
+              "text": "No. In our tests it opened .env when it was told to, and so did every other agent we tried. A line in .gitignore keeps the file out of git. It does not keep an agent away from it."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What about Codex, Cursor and the others?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The same command sets up Codex and OpenCode. Codex needs you to approve the check once. So does the Codex in the ChatGPT app. Gemini CLI, GitHub Copilot, Antigravity, Cursor and Cline can be added. What each agent needs, and which ones we have tested"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does it still work in YOLO mode?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes, in the agents we have tested. Turning permission prompts off does not turn the check off. In Codex it works once you have approved it. Test results"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Claude Code has deny rules already. Why use this?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Keep the deny rules; the installer writes them for you. They cover the agent's own file tools and the commands it recognises, such as cat. They do not cover a one-line Python program that opens the file, and they are the settings of one agent. GUARDS.md is one list for all of them."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What does it not stop?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "A script the agent writes to a file and then runs. A program that goes through a folder by itself. A command that packs up the whole folder. Secrets that are already in environment variables or logs. And anything that is not about files, such as a wrong push. Use a container or a virtual machine as well when nobody is watching."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is this a sandbox?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. A sandbox limits what a program can reach on your computer. Your project is usually inside the sandbox, and its .env with it. GUARDS.md closes that file. They work well together."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can the agent just edit GUARDS.md?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. The check refuses changes to GUARDS.md, to itself and to the settings that start it. You can change all of them."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I change the list?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Edit deny_paths in GUARDS.md, then run npx guards-md sync. A pattern such as **/*.pem closes every file with that ending, in every folder."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I try it without refusing anything?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Set mode: dry-run in GUARDS.md and run npx guards-md sync. Then every call goes through, and the check only prints what it would have refused."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I take it out again?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Run npx guards-md uninstall. It removes what it wrote and leaves GUARDS.md and your own settings as they were."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Will it slow my agent down?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "It adds 40 to 150 milliseconds to a call on GitHub's Linux, macOS and Windows machines. On a busy laptop we have seen about a second."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does it send anything anywhere?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. The check is one JavaScript file in your repository. It works on your computer and sends nothing."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does it work on Windows?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The installer and the check do, and we test them there every week. We have not started an agent on Windows ourselves yet."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does my team have to install something?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Commit the files that the installer writes, and everybody who opens the repository gets the same check. Each computer needs Node 18 or newer. Without Node the check refuses every call and says why."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does it fit with AGENTS.md and llms.txt?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "AGENTS.md tells an agent how to work in your project. llms.txt tells a visiting program where your documentation is. Both are read and followed as well as the model can. GUARDS.md is checked by a program on every call. The three files side by side"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do I still need Gitleaks?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Gitleaks finds secrets that are already in your repository or its history. GUARDS.md keeps an agent from opening the ones on your computer."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I use it in my own app?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. There are libraries for eight languages that read the file, check a path and take secrets out of text, also while a model is still writing. How that works"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I add my own patterns?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes, in a small JSON file beside GUARDS.md, for example for the prefix of your company's tokens. How to write one"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I run all of it myself?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. The check runs on your computer anyway, and the site, the editor and the server parts are in the same repository. Run it yourself"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What does it cost?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Nothing. The format and the tools are under Apache-2.0, for work and for private use."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Who makes it, and how do I propose a change?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Framers Lab, a small company in Los Angeles. Changes are discussed in public: open an issue on GitHub. For a security problem, write to us first."
             }
           }
         ]
@@ -65,8 +235,18 @@
       {
         "@type": "BreadcrumbList",
         "itemListElement": [
-          { "@type": "ListItem", "position": 1, "name": "GUARDS.md", "item": "https://www.guards.md/" },
-          { "@type": "ListItem", "position": 2, "name": "FAQ", "item": "https://www.guards.md/faq/" }
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "GUARDS.md",
+            "item": "https://www.guards.md/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "FAQ",
+            "item": "https://www.guards.md/faq/"
+          }
         ]
       }
     ]
@@ -82,22 +262,14 @@
         </svg>
         <span class="wordmark-text">GUARDS.md</span>
       </a>
-      <div class="header-rail" data-header-carousel>
-        <button type="button" class="nav-arrow" data-header-prev aria-label="Scroll navigation left">‹</button>
-        <div class="header-scroll" data-header-strip>
-          <nav class="nav-links" aria-label="Primary navigation">
-            <a href="/#hooks">Hooks</a>
-            <a href="/spec/">Spec</a>
-            <a href="/editor/">Editor</a>
-            <a href="/#evals">Evals</a>
-            <a href="/self-host/">Self-Host</a>
-            <a href="/#catalog">Catalog</a>
-            <a href="/faq/" aria-current="page">FAQ</a>
-            <a href="/about/">About</a>
-          </nav>
-        </div>
-        <button type="button" class="nav-arrow" data-header-next aria-label="Scroll navigation right">›</button>
-      </div>
+      <nav class="nav-links" aria-label="Main">
+        <a href="/agents/">Agents</a>
+        <a href="/tests/">Tests</a>
+        <a href="/spec/">Spec</a>
+        <a href="/editor/">Editor</a>
+        <a href="/packages/">Packages</a>
+        <a href="/faq/" aria-current="page">FAQ</a>
+      </nav>
       <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to light theme" title="Switch to light theme">
         <svg class="theme-glyph" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true" focusable="false">
           <g class="sun-rays" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
@@ -107,117 +279,175 @@
           <path class="crescent" d="M8.71 4.71A8 8 0 1 0 19.29 15.29 8 8 0 0 1 8.71 4.71Z"/>
         </svg>
       </button>
-      <a class="github-cta" href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer" aria-label="framerslab/guards.md on GitHub">
+      <a class="github-cta" href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer" aria-label="GUARDS.md on GitHub">
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">
           <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
         </svg>
         <span>GitHub</span>
       </a>
+      <button type="button" class="menu-button" popovertarget="site-menu" aria-label="Menu">
+        <span class="menu-bars" aria-hidden="true"></span>
+      </button>
+    </div>
+    <div id="site-menu" class="site-menu" popover>
+      <div class="wrap menu-inner">
+        <nav class="menu-main" aria-label="Menu">
+          <a href="/agents/"><span class="menu-name">Agents</span> <span class="menu-line">Which ones it works in, and what each one needs</span></a>
+          <a href="/tests/"><span class="menu-name">Tests</span> <span class="menu-line">What we run, and what came out</span></a>
+          <a href="/spec/"><span class="menu-name">Spec</span> <span class="menu-line">The file format, line by line</span></a>
+          <a href="/editor/"><span class="menu-name">Editor</span> <span class="menu-line">Write and check a file in your browser</span></a>
+          <a href="/packages/"><span class="menu-name">Packages</span> <span class="menu-line">npm, Python, Go, Rust, Java and more</span></a>
+          <a href="/faq/" aria-current="page"><span class="menu-name">FAQ</span> <span class="menu-line">Short answers to the usual questions</span></a>
+        </nav>
+        <nav class="menu-more" aria-label="More pages">
+          <a href="/redaction/">Secrets in streamed replies</a>
+          <a href="/self-host/">Run it yourself</a>
+          <a href="/blog/">Engineering notes</a>
+          <a href="/about/">About</a>
+          <a href="/contact/">Contact</a>
+        </nav>
+        <a class="menu-github" href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">
+            <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+          </svg>
+          <span>View the code on GitHub</span>
+        </a>
+      </div>
     </div>
   </header>
 
   <main>
-    <section class="doc-section">
+    <section class="doc-section page-intro">
       <div class="wrap">
-        <p class="breadcrumb"><a href="/">GUARDS.md</a> / FAQ</p>
-        <h1>Frequently Asked Questions</h1>
-        <p class="prose">
-          How to set up <code>GUARDS.md</code>, run checks across languages, bring custom rules, and
-          understand scope limits.
-        </p>
+        <h1>Questions and answers</h1>
+        <p class="prose">Short answers. Each one links to the page with the details.</p>
       </div>
     </section>
 
-    <section class="doc-section">
-      <div class="wrap">
-        <div class="faq-list">
-          <article class="faq-item">
-            <h2>1. What is GUARDS.md?</h2>
-            <p class="prose"><code>GUARDS.md</code> is an open Apache-2.0 policy file format and five-boundary runtime contract for AI agent guardrails, maintained by Framers Lab, Inc. Host middleware, coding-agent hooks, and CI parse the YAML frontmatter and enforce rules across prompts, tool calls, tool outputs, streamed replies, and memory writes. When typed without punctuation as <code>Guards MD</code> or <code>guards md</code>, the <code>.md</code> suffix refers to the repository Markdown policy file (<code>GUARDS.md</code>) hosted at <a href="https://www.guards.md/">https://www.guards.md/</a>.</p>
-          </article>
-          <article class="faq-item">
-            <h2>2. Which tools are required to create GUARDS.md?</h2>
-            <p class="prose">No prior package install is needed. On Node.js 18 or newer, <code>npm create guards</code> and <code>npx guards-md init</code> (or <code>npx guards.md init</code>) download and run the zero-dependency initializer on the fly, write <code>GUARDS.md</code>, and insert an early fenced reference block if <code>AGENTS.md</code> exists. On Python 3.9+, run <code>uvx guards-md init</code> (or <code>pip install guards-md==1.3.2</code> / <code>pip install guards.md==1.3.2</code>); on Go 1.22+, run <code>go run guards.md/cmd/guards-md@latest init</code> (or <code>guards.md/cmd/guards.md@latest init</code>); on Rust 1.74+, add <code>guards</code> via Cargo; on Java 17+, Scala 2.13/3, or Kotlin, download <code>guards-md-1.3.2.jar</code> from the <a href="https://github.com/framerslab/guards.md/releases/tag/v1.3.2">GitHub release</a>; on Ruby 3.1+, run <code>gem install guards-md</code> (or <code>gem install guards.md</code>); on .NET 8 / C#, run <code>dotnet add package Guards.Md</code> (or <code>dotnet add package guards-md</code>); on PHP 8.1+, use <code>packages/guards-php</code>; and on macOS or Linux, install static binaries via <code>brew install framerslab/tap/guards-md</code> (or <code>framerslab/tap/guards.md</code>) or GHCR containers (<code>ghcr.io/framerslab/guards-md</code>).</p>
-          </article>
-          <article class="faq-item">
-            <h2>3. Are all entries in catalog.json open-source with public downloads?</h2>
-            <p class="prose">Yes. All 17 catalog packages in <a href="/catalog.json">catalog.json</a> (10 core catalog runtime entries across Node.js, Web/Edge, Python, Go, Rust, Java 17 / Scala / Kotlin, and the GitHub Action plus 7 optional guardrail and clinical PHI plugins) are open-source under Apache-2.0, and the seven complementary open-source tools carry their upstream licenses (<code>MIT</code>, <code>Apache-2.0</code>, and <code>LGPL-2.0-or-later</code>). The repository also ships conformant Ruby 3.1+ (<code>guards-md</code> and <code>guards.md</code> on RubyGems), .NET 8 / C# (<code>Guards.Md</code> and <code>guards-md</code> on NuGet), PHP 8.1+ (<code>packages/guards-php</code>), Homebrew (<code>framerslab/tap/guards-md</code> and <code>framerslab/tap/guards.md</code>), and GHCR container packages under Apache-2.0. Every entry provides a public GitHub source repository and a direct public npm <code>.tgz</code> tarball, PyPI <code>.tar.gz</code> sdist, Go module proxy <code>.zip</code>, or GitHub release <code>.jar</code> and archive link. No private signups, waitlists, accounts, or vendor API keys are required.</p>
-          </article>
-          <article class="faq-item">
-            <h2>4. How does GUARDS.md relate to AGENTS.md and llms.txt?</h2>
-            <p class="prose"><code>llms.txt</code> lists external documentation URLs for crawlers, <code>AGENTS.md</code> gives coding agents prompt-level workflow instructions, and <code>GUARDS.md</code> declares the YAML rules enforced outside prompts by host code, local hooks, and CI.</p>
-          </article>
-          <article class="faq-item">
-            <h2>5. Who decides which checks run?</h2>
-            <p class="prose">In an agentic loop, the model selects the next tool, branch, or retry count. In a conformant guardrail, trusted host code owns the fixed check order, call limits, deadlines, and final enforcement action.</p>
-          </article>
-          <article class="faq-item">
-            <h2>6. Can a guardrail call an LLM as a judge?</h2>
-            <p class="prose">Yes, when host code runs the judge under fixed limits. Host code enforces a fixed call budget (default <code>maxCalls = 1</code>), a pinned model, input and output byte caps, a hard deadline, <code>tools: []</code>, a fixed list of allowed answers, and strict ordering so the judge cannot weaken an earlier secret, path, or PII block.</p>
-          </article>
-          <article class="faq-item">
-            <h2>7. Does a GUARDS.md file enforce anything on its own?</h2>
-            <p class="prose">No. A Markdown file by itself is passive configuration. Enforcement runs when SDK middleware (<code>guards-sdk</code>, <code>guards-core</code>, Python <code>guards_md</code>, Go <code>guards.md</code>, Rust <code>guards</code>, Java/Scala/Kotlin <code>md.guards:guards-md</code>, Ruby <code>guards_md</code>, .NET 8 <code>Guards.Md</code>, or PHP <code>Framers\GuardsMd</code>), the stdio MCP policy proxy (<code>mcp-guards</code> / <code>mcp.guards</code>), coding-agent <code>PreToolUse</code> hooks, or the GitHub Action parse <code>GUARDS.md</code>.</p>
-          </article>
-          <article class="faq-item">
-            <h2>8. Can teams use their own guardrail packages or self-host without AgentOS?</h2>
-            <p class="prose">Yes. Conformance never requires AgentOS or any Framers Lab service. Conformance requires passing all 46 checks in <code>conformance/guards-md-v1/fixtures.json</code> plus the enforcement and portability rules in <a href="/spec/">SPEC.md</a>. Teams can add declarative linear-time custom rules in <code>.guards/custom-detectors.json</code>, pass programmatic classifiers in <code>createGuardPipeline({ customDetectors, customGuards })</code>, point <code>guards-md catalog --catalog</code> at a private catalog, and <a href="/self-host/">self-host the entire editor, API, and MCP server</a> under Apache-2.0.</p>
-          </article>
-          <article class="faq-item">
-            <h2>9. Why does per-chunk SSE regex miss split secrets?</h2>
-            <p class="prose">Token streams split API keys across small chunks. Stateless per-chunk regex never observes the complete credential and missed 17 of 17 split secrets in our CI benchmark. Holding back a 256-character sliding window caught 17 of 17 while leaving 312 of 312 code diffs unchanged.</p>
-          </article>
-          <article class="faq-item">
-            <h2>10. How do teams migrate an existing guardrail rule file?</h2>
-            <p class="prose">Run <code>npx guards-md convert-guardrails "path/to/legacy-rules.md"</code> in your repository root. The CLI converts path and <code>filesystem.read</code> <code>deny</code> rules from a legacy Markdown or YAML rule file into strict five-boundary <code>GUARDS.md</code> 1.0 YAML frontmatter, preserves your Markdown rationale, and validates the output before writing. Add <code>--dry-run</code> to preview the result.</p>
-          </article>
-          <article class="faq-item">
-            <h2>11. What are the limits of the built-in pattern detectors and file hooks?</h2>
-            <p class="prose">The built-in detectors match 36 fixed formats (including <code>PASSWORD</code>) and do not detect free-text person names, diagnoses, or custom internal tokens without <code>.guards/custom-detectors.json</code>, a denylist, or a local NER classifier. File hooks gate file tools and direct reads; arbitrary shell scripts require an OS or container sandbox. These controls do not by themselves establish HIPAA, PCI-DSS, GDPR, or SOC 2 compliance.</p>
-          </article>
-          <article class="faq-item">
-            <h2>12. Why use Markdown with YAML frontmatter instead of a plain YAML config file?</h2>
-            <p class="prose">Agents that read <code>GUARDS.md</code> alongside <code>AGENTS.md</code> can use its prose explanations to understand why a path is denied, while human reviewers inspect policy rationale inline in pull requests. Host SDKs, <code>PreToolUse</code> hooks, and <code>mcp-guards</code> parse only the strict <code>---</code> YAML frontmatter and fail closed on unknown keys.</p>
-          </article>
-          <article class="faq-item">
-            <h2>13. How do teams propose a specification change or report an issue?</h2>
-            <p class="prose">Open an RFC issue or pull request at <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">github.com/framerslab/guards.md</a>. Report vulnerabilities privately via <a href="https://github.com/framerslab/guards.md/security/advisories/new" target="_blank" rel="noopener noreferrer">GitHub Private Vulnerability Reporting</a> or email <a href="mailto:team@manic.agency">team@manic.agency</a> with subject <code>[VULNERABILITY] guards.md</code>.</p>
-          </article>
-        </div>
+    <section class="doc-section" aria-label="Questions">
+      <div class="wrap faq-list">
+        <article id="what" class="faq-item">
+          <h2>What is GUARDS.md?</h2>
+          <p>A simple, open format for AI agent guardrails. One file at the top of your repository says what an AI agent may read, send and save: which files stay closed, and what happens to keys and personal data. A program checks the rules in coding agents, in front of MCP servers, and in your own app.</p>
+        </article>
+        <article id="claude-env" class="faq-item">
+          <h2>How do I stop Claude Code from reading .env?</h2>
+          <p>Run <code>npx guards-md init --hooks</code> at the top of the repository. It adds a check that runs before every file and every command, and it writes Claude Code's own deny rules for the same files. <a href="/agents/#claude-code">More about Claude Code</a></p>
+        </article>
+        <article id="ignore" class="faq-item">
+          <h2>Does Claude Code leave .env alone by itself?</h2>
+          <p>No. In our tests it opened <code>.env</code> when it was told to, and so did every other agent we tried. A line in <code>.gitignore</code> keeps the file out of git. It does not keep an agent away from it.</p>
+        </article>
+        <article id="others" class="faq-item">
+          <h2>What about Codex, Cursor and the others?</h2>
+          <p>The same command sets up Codex and OpenCode. Codex needs you to approve the check once. So does the Codex in the ChatGPT app. Gemini CLI, GitHub Copilot, Antigravity, Cursor and Cline can be added. <a href="/agents/">What each agent needs, and which ones we have tested</a></p>
+        </article>
+        <article id="yolo" class="faq-item">
+          <h2>Does it still work in YOLO mode?</h2>
+          <p>Yes, in the agents we have tested. Turning permission prompts off does not turn the check off. In Codex it works once you have approved it. <a href="/tests/#agents">Test results</a></p>
+        </article>
+        <article id="deny" class="faq-item">
+          <h2>Claude Code has deny rules already. Why use this?</h2>
+          <p>Keep the deny rules; the installer writes them for you. They cover the agent's own file tools and the commands it recognises, such as <code>cat</code>. They do not cover a one-line Python program that opens the file, and they are the settings of one agent. GUARDS.md is one list for all of them.</p>
+        </article>
+        <article id="limits" class="faq-item">
+          <h2>What does it not stop?</h2>
+          <p>A script the agent writes to a file and then runs. A program that goes through a folder by itself. A command that packs up the whole folder. Secrets that are already in environment variables or logs. And anything that is not about files, such as a wrong push. Use a container or a virtual machine as well when nobody is watching.</p>
+        </article>
+        <article id="sandbox" class="faq-item">
+          <h2>Is this a sandbox?</h2>
+          <p>No. A sandbox limits what a program can reach on your computer. Your project is usually inside the sandbox, and its <code>.env</code> with it. GUARDS.md closes that file. They work well together.</p>
+        </article>
+        <article id="edit" class="faq-item">
+          <h2>Can the agent just edit GUARDS.md?</h2>
+          <p>No. The check refuses changes to GUARDS.md, to itself and to the settings that start it. You can change all of them.</p>
+        </article>
+        <article id="change" class="faq-item">
+          <h2>How do I change the list?</h2>
+          <p>Edit <code>deny_paths</code> in GUARDS.md, then run <code class="nb">npx guards-md sync</code>. A pattern such as <code>**/*.pem</code> closes every file with that ending, in every folder.</p>
+        </article>
+        <article id="dry" class="faq-item">
+          <h2>Can I try it without refusing anything?</h2>
+          <p>Yes. Set <code class="nb">mode: dry-run</code> in GUARDS.md and run <code class="nb">npx guards-md sync</code>. Then every call goes through, and the check only prints what it would have refused.</p>
+        </article>
+        <article id="remove" class="faq-item">
+          <h2>How do I take it out again?</h2>
+          <p>Run <code>npx guards-md uninstall</code>. It removes what it wrote and leaves GUARDS.md and your own settings as they were.</p>
+        </article>
+        <article id="speed" class="faq-item">
+          <h2>Will it slow my agent down?</h2>
+          <p>It adds 40 to 150 milliseconds to a call on GitHub's Linux, macOS and Windows machines. On a busy laptop we have seen about a second.</p>
+        </article>
+        <article id="data" class="faq-item">
+          <h2>Does it send anything anywhere?</h2>
+          <p>No. The check is one JavaScript file in your repository. It works on your computer and sends nothing.</p>
+        </article>
+        <article id="windows" class="faq-item">
+          <h2>Does it work on Windows?</h2>
+          <p>The installer and the check do, and we test them there every week. We have not started an agent on Windows ourselves yet.</p>
+        </article>
+        <article id="team" class="faq-item">
+          <h2>Does my team have to install something?</h2>
+          <p>Commit the files that the installer writes, and everybody who opens the repository gets the same check. Each computer needs Node 18 or newer. Without Node the check refuses every call and says why.</p>
+        </article>
+        <article id="agents-md" class="faq-item">
+          <h2>How does it fit with AGENTS.md and llms.txt?</h2>
+          <p><code>AGENTS.md</code> tells an agent how to work in your project. <code>llms.txt</code> tells a visiting program where your documentation is. Both are read and followed as well as the model can. <code>GUARDS.md</code> is checked by a program on every call. <a href="/blog/guards-md-vs-agents-md-vs-llms-txt/">The three files side by side</a></p>
+        </article>
+        <article id="gitleaks" class="faq-item">
+          <h2>Do I still need Gitleaks?</h2>
+          <p>Yes. Gitleaks finds secrets that are already in your repository or its history. GUARDS.md keeps an agent from opening the ones on your computer.</p>
+        </article>
+        <article id="app" class="faq-item">
+          <h2>Can I use it in my own app?</h2>
+          <p>Yes. There are libraries for eight languages that read the file, check a path and take secrets out of text, also while a model is still writing. <a href="/redaction/">How that works</a></p>
+        </article>
+        <article id="patterns" class="faq-item">
+          <h2>Can I add my own patterns?</h2>
+          <p>Yes, in a small JSON file beside GUARDS.md, for example for the prefix of your company's tokens. <a href="/spec/#byog">How to write one</a></p>
+        </article>
+        <article id="self" class="faq-item">
+          <h2>Can I run all of it myself?</h2>
+          <p>Yes. The check runs on your computer anyway, and the site, the editor and the server parts are in the same repository. <a href="/self-host/">Run it yourself</a></p>
+        </article>
+        <article id="cost" class="faq-item">
+          <h2>What does it cost?</h2>
+          <p>Nothing. The format and the tools are under Apache-2.0, for work and for private use.</p>
+        </article>
+        <article id="who" class="faq-item">
+          <h2>Who makes it, and how do I propose a change?</h2>
+          <p><a href="https://frame.dev" target="_blank" rel="noopener noreferrer">Framers Lab</a>, a small company in Los Angeles. Changes are discussed in public: <a href="https://github.com/framerslab/guards.md/issues" target="_blank" rel="noopener noreferrer">open an issue on GitHub</a>. For a security problem, <a href="/contact/">write to us first</a>.</p>
+        </article>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="wrap footer-rows">
-      <nav class="footer-links" aria-label="Specification files and references">
-        <a href="/">GUARDS.md overview</a>
+      <nav class="footer-links" aria-label="The format and the tools">
+        <a href="/">Overview</a>
+        <a href="/agents/">Agents</a>
+        <a href="/tests/">Tests</a>
         <a href="/spec/">Spec</a>
         <a href="/editor/">Editor</a>
-        <a href="/self-host/">Self-Host</a>
-        <a href="/GUARDS.md">Raw policy file</a>
-        <a href="/AGENTS.md">AGENTS.md</a>
+        <a href="/packages/">Packages</a>
+        <a href="/redaction/">Secrets in streamed replies</a>
+        <a href="/self-host/">Run it yourself</a>
+        <a href="/GUARDS.md">Example file</a>
         <a href="/schemas/guards-md-v1.schema.json">Schema</a>
-        <a href="/schemas/custom-detectors-v1.schema.json">BYOG Schema</a>
-        <a href="/catalog.json">catalog.json</a>
-        <a href="/openapi.json">openapi.json</a>
         <a href="/llms.txt">llms.txt</a>
-        <a href="https://www.npmjs.com/package/guards-md" target="_blank" rel="noopener noreferrer">npm</a>
-        <a href="https://pypi.org/project/guards-md/" target="_blank" rel="noopener noreferrer">PyPI</a>
-        <a href="https://pkg.go.dev/guards.md" target="_blank" rel="noopener noreferrer">pkg.go.dev</a>
         <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">GitHub</a>
       </nav>
-      <nav class="footer-links" aria-label="Governance and resources">
+      <nav class="footer-links" aria-label="About the project">
+        <a href="/faq/" aria-current="page">FAQ</a>
         <a href="/blog/">Engineering notes</a>
-        <a href="https://agentos.sh/blog/" target="_blank" rel="noopener noreferrer">AgentOS Research</a>
-        <a href="/faq/">FAQ</a>
         <a href="/about/">About</a>
         <a href="/contact/">Contact</a>
         <a href="/privacy/">Privacy</a>
         <a href="/terms/">Terms</a>
       </nav>
       <p class="footer-meta">
-        GUARDS.md 1.0 · Apache-2.0 · Maintained by <a href="https://frame.dev" target="_blank" rel="noopener noreferrer">Framers Lab, Inc.</a>
+        An open format under Apache-2.0, made by <a href="https://frame.dev" target="_blank" rel="noopener noreferrer">Framers Lab</a> in Los Angeles.
       </p>
     </div>
   </footer>

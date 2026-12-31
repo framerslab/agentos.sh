@@ -1,5 +1,6 @@
+import { bindTabs } from '../ui.js';
+import { bindSettings } from './settings.js';
 import {
-  TIER0_CATEGORIES,
   buildDemoPresets,
   matchDenyPath,
   parseEditableGuardsPolicy,
@@ -13,7 +14,7 @@ import {
   EARLY_AGENTS_MD_SAMPLE,
   STARTER_TEMPLATES,
   compilePolicyFromPrompt,
-  serializeGuardsPolicy,
+  withoutUsualSettings,
 } from '../guards-compiler.js?v=20261230g';
 
 function initCarousel(shellSel, trackSel, prevSel, nextSel) {
@@ -136,9 +137,12 @@ function decodeBase64Url(b64) {
 
 const defaultTpl = STARTER_TEMPLATES[0];
 let activeTemplateId = defaultTpl.id;
-let guardsSource = defaultTpl.guardsMd;
+let guardsSource = withoutUsualSettings(defaultTpl.guardsMd);
 let agentsSource = defaultTpl.agentsMd || EARLY_AGENTS_MD_SAMPLE;
 let byogSource = defaultTpl.customDetectorsJson;
+let claudeSource;
+const fileNames = { guards: 'GUARDS.md', agents: 'AGENTS.md', claude: 'CLAUDE.md', byog: 'custom-detectors.json' };
+const fileKeys = { guards: 'g', agents: 'a', claude: 'c', byog: 'b' };
 let activeTab = 'config';
 let activePreviewFile = 'guards';
 let activeSourceFile = 'guards';
@@ -156,7 +160,7 @@ function hydrateFromLocation() {
       const found = STARTER_TEMPLATES.find((t) => t.id === tplId);
       if (found) {
         activeTemplateId = found.id;
-        guardsSource = found.guardsMd;
+        guardsSource = withoutUsualSettings(found.guardsMd);
         agentsSource = found.agentsMd;
         byogSource = found.customDetectorsJson;
       }
@@ -174,6 +178,11 @@ function hydrateFromLocation() {
             if (typeof parsedState.g === 'string' && parsedState.g.length <= 16384) guardsSource = parsedState.g;
             if (typeof parsedState.a === 'string' && parsedState.a.length <= 16384) agentsSource = parsedState.a;
             if (typeof parsedState.b === 'string' && parsedState.b.length <= 16384) byogSource = parsedState.b;
+            if (typeof parsedState.c === 'string' && parsedState.c.length <= 16384) claudeSource = parsedState.c;
+            // The first file is the one the sender was looking at. Older links start with GUARDS.md.
+            const first = Object.keys(parsedState).find(key => typeof parsedState[key] === 'string' && parsedState[key].length <= 16384);
+            activeSourceFile = Object.keys(fileKeys).find(file => fileKeys[file] === first) || 'guards';
+            activePreviewFile = activeSourceFile;
             activeTab = 'source';
           }
         }
@@ -194,9 +203,10 @@ function hydrateFromLocation() {
 }
 
 hydrateFromLocation();
-initCarousel('[data-header-carousel]', '[data-header-strip]', '[data-header-prev]', '[data-header-next]');
+const updateSourceCarousel = initCarousel('[data-source-carousel]', '#wb-source-tabs', '[data-source-prev]', '[data-source-next]');
 const updateWbTabsCarousel = initCarousel('[data-wb-carousel]', '#wb-tablist', '[data-wb-prev]', '[data-wb-next]');
 const updatePrevFileCarousel = initCarousel('[data-wb-prevfile-carousel]', '[data-wb-prevfile-strip]', '[data-wb-prevfile-prev]', '[data-wb-prevfile-next]');
+
 initTableScrollCarousels();
 
 const tabButtons = Array.from(document.querySelectorAll('[data-wb-tab]'));
@@ -208,28 +218,9 @@ const panels = {
 };
 
 const statusBar = document.getElementById('wb-status-bar');
-const configLockBanner = document.getElementById('wb-config-lock-banner');
-const configControlsWrap = document.getElementById('wb-config-controls');
 const livePreviewEl = document.getElementById('wb-live-preview');
 const sourceTextarea = document.getElementById('wb-source-textarea');
 const sourceErrorEl = document.getElementById('wb-source-error');
-
-const cfgMode = document.getElementById('cfg-mode');
-const cfgPreset = document.getElementById('cfg-preset');
-const cfgSubdirRelax = document.getElementById('cfg-subdir-relax');
-const cfgBInput = document.getElementById('cfg-b-input');
-const cfgBToolCall = document.getElementById('cfg-b-tool-call');
-const cfgBToolOutput = document.getElementById('cfg-b-tool-output');
-const cfgBStreamOutput = document.getElementById('cfg-b-stream-output');
-const cfgBMemoryWrite = document.getElementById('cfg-b-memory-write');
-const cfgHoldback = document.getElementById('cfg-holdback');
-const cfgDiffImmunity = document.getElementById('cfg-diff-immunity');
-const cfgDenyPaths = document.getElementById('cfg-deny-paths');
-const cfgDenylist = document.getElementById('cfg-denylist');
-const cfgPremConf = document.getElementById('cfg-prem-conf');
-const cfgPremRev = document.getElementById('cfg-prem-rev');
-const cfgPremFailOpen = document.getElementById('cfg-prem-failopen');
-const presetCheckboxes = Array.from(document.querySelectorAll('[data-cfg-preset]'));
 
 const valPolicyBadge = document.getElementById('val-policy-badge');
 const valPolicyDetail = document.getElementById('val-policy-detail');
@@ -247,94 +238,13 @@ const valGuardedHead = document.getElementById('val-guarded-head');
 
 if (valSampleInput) valSampleInput.value = sampleStreamText;
 
-function countEffectiveDetectors(policy) {
-  if (Array.isArray(policy.categories) && policy.categories.length > 0) {
-    const set = new Set(policy.categories);
-    if (set.has('ENV_SECRET_ASSIGNMENT')) set.add('PASSWORD');
-    return set.size;
-  }
-  const set = new Set(policy.presets || []);
-  return TIER0_CATEGORIES.filter((c) => set.has(c.group)).length;
-}
-
-function setControlsDisabled(disabled) {
-  if (!configControlsWrap) return;
-  configControlsWrap.querySelectorAll('input, select, textarea, button').forEach((el) => {
-    el.disabled = disabled;
-  });
-}
-
-function syncFormFromParsed(policy) {
-  if (cfgMode) cfgMode.value = policy.mode || 'enforce';
-  if (cfgPreset) cfgPreset.value = policy.preset || 'coding-agent';
-  if (cfgSubdirRelax) cfgSubdirRelax.checked = Boolean(policy.allowSubdirRelax);
-  if (cfgBInput) cfgBInput.value = policy.boundaries?.input || 'redact';
-  if (cfgBToolCall) cfgBToolCall.value = policy.boundaries?.tool_call || 'block_secrets';
-  if (cfgBToolOutput) cfgBToolOutput.value = policy.boundaries?.tool_output || 'redact';
-  if (cfgBStreamOutput) cfgBStreamOutput.value = policy.boundaries?.stream_output || policy.streamOutput || 'redact';
-  if (cfgBMemoryWrite) cfgBMemoryWrite.value = policy.boundaries?.memory_write || 'verify_and_redact';
-  if (cfgHoldback) cfgHoldback.value = String(policy.holdbackChars || 256);
-  if (cfgDiffImmunity) cfgDiffImmunity.checked = policy.codeDiffImmunity !== false;
-  const activePresets = new Set(policy.presets || []);
-  presetCheckboxes.forEach((cb) => {
-    cb.checked = activePresets.has(cb.getAttribute('data-cfg-preset'));
-  });
-  if (cfgDenyPaths) cfgDenyPaths.value = (policy.denyPaths || []).join('\n');
-  if (cfgDenylist) cfgDenylist.value = (policy.denylist || []).join('\n');
-  if (cfgPremConf) cfgPremConf.value = String(policy.premiseGuard?.min_confidence ?? 0.7);
-  if (cfgPremRev) cfgPremRev.value = policy.premiseGuard?.revisions || 'allow';
-  if (cfgPremFailOpen) cfgPremFailOpen.value = String(policy.premiseGuard?.fail_open !== false);
-}
-
-function rebuildGuardsFromForm() {
-  const curParsed = parseEditableGuardsPolicy(guardsSource);
-  const basePolicy = curParsed.ok ? curParsed.policy : {};
-  const selectedPresets = presetCheckboxes
-    .filter((cb) => cb.checked)
-    .map((cb) => cb.getAttribute('data-cfg-preset'))
-    .filter(Boolean);
-  const nextHoldback = Math.min(1024, Math.max(64, Number(cfgHoldback?.value || 256) || 256));
-  const nextConf = Math.min(1, Math.max(0, Number(cfgPremConf?.value ?? 0.7)));
-  const denyListLines = (cfgDenyPaths?.value || '')
-    .split(/\r?\n/)
-    .map((s) => s.trim())
-    .filter(Boolean);
-  const customDenylist = (cfgDenylist?.value || '')
-    .split(/\r?\n/)
-    .map((s) => s.trim())
-    .filter(Boolean);
-
-  const nextPolicy = {
-    ...basePolicy,
-    mode: cfgMode?.value === 'dry-run' ? 'dry-run' : 'enforce',
-    preset: cfgPreset?.value || 'coding-agent',
-    allowSubdirRelax: Boolean(cfgSubdirRelax?.checked),
-    boundaries: {
-      input: cfgBInput?.value || 'redact',
-      tool_call: cfgBToolCall?.value || 'block_secrets',
-      tool_output: cfgBToolOutput?.value || 'redact',
-      stream_output: cfgBStreamOutput?.value || 'redact',
-      memory_write: cfgBMemoryWrite?.value || 'verify_and_redact',
-    },
-    presets: selectedPresets.length > 0 ? selectedPresets : ['secrets'],
-    categories: null,
-    codeDiffImmunity: Boolean(cfgDiffImmunity?.checked),
-    holdbackChars: nextHoldback,
-    denyPaths: denyListLines.length > 0 ? denyListLines : ['**/.env', '**/.env.*', '**/*.pem', '**/*.key', '**/*id_rsa*', '**/*id_ed25519*', '**/*id_ecdsa*'],
-    denylist: customDenylist,
-    premiseGuard: {
-      enabled: true,
-      cue_gate: basePolicy.premiseGuard?.cue_gate !== false,
-      min_confidence: Number.isFinite(nextConf) ? nextConf : 0.7,
-      revisions: cfgPremRev?.value === 'deny' ? 'deny' : 'allow',
-      fail_open: cfgPremFailOpen?.value !== 'false',
-    },
-  };
-  guardsSource = serializeGuardsPolicy(nextPolicy, basePolicy.markdownBody);
+const syncSettings = bindSettings(parseEditableGuardsPolicy, text => {
+  guardsSource = text;
   refreshAll(false);
-}
+});
 
 function getPreviewContent(kind) {
+  if (kind === 'claude') return claudeSource;
   if (kind === 'agents') return agentsSource;
   if (kind === 'byog') return byogSource;
   return guardsSource;
@@ -342,32 +252,32 @@ function getPreviewContent(kind) {
 
 function renderValidatorTab(parsedPolicy, byogParsed) {
   if (valPolicyBadge && valPolicyDetail) {
-    valPolicyBadge.textContent = parsedPolicy.ok ? '[PASS]' : '[FAIL]';
+    valPolicyBadge.textContent = parsedPolicy.ok ? 'OK' : 'Mistake';
     valPolicyBadge.className = `mono-cell ${parsedPolicy.ok ? 'ok-word' : 'deny-word'}`;
     valPolicyDetail.textContent = parsedPolicy.ok
       ? `Valid GUARDS.md 1.0 (mode=${parsedPolicy.policy.mode}, holdback=${parsedPolicy.policy.holdbackChars} chars)`
       : parsedPolicy.error;
   }
   if (valByogBadge && valByogDetail) {
-    valByogBadge.textContent = byogParsed.ok ? '[PASS]' : '[FAIL]';
+    valByogBadge.textContent = byogParsed.ok ? 'OK' : 'Mistake';
     valByogBadge.className = `mono-cell ${byogParsed.ok ? 'ok-word' : 'deny-word'}`;
     valByogDetail.textContent = byogParsed.ok
-      ? `${byogParsed.detectors.length} declarative BYOG detector(s) verified`
+      ? (byogParsed.detectors.length ? `${byogParsed.detectors.length} of your own` : 'None yet')
       : byogParsed.error;
   }
 
   if (valPathInput && valPathResult) {
     const candidate = valPathInput.value.trim();
-    const denyPaths = parsedPolicy.ok ? parsedPolicy.policy.denyPaths : ['**/.env', '**/.env.*'];
-    const denied = matchDenyPath(candidate, denyPaths);
-    valPathResult.textContent = denied ? '[DENIED: GUARDS_DENY_PATH]' : '[ALLOWED]';
-    valPathResult.className = `mono-cell ${denied ? 'deny-word' : 'ok-word'}`;
+    const denied = parsedPolicy.ok && matchDenyPath(candidate, parsedPolicy.policy.denyPaths);
+    valPathResult.textContent = !parsedPolicy.ok ? 'Check the file first' : !denied ? 'Open'
+      : parsedPolicy.policy.mode === 'dry-run' ? 'Would be refused' : 'Closed';
+    valPathResult.className = `mono-cell ${!parsedPolicy.ok || denied ? 'deny-word' : 'ok-word'}`;
   }
 
   if (!valNaivePre || !valGuardedPre) return;
   if (!parsedPolicy.ok || !byogParsed.ok) {
-    valNaivePre.textContent = 'Fix policy or BYOG error to run stream comparison.';
-    valGuardedPre.textContent = 'Fail-closed: no output emitted while policy is invalid.';
+    valNaivePre.textContent = 'Correct the mistake first.';
+    valGuardedPre.textContent = 'Nothing runs while there is a mistake in the file.';
     if (valDiffSummary) valDiffSummary.textContent = '';
     return;
   }
@@ -375,7 +285,7 @@ function renderValidatorTab(parsedPolicy, byogParsed) {
   const text = valSampleInput ? valSampleInput.value : sampleStreamText;
   const pol = parsedPolicy.policy;
   if (valGuardedHead) {
-    valGuardedHead.textContent = `${pol.holdbackChars}-character buffer (GUARDS.md${byogParsed.detectors.length ? ` + ${byogParsed.detectors.length} BYOG` : ''})`;
+    valGuardedHead.textContent = 'With this GUARDS.md';
   }
   const res = runAgentosGuardStream(text, activeChunkMode, {
     ...pol,
@@ -384,22 +294,34 @@ function renderValidatorTab(parsedPolicy, byogParsed) {
   valNaivePre.textContent = res.naiveOutput;
   valGuardedPre.textContent = res.guardedOutput;
   if (valDiffSummary) {
-    valDiffSummary.textContent = `Chunk mode ${activeChunkMode}: Stateless per-chunk scan leaked ${res.naiveLeakCount} of ${res.effectiveCheckTotal} detected values; ${pol.holdbackChars}-char buffer leaked ${res.guardedLeakCount} of ${res.effectiveCheckTotal} (${res.detections.length} redactions in ${res.elapsedMs} ms).`;
+    valDiffSummary.textContent = `Checking each piece alone lets ${res.naiveLeakCount} of ${res.effectiveCheckTotal} secrets through. With this GUARDS.md it is ${res.guardedLeakCount} of ${res.effectiveCheckTotal}.`;
+  }
+}
+
+function showSourceError(parsed, byogParsed) {
+  if (sourceErrorEl) {
+    if (activeSourceFile === 'guards' && !parsed.ok) {
+      sourceErrorEl.textContent = `There is a mistake in this file: ${parsed.error}`;
+      sourceErrorEl.hidden = false;
+    } else if (activeSourceFile === 'byog' && !byogParsed.ok) {
+      sourceErrorEl.textContent = `There is a mistake in your own patterns: ${byogParsed.error}`;
+      sourceErrorEl.hidden = false;
+    } else {
+      sourceErrorEl.hidden = true;
+    }
   }
 }
 
 function refreshAll(syncForm = true) {
+  if (valStreamBadge && valStreamDetail) {
+    valStreamBadge.textContent = 'Not tried';
+    valStreamBadge.className = 'mono-cell';
+    valStreamDetail.textContent = 'Press the button below';
+  }
   const parsed = parseEditableGuardsPolicy(guardsSource);
   const byogParsed = validateCustomDetectorsConfig(byogSource);
 
-  if (parsed.ok) {
-    if (configLockBanner) configLockBanner.hidden = true;
-    setControlsDisabled(false);
-    if (syncForm) syncFormFromParsed(parsed.policy);
-  } else {
-    if (configLockBanner) configLockBanner.hidden = false;
-    setControlsDisabled(true);
-  }
+  if (syncForm) syncSettings(guardsSource, parsed);
 
   if (livePreviewEl) {
     livePreviewEl.textContent = getPreviewContent(activePreviewFile);
@@ -408,27 +330,15 @@ function refreshAll(syncForm = true) {
     sourceTextarea.value = getPreviewContent(activeSourceFile);
   }
 
-  if (sourceErrorEl) {
-    if (activeSourceFile === 'guards' && !parsed.ok) {
-      sourceErrorEl.textContent = `Policy error (fail closed): ${parsed.error}`;
-      sourceErrorEl.hidden = false;
-    } else if (activeSourceFile === 'byog' && !byogParsed.ok) {
-      sourceErrorEl.textContent = `BYOG error (fail closed): ${byogParsed.error}`;
-      sourceErrorEl.hidden = false;
-    } else {
-      sourceErrorEl.hidden = true;
-    }
-  }
+  showSourceError(parsed, byogParsed);
 
   if (statusBar) {
     if (parsed.ok && byogParsed.ok) {
-      const detCount = countEffectiveDetectors(parsed.policy);
-      const byogNote = byogParsed.detectors.length > 0 ? ` + ${byogParsed.detectors.length} BYOG` : '';
-      statusBar.textContent = `[OK] Valid GUARDS.md 1.0 · mode=${parsed.policy.mode} · 5 boundaries · ${detCount} built-in detectors${byogNote} · Local execution (0 network calls)`;
+      statusBar.textContent = `No mistakes in this file${parsed.policy.mode === 'dry-run' ? '. It only reports and refuses nothing' : ''}. Everything on this page runs in your browser.`;
       statusBar.classList.remove('is-error');
     } else {
       const msg = !parsed.ok ? parsed.error : byogParsed.error;
-      statusBar.textContent = `[FAIL-CLOSED] ${msg}`;
+      statusBar.textContent = msg;
       statusBar.classList.add('is-error');
     }
   }
@@ -437,15 +347,9 @@ function refreshAll(syncForm = true) {
   syncTemplatePressedButtons();
 }
 
-function switchTab(nextTab, moveFocus = false) {
-  if (!panels[nextTab]) return;
+const switchTab = bindTabs(tabButtons, 'data-wb-tab', nextTab => {
   activeTab = nextTab;
-  tabButtons.forEach((btn) => {
-    const sel = btn.getAttribute('data-wb-tab') === nextTab;
-    btn.setAttribute('aria-selected', String(sel));
-    btn.setAttribute('tabindex', sel ? '0' : '-1');
-    if (sel && moveFocus) btn.focus();
-  });
+  wbShareBtn.hidden = nextTab !== 'source' && nextTab !== 'config';
   Object.entries(panels).forEach(([k, el]) => {
     if (el) el.hidden = k !== nextTab;
   });
@@ -460,21 +364,10 @@ function switchTab(nextTab, moveFocus = false) {
   ) {
     window.history.replaceState(null, '', `#${nextTab}`);
   }
+  if (updateSourceCarousel) window.requestAnimationFrame(updateSourceCarousel);
   if (updateWbTabsCarousel) window.requestAnimationFrame(updateWbTabsCarousel);
+  tableCarouselUpdaters.forEach(fn => window.requestAnimationFrame(fn));
   if (updatePrevFileCarousel) window.requestAnimationFrame(updatePrevFileCarousel);
-  tableCarouselUpdaters.forEach((fn) => window.requestAnimationFrame(fn));
-}
-
-tabButtons.forEach((btn, idx) => {
-  btn.addEventListener('click', () => switchTab(btn.getAttribute('data-wb-tab'), false));
-  btn.addEventListener('keydown', (ev) => {
-    if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') {
-      ev.preventDefault();
-      const dir = ev.key === 'ArrowRight' ? 1 : -1;
-      const target = tabButtons[(idx + dir + tabButtons.length) % tabButtons.length];
-      switchTab(target.getAttribute('data-wb-tab'), true);
-    }
-  });
 });
 
 // Populate Templates Grid
@@ -482,7 +375,7 @@ const templateLoadButtons = [];
 
 function syncTemplatePressedButtons() {
   templateLoadButtons.forEach(({ tpl, btn }) => {
-    const isActive = tpl.id === activeTemplateId && guardsSource === tpl.guardsMd;
+    const isActive = tpl.id === activeTemplateId && guardsSource === withoutUsualSettings(tpl.guardsMd);
     btn.setAttribute('aria-pressed', String(isActive));
   });
 }
@@ -501,13 +394,15 @@ if (templateGrid) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'plain-btn';
-    btn.setAttribute('aria-pressed', String(tpl.id === activeTemplateId && guardsSource === tpl.guardsMd));
-    btn.textContent = `Load ${tpl.shortLabel}`;
+    btn.setAttribute('aria-pressed', String(tpl.id === activeTemplateId && guardsSource === withoutUsualSettings(tpl.guardsMd)));
+    btn.textContent = 'Use this one';
     btn.addEventListener('click', () => {
       activeTemplateId = tpl.id;
-      guardsSource = tpl.guardsMd;
+      guardsSource = withoutUsualSettings(tpl.guardsMd);
       agentsSource = tpl.agentsMd;
       byogSource = tpl.customDetectorsJson;
+      claudeSource = undefined;
+      showFile('guards');
       if (sourceTextarea) sourceTextarea.value = getPreviewContent(activeSourceFile);
       refreshAll(true);
       switchTab('config', false);
@@ -518,20 +413,7 @@ if (templateGrid) {
   });
 }
 
-// Config input bindings
-[
-  cfgMode, cfgPreset, cfgSubdirRelax, cfgBInput, cfgBToolCall, cfgBToolOutput,
-  cfgBStreamOutput, cfgBMemoryWrite, cfgHoldback, cfgDiffImmunity, cfgDenyPaths,
-  cfgDenylist, cfgPremConf, cfgPremRev, cfgPremFailOpen, ...presetCheckboxes,
-].forEach((el) => {
-  if (!el) return;
-  el.addEventListener('change', rebuildGuardsFromForm);
-  if (el.tagName === 'TEXTAREA' || el.type === 'number') {
-    el.addEventListener('input', rebuildGuardsFromForm);
-  }
-});
-
-// BYOG quick rule builder
+// Add a pattern without replacing a file we cannot read.
 const byogAddBtn = document.getElementById('byog-add-btn');
 const byogAddStatus = document.getElementById('byog-add-status');
 if (byogAddBtn) {
@@ -539,22 +421,21 @@ if (byogAddBtn) {
     const idRaw = (document.getElementById('byog-id')?.value || '').trim().toUpperCase();
     const pfxRaw = (document.getElementById('byog-prefix')?.value || '').trim();
     const charset = document.getElementById('byog-charset')?.value || 'base62';
-    let parsedObj;
-    try {
-      parsedObj = JSON.parse(byogSource);
-    } catch {
-      parsedObj = {
-        $schema: 'https://www.guards.md/schemas/custom-detectors-v1.schema.json',
-        custom_detectors_spec: '1.0',
-        detectors: [],
-      };
+    if (!validateCustomDetectorsConfig(byogSource).ok) {
+      byogAddStatus.textContent = 'Check your patterns under “The file itself” first.';
+      return;
+    }
+    const parsedObj = JSON.parse(byogSource);
+    if (parsedObj.detectors.some(rule => rule.id === idRaw)) {
+      byogAddStatus.textContent = 'That name is in use. Choose a new name or edit the pattern under “The file itself”.';
+      return;
     }
     const sampleBody = charset === 'digits' ? '202604819201' : (charset === 'hex' ? '9a8b7c6d5e4f3a2b1c0d' : '9a8B7c6D5e4F3g2H1j0K');
     const candidate = {
       ...parsedObj,
       custom_detectors_spec: '1.0',
       detectors: [
-        ...(Array.isArray(parsedObj.detectors) ? parsedObj.detectors.filter((d) => d.id !== idRaw) : []),
+        ...parsedObj.detectors,
         {
           id: idRaw,
           kind: 'prefix',
@@ -570,7 +451,7 @@ if (byogAddBtn) {
     };
     const check = validateCustomDetectorsConfig(candidate);
     if (!check.ok) {
-      if (byogAddStatus) byogAddStatus.textContent = `Rejected: ${check.error}`;
+      if (byogAddStatus) byogAddStatus.textContent = `That does not work: ${check.error}`;
       return;
     }
     byogSource = JSON.stringify(candidate, null, 2);
@@ -580,94 +461,39 @@ if (byogAddBtn) {
   });
 }
 
-// Preview sub-tabs in Config
 const previewFileTabs = Array.from(document.querySelectorAll('[data-preview-file]'));
-
-function setActivePreviewFile(nextFile, moveFocus = false) {
-  activePreviewFile = nextFile || 'guards';
-  let activeBtnId = 'wb-prev-tab-guards';
-  previewFileTabs.forEach((b) => {
-    const sel = b.getAttribute('data-preview-file') === activePreviewFile;
-    b.setAttribute('aria-selected', String(sel));
-    b.setAttribute('tabindex', sel ? '0' : '-1');
-    if (sel) {
-      if (b.id) activeBtnId = b.id;
-      if (moveFocus) {
-        b.focus();
-        b.scrollIntoView({ inline: 'nearest', block: 'nearest' });
-      }
-    }
-  });
-  if (livePreviewEl) {
-    livePreviewEl.setAttribute('aria-labelledby', activeBtnId);
-    livePreviewEl.textContent = getPreviewContent(activePreviewFile);
-  }
-  if (updatePrevFileCarousel) window.requestAnimationFrame(updatePrevFileCarousel);
-}
-
-previewFileTabs.forEach((btn, idx) => {
-  btn.addEventListener('click', () => {
-    setActivePreviewFile(btn.getAttribute('data-preview-file') || 'guards', false);
-  });
-  btn.addEventListener('keydown', (ev) => {
-    if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') {
-      ev.preventDefault();
-      ev.stopPropagation();
-      const dir = ev.key === 'ArrowRight' ? 1 : -1;
-      const target = previewFileTabs[(idx + dir + previewFileTabs.length) % previewFileTabs.length];
-      setActivePreviewFile(target.getAttribute('data-preview-file') || 'guards', true);
-    }
-  });
-});
-
-// Source sub-tabs in Editor
 const sourceFileTabs = Array.from(document.querySelectorAll('[data-src-file]'));
-
-function setActiveSourceFile(nextFile, moveFocus = false) {
-  activeSourceFile = nextFile || 'guards';
-  sourceFileTabs.forEach((b) => {
-    const sel = b.getAttribute('data-src-file') === activeSourceFile;
-    b.setAttribute('aria-selected', String(sel));
-    b.setAttribute('tabindex', sel ? '0' : '-1');
-    if (sel && moveFocus) {
-      b.focus();
-    }
-  });
-  if (sourceTextarea) sourceTextarea.value = getPreviewContent(activeSourceFile);
-}
-
-sourceFileTabs.forEach((btn, idx) => {
-  btn.addEventListener('click', () => {
-    setActiveSourceFile(btn.getAttribute('data-src-file') || 'guards', false);
-    refreshAll(false);
-  });
-  btn.addEventListener('keydown', (ev) => {
-    if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') {
-      ev.preventDefault();
-      ev.stopPropagation();
-      const dir = ev.key === 'ArrowRight' ? 1 : -1;
-      const target = sourceFileTabs[(idx + dir + sourceFileTabs.length) % sourceFileTabs.length];
-      setActiveSourceFile(target.getAttribute('data-src-file') || 'guards', true);
-      refreshAll(false);
-    }
-  });
+const setActivePreviewFile = bindTabs(previewFileTabs, 'data-preview-file', (file, button) => {
+  activePreviewFile = file;
+  livePreviewEl.setAttribute('aria-labelledby', button.id);
+  livePreviewEl.textContent = getPreviewContent(file);
+  if (updatePrevFileCarousel) window.requestAnimationFrame(updatePrevFileCarousel);
+});
+const setActiveSourceFile = bindTabs(sourceFileTabs, 'data-src-file', (file, button) => {
+  activeSourceFile = file;
+  document.getElementById('wb-source-file').setAttribute('aria-labelledby', button.id);
+  sourceTextarea.value = getPreviewContent(file);
+  showSourceError(parseEditableGuardsPolicy(guardsSource), validateCustomDetectorsConfig(byogSource));
+  if (updateSourceCarousel) window.requestAnimationFrame(updateSourceCarousel);
 });
 
 if (sourceTextarea) {
   sourceTextarea.addEventListener('input', () => {
     const val = sourceTextarea.value;
-    if (activeSourceFile === 'agents') agentsSource = val;
+    if (activeSourceFile === 'claude') claudeSource = val;
+    else if (activeSourceFile === 'agents') agentsSource = val;
     else if (activeSourceFile === 'byog') byogSource = val;
     else guardsSource = val;
-    refreshAll(true);
+    refreshAll(activeSourceFile === 'guards');
   });
 }
 
-// Offline Prompt-to-Policy Compiler Bar
+// Write a starting file from a description.
 const compilerForm = document.getElementById('wb-compiler-form');
 const promptInput = document.getElementById('wb-prompt-input');
 const compilerReceipt = document.getElementById('wb-compiler-receipt');
 if (compilerForm && promptInput) {
+  promptInput.addEventListener('input', () => { compilerReceipt.hidden = true; });
   compilerForm.addEventListener('submit', (ev) => {
     ev.preventDefault();
     const text = promptInput.value.trim();
@@ -675,11 +501,11 @@ if (compilerForm && promptInput) {
     const res = compilePolicyFromPrompt(text);
     if (!compilerReceipt) return;
     if (!res.ok) {
-      compilerReceipt.textContent = `[COMPILER ERROR] ${res.error}`;
+      compilerReceipt.textContent = res.error;
       compilerReceipt.hidden = false;
       return;
     }
-    guardsSource = res.markdown;
+    guardsSource = withoutUsualSettings(res.markdown);
     byogSource = JSON.stringify(
       res.customDetectors || {
         $schema: 'https://www.guards.md/schemas/custom-detectors-v1.schema.json',
@@ -689,11 +515,10 @@ if (compilerForm && promptInput) {
       null,
       2,
     );
-    if (sourceTextarea) sourceTextarea.value = getPreviewContent(activeSourceFile);
-    const facetSummary = res.facets.length > 0 ? res.facets.map((f) => f.label).join(' · ') : 'Default coding-agent baseline';
-    const warnSummary = res.warnings.length > 0 ? ` · Warnings: ${res.warnings.map((w) => w.code).join(', ')}` : '';
-    const sugSummary = res.suggestions.length > 0 ? ` · Note: ${res.suggestions[0]}` : '';
-    compilerReceipt.textContent = `[COMPILED OFFLINE · ${res.compiler}] Recognized: ${facetSummary}${warnSummary}${sugSummary}`;
+    showFile('guards');
+    const facetSummary = res.facets.length > 0 ? res.facets.map((f) => f.label).join(', ') : 'nothing special, so this is the usual list';
+    const sugSummary = res.suggestions.length > 0 ? ` ${res.suggestions[0]}` : '';
+    compilerReceipt.textContent = `Written below. It recognised: ${facetSummary}.${sugSummary}`;
     compilerReceipt.hidden = false;
     refreshAll(true);
   });
@@ -730,9 +555,9 @@ if (run200Btn) {
     const text = valSampleInput ? valSampleInput.value : sampleStreamText;
     if (text.length > MAX_RANDOM_CUT_SAMPLE_CHARS) {
       if (valStreamBadge && valStreamDetail) {
-        valStreamBadge.textContent = '[LIMIT]';
+        valStreamBadge.textContent = 'Too long';
         valStreamBadge.className = 'mono-cell deny-word';
-        valStreamDetail.textContent = 'Sample exceeds 16,384-character limit for 200-trial browser split check; trim sample or run guards-md verify-conformance locally.';
+        valStreamDetail.textContent = 'This test takes up to 16,384 characters. Shorten the text and try again.';
       }
       return;
     }
@@ -742,9 +567,9 @@ if (run200Btn) {
     });
     if (valStreamBadge && valStreamDetail) {
       const ok = eq.passed === eq.total;
-      valStreamBadge.textContent = ok ? '[PASS]' : '[FAIL]';
+      valStreamBadge.textContent = ok ? 'OK' : 'Different';
       valStreamBadge.className = `mono-cell ${ok ? 'ok-word' : 'deny-word'}`;
-      valStreamDetail.textContent = `${eq.passed} / ${eq.total} random chunk splits matched single-pass redaction (${eq.elapsedMs} ms)`;
+      valStreamDetail.textContent = `${eq.passed} of ${eq.total} random ways to cut the text gave the same result (${eq.elapsedMs} ms)`;
     }
   });
 }
@@ -768,17 +593,23 @@ if (loadInput) {
     const file = loadInput.files && loadInput.files[0];
     if (!file) return;
     const text = await file.text();
-    if (file.name.endsWith('.json')) {
+    const name = file.name.toLowerCase();
+    let kind = 'guards';
+    if (name.endsWith('.json')) {
       byogSource = text;
-      setActiveSourceFile('byog', false);
-    } else if (file.name.toLowerCase().includes('agents')) {
+      kind = 'byog';
+    } else if (name === 'claude.md') {
+      claudeSource = text;
+      kind = 'claude';
+    } else if (name.includes('agents')) {
       agentsSource = text;
-      setActiveSourceFile('agents', false);
+      kind = 'agents';
     } else {
       guardsSource = text;
-      setActiveSourceFile('guards', false);
     }
-    refreshAll(true);
+    showFile(kind);
+    if (activeTab !== 'config' && activeTab !== 'source') switchTab('source');
+    refreshAll(kind === 'guards');
     loadInput.value = '';
   });
 }
@@ -795,19 +626,32 @@ async function copyTextWithFeedback(btn, text) {
   window.setTimeout(() => { btn.textContent = orig; }, 1600);
 }
 
+function showFile(kind) {
+  document.getElementById('wb-src-tab-claude').hidden = claudeSource === undefined;
+  document.getElementById('wb-prev-tab-claude').hidden = claudeSource === undefined;
+  setActivePreviewFile(kind);
+  setActiveSourceFile(kind);
+}
+
+function visibleFile() {
+  if (activeTab === 'source') return activeSourceFile;
+  if (activeTab === 'config') return activePreviewFile;
+  return 'guards';
+}
+
 const wbCopyBtn = document.getElementById('wb-copy-btn');
-if (wbCopyBtn) wbCopyBtn.addEventListener('click', () => copyTextWithFeedback(wbCopyBtn, guardsSource));
+if (wbCopyBtn) wbCopyBtn.addEventListener('click', () => copyTextWithFeedback(wbCopyBtn, getPreviewContent(visibleFile())));
 
 const previewCopyBtn = document.getElementById('wb-preview-copy');
 if (previewCopyBtn) previewCopyBtn.addEventListener('click', () => copyTextWithFeedback(previewCopyBtn, getPreviewContent(activePreviewFile)));
 
 const wbDownloadBtn = document.getElementById('wb-download-btn');
-if (wbDownloadBtn) wbDownloadBtn.addEventListener('click', () => triggerDownload('GUARDS.md', guardsSource));
+if (wbDownloadBtn) wbDownloadBtn.addEventListener('click', () => triggerDownload(fileNames[visibleFile()], getPreviewContent(visibleFile())));
 
 const wbDownloadActiveBtn = document.getElementById('wb-download-active-btn');
 if (wbDownloadActiveBtn) {
   wbDownloadActiveBtn.addEventListener('click', () => {
-    const name = activeSourceFile === 'byog' ? 'custom-detectors.json' : (activeSourceFile === 'agents' ? 'AGENTS.md' : 'GUARDS.md');
+    const name = fileNames[activeSourceFile];
     triggerDownload(name, getPreviewContent(activeSourceFile));
   });
 }
@@ -816,123 +660,143 @@ const wbResetBtn = document.getElementById('wb-reset-btn');
 if (wbResetBtn) {
   wbResetBtn.addEventListener('click', () => {
     activeTemplateId = defaultTpl.id;
-    guardsSource = defaultTpl.guardsMd;
+    guardsSource = withoutUsualSettings(defaultTpl.guardsMd);
     agentsSource = defaultTpl.agentsMd;
     byogSource = defaultTpl.customDetectorsJson;
+    claudeSource = undefined;
+    showFile('guards');
     if (sourceTextarea) sourceTextarea.value = getPreviewContent(activeSourceFile);
+    window.history.replaceState(null, '', window.location.pathname); // the link to the file before is over
     refreshAll(true);
   });
 }
 
 const wbShareBtn = document.getElementById('wb-share-btn');
-if (wbShareBtn) {
-  wbShareBtn.addEventListener('click', async () => {
-    const orig = wbShareBtn.textContent;
-    const exceedsFieldCap =
-      guardsSource.length > 16384 || agentsSource.length > 16384 || byogSource.length > 16384;
-    const statePayload = JSON.stringify({
-      g: guardsSource,
-      a: agentsSource,
-      b: byogSource,
-    });
-    const utf8Bytes = new TextEncoder().encode(statePayload).byteLength;
-    const encodedState = !exceedsFieldCap && statePayload.length <= 24576 && utf8Bytes <= 24576
-      ? encodeBase64Url(statePayload)
-      : '';
-    if (
-      exceedsFieldCap
-      || statePayload.length > 24576
-      || utf8Bytes > 24576
-      || encodedState.length > 32768
-    ) {
-      wbShareBtn.textContent = exceedsFieldCap ? 'Too large (>16KB/file)' : 'Too large (>24KB)';
-      window.setTimeout(() => { wbShareBtn.textContent = orig; }, 2200);
-      return;
-    }
-    const parsedPolicy = parseEditableGuardsPolicy(guardsSource);
-    const byogParsed = validateCustomDetectorsConfig(byogSource);
-    const policyDeclaredDenylist = new Set(parsedPolicy.ok ? parsedPolicy.policy.denylist : []);
-    const byogDetectors = byogParsed.ok ? byogParsed.detectors : [];
-    const byogDetectorIds = new Set(byogDetectors.map((d) => d.id));
-    const byogDeclaredSamples = new Set();
-    if (byogParsed.ok) {
-      try {
-        const rawByog = JSON.parse(byogSource);
-        if (rawByog && Array.isArray(rawByog.detectors)) {
-          for (const d of rawByog.detectors) {
-            if (!d || typeof d !== 'object') continue;
-            if (typeof d.literal === 'string' && d.literal) byogDeclaredSamples.add(d.literal);
-            if (typeof d.prefix === 'string' && d.prefix) byogDeclaredSamples.add(d.prefix);
-            for (const list of [d.must_match, d.must_not_match]) {
-              if (!Array.isArray(list)) continue;
-              for (const s of list) {
-                if (typeof s === 'string' && s) {
-                  byogDeclaredSamples.add(s);
-                  for (const m of scanCustomDetectors(s, byogDetectors)) {
-                    if (m.value) byogDeclaredSamples.add(m.value);
-                  }
+const share = document.getElementById('wb-share');
+const choices = document.getElementById('wb-share-choices');
+const shareError = document.getElementById('wb-share-error');
+const extras = new Map();
+let mainFile;
+
+wbShareBtn.addEventListener('click', () => {
+  mainFile = visibleFile();
+  document.getElementById('wb-share-file').textContent = fileNames[mainFile];
+  shareError.hidden = true;
+  choices.replaceChildren();
+  extras.clear();
+  for (const [file, name] of Object.entries(fileNames)) {
+    if (file === mainFile || getPreviewContent(file) === undefined) continue;
+    const label = document.createElement('label');
+    label.className = 'wb-check-row';
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.checked = false;
+    label.append(box, 'Also put in: ' + name);
+    choices.appendChild(label);
+    extras.set(file, box);
+  }
+  share.showModal();
+});
+document.getElementById('wb-share-cancel').addEventListener('click', () => share.close());
+
+// Check just the files going into the link, using the current policy and patterns.
+function containsSecret(files) {
+  const parsedPolicy = parseEditableGuardsPolicy(guardsSource);
+  const byogParsed = validateCustomDetectorsConfig(byogSource);
+  const policyDeclaredDenylist = new Set(parsedPolicy.ok ? parsedPolicy.policy.denylist : []);
+  const byogDetectors = byogParsed.ok ? byogParsed.detectors : [];
+  const byogDetectorIds = new Set(byogDetectors.map((d) => d.id));
+  const byogDeclaredSamples = new Set();
+  if (byogParsed.ok) {
+    try {
+      const rawByog = JSON.parse(byogSource);
+      if (rawByog && Array.isArray(rawByog.detectors)) {
+        for (const d of rawByog.detectors) {
+          if (!d || typeof d !== 'object') continue;
+          if (typeof d.literal === 'string' && d.literal) byogDeclaredSamples.add(d.literal);
+          if (typeof d.prefix === 'string' && d.prefix) byogDeclaredSamples.add(d.prefix);
+          for (const list of [d.must_match, d.must_not_match]) {
+            if (!Array.isArray(list)) continue;
+            for (const s of list) {
+              if (typeof s === 'string' && s) {
+                byogDeclaredSamples.add(s);
+                for (const m of scanCustomDetectors(s, byogDetectors)) {
+                  if (m.value) byogDeclaredSamples.add(m.value);
                 }
               }
             }
           }
         }
-      } catch {
-        // Malformed BYOG JSON receives no sample exemptions.
       }
+    } catch {
+      // Only allow samples we could read.
     }
+  }
 
-    const builtinHits = [
-      ...scanDeterministic(guardsSource, { presets: ['secrets'] }),
-      ...scanDeterministic(agentsSource, { presets: ['secrets'] }),
-      ...scanDeterministic(byogSource, { presets: ['secrets'] }),
-    ].filter((h) => h.isSecret);
+  const builtinHits = Object.values(files).some(text =>
+    scanDeterministic(text, { presets: ['secrets'] }).some(hit => hit.isSecret));
 
-    const shareScanOpts = {
-      presets: ['secrets'],
-      denylist: parsedPolicy.ok ? parsedPolicy.policy.denylist : [],
-      customDetectors: byogDetectors,
-    };
-    const isBuiltinHit = (h) => !byogDetectorIds.has(h.category) && h.category !== 'CUSTOM_DENYLIST';
+  const shareScanOpts = {
+    presets: ['secrets'],
+    denylist: parsedPolicy.ok ? parsedPolicy.policy.denylist : [],
+    customDetectors: byogDetectors,
+  };
+  const isBuiltinHit = (h) => !byogDetectorIds.has(h.category) && h.category !== 'CUSTOM_DENYLIST';
 
-    const guardsBlockingHits = scanDeterministic(guardsSource, shareScanOpts).filter((h) => {
-      if (!h.isSecret) return false;
-      if (isBuiltinHit(h)) return true;
-      if (h.category === 'CUSTOM_DENYLIST' && policyDeclaredDenylist.has(h.value)) return false;
-      if (byogDetectorIds.has(h.category) && byogDeclaredSamples.has(h.value)) return false;
-      return true;
-    });
-    const agentsBlockingHits = scanDeterministic(agentsSource, shareScanOpts).filter((h) => h.isSecret);
-    const byogBlockingHits = scanDeterministic(byogSource, shareScanOpts).filter((h) => {
-      if (!h.isSecret) return false;
-      if (isBuiltinHit(h)) return true;
-      if (byogDetectorIds.has(h.category) && byogDeclaredSamples.has(h.value)) return false;
-      if (
-        h.category === 'CUSTOM_DENYLIST'
-        && byogDeclaredSamples.has(h.value)
-        && byogDetectors.some(
-          (d) => (d.kind === 'prefix' && h.value.startsWith(d.prefix)) || (d.kind === 'literal' && h.value === d.literal),
-        )
-      ) {
-        return false;
-      }
-      return true;
-    });
-
-    if (
-      builtinHits.length > 0
-      || guardsBlockingHits.length > 0
-      || agentsBlockingHits.length > 0
-      || byogBlockingHits.length > 0
-    ) {
-      wbShareBtn.textContent = 'Blocked (secret in YAML)';
-      window.setTimeout(() => { wbShareBtn.textContent = orig; }, 2200);
-      return;
-    }
-    const shareUrl = `${window.location.origin}/editor/#state=${encodedState}`;
-    window.history.replaceState(null, '', `#state=${encodedState}`);
-    await copyTextWithFeedback(wbShareBtn, shareUrl);
+  const guardsBlockingHits = scanDeterministic(files.g || '', shareScanOpts).filter((h) => {
+    if (!h.isSecret) return false;
+    if (isBuiltinHit(h)) return true;
+    if (h.category === 'CUSTOM_DENYLIST' && policyDeclaredDenylist.has(h.value)) return false;
+    if (byogDetectorIds.has(h.category) && byogDeclaredSamples.has(h.value)) return false;
+    return true;
   });
+  const instructions = [files.a, files.c].some(text =>
+    text && scanDeterministic(text, shareScanOpts).some(hit => hit.isSecret));
+  const byogBlockingHits = scanDeterministic(files.b || '', shareScanOpts).filter((h) => {
+    if (!h.isSecret) return false;
+    if (isBuiltinHit(h)) return true;
+    if (byogDetectorIds.has(h.category) && byogDeclaredSamples.has(h.value)) return false;
+    if (
+      h.category === 'CUSTOM_DENYLIST'
+      && byogDeclaredSamples.has(h.value)
+      && byogDetectors.some(
+        (d) => (d.kind === 'prefix' && h.value.startsWith(d.prefix)) || (d.kind === 'literal' && h.value === d.literal),
+      )
+    ) {
+      return false;
+    }
+    return true;
+  });
+
+  return builtinHits || instructions || guardsBlockingHits.length > 0 || byogBlockingHits.length > 0;
 }
 
-switchTab(activeTab, false);
+document.getElementById('wb-share-copy').addEventListener('click', async () => {
+  const files = { [fileKeys[mainFile]]: getPreviewContent(mainFile) };
+  for (const [file, box] of extras) {
+    if (box.checked) files[fileKeys[file]] = getPreviewContent(file);
+  }
+  const text = JSON.stringify(files);
+  if (Object.values(files).some(value => value.length > 16384) || new TextEncoder().encode(text).length > 24576) {
+    shareError.textContent = 'Too long for a link. Choose fewer files or download the file.';
+  } else if (containsSecret(files)) {
+    shareError.textContent = 'There is a secret in the selected text. Remove it before sharing.';
+  } else {
+    const hash = '#state=' + encodeBase64Url(text);
+    try {
+      await navigator.clipboard.writeText(window.location.origin + '/editor/' + hash);
+      window.history.replaceState(null, '', hash);
+      share.close();
+      wbShareBtn.textContent = 'Copied';
+      window.setTimeout(() => { wbShareBtn.textContent = 'Share'; }, 1600);
+      return;
+    } catch {
+      shareError.textContent = 'Could not copy the link. Allow clipboard access and try again.';
+    }
+  }
+  shareError.hidden = false;
+});
+
+showFile(activeSourceFile);
+switchTab(activeTab);
 refreshAll(true);

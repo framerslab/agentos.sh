@@ -46,7 +46,7 @@ const GO_VANITY_HTML = `<!doctype html>
 
 const MCP_INFO_JSON = {
   name: 'guards-md-remote',
-  version: '1.3.2',
+  version: '1.3.3',
   transport: 'streamable-http',
   endpoint: 'https://mcp.guards.md/mcp',
   spec: 'https://www.guards.md/spec/',
@@ -460,7 +460,7 @@ async function handleMcpJsonRpcItem(msg, env, origin) {
       result: {
         protocolVersion: requested,
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: 'guards-md-remote', version: '1.3.2' },
+        serverInfo: { name: 'guards-md-remote', version: '1.3.3' },
       },
     };
   }
@@ -730,6 +730,10 @@ export default {
     }
 
     if (url.pathname === '/api/event') {
+      // Visits are counted on guards.md only. A copy that somebody hosts on their own address sends nothing to us.
+      if (url.hostname !== 'guards.md' && !url.hostname.endsWith('.guards.md')) {
+        return new Response(null, { status: 204 });
+      }
       if (request.method === 'POST') {
         return handlePlausibleEvent(request, env);
       }

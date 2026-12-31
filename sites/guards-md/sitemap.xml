@@ -2,50 +2,66 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://www.guards.md/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
-    <loc>https://www.guards.md/editor/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <loc>https://www.guards.md/agents/</loc>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
-    <loc>https://www.guards.md/self-host/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <loc>https://www.guards.md/tests/</loc>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://www.guards.md/spec/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://www.guards.md/editor/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://www.guards.md/packages/</loc>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://www.guards.md/faq/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://www.guards.md/redaction/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://www.guards.md/self-host/</loc>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://www.guards.md/about/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://www.guards.md/blog/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://www.guards.md/blog/guards-md-vs-agents-md-vs-llms-txt/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://www.guards.md/blog/why-passwords-redact-one-way-session-vaults/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://www.guards.md/contact/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://www.guards.md/privacy/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://www.guards.md/terms/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
   </url>
 </urlset>

@@ -3,17 +3,19 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Why GUARDS.md keeps passwords out of session vaults | GUARDS.md</title>
-  <meta name="description" content="Why PASSWORD, API keys, and database URIs belong to the one-way secrets preset in GUARDS.md 1.0 while structured PII such as EMAIL can use host-managed per-session vault handles." />
+  <title>Why a password is never given back, and an email address can be</title>
+  <meta name="description" content="A support assistant needs a customer&#x27;s email address for a lookup, but never a password from a log. How GUARDS.md treats the two differently, with an example." />
   <link rel="canonical" href="https://www.guards.md/blog/why-passwords-redact-one-way-session-vaults/" />
   <link rel="alternate" hreflang="en" href="https://www.guards.md/blog/why-passwords-redact-one-way-session-vaults/" />
   <link rel="alternate" hreflang="x-default" href="https://www.guards.md/blog/why-passwords-redact-one-way-session-vaults/" />
+  <link rel="preload" href="/fonts/atkinson-hyperlegible-next.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/atkinson-hyperlegible-mono.woff2" as="font" type="font/woff2" crossorigin />
   <meta name="theme-color" content="#050706" />
-  <meta property="og:title" content="Why GUARDS.md keeps passwords out of session vaults" />
-  <meta property="og:description" content="Why PASSWORD, API keys, and database URIs belong to the one-way secrets preset in GUARDS.md 1.0 while structured PII such as EMAIL can use host-managed per-session vault handles." />
-  <meta name="twitter:title" content="Why GUARDS.md keeps passwords out of session vaults" />
-  <meta name="twitter:description" content="Why PASSWORD, API keys, and database URIs belong to the one-way secrets preset in GUARDS.md 1.0 while structured PII such as EMAIL can use host-managed per-session vault handles." />
-  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Why a password is never given back, and an email address can be" />
+  <meta property="og:description" content="A support assistant needs a customer&#x27;s email address for a lookup, but never a password from a log. How GUARDS.md treats the two differently, with an example." />
+  <meta name="twitter:title" content="Why a password is never given back, and an email address can be" />
+  <meta name="twitter:description" content="A support assistant needs a customer&#x27;s email address for a lookup, but never a password from a log. How GUARDS.md treats the two differently, with an example." />
+  <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.guards.md/blog/why-passwords-redact-one-way-session-vaults/" />
   <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
   <link rel="icon" href="/favicon.ico" sizes="48x48" />
@@ -22,11 +24,11 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/site.webmanifest" />
   <meta property="og:site_name" content="GUARDS.md" />
-  <meta property="og:image" content="https://www.guards.md/og-image.png?v=20261229c" />
+  <meta property="og:image" content="https://www.guards.md/og-image.png?v=20261231b" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:image" content="https://www.guards.md/og-image.png?v=20261229c" />
+  <meta name="twitter:image" content="https://www.guards.md/og-image.png?v=20261231b" />
   <script src="/theme-init.js?v=20261230g"></script>
   <link rel="stylesheet" href="/styles.css?v=20261230g" />
   <script type="application/ld+json">
@@ -35,27 +37,44 @@
     "@graph": [
       {
         "@type": "TechArticle",
-        "@id": "https://www.guards.md/blog/why-passwords-redact-one-way-session-vaults/#article",
-        "headline": "Why GUARDS.md keeps passwords out of session vaults",
-        "description": "Why PASSWORD, API keys, and database URIs belong to the one-way secrets preset in GUARDS.md 1.0 while structured PII such as EMAIL can use host-managed per-session vault handles.",
-        "datePublished": "2026-12-30",
-        "dateModified": "2026-12-30",
+        "name": "Why a password is never given back, and an email address can be",
         "url": "https://www.guards.md/blog/why-passwords-redact-one-way-session-vaults/",
-        "image": "https://www.guards.md/og-image.png?v=20261229c",
+        "description": "A support assistant needs a customer's email address for a lookup, but never a password from a log. How GUARDS.md treats the two differently, with an example.",
+        "isPartOf": {
+          "@type": "WebSite",
+          "name": "GUARDS.md",
+          "url": "https://www.guards.md/"
+        },
+        "headline": "Why a password is never given back, and an email address can be",
+        "datePublished": "2026-12-30",
+        "dateModified": "2026-12-31",
         "author": {
           "@type": "Organization",
-          "@id": "https://frame.dev/#organization",
           "name": "Framers Lab, Inc.",
           "url": "https://frame.dev"
         },
-        "publisher": { "@id": "https://frame.dev/#organization" }
+        "publisher": {
+          "@type": "Organization",
+          "name": "Framers Lab, Inc.",
+          "url": "https://frame.dev"
+        },
+        "image": "https://www.guards.md/og-image.png"
       },
       {
         "@type": "BreadcrumbList",
         "itemListElement": [
-          { "@type": "ListItem", "position": 1, "name": "GUARDS.md", "item": "https://www.guards.md/" },
-          { "@type": "ListItem", "position": 2, "name": "Engineering notes", "item": "https://www.guards.md/blog/" },
-          { "@type": "ListItem", "position": 3, "name": "One-way PASSWORD redaction in session vaults", "item": "https://www.guards.md/blog/why-passwords-redact-one-way-session-vaults/" }
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "GUARDS.md",
+            "item": "https://www.guards.md/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Why a password is never given back, and an email address can be",
+            "item": "https://www.guards.md/blog/why-passwords-redact-one-way-session-vaults/"
+          }
         ]
       }
     ]
@@ -71,22 +90,14 @@
         </svg>
         <span class="wordmark-text">GUARDS.md</span>
       </a>
-      <div class="header-rail" data-header-carousel>
-        <button type="button" class="nav-arrow" data-header-prev aria-label="Scroll navigation left">‹</button>
-        <div class="header-scroll" data-header-strip>
-          <nav class="nav-links" aria-label="Primary navigation">
-            <a href="/#hooks">Hooks</a>
-            <a href="/spec/">Spec</a>
-            <a href="/editor/">Editor</a>
-            <a href="/#evals">Evals</a>
-            <a href="/self-host/">Self-Host</a>
-            <a href="/#catalog">Catalog</a>
-            <a href="/faq/">FAQ</a>
-            <a href="/about/">About</a>
-          </nav>
-        </div>
-        <button type="button" class="nav-arrow" data-header-next aria-label="Scroll navigation right">›</button>
-      </div>
+      <nav class="nav-links" aria-label="Main">
+        <a href="/agents/">Agents</a>
+        <a href="/tests/">Tests</a>
+        <a href="/spec/">Spec</a>
+        <a href="/editor/">Editor</a>
+        <a href="/packages/">Packages</a>
+        <a href="/faq/">FAQ</a>
+      </nav>
       <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to light theme" title="Switch to light theme">
         <svg class="theme-glyph" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true" focusable="false">
           <g class="sun-rays" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
@@ -96,188 +107,132 @@
           <path class="crescent" d="M8.71 4.71A8 8 0 1 0 19.29 15.29 8 8 0 0 1 8.71 4.71Z"/>
         </svg>
       </button>
-      <a class="github-cta" href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer" aria-label="framerslab/guards.md on GitHub">
+      <a class="github-cta" href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer" aria-label="GUARDS.md on GitHub">
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">
           <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
         </svg>
         <span>GitHub</span>
       </a>
+      <button type="button" class="menu-button" popovertarget="site-menu" aria-label="Menu">
+        <span class="menu-bars" aria-hidden="true"></span>
+      </button>
+    </div>
+    <div id="site-menu" class="site-menu" popover>
+      <div class="wrap menu-inner">
+        <nav class="menu-main" aria-label="Menu">
+          <a href="/agents/"><span class="menu-name">Agents</span> <span class="menu-line">Which ones it works in, and what each one needs</span></a>
+          <a href="/tests/"><span class="menu-name">Tests</span> <span class="menu-line">What we run, and what came out</span></a>
+          <a href="/spec/"><span class="menu-name">Spec</span> <span class="menu-line">The file format, line by line</span></a>
+          <a href="/editor/"><span class="menu-name">Editor</span> <span class="menu-line">Write and check a file in your browser</span></a>
+          <a href="/packages/"><span class="menu-name">Packages</span> <span class="menu-line">npm, Python, Go, Rust, Java and more</span></a>
+          <a href="/faq/"><span class="menu-name">FAQ</span> <span class="menu-line">Short answers to the usual questions</span></a>
+        </nav>
+        <nav class="menu-more" aria-label="More pages">
+          <a href="/redaction/">Secrets in streamed replies</a>
+          <a href="/self-host/">Run it yourself</a>
+          <a href="/blog/" aria-current="page">Engineering notes</a>
+          <a href="/about/">About</a>
+          <a href="/contact/">Contact</a>
+        </nav>
+        <a class="menu-github" href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">
+            <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+          </svg>
+          <span>View the code on GitHub</span>
+        </a>
+      </div>
     </div>
   </header>
 
   <main>
     <article>
-      <section class="doc-section">
-        <div class="wrap">
-          <p class="breadcrumb"><a href="/">GUARDS.md</a> / <a href="/blog/">Engineering notes</a> / Session vaults</p>
-          <p class="blog-meta">2026-12-30 · Framers Lab Engineering</p>
-          <h1>Why GUARDS.md keeps passwords out of session vaults</h1>
-          <div class="blog-install-bar">
-            <strong>Maintainers can choose one setup command (it may download a package):</strong>
-            <code>npm create guards</code> · <code>uvx guards-md init</code> · <code>go run guards.md/cmd/guards-md@latest init</code>
+    <section class="doc-section page-intro">
+      <div class="wrap">
+        <p class="breadcrumb"><a href="/blog/">Engineering notes</a> · <time datetime="2026-12-30">30 December 2026</time></p>
+        <h1>Why a password is never given back, and an email address can be</h1>
+        <p class="prose">This note is for people who build an assistant with our library. When it takes personal data out of a text, an app can keep the original and put it back for one tool. For passwords and keys the format forbids that. Here is why, with one support ticket.</p>
+      </div>
+    </section>
+
+    <section id="ticket" class="doc-section" aria-labelledby="ticket-title">
+      <div class="wrap">
+        <h2 id="ticket-title">One ticket with two kinds of data</h2>
+        <p>A customer writes that an import has failed. The ticket holds their email address and a piece of a log, and the log has a line that begins with <code>DB_PASSWORD=</code>.</p>
+        <p>To find the customer, the assistant needs the email address. It never needs the password. Nobody who wrote the ticket meant to send it.</p>
+      </div>
+    </section>
+    <section id="steps" class="doc-section" aria-labelledby="steps-title">
+      <div class="wrap">
+        <h2 id="steps-title">What the app does with it</h2>
+        <ol class="plain-list">
+          <li>The app takes both out before the model sees the text. The email address becomes <code>[EMAIL_a7f2_1]</code>, and the app remembers which address that stands for. The password becomes <code>[PASSWORD_REDACTED]</code>, and the app remembers nothing.</li>
+          <li>The model asks for the customer with that stand-in: <code>lookup_customer("[EMAIL_a7f2_1]")</code>.</li>
+          <li>The app sees that this tool may have an email address in this place. It puts the real one in, for this one call.</li>
+          <li>The answer to the user goes through the same filter again.</li>
+          <li>What is saved for later says only <code>[EMAIL]</code>.</li>
+        </ol>
+      </div>
+    </section>
+    <section id="why" class="doc-section" aria-labelledby="why-title">
+      <div class="wrap">
+        <h2 id="why-title">Why the password is different</h2>
+        <p>Everything an app remembers can be asked for. If the password had a stand-in too, a text that somebody hides in a web page could get the model to hand that stand-in to a tool. The safest answer is that there is nothing to hand over.</p>
+        <p>So the format has two groups. Keys, tokens and passwords, 19 kinds of them, are always taken out for good. Email addresses, phone numbers, card numbers and other personal data can have a stand-in, but only if you name the tool and the field that may get the real one.</p>
+      </div>
+    </section>
+    <section id="settings" class="doc-section" aria-labelledby="settings-title">
+      <div class="wrap">
+        <h2 id="settings-title">The settings for this</h2>
+        <div class="code-frame">
+          <div class="code-head">
+            <span>GUARDS.md</span>
+            <button type="button" class="bar-btn" data-copy-target="#ar-vault">Copy</button>
           </div>
-          <p class="prose">
-            <a href="/spec/#detectors">Section 6 of GUARDS.md 1.0</a> lists
-            <code>PASSWORD</code> and <code>ENV_SECRET_ASSIGNMENT</code>
-            among the 19 secret detectors. A host can restore a customer's
-            email for an approved lookup. Storing a password the same way
-            would let a tool recover a credential. For that reason, the host
-            must never store a detected secret in the session vault.
-          </p>
-        </div>
-      </section>
-
-      <section class="doc-section">
-        <div class="wrap">
-          <h2>A support ticket with an email address and a database password</h2>
-          <p class="prose">
-            An operator asks a support assistant to check a failed import in
-            the CRM. The ticket includes the customer's email address and a
-            worker log with a <code>DB_PASSWORD</code> assignment that matches
-            the password detector.
-          </p>
-          <p class="prose">
-            The operator wants the CRM to receive the email address while the
-            model sees only a session handle. The host should redact the
-            password before it sends the log to the model.
-          </p>
-        </div>
-      </section>
-
-      <section class="doc-section">
-        <div class="wrap">
-          <h2>Policy configuration with session vaulting</h2>
-          <p class="prose">
-            This policy enables the <code>secrets</code> and <code>pii</code>
-            presets. A host that implements the
-            <a href="/spec/#vault">Section 8 session vault</a> (such as
-            <code>@framers/agentos</code>) may restore
-            the email only for the <code>email</code> argument of
-            <code>lookup_customer</code>. The host must keep passwords out
-            of the vault. The standalone <code>guards-sdk</code> package parses
-            these settings while performing one-pass redaction; your host
-            application supplies the reversible vault store.
-          </p>
-          <div class="code-frame">
-            <div class="code-head">
-              <span>GUARDS.md policy for a support agent with allowlisted email lookup</span>
-              <button type="button" class="bar-btn" data-copy-target="#note2-policy">Copy</button>
-            </div>
-            <pre id="note2-policy" class="code-body" tabindex="0"><code>---
+          <pre id="ar-vault" class="code-body" tabindex="0" aria-label="GUARDS.md">---
 guards_spec: "1.0"
 mode: enforce
-boundaries:
-  input: redact
-  tool_call: block_secrets
-  tool_output: redact
-  stream_output: redact
-  memory_write: redact
 pii_redaction:
   presets: [secrets, pii]
-  code_diff_immunity: true
-  holdback_chars: 256
   vault_enabled: true
   vault_allow_tools:
-    lookup_customer: ["email"]
----</code></pre>
-          </div>
+    lookup_customer: ["email"]   # this tool may get the real email address
+  deny_paths:
+    - "**/.env"
+---</pre>
         </div>
-      </section>
-
-      <section class="doc-section">
-        <div class="wrap">
-          <h2>How the host handles the support request</h2>
-          <p class="prose">
-            With this policy, standalone <code>guards-sdk</code> returns
-            <code>[EMAIL]</code> and <code>[PASSWORD_REDACTED]</code>
-            from <code>guardInput()</code> for the two matches.
-            The example below shows a host implementing a Section 8 session vault
-            with <code>a7f2</code> as the random per-session nonce:
-          </p>
-          <div class="code-frame">
-            <div class="code-head">
-              <span>Example with a host-managed session vault</span>
-              <button type="button" class="bar-btn" data-copy-target="#note2-trace">Copy example</button>
-            </div>
-            <pre id="note2-trace" class="code-body" tabindex="0"><code>1. Input
-The operator supplies an email address and a DB_PASSWORD assignment.
-The host stores only the email in the session vault.
-The model receives "Check the import for [EMAIL_a7f2_1]. The log contains DB_PASSWORD=[PASSWORD_REDACTED] during sync."
-
-2. Tool call
-The model requests lookup_customer with {"email":"[EMAIL_a7f2_1]"}.
-The host checks the tool, argument key, and session handle before restoring the email for this call.
-The host checks the arguments for secrets before execution.
-
-3. Tool output
-The host checks the result before returning it to the model.
-{"status":"Import failed during authentication"}
-
-4. Streamed reply after scanning
-"Import failed for [EMAIL_a7f2_1] during authentication."
-
-5. Reply saved to memory
-"Import failed for [EMAIL] during authentication."</code></pre>
-          </div>
-          <p class="prose">
-            With <code>block_secrets</code>, the host blocks detected secrets
-            even in <code>lookup_customer.email</code>. A bare password may
-            lack the assignment context the detector needs, so validate the email
-            argument format separately. A host with a vault must escape text that
-            looks like a handle in user input and tool results before scanning.
-            Before saving the turn, it replaces session handles with unindexed
-            tags such as <code>[EMAIL]</code> and keeps secrets redacted.
-          </p>
-          <p class="prose">
-            In the JavaScript SDK, <code>PASSWORD</code> checks the key,
-            operator, and value of an assignment. The value must be 8 to 256
-            characters long and pass additional checks. The detector skips
-            <code>password = "YOUR_PASSWORD"</code> and references such as
-            <code>password = "op://prod/db/password"</code>.
-            It ignores the shell variable <code>PWD</code> and comparisons
-            such as <code>password === confirmPassword</code>.
-            These checks apply even when <code>code_diff_immunity</code> is off.
-          </p>
-          <div class="action-bar">
-            <a class="plain-btn is-solid" href="/spec/#detector-PASSWORD">Inspect PASSWORD in Section 6</a>
-            <a class="plain-btn" href="/editor/#validate">Test split-stream redaction</a>
-            <a class="plain-btn" href="/blog/guards-md-vs-agents-md-vs-llms-txt/">Previous note: GUARDS.md vs AGENTS.md &amp; llms.txt</a>
-          </div>
-        </div>
-      </section>
+        <p>The library <code class="nb">guards-sdk</code> takes the values out. Remembering the originals is up to your app. <a href="https://agentos.sh" target="_blank" rel="noopener noreferrer">AgentOS</a> has that part built in.</p>
+        <p>A password that somebody simply writes in a sentence, without <code>PASSWORD=</code> or something like it in front, is not recognised. <a href="/redaction/#limits">What else it does not find</a></p>
+      </div>
+    </section>
     </article>
   </main>
 
   <footer class="site-footer">
     <div class="wrap footer-rows">
-      <nav class="footer-links" aria-label="Specification files and references">
-        <a href="/">GUARDS.md overview</a>
+      <nav class="footer-links" aria-label="The format and the tools">
+        <a href="/">Overview</a>
+        <a href="/agents/">Agents</a>
+        <a href="/tests/">Tests</a>
         <a href="/spec/">Spec</a>
         <a href="/editor/">Editor</a>
-        <a href="/self-host/">Self-Host</a>
-        <a href="/GUARDS.md">Raw policy file</a>
-        <a href="/AGENTS.md">AGENTS.md</a>
+        <a href="/packages/">Packages</a>
+        <a href="/redaction/">Secrets in streamed replies</a>
+        <a href="/self-host/">Run it yourself</a>
+        <a href="/GUARDS.md">Example file</a>
         <a href="/schemas/guards-md-v1.schema.json">Schema</a>
-        <a href="/schemas/custom-detectors-v1.schema.json">BYOG Schema</a>
-        <a href="/catalog.json">catalog.json</a>
-        <a href="/openapi.json">openapi.json</a>
         <a href="/llms.txt">llms.txt</a>
-        <a href="https://www.npmjs.com/package/guards-md" target="_blank" rel="noopener noreferrer">npm</a>
-        <a href="https://pypi.org/project/guards-md/" target="_blank" rel="noopener noreferrer">PyPI</a>
-        <a href="https://pkg.go.dev/guards.md" target="_blank" rel="noopener noreferrer">pkg.go.dev</a>
         <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">GitHub</a>
       </nav>
-      <nav class="footer-links" aria-label="Governance and resources">
-        <a href="/blog/">Engineering notes</a>
-        <a href="https://agentos.sh/blog/" target="_blank" rel="noopener noreferrer">AgentOS Research</a>
+      <nav class="footer-links" aria-label="About the project">
         <a href="/faq/">FAQ</a>
+        <a href="/blog/" aria-current="page">Engineering notes</a>
         <a href="/about/">About</a>
         <a href="/contact/">Contact</a>
         <a href="/privacy/">Privacy</a>
         <a href="/terms/">Terms</a>
       </nav>
       <p class="footer-meta">
-        GUARDS.md 1.0 · Apache-2.0 · Maintained by <a href="https://frame.dev" target="_blank" rel="noopener noreferrer">Framers Lab, Inc.</a>
+        An open format under Apache-2.0, made by <a href="https://frame.dev" target="_blank" rel="noopener noreferrer">Framers Lab</a> in Los Angeles.
       </p>
     </div>
   </footer>
