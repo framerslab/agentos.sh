@@ -268,7 +268,7 @@ The [`IProvider` interface](https://github.com/framerslab/agentos/blob/master/sr
 
 ### Where does AgentOS lose to a competitor?
 
-In the October 2026 comparison, LangGraph gives Python teams mature LangChain integrations. Mastra Cloud offers a hosted control plane and a UI where non-engineers can build flows. The OpenAI Agents SDK keeps a simple wrapper around the OpenAI Responses API short. On long-chat recall, Mastra publishes 94.87% on LongMemEval-S for Observational Memory with `gpt-5-mini` (alongside `agentmemory` at 96.2% on Claude Opus 4.6, Mem0 at 94.4% cloud, and Supermemory at 94.0%), while our best run scored 87.8% with `gpt-6.3-astra` and a reranker.
+In the October 2026 comparison, LangGraph gives Python teams mature LangChain integrations. Mastra Cloud offers a hosted control plane and a UI where non-engineers can build flows. The OpenAI Agents SDK keeps a simple wrapper around the OpenAI Responses API short. On long-chat recall, Mastra publishes 94.87% on LongMemEval-S for Observational Memory with `gpt-5-mini` (alongside `JordanMcCann/agentmemory` at 96.2% on Claude Opus 4.6, Mem0 at 94.4% cloud, and Supermemory at 94.0%), while our best run scored 87.8% with `gpt-6.3-astra` and a reranker.
 
 In our own matched-harness evaluations ([`framerslab/agentos-bench`](https://github.com/framerslab/agentos-bench)), here is how the four open memory libraries split across our two factual-recall slices:
 

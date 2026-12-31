@@ -29,14 +29,14 @@ interface BenchmarkRow {
 
 const LONGMEMEVAL_S_ROWS: BenchmarkRow[] = [
   {
-    system: 'agentmemory (Claude Opus 4.6 reader, self-reported)',
+    system: 'JordanMcCann/agentmemory (Claude Opus 4.6 reader, self-reported)',
     accuracy: '96.2%',
     ci: 'not published',
     costPerCorrect: 'not published',
     p50Latency: 'not published',
     source: {
       label: 'GitHub',
-      href: PEER_PROJECT_URLS.agentmemory,
+      href: PEER_PROJECT_URLS.agentmemoryJordanMcCann,
     },
   },
   {
@@ -70,6 +70,17 @@ const LONGMEMEVAL_S_ROWS: BenchmarkRow[] = [
     source: {
       label: 'mastra.ai',
       href: 'https://mastra.ai/research/observational-memory',
+    },
+  },
+  {
+    system: 'rohitg00/agentmemory (Claude Sonnet 5.5 reader, 463/500, self-reported; its report marks the run as not comparable)',
+    accuracy: '92.6%',
+    ci: 'not published',
+    costPerCorrect: 'not published',
+    p50Latency: 'not published',
+    source: {
+      label: 'JSON report',
+      href: PEER_PROJECT_URLS.agentmemoryRohitg00,
     },
   },
   {
