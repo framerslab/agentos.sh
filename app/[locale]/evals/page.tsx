@@ -23,6 +23,7 @@ import { PAGE_CONTAINER_CLASS } from '@/components/layout/PageShell';
 import { HomeBottomInstallRow } from '@/components/sections/HomeBottomInstallRow';
 import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip';
 import { EvalsSuiteTabs } from '@/components/evals/EvalsSuiteTabs';
+import { SystemName } from '@/components/evals/SystemName';
 import { ThemedBlogVisual } from '@/components/ui/ThemedBlogVisual';
 import { PUBLISHED_LONGMEMEVAL_S_SCORES } from '@/lib/data/benchmarks';
 
@@ -1727,7 +1728,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                         className={entry.isAgentos ? 'bg-[var(--color-background-tertiary)]/50' : undefined}
                       >
                         <th scope="row" className="px-4 py-3 font-semibold text-[var(--color-text-primary)]">
-                          {entry.system}
+                          <SystemName name={entry.system} />
                         </th>
                         <td className="px-4 py-3 font-mono font-semibold text-[var(--color-text-primary)] tabular-nums">
                           {entry.accuracyLabel}
