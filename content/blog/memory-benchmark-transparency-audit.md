@@ -85,7 +85,7 @@ You can inspect the code in [Graphiti](https://github.com/getzep/graphiti) and t
 
 We left the MemPalace result out of the comparison. [HackerNoon’s account](https://hackernoon.com/resident-evil-star-milla-jovovich-shipped-an-ai-memory-system-devs-shredded-its-benchmarks) describes problems with the evaluator.
 
-We also took one 96.2% out of our tables. [JordanMcCann/agentmemory](https://github.com/JordanMcCann/agentmemory) ran it on LongMemEval's oracle file, which only holds the sessions with the answer, so it doesn't compare with LongMemEval-S scores.
+We also took one 96.2% out of our tables. It was listed for a project called agentmemory, a different one from rohitg00/agentmemory, which we still list. It was run on LongMemEval's oracle file. That file only holds the sessions with the answer, about two per question where LongMemEval-S has about 50, so there is almost nothing to search. We can't count it as a LongMemEval-S score.
 
 ## What competitors actually publish on 12 transparency axes
 
