@@ -46,7 +46,7 @@ const GO_VANITY_HTML = `<!doctype html>
 
 const MCP_INFO_JSON = {
   name: 'guards-md-remote',
-  version: '1.3.1',
+  version: '1.3.2',
   transport: 'streamable-http',
   endpoint: 'https://mcp.guards.md/mcp',
   spec: 'https://www.guards.md/spec/',
@@ -460,7 +460,7 @@ async function handleMcpJsonRpcItem(msg, env, origin) {
       result: {
         protocolVersion: requested,
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: 'guards-md-remote', version: '1.3.1' },
+        serverInfo: { name: 'guards-md-remote', version: '1.3.2' },
       },
     };
   }

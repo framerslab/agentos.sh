@@ -6,7 +6,7 @@
   "maintainer_url": "https://frame.dev",
   "linkedin_url": "https://www.linkedin.com/company/framerslab/",
   "catalog_url": "https://www.guards.md/catalog.json",
-  "updated_at": "2026-12-29",
+  "updated_at": "2026-12-30",
   "eligibility_policy": {
     "applies_to": "packages",
     "open_source_only": true,
@@ -82,7 +82,7 @@
       "alias_package_name": "guards-cli",
       "mirror_package_name": "@framers/guards-md",
       "tier": "reference",
-      "version": "1.3.1",
+      "version": "1.3.2",
       "runtime": "Node.js >= 18 CLI, hook and ignore-file manager for 12 coding agents, offline prompt compiler, and Web Streams runtime (zero dependencies)",
       "license": "Apache-2.0",
       "open_source": true,
@@ -90,7 +90,7 @@
       "status": "approved",
       "provenance": "npm Sigstore SLSA v1",
       "repository": "https://github.com/framerslab/guards.md",
-      "download_url": "https://registry.npmjs.org/guards-md/-/guards-md-1.3.1.tgz",
+      "download_url": "https://registry.npmjs.org/guards-md/-/guards-md-1.3.2.tgz",
       "directory": "packages/guards-cli",
       "boundaries": [
         "input",
@@ -118,9 +118,9 @@
         "validateCustomDetectorsConfig",
         "discoverRepoSignals"
       ],
-      "install_command": "npx guards-md@1.3.1 init --hooks",
-      "setup_command": "npx guards-md@1.3.1 init --hooks",
-      "verification_command": "npx guards-md@1.3.1 verify-conformance",
+      "install_command": "npx guards-md@1.3.2 init --hooks",
+      "setup_command": "npx guards-md@1.3.2 init --hooks",
+      "verification_command": "npx guards-md@1.3.2 verify-conformance",
       "unscoped_aliases": [
         "guards-md",
         "guardrails-md",
@@ -135,7 +135,7 @@
       "alias_package_name": "create-guards-md",
       "mirror_package_name": "@framers/create-guards",
       "tier": "reference",
-      "version": "1.3.1",
+      "version": "1.3.2",
       "runtime": "Node.js >= 18 repo initializer for npm, pnpm, and bun create (zero dependencies)",
       "license": "Apache-2.0",
       "open_source": true,
@@ -143,7 +143,7 @@
       "status": "approved",
       "provenance": "npm Sigstore SLSA v1",
       "repository": "https://github.com/framerslab/guards.md",
-      "download_url": "https://registry.npmjs.org/create-guards/-/create-guards-1.3.1.tgz",
+      "download_url": "https://registry.npmjs.org/create-guards/-/create-guards-1.3.2.tgz",
       "directory": "packages/create-guards",
       "boundaries": [
         "tool_call"
@@ -154,9 +154,9 @@
       "exports": [
         "runCreateGuards"
       ],
-      "install_command": "npm create guards@1.3.1",
-      "setup_command": "npm create guards@1.3.1 -- --hooks",
-      "verification_command": "npx guards-md@1.3.1 doctor --json",
+      "install_command": "npm create guards@1.3.2",
+      "setup_command": "npm create guards@1.3.2 -- --hooks",
+      "verification_command": "npx guards-md@1.3.2 doctor --json",
       "unscoped_aliases": [
         "create-guards",
         "create-guard",
@@ -171,7 +171,7 @@
       "package_name": "guards-core",
       "mirror_package_name": "@framers/guards",
       "tier": "reference",
-      "version": "1.3.1",
+      "version": "1.3.2",
       "runtime": "Cloudflare Workers, Vercel Edge, Deno, Bun, Browser, and Node.js >= 18 (zero node:* imports)",
       "license": "Apache-2.0",
       "open_source": true,
@@ -179,7 +179,7 @@
       "status": "approved",
       "provenance": "npm Sigstore SLSA v1",
       "repository": "https://github.com/framerslab/guards.md",
-      "download_url": "https://registry.npmjs.org/guards-core/-/guards-core-1.3.1.tgz",
+      "download_url": "https://registry.npmjs.org/guards-core/-/guards-core-1.3.2.tgz",
       "directory": "packages/guards-core",
       "boundaries": [
         "input",
@@ -203,9 +203,9 @@
         "compilePolicyFromPrompt",
         "validateCustomDetectorsConfig"
       ],
-      "install_command": "npm install --save-exact --ignore-scripts guards-core@1.3.1",
-      "setup_command": "npx guards-md@1.3.1 check . --json",
-      "verification_command": "npx guards-md@1.3.1 verify-conformance",
+      "install_command": "npm install --save-exact --ignore-scripts guards-core@1.3.2",
+      "setup_command": "npx guards-md@1.3.2 check . --json",
+      "verification_command": "npx guards-md@1.3.2 verify-conformance",
       "unscoped_aliases": [
         "guards-core",
         "guardrails-core"
@@ -216,7 +216,7 @@
       "package_name": "guards-sdk",
       "mirror_package_name": "@framers/guardrails",
       "tier": "reference",
-      "version": "1.3.1",
+      "version": "1.3.2",
       "runtime": "Edge, Browser, and Node.js >= 18 five-boundary pipeline, BYOG customGuards, and SSE fetch wrapper",
       "license": "Apache-2.0",
       "open_source": true,
@@ -224,7 +224,7 @@
       "status": "approved",
       "provenance": "npm Sigstore SLSA v1",
       "repository": "https://github.com/framerslab/guards.md",
-      "download_url": "https://registry.npmjs.org/guards-sdk/-/guards-sdk-1.3.1.tgz",
+      "download_url": "https://registry.npmjs.org/guards-sdk/-/guards-sdk-1.3.2.tgz",
       "directory": "packages/guards-sdk",
       "boundaries": [
         "input",
@@ -246,9 +246,9 @@
         "parseGuardsPolicy",
         "compilePolicyFromPrompt"
       ],
-      "install_command": "npm install --save-exact --ignore-scripts guards-sdk@1.3.1",
-      "setup_command": "npx guards-md@1.3.1 check . --json",
-      "verification_command": "npx guards-md@1.3.1 verify-conformance",
+      "install_command": "npm install --save-exact --ignore-scripts guards-sdk@1.3.2",
+      "setup_command": "npx guards-md@1.3.2 check . --json",
+      "verification_command": "npx guards-md@1.3.2 verify-conformance",
       "unscoped_aliases": [
         "guards-sdk"
       ]
@@ -258,7 +258,7 @@
       "package_name": "mcp-guards",
       "mirror_package_name": "@framers/mcp-guards",
       "tier": "reference",
-      "version": "1.3.1",
+      "version": "1.3.2",
       "runtime": "Node.js >= 18 stdio JSON-RPC 2.0 MCP policy proxy and 5-tool local MCP server (zero dependencies)",
       "license": "Apache-2.0",
       "open_source": true,
@@ -266,7 +266,7 @@
       "status": "approved",
       "provenance": "npm Sigstore SLSA v1",
       "repository": "https://github.com/framerslab/guards.md",
-      "download_url": "https://registry.npmjs.org/mcp-guards/-/mcp-guards-1.3.1.tgz",
+      "download_url": "https://registry.npmjs.org/mcp-guards/-/mcp-guards-1.3.2.tgz",
       "directory": "packages/mcp-guards",
       "boundaries": [
         "tool_call",
@@ -279,9 +279,9 @@
         "wrapMcpConfigObject",
         "runMcpGuards"
       ],
-      "install_command": "npm install --save-exact --ignore-scripts mcp-guards@1.3.1",
-      "setup_command": "npx mcp-guards@1.3.1 wrap-config .mcp.json --dry-run",
-      "verification_command": "npx guards-md@1.3.1 check . --json",
+      "install_command": "npm install --save-exact --ignore-scripts mcp-guards@1.3.2",
+      "setup_command": "npx mcp-guards@1.3.2 wrap-config .mcp.json --dry-run",
+      "verification_command": "npx guards-md@1.3.2 check . --json",
       "unscoped_aliases": [
         "mcp-guards",
         "guards-mcp",
@@ -292,16 +292,16 @@
       "id": "guards-md-python",
       "package_name": "guards-md",
       "tier": "reference",
-      "version": "1.3.1",
+      "version": "1.3.2",
       "runtime": "Python >= 3.9 standard-library CLI and streaming generator runtime (zero pip dependencies)",
       "license": "Apache-2.0",
       "open_source": true,
       "requires_signup": false,
       "status": "approved",
-      "provenance": "PyPI Trusted Publisher / API Token (PEP 740, v1.3.1)",
+      "provenance": "PyPI Trusted Publisher / API Token (PEP 740, v1.3.2)",
       "repository": "https://github.com/framerslab/guards.md",
-      "registry_url": "https://pypi.org/project/guards-md/1.3.1/",
-      "download_url": "https://files.pythonhosted.org/packages/source/g/guards-md/guards_md-1.3.1.tar.gz",
+      "registry_url": "https://pypi.org/project/guards-md/1.3.2/",
+      "download_url": "https://files.pythonhosted.org/packages/source/g/guards-md/guards_md-1.3.2.tar.gz",
       "directory": "packages/guards-md-py",
       "boundaries": [
         "input",
@@ -325,7 +325,7 @@
         "guard_async_stream",
         "load_policy_for_dir"
       ],
-      "install_command": "pip install guards-md==1.3.1",
+      "install_command": "pip install guards-md==1.3.2",
       "setup_command": "uvx guards-md init",
       "verification_command": "uvx guards-md verify-conformance",
       "pypi_aliases": [
@@ -363,16 +363,16 @@
       "id": "guards-md-go",
       "package_name": "guards.md",
       "tier": "reference",
-      "version": "1.3.1",
+      "version": "1.3.2",
       "runtime": "Go >= 1.22 standard-library root module and CLI (zero external dependencies; linear-time RE2)",
       "license": "Apache-2.0",
       "open_source": true,
       "requires_signup": false,
       "status": "approved",
-      "provenance": "Go Checksum Database (sum.golang.org, tag v1.3.1)",
+      "provenance": "Go Checksum Database (sum.golang.org, tag v1.3.2)",
       "repository": "https://github.com/framerslab/guards.md",
-      "registry_url": "https://pkg.go.dev/guards.md@v1.3.1",
-      "download_url": "https://proxy.golang.org/guards.md/@v/v1.3.1.zip",
+      "registry_url": "https://pkg.go.dev/guards.md@v1.3.2",
+      "download_url": "https://proxy.golang.org/guards.md/@v/v1.3.2.zip",
       "directory": ".",
       "boundaries": [
         "input",
@@ -395,22 +395,22 @@
       ],
       "install_command": "go run guards.md/cmd/guards-md@latest init",
       "setup_command": "go run guards.md/cmd/guards-md@latest init",
-      "verification_command": "go run guards.md/cmd/guards-md@v1.3.1 verify-conformance"
+      "verification_command": "go run guards.md/cmd/guards-md@v1.3.2 verify-conformance"
     },
     {
       "id": "guards-rs-workspace",
       "package_name": "guards",
       "alias_package_name": "guards-md",
       "tier": "reference",
-      "version": "1.3.1",
+      "version": "1.3.2",
       "runtime": "Rust >= 1.74 library (guards), CLI (guards-md), and native stdio MCP firewall (mcp-guards; regex-lite only)",
       "license": "Apache-2.0",
       "open_source": true,
       "requires_signup": false,
       "status": "approved",
-      "provenance": "GitHub repository tag v1.3.1",
+      "provenance": "GitHub repository tag v1.3.2",
       "repository": "https://github.com/framerslab/guards.md",
-      "download_url": "https://github.com/framerslab/guards.md/archive/refs/tags/v1.3.1.tar.gz",
+      "download_url": "https://github.com/framerslab/guards.md/archive/refs/tags/v1.3.2.tar.gz",
       "directory": "packages/guards-rs",
       "boundaries": [
         "input",
@@ -431,23 +431,23 @@
         "convert_guardrails",
         "verify_conformance"
       ],
-      "install_command": "cargo add --git https://github.com/framerslab/guards.md --tag v1.3.1 guards",
-      "setup_command": "cargo install --git https://github.com/framerslab/guards.md --tag v1.3.1 guards-md mcp-guards",
+      "install_command": "cargo add --git https://github.com/framerslab/guards.md --tag v1.3.2 guards",
+      "setup_command": "cargo install --git https://github.com/framerslab/guards.md --tag v1.3.2 guards-md mcp-guards",
       "verification_command": "guards-md verify-conformance"
     },
     {
       "id": "guards-md-jvm",
       "package_name": "md.guards:guards-md",
       "tier": "reference",
-      "version": "1.3.1",
+      "version": "1.3.2",
       "runtime": "Java >= 17, Scala 2.13/3, and Kotlin zero-dependency JAR and Flow.Processor stream runtime",
       "license": "Apache-2.0",
       "open_source": true,
       "requires_signup": false,
       "status": "approved",
-      "provenance": "GitHub release v1.3.1",
+      "provenance": "GitHub release v1.3.2",
       "repository": "https://github.com/framerslab/guards.md",
-      "download_url": "https://github.com/framerslab/guards.md/releases/download/v1.3.1/guards-md-1.3.1.jar",
+      "download_url": "https://github.com/framerslab/guards.md/releases/download/v1.3.2/guards-md-1.3.2.jar",
       "directory": "packages/guards-md-java",
       "boundaries": [
         "input",
@@ -468,23 +468,23 @@
         "GuardsFlowProcessor",
         "Conformance.verifyBundled"
       ],
-      "install_command": "curl -LO https://github.com/framerslab/guards.md/releases/download/v1.3.1/guards-md-1.3.1.jar",
-      "setup_command": "java -jar guards-md-1.3.1.jar init",
-      "verification_command": "java -jar guards-md-1.3.1.jar verify-conformance"
+      "install_command": "curl -LO https://github.com/framerslab/guards.md/releases/download/v1.3.2/guards-md-1.3.2.jar",
+      "setup_command": "java -jar guards-md-1.3.2.jar init",
+      "verification_command": "java -jar guards-md-1.3.2.jar verify-conformance"
     },
     {
       "id": "guards-github-action",
       "package_name": "framerslab/guards.md",
       "tier": "reference",
-      "version": "v1.3.1",
+      "version": "v1.3.2",
       "runtime": "GitHub Actions CI composite check for root, nested, and BYOG GUARDS.md files",
       "license": "Apache-2.0",
       "open_source": true,
       "requires_signup": false,
       "status": "approved",
-      "provenance": "GitHub repository tag v1.3.1",
+      "provenance": "GitHub repository tag v1.3.2",
       "repository": "https://github.com/framerslab/guards.md",
-      "download_url": "https://github.com/framerslab/guards.md/archive/refs/tags/v1.3.1.tar.gz",
+      "download_url": "https://github.com/framerslab/guards.md/archive/refs/tags/v1.3.2.tar.gz",
       "directory": ".",
       "boundaries": [
         "tool_call"
@@ -495,9 +495,9 @@
       "exports": [
         "action.yml"
       ],
-      "install_command": "uses: framerslab/guards.md@v1.3.1",
-      "setup_command": "npx guards-md@1.3.1 check . --json",
-      "verification_command": "npx guards-md@1.3.1 check . --json"
+      "install_command": "uses: framerslab/guards.md@v1.3.2",
+      "setup_command": "npx guards-md@1.3.2 check . --json",
+      "verification_command": "npx guards-md@1.3.2 check . --json"
     },
     {
       "id": "agentos-safety-guardrails",
@@ -537,8 +537,8 @@
         "SentenceBoundaryBuffer"
       ],
       "install_command": "npm install --save-exact --ignore-scripts @framers/agentos@0.27.0",
-      "setup_command": "npx guards-md@1.3.1 init --hooks",
-      "verification_command": "npx guards-md@1.3.1 check . --json"
+      "setup_command": "npx guards-md@1.3.2 init --hooks",
+      "verification_command": "npx guards-md@1.3.2 check . --json"
     },
     {
       "id": "agentos-ext-pii-redaction",
@@ -569,8 +569,8 @@
         "SessionDetokenizationVault"
       ],
       "install_command": "npm install --save-exact --ignore-scripts @framers/agentos-ext-pii-redaction@0.3.4",
-      "setup_command": "npx guards-md@1.3.1 check . --json",
-      "verification_command": "npx guards-md@1.3.1 check . --json"
+      "setup_command": "npx guards-md@1.3.2 check . --json",
+      "verification_command": "npx guards-md@1.3.2 check . --json"
     },
     {
       "id": "agentos-ext-grounding-guard",
@@ -599,8 +599,8 @@
         "createGroundingGuard"
       ],
       "install_command": "npm install --save-exact --ignore-scripts @framers/agentos-ext-grounding-guard@0.12.0",
-      "setup_command": "npx guards-md@1.3.1 check . --json",
-      "verification_command": "npx guards-md@1.3.1 check . --json"
+      "setup_command": "npx guards-md@1.3.2 check . --json",
+      "verification_command": "npx guards-md@1.3.2 check . --json"
     },
     {
       "id": "agentos-ext-citation-check",
@@ -628,8 +628,8 @@
         "createCitationCheckGuardrail"
       ],
       "install_command": "npm install --save-exact --ignore-scripts @framers/agentos-ext-citation-check@0.4.0",
-      "setup_command": "npx guards-md@1.3.1 check . --json",
-      "verification_command": "npx guards-md@1.3.1 check . --json"
+      "setup_command": "npx guards-md@1.3.2 check . --json",
+      "verification_command": "npx guards-md@1.3.2 check . --json"
     },
     {
       "id": "agentos-ext-code-safety",
@@ -656,8 +656,8 @@
         "createCodeSafetyGuardrail"
       ],
       "install_command": "npm install --save-exact --ignore-scripts @framers/agentos-ext-code-safety@0.2.3",
-      "setup_command": "npx guards-md@1.3.1 check . --json",
-      "verification_command": "npx guards-md@1.3.1 check . --json"
+      "setup_command": "npx guards-md@1.3.2 check . --json",
+      "verification_command": "npx guards-md@1.3.2 check . --json"
     },
     {
       "id": "agentos-ext-ml-classifiers",
@@ -684,8 +684,8 @@
         "createMlClassifierGuardrail"
       ],
       "install_command": "npm install --save-exact --ignore-scripts @framers/agentos-ext-ml-classifiers@0.3.7",
-      "setup_command": "npx guards-md@1.3.1 check . --json",
-      "verification_command": "npx guards-md@1.3.1 check . --json"
+      "setup_command": "npx guards-md@1.3.2 check . --json",
+      "verification_command": "npx guards-md@1.3.2 check . --json"
     },
     {
       "id": "agentos-ext-topicality",
@@ -711,8 +711,8 @@
         "createTopicalityGuardrail"
       ],
       "install_command": "npm install --save-exact --ignore-scripts @framers/agentos-ext-topicality@0.2.5",
-      "setup_command": "npx guards-md@1.3.1 check . --json",
-      "verification_command": "npx guards-md@1.3.1 check . --json"
+      "setup_command": "npx guards-md@1.3.2 check . --json",
+      "verification_command": "npx guards-md@1.3.2 check . --json"
     }
   ],
   "complementary_tools": [
