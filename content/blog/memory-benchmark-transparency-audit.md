@@ -23,7 +23,7 @@ Vendors report on different tests. Mem0 and Hydra DB publish LoCoMo scores, and 
 <details>
 <summary>Published scores by benchmark</summary>
 
-On LoCoMo, Mem0 reports 91.6% and Hydra DB reports 90.79%. On LongMemEval-S, Zep self-reports 71.2% with `gpt-4o`, Emergence AI reports 86.0% for its closed internal system, Supermemory reports 94.0%, Mem0 reports 94.4% for Mem0 Cloud, Mastra reports 94.87% with `gpt-5-mini` (84.23% with `gpt-4o`), and agentmemory reports 96.2% with Claude Opus 4.6.
+On LoCoMo, Mem0 reports 91.6% and Hydra DB reports 90.79%. On LongMemEval-S, Zep self-reports 71.2% with `gpt-4o`, Emergence AI reports 86.0% for its closed internal system, Supermemory reports 94.0%, Mem0 reports 94.4% for Mem0 Cloud, Mastra reports 94.87% with `gpt-5-mini` (84.23% with `gpt-4o`), and JordanMcCann/agentmemory reports 96.2% with Claude Opus 4.6.
 
 </details>
 
@@ -272,7 +272,7 @@ Three open-source bench frameworks exist to do that without writing your own har
 
 If you publish a score, use one of these harnesses and put the seed, configuration, and per-case run JSONs next to the result. A reader can then rerun a case and compare the answer and grade with the original.
 
-We scored 85.6% on LongMemEval-S in April (and 87.8% in December with a single `gpt-6.3-astra` reader). agentmemory has published 96.2% (Claude Opus 4.6), Mastra 94.87% (`gpt-5-mini`), Mem0 94.4% (cloud), and Supermemory 94.0%, all higher than ours.
+We scored 85.6% on LongMemEval-S in April (and 87.8% in December with a single `gpt-6.3-astra` reader). JordanMcCann/agentmemory has published 96.2% (Claude Opus 4.6), Mastra 94.87% (`gpt-5-mini`), Mem0 94.4% (cloud), and Supermemory 94.0%, all higher than ours.
 
 <details>
 <summary>April retrieval, rerank, and routing details</summary>

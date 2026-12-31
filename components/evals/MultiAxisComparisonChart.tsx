@@ -592,7 +592,8 @@ export function MultiAxisComparisonChart({
                 <p className="m-0 text-[17px] sm:text-[18px] leading-[1.6] text-[var(--color-text-primary)]">
                   {t('betweenRows500Sentence', {
                     agentos: `${CANONICAL_BENCHMARK_FIGURES.longMemEvalSN500.agentosAstraRerankedPct}%`,
-                    agentmemory: '96.2%',
+                    agentmemoryJordanMcCann: '96.2%',
+                    agentmemoryRohitg00: '92.6%',
                     mastra: '94.87%',
                     mem0: '94.4%',
                     supermemory: '94.0%',

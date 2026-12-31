@@ -1699,11 +1699,12 @@ export default async function EvalsPage({ params: { locale } }: Props) {
               Published LongMemEval-S (500-question) scores across vendors
             </h3>
             <p className="m-0 mt-2 max-w-3xl text-[16px] leading-[1.55] text-[var(--color-text-secondary)]">
-              Four vendors publish higher LongMemEval-S scores on their own setups: agentmemory
-              (96.2% on Claude Opus 4.6), Mem0&apos;s hosted platform (94.4%), Supermemory (94.0%;
-              91.4% on gpt-6.2-sol), and Mastra Observational Memory (93.6% per-question, 468/500;
-              94.87% unweighted 6-category mean on gpt-5-mini). Every row below names its answer
-              model and aggregation method.
+              Five projects publish higher LongMemEval-S scores on their own setups:
+              JordanMcCann/agentmemory (96.2% on Claude Opus 4.6), Mem0&apos;s hosted platform
+              (94.4%), Supermemory (94.0%; 91.4% on gpt-6.2-sol), Mastra Observational Memory (93.6%
+              per-question, 468/500; 94.87% unweighted 6-category mean on gpt-5-mini), and
+              rohitg00/agentmemory (92.6% on Claude Sonnet 5.5). The two agentmemory projects have
+              different authors. Every row below names its answer model and aggregation method.
             </p>
 
             <div className="mt-4">

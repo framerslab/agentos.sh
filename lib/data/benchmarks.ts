@@ -49,7 +49,9 @@ export const PEER_PROJECT_URLS = {
   locomoPaper: 'https://arxiv.org/abs/2402.17753',
   locomoAudit: 'https://github.com/dial481/locomo-audit',
   agentBrain: 'https://github.com/AgentBrainHQ',
-  agentmemory: 'https://github.com/JordanMcCann/agentmemory',
+  agentmemoryJordanMcCann: 'https://github.com/JordanMcCann/agentmemory',
+  agentmemoryRohitg00:
+    'https://github.com/rohitg00/agentmemory/blob/03e50c6491c61261e3bdcb089bf32d4ab21e5e09/website/public/longmemeval-answers.json',
 } as const;
 
 export const RUNTIME_COUNTS = {
@@ -280,18 +282,19 @@ export interface PublishedLongMemEvalScore {
 
 /**
  * Full published LongMemEval-S (N = 500) score table, ordered highest to lowest
- * so peer scores above AgentOS (96.2%, 94.87%, 94.4%, 94.0%) stand at equal size.
+ * so peer scores above AgentOS (96.2%, 94.87%, 94.4%, 94.0%, 92.6%) stand at equal size.
+ * Two projects by different authors are called agentmemory, so both rows carry the GitHub owner.
  */
 export const PUBLISHED_LONGMEMEVAL_S_SCORES: ReadonlyArray<PublishedLongMemEvalScore> = [
   {
-    id: 'agentmemory-opus',
-    system: 'agentmemory',
+    id: 'agentmemory-jordanmccann',
+    system: 'JordanMcCann/agentmemory',
     accuracyPct: 96.2,
     accuracyLabel: '96.2%',
     answerModel: 'Claude Opus 4.6',
     setupNote: 'Vendor-published score on its own setup',
     sourceLabel: 'JordanMcCann/agentmemory',
-    sourceHref: PEER_PROJECT_URLS.agentmemory,
+    sourceHref: PEER_PROJECT_URLS.agentmemoryJordanMcCann,
     selfReportedByVendor: true,
   },
   {
@@ -325,6 +328,18 @@ export const PUBLISHED_LONGMEMEVAL_S_SCORES: ReadonlyArray<PublishedLongMemEvalS
     setupNote: 'Per-question count is 468/500 (93.6%); unweighted 6-category mean is 94.87%',
     sourceLabel: 'mastra.ai',
     sourceHref: PEER_PROJECT_URLS.mastraResearch,
+    selfReportedByVendor: true,
+  },
+  {
+    id: 'agentmemory-rohitg00',
+    system: 'rohitg00/agentmemory',
+    accuracyPct: 92.6,
+    accuracyLabel: '92.6% (463/500)',
+    answerModel: 'Claude Sonnet 5.5',
+    setupNote:
+      'BM25 search component with a custom 5,012-token reader prompt; its own report marks the run as not comparable',
+    sourceLabel: 'rohitg00/agentmemory',
+    sourceHref: PEER_PROJECT_URLS.agentmemoryRohitg00,
     selfReportedByVendor: true,
   },
   {
@@ -681,4 +696,4 @@ export const COMPARISON_CHART_ROWS: ReadonlyArray<ComparisonChartRowSpec> = [
 ];
 
 export const FULL_500_BETWEEN_ROWS_SENTENCE =
-  "On the full 500-question LongMemEval-S test (50 sessions per question), AgentOS gets 87.8% right. agentmemory (96.2%), Mastra (94.87%), Mem0's hosted platform (94.4%) and Supermemory (94.0%) publish higher scores, each with its own setup, separate from the 500-session LongMemEval-M test in Row 2.";
+  "On the full 500-question LongMemEval-S test (50 sessions per question), AgentOS gets 87.8% right. JordanMcCann/agentmemory (96.2%), Mastra (94.87%), Mem0's hosted platform (94.4%), Supermemory (94.0%) and rohitg00/agentmemory (92.6%) publish higher scores, each with its own setup, separate from the 500-session LongMemEval-M test in Row 2.";

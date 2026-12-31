@@ -16,7 +16,10 @@ describe('lib/data/benchmarks', () => {
     expect(RUNTIME_COUNTS.teamStrategyNames).toContain('panel');
     expect(RUNTIME_COUNTS.llmProviders).toBe(15);
     expect(PEER_PROJECT_URLS.elizaos).toBe('https://github.com/elizaOS/eliza');
-    expect(PEER_PROJECT_URLS.agentmemory).toBe('https://github.com/JordanMcCann/agentmemory');
+    expect(PEER_PROJECT_URLS.agentmemoryJordanMcCann).toBe('https://github.com/JordanMcCann/agentmemory');
+    expect(PEER_PROJECT_URLS.agentmemoryRohitg00).toMatch(
+      /^https:\/\/github\.com\/rohitg00\/agentmemory\/blob\/[0-9a-f]{40}\/website\/public\/longmemeval-answers\.json$/,
+    );
 
     for (const url of Object.values(PEER_PROJECT_URLS)) {
       expect(url).not.toContain('elizaos.ai');
@@ -116,7 +119,7 @@ describe('lib/data/benchmarks', () => {
 
   it('lists self-reported LongMemEval-S peer scores above AgentOS 87.8% at full visibility', () => {
     const scores = PUBLISHED_LONGMEMEVAL_S_SCORES;
-    expect(scores[0]?.system).toBe('agentmemory');
+    expect(scores[0]?.system).toBe('JordanMcCann/agentmemory');
     expect(scores[0]?.accuracyPct).toBe(96.2);
     expect(scores[0]?.answerModel).toBe('Claude Opus 4.6');
     // Re-order Mem0 (94.4%) above Mastra 5-mini per-question (93.6% / 468 of 500; 94.87% 6-cat mean)
@@ -132,6 +135,18 @@ describe('lib/data/benchmarks', () => {
     expect(FULL_500_BETWEEN_ROWS_SENTENCE).toContain('94.87%');
     expect(FULL_500_BETWEEN_ROWS_SENTENCE).toContain('94.4%');
     expect(FULL_500_BETWEEN_ROWS_SENTENCE).toContain('94.0%');
+    expect(FULL_500_BETWEEN_ROWS_SENTENCE).toContain('rohitg00/agentmemory (92.6%)');
+  });
+
+  it('lists both agentmemory projects under their owners and keeps the table highest first', () => {
+    const scores = PUBLISHED_LONGMEMEVAL_S_SCORES;
+    expect(scores.map((r) => r.system)).not.toContain('agentmemory');
+    const rohitg00 = scores.find((r) => r.system === 'rohitg00/agentmemory');
+    expect(rohitg00).toMatchObject({ accuracyPct: 92.6, answerModel: 'Claude Sonnet 5.5', selfReportedByVendor: true });
+    expect(rohitg00?.sourceHref).toContain('github.com/rohitg00/agentmemory/');
+    expect(scores[0]?.sourceHref).toContain('github.com/JordanMcCann/agentmemory');
+    const order = scores.map((r) => r.accuracyPct);
+    expect(order).toEqual([...order].sort((a, b) => b - a));
   });
 
   it('defines 5 multi-axis comparison chart rows with valid 0..100 bar percentages and reserves self tone for AgentOS', () => {
