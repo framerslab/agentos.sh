@@ -141,10 +141,19 @@ describe('lib/data/benchmarks', () => {
   it('lists both agentmemory projects under their owners and keeps the table highest first', () => {
     const scores = PUBLISHED_LONGMEMEVAL_S_SCORES;
     expect(scores.map((r) => r.system)).not.toContain('agentmemory');
-    const rohitg00 = scores.find((r) => r.system === 'rohitg00/agentmemory');
-    expect(rohitg00).toMatchObject({ accuracyPct: 92.6, answerModel: 'Claude Sonnet 5.5', selfReportedByVendor: true });
-    expect(rohitg00?.sourceHref).toContain('github.com/rohitg00/agentmemory/');
-    expect(scores[0]?.sourceHref).toContain('github.com/JordanMcCann/agentmemory');
+    expect(scores.find((r) => r.system === 'JordanMcCann/agentmemory')).toMatchObject({
+      accuracyPct: 96.2,
+      accuracyLabel: '96.2%',
+      answerModel: 'Claude Opus 4.6',
+      sourceHref: 'https://github.com/JordanMcCann/agentmemory',
+    });
+    expect(scores.find((r) => r.system === 'rohitg00/agentmemory')).toMatchObject({
+      accuracyPct: 92.6,
+      accuracyLabel: '92.6% (463/500)',
+      answerModel: 'Claude Sonnet 5.5',
+      sourceHref:
+        'https://github.com/rohitg00/agentmemory/blob/03e50c6491c61261e3bdcb089bf32d4ab21e5e09/website/public/longmemeval-answers.json',
+    });
     const order = scores.map((r) => r.accuracyPct);
     expect(order).toEqual([...order].sort((a, b) => b - a));
   });

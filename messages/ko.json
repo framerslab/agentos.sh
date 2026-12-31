@@ -1215,7 +1215,7 @@
     "ctaReadAudit": "투명성 감사 읽기",
     "ctaSeeRunJsons": "GitHub에서 agentos-bench 보기",
     "ctaBenchmarksPage": "벤치마크 전체 레퍼런스",
-    "footnote": "기타 공개된 LongMemEval-S 점수로 JordanMcCann/agentmemory 96.2%(Claude Opus 4.6), Mastra OM 94.87%(6개 범주 평균 · 문항 기준 93.6%, gpt-5-mini), Mem0 호스티드 94.4%, Supermemory 94.0%, rohitg00/agentmemory 92.6%(Claude Sonnet 5.5)가 있습니다.",
+    "footnote": "기타 공개된 LongMemEval-S 점수로 JordanMcCann/agentmemory 96.2%(Claude Opus 4.6), Mastra OM 94.87%(6개 범주 평균 · 문항 기준 93.6%, gpt-5-mini), Mem0 호스티드 94.4%, Supermemory 94.0%, rohitg00/agentmemory 92.6%(Claude Sonnet 5.5)가 있습니다. 공개된 경우 각 행에 답변 모델을 표시합니다.",
     "highlightGuardrailTitle": "안티 가스라이팅 가드레일",
     "highlightGuardrailValue": "6.3% → 84.4%",
     "highlightGuardrailDetail": "gpt-4o-mini 16턴 페르소나 대화에서 과거 대화에 대한 허위 주장 32건 중 27건을 반문합니다(비활성 시 2건, 3턴 대화에서는 24→28건).",

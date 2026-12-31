@@ -1215,7 +1215,7 @@
     "ctaReadAudit": "トランスペアレンシー監査を読む",
     "ctaSeeRunJsons": "GitHub で agentos-bench を見る",
     "ctaBenchmarksPage": "ベンチマーク完全リファレンス",
-    "footnote": "公開されている LongMemEval-S スコアには JordanMcCann/agentmemory 96.2%（Claude Opus 4.6）、Mastra OM 94.87%（6 カテゴリ平均・問単位 93.6%、gpt-5-mini）、Mem0 クラウド 94.4%、Supermemory 94.0%、rohitg00/agentmemory 92.6%（Claude Sonnet 5.5）があります。",
+    "footnote": "公開されている LongMemEval-S スコアには JordanMcCann/agentmemory 96.2%（Claude Opus 4.6）、Mastra OM 94.87%（6 カテゴリ平均・問単位 93.6%、gpt-5-mini）、Mem0 クラウド 94.4%、Supermemory 94.0%、rohitg00/agentmemory 92.6%（Claude Sonnet 5.5）があります。回答モデルが公表されている場合は各行に記載しています。",
     "highlightGuardrailTitle": "アンチ・ガスライティング ガードレール",
     "highlightGuardrailValue": "6.3% → 84.4%",
     "highlightGuardrailDetail": "16 ターンのペルソナ会話（gpt-4o-mini）で過去に関する虚偽の主張 32 件中 27 件に疑問を呈します（チェックなしは 2 件、3 ターン会話では 24→28 件）。",

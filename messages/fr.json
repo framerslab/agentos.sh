@@ -1215,7 +1215,7 @@
     "ctaReadAudit": "Lire l’Audit de Transparence",
     "ctaSeeRunJsons": "Voir agentos-bench sur GitHub",
     "ctaBenchmarksPage": "Référence Complète des Benchmarks",
-    "footnote": "Les autres scores publiés sur LongMemEval-S incluent JordanMcCann/agentmemory 96.2% (Claude Opus 4.6), Mastra OM 94.87% moyenne sur 6 catégories / 93.6% par question (gpt-5-mini), Mem0 hébergé 94.4%, Supermemory 94.0% et rohitg00/agentmemory 92.6% (Claude Sonnet 5.5).",
+    "footnote": "Les autres scores publiés sur LongMemEval-S incluent JordanMcCann/agentmemory 96.2% (Claude Opus 4.6), Mastra OM 94.87% moyenne sur 6 catégories / 93.6% par question (gpt-5-mini), Mem0 hébergé 94.4%, Supermemory 94.0% et rohitg00/agentmemory 92.6% (Claude Sonnet 5.5). Chaque ligne indique le modèle de réponse lorsqu’il est publié.",
     "highlightGuardrailTitle": "Guardrail anti-gaslighting",
     "highlightGuardrailValue": "6.3% → 84.4%",
     "highlightGuardrailDetail": "Remet en question les fausses affirmations sur les échanges passés dans des discussions de 16 tours sur gpt-4o-mini (27 sur 32 avec vérification contre 2 sans ; 28 contre 24 en trois tours).",

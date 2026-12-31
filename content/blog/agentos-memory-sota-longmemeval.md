@@ -477,7 +477,7 @@ What isn't, with caveats:
 - Mastra's 94.87% headline uses `gpt-5-mini` + `gemini-2.5-flash` observer. We can't reproduce it from their public methodology page, so it sits outside the Part 1 table.
 - Mem0 v3's 93.4% is a managed-platform number with no published confidence range, no judge disclosure, and no reader disclosure. Their own [State of AI Agent Memory 2026](https://mem0.ai/blog/state-of-ai-agent-memory-2026) post reports 66.9% on LOCOMO for the production stack.
 - Hindsight's 91.4% uses `gemini-3-pro` as reader. Supermemory publishes 94.0% on its [research page](https://supermemory.ai/research/) (and 81.6% with `gpt-4o`). Cross-provider runs sit outside the Part 1 `gpt-4o` table.
-- Managed-platform numbers (Mastra, Mem0 v3, JordanMcCann/agentmemory) run on infrastructure with platform-specific optimizations that aren't necessarily portable.
+- Managed-platform numbers (Mastra, Mem0 v3) run on infrastructure with platform-specific optimizations that aren't necessarily portable.
 
 ---
 

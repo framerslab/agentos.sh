@@ -337,7 +337,7 @@ export const PUBLISHED_LONGMEMEVAL_S_SCORES: ReadonlyArray<PublishedLongMemEvalS
     accuracyLabel: '92.6% (463/500)',
     answerModel: 'Claude Sonnet 5.5',
     setupNote:
-      'BM25 search component with a custom 5,012-token reader prompt; its own report marks the run as not comparable',
+      'BM25 search component with a custom reader prompt capped at 5,012 tokens; its own report marks the run as not comparable',
     sourceLabel: 'rohitg00/agentmemory',
     sourceHref: PEER_PROJECT_URLS.agentmemoryRohitg00,
     selfReportedByVendor: true,

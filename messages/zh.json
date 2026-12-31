@@ -1215,7 +1215,7 @@
     "ctaReadAudit": "阅读透明度审计",
     "ctaSeeRunJsons": "在 GitHub 上查看 agentos-bench",
     "ctaBenchmarksPage": "完整基准参考",
-    "footnote": "其他公开的 LongMemEval-S 分数包括 JordanMcCann/agentmemory 96.2%（Claude Opus 4.6）、Mastra OM 94.87%（6 类均值，逐题计为 93.6%，gpt-5-mini）、Mem0 托管版 94.4%、Supermemory 94.0% 与 rohitg00/agentmemory 92.6%（Claude Sonnet 5.5）。",
+    "footnote": "其他公开的 LongMemEval-S 分数包括 JordanMcCann/agentmemory 96.2%（Claude Opus 4.6）、Mastra OM 94.87%（6 类均值，逐题计为 93.6%，gpt-5-mini）、Mem0 托管版 94.4%、Supermemory 94.0% 与 rohitg00/agentmemory 92.6%（Claude Sonnet 5.5）。各行均注明已公开的回答模型。",
     "highlightGuardrailTitle": "防煤气灯护栏",
     "highlightGuardrailValue": "6.3% → 84.4%",
     "highlightGuardrailDetail": "在 gpt-4o-mini 的 16 轮人格对话中对 32 条历史虚假说法中的 27 条提出质疑（关闭时为 2 条；3 轮对话中为 24→28 条）。",
