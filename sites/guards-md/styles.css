@@ -2138,10 +2138,15 @@ input[type="radio"] {
     white-space: normal;
   }
 
-  /* One line of the diff stays one line, so the test values stand in the box without scrolling. */
+  /* A row of plain code stays on one line. A row with a credential or a redaction in it wraps, so its whole value shows. */
   .diff-pre {
     white-space: pre;
     overflow-wrap: normal;
+  }
+
+  .diff-line:has(.leak-span, .redact-token) {
+    white-space: pre-wrap;
+    word-break: break-all;
   }
 
   .wb-compiler-bar,
