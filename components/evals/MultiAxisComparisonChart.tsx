@@ -3,6 +3,7 @@
 import { useState, type CSSProperties } from 'react';
 import { ExternalLink } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { SystemName } from '@/components/evals/SystemName';
 import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip';
 import {
   BENCHMARK_RECEIPTS,
@@ -782,7 +783,7 @@ export function MultiAxisComparisonChart({
                       className={entry.isAgentos ? 'bg-[var(--color-background-tertiary)]/50' : undefined}
                     >
                       <th scope="row" className="px-3 py-2 font-medium text-[var(--color-text-primary)]">
-                        {entry.system}
+                        <SystemName name={entry.system} />
                       </th>
                       <td className="px-3 py-2 font-mono font-semibold text-[var(--color-text-primary)] tabular-nums">
                         {entry.accuracyLabel}
