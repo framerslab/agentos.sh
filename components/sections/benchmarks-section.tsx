@@ -29,17 +29,6 @@ interface BenchmarkRow {
 
 const LONGMEMEVAL_S_ROWS: BenchmarkRow[] = [
   {
-    system: 'JordanMcCann/agentmemory (Claude Opus 4.6 reader, self-reported)',
-    accuracy: '96.2%',
-    ci: 'not published',
-    costPerCorrect: 'not published',
-    p50Latency: 'not published',
-    source: {
-      label: 'GitHub',
-      href: PEER_PROJECT_URLS.agentmemoryJordanMcCann,
-    },
-  },
-  {
     system: 'Mem0 hosted platform (self-reported)',
     accuracy: '94.4%',
     ci: 'not published',

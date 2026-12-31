@@ -16,7 +16,6 @@ describe('lib/data/benchmarks', () => {
     expect(RUNTIME_COUNTS.teamStrategyNames).toContain('panel');
     expect(RUNTIME_COUNTS.llmProviders).toBe(15);
     expect(PEER_PROJECT_URLS.elizaos).toBe('https://github.com/elizaOS/eliza');
-    expect(PEER_PROJECT_URLS.agentmemoryJordanMcCann).toBe('https://github.com/JordanMcCann/agentmemory');
     expect(PEER_PROJECT_URLS.agentmemoryRohitg00).toMatch(
       /^https:\/\/github\.com\/rohitg00\/agentmemory\/blob\/[0-9a-f]{40}\/website\/public\/longmemeval-answers\.json$/,
     );
@@ -126,9 +125,9 @@ describe('lib/data/benchmarks', () => {
       answerModel: 'Claude Opus 5.5',
       sourceHref: 'https://contextstream.io/benchmarks',
     });
-    // The evals page says at least eight projects score higher than AgentOS.
+    // The evals page says at least seven projects score higher than AgentOS.
     const best = Math.max(...scores.filter((r) => r.isAgentos).map((r) => r.accuracyPct));
-    expect(scores.filter((r) => !r.isAgentos && r.accuracyPct > best)).toHaveLength(8);
+    expect(scores.filter((r) => !r.isAgentos && r.accuracyPct > best)).toHaveLength(7);
     expect(scores.find((r) => r.system === 'Hindsight')).toMatchObject({ accuracyPct: 94.6, sourceHref: 'https://benchmarks.hindsight.ai/benchmarks' });
     expect(scores.find((r) => r.system === 'Honcho')).toMatchObject({ accuracyPct: 90.4, sourceHref: 'https://honcho.dev/evals/' });
     // Re-order Mem0 (94.4%) above Mastra 5-mini per-question (93.6% / 468 of 500; 94.87% 6-cat mean)
@@ -140,22 +139,17 @@ describe('lib/data/benchmarks', () => {
     expect(scores.some((r) => r.isAgentos && r.accuracyPct === 74.2)).toBe(true);
     expect(FULL_500_BETWEEN_ROWS_SENTENCE).toContain('LongMemEval-S');
     expect(FULL_500_BETWEEN_ROWS_SENTENCE).toContain('87.8%');
-    expect(FULL_500_BETWEEN_ROWS_SENTENCE).toContain('96.2%');
+    expect(FULL_500_BETWEEN_ROWS_SENTENCE).not.toContain('96.2%');
     expect(FULL_500_BETWEEN_ROWS_SENTENCE).toContain('94.87%');
     expect(FULL_500_BETWEEN_ROWS_SENTENCE).toContain('94.4%');
     expect(FULL_500_BETWEEN_ROWS_SENTENCE).toContain('94.0%');
     expect(FULL_500_BETWEEN_ROWS_SENTENCE).toContain('rohitg00/agentmemory (92.6%)');
   });
 
-  it('lists both agentmemory projects under their owners and keeps the table highest first', () => {
+  it('names the agentmemory row by owner, leaves out the score measured on the oracle file, and stays highest first', () => {
     const scores = PUBLISHED_LONGMEMEVAL_S_SCORES;
     expect(scores.map((r) => r.system)).not.toContain('agentmemory');
-    expect(scores.find((r) => r.system === 'JordanMcCann/agentmemory')).toMatchObject({
-      accuracyPct: 96.2,
-      accuracyLabel: '96.2%',
-      answerModel: 'Claude Opus 4.6',
-      sourceHref: 'https://github.com/JordanMcCann/agentmemory',
-    });
+    expect(scores.some((r) => r.sourceHref.includes('JordanMcCann'))).toBe(false);
     expect(scores.find((r) => r.system === 'rohitg00/agentmemory')).toMatchObject({
       accuracyPct: 92.6,
       accuracyLabel: '92.6% (463/500)',

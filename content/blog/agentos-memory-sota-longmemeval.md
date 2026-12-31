@@ -12,7 +12,7 @@ category: "Engineering"
 keywords: "LongMemEval-S, LongMemEval-M, AgentOS memory benchmark, reader routing, retrieval, in-sample tuning"
 ---
 
-> **December 2026 update:** We ran all 500 questions again with one answer model and no routing, and our best run scored **87.8%** (`gpt-6.3-astra` with Cohere `rerank-v3.5`; `82.6%` on a second judge, and `74.2%` through the live `gmi()` runtime on `gpt-6.2-sol`). Published scores on this benchmark go higher than ours, including JordanMcCann/agentmemory at 96.2% (Claude Opus 4.6), Mastra Observational Memory at 94.87% (`gpt-5-mini`), Mem0 at 94.4% (cloud), Supermemory at 94.0%, and rohitg00/agentmemory, a separate project with the same name, at 92.6% (Claude Sonnet 5.5). The April results below keep their original figures.
+> **December 2026 update:** We ran all 500 questions again with one answer model and no routing, and our best run scored **87.8%** (`gpt-6.3-astra` with Cohere `rerank-v3.5`; `82.6%` on a second judge, and `74.2%` through the live `gmi()` runtime on `gpt-6.2-sol`). Published scores on this benchmark go higher than ours, including ContextStream at 96.8% (Claude Opus 5.5), Hindsight at 94.6% (Gemini 3.1 Pro), Mastra Observational Memory at 94.87% (`gpt-5-mini`), Mem0 at 94.4% (cloud), Supermemory at 94.0%, and rohitg00/agentmemory at 92.6% (Claude Sonnet 5.5). The April results below keep their original figures.
 
 <details>
 <summary>December run settings, statistics and receipt</summary>
@@ -26,7 +26,7 @@ We reran because `gpt-5-mini` retired in December 2026. Both runs cover all 500 
 | `gpt-6.2-sol`, no Cohere rerank | 422/500 | 84.4% | | | |
 | `gpt-6.2-sol`, live `gmi()` runtime | 371/500 | 74.2% | | | |
 
-Costs leave out the Cohere rerank fee. We have not rerun JordanMcCann/agentmemory, Mastra, Mem0, or Supermemory on the full 500-question set; on a shared 20-question `gpt-4o-mini` slice, Mastra `semanticRecall` scored `19/20` against `18/20` for AgentOS and ElizaOS and `13/20` for Mem0.
+Costs leave out the Cohere rerank fee. We have not rerun ContextStream, Mastra, Mem0, or Supermemory on the full 500-question set; on a shared 20-question `gpt-4o-mini` slice, Mastra `semanticRecall` scored `19/20` against `18/20` for AgentOS and ElizaOS and `13/20` for Mem0.
 
 [Open Evaluations Hub](/evals/#memory) · [`longmemeval-s-n500-single-reader.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-n500-single-reader.json)
 
@@ -72,7 +72,7 @@ The April [leaderboard](https://github.com/framerslab/agentos-bench/blob/master/
 
 | Variant | AgentOS | Published by others | Cost-per-correct | License | Status |
 |---|---:|---|---:|---|---|
-| **LongMemEval-S** (115K tokens, 50 sessions) | **85.6%** | Highest: `JordanMcCann/agentmemory` 96.2% (Claude Opus 4.6), Mastra OM 94.87% (`gpt-5-mini`), Mem0 94.4% (cloud), Supermemory 94.0%. Closest: EmergenceMem Internal **(closed-source)** 86.0%. With `gpt-4o`: Mastra OM 84.23%, Supermemory 81.6% | **$0.0090** | Apache-2.0 | 84.2% with `gpt-4o` alone. Routing was tuned on the same questions. |
+| **LongMemEval-S** (115K tokens, 50 sessions) | **85.6%** | Highest: ContextStream 96.8% (Claude Opus 5.5), Mastra OM 94.87% (`gpt-5-mini`), Mem0 94.4% (cloud), Supermemory 94.0%. Closest: EmergenceMem Internal **(closed-source)** 86.0%. With `gpt-4o`: Mastra OM 84.23%, Supermemory 81.6% | **$0.0090** | Apache-2.0 | 84.2% with `gpt-4o` alone. Routing was tuned on the same questions. |
 | **LongMemEval-M** (1.5M tokens, 500 sessions) | **70.2%** | Benchmark paper's best GPT-4o setup 72.0% (open repo), AgentBrain 71.7% (closed-source SaaS) | **$0.0078** | Apache-2.0 | Same questions as S, with longer histories |
 
 [Full benchmarks reference](https://github.com/framerslab/agentos-bench/blob/master/results/LEADERBOARD.md) · [Transparency audit framework](/blog/memory-benchmark-transparency-audit)
@@ -219,7 +219,6 @@ The table below covers memory libraries and platforms with a public LongMemEval 
 | [Supermemory](https://supermemory.ai/research/) | open | 94.0% (current research page; 81.6% with `gpt-4o` in April) | not published |
 | [MemMachine](https://github.com/memmachine) | open repo | 93% | not published |
 | [Memoria](https://github.com/memoriaai) | open | 88.78% | not published |
-| [agentmemory (JordanMcCann)](https://github.com/JordanMcCann/agentmemory) | MIT | 96.2% (Claude Opus 4.6) | not published |
 | [Backboard](https://github.com/Backboard-io/Backboard-longmemEval-results) | open | 93.4% | not published |
 | [ByteRover](https://www.byterover.dev) | closed | 92.8% | not published, explicit "M scales beyond any context window" |
 | [Letta](https://www.letta.com/) (formerly MemGPT) | Apache 2.0 | not published on LongMemEval | not published |
@@ -254,7 +253,7 @@ The dataset, evaluation harness, and rubric are open source at [xiaowu0162/LongM
 | LongMemEval paper, strongest GPT-4o result | 72.0% (round, Top-10) / 71.4% (session, Top-5) | not published | open repo | [Wu et al., ICLR 2025, Table 3](https://arxiv.org/abs/2410.10813) |
 | AgentBrain | 71.7% (Test 0) | not published | closed-source SaaS | [github.com/AgentBrainHQ](https://github.com/AgentBrainHQ) |
 | **AgentOS** (sem-embed + reader router + top-K=5) | **70.2%** | **[66.0%, 74.0%]** | **Apache-2.0** | [agentos-bench](https://github.com/framerslab/agentos-bench) |
-| Mem0 v3, Mastra OM, Hindsight, Zep, EmergenceMem, Supermemory, MemMachine, Memoria, JordanMcCann/agentmemory, Backboard, ByteRover, Letta, Cognee | not published | | various | reports S only |
+| Mem0 v3, Mastra OM, Hindsight, Zep, EmergenceMem, Supermemory, MemMachine, Memoria, Backboard, ByteRover, Letta, Cognee | not published | | various | reports S only |
 
 AgentOS scored 70.2% on M, below the paper's best GPT-4o result of 72.0%. `agentos-bench` publishes the configuration and a CLI command to reproduce the run at [github.com/framerslab/agentos-bench](https://github.com/framerslab/agentos-bench).
 
@@ -511,7 +510,7 @@ S gives retrieval 115K tokens of conversation across about 50 sessions per quest
 
 ### What's the highest LongMemEval-S score anyone has claimed?
 
-The highest claim we found in April was 99%. JordanMcCann/agentmemory published 96.2% (Claude Opus 4.6), Mastra published 94.87% with `gpt-5-mini`, Mem0 published 94.4% for Mem0 Cloud, and Supermemory published 94.0%. With `gpt-4o` answering, Mastra and AgentOS scored within a tenth of a point. Our 85.6% April run changed the reader on four categories, using a rule we’d picked on the test questions themselves, and our December single-reader `gpt-6.3-astra` run scored 87.8%.
+The highest claim we found in April was 99%. Mastra published 94.87% with `gpt-5-mini`, Mem0 published 94.4% for Mem0 Cloud, and Supermemory published 94.0%. With `gpt-4o` answering, Mastra and AgentOS scored within a tenth of a point. Our 85.6% April run changed the reader on four categories, using a rule we’d picked on the test questions themselves, and our December single-reader `gpt-6.3-astra` run scored 87.8%.
 
 ### Why publish 85.6% when others claim higher numbers?
 
@@ -581,4 +580,4 @@ The figures here are from the 2026-04-29 leaderboard snapshot. If you ship a mem
 - [Zep / Graphiti](https://blog.getzep.com/state-of-the-art-agent-memory/) · [Reader comparison in Table 2](https://arxiv.org/pdf/2501.13956#page=7)
 - [EmergenceMem](https://www.emergence.ai/blog/sota-on-longmemeval-with-rag)
 - [Supermemory](https://supermemory.ai/research/)
-- [MemMachine](https://github.com/memmachine) · [Memoria](https://github.com/memoriaai) · [JordanMcCann/agentmemory](https://github.com/JordanMcCann/agentmemory) · [Backboard](https://github.com/Backboard-io/Backboard-longmemEval-results) · [ByteRover](https://www.byterover.dev) · [Letta](https://www.letta.com/) · [Cognee](https://github.com/topoteretes/cognee) · [AgentBrain](https://github.com/AgentBrainHQ)
+- [MemMachine](https://github.com/memmachine) · [Memoria](https://github.com/memoriaai) · [Backboard](https://github.com/Backboard-io/Backboard-longmemEval-results) · [ByteRover](https://www.byterover.dev) · [Letta](https://www.letta.com/) · [Cognee](https://github.com/topoteretes/cognee) · [AgentBrain](https://github.com/AgentBrainHQ)

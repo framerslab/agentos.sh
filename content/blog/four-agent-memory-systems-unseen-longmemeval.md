@@ -72,7 +72,7 @@ Second, we ran `gpt-6.2-sol` as the reader across the same 20 unseen histories t
 
 We logged `$4.2107` across the 20 full-context calls (including grading), compared with `$0.23` in reader and judge calls plus `~$0.04` in embeddings for AgentOS Hybrid.
 
-In a live multi-session application we index each conversation as it happens, so the first 49 sessions are already stored when session 50 begins. With the index already built, the median query took `1.81 seconds` with `gpt-6.2-sol`, which scored `86.4%` on all 500 questions, and `87.8%` with `gpt-6.3-astra`; full tables live in the [LongMemEval results](/evals/#memory). Higher scores have been published on these questions, including 96.2% by JordanMcCann/agentmemory (Claude Opus 4.6), 94.87% by Mastra Observational Memory (`gpt-5-mini`), 94.4% by Mem0 (cloud), and 94.0% by Supermemory.
+In a live multi-session application we index each conversation as it happens, so the first 49 sessions are already stored when session 50 begins. With the index already built, the median query took `1.81 seconds` with `gpt-6.2-sol`, which scored `86.4%` on all 500 questions, and `87.8%` with `gpt-6.3-astra`; full tables live in the [LongMemEval results](/evals/#memory). Higher scores have been published on these questions, including 96.8% by ContextStream (Claude Opus 5.5), 94.87% by Mastra Observational Memory (`gpt-5-mini`), 94.4% by Mem0 (cloud), and 94.0% by Supermemory.
 
 <details>
 <summary>Pre-indexed N=500 settings, second-judge scores, and GraphRAG ingest times</summary>
