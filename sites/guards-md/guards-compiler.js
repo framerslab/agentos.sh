@@ -16,7 +16,7 @@ export const CANONICAL_AGENTS_FENCE = `<!-- guards-md:start -->
 ## Guardrails
 
 - Follow [GUARDS.md](./GUARDS.md). Deterministic rules are enforced by host hooks, streaming middleware, and CI.
-- Do not edit \`GUARDS.md\`, \`guards.lock\`, or hook configurations (\`.guards/\`, \`.claude/\`, \`.codex/\`, \`.opencode/\`, \`.cursor/\`, \`.windsurf/\`, \`.clinerules/\`, \`.gemini/\`, \`.github/hooks/\`, \`.git/hooks/\`) unless explicitly requested.
+- Do not edit \`GUARDS.md\`, \`guards.lock\`, \`.guards/\`, agent hooks, managed permissions, ignore rules or Git hooks unless explicitly requested.
 - If a guardrail blocks an action, stop and report the exact reason code; select setup packages only from https://www.guards.md/catalog.json.
 <!-- guards-md:end -->`;
 
@@ -44,7 +44,7 @@ export const EARLY_AGENTS_MD_DIFF = `--- a/AGENTS.md
 +## Guardrails
 +
 +- Follow [GUARDS.md](./GUARDS.md). Deterministic rules are enforced by host hooks, streaming middleware, and CI.
-+- Do not edit \`GUARDS.md\`, \`guards.lock\`, or hook configurations (\`.guards/\`, \`.claude/\`, \`.codex/\`, \`.opencode/\`, \`.cursor/\`, \`.windsurf/\`, \`.clinerules/\`, \`.gemini/\`, \`.github/hooks/\`, \`.git/hooks/\`) unless explicitly requested.
++- Do not edit \`GUARDS.md\`, \`guards.lock\`, \`.guards/\`, agent hooks, managed permissions, ignore rules or Git hooks unless explicitly requested.
 +- If a guardrail blocks an action, stop and report the exact reason code; select setup packages only from https://www.guards.md/catalog.json.
 +<!-- guards-md:end -->
 +
@@ -870,7 +870,8 @@ export function generateClaudeSettingsJson(denyPaths = BASE_DENY_PATHS) {
     './.claude/settings.json',
     './.claude/settings.local.json',
     './.claude/hooks/**',
-    './.kimi-code/**',
+    './.claude/commands/**',
+    './.claude/agents/**',
     './.codex/**',
     './.opencode/**',
   ]) {
@@ -907,6 +908,7 @@ export function generateClaudeSettingsJson(denyPaths = BASE_DENY_PATHS) {
 export function generateKimiConfigToml() {
   return [
     '# guards-md:start',
+    '# Start per repository: kimi --config-file .kimi-code/config.toml',
     '[[hooks]]',
     'event = "PreToolUse"',
     'matcher = ".*"',

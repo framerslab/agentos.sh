@@ -27,8 +27,8 @@
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://www.guards.md/og-image.png?v=20261229c" />
-  <script src="/theme-init.js?v=20261230f"></script>
-  <link rel="stylesheet" href="/styles.css?v=20261230f" />
+  <script src="/theme-init.js?v=20261230h"></script>
+  <link rel="stylesheet" href="/styles.css?v=20261230h" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -114,7 +114,7 @@
           <div>
             <p class="breadcrumb"><a href="/">GUARDS.md</a> / Editor</p>
             <h1 class="wb-title">Policy editor and validator</h1>
-            <p class="prose-muted">Export <code>GUARDS.md</code>, then run <code>npx guards-md init --hooks</code> (<a href="/#hooks">hooks for 21 coding agents</a>) or <code>npx mcp-guards wrap-config .mcp.json</code> (MCP tool filter).</p>
+            <p class="prose-muted">Export <code>GUARDS.md</code>, then run <code>npx guards-md init --hooks</code> (<a href="/#hooks">hooks and ignore rules across 21 coding tools</a>) or <code>npx mcp-guards wrap-config .mcp.json</code> (local MCP tool filter).</p>
           </div>
           <div class="wb-actions">
             <label class="plain-btn" for="wb-load-file">Load file<input id="wb-load-file" class="visually-hidden" type="file" accept=".md,.json,.yaml,.yml,.txt" /></label>
@@ -335,8 +335,8 @@
                   <label class="wb-field">
                     <span><code>fail_open</code></span>
                     <select id="cfg-prem-failopen" class="wb-select">
-                      <option value="true">true (withhold memory write, continue turn)</option>
-                      <option value="false">false (abort turn &amp; withhold write)</option>
+                      <option value="true">true (allow locally redacted write if verifier errors)</option>
+                      <option value="false">false (withhold write if verifier errors)</option>
                     </select>
                   </label>
                 </div>
@@ -379,7 +379,7 @@
             <button type="button" id="wb-src-tab-byog" class="seg-btn" role="tab" data-src-file="byog" aria-selected="false" aria-controls="wb-source-textarea" tabindex="-1">.guards/custom-detectors.json</button>
           </div>
           <label class="visually-hidden" for="wb-source-textarea">Selected file contents</label>
-          <textarea id="wb-source-textarea" class="editor-field wb-source-area" aria-label="Selected policy file contents" rows="20" spellcheck="false" autocomplete="off"></textarea>
+          <textarea id="wb-source-textarea" class="editor-field wb-source-area" role="tabpanel" aria-labelledby="wb-src-tab-guards" rows="20" spellcheck="false" autocomplete="off"></textarea>
           <p id="wb-source-error" class="error-line" role="alert" hidden></p>
           <div class="action-bar">
             <button id="wb-download-active-btn" type="button" class="plain-btn is-solid">Download active file</button>
@@ -636,6 +636,6 @@
     </div>
   </footer>
 
-  <script type="module" src="/editor/editor.js?v=20261230f"></script>
+  <script type="module" src="/editor/editor.js?v=20261230h"></script>
 </body>
 </html>

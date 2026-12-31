@@ -24,8 +24,28 @@ function esc(str) {
   return last === 0 ? str : out + str.slice(last);
 }
 
-function wrap(cls, str) {
-  return str ? `<span class="${cls}">${esc(str)}</span>` : '';
+function createTokenBuffer() {
+  const tokens = [];
+  return {
+    tokens,
+    plain(str) {
+      if (!str) return;
+      const prev = tokens.length > 0 ? tokens[tokens.length - 1] : null;
+      if (prev && prev.cls === '') {
+        prev.text += str;
+      } else {
+        tokens.push({ cls: '', text: str });
+      }
+    },
+    span(cls, str) {
+      if (!str) return;
+      if (!cls) {
+        this.plain(str);
+        return;
+      }
+      tokens.push({ cls, text: str });
+    },
+  };
 }
 
 function splitLinesPreservingEol(src) {
@@ -155,12 +175,11 @@ const YAML_ENUM_KEYWORDS = new Set([
   'placeholder', 'indexed-placeholder', 'mask', 'hash', 'category-tag',
 ]);
 
-function highlightYamlValue(val) {
-  let out = '';
+function highlightYamlValue(buf, val) {
   let plain = '';
   const flush = () => {
     if (plain) {
-      out += esc(plain);
+      buf.plain(plain);
       plain = '';
     }
   };
@@ -174,13 +193,13 @@ function highlightYamlValue(val) {
     }
     if (ch === '#' && (i === 0 || val[i - 1] === ' ' || val[i - 1] === '\t')) {
       flush();
-      out += wrap('hl-c', val.slice(i));
+      buf.span('hl-c', val.slice(i));
       break;
     }
     if (ch === '"') {
       flush();
       const end = scanQuoted(val, i, '"', true);
-      out += wrap('hl-str', val.slice(i, end));
+      buf.span('hl-str', val.slice(i, end));
       i = end;
       continue;
     }
@@ -198,7 +217,7 @@ function highlightYamlValue(val) {
         }
         j += 1;
       }
-      out += wrap('hl-str', val.slice(i, j));
+      buf.span('hl-str', val.slice(i, j));
       i = j;
       continue;
     }
@@ -225,9 +244,9 @@ function highlightYamlValue(val) {
     if (j > i) {
       flush();
       const tok = val.slice(i, j);
-      if (YAML_ENUM_KEYWORDS.has(tok)) out += wrap('hl-kw', tok);
-      else if (isAsciiNumber(tok)) out += wrap('hl-num', tok);
-      else out += wrap('hl-str', tok);
+      if (YAML_ENUM_KEYWORDS.has(tok)) buf.span('hl-kw', tok);
+      else if (isAsciiNumber(tok)) buf.span('hl-num', tok);
+      else buf.span('hl-str', tok);
       i = j;
       continue;
     }
@@ -235,7 +254,6 @@ function highlightYamlValue(val) {
     i += 1;
   }
   flush();
-  return out;
 }
 
 function findYamlKeyColon(rest) {
@@ -263,20 +281,27 @@ function findYamlKeyColon(rest) {
   return { keyEnd, colonIdx: i };
 }
 
-function highlightYamlLine(line) {
+function highlightYamlLine(buf, line) {
   let indentEnd = 0;
   while (indentEnd < line.length && (line[indentEnd] === ' ' || line[indentEnd] === '\t')) {
     indentEnd += 1;
   }
-  if (indentEnd === line.length) return esc(line);
+  if (indentEnd === line.length) {
+    buf.plain(line);
+    return;
+  }
   const leading = line.slice(0, indentEnd);
   const rest = line.slice(indentEnd);
 
   if (rest.trim() === '---') {
-    return esc(leading) + wrap('hl-kw', rest);
+    buf.plain(leading);
+    buf.span('hl-kw', rest);
+    return;
   }
   if (rest[0] === '#') {
-    return esc(leading) + wrap('hl-c', rest);
+    buf.plain(leading);
+    buf.span('hl-c', rest);
+    return;
   }
   if (rest === '-' || rest.startsWith('- ')) {
     const afterDash = rest.slice(1);
@@ -285,36 +310,37 @@ function highlightYamlLine(line) {
     const itemRest = afterDash.slice(sp);
     const kv = findYamlKeyColon(itemRest);
     if (kv !== -1) {
-      return (
-        esc(leading)
-        + wrap('hl-kw', '-')
-        + esc(afterDash.slice(0, sp))
-        + wrap('hl-key', itemRest.slice(0, kv.keyEnd))
-        + esc(itemRest.slice(kv.keyEnd, kv.colonIdx + 1))
-        + highlightYamlValue(itemRest.slice(kv.colonIdx + 1))
-      );
+      buf.plain(leading);
+      buf.span('hl-kw', '-');
+      buf.plain(afterDash.slice(0, sp));
+      buf.span('hl-key', itemRest.slice(0, kv.keyEnd));
+      buf.plain(itemRest.slice(kv.keyEnd, kv.colonIdx + 1));
+      highlightYamlValue(buf, itemRest.slice(kv.colonIdx + 1));
+      return;
     }
-    return esc(leading) + wrap('hl-kw', '-') + highlightYamlValue(afterDash);
+    buf.plain(leading);
+    buf.span('hl-kw', '-');
+    highlightYamlValue(buf, afterDash);
+    return;
   }
 
   const kv = findYamlKeyColon(rest);
   if (kv !== -1) {
-    return (
-      esc(leading)
-      + wrap('hl-key', rest.slice(0, kv.keyEnd))
-      + esc(rest.slice(kv.keyEnd, kv.colonIdx + 1))
-      + highlightYamlValue(rest.slice(kv.colonIdx + 1))
-    );
+    buf.plain(leading);
+    buf.span('hl-key', rest.slice(0, kv.keyEnd));
+    buf.plain(rest.slice(kv.keyEnd, kv.colonIdx + 1));
+    highlightYamlValue(buf, rest.slice(kv.colonIdx + 1));
+    return;
   }
-  return esc(leading) + highlightYamlValue(rest);
+  buf.plain(leading);
+  highlightYamlValue(buf, rest);
 }
 
-function highlightMarkdownInline(line) {
-  let out = '';
+function highlightMarkdownInline(buf, line) {
   let plain = '';
   const flush = () => {
     if (plain) {
-      out += esc(plain);
+      buf.plain(plain);
       plain = '';
     }
   };
@@ -324,7 +350,7 @@ function highlightMarkdownInline(line) {
       const endC = line.indexOf('-->', i + 4);
       const stop = endC === -1 ? line.length : endC + 3;
       flush();
-      out += wrap('hl-c', line.slice(i, stop));
+      buf.span('hl-c', line.slice(i, stop));
       i = stop;
       continue;
     }
@@ -332,7 +358,7 @@ function highlightMarkdownInline(line) {
       const endBt = line.indexOf('`', i + 1);
       if (endBt !== -1) {
         flush();
-        out += wrap('hl-str', line.slice(i, endBt + 1));
+        buf.span('hl-str', line.slice(i, endBt + 1));
         i = endBt + 1;
         continue;
       }
@@ -341,7 +367,7 @@ function highlightMarkdownInline(line) {
       const badge = scanBracketBadgeOrRedaction(line, i);
       if (badge && line[badge.end] !== '(') {
         flush();
-        out += wrap(badge.cls, line.slice(i, badge.end));
+        buf.span(badge.cls, line.slice(i, badge.end));
         i = badge.end;
         continue;
       }
@@ -350,8 +376,8 @@ function highlightMarkdownInline(line) {
         const closeParen = line.indexOf(')', closeBr + 2);
         if (closeParen !== -1) {
           flush();
-          out += wrap('hl-key', line.slice(i, closeBr + 1));
-          out += wrap('hl-str', line.slice(closeBr + 1, closeParen + 1));
+          buf.span('hl-key', line.slice(i, closeBr + 1));
+          buf.span('hl-str', line.slice(closeBr + 1, closeParen + 1));
           i = closeParen + 1;
           continue;
         }
@@ -361,20 +387,21 @@ function highlightMarkdownInline(line) {
     i += 1;
   }
   flush();
-  return out;
 }
 
-function highlightMarkdownLines(lines) {
-  let out = '';
+function highlightMarkdownLines(buf, lines) {
   let inHtmlComment = false;
   for (let idx = 0; idx < lines.length; idx += 1) {
     const { line, eol } = lines[idx];
     if (inHtmlComment) {
       const closeIdx = line.indexOf('-->');
       if (closeIdx === -1) {
-        out += wrap('hl-c', line) + eol;
+        buf.span('hl-c', line);
+        buf.plain(eol);
       } else {
-        out += wrap('hl-c', line.slice(0, closeIdx + 3)) + highlightMarkdownInline(line.slice(closeIdx + 3)) + eol;
+        buf.span('hl-c', line.slice(0, closeIdx + 3));
+        highlightMarkdownInline(buf, line.slice(closeIdx + 3));
+        buf.plain(eol);
         inHtmlComment = false;
       }
       continue;
@@ -387,7 +414,9 @@ function highlightMarkdownLines(lines) {
       const closeIdx = rest.indexOf('-->', 4);
       if (closeIdx === -1) {
         inHtmlComment = true;
-        out += esc(leading) + wrap('hl-c', rest) + eol;
+        buf.plain(leading);
+        buf.span('hl-c', rest);
+        buf.plain(eol);
         continue;
       }
     }
@@ -395,68 +424,71 @@ function highlightMarkdownLines(lines) {
       let hashes = 0;
       while (hashes < rest.length && rest[hashes] === '#') hashes += 1;
       if (hashes <= 6 && (hashes === rest.length || rest[hashes] === ' ')) {
-        out += esc(leading) + wrap('hl-key', rest) + eol;
+        buf.plain(leading);
+        buf.span('hl-key', rest);
+        buf.plain(eol);
         continue;
       }
     }
     if (rest.trim() === '---') {
-      out += esc(leading) + wrap('hl-kw', rest) + eol;
+      buf.plain(leading);
+      buf.span('hl-kw', rest);
+      buf.plain(eol);
       continue;
     }
-    out += highlightMarkdownInline(line) + eol;
+    highlightMarkdownInline(buf, line);
+    buf.plain(eol);
   }
-  return out;
 }
 
-function highlightYamlMd(src) {
+function highlightYamlMd(buf, src) {
   const lines = splitLinesPreservingEol(src);
-  if (lines.length === 0) return '';
+  if (lines.length === 0) return;
   let firstNonEmpty = 0;
   while (firstNonEmpty < lines.length && lines[firstNonEmpty].line.trim() === '') {
     firstNonEmpty += 1;
   }
   if (firstNonEmpty < lines.length && lines[firstNonEmpty].line.trim() === '---') {
-    let out = '';
     for (let k = 0; k < firstNonEmpty; k += 1) {
-      out += esc(lines[k].line) + lines[k].eol;
+      buf.plain(lines[k].line + lines[k].eol);
     }
-    out += highlightYamlLine(lines[firstNonEmpty].line) + lines[firstNonEmpty].eol;
+    highlightYamlLine(buf, lines[firstNonEmpty].line);
+    buf.plain(lines[firstNonEmpty].eol);
     let closeIdx = -1;
     for (let i = firstNonEmpty + 1; i < lines.length; i += 1) {
-      out += highlightYamlLine(lines[i].line) + lines[i].eol;
+      highlightYamlLine(buf, lines[i].line);
+      buf.plain(lines[i].eol);
       if (lines[i].line.trim() === '---') {
         closeIdx = i;
         break;
       }
     }
     if (closeIdx !== -1 && closeIdx + 1 < lines.length) {
-      out += highlightMarkdownLines(lines.slice(closeIdx + 1));
+      highlightMarkdownLines(buf, lines.slice(closeIdx + 1));
     }
-    return out;
+    return;
   }
-  return highlightMarkdownLines(lines);
+  highlightMarkdownLines(buf, lines);
 }
 
-function highlightDiff(src) {
+function highlightDiff(buf, src) {
   const lines = splitLinesPreservingEol(src);
-  let out = '';
   for (let i = 0; i < lines.length; i += 1) {
     const { line, eol } = lines[i];
-    if (line.startsWith('--- ') || line.startsWith('+++ ')) out += wrap('hl-key', line) + eol;
-    else if (line.startsWith('@@')) out += wrap('hl-kw', line) + eol;
-    else if (line.startsWith('+')) out += wrap('hl-add', line) + eol;
-    else if (line.startsWith('-')) out += wrap('hl-del', line) + eol;
-    else out += esc(line) + eol;
+    if (line.startsWith('--- ') || line.startsWith('+++ ')) buf.span('hl-key', line);
+    else if (line.startsWith('@@')) buf.span('hl-kw', line);
+    else if (line.startsWith('+')) buf.span('hl-add', line);
+    else if (line.startsWith('-')) buf.span('hl-del', line);
+    else buf.plain(line);
+    buf.plain(eol);
   }
-  return out;
 }
 
-function highlightJson(src) {
-  let out = '';
+function highlightJson(buf, src) {
   let plain = '';
   const flush = () => {
     if (plain) {
-      out += esc(plain);
+      buf.plain(plain);
       plain = '';
     }
   };
@@ -467,7 +499,7 @@ function highlightJson(src) {
       flush();
       const nl = src.indexOf('\n', i + 2);
       const end = nl === -1 ? src.length : nl;
-      out += wrap('hl-c', src.slice(i, end));
+      buf.span('hl-c', src.slice(i, end));
       i = end;
       continue;
     }
@@ -475,7 +507,7 @@ function highlightJson(src) {
       flush();
       const close = src.indexOf('*/', i + 2);
       const end = close === -1 ? src.length : close + 2;
-      out += wrap('hl-c', src.slice(i, end));
+      buf.span('hl-c', src.slice(i, end));
       i = end;
       continue;
     }
@@ -490,7 +522,7 @@ function highlightJson(src) {
         look += 1;
       }
       const cls = src[look] === ':' ? 'hl-key' : 'hl-str';
-      out += wrap(cls, src.slice(i, end));
+      buf.span(cls, src.slice(i, end));
       i = end;
       continue;
     }
@@ -501,7 +533,7 @@ function highlightJson(src) {
           j += 1;
         }
         flush();
-        out += wrap('hl-num', src.slice(i, j));
+        buf.span('hl-num', src.slice(i, j));
         i = j;
         continue;
       }
@@ -512,7 +544,7 @@ function highlightJson(src) {
       const word = src.slice(i, j);
       if (word === 'true' || word === 'false' || word === 'null') {
         flush();
-        out += wrap('hl-kw', word);
+        buf.span('hl-kw', word);
       } else {
         plain += word;
       }
@@ -523,15 +555,13 @@ function highlightJson(src) {
     i += 1;
   }
   flush();
-  return out;
 }
 
-function highlightTomlValue(val) {
-  let out = '';
+function highlightTomlValue(buf, val) {
   let plain = '';
   const flush = () => {
     if (plain) {
-      out += esc(plain);
+      buf.plain(plain);
       plain = '';
     }
   };
@@ -540,13 +570,13 @@ function highlightTomlValue(val) {
     const ch = val[i];
     if (ch === '#') {
       flush();
-      out += wrap('hl-c', val.slice(i));
+      buf.span('hl-c', val.slice(i));
       break;
     }
     if (ch === '"' || ch === "'") {
       flush();
       const end = scanQuoted(val, i, ch, ch === '"');
-      out += wrap('hl-str', val.slice(i, end));
+      buf.span('hl-str', val.slice(i, end));
       i = end;
       continue;
     }
@@ -556,7 +586,7 @@ function highlightTomlValue(val) {
         j += 1;
       }
       flush();
-      out += wrap('hl-num', val.slice(i, j));
+      buf.span('hl-num', val.slice(i, j));
       i = j;
       continue;
     }
@@ -566,7 +596,7 @@ function highlightTomlValue(val) {
       const word = val.slice(i, j);
       if (word === 'true' || word === 'false') {
         flush();
-        out += wrap('hl-kw', word);
+        buf.span('hl-kw', word);
       } else {
         plain += word;
       }
@@ -577,12 +607,10 @@ function highlightTomlValue(val) {
     i += 1;
   }
   flush();
-  return out;
 }
 
-function highlightToml(src) {
+function highlightToml(buf, src) {
   const lines = splitLinesPreservingEol(src);
-  let out = '';
   for (let idx = 0; idx < lines.length; idx += 1) {
     const { line, eol } = lines[idx];
     let indent = 0;
@@ -590,20 +618,25 @@ function highlightToml(src) {
     const leading = line.slice(0, indent);
     const rest = line.slice(indent);
     if (!rest) {
-      out += esc(line) + eol;
+      buf.plain(line + eol);
       continue;
     }
     if (rest[0] === '#') {
-      out += esc(leading) + wrap('hl-c', rest) + eol;
+      buf.plain(leading);
+      buf.span('hl-c', rest);
+      buf.plain(eol);
       continue;
     }
     if (rest[0] === '[') {
       const hashIdx = rest.indexOf('#');
+      buf.plain(leading);
       if (hashIdx === -1) {
-        out += esc(leading) + wrap('hl-kw', rest) + eol;
+        buf.span('hl-kw', rest);
       } else {
-        out += esc(leading) + wrap('hl-kw', rest.slice(0, hashIdx)) + wrap('hl-c', rest.slice(hashIdx)) + eol;
+        buf.span('hl-kw', rest.slice(0, hashIdx));
+        buf.span('hl-c', rest.slice(hashIdx));
       }
+      buf.plain(eol);
       continue;
     }
     let eqIdx = -1;
@@ -622,18 +655,16 @@ function highlightToml(src) {
     if (eqIdx > 0) {
       const rawKey = rest.slice(0, eqIdx);
       const trimmedKeyLen = rawKey.trimEnd().length;
-      out += (
-        esc(leading)
-        + wrap('hl-key', rawKey.slice(0, trimmedKeyLen))
-        + esc(rawKey.slice(trimmedKeyLen) + '=')
-        + highlightTomlValue(rest.slice(eqIdx + 1))
-        + eol
-      );
+      buf.plain(leading);
+      buf.span('hl-key', rawKey.slice(0, trimmedKeyLen));
+      buf.plain(rawKey.slice(trimmedKeyLen) + '=');
+      highlightTomlValue(buf, rest.slice(eqIdx + 1));
+      buf.plain(eol);
       continue;
     }
-    out += highlightTomlValue(line) + eol;
+    highlightTomlValue(buf, line);
+    buf.plain(eol);
   }
-  return out;
 }
 
 const SHELL_COMMANDS = new Set([
@@ -653,12 +684,11 @@ function isShellSep(ch) {
   return ch === ' ' || ch === '\t' || ch === '\r' || ch === '\n' || ch === ';' || ch === '|' || ch === '&' || ch === '(' || ch === ')';
 }
 
-function highlightShell(src) {
-  let out = '';
+function highlightShell(buf, src) {
   let plain = '';
   const flush = () => {
     if (plain) {
-      out += esc(plain);
+      buf.plain(plain);
       plain = '';
     }
   };
@@ -686,14 +716,14 @@ function highlightShell(src) {
       flush();
       const nl = src.indexOf('\n', i + 1);
       const end = nl === -1 ? src.length : nl;
-      out += wrap('hl-c', src.slice(i, end));
+      buf.span('hl-c', src.slice(i, end));
       i = end;
       continue;
     }
     if (ch === '$' && src[i + 1] === "'") {
       flush();
       const end = scanQuoted(src, i + 1, "'", true);
-      out += wrap('hl-str', src.slice(i, end));
+      buf.span('hl-str', src.slice(i, end));
       atCmdStart = false;
       i = end;
       continue;
@@ -701,7 +731,7 @@ function highlightShell(src) {
     if (ch === '"' || ch === "'") {
       flush();
       const end = scanQuoted(src, i, ch, ch === '"');
-      out += wrap('hl-str', src.slice(i, end));
+      buf.span('hl-str', src.slice(i, end));
       atCmdStart = false;
       i = end;
       continue;
@@ -710,7 +740,7 @@ function highlightShell(src) {
       flush();
       let j = i + 1;
       if ((ch === '|' || ch === '&') && src[j] === ch) j += 1;
-      out += wrap('hl-kw', src.slice(i, j));
+      buf.span('hl-kw', src.slice(i, j));
       atCmdStart = true;
       i = j;
       continue;
@@ -730,7 +760,7 @@ function highlightShell(src) {
         while (j < src.length && isIdentChar(src[j])) j += 1;
       }
       if (j > i + 1) {
-        out += wrap('hl-key', src.slice(i, j));
+        buf.span('hl-key', src.slice(i, j));
         atCmdStart = false;
         i = j;
         continue;
@@ -756,8 +786,9 @@ function highlightShell(src) {
       }
       if (validVar) {
         flush();
-        out += wrap('hl-key', tok.slice(0, eqIdx)) + '=';
-        if (eqIdx + 1 < tok.length) out += wrap('hl-str', tok.slice(eqIdx + 1));
+        buf.span('hl-key', tok.slice(0, eqIdx));
+        buf.plain('=');
+        if (eqIdx + 1 < tok.length) buf.span('hl-str', tok.slice(eqIdx + 1));
         i = j;
         continue;
       }
@@ -765,9 +796,11 @@ function highlightShell(src) {
     if (tok.startsWith('-')) {
       flush();
       if (eqIdx > 1) {
-        out += wrap('hl-key', tok.slice(0, eqIdx)) + '=' + wrap('hl-str', tok.slice(eqIdx + 1));
+        buf.span('hl-key', tok.slice(0, eqIdx));
+        buf.plain('=');
+        buf.span('hl-str', tok.slice(eqIdx + 1));
       } else {
-        out += wrap('hl-key', tok);
+        buf.span('hl-key', tok);
       }
       atCmdStart = tok === '--';
       i = j;
@@ -775,14 +808,14 @@ function highlightShell(src) {
     }
     if (atCmdStart && (SHELL_COMMANDS.has(tok) || i === 0)) {
       flush();
-      out += wrap('hl-kw', tok);
+      buf.span('hl-kw', tok);
       atCmdStart = SHELL_PREFIX_WRAPPERS.has(tok);
       i = j;
       continue;
     }
     if (isAsciiNumber(tok)) {
       flush();
-      out += wrap('hl-num', tok);
+      buf.span('hl-num', tok);
       atCmdStart = false;
       i = j;
       continue;
@@ -792,7 +825,6 @@ function highlightShell(src) {
     i = j;
   }
   flush();
-  return out;
 }
 
 const LANG_KEYWORDS = {
@@ -840,18 +872,17 @@ const LANG_KEYWORDS = {
   ]),
 };
 
-function highlightCode(src, rawLang) {
+function highlightCode(buf, src, rawLang) {
   const lang = rawLang === 'js' ? 'ts' : rawLang;
   const kwSet = LANG_KEYWORDS[lang] || LANG_KEYWORDS.ts;
   const slashComments = lang !== 'python' && lang !== 'ruby';
   const hashComments = lang === 'python' || lang === 'ruby';
   const backtickStrings = lang === 'ts' || lang === 'go';
 
-  let out = '';
   let plain = '';
   const flush = () => {
     if (plain) {
-      out += esc(plain);
+      buf.plain(plain);
       plain = '';
     }
   };
@@ -864,7 +895,7 @@ function highlightCode(src, rawLang) {
       flush();
       const nl = src.indexOf('\n', i + 2);
       const end = nl === -1 ? src.length : nl;
-      out += wrap('hl-c', src.slice(i, end));
+      buf.span('hl-c', src.slice(i, end));
       i = end;
       continue;
     }
@@ -872,7 +903,7 @@ function highlightCode(src, rawLang) {
       flush();
       const close = src.indexOf('*/', i + 2);
       const end = close === -1 ? src.length : close + 2;
-      out += wrap('hl-c', src.slice(i, end));
+      buf.span('hl-c', src.slice(i, end));
       i = end;
       continue;
     }
@@ -880,7 +911,7 @@ function highlightCode(src, rawLang) {
       flush();
       const nl = src.indexOf('\n', i + 1);
       const end = nl === -1 ? src.length : nl;
-      out += wrap('hl-c', src.slice(i, end));
+      buf.span('hl-c', src.slice(i, end));
       i = end;
       continue;
     }
@@ -890,7 +921,7 @@ function highlightCode(src, rawLang) {
       const delim = src.slice(i, i + 3);
       const close = src.indexOf(delim, i + 3);
       const end = close === -1 ? src.length : close + 3;
-      out += wrap('hl-str', src.slice(i, end));
+      buf.span('hl-str', src.slice(i, end));
       i = end;
       continue;
     }
@@ -917,7 +948,7 @@ function highlightCode(src, rawLang) {
           }
           j += 1;
         }
-        out += wrap('hl-str', src.slice(i, j));
+        buf.span('hl-str', src.slice(i, j));
         i = j;
         continue;
       }
@@ -926,7 +957,7 @@ function highlightCode(src, rawLang) {
     if (ch === '"') {
       flush();
       const end = scanQuoted(src, i, '"', true);
-      out += wrap('hl-str', src.slice(i, end));
+      buf.span('hl-str', src.slice(i, end));
       i = end;
       continue;
     }
@@ -936,13 +967,13 @@ function highlightCode(src, rawLang) {
         flush();
         let j = i + 2;
         while (j < src.length && isIdentChar(src[j])) j += 1;
-        out += wrap('hl-key', src.slice(i, j));
+        buf.span('hl-key', src.slice(i, j));
         i = j;
         continue;
       }
       flush();
       const end = scanQuoted(src, i, "'", true);
-      out += wrap('hl-str', src.slice(i, end));
+      buf.span('hl-str', src.slice(i, end));
       i = end;
       continue;
     }
@@ -961,7 +992,7 @@ function highlightCode(src, rawLang) {
         }
         j += 1;
       }
-      out += wrap('hl-str', src.slice(i, j));
+      buf.span('hl-str', src.slice(i, j));
       i = j;
       continue;
     }
@@ -970,7 +1001,7 @@ function highlightCode(src, rawLang) {
       flush();
       let j = i + 2;
       while (j < src.length && isIdentChar(src[j])) j += 1;
-      out += wrap('hl-key', src.slice(i, j));
+      buf.span('hl-key', src.slice(i, j));
       i = j;
       continue;
     }
@@ -979,7 +1010,7 @@ function highlightCode(src, rawLang) {
       flush();
       let j = i + 2;
       while (j < src.length && (isIdentChar(src[j]) || src[j] === '.')) j += 1;
-      out += wrap('hl-key', src.slice(i, j));
+      buf.span('hl-key', src.slice(i, j));
       i = j;
       continue;
     }
@@ -988,7 +1019,7 @@ function highlightCode(src, rawLang) {
       flush();
       let j = i + 1;
       while (j < src.length && (isIdentChar(src[j]) || src[j] === '.')) j += 1;
-      out += wrap('hl-num', src.slice(i, j));
+      buf.span('hl-num', src.slice(i, j));
       i = j;
       continue;
     }
@@ -1000,16 +1031,16 @@ function highlightCode(src, rawLang) {
       const ident = src.slice(i, j);
       if (kwSet.has(ident)) {
         flush();
-        out += wrap('hl-kw', ident);
+        buf.span('hl-kw', ident);
       } else if (isUpper(ident[0])) {
         flush();
-        out += wrap('hl-key', ident);
+        buf.span('hl-key', ident);
       } else if (lang === 'ts') {
         let look = j;
         while (look < src.length && (src[look] === ' ' || src[look] === '\t')) look += 1;
         if (src[look] === ':' && src[look + 1] !== ':') {
           flush();
-          out += wrap('hl-key', ident);
+          buf.span('hl-key', ident);
         } else {
           plain += ident;
         }
@@ -1024,7 +1055,6 @@ function highlightCode(src, rawLang) {
     i += 1;
   }
   flush();
-  return out;
 }
 
 const TREE_SPECIAL_FILES = new Set([
@@ -1032,9 +1062,8 @@ const TREE_SPECIAL_FILES = new Set([
   'settings.json', 'config.toml', '.mcp.json',
 ]);
 
-function highlightTree(src) {
+function highlightTree(buf, src) {
   const lines = splitLinesPreservingEol(src);
-  let out = '';
   for (let idx = 0; idx < lines.length; idx += 1) {
     const { line, eol } = lines[idx];
     const hashIdx = line.indexOf('#');
@@ -1051,30 +1080,29 @@ function highlightTree(src) {
     const prefix = left.slice(0, i);
     const rest = left.slice(i);
     const trimmedName = rest.trim();
-    if (prefix) out += wrap('hl-c', prefix);
+    if (prefix) buf.span('hl-c', prefix);
     if (trimmedName) {
       const leadSp = rest.length - rest.trimStart().length;
       const trailStart = leadSp + trimmedName.length;
-      out += esc(rest.slice(0, leadSp));
-      if (TREE_SPECIAL_FILES.has(trimmedName)) out += wrap('hl-kw', trimmedName);
-      else if (trimmedName.endsWith('/')) out += wrap('hl-key', trimmedName);
-      else out += esc(trimmedName);
-      out += esc(rest.slice(trailStart));
+      buf.plain(rest.slice(0, leadSp));
+      if (TREE_SPECIAL_FILES.has(trimmedName)) buf.span('hl-kw', trimmedName);
+      else if (trimmedName.endsWith('/')) buf.span('hl-key', trimmedName);
+      else buf.plain(trimmedName);
+      buf.plain(rest.slice(trailStart));
     } else {
-      out += esc(rest);
+      buf.plain(rest);
     }
-    if (comment) out += wrap('hl-c', comment);
-    out += eol;
+    if (comment) buf.span('hl-c', comment);
+    buf.plain(eol);
   }
-  return out;
 }
 
-function highlightTraceInline(text, baseCls = '') {
-  let out = '';
+function highlightTraceInline(buf, text, baseCls = '') {
   let plain = '';
   const flush = () => {
     if (plain) {
-      out += baseCls ? wrap(baseCls, plain) : esc(plain);
+      if (baseCls) buf.span(baseCls, plain);
+      else buf.plain(plain);
       plain = '';
     }
   };
@@ -1084,7 +1112,7 @@ function highlightTraceInline(text, baseCls = '') {
       const badge = scanBracketBadgeOrRedaction(text, i);
       if (badge) {
         flush();
-        out += wrap(badge.cls, text.slice(i, badge.end));
+        buf.span(badge.cls, text.slice(i, badge.end));
         i = badge.end;
         continue;
       }
@@ -1092,13 +1120,13 @@ function highlightTraceInline(text, baseCls = '') {
     if (!baseCls && text[i] === '"') {
       flush();
       const end = scanQuoted(text, i, '"', true);
-      out += highlightTraceInline(text.slice(i, end), 'hl-str');
+      highlightTraceInline(buf, text.slice(i, end), 'hl-str');
       i = end;
       continue;
     }
     if (!baseCls && text[i] === '-' && text[i + 1] === '>') {
       flush();
-      out += wrap('hl-key', '->');
+      buf.span('hl-key', '->');
       i += 2;
       continue;
     }
@@ -1106,26 +1134,30 @@ function highlightTraceInline(text, baseCls = '') {
     i += 1;
   }
   flush();
-  return out;
 }
 
-function highlightTrace(src) {
+function highlightTrace(buf, src) {
   const lines = splitLinesPreservingEol(src);
-  let out = '';
   for (let idx = 0; idx < lines.length; idx += 1) {
     const { line, eol } = lines[idx];
     const trimmed = line.trimStart();
     if (trimmed.startsWith('#')) {
       const lead = line.length - trimmed.length;
-      out += esc(line.slice(0, lead)) + wrap('hl-c', trimmed) + eol;
+      buf.plain(line.slice(0, lead));
+      buf.span('hl-c', trimmed);
+      buf.plain(eol);
       continue;
     }
     if (line.startsWith('stderr:')) {
-      out += wrap('hl-del', 'stderr:') + highlightTraceInline(line.slice(7)) + eol;
+      buf.span('hl-del', 'stderr:');
+      highlightTraceInline(buf, line.slice(7));
+      buf.plain(eol);
       continue;
     }
     if (line.startsWith('stdout:')) {
-      out += wrap('hl-key', 'stdout:') + highlightTraceInline(line.slice(7)) + eol;
+      buf.span('hl-key', 'stdout:');
+      highlightTraceInline(buf, line.slice(7));
+      buf.plain(eol);
       continue;
     }
     if (
@@ -1133,86 +1165,138 @@ function highlightTrace(src) {
       || line.startsWith('Conformant guardrail')
       || line.startsWith('Agent loop')
     ) {
-      out += wrap('hl-key', line) + eol;
+      buf.span('hl-key', line);
+      buf.plain(eol);
       continue;
     }
     if (trimmed.startsWith('{') && trimmed.endsWith('}')) {
-      out += highlightJson(line) + eol;
+      highlightJson(buf, line);
+      buf.plain(eol);
       continue;
     }
-    out += highlightTraceInline(line) + eol;
+    highlightTraceInline(buf, line);
+    buf.plain(eol);
   }
-  return out;
 }
 
-/** Convert source code into brand-aligned syntax-highlighted HTML with zero inline styles and identical textContent. */
-export function highlightToHtml(source, lang = '') {
+/** Tokenize source code into flat { cls, text } segments whose joined text equals source verbatim. */
+export function tokenizeForHighlight(source, lang = '') {
   const raw = String(source ?? '');
-  if (!raw) return '';
+  if (!raw) return [];
+  const buf = createTokenBuffer();
   const mode = String(lang || '').trim().toLowerCase();
   switch (mode) {
     case 'yaml-md':
     case 'guards':
-      return highlightYamlMd(raw);
+      highlightYamlMd(buf, raw);
+      break;
     case 'md':
     case 'markdown':
-      return highlightMarkdownLines(splitLinesPreservingEol(raw));
+      highlightMarkdownLines(buf, splitLinesPreservingEol(raw));
+      break;
     case 'diff':
-      return highlightDiff(raw);
+      highlightDiff(buf, raw);
+      break;
     case 'json':
     case 'jsonc':
-      return highlightJson(raw);
+      highlightJson(buf, raw);
+      break;
     case 'toml':
-      return highlightToml(raw);
+      highlightToml(buf, raw);
+      break;
     case 'sh':
     case 'bash':
     case 'shell':
-      return highlightShell(raw);
+      highlightShell(buf, raw);
+      break;
     case 'ts':
     case 'typescript':
-      return highlightCode(raw, 'ts');
+      highlightCode(buf, raw, 'ts');
+      break;
     case 'js':
     case 'javascript':
-      return highlightCode(raw, 'js');
+      highlightCode(buf, raw, 'js');
+      break;
     case 'py':
     case 'python':
-      return highlightCode(raw, 'python');
+      highlightCode(buf, raw, 'python');
+      break;
     case 'go':
     case 'golang':
-      return highlightCode(raw, 'go');
+      highlightCode(buf, raw, 'go');
+      break;
     case 'rs':
     case 'rust':
-      return highlightCode(raw, 'rust');
+      highlightCode(buf, raw, 'rust');
+      break;
     case 'java':
     case 'jvm':
-      return highlightCode(raw, 'java');
+      highlightCode(buf, raw, 'java');
+      break;
     case 'cs':
     case 'csharp':
     case 'dotnet':
-      return highlightCode(raw, 'csharp');
+      highlightCode(buf, raw, 'csharp');
+      break;
     case 'rb':
     case 'ruby':
-      return highlightCode(raw, 'ruby');
+      highlightCode(buf, raw, 'ruby');
+      break;
     case 'tree':
-      return highlightTree(raw);
+      highlightTree(buf, raw);
+      break;
     case 'trace':
-      return highlightTrace(raw);
+      highlightTrace(buf, raw);
+      break;
     default:
-      return esc(raw);
+      buf.plain(raw);
+      break;
   }
+  return buf.tokens;
 }
 
-/** Render syntax-highlighted source into a <pre> (or its nested <code>) while preserving exact el.textContent. */
+/** Convert source code into brand-aligned syntax-highlighted HTML with zero inline styles and identical textContent. */
+export function highlightToHtml(source, lang = '') {
+  const tokens = tokenizeForHighlight(source, lang);
+  let html = '';
+  for (let i = 0; i < tokens.length; i += 1) {
+    const tok = tokens[i];
+    if (!tok.text) continue;
+    html += tok.cls ? `<span class="${tok.cls}">${esc(tok.text)}</span>` : esc(tok.text);
+  }
+  return html;
+}
+
+function populateHighlightedElement(target, raw, lang) {
+  const doc = target.ownerDocument || document;
+  const frag = doc.createDocumentFragment();
+  const tokens = tokenizeForHighlight(raw, lang);
+  for (let i = 0; i < tokens.length; i += 1) {
+    const tok = tokens[i];
+    if (!tok.text) continue;
+    if (tok.cls) {
+      const span = doc.createElement('span');
+      span.className = tok.cls;
+      span.textContent = tok.text;
+      frag.appendChild(span);
+    } else {
+      frag.appendChild(doc.createTextNode(tok.text));
+    }
+  }
+  target.replaceChildren(frag);
+}
+
+/** Render syntax-highlighted source into a <pre> (or its nested <code>) via DOM nodes while preserving exact el.textContent. */
 export function renderHighlightedPre(el, source, lang = '') {
   if (!el) return;
   const raw = String(source ?? '');
   const target = el.tagName !== 'CODE' && typeof el.querySelector === 'function'
     ? (el.querySelector('code') || el)
     : el;
-  target.innerHTML = highlightToHtml(raw, lang);
+  populateHighlightedElement(target, raw, lang);
 }
 
-/** Enhance every static pre[data-lang] element once on page load. */
+/** Enhance every static pre[data-lang] element once on page load using pure DOM text nodes. */
 export function initStaticCodeHighlighting(root = document) {
   if (!root || typeof root.querySelectorAll !== 'function') return;
   root.querySelectorAll('pre[data-lang]').forEach((pre) => {
@@ -1221,6 +1305,6 @@ export function initStaticCodeHighlighting(root = document) {
     const lang = pre.getAttribute('data-lang') || '';
     const target = pre.querySelector('code') || pre;
     const raw = target.textContent || '';
-    target.innerHTML = highlightToHtml(raw, lang);
+    populateHighlightedElement(target, raw, lang);
   });
 }

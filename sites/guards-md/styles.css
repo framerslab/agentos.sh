@@ -2229,7 +2229,6 @@ input[type="radio"] {
     grid-row: 2;
   }
 
-  .chunk-grid,
   .wb-row-2,
   .wb-row-3,
   .wb-sim-controls,
@@ -2242,6 +2241,49 @@ input[type="radio"] {
 
   .wb-chip-btn {
     min-height: 44px;
+  }
+
+  /* The four chunk sizes share one row. The validator's link stands in the paragraph above them. */
+  .chunk-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: 100%;
+    gap: 8px;
+  }
+
+  .chunk-grid .seg-btn {
+    padding-inline: 4px;
+  }
+
+  .diff-toolbar > a.plain-btn {
+    display: none;
+  }
+
+  /* The editor's run button stands beside the sizes, as tall as their two rows. */
+  .diff-toolbar:has(> button) {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: stretch;
+  }
+
+  .diff-toolbar:has(> button) .chunk-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .diff-toolbar > button {
+    height: 100%;
+    white-space: normal;
+  }
+
+  /* A row of plain code stays on one line. A row with a credential or a redaction in it wraps, so its whole value shows. */
+  .diff-pre {
+    white-space: pre;
+    overflow-wrap: normal;
+  }
+
+  .diff-line:has(.leak-span, .redact-token) {
+    white-space: pre-wrap;
+    word-break: break-all;
   }
 
   .wb-compiler-bar,

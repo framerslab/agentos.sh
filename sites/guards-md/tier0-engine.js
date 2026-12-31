@@ -1887,14 +1887,16 @@ export function evaluatePremiseCue(text, premiseOpts = {}) {
     : !verifierTriggered
       ? 'No chat-history judge call needed; local secret and PII redaction runs synchronously before saving.'
       : failOpen
-        ? `fail_open: true -> If chat history contradicts this claim (confidence >= ${minConfidence}) or the judge times out, withhold the memory write and let the reply continue.`
-        : `fail_open: false -> If chat history contradicts this claim (confidence >= ${minConfidence}) or the judge times out, withhold the memory write and abort the turn.`;
+        ? `fail_open: true -> Contradicted claims (confidence >= ${minConfidence}) withhold the memory write; if the verifier errors or times out, allow the locally redacted write.`
+        : `fail_open: false -> Contradicted claims (confidence >= ${minConfidence}) or verifier timeouts/errors withhold the memory write.`;
 
   const judgePayload = verifierTriggered
     ? {
         boundary: 'memory_write',
         timing: 'post_stream_flush (0 ms first-token streaming delay)',
-        estimatedCost: '~$0.0008 per disputed turn (gpt-4o-mini, 1 tool-free model check)',
+        estimatedCost: cueGate
+          ? '~$0.0008 per disputed turn (gpt-4o-mini, 1 tool-free model check)'
+          : '~$0.0008 / turn (cue_gate: false; gpt-4o-mini, 1 tool-free model check)',
         maxCalls: 1,
         tools: [],
         minConfidence,

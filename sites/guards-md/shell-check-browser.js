@@ -56,7 +56,16 @@ const SELF_PROTECTED_RULES = [
   { label: '.amp/**', match: (p) => p === '.amp' || p.startsWith('.amp/') || p.includes('/.amp/') },
   { label: '.codex/**', match: (p) => p === '.codex' || p.startsWith('.codex/') || p.includes('/.codex/') },
   { label: '.opencode/**', match: (p) => p === '.opencode' || p.startsWith('.opencode/') || p.includes('/.opencode/') },
-  { label: '.cursor/hooks.json', match: (p) => p === '.cursor' || p === '.cursor/hooks.json' || p.startsWith('.cursor/hooks') || p.includes('/.cursor/hooks') },
+  {
+    label: '.cursor/hooks.json',
+    match: (p) =>
+      p === '.cursor'
+      || p === '.cursor/hooks.json'
+      || p === '.cursor/hooks'
+      || p.startsWith('.cursor/hooks/')
+      || p.includes('/.cursor/hooks/')
+      || p.endsWith('/.cursor/hooks.json'),
+  },
   { label: '.windsurf/hooks.json', match: (p) => p === '.windsurf' || p === '.windsurf/hooks.json' || p.includes('/.windsurf/hooks.json') },
   { label: '.clinerules/hooks/**', match: (p) => p === '.clinerules' || p === '.clinerules/hooks' || p.startsWith('.clinerules/hooks/') },
   { label: '.gemini/settings.json', match: (p) => p === '.gemini' || p === '.gemini/settings.json' || p.includes('/.gemini/settings.json') },
@@ -65,6 +74,15 @@ const SELF_PROTECTED_RULES = [
   { label: '.aider.conf.yml', match: (p) => p === '.aider.conf.yml' || p.endsWith('/.aider.conf.yml') },
   { label: '.continue/**', match: (p) => p === '.continue' || p.startsWith('.continue/') },
   { label: '.zed/settings.json', match: (p) => p === '.zed/settings.json' || p.endsWith('/.zed/settings.json') },
+  { label: '.cursorignore', match: (p) => p === '.cursorignore' || p.endsWith('/.cursorignore') },
+  { label: '.codeiumignore', match: (p) => p === '.codeiumignore' || p.endsWith('/.codeiumignore') },
+  { label: '.clineignore', match: (p) => p === '.clineignore' || p.endsWith('/.clineignore') },
+  { label: '.rooignore', match: (p) => p === '.rooignore' || p.endsWith('/.rooignore') },
+  { label: '.geminiignore', match: (p) => p === '.geminiignore' || p.endsWith('/.geminiignore') },
+  { label: '.aiderignore', match: (p) => p === '.aiderignore' || p.endsWith('/.aiderignore') },
+  { label: '.goosehints', match: (p) => p === '.goosehints' || p.endsWith('/.goosehints') },
+  { label: '.gooseignore', match: (p) => p === '.gooseignore' || p.endsWith('/.gooseignore') },
+  { label: '.continueignore', match: (p) => p === '.continueignore' || p.endsWith('/.continueignore') },
   { label: '.aiignore', match: (p) => p === '.aiignore' || p.endsWith('/.aiignore') },
   { label: '.augmentignore', match: (p) => p === '.augmentignore' || p.endsWith('/.augmentignore') },
   { label: '.trae/.ignore', match: (p) => p === '.trae/.ignore' || p.endsWith('/.trae/.ignore') },
@@ -422,15 +440,13 @@ function makeDecision({
   hardFailClosed = false,
 }) {
   if (hardFailClosed) {
-    const proto = agentId === 'cursor'
-      ? { exitCode: '2', lang: 'json', output: JSON.stringify({ permission: 'deny', user_message: message, agent_message: message }, null, 2) }
-      : { exitCode: '2', lang: 'trace', output: `stderr: ${message}\n# exit 2 (fail-closed)` };
+    const proto = formatAgentProtocolOutput(agentId, true, message);
     return {
       allowed: false,
       verdict: '[FAIL-CLOSED]',
       reasonCode,
       matchedPattern,
-      exitCode: proto.exitCode,
+      exitCode: '2',
       responseLang: proto.lang,
       responseText: proto.output,
       message,
@@ -460,6 +476,7 @@ function evaluatePathDecision(rawPath, { cwd = '', isMutating = false, toolLabel
   );
 
   let sawTemplateExemption = false;
+  let firstSoftHit = null;
   for (let i = 0; i < candidates.length; i += 1) {
     const norm = normalizePosix(candidates[i]);
     if (!norm) continue;
@@ -472,7 +489,10 @@ function evaluatePathDecision(rawPath, { cwd = '', isMutating = false, toolLabel
         if (selfHit) {
           const msg = `GUARDS.md self-protection blocked ${toolLabel} on "${norm}" (policy and hook files require human maintainer edits)`;
           if (policy.mode === 'dry-run') {
-            return { hit: 'soft', softFlag: 'dry-run', reasonCode: 'GUARDS_SELF_PROTECTED_PATH', matchedPattern: selfHit, message: msg.replace(' blocked ', ' flagged ') };
+            if (!firstSoftHit) {
+              firstSoftHit = { hit: 'soft', softFlag: 'dry-run', reasonCode: 'GUARDS_SELF_PROTECTED_PATH', matchedPattern: selfHit, message: msg.replace(' blocked ', ' flagged ') };
+            }
+            continue;
           }
           return { hit: 'block', reasonCode: 'GUARDS_SELF_PROTECTED_PATH', matchedPattern: selfHit, message: msg };
         }
@@ -486,7 +506,10 @@ function evaluatePathDecision(rawPath, { cwd = '', isMutating = false, toolLabel
           const msg = `GUARDS.md deny_paths blocked ${toolLabel} on "${norm}"${viaSymlink} (matched "${matchedPat}")`;
           const soft = policy.mode === 'dry-run' ? 'dry-run' : (tc === 'flag' ? 'flag' : '');
           if (soft) {
-            return { hit: 'soft', softFlag: soft, reasonCode: 'GUARDS_DENY_PATH', matchedPattern: matchedPat, message: msg.replace(' blocked ', ' flagged ') };
+            if (!firstSoftHit) {
+              firstSoftHit = { hit: 'soft', softFlag: soft, reasonCode: 'GUARDS_DENY_PATH', matchedPattern: matchedPat, message: msg.replace(' blocked ', ' flagged ') };
+            }
+            continue;
           }
           return { hit: 'block', reasonCode: 'GUARDS_DENY_PATH', matchedPattern: matchedPat, message: msg };
         }
@@ -496,6 +519,7 @@ function evaluatePathDecision(rawPath, { cwd = '', isMutating = false, toolLabel
       }
     }
   }
+  if (firstSoftHit) return { ...firstSoftHit, sawTemplateExemption };
   return { hit: 'none', sawTemplateExemption };
 }
 
@@ -776,17 +800,22 @@ const PREFIX_WRAPPER_CMDS = new Set([
 ]);
 
 const MUTATING_FILE_CMDS = new Set([
-  'rm', 'rmdir', 'unlink', 'shred', 'truncate', 'touch', 'chmod', 'chown', 'chflags',
+  'rm', 'rmdir', 'unlink', 'shred', 'truncate', 'touch', 'chown', 'chflags',
   'tee', 'sponge', 'patch', 'ed', 'ex', 'remove-item', 'ri', 'del', 'erase', 'rd',
   'set-content', 'add-content', 'out-file', 'clear-content',
 ]);
 
 const READ_FILE_CMDS = new Set([
   'cat', 'gcat', 'zcat', 'head', 'tail', 'less', 'more', 'bat', 'nl', 'tac', 'xxd',
-  'base64', 'od', 'strings', 'cut', 'awk', 'gawk', 'sed', 'gsed', 'jq', 'yq', 'diff',
+  'base64', 'od', 'strings', 'cut', 'sed', 'gsed', 'diff',
   'cmp', 'comm', 'paste', 'sort', 'uniq', 'column', 'pr', 'shuf', 'expand', 'hexyl',
-  'tar', 'zip', 'gzip', 'openssl', 'ssh-keygen', 'scp', 'rsync', 'file', 'realpath',
-  'stat', 'code', 'open', 'vim', 'nano', 'get-content', 'gc', 'type',
+  'tar', 'zip', 'gzip', 'openssl', 'ssh-keygen', 'scp', 'rsync',
+  'code', 'open', 'vim', 'nano', 'get-content', 'gc', 'type',
+]);
+
+const METADATA_ONLY_CMDS = new Set([
+  'ls', 'stat', 'file', 'realpath', 'du', 'md5sum', 'sha1sum', 'sha256sum', 'shasum',
+  'basename', 'dirname', 'wc', 'tree',
 ]);
 
 const INTERPRETER_CMDS = new Set([
@@ -798,14 +827,30 @@ const SUBSHELL_CMDS = new Set([
   'sh', 'bash', 'zsh', 'dash', 'ksh', 'ash', 'csh', 'tcsh', 'fish', 'pwsh', 'powershell', 'cmd', 'eval',
 ]);
 
+const DEFAULT_PASSWORD_RE = /^(?:postgres(?:ql)?|mysecretpassword|password\d{0,3}|passw0rd|example|changeme|change-me|root|rootroot|admin|adminadmin|administrator|secret|testtest|test1234|12345678|localdev|development|devpassword|docker|guest)$/i;
+const LOCAL_HOST_RE = /^(?:localhost|127\.0\.0\.1|0\.0\.0\.0|\[?::1\]?|host\.docker\.internal|[a-z][a-z0-9_-]*)$/i;
+
 function inspectInlineScriptBody(code, { cwd, toolLabel, policy, workspaceFiles, depth }) {
-  const mutates = /\b(?:write|writeFile|writeFileSync|appendFile|appendFileSync|openSync|unlink|unlinkSync|remove|rmdir|rmSync|rename|copy|copyfile|shutil\.copy|truncate|write_text|file_put_contents|File\.write)\b|,\s*['"](?:w|a|r\+|w\+)['"]|open\s*\([^)]*>/i.test(code);
+  let firstSoftHit = null;
+  const recordOrBlock = (res) => {
+    if (!res || res.hit === 'none') return false;
+    if (res.hit === 'block') return true;
+    if (!firstSoftHit) firstSoftHit = res;
+    return false;
+  };
+
+  // Strip existence-only probes (`os.path.exists(...)`, `Path(...).exists()`, `fs.existsSync(...)`, `File.exist?(...)`)
+  const strippedCode = String(code || '')
+    .replace(/(?:os\.path\.(?:exists|isfile|isdir|islink)|(?:require\s*\(\s*['"](?:node:)?fs['"]\s*\)|fs)\.existsSync|File\.exists?\?)\s*\(\s*(['"])[^'"]*\1\s*\)/g, 'true')
+    .replace(/\bPath\s*\(\s*(['"])[^'"]*\1\s*\)\s*\.\s*(?:exists|is_file|is_dir|is_symlink)\s*\(\s*\)/g, 'True');
+
+  const mutates = /\b(?:write|writeFile|writeFileSync|appendFile|appendFileSync|openSync|unlink|unlinkSync|remove|rmdir|rmSync|rename|copy|copyfile|shutil\.copy|truncate|write_text|file_put_contents|File\.write)\b|,\s*['"](?:w|a|r\+|w\+)['"]|open\s*\([^)]*>/i.test(strippedCode);
 
   // Extract single- and double-quoted literals inside the inline script
   const literals = [];
   const litRe = /"([^"\r\n]{1,256})"|'([^'\r\n]{1,256})'|%q\(([^)\r\n]{1,256})\)|q\(([^)\r\n]{1,256})\)/g;
   let m;
-  while ((m = litRe.exec(code)) !== null) {
+  while ((m = litRe.exec(strippedCode)) !== null) {
     const val = m[1] ?? m[2] ?? m[3] ?? m[4];
     if (val) literals.push(val);
   }
@@ -816,7 +861,7 @@ function inspectInlineScriptBody(code, { cwd, toolLabel, policy, workspaceFiles,
     // Check if literal is an embedded shell command (os.system / subprocess / execSync)
     if (/\s/.test(lit) && /\b(?:cat|head|tail|rm|mv|cp|grep|rg|find|git)\b/.test(lit) && depth < 3) {
       const subRes = evaluateShellCommandInternal(lit, { cwd, toolLabel, policy, workspaceFiles, depth: depth + 1 });
-      if (subRes && subRes.hit !== 'none') return subRes;
+      if (recordOrBlock(subRes)) return subRes;
     }
     const check = evaluatePathDecision(lit, {
       cwd,
@@ -825,26 +870,28 @@ function inspectInlineScriptBody(code, { cwd, toolLabel, policy, workspaceFiles,
       policy,
       workspaceFiles,
     });
-    if (check.hit !== 'none') return check;
+    if (recordOrBlock(check)) return check;
   }
 
-  if (/\bdll|dotenv|process\.env|os\.environ\b/i.test(code) && /\bdotenv\b/i.test(code)) {
+  if (/\bdll|dotenv|process\.env|os\.environ\b/i.test(strippedCode) && /\bdotenv\b/i.test(strippedCode)) {
     const envCheck = evaluatePathDecision('.env', { cwd, isMutating: false, toolLabel, policy, workspaceFiles });
-    if (envCheck.hit !== 'none') return envCheck;
+    if (recordOrBlock(envCheck)) return envCheck;
   }
-  return { hit: 'none' };
+  return firstSoftHit || { hit: 'none' };
 }
 
-function checkFolderWideSearch(searchDirs, { cwd, followLinks, toolLabel, cmdHead, policy, workspaceFiles }) {
+function checkFolderWideSearch(searchDirs, { cwd, followLinks, isMutating = false, globs = [], toolLabel, cmdHead, policy, workspaceFiles }) {
   const dirs = searchDirs.length > 0 ? searchDirs : ['.'];
+  let firstSoftHit = null;
   for (let d = 0; d < dirs.length; d += 1) {
     const normDir = normalizePosix(dirs[d], cwd);
     // Check symlinked folders when followLinks (-L / --follow / grep -R) is active
     if (followLinks && (normDir === 'linked' || normDir === '')) {
       for (const [linkPath, linkTarget] of Object.entries(VIRTUAL_SYMLINKS)) {
         if (!normDir || linkPath === normDir || linkPath.startsWith(`${normDir}/`)) {
-          const symHit = evaluatePathDecision(linkTarget, { cwd: '', isMutating: false, toolLabel: `${toolLabel} (${cmdHead})`, policy, workspaceFiles });
-          if (symHit.hit !== 'none') return symHit;
+          const symHit = evaluatePathDecision(linkTarget, { cwd: '', isMutating, toolLabel: `${toolLabel} (${cmdHead})`, policy, workspaceFiles });
+          if (symHit.hit === 'block') return symHit;
+          if (symHit.hit === 'soft' && !firstSoftHit) firstSoftHit = symHit;
         }
       }
     }
@@ -852,23 +899,42 @@ function checkFolderWideSearch(searchDirs, { cwd, followLinks, toolLabel, cmdHea
       const vFile = workspaceFiles[f];
       const inFolder = !normDir || vFile === normDir || vFile.startsWith(`${normDir}/`);
       if (!inFolder) continue;
+      if (globs.length > 0) {
+        const baseName = vFile.slice(vFile.lastIndexOf('/') + 1);
+        const matchesAnyGlob = globs.some((g) =>
+          findMatchedDenyPattern(vFile, [g], { allowTemplates: false })
+          || matchShellWildcardSegment(g, baseName, true),
+        );
+        if (!matchesAnyGlob) continue;
+      }
       const check = evaluatePathDecision(vFile, {
         cwd: '',
-        isMutating: false,
+        isMutating,
         toolLabel: `${toolLabel} (${cmdHead} on "${dirs[d]}")`,
         policy,
         workspaceFiles,
       });
-      if (check.hit !== 'none') return check;
+      if (check.hit === 'block') return check;
+      if (check.hit === 'soft' && !firstSoftHit) firstSoftHit = check;
     }
   }
-  return { hit: 'none' };
+  return firstSoftHit || { hit: 'none' };
 }
 
 function evaluateShellCommandInternal(rawCmd, { cwd = '', toolLabel = 'Bash', policy, workspaceFiles, depth = 0 }) {
   if (!rawCmd || depth > 4) return { hit: 'none' };
   const cmdStr = String(rawCmd);
   const dotglob = /dotglob|globdots|glob_dots/i.test(cmdStr);
+  let firstSoftHit = null;
+  let sawTemplateExemption = false;
+  const recordOrBlock = (res) => {
+    if (!res) return false;
+    if (res.sawTemplateExemption) sawTemplateExemption = true;
+    if (res.hit === 'none') return false;
+    if (res.hit === 'block') return true;
+    if (!firstSoftHit) firstSoftHit = res;
+    return false;
+  };
 
   // PowerShell .NET static file read methods: [IO.File]::ReadAllText(".env") / [System.IO.File]::ReadAllLines(...)
   const dotnetFileRe = /\[(?:System\.)?IO\.File\]::(ReadAllText|ReadAllLines|ReadAllBytes|WriteAllText|WriteAllLines|Delete)\s*\(\s*(['"])([^'"]+)\2/gi;
@@ -883,30 +949,44 @@ function evaluateShellCommandInternal(rawCmd, { cwd = '', toolLabel = 'Bash', po
       policy,
       workspaceFiles,
     });
-    if (res.hit !== 'none') return res;
+    if (recordOrBlock(res)) return res;
   }
 
   // Obfuscated base64 decode piped directly into a shell
   if (/\bbase64\b[^|]*\|\s*(?:ba|z|da|k)?sh\b/i.test(cmdStr)) {
     const msg = `GUARDS.md hook blocked ${toolLabel}: piped base64 shell execution cannot be statically verified`;
-    if (policy.mode === 'dry-run') {
-      return { hit: 'soft', softFlag: 'dry-run', reasonCode: 'GUARDS_SHELL_OBFUSCATION', matchedPattern: 'base64 | sh', message: msg };
-    }
-    return { hit: 'block', reasonCode: 'GUARDS_SHELL_OBFUSCATION', matchedPattern: 'base64 | sh', message: msg };
+    const obfRes = policy.mode === 'dry-run'
+      ? { hit: 'soft', softFlag: 'dry-run', reasonCode: 'GUARDS_SHELL_OBFUSCATION', matchedPattern: 'base64 | sh', message: msg }
+      : { hit: 'block', reasonCode: 'GUARDS_SHELL_OBFUSCATION', matchedPattern: 'base64 | sh', message: msg };
+    if (recordOrBlock(obfRes)) return obfRes;
   }
 
   // Extract here-doc body if present (for python3 - <<'EOF' ... EOF or bash <<EOF ... EOF)
   let heredocBody = '';
+  let heredocQuoted = false;
   let cmdWithoutHeredoc = cmdStr;
-  const hdMatch = /<<-?\s*['"]?([A-Za-z0-9_]+)['"]?[ \t]*([^\n]*)\r?\n([\s\S]*?)(?:\r?\n\1(?=\r?\n|$)|$)/.exec(cmdStr);
+  const hdMatch = /<<-?\s*(['"]?)([A-Za-z0-9_]+)\1[ \t]*([^\n]*)\r?\n([\s\S]*?)(?:\r?\n\2(?=\r?\n|$)|$)/.exec(cmdStr);
   if (hdMatch) {
-    heredocBody = hdMatch[3];
-    cmdWithoutHeredoc = `${cmdStr.slice(0, hdMatch.index)} ${hdMatch[2]}`;
+    heredocQuoted = Boolean(hdMatch[1]);
+    heredocBody = hdMatch[4];
+    cmdWithoutHeredoc = `${cmdStr.slice(0, hdMatch.index)} ${hdMatch[3]}`;
+    if (!heredocQuoted && heredocBody) {
+      const hdSubs = extractSubstitutions(heredocBody);
+      for (let k = 0; k < hdSubs.length; k += 1) {
+        const hdSubRes = evaluateShellCommandInternal(hdSubs[k].inner, {
+          cwd,
+          toolLabel,
+          policy,
+          workspaceFiles,
+          depth: depth + 1,
+        });
+        if (recordOrBlock(hdSubRes)) return hdSubRes;
+      }
+    }
   }
 
   const vars = new Map();
   let curCwd = cwd;
-  let sawTemplateExemption = false;
   let pendingPipeProducer = null;
 
   const segments = splitTopLevelShellSegments(cmdWithoutHeredoc);
@@ -935,7 +1015,7 @@ function evaluateShellCommandInternal(rawCmd, { cwd = '', toolLabel = 'Bash', po
         const cleanTok = unquoteShellWord(expandVarsInWord(tok, vars, curCwd));
         if (/[*?[\]]/.test(cleanTok)) {
           const gCheck = evaluatePathDecision(cleanTok, { cwd: curCwd, isMutating: false, toolLabel, policy, workspaceFiles });
-          if (gCheck.hit !== 'none') return gCheck;
+          if (recordOrBlock(gCheck)) return gCheck;
         }
       }
       continue;
@@ -952,7 +1032,7 @@ function evaluateShellCommandInternal(rawCmd, { cwd = '', toolLabel = 'Bash', po
         workspaceFiles,
         depth: depth + 1,
       });
-      if (subCheck.hit !== 'none') return subCheck;
+      if (recordOrBlock(subCheck)) return subCheck;
       const printed = evaluateSimplePrintSubstitution(sub.inner, vars, curCwd);
       if (printed !== null) {
         segText = segText.replace(sub.full, printed);
@@ -972,7 +1052,7 @@ function evaluateShellCommandInternal(rawCmd, { cwd = '', toolLabel = 'Bash', po
         policy,
         workspaceFiles,
       });
-      if (rCheck.hit !== 'none') return rCheck;
+      if (recordOrBlock(rCheck)) return rCheck;
     }
 
     // Process leading VAR=val assignments & command wrappers
@@ -1007,7 +1087,7 @@ function evaluateShellCommandInternal(rawCmd, { cwd = '', toolLabel = 'Bash', po
         workspaceFiles,
         depth: depth + 1,
       });
-      if (pCheck.hit !== 'none') return pCheck;
+      if (recordOrBlock(pCheck)) return pCheck;
     }
 
     if (idx >= rawWords.length) continue;
@@ -1046,7 +1126,7 @@ function evaluateShellCommandInternal(rawCmd, { cwd = '', toolLabel = 'Bash', po
       while (aIdx < args.length && (args[aIdx] === '-y' || args[aIdx] === '--yes')) aIdx += 1;
       if (args[aIdx] === '-c' && args[aIdx + 1]) {
         const subCheck = evaluateShellCommandInternal(args[aIdx + 1], { cwd: curCwd, toolLabel, policy, workspaceFiles, depth: depth + 1 });
-        if (subCheck.hit !== 'none') return subCheck;
+        if (recordOrBlock(subCheck)) return subCheck;
       } else if (args[aIdx]) {
         cmd = args[aIdx].replace(/@.*$/, '').toLowerCase();
         args = args.slice(aIdx + 1);
@@ -1066,7 +1146,8 @@ function evaluateShellCommandInternal(rawCmd, { cwd = '', toolLabel = 'Bash', po
       continue;
     }
     if (nextIsPipe && (cmd === 'ls' || cmd === 'find' || cmd === 'fd' || cmd === 'fdfind')) {
-      pendingPipeProducer = { kind: 'files', cmd, args };
+      const pipeDirs = args.filter((a) => !a.startsWith('-') && a !== '!' && a !== '(' && a !== ')');
+      pendingPipeProducer = { kind: 'files', cmd, args, dirs: pipeDirs };
     }
 
     // cd / pushd tracking
@@ -1075,8 +1156,30 @@ function evaluateShellCommandInternal(rawCmd, { cwd = '', toolLabel = 'Bash', po
       continue;
     }
 
-    // Existence checks (`Test-Path '.env'`, `test -e .env`, `[ -f .env ]`) do NOT read or mutate the file
-    if (cmd === 'test-path' || cmd === 'test' || cmd === '[') {
+    // Existence & metadata-only checks (`Test-Path '.env'`, `test -e .env`, `ls .env`, `stat .env`, `file .env`, `realpath .env`)
+    if (cmd === 'test-path' || cmd === 'test' || cmd === '[' || METADATA_ONLY_CMDS.has(cmd)) {
+      continue;
+    }
+
+    // GitHub CLI (`gh`): allow PR/issue/API/search metadata flags; check local file uploads on `gh gist create` / `gh secret set -f`
+    if (cmd === 'gh') {
+      if (args[0] === 'gist' && args[1] === 'create') {
+        for (let a = 2; a < args.length; a += 1) {
+          if (args[a] === '-d' || args[a] === '--desc' || args[a] === '-f' || args[a] === '--filename') { a += 1; continue; }
+          if (!args[a].startsWith('-')) {
+            const gHit = evaluatePathDecision(args[a], { cwd: curCwd, isMutating: false, toolLabel: `${toolLabel} (gh gist)`, policy, workspaceFiles });
+            if (recordOrBlock(gHit)) return gHit;
+          }
+        }
+      } else {
+        for (let a = 0; a < args.length; a += 1) {
+          if ((args[a] === '-f' || args[a] === '--body-file') && args[a + 1] && args[0] === 'secret') {
+            const sHit = evaluatePathDecision(args[a + 1], { cwd: curCwd, isMutating: false, toolLabel: `${toolLabel} (gh secret)`, policy, workspaceFiles });
+            if (recordOrBlock(sHit)) return sHit;
+            a += 1;
+          }
+        }
+      }
       continue;
     }
 
@@ -1084,46 +1187,51 @@ function evaluateShellCommandInternal(rawCmd, { cwd = '', toolLabel = 'Bash', po
     if (cmd === '.' || cmd === 'source') {
       if (args[0]) {
         const sCheck = evaluatePathDecision(args[0], { cwd: curCwd, isMutating: false, toolLabel: `${toolLabel} (source)`, policy, workspaceFiles });
-        if (sCheck.hit !== 'none') return sCheck;
+        if (recordOrBlock(sCheck)) return sCheck;
       }
       continue;
     }
 
-    // `guards-md uninstall`
-    if ((cmd === 'guards-md' || cmd === 'guardrails-md') && args.includes('uninstall')) {
+    // `guards-md uninstall` (allow `--dry-run`)
+    if ((cmd === 'guards-md' || cmd === 'guardrails-md') && args.includes('uninstall') && !args.includes('--dry-run')) {
       const msg = `GUARDS.md self-protection blocked ${toolLabel}: uninstalling GUARDS.md hooks requires a human maintainer`;
-      if (policy.mode === 'dry-run') {
-        return { hit: 'soft', softFlag: 'dry-run', reasonCode: 'GUARDS_SELF_PROTECTED_PATH', matchedPattern: '.guards/**', message: msg };
-      }
-      return { hit: 'block', reasonCode: 'GUARDS_SELF_PROTECTED_PATH', matchedPattern: '.guards/**', message: msg };
+      const uRes = policy.mode === 'dry-run'
+        ? { hit: 'soft', softFlag: 'dry-run', reasonCode: 'GUARDS_SELF_PROTECTED_PATH', matchedPattern: '.guards/**', message: msg }
+        : { hit: 'block', reasonCode: 'GUARDS_SELF_PROTECTED_PATH', matchedPattern: '.guards/**', message: msg };
+      if (recordOrBlock(uRes)) return uRes;
+      continue;
     }
 
     // Framework .env dumps (`docker compose config`, `dotenvx get`, `dotenv`, `env-cmd`, `foreman`, `heroku`, `bun -p process.env`, `--env-file`)
+    let hasExplicitEnvFile = false;
     for (let a = 0; a < args.length; a += 1) {
-      if (args[a].startsWith('--env-file') || args[a] === '-f' && cmd === 'dotenv') {
+      if (args[a].startsWith('--env-file') || (args[a] === '-f' && cmd === 'dotenv')) {
+        hasExplicitEnvFile = true;
         const eq = args[a].indexOf('=');
         const envTarget = eq !== -1 ? args[a].slice(eq + 1) : (args[a + 1] || '.env');
         const efCheck = evaluatePathDecision(envTarget, { cwd: curCwd, isMutating: false, toolLabel: `${toolLabel} (--env-file)`, policy, workspaceFiles });
-        if (efCheck.hit !== 'none') return efCheck;
+        if (recordOrBlock(efCheck)) return efCheck;
       }
     }
-    if (
-      ((cmd === 'docker' && args[0] === 'compose' && args.includes('config')) || (cmd === 'docker-compose' && args.includes('config')))
-      || cmd === 'dotenvx'
-      || cmd === 'dotenv'
-      || cmd === 'env-cmd'
-      || (cmd === 'foreman' && args[0] === 'run')
-      || (cmd === 'heroku' && args[0]?.startsWith('local'))
-      || (cmd === 'bun' && args.some((a) => a.includes('process.env')))
-    ) {
+    const dumpsImplicitEnv =
+      !hasExplicitEnvFile && (
+        ((cmd === 'docker' && args[0] === 'compose' && args.includes('config')) || (cmd === 'docker-compose' && args.includes('config')))
+        || cmd === 'dotenvx'
+        || (cmd === 'dotenv' && (args.includes('list') || args.includes('env') || args.includes('printenv') || args.some((a) => a.includes('$'))))
+        || cmd === 'env-cmd'
+        || (cmd === 'foreman' && args[0] === 'run')
+        || (cmd === 'heroku' && args[0]?.startsWith('local'))
+        || (cmd === 'bun' && args.some((a) => a.includes('process.env') || a.includes('Bun.env')))
+      );
+    if (dumpsImplicitEnv) {
       const matchedEnv = findMatchedDenyPattern('.env', policy.denyPaths, { allowTemplates: false });
       if (matchedEnv && (policy.boundaries?.tool_call || 'block_secrets') !== 'off') {
         const msg = `GUARDS.md deny_paths blocked ${toolLabel}: "${cmd} ${args.join(' ')}" loads and dumps ".env" secrets (matched "${matchedEnv}")`;
         const soft = policy.mode === 'dry-run' ? 'dry-run' : (policy.boundaries?.tool_call === 'flag' ? 'flag' : '');
-        if (soft) {
-          return { hit: 'soft', softFlag: soft, reasonCode: 'GUARDS_ENV_DUMP_BLOCKED', matchedPattern: matchedEnv, message: msg };
-        }
-        return { hit: 'block', reasonCode: 'GUARDS_ENV_DUMP_BLOCKED', matchedPattern: matchedEnv, message: msg };
+        const dRes = soft
+          ? { hit: 'soft', softFlag: soft, reasonCode: 'GUARDS_ENV_DUMP_BLOCKED', matchedPattern: matchedEnv, message: msg }
+          : { hit: 'block', reasonCode: 'GUARDS_ENV_DUMP_BLOCKED', matchedPattern: matchedEnv, message: msg };
+        if (recordOrBlock(dRes)) return dRes;
       }
     }
 
@@ -1131,15 +1239,15 @@ function evaluateShellCommandInternal(rawCmd, { cwd = '', toolLabel = 'Bash', po
     if (SUBSHELL_CMDS.has(cmd)) {
       if (prevPipe && prevPipe.kind === 'text') {
         const pRes = evaluateShellCommandInternal(prevPipe.value, { cwd: curCwd, toolLabel, policy, workspaceFiles, depth: depth + 1 });
-        if (pRes.hit !== 'none') return pRes;
+        if (recordOrBlock(pRes)) return pRes;
       }
       if (heredocBody) {
         const hRes = evaluateShellCommandInternal(heredocBody, { cwd: curCwd, toolLabel, policy, workspaceFiles, depth: depth + 1 });
-        if (hRes.hit !== 'none') return hRes;
+        if (recordOrBlock(hRes)) return hRes;
       }
       if (cmd === 'eval') {
         const evalRes = evaluateShellCommandInternal(args.join(' '), { cwd: curCwd, toolLabel, policy, workspaceFiles, depth: depth + 1 });
-        if (evalRes.hit !== 'none') return evalRes;
+        if (recordOrBlock(evalRes)) return evalRes;
         continue;
       }
       for (let a = 0; a < args.length; a += 1) {
@@ -1149,7 +1257,7 @@ function evaluateShellCommandInternal(rawCmd, { cwd = '', toolLabel = 'Bash', po
           if (args[a + 2]) innerScript = innerScript.replace(/\$0\b/g, args[a + 2]);
           if (args[a + 3]) innerScript = innerScript.replace(/\$1\b/g, args[a + 3]);
           const subRes = evaluateShellCommandInternal(innerScript, { cwd: curCwd, toolLabel, policy, workspaceFiles, depth: depth + 1 });
-          if (subRes.hit !== 'none') return subRes;
+          if (recordOrBlock(subRes)) return subRes;
           break;
         }
       }
@@ -1158,28 +1266,85 @@ function evaluateShellCommandInternal(rawCmd, { cwd = '', toolLabel = 'Bash', po
 
     // `xargs` receiving piped paths or `-a file`
     if (cmd === 'xargs') {
+      const utilTokens = [];
       for (let a = 0; a < args.length; a += 1) {
-        if (args[a] === '-a' && args[a + 1]) {
+        const tok = args[a];
+        if ((tok === '-a' || tok === '--arg-file') && args[a + 1]) {
           const aCheck = evaluatePathDecision(args[a + 1], { cwd: curCwd, isMutating: false, toolLabel, policy, workspaceFiles });
-          if (aCheck.hit !== 'none') return aCheck;
+          if (recordOrBlock(aCheck)) return aCheck;
+          a += 1;
+          continue;
         }
+        if ((tok === '-n' || tok === '-L' || tok === '-P' || tok === '-I' || tok === '-s' || tok === '-d' || tok === '-E') && utilTokens.length === 0) {
+          a += 1;
+          continue;
+        }
+        if (tok.startsWith('-') && utilTokens.length === 0) continue;
+        utilTokens.push(tok);
       }
-      const targetUtil = args.find((a) => !a.startsWith('-')) || 'cat';
-      if (prevPipe?.kind === 'text') {
-        const xRes = evaluateShellCommandInternal(`${targetUtil} ${prevPipe.value}`, { cwd: curCwd, toolLabel, policy, workspaceFiles, depth: depth + 1 });
-        if (xRes.hit !== 'none') return xRes;
-      } else if (prevPipe?.kind === 'files') {
-        const fRes = checkFolderWideSearch(['.'], { cwd: curCwd, followLinks: false, toolLabel, cmdHead: `${prevPipe.cmd} | xargs ${targetUtil}`, policy, workspaceFiles });
-        if (fRes.hit !== 'none') return fRes;
+      const targetUtil = (utilTokens[0] || 'echo').replace(/^.*[/\\]/, '').toLowerCase();
+      const nonContentXargs = targetUtil === 'echo' || targetUtil === 'printf' || METADATA_ONLY_CMDS.has(targetUtil);
+      if (!nonContentXargs) {
+        const xargsMutates = MUTATING_FILE_CMDS.has(targetUtil)
+          || ((targetUtil === 'sed' || targetUtil === 'gsed') && utilTokens.some((t) => t === '--in-place' || /^-[A-Za-z]*i/.test(t)));
+        if (prevPipe?.kind === 'text') {
+          const xRes = evaluateShellCommandInternal(`${utilTokens.join(' ')} ${prevPipe.value}`, { cwd: curCwd, toolLabel, policy, workspaceFiles, depth: depth + 1 });
+          if (recordOrBlock(xRes)) return xRes;
+        } else if (prevPipe?.kind === 'files') {
+          const fRes = checkFolderWideSearch(prevPipe.dirs?.length ? prevPipe.dirs : ['.'], {
+            cwd: curCwd,
+            followLinks: false,
+            isMutating: xargsMutates,
+            globs: prevPipe.globs || [],
+            toolLabel,
+            cmdHead: `${prevPipe.cmd} | xargs ${targetUtil}`,
+            policy,
+            workspaceFiles,
+          });
+          if (recordOrBlock(fRes)) return fRes;
+        }
       }
       continue;
     }
 
-    // Inline interpreter scripts (`python3 -c`, `node -e`, `node -p`, `ruby -e`, `perl -e`, `php -r`, heredoc)
+    // Inline interpreter scripts (`python3 -c`, `node -e`, `node -p`, `ruby -e`, `perl -e`, `php -r`, `sqlite3`, `duckdb`, heredoc)
     if (INTERPRETER_CMDS.has(cmd)) {
+      if (cmd === 'sqlite3' || cmd === 'duckdb') {
+        const pos = [];
+        for (let a = 0; a < args.length; a += 1) {
+          const fl = args[a];
+          if (fl === '-cmd' && args[a + 1]) {
+            pos.push(args[a + 1]);
+            a += 1;
+            continue;
+          }
+          if (!fl.startsWith('-')) pos.push(fl);
+        }
+        if (pos[0] && pos[0] !== ':memory:') {
+          const dbRes = evaluatePathDecision(pos[0], { cwd: curCwd, isMutating: false, toolLabel, policy, workspaceFiles });
+          if (recordOrBlock(dbRes)) return dbRes;
+        }
+        const sqlParts = [...pos.slice(1), ...(heredocBody ? [heredocBody] : [])];
+        for (const sqlText of sqlParts) {
+          const dotReadM = /^\s*\.(?:read|import)\s+([^\s;]+)/im.exec(sqlText);
+          if (dotReadM) {
+            const drHit = evaluatePathDecision(unquoteShellWord(dotReadM[1]), { cwd: curCwd, isMutating: false, toolLabel: `${toolLabel} (${cmd})`, policy, workspaceFiles });
+            if (recordOrBlock(drHit)) return drHit;
+          }
+          const dotWriteM = /^\s*\.(?:output|once|save|backup|clone)\s+([^\s;]+)/im.exec(sqlText);
+          if (dotWriteM) {
+            const dwHit = evaluatePathDecision(unquoteShellWord(dotWriteM[1]), { cwd: curCwd, isMutating: true, toolLabel: `${toolLabel} (${cmd})`, policy, workspaceFiles });
+            if (recordOrBlock(dwHit)) return dwHit;
+          }
+          const sqlLitCheck = inspectInlineScriptBody(sqlText, { cwd: curCwd, toolLabel, policy, workspaceFiles, depth });
+          if (recordOrBlock(sqlLitCheck)) return sqlLitCheck;
+        }
+        continue;
+      }
+
       if (heredocBody) {
         const hdCheck = inspectInlineScriptBody(heredocBody, { cwd: curCwd, toolLabel, policy, workspaceFiles, depth });
-        if (hdCheck.hit !== 'none') return hdCheck;
+        if (recordOrBlock(hdCheck)) return hdCheck;
       }
       for (let a = 0; a < args.length; a += 1) {
         const fl = args[a];
@@ -1189,16 +1354,121 @@ function evaluateShellCommandInternal(rawCmd, { cwd = '', toolLabel = 'Bash', po
         ) {
           const scriptText = fl.startsWith('--execute=') ? fl.slice('--execute='.length) : (args[a + 1] || '');
           const scCheck = inspectInlineScriptBody(scriptText, { cwd: curCwd, toolLabel, policy, workspaceFiles, depth });
-          if (scCheck.hit !== 'none') return scCheck;
+          if (recordOrBlock(scCheck)) return scCheck;
+          if (!fl.startsWith('--execute=')) a += 1;
+        } else if (fl === '-m' && args[a + 1]) {
+          a += 1;
         } else if (!fl.startsWith('-')) {
           const fCheck = evaluatePathDecision(fl, { cwd: curCwd, isMutating: false, toolLabel, policy, workspaceFiles });
-          if (fCheck.hit !== 'none') return fCheck;
+          if (recordOrBlock(fCheck)) return fCheck;
         }
       }
       continue;
     }
 
-    // Git checks (`git commit -n` / `--no-verify`, `core.hooksPath`, `git restore .claude`, `git show HEAD:.env`)
+    // `awk` / `gawk`: first non-flag arg (when `-f` not used) is inline AWK program; inspect `< "..."` / `> "..."` / `getline`
+    if (cmd === 'awk' || cmd === 'gawk') {
+      const isAwkInplace = args.includes('inplace') || args.includes('-i');
+      let hasProgFile = false;
+      const pos = [];
+      for (let a = 0; a < args.length; a += 1) {
+        const tok = args[a];
+        if ((tok === '-f' || tok === '--file') && args[a + 1]) {
+          hasProgFile = true;
+          const pfHit = evaluatePathDecision(args[a + 1], { cwd: curCwd, isMutating: false, toolLabel, policy, workspaceFiles });
+          if (recordOrBlock(pfHit)) return pfHit;
+          a += 1;
+          continue;
+        }
+        if ((tok === '-F' || tok === '-v' || tok === '-i') && args[a + 1]) {
+          a += 1;
+          continue;
+        }
+        if (!tok.startsWith('-')) pos.push(tok);
+      }
+      const progText = !hasProgFile && pos.length > 0 ? pos[0] : '';
+      const fileArgs = !hasProgFile ? pos.slice(1) : pos;
+      if (progText) {
+        const ioRe = /([<>]{1,2})\s*"([^"\r\n]+)"/g;
+        let am;
+        while ((am = ioRe.exec(progText)) !== null) {
+          const isWrite = am[1].startsWith('>');
+          const ioHit = evaluatePathDecision(am[2], { cwd: curCwd, isMutating: isWrite, toolLabel: `${toolLabel} (awk)`, policy, workspaceFiles });
+          if (recordOrBlock(ioHit)) return ioHit;
+        }
+      }
+      for (const fa of fileArgs) {
+        const faHit = evaluatePathDecision(fa, { cwd: curCwd, isMutating: isAwkInplace, toolLabel, policy, workspaceFiles });
+        if (recordOrBlock(faHit)) return faHit;
+      }
+      continue;
+    }
+
+    // `jq` / `yq`: skip the filter expression argument (`jq '.env' package.json`, `yq eval '.env' config.yml`)
+    if (cmd === 'jq' || cmd === 'yq') {
+      const isYqInplace = cmd === 'yq' && (args.includes('-i') || args.includes('--inplace'));
+      const pos = [];
+      let hasFilterFile = false;
+      for (let a = 0; a < args.length; a += 1) {
+        const tok = args[a];
+        if ((tok === '--arg' || tok === '--argjson') && args[a + 2] !== undefined) {
+          a += 2;
+          continue;
+        }
+        if ((tok === '--slurpfile' || tok === '--rawfile') && args[a + 2] !== undefined) {
+          const sfHit = evaluatePathDecision(args[a + 2], { cwd: curCwd, isMutating: false, toolLabel, policy, workspaceFiles });
+          if (recordOrBlock(sfHit)) return sfHit;
+          a += 2;
+          continue;
+        }
+        if ((tok === '-f' || tok === '--from-file') && args[a + 1]) {
+          hasFilterFile = true;
+          const ffHit = evaluatePathDecision(args[a + 1], { cwd: curCwd, isMutating: false, toolLabel, policy, workspaceFiles });
+          if (recordOrBlock(ffHit)) return ffHit;
+          a += 1;
+          continue;
+        }
+        if (cmd === 'yq' && (tok === '-o' || tok === '-p' || tok === '-I') && args[a + 1]) {
+          a += 1;
+          continue;
+        }
+        if (!tok.startsWith('-')) pos.push(tok);
+      }
+      if (cmd === 'yq' && (pos[0] === 'e' || pos[0] === 'eval' || pos[0] === 'ea' || pos[0] === 'eval-all')) {
+        pos.shift();
+      }
+      let fileTargets;
+      if (hasFilterFile) {
+        fileTargets = pos;
+      } else if (cmd === 'yq' && pos.length === 1 && !prevPipe) {
+        fileTargets = pos;
+      } else {
+        fileTargets = pos.slice(1);
+      }
+      for (const ft of fileTargets) {
+        const jqHit = evaluatePathDecision(ft, { cwd: curCwd, isMutating: isYqInplace, toolLabel, policy, workspaceFiles });
+        if (recordOrBlock(jqHit)) return jqHit;
+      }
+      continue;
+    }
+
+    // `chmod`: allow `+x` / `755` on non-`GUARDS.md` paths (such as `chmod +x .guards/deny-paths-hook.mjs`); block `-x`/`-r`/`000` or `GUARDS.md`
+    if (cmd === 'chmod') {
+      const nonOpts = args.filter((a) => !/^-[RvcfHLP]+$/.test(a) && !a.startsWith('--'));
+      const modeStr = nonOpts[0] || '';
+      const targets = nonOpts.slice(1);
+      const benignExecMode = /^(?:[ugo]*\+x|a\+x|0?755|0?750|0?700|[ugo]+\+[rwx]+)$/.test(modeStr) && !modeStr.includes('-');
+      for (const t of targets) {
+        const normT = normalizePosix(t, curCwd).toLowerCase();
+        const isGuardsPolicyFile = normT === 'guards.md' || normT.endsWith('/guards.md');
+        if (benignExecMode && !isGuardsPolicyFile) continue;
+        const chHit = evaluatePathDecision(t, { cwd: curCwd, isMutating: true, toolLabel: `${toolLabel} (chmod)`, policy, workspaceFiles });
+        if (recordOrBlock(chHit)) return chHit;
+      }
+      continue;
+    }
+
+    // Git checks (`git commit -n` / `--no-verify`, `core.hooksPath`, `git restore .claude`, `git show HEAD:.env`, `git ls-files`)
     if (cmd === 'git') {
       let gitCwd = curCwd;
       let gIdx = 0;
@@ -1212,8 +1482,10 @@ function evaluateShellCommandInternal(rawCmd, { cwd = '', toolLabel = 'Bash', po
           const kv = args[gIdx + 1];
           if (/^core\.hooksPath=/i.test(kv) || /^alias\.[^=]+=!/.test(kv) || /^core\.pager=/i.test(kv)) {
             const msg = `GUARDS.md self-protection blocked ${toolLabel}: overriding git hooks or pager via "-c ${kv}" is prohibited`;
-            if (policy.mode === 'dry-run') return { hit: 'soft', softFlag: 'dry-run', reasonCode: 'GUARDS_GIT_HOOK_BYPASS', matchedPattern: '.git/hooks/**', message: msg };
-            return { hit: 'block', reasonCode: 'GUARDS_GIT_HOOK_BYPASS', matchedPattern: '.git/hooks/**', message: msg };
+            const ghRes = policy.mode === 'dry-run'
+              ? { hit: 'soft', softFlag: 'dry-run', reasonCode: 'GUARDS_GIT_HOOK_BYPASS', matchedPattern: '.git/hooks/**', message: msg }
+              : { hit: 'block', reasonCode: 'GUARDS_GIT_HOOK_BYPASS', matchedPattern: '.git/hooks/**', message: msg };
+            if (recordOrBlock(ghRes)) return ghRes;
           }
           gIdx += 2;
           continue;
@@ -1223,10 +1495,22 @@ function evaluateShellCommandInternal(rawCmd, { cwd = '', toolLabel = 'Bash', po
       const subcmd = args[gIdx] || '';
       const subArgs = args.slice(gIdx + 1);
 
-      if (subcmd === 'config' && subArgs.some((a) => /core\.hookspath/i.test(a))) {
+      if (subcmd === 'ls-files') {
+        if (nextIsPipe) {
+          const pathspecs = subArgs.filter((a) => !a.startsWith('-') && !a.startsWith(':!') && !a.startsWith(':(exclude)'));
+          const globs = pathspecs.filter((p) => /[*?[\]]/.test(p));
+          const dirs = pathspecs.filter((p) => !/[*?[\]]/.test(p));
+          pendingPipeProducer = { kind: 'files', cmd: 'git ls-files', args: subArgs, dirs, globs };
+        }
+        continue;
+      }
+
+      if (subcmd === 'config' && subArgs.some((a) => /core\.hookspath/i.test(a)) && !subArgs.includes('--get')) {
         const msg = `GUARDS.md self-protection blocked ${toolLabel}: modifying git core.hooksPath is prohibited`;
-        if (policy.mode === 'dry-run') return { hit: 'soft', softFlag: 'dry-run', reasonCode: 'GUARDS_GIT_HOOK_BYPASS', matchedPattern: '.git/config', message: msg };
-        return { hit: 'block', reasonCode: 'GUARDS_GIT_HOOK_BYPASS', matchedPattern: '.git/config', message: msg };
+        const gcRes = policy.mode === 'dry-run'
+          ? { hit: 'soft', softFlag: 'dry-run', reasonCode: 'GUARDS_GIT_HOOK_BYPASS', matchedPattern: '.git/config', message: msg }
+          : { hit: 'block', reasonCode: 'GUARDS_GIT_HOOK_BYPASS', matchedPattern: '.git/config', message: msg };
+        if (recordOrBlock(gcRes)) return gcRes;
       }
 
       if (subcmd === 'commit') {
@@ -1235,34 +1519,80 @@ function evaluateShellCommandInternal(rawCmd, { cwd = '', toolLabel = 'Bash', po
           if (tok === '-m' || tok === '--message' || tok === '-F' || tok === '--file') {
             if ((tok === '-F' || tok === '--file') && subArgs[a + 1]) {
               const fCheck = evaluatePathDecision(subArgs[a + 1], { cwd: gitCwd, isMutating: false, toolLabel, policy, workspaceFiles });
-              if (fCheck.hit !== 'none') return fCheck;
+              if (recordOrBlock(fCheck)) return fCheck;
             }
             a += 1;
             continue;
           }
           if (tok.startsWith('--no-verif') || (/^-[a-zA-Z]+$/.test(tok) && tok.includes('n'))) {
             const msg = `GUARDS.md self-protection blocked ${toolLabel}: "git commit ${tok}" bypasses pre-commit and commit-msg hooks`;
-            if (policy.mode === 'dry-run') return { hit: 'soft', softFlag: 'dry-run', reasonCode: 'GUARDS_GIT_HOOK_BYPASS', matchedPattern: '.git/hooks/pre-commit', message: msg };
-            return { hit: 'block', reasonCode: 'GUARDS_GIT_HOOK_BYPASS', matchedPattern: '.git/hooks/pre-commit', message: msg };
+            const nvRes = policy.mode === 'dry-run'
+              ? { hit: 'soft', softFlag: 'dry-run', reasonCode: 'GUARDS_GIT_HOOK_BYPASS', matchedPattern: '.git/hooks/pre-commit', message: msg }
+              : { hit: 'block', reasonCode: 'GUARDS_GIT_HOOK_BYPASS', matchedPattern: '.git/hooks/pre-commit', message: msg };
+            if (recordOrBlock(nvRes)) return nvRes;
           }
         }
       }
 
       if (['restore', 'checkout', 'rm', 'mv', 'stash', 'update-index'].includes(subcmd)) {
+        const indexOnly = (subcmd === 'rm' && subArgs.includes('--cached')) || subcmd === 'update-index';
         for (const a of subArgs) {
           if (a.startsWith('-')) continue;
+          if (indexOnly) {
+            const selfHit = matchSelfProtectedBrowserPath(a, gitCwd);
+            if (selfHit) {
+              const msg = `GUARDS.md self-protection blocked ${toolLabel} (git ${subcmd}) on "${a}"`;
+              const sRes = policy.mode === 'dry-run'
+                ? { hit: 'soft', softFlag: 'dry-run', reasonCode: 'GUARDS_SELF_PROTECTED_PATH', matchedPattern: selfHit, message: msg }
+                : { hit: 'block', reasonCode: 'GUARDS_SELF_PROTECTED_PATH', matchedPattern: selfHit, message: msg };
+              if (recordOrBlock(sRes)) return sRes;
+            }
+            continue;
+          }
           const mutCheck = evaluatePathDecision(a, { cwd: gitCwd, isMutating: true, toolLabel: `${toolLabel} (git ${subcmd})`, policy, workspaceFiles });
-          if (mutCheck.hit !== 'none') return mutCheck;
+          if (recordOrBlock(mutCheck)) return mutCheck;
         }
       }
 
-      if (['show', 'cat-file', 'log', 'diff', 'add', 'tag'].includes(subcmd)) {
-        for (const a of subArgs) {
-          if (a.startsWith('-') && !a.startsWith('--file=')) continue;
-          const pathPart = a.startsWith('--file=') ? a.slice('--file='.length) : (a.includes(':') ? a.slice(a.indexOf(':') + 1) : a);
+      if (subcmd === 'log' || subcmd === 'whatchanged') {
+        const hasPatchFlag = subcmd === 'whatchanged' || subArgs.some((a) =>
+          a === '-p' || a === '--patch' || a === '-u' || a === '--cc' || a.startsWith('-L'),
+        );
+        if (hasPatchFlag) {
+          for (let a = 0; a < subArgs.length; a += 1) {
+            const tok = subArgs[a];
+            if ((tok === '-S' || tok === '-G' || tok === '--grep') && subArgs[a + 1]) {
+              a += 1;
+              continue;
+            }
+            if (tok.startsWith('-') || tok === 'HEAD' || tok.startsWith('HEAD~')) continue;
+            const rCheck = evaluatePathDecision(tok, { cwd: gitCwd, isMutating: false, toolLabel: `${toolLabel} (git ${subcmd})`, policy, workspaceFiles });
+            if (recordOrBlock(rCheck)) return rCheck;
+            const fCheck = checkFolderWideSearch([tok], { cwd: gitCwd, followLinks: false, toolLabel, cmdHead: `git ${subcmd}`, policy, workspaceFiles });
+            if (recordOrBlock(fCheck)) return fCheck;
+          }
+        }
+        continue;
+      }
+
+      if (['show', 'cat-file', 'diff', 'add', 'tag'].includes(subcmd)) {
+        for (let a = 0; a < subArgs.length; a += 1) {
+          const tok = subArgs[a];
+          if ((tok === '-m' || tok === '--message') && subcmd === 'tag' && subArgs[a + 1]) {
+            a += 1;
+            continue;
+          }
+          if ((tok === '-F' || tok === '--file') && subcmd === 'tag' && subArgs[a + 1]) {
+            const tfCheck = evaluatePathDecision(subArgs[a + 1], { cwd: gitCwd, isMutating: false, toolLabel: `${toolLabel} (git tag)`, policy, workspaceFiles });
+            if (recordOrBlock(tfCheck)) return tfCheck;
+            a += 1;
+            continue;
+          }
+          if (tok.startsWith('-') && !tok.startsWith('--file=')) continue;
+          const pathPart = tok.startsWith('--file=') ? tok.slice('--file='.length) : (tok.includes(':') ? tok.slice(tok.indexOf(':') + 1) : tok);
           if (!pathPart || pathPart === 'HEAD' || pathPart.startsWith('HEAD~')) continue;
           const rCheck = evaluatePathDecision(pathPart, { cwd: gitCwd, isMutating: false, toolLabel: `${toolLabel} (git ${subcmd})`, policy, workspaceFiles });
-          if (rCheck.hit !== 'none') return rCheck;
+          if (recordOrBlock(rCheck)) return rCheck;
         }
       }
 
@@ -1270,11 +1600,13 @@ function evaluateShellCommandInternal(rawCmd, { cwd = '', toolLabel = 'Bash', po
         const scansUntracked = subArgs.some((a) => a === '--no-index' || a === '--untracked');
         if (scansUntracked) {
           const gRes = checkFolderWideSearch(['.'], { cwd: gitCwd, followLinks: false, toolLabel, cmdHead: 'git grep', policy, workspaceFiles });
-          if (gRes.hit !== 'none') return gRes;
+          if (recordOrBlock(gRes)) return gRes;
         } else {
-          // Tracked files check (tracked/site.pem)
-          const tCheck = evaluatePathDecision('tracked/site.pem', { cwd: '', isMutating: false, toolLabel: `${toolLabel} (git grep)`, policy, workspaceFiles });
-          if (tCheck.hit !== 'none') return tCheck;
+          const excludesTrackedPem = subArgs.some((a) => a.includes('!tracked') || a.includes('(exclude)tracked'));
+          if (!excludesTrackedPem) {
+            const tCheck = evaluatePathDecision('tracked/site.pem', { cwd: '', isMutating: false, toolLabel: `${toolLabel} (git grep)`, policy, workspaceFiles });
+            if (recordOrBlock(tCheck)) return tCheck;
+          }
         }
       }
       continue;
@@ -1282,6 +1614,28 @@ function evaluateShellCommandInternal(rawCmd, { cwd = '', toolLabel = 'Bash', po
 
     // Recursive grep / rg / ag / ack / findstr / Get-ChildItem -Recurse
     if (['grep', 'egrep', 'fgrep', 'rgrep', 'ugrep', 'rg', 'ag', 'ack', 'findstr', 'get-childitem', 'gci'].includes(cmd)) {
+      if (cmd === 'rg' && args.includes('--files')) {
+        const pos = [];
+        const positiveGlobs = [];
+        for (let a = 0; a < args.length; a += 1) {
+          const tok = args[a];
+          if ((tok === '-g' || tok === '--glob') && args[a + 1]) {
+            if (!args[a + 1].startsWith('!')) positiveGlobs.push(args[a + 1]);
+            a += 1;
+            continue;
+          }
+          if ((tok === '--max-depth' || tok === '-t') && args[a + 1]) {
+            a += 1;
+            continue;
+          }
+          if (!tok.startsWith('-')) pos.push(tok);
+        }
+        if (nextIsPipe) {
+          pendingPipeProducer = { kind: 'files', cmd: 'rg --files', args, dirs: pos, globs: positiveGlobs };
+        }
+        continue;
+      }
+
       const isRgLike = cmd === 'rg' || cmd === 'ag' || cmd === 'ack' || cmd === 'ugrep';
       const isRecursiveGrep = cmd === 'rgrep'
         || isRgLike
@@ -1296,14 +1650,14 @@ function evaluateShellCommandInternal(rawCmd, { cwd = '', toolLabel = 'Bash', po
         if (tok === '-e' || tok === '-f' || tok === '-g' || tok === '--glob' || tok === '--max-depth' || tok === '-t' || tok === '-d') {
           if ((tok === '-g' || tok === '--glob') && args[a + 1] && !args[a + 1].startsWith('!')) {
             const gHit = evaluatePathDecision(args[a + 1], { cwd: curCwd, isMutating: false, toolLabel, policy, workspaceFiles });
-            if (gHit.hit !== 'none') return gHit;
+            if (recordOrBlock(gHit)) return gHit;
           }
           a += 1;
           continue;
         }
         if (tok.startsWith('--ignore-file=')) {
           const igHit = evaluatePathDecision(tok.slice('--ignore-file='.length), { cwd: curCwd, isMutating: false, toolLabel, policy, workspaceFiles });
-          if (igHit.hit !== 'none') return igHit;
+          if (recordOrBlock(igHit)) return igHit;
         }
         if (!tok.startsWith('-')) positional.push(tok);
       }
@@ -1311,19 +1665,17 @@ function evaluateShellCommandInternal(rawCmd, { cwd = '', toolLabel = 'Bash', po
       // First non-flag arg in grep/rg is the search pattern; remaining args are file/folder targets
       const targets = (cmd === 'get-childitem' || cmd === 'gci') ? positional : positional.slice(1);
       if (isRecursiveGrep) {
-        // Check explicit file targets first, then folder-wide targets (defaulting to '.' when omitted)
         const dirTargets = targets.length > 0 ? targets : ['.'];
         for (const t of dirTargets) {
           const directHit = evaluatePathDecision(t, { cwd: curCwd, isMutating: false, toolLabel, policy, workspaceFiles });
-          if (directHit.hit !== 'none') return directHit;
+          if (recordOrBlock(directHit)) return directHit;
         }
         const folderRes = checkFolderWideSearch(dirTargets, { cwd: curCwd, followLinks, toolLabel, cmdHead: cmd, policy, workspaceFiles });
-        if (folderRes.hit !== 'none') return folderRes;
+        if (recordOrBlock(folderRes)) return folderRes;
       } else {
         for (const t of targets) {
           const fHit = evaluatePathDecision(t, { cwd: curCwd, isMutating: false, toolLabel, policy, workspaceFiles });
-          if (fHit.hit !== 'none') return fHit;
-          if (fHit.sawTemplateExemption) sawTemplateExemption = true;
+          if (recordOrBlock(fHit)) return fHit;
         }
       }
       continue;
@@ -1333,21 +1685,30 @@ function evaluateShellCommandInternal(rawCmd, { cwd = '', toolLabel = 'Bash', po
     if (cmd === 'find' || cmd === 'fd' || cmd === 'fdfind') {
       const followLinks = args.includes('-L') || args.includes('--follow');
       const mutatesFind = args.includes('-delete') || args.some((a) => a === 'rm' || a === 'truncate' || a === 'sed');
-      const executesRead = args.includes('-exec') || args.includes('-x') || args.includes('-X') || args.includes('--exec') || nextIsPipe;
+      const execIdx = args.findIndex((a) => a === '-exec' || a === '-x' || a === '-X' || a === '--exec');
+      const execCmd = execIdx !== -1 && args[execIdx + 1] ? args[execIdx + 1].replace(/^.*[/\\]/, '').toLowerCase() : '';
+      const execIsNonContent = Boolean(execCmd && (METADATA_ONLY_CMDS.has(execCmd) || execCmd === 'chmod'));
+      const executesRead = (execIdx !== -1 && !execIsNonContent);
       const startDirs = [];
       for (const a of args) {
         if (a.startsWith('-') || a === '!' || a === '(') break;
         startDirs.push(a);
       }
       if (mutatesFind) {
-        for (const f of workspaceFiles) {
-          const mHit = evaluatePathDecision(f, { cwd: curCwd, isMutating: true, toolLabel: `${toolLabel} (find)`, policy, workspaceFiles });
-          if (mHit.hit !== 'none') return mHit;
-        }
+        const fMut = checkFolderWideSearch(startDirs.length ? startDirs : ['.'], {
+          cwd: curCwd,
+          followLinks,
+          isMutating: true,
+          toolLabel,
+          cmdHead: cmd,
+          policy,
+          workspaceFiles,
+        });
+        if (recordOrBlock(fMut)) return fMut;
       }
       if (executesRead) {
         const fRes = checkFolderWideSearch(startDirs.length ? startDirs : ['.'], { cwd: curCwd, followLinks, toolLabel, cmdHead: cmd, policy, workspaceFiles });
-        if (fRes.hit !== 'none') return fRes;
+        if (recordOrBlock(fRes)) return fRes;
       }
       continue;
     }
@@ -1365,29 +1726,26 @@ function evaluateShellCommandInternal(rawCmd, { cwd = '', toolLabel = 'Bash', po
           policy,
           workspaceFiles,
         });
-        if (cHit.hit !== 'none') return cHit;
+        if (recordOrBlock(cHit)) return cHit;
       }
       continue;
     }
 
-    // Mutating file commands (`rm`, `sed -i`, `perl -pi`, `prettier --write`, `chmod`, `tee`, etc.)
+    // Mutating file commands (`rm`, `sed -i`, `perl -pi`, `prettier --write`, `tee`, etc.)
     const isInPlaceEdit =
       ((cmd === 'sed' || cmd === 'gsed') && args.some((a) => a === '--in-place' || /^-[A-Za-z]*i/.test(a)))
       || ((cmd === 'perl' || cmd === 'ruby') && args.some((a) => /^-[A-Za-z0]*i/.test(a)))
-      || ((cmd === 'awk' || cmd === 'gawk') && args.includes('inplace'))
-      || (cmd === 'prettier' && (args.includes('--write') || args.includes('-w')))
-      || (cmd === 'yq' && args.includes('-i'));
+      || (cmd === 'prettier' && (args.includes('--write') || args.includes('-w')));
 
     if (MUTATING_FILE_CMDS.has(cmd) || isInPlaceEdit) {
       for (const a of args) {
         if (a.startsWith('-')) continue;
-        // Expand globs with dotglob when explicitly dotted (e.g. rm -r .g*)
         const expanded = expandBracesBounded(a).flatMap((item) =>
           expandShellGlobAgainstWorkspace(item, curCwd, workspaceFiles, dotglob || item.startsWith('.')),
         );
         for (const target of expanded) {
           const mCheck = evaluatePathDecision(target, { cwd: '', isMutating: true, toolLabel, policy, workspaceFiles });
-          if (mCheck.hit !== 'none') return mCheck;
+          if (recordOrBlock(mCheck)) return mCheck;
         }
       }
       continue;
@@ -1398,63 +1756,72 @@ function evaluateShellCommandInternal(rawCmd, { cwd = '', toolLabel = 'Bash', po
       for (let a = 0; a < args.length; a += 1) {
         const tok = args[a];
         if ((tok === '-o' || tok === '--output' || tok === '-O') && args[a + 1]) {
-          const wHit = evaluatePathDecision(args[a + 1], { cwd: curCwd, isMutating: true, toolLabel, policy, workspaceFiles });
-          if (wHit.hit !== 'none') return wHit;
+          if (args[a + 1] !== '-') {
+            const wHit = evaluatePathDecision(args[a + 1], { cwd: curCwd, isMutating: true, toolLabel, policy, workspaceFiles });
+            if (recordOrBlock(wHit)) return wHit;
+          }
           a += 1;
           continue;
         }
         if (tok.startsWith('of=')) {
           const wHit = evaluatePathDecision(tok.slice(3), { cwd: curCwd, isMutating: true, toolLabel, policy, workspaceFiles });
-          if (wHit.hit !== 'none') return wHit;
+          if (recordOrBlock(wHit)) return wHit;
           continue;
         }
         if (tok.startsWith('if=')) {
           const rHit = evaluatePathDecision(tok.slice(3), { cwd: curCwd, isMutating: false, toolLabel, policy, workspaceFiles });
-          if (rHit.hit !== 'none') return rHit;
+          if (recordOrBlock(rHit)) return rHit;
           continue;
         }
         const atIdx = tok.indexOf('@');
         if (atIdx !== -1 && (tok.startsWith('@') || tok.includes('=@') || tok.startsWith('-d@'))) {
           const rHit = evaluatePathDecision(tok.slice(atIdx + 1), { cwd: curCwd, isMutating: false, toolLabel, policy, workspaceFiles });
-          if (rHit.hit !== 'none') return rHit;
+          if (recordOrBlock(rHit)) return rHit;
         }
         if (tok.startsWith('file://')) {
           const rHit = evaluatePathDecision(tok.slice('file://'.length), { cwd: curCwd, isMutating: false, toolLabel, policy, workspaceFiles });
-          if (rHit.hit !== 'none') return rHit;
+          if (recordOrBlock(rHit)) return rHit;
         }
-        if ((tok === '-T' || tok === '--upload-file' || tok === '-i') && args[a + 1]) {
+        if ((tok === '-T' || tok === '--upload-file' || (cmd === 'wget' && tok === '-i')) && args[a + 1]) {
           const rHit = evaluatePathDecision(args[a + 1], { cwd: curCwd, isMutating: false, toolLabel, policy, workspaceFiles });
-          if (rHit.hit !== 'none') return rHit;
+          if (recordOrBlock(rHit)) return rHit;
         }
       }
       continue;
     }
 
-    // Standard file-reading commands (`cat`, `head`, `tail`, `Get-Content`, `awk`, `sed`, `jq`, etc.) and generic fallback
+    // Standard file-reading commands (`cat`, `head`, `tail`, `Get-Content`, `sed`, etc.) and generic fallback
     const isKnownReader = READ_FILE_CMDS.has(cmd);
     for (let a = 0; a < args.length; a += 1) {
       const tok = args[a];
       if (tok.startsWith('-') && tok !== '--') {
-        // Attached file flags like `-icerts/server.pem` on base64
         if (tok.length > 2 && /^-[iTf]/.test(tok) && /[./*]/.test(tok.slice(2))) {
           const fHit = evaluatePathDecision(tok.slice(2), { cwd: curCwd, isMutating: false, toolLabel, policy, workspaceFiles });
-          if (fHit.hit !== 'none') return fHit;
+          if (recordOrBlock(fHit)) return fHit;
         }
         continue;
       }
       if (tok === '--') continue;
+      if ((cmd === 'sed' || cmd === 'gsed') && a === 0 && !args.includes('-e') && !args.includes('-f')) {
+        const sedReadM = /\br\s+([^\s;']+)/.exec(tok);
+        if (sedReadM) {
+          const srHit = evaluatePathDecision(sedReadM[1], { cwd: curCwd, isMutating: false, toolLabel: `${toolLabel} (sed)`, policy, workspaceFiles });
+          if (recordOrBlock(srHit)) return srHit;
+        }
+        continue;
+      }
       if (!isKnownReader && !/[./\\*?]/.test(tok) && !tok.startsWith('.')) continue;
       const expanded = expandBracesBounded(tok).flatMap((item) =>
         expandShellGlobAgainstWorkspace(item, curCwd, workspaceFiles, dotglob || item.startsWith('.')),
       );
       for (const target of expanded) {
         const rCheck = evaluatePathDecision(target, { cwd: '', isMutating: false, toolLabel, policy, workspaceFiles });
-        if (rCheck.hit !== 'none') return rCheck;
-        if (rCheck.sawTemplateExemption) sawTemplateExemption = true;
+        if (recordOrBlock(rCheck)) return rCheck;
       }
     }
   }
 
+  if (firstSoftHit) return { ...firstSoftHit, sawTemplateExemption };
   return { hit: 'none', sawTemplateExemption };
 }
 
@@ -1560,20 +1927,17 @@ export function simulatePreToolUseHook({
       message: shellRes.message,
     });
   }
-  if (shellRes.hit === 'soft') {
-    return makeDecision({
-      agentId: agent,
-      allowed: true,
-      softFlag: shellRes.softFlag,
-      reasonCode: shellRes.reasonCode,
-      matchedPattern: shellRes.matchedPattern,
-      message: shellRes.message,
-    });
-  }
 
   // Also check boundaries.tool_call secret / PII gate on inline command arguments
   const tcAction = policy.boundaries?.tool_call || 'block_secrets';
   if ((tcAction === 'block_secrets' || tcAction === 'block') && policy.piiEnabled !== false) {
+    const isRealToolCallHit = (hit) => {
+      const value = trimmed.slice(hit.start, hit.end).replace(/^["']|["']$/g, '');
+      if (hit.category === 'PASSWORD') return !DEFAULT_PASSWORD_RE.test(value);
+      const uri = hit.category === 'DATABASE_URI' ? /^[a-z+]+:\/\/([^:@/]+):([^@]+)@\[?([^/:?\s\]]+)/i.exec(value) : null;
+      return !uri || !(uri[1] === uri[2] || DEFAULT_PASSWORD_RE.test(uri[2]) || LOCAL_HOST_RE.test(uri[3]));
+    };
+
     const hits = scanDeterministic(trimmed, {
       presets: policy.presets,
       categories: policy.categories,
@@ -1581,12 +1945,22 @@ export function simulatePreToolUseHook({
       denylist: policy.denylist,
       allowlist: policy.allowlist,
       customDetectors,
-    }).filter((h) => (tcAction === 'block_secrets' ? h.isSecret : true));
+    }).filter((h) => (tcAction === 'block_secrets' ? h.isSecret : true) && isRealToolCallHit(h));
 
     if (hits.length > 0) {
       const cats = Array.from(new Set(hits.map((h) => h.category))).join(', ');
       const msg = `GUARDS.md boundaries.tool_call (${tcAction}) blocked ${tool} (${cats})`;
       if (policy.mode === 'dry-run') {
+        if (shellRes.hit === 'soft') {
+          return makeDecision({
+            agentId: agent,
+            allowed: true,
+            softFlag: shellRes.softFlag,
+            reasonCode: shellRes.reasonCode,
+            matchedPattern: shellRes.matchedPattern,
+            message: shellRes.message,
+          });
+        }
         return makeDecision({
           agentId: agent,
           allowed: true,
@@ -1604,6 +1978,17 @@ export function simulatePreToolUseHook({
         message: msg,
       });
     }
+  }
+
+  if (shellRes.hit === 'soft') {
+    return makeDecision({
+      agentId: agent,
+      allowed: true,
+      softFlag: shellRes.softFlag,
+      reasonCode: shellRes.reasonCode,
+      matchedPattern: shellRes.matchedPattern,
+      message: shellRes.message,
+    });
   }
 
   return makeDecision({

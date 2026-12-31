@@ -32,8 +32,8 @@
   <meta name="twitter:description" content="Open GUARDS.md guardrail file for Claude Code, Cursor, Codex, Kimi &amp; 21 AI coding agents: block .env shell reads, filter MCP tools, and redact streaming PII." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.guards.md/" />
-  <script src="/theme-init.js?v=20261230f"></script>
-  <link rel="stylesheet" href="/styles.css?v=20261230f" />
+  <script src="/theme-init.js?v=20261230h"></script>
+  <link rel="stylesheet" href="/styles.css?v=20261230h" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -74,10 +74,10 @@
         "name": "guards-md",
         "applicationCategory": "DeveloperApplication",
         "operatingSystem": "macOS, Linux, Windows",
-        "softwareVersion": "1.3.1",
+        "softwareVersion": "1.3.2",
         "license": "https://www.apache.org/licenses/LICENSE-2.0",
         "url": "https://www.guards.md/",
-        "downloadUrl": "https://registry.npmjs.org/guards-md/-/guards-md-1.3.1.tgz",
+        "downloadUrl": "https://registry.npmjs.org/guards-md/-/guards-md-1.3.2.tgz",
         "author": { "@id": "https://frame.dev/#organization" },
         "offers": {
           "@type": "Offer",
@@ -165,7 +165,7 @@
             <code>GUARDS.md</code> (Guards MD, <code>guards.md</code>) enforces one repo guardrail file across 21 coding agents, MCP tools, and AI apps.
           </p>
           <ul class="hero-pillars">
-            <li><strong>Agent &amp; shell hooks:</strong> Block <code>.env</code> reads, <code>-c</code> scripts, and <code>git -n</code> across 21 coding tools.</li>
+            <li><strong>Agent &amp; shell hooks:</strong> Block <code>.env</code> reads, <code>-c</code> scripts, and <code>git -n</code> with hooks and ignore rules across 21 coding tools.</li>
             <li><strong>MCP tool filter:</strong> Block denied file reads and redact secrets in local MCP tool outputs (<code>mcp-guards</code>).</li>
             <li><strong>Stream redaction:</strong> Redact 36 secret, password, and PII formats in streamed replies, even split mid-key.</li>
             <li><strong>Memory fact-check:</strong> Catch false "as we agreed" claims against earlier chat history (<code>0 ms</code> reply delay).</li>
@@ -184,8 +184,8 @@
               <button type="button" class="cmd-tab" role="tab" id="cmd-tab-pip" aria-selected="false" tabindex="-1" aria-controls="init-cmd-text" data-pm="pip" data-init-cmd="pip install guards-md">pip</button>
               <button type="button" class="cmd-tab" role="tab" id="cmd-tab-gem" aria-selected="false" tabindex="-1" aria-controls="init-cmd-text" data-pm="gem" data-init-cmd="gem install guards-md">gem</button>
               <button type="button" class="cmd-tab" role="tab" id="cmd-tab-dotnet" aria-selected="false" tabindex="-1" aria-controls="init-cmd-text" data-pm="dotnet" data-init-cmd="dotnet add package Guards.Md">dotnet</button>
-              <button type="button" class="cmd-tab" role="tab" id="cmd-tab-cargo" aria-selected="false" tabindex="-1" aria-controls="init-cmd-text" data-pm="cargo" data-init-cmd="cargo add --git https://github.com/framerslab/guards.md --tag v1.3.1 guards">cargo</button>
-              <button type="button" class="cmd-tab" role="tab" id="cmd-tab-jvm" aria-selected="false" tabindex="-1" aria-controls="init-cmd-text" data-pm="jvm" data-init-cmd="java -jar guards-md-1.3.1.jar init">java / scala</button>
+              <button type="button" class="cmd-tab" role="tab" id="cmd-tab-cargo" aria-selected="false" tabindex="-1" aria-controls="init-cmd-text" data-pm="cargo" data-init-cmd="cargo add --git https://github.com/framerslab/guards.md --tag v1.3.2 guards">cargo</button>
+              <button type="button" class="cmd-tab" role="tab" id="cmd-tab-jvm" aria-selected="false" tabindex="-1" aria-controls="init-cmd-text" data-pm="jvm" data-init-cmd="java -jar guards-md-1.3.2.jar init">java / scala</button>
             </div>
             <button type="button" class="nav-arrow" data-cmd-next aria-label="Scroll commands right">›</button>
           </div>
@@ -532,7 +532,7 @@ Never print a value from a file matched by `deny_paths`.</pre>
               <tr>
                 <td class="mono-cell"><strong>GUARDS.md</strong></td>
                 <td>Deterministic enforcement</td>
-                <td>Host SDKs, hooks across 21 coding tools, <code>mcp-guards</code>, and CI</td>
+                <td>Host SDKs, hooks and ignore rules across 21 coding tools, <code>mcp-guards</code>, and CI</td>
                 <td>Strict YAML rules blocking denied paths, redacting 36 secret and PII formats, and checking memory writes.</td>
               </tr>
             </tbody>
@@ -545,7 +545,7 @@ Never print a value from a file matched by `deny_paths`.</pre>
       <div class="wrap">
         <h2>Stream redaction across split reply chunks</h2>
         <p class="prose">
-          Streamed AI replies often split an API key, database password, or SSN across two chunks where per-chunk regex misses it. GUARDS.md holds a 256-character sliding window so split credentials redact cleanly while Git SHAs and UUIDs pass untouched (<a href="/editor/">open full Policy Editor &amp; Validator</a>).
+          Streamed AI replies often split an API key, database password, or SSN across two chunks where per-chunk regex misses it. GUARDS.md holds a 256-character sliding window so split credentials redact cleanly while Git SHAs and UUIDs pass untouched (<a href="/editor/#validate">open full Policy Editor &amp; Validator</a>).
         </p>
 
         <div class="diff-toolbar">
@@ -688,73 +688,73 @@ Never print a value from a file matched by `deny_paths`.</pre>
             </thead>
             <tbody id="catalog-table-body">
               <tr>
-                <th scope="row" class="mono-cell"><a href="https://www.npmjs.com/package/guards-md" target="_blank" rel="noopener noreferrer"><strong>guards-md@1.3.1</strong></a></th>
-                <td>Node.js &gt;= 18 CLI, hook and ignore-file manager for 21 coding agents, offline prompt compiler, and Web Streams runtime (zero dependencies)</td>
-                <td class="mono-cell"><a href="https://registry.npmjs.org/guards-md/-/guards-md-1.3.1.tgz" target="_blank" rel="noopener noreferrer">.tgz</a> · <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">GitHub</a></td>
-                <td class="mono-cell cmd-cell"><code id="cat-cmd-guards-md-cli">npx guards-md@1.3.1 init --hooks</code></td>
+                <th scope="row" class="mono-cell"><a href="https://www.npmjs.com/package/guards-md" target="_blank" rel="noopener noreferrer"><strong>guards-md@1.3.2</strong></a></th>
+                <td>Node.js &gt;= 18 CLI, hook and ignore-file manager for 21 coding agents and IDEs (13 pre-tool hooks or permission rules and 8 ignore or privacy files), offline prompt compiler, and Web Streams runtime (zero dependencies)</td>
+                <td class="mono-cell"><a href="https://registry.npmjs.org/guards-md/-/guards-md-1.3.2.tgz" target="_blank" rel="noopener noreferrer">.tgz</a> · <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">GitHub</a></td>
+                <td class="mono-cell cmd-cell"><code id="cat-cmd-guards-md-cli">npx guards-md@1.3.2 init --hooks</code></td>
                 <td><button type="button" class="plain-btn" data-cat-copy="guards-md-cli">Copy</button></td>
               </tr>
               <tr>
-                <th scope="row" class="mono-cell"><a href="https://www.npmjs.com/package/create-guards" target="_blank" rel="noopener noreferrer"><strong>create-guards@1.3.1</strong></a></th>
+                <th scope="row" class="mono-cell"><a href="https://www.npmjs.com/package/create-guards" target="_blank" rel="noopener noreferrer"><strong>create-guards@1.3.2</strong></a></th>
                 <td>Node.js &gt;= 18 repo initializer for npm, pnpm, and bun create (zero dependencies)</td>
-                <td class="mono-cell"><a href="https://registry.npmjs.org/create-guards/-/create-guards-1.3.1.tgz" target="_blank" rel="noopener noreferrer">.tgz</a> · <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">GitHub</a></td>
-                <td class="mono-cell cmd-cell"><code id="cat-cmd-create-guards-initializer">npm create guards@1.3.1</code></td>
+                <td class="mono-cell"><a href="https://registry.npmjs.org/create-guards/-/create-guards-1.3.2.tgz" target="_blank" rel="noopener noreferrer">.tgz</a> · <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">GitHub</a></td>
+                <td class="mono-cell cmd-cell"><code id="cat-cmd-create-guards-initializer">npm create guards@1.3.2</code></td>
                 <td><button type="button" class="plain-btn" data-cat-copy="create-guards-initializer">Copy</button></td>
               </tr>
               <tr>
-                <th scope="row" class="mono-cell"><a href="https://www.npmjs.com/package/guards-core" target="_blank" rel="noopener noreferrer"><strong>guards-core@1.3.1</strong></a></th>
+                <th scope="row" class="mono-cell"><a href="https://www.npmjs.com/package/guards-core" target="_blank" rel="noopener noreferrer"><strong>guards-core@1.3.2</strong></a></th>
                 <td>Cloudflare Workers, Vercel Edge, Deno, Bun, Browser, and Node.js &gt;= 18 (zero node:* imports)</td>
-                <td class="mono-cell"><a href="https://registry.npmjs.org/guards-core/-/guards-core-1.3.1.tgz" target="_blank" rel="noopener noreferrer">.tgz</a> · <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">GitHub</a></td>
-                <td class="mono-cell cmd-cell"><code id="cat-cmd-guards-core-edge">npm install --save-exact --ignore-scripts guards-core@1.3.1</code></td>
+                <td class="mono-cell"><a href="https://registry.npmjs.org/guards-core/-/guards-core-1.3.2.tgz" target="_blank" rel="noopener noreferrer">.tgz</a> · <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">GitHub</a></td>
+                <td class="mono-cell cmd-cell"><code id="cat-cmd-guards-core-edge">npm install --save-exact --ignore-scripts guards-core@1.3.2</code></td>
                 <td><button type="button" class="plain-btn" data-cat-copy="guards-core-edge">Copy</button></td>
               </tr>
               <tr>
-                <th scope="row" class="mono-cell"><a href="https://www.npmjs.com/package/guards-sdk" target="_blank" rel="noopener noreferrer"><strong>guards-sdk@1.3.1</strong></a></th>
+                <th scope="row" class="mono-cell"><a href="https://www.npmjs.com/package/guards-sdk" target="_blank" rel="noopener noreferrer"><strong>guards-sdk@1.3.2</strong></a></th>
                 <td>Edge, Browser, and Node.js &gt;= 18 five-boundary pipeline, BYOG customGuards, and streaming fetch wrapper</td>
-                <td class="mono-cell"><a href="https://registry.npmjs.org/guards-sdk/-/guards-sdk-1.3.1.tgz" target="_blank" rel="noopener noreferrer">.tgz</a> · <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">GitHub</a></td>
-                <td class="mono-cell cmd-cell"><code id="cat-cmd-guards-sdk-pipeline">npm install --save-exact --ignore-scripts guards-sdk@1.3.1</code></td>
+                <td class="mono-cell"><a href="https://registry.npmjs.org/guards-sdk/-/guards-sdk-1.3.2.tgz" target="_blank" rel="noopener noreferrer">.tgz</a> · <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">GitHub</a></td>
+                <td class="mono-cell cmd-cell"><code id="cat-cmd-guards-sdk-pipeline">npm install --save-exact --ignore-scripts guards-sdk@1.3.2</code></td>
                 <td><button type="button" class="plain-btn" data-cat-copy="guards-sdk-pipeline">Copy</button></td>
               </tr>
               <tr>
-                <th scope="row" class="mono-cell"><a href="https://www.npmjs.com/package/mcp-guards" target="_blank" rel="noopener noreferrer"><strong>mcp-guards@1.3.1</strong></a></th>
+                <th scope="row" class="mono-cell"><a href="https://www.npmjs.com/package/mcp-guards" target="_blank" rel="noopener noreferrer"><strong>mcp-guards@1.3.2</strong></a></th>
                 <td>Node.js &gt;= 18 local MCP tool filter and 5-tool policy MCP server (zero dependencies)</td>
-                <td class="mono-cell"><a href="https://registry.npmjs.org/mcp-guards/-/mcp-guards-1.3.1.tgz" target="_blank" rel="noopener noreferrer">.tgz</a> · <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">GitHub</a></td>
-                <td class="mono-cell cmd-cell"><code id="cat-cmd-mcp-guards-proxy">npm install --save-exact --ignore-scripts mcp-guards@1.3.1</code></td>
+                <td class="mono-cell"><a href="https://registry.npmjs.org/mcp-guards/-/mcp-guards-1.3.2.tgz" target="_blank" rel="noopener noreferrer">.tgz</a> · <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">GitHub</a></td>
+                <td class="mono-cell cmd-cell"><code id="cat-cmd-mcp-guards-proxy">npm install --save-exact --ignore-scripts mcp-guards@1.3.2</code></td>
                 <td><button type="button" class="plain-btn" data-cat-copy="mcp-guards-proxy">Copy</button></td>
               </tr>
               <tr>
-                <th scope="row" class="mono-cell"><a href="https://pypi.org/project/guards-md/" target="_blank" rel="noopener noreferrer"><strong>guards-md==1.3.1 (PyPI)</strong></a></th>
+                <th scope="row" class="mono-cell"><a href="https://pypi.org/project/guards-md/" target="_blank" rel="noopener noreferrer"><strong>guards-md==1.3.2 (PyPI)</strong></a></th>
                 <td>Python &gt;= 3.9 standard-library CLI and streaming generator runtime (zero pip dependencies)</td>
-                <td class="mono-cell"><a href="https://files.pythonhosted.org/packages/source/g/guards-md/guards_md-1.3.1.tar.gz" target="_blank" rel="noopener noreferrer">.tar.gz</a> · <a href="https://github.com/framerslab/guards.md/tree/master/packages/guards-md-py" target="_blank" rel="noopener noreferrer">GitHub</a></td>
-                <td class="mono-cell cmd-cell"><code id="cat-cmd-guards-md-python">pip install guards-md==1.3.1</code></td>
+                <td class="mono-cell"><a href="https://files.pythonhosted.org/packages/source/g/guards-md/guards_md-1.3.2.tar.gz" target="_blank" rel="noopener noreferrer">.tar.gz</a> · <a href="https://github.com/framerslab/guards.md/tree/master/packages/guards-md-py" target="_blank" rel="noopener noreferrer">GitHub</a></td>
+                <td class="mono-cell cmd-cell"><code id="cat-cmd-guards-md-python">pip install guards-md==1.3.2</code></td>
                 <td><button type="button" class="plain-btn" data-cat-copy="guards-md-python">Copy</button></td>
               </tr>
               <tr>
-                <th scope="row" class="mono-cell"><a href="https://pkg.go.dev/guards.md@v1.3.1" target="_blank" rel="noopener noreferrer"><strong>guards.md@v1.3.1 (Go)</strong></a></th>
+                <th scope="row" class="mono-cell"><a href="https://pkg.go.dev/guards.md@v1.3.2" target="_blank" rel="noopener noreferrer"><strong>guards.md@v1.3.2 (Go)</strong></a></th>
                 <td>Go &gt;= 1.22 standard-library root module and CLI (zero external dependencies; linear-time RE2)</td>
-                <td class="mono-cell"><a href="https://proxy.golang.org/guards.md/@v/v1.3.1.zip" target="_blank" rel="noopener noreferrer">.zip</a> · <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">GitHub</a></td>
+                <td class="mono-cell"><a href="https://proxy.golang.org/guards.md/@v/v1.3.2.zip" target="_blank" rel="noopener noreferrer">.zip</a> · <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">GitHub</a></td>
                 <td class="mono-cell cmd-cell"><code id="cat-cmd-guards-md-go">go run guards.md/cmd/guards-md@latest init</code></td>
                 <td><button type="button" class="plain-btn" data-cat-copy="guards-md-go">Copy</button></td>
               </tr>
               <tr>
-                <th scope="row" class="mono-cell"><a href="https://github.com/framerslab/guards.md/tree/master/packages/guards-rs" target="_blank" rel="noopener noreferrer"><strong>guards 1.3.1 (Rust)</strong></a></th>
+                <th scope="row" class="mono-cell"><a href="https://github.com/framerslab/guards.md/tree/master/packages/guards-rs" target="_blank" rel="noopener noreferrer"><strong>guards 1.3.2 (Rust)</strong></a></th>
                 <td>Rust &gt;= 1.74 library (guards), CLI (guards-md), and native local MCP tool filter (mcp-guards; regex-lite only)</td>
-                <td class="mono-cell"><a href="https://github.com/framerslab/guards.md/archive/refs/tags/v1.3.1.tar.gz" target="_blank" rel="noopener noreferrer">.tar.gz</a> · <a href="https://github.com/framerslab/guards.md/tree/master/packages/guards-rs" target="_blank" rel="noopener noreferrer">GitHub</a></td>
-                <td class="mono-cell cmd-cell"><code id="cat-cmd-guards-rs-workspace">cargo add --git https://github.com/framerslab/guards.md --tag v1.3.1 guards</code></td>
+                <td class="mono-cell"><a href="https://github.com/framerslab/guards.md/archive/refs/tags/v1.3.2.tar.gz" target="_blank" rel="noopener noreferrer">.tar.gz</a> · <a href="https://github.com/framerslab/guards.md/tree/master/packages/guards-rs" target="_blank" rel="noopener noreferrer">GitHub</a></td>
+                <td class="mono-cell cmd-cell"><code id="cat-cmd-guards-rs-workspace">cargo add --git https://github.com/framerslab/guards.md --tag v1.3.2 guards</code></td>
                 <td><button type="button" class="plain-btn" data-cat-copy="guards-rs-workspace">Copy</button></td>
               </tr>
               <tr>
-                <th scope="row" class="mono-cell"><a href="https://github.com/framerslab/guards.md/tree/master/packages/guards-md-java" target="_blank" rel="noopener noreferrer"><strong>guards-md-1.3.1.jar</strong></a></th>
+                <th scope="row" class="mono-cell"><a href="https://github.com/framerslab/guards.md/tree/master/packages/guards-md-java" target="_blank" rel="noopener noreferrer"><strong>guards-md-1.3.2.jar</strong></a></th>
                 <td>Java &gt;= 17, Scala 2.13/3, and Kotlin zero-dependency JAR and Flow.Processor stream runtime</td>
-                <td class="mono-cell"><a href="https://github.com/framerslab/guards.md/releases/download/v1.3.1/guards-md-1.3.1.jar" target="_blank" rel="noopener noreferrer">.jar</a> · <a href="https://github.com/framerslab/guards.md/tree/master/packages/guards-md-java" target="_blank" rel="noopener noreferrer">GitHub</a></td>
-                <td class="mono-cell cmd-cell"><code id="cat-cmd-guards-md-jvm">curl -LO https://github.com/framerslab/guards.md/releases/download/v1.3.1/guards-md-1.3.1.jar</code></td>
+                <td class="mono-cell"><a href="https://github.com/framerslab/guards.md/releases/download/v1.3.2/guards-md-1.3.2.jar" target="_blank" rel="noopener noreferrer">.jar</a> · <a href="https://github.com/framerslab/guards.md/tree/master/packages/guards-md-java" target="_blank" rel="noopener noreferrer">GitHub</a></td>
+                <td class="mono-cell cmd-cell"><code id="cat-cmd-guards-md-jvm">curl -LO https://github.com/framerslab/guards.md/releases/download/v1.3.2/guards-md-1.3.2.jar</code></td>
                 <td><button type="button" class="plain-btn" data-cat-copy="guards-md-jvm">Copy</button></td>
               </tr>
               <tr>
-                <th scope="row" class="mono-cell"><a href="https://github.com/framerslab/guards.md/releases/tag/v1.3.1" target="_blank" rel="noopener noreferrer"><strong>framerslab/guards.md@v1.3.1</strong></a></th>
+                <th scope="row" class="mono-cell"><a href="https://github.com/framerslab/guards.md/releases/tag/v1.3.2" target="_blank" rel="noopener noreferrer"><strong>framerslab/guards.md@v1.3.2</strong></a></th>
                 <td>GitHub Actions CI composite check for root, nested, and BYOG GUARDS.md files</td>
-                <td class="mono-cell"><a href="https://github.com/framerslab/guards.md/archive/refs/tags/v1.3.1.tar.gz" target="_blank" rel="noopener noreferrer">.tar.gz</a> · <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">GitHub</a></td>
-                <td class="mono-cell cmd-cell"><code id="cat-cmd-guards-github-action">uses: framerslab/guards.md@v1.3.1</code></td>
+                <td class="mono-cell"><a href="https://github.com/framerslab/guards.md/archive/refs/tags/v1.3.2.tar.gz" target="_blank" rel="noopener noreferrer">.tar.gz</a> · <a href="https://github.com/framerslab/guards.md" target="_blank" rel="noopener noreferrer">GitHub</a></td>
+                <td class="mono-cell cmd-cell"><code id="cat-cmd-guards-github-action">uses: framerslab/guards.md@v1.3.2</code></td>
                 <td><button type="button" class="plain-btn" data-cat-copy="guards-github-action">Copy</button></td>
               </tr>
               <tr>
@@ -893,7 +893,7 @@ Never print a value from a file matched by `deny_paths`.</pre>
         <p id="stack-summary" class="prose-muted">Wraps OpenAI streaming deltas with a 256-character buffer so split keys are redacted before leaving the server.</p>
         <div class="code-frame">
           <div class="code-head">
-            <span id="stack-filename">openai-guarded-loop.ts (Requires openai, guards-sdk@1.3.1)</span>
+            <span id="stack-filename">openai-guarded-loop.ts (Requires openai, guards-sdk@1.3.2)</span>
             <button type="button" class="bar-btn" data-copy-target="#stack-code">Copy</button>
           </div>
           <pre id="stack-code" class="code-body" role="tabpanel" aria-labelledby="stack-filename" tabindex="0">import { readFileSync } from &#x27;node:fs&#x27;;
@@ -974,6 +974,6 @@ export async function* streamGuardedReply(userPrompt: string) {
     </div>
   </footer>
 
-  <script type="module" src="/app.js?v=20261230f"></script>
+  <script type="module" src="/app.js?v=20261230h"></script>
 </body>
 </html>

@@ -4,13 +4,13 @@
   "skills": [
     {
       "name": "guards-md",
-      "description": "Author, validate, and wire deterministic GUARDS.md 1.0 guardrail policies, file and MCP rules for 12 coding agents (PreToolUse hooks in 8, ignore files in 4), and 256-character streaming PII/secret redaction.",
+      "description": "Author, validate, and wire deterministic GUARDS.md 1.0 guardrail policies, file and MCP rules for 21 coding agents and IDEs (13 pre-tool hooks or permission rules and 8 ignore or privacy files), and 256-character streaming PII/secret redaction.",
       "source": "framerslab/guards.md",
       "path": "skills/guards-md/SKILL.md"
     },
     {
       "name": "streaming-pii-redaction",
-      "description": "Wire zero-dependency 256-character sliding-window TransformStream, createGuardedFetch SSE delta redaction, and PremiseGuard memory-write verification.",
+      "description": "Wire zero-dependency 256-character sliding-window TransformStream, createGuardedFetch streaming delta redaction, and chat-history memory-write verification (premise_guard).",
       "source": "framerslab/guards.md",
       "path": "skills/streaming-pii-redaction/SKILL.md"
     }

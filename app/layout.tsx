@@ -149,6 +149,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       >
         <DiagramZoom />
         {children}
+        {/* Dresses the line under the header on a holiday. Empty on every other day. */}
+        <script src="/season.js" defer />
       </body>
     </html>
   );

@@ -27,8 +27,8 @@
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://www.guards.md/og-image.png?v=20261229c" />
-  <script src="/theme-init.js?v=20261230f"></script>
-  <link rel="stylesheet" href="/styles.css?v=20261230f" />
+  <script src="/theme-init.js?v=20261230h"></script>
+  <link rel="stylesheet" href="/styles.css?v=20261230h" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -139,7 +139,7 @@
             <span>Self-host site/ on nginx, Caddy, or Cloudflare Pages</span>
             <button type="button" class="bar-btn" data-copy-target="#sh-site-cmd">Copy</button>
           </div>
-          <pre id="sh-site-cmd" class="code-body" data-lang="sh" tabindex="0">git clone --depth 1 --branch v1.3.1 https://github.com/framerslab/guards.md.git
+          <pre id="sh-site-cmd" class="code-body" data-lang="sh" tabindex="0">git clone --depth 1 --branch v1.3.2 https://github.com/framerslab/guards.md.git
 cd guards.md/site
 
 # Option A: Serve static HTML, /editor/, schemas, and catalog.json behind any static file server
@@ -161,10 +161,10 @@ npx wrangler pages deploy . --project-name internal-guards-md</pre>
             <button type="button" class="bar-btn" data-copy-target="#sh-mcp-cmd">Copy</button>
           </div>
           <pre id="sh-mcp-cmd" class="code-body" data-lang="sh" tabindex="0"># 1. Local MCP server (exposes guards_compile_policy, guards_validate, guards_redact, guards_check_path, guards_catalog)
-npx mcp-guards@1.3.1 --server --dir .
+npx mcp-guards@1.3.2 --server --dir .
 
 # 2. Wrap an existing local MCP server with deterministic deny_paths and output redaction
-npx mcp-guards@1.3.1 -- npx -y @modelcontextprotocol/server-filesystem .
+npx mcp-guards@1.3.2 -- npx -y @modelcontextprotocol/server-filesystem .
 
 # 3. Mount a cloned guards.md checkout inside a network-isolated, read-only container
 docker run --rm -i \
@@ -191,11 +191,11 @@ docker run --rm -i \
             <button type="button" class="bar-btn" data-copy-target="#sh-cat-cmd">Copy</button>
           </div>
           <pre id="sh-cat-cmd" class="code-body" data-lang="sh" tabindex="0"># Read an offline catalog snapshot checked into your repo or base image
-npx guards-md@1.3.1 catalog --catalog ./internal/catalog.json --json
+npx guards-md@1.3.2 catalog --catalog ./internal/catalog.json --json
 
 # Or configure an internal HTTPS artifact mirror via environment variable
 export GUARDS_CATALOG_URL="https://artifacts.internal.example/guards/catalog.json"
-npx guards-md@1.3.1 catalog</pre>
+npx guards-md@1.3.2 catalog</pre>
         </div>
 
         <h2 id="byog-adapters" class="mt-18">Bring your own guardrails (BYOG files &amp; local NER adapters)</h2>
@@ -261,7 +261,7 @@ guards-md verify-conformance
 python3 -m guards_md verify-conformance
 go test ./...
 cargo test --manifest-path packages/guards-rs/Cargo.toml --offline
-java -jar guards-md-1.3.1.jar verify-conformance
+java -jar guards-md-1.3.2.jar verify-conformance
 ruby packages/guards-rb/exe/guards-md verify-conformance
 dotnet run --project packages/guards-dotnet/Guards.Md.Tests/Guards.Md.Tests.csproj -c Release
 php packages/guards-php/test_guards.php</pre>
@@ -304,6 +304,6 @@ php packages/guards-php/test_guards.php</pre>
     </div>
   </footer>
 
-  <script type="module" src="/app.js?v=20261230f"></script>
+  <script type="module" src="/app.js?v=20261230h"></script>
 </body>
 </html>

@@ -6,7 +6,7 @@
  *   and subpackages such as `go run guards.md/cmd/guards-md@latest init` (directly on apex `guards.md` with 200 OK).
  * - Apex `https://guards.md/*` (non-`go-get=1`): Canonical 301 (GET/HEAD) or 308 (POST/other) redirect to `https://www.guards.md/*`.
  * - /api/v1/{compile,validate,test-policy,redact,check-path,catalog} and /openapi.json:
- *   Stateless public HTTP API with zero accounts, zero payload logging, Cache-Control: no-store, and stream-enforced byte caps.
+ *   Stateless public HTTP API with zero payload logging, Cache-Control: no-store, and stream-enforced byte caps.
  * - /mcp (and https://mcp.guards.md/mcp): Stateless Streamable-HTTP JSON-RPC 2.0 MCP server exposing
  *   guards_compile_policy, guards_validate, guards_redact, guards_check_path, and guards_catalog.
  * - /verifier: 301 redirect to /editor/#validate.
@@ -46,7 +46,7 @@ const GO_VANITY_HTML = `<!doctype html>
 
 const MCP_INFO_JSON = {
   name: 'guards-md-remote',
-  version: '1.3.1',
+  version: '1.3.2',
   transport: 'streamable-http',
   endpoint: 'https://mcp.guards.md/mcp',
   spec: 'https://www.guards.md/spec/',
@@ -460,7 +460,7 @@ async function handleMcpJsonRpcItem(msg, env, origin) {
       result: {
         protocolVersion: requested,
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: 'guards-md-remote', version: '1.3.1' },
+        serverInfo: { name: 'guards-md-remote', version: '1.3.2' },
       },
     };
   }

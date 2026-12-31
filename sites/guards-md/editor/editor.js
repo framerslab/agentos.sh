@@ -8,7 +8,7 @@ import {
   scanCustomDetectors,
   scanDeterministic,
   validateCustomDetectorsConfig,
-} from '../tier0-engine.js?v=20261230f';
+} from '../tier0-engine.js?v=20261230h';
 import {
   EARLY_AGENTS_MD_SAMPLE,
   STARTER_TEMPLATES,
@@ -17,12 +17,12 @@ import {
   generateKimiConfigToml,
   generateWrappedMcpJson,
   serializeGuardsPolicy,
-} from '../guards-compiler.js?v=20261230f';
+} from '../guards-compiler.js?v=20261230h';
 import {
   HOOK_SIM_AGENTS,
   simulatePreToolUseHook,
-} from '../shell-check-browser.js?v=20261230f';
-import { renderHighlightedPre } from '../syntax-highlight.js?v=20261230f';
+} from '../shell-check-browser.js?v=20261230h';
+import { renderHighlightedPre } from '../syntax-highlight.js?v=20261230h';
 
 const PLACEHOLDER_RE = /(\[[A-Z]{2,}[A-Z0-9_]*(?:_[0-9a-f]{4}_\d+)?\])/g;
 
@@ -64,7 +64,7 @@ function renderNaivePlainLine(line, guardedLine, leakedSecrets) {
     }
     if (bestSub.length >= Math.min(sec.length, 8)) {
       const escSub = escapeHtml(bestSub);
-      html = html.replace(escSub, `<span class="leak-span">${escSub}</span>`);
+      html = html.replace(escSub, () => `<span class="leak-span">${escSub}</span>`);
     }
   }
   const changedVsGuarded = guardedLine !== undefined && line !== guardedLine;
@@ -530,8 +530,13 @@ function renderMemorySimulator(parsedPolicy, byogParsed) {
   if (valMemCue) valMemCue.textContent = res.matchedCue ? `"${res.matchedCue}"` : 'none';
   if (valMemReason) valMemReason.textContent = res.reasonCode;
   if (valMemCost) {
+    const cueGateOff = res.cueGate === false
+      || pol.premiseGuard?.cue_gate === false
+      || pol.premiseGuard?.cueGate === false;
     valMemCost.textContent = res.verifierTriggered
-      ? '~$0.0008 / disputed turn'
+      ? (cueGateOff && res.verdict === '[VERIFY CHAT HISTORY]'
+          ? '~$0.0008 / turn (cue_gate: false)'
+          : '~$0.0008 / disputed turn')
       : '$0 (0 model calls)';
   }
   if (valMemOutcome) valMemOutcome.textContent = res.failOpenOutcome;
@@ -559,13 +564,26 @@ function renderValidatorTab(parsedPolicy, byogParsed) {
   renderHooksSimulator(parsedPolicy, byogParsed);
   renderMemorySimulator(parsedPolicy, byogParsed);
 
-  if (!valNaivePre || !valGuardedPre) return;
   if (!parsedPolicy.ok || !byogParsed.ok) {
+    if (valStreamBadge && valStreamDetail) {
+      valStreamBadge.textContent = '[FAIL-CLOSED]';
+      valStreamBadge.className = 'mono-cell deny-word';
+      valStreamDetail.textContent = 'Fix policy or BYOG JSON error before running stream splits';
+    }
+    if (!valNaivePre || !valGuardedPre) return;
     valNaivePre.textContent = 'Fix policy or BYOG error to run stream comparison.';
     valGuardedPre.textContent = 'Fail-closed: no output emitted while policy is invalid.';
     if (valDiffSummary) valDiffSummary.textContent = '';
     return;
   }
+
+  if (valStreamBadge && valStreamDetail && valStreamBadge.textContent === '[FAIL-CLOSED]') {
+    valStreamBadge.textContent = '[NOT RUN]';
+    valStreamBadge.className = 'mono-cell';
+    valStreamDetail.textContent = 'Ready to test 200 random splits';
+  }
+
+  if (!valNaivePre || !valGuardedPre) return;
 
   const text = valSampleInput ? valSampleInput.value : sampleStreamText;
   const pol = parsedPolicy.policy;
@@ -667,11 +685,15 @@ function switchValSubtab(nextSub, moveFocus = false) {
 valSubtabButtons.forEach((btn, idx) => {
   btn.addEventListener('click', () => switchValSubtab(btn.getAttribute('data-val-subtab'), false));
   btn.addEventListener('keydown', (ev) => {
-    if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') {
+    if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft' || ev.key === 'Home' || ev.key === 'End') {
       ev.preventDefault();
       ev.stopPropagation();
-      const dir = ev.key === 'ArrowRight' ? 1 : -1;
-      const target = valSubtabButtons[(idx + dir + valSubtabButtons.length) % valSubtabButtons.length];
+      const nextIdx = ev.key === 'Home'
+        ? 0
+        : ev.key === 'End'
+          ? valSubtabButtons.length - 1
+          : (idx + (ev.key === 'ArrowRight' ? 1 : -1) + valSubtabButtons.length) % valSubtabButtons.length;
+      const target = valSubtabButtons[nextIdx];
       switchValSubtab(target.getAttribute('data-val-subtab'), true);
     }
   });
@@ -709,10 +731,14 @@ function switchTab(nextTab, moveFocus = false) {
 tabButtons.forEach((btn, idx) => {
   btn.addEventListener('click', () => switchTab(btn.getAttribute('data-wb-tab'), false));
   btn.addEventListener('keydown', (ev) => {
-    if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') {
+    if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft' || ev.key === 'Home' || ev.key === 'End') {
       ev.preventDefault();
-      const dir = ev.key === 'ArrowRight' ? 1 : -1;
-      const target = tabButtons[(idx + dir + tabButtons.length) % tabButtons.length];
+      const nextIdx = ev.key === 'Home'
+        ? 0
+        : ev.key === 'End'
+          ? tabButtons.length - 1
+          : (idx + (ev.key === 'ArrowRight' ? 1 : -1) + tabButtons.length) % tabButtons.length;
+      const target = tabButtons[nextIdx];
       switchTab(target.getAttribute('data-wb-tab'), true);
     }
   });
@@ -856,11 +882,15 @@ previewFileTabs.forEach((btn, idx) => {
     setActivePreviewFile(btn.getAttribute('data-preview-file') || 'guards', false);
   });
   btn.addEventListener('keydown', (ev) => {
-    if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') {
+    if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft' || ev.key === 'Home' || ev.key === 'End') {
       ev.preventDefault();
       ev.stopPropagation();
-      const dir = ev.key === 'ArrowRight' ? 1 : -1;
-      const target = previewFileTabs[(idx + dir + previewFileTabs.length) % previewFileTabs.length];
+      const nextIdx = ev.key === 'Home'
+        ? 0
+        : ev.key === 'End'
+          ? previewFileTabs.length - 1
+          : (idx + (ev.key === 'ArrowRight' ? 1 : -1) + previewFileTabs.length) % previewFileTabs.length;
+      const target = previewFileTabs[nextIdx];
       setActivePreviewFile(target.getAttribute('data-preview-file') || 'guards', true);
     }
   });
@@ -871,15 +901,20 @@ const sourceFileTabs = Array.from(document.querySelectorAll('[data-src-file]'));
 
 function setActiveSourceFile(nextFile, moveFocus = false) {
   activeSourceFile = nextFile || 'guards';
+  let activeBtnId = 'wb-src-tab-guards';
   sourceFileTabs.forEach((b) => {
     const sel = b.getAttribute('data-src-file') === activeSourceFile;
     b.setAttribute('aria-selected', String(sel));
     b.setAttribute('tabindex', sel ? '0' : '-1');
-    if (sel && moveFocus) {
-      b.focus();
+    if (sel) {
+      if (b.id) activeBtnId = b.id;
+      if (moveFocus) b.focus();
     }
   });
-  if (sourceTextarea) sourceTextarea.value = getPreviewContent(activeSourceFile);
+  if (sourceTextarea) {
+    sourceTextarea.setAttribute('aria-labelledby', activeBtnId);
+    sourceTextarea.value = getPreviewContent(activeSourceFile);
+  }
 }
 
 sourceFileTabs.forEach((btn, idx) => {
@@ -888,11 +923,15 @@ sourceFileTabs.forEach((btn, idx) => {
     refreshAll(false);
   });
   btn.addEventListener('keydown', (ev) => {
-    if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') {
+    if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft' || ev.key === 'Home' || ev.key === 'End') {
       ev.preventDefault();
       ev.stopPropagation();
-      const dir = ev.key === 'ArrowRight' ? 1 : -1;
-      const target = sourceFileTabs[(idx + dir + sourceFileTabs.length) % sourceFileTabs.length];
+      const nextIdx = ev.key === 'Home'
+        ? 0
+        : ev.key === 'End'
+          ? sourceFileTabs.length - 1
+          : (idx + (ev.key === 'ArrowRight' ? 1 : -1) + sourceFileTabs.length) % sourceFileTabs.length;
+      const target = sourceFileTabs[nextIdx];
       setActiveSourceFile(target.getAttribute('data-src-file') || 'guards', true);
       refreshAll(false);
     }

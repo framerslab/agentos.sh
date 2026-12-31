@@ -27,8 +27,8 @@
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://www.guards.md/og-image.png?v=20261229c" />
-  <script src="/theme-init.js?v=20261230f"></script>
-  <link rel="stylesheet" href="/styles.css?v=20261230f" />
+  <script src="/theme-init.js?v=20261230h"></script>
+  <link rel="stylesheet" href="/styles.css?v=20261230h" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -269,7 +269,7 @@ Agent loop (model owns the steps):
           <li><strong>Judges with search or database tools:</strong> Giving a judge web, file, or database tools turns the judge into a sub-agent. Host code <strong>MUST</strong> gather bounded evidence deterministically before calling the judge.</li>
           <li><strong>Judges that choose policy or rewrite arbitrary text:</strong> Allowing a judge to return <code>next_policy</code>, custom code, or unvalidated replacement text hands control to the model.</li>
           <li><strong>Sending unredacted text to a remote judge:</strong> Sending raw prompts or diffs to a remote judge before running local secret scrubbing leaks credentials to external APIs. Local secret checks <strong>MUST</strong> run first.</li>
-          <li><strong>Failing open on secret, path, or tool-call checks:</strong> High-severity secret, path, and tool-call checks <strong>MUST</strong> fail closed on timeout, parse error, or hook crash (exit code <code>2</code> or a protocol-specific JSON deny payload in coding-agent <code>PreToolUse</code> hooks; JSON-RPC error <code>-32002</code> or <code>isError: true</code> in MCP stdio proxies).</li>
+          <li><strong>Failing open on secret, path, or tool-call checks:</strong> High-severity secret, path, and tool-call checks <strong>MUST</strong> fail closed on timeout, parse error, or hook crash (exit code <code>2</code> or a protocol-specific JSON deny payload in coding-agent <code>PreToolUse</code> hooks; JSON-RPC error <code>-32002</code> or <code>isError: true</code> in local MCP tool filters).</li>
         </ul>
       </div>
     </section>
@@ -305,7 +305,7 @@ Agent loop (model owns the steps):
           <li><code>allow_subdir_relax</code> (optional boolean): Default <code>false</code>.</li>
           <li><code>boundaries</code> (optional object): Actions for <code>input</code> (default <code>"redact"</code>), <code>tool_call</code> (default <code>"block_secrets"</code>), <code>tool_output</code> (default <code>"redact"</code>), <code>stream_output</code> (default <code>"redact"</code>), and <code>memory_write</code> (default <code>"verify_and_redact"</code>).</li>
           <li><code>pii_redaction</code> (optional object): <code>enabled</code> (default <code>true</code>), <code>presets</code> (<code>secrets</code>, <code>pii</code>, <code>financial</code>, <code>clinical</code>; default includes all four), <code>categories</code> (explicit subset of the 36 built-in detectors plus <code>CUSTOM_DENYLIST</code>; overrides <code>presets</code> for that file when set), <code>style</code> (<code>placeholder</code> default, <code>indexed-placeholder</code>, <code>mask</code>, <code>hash</code>, <code>category-tag</code>), <code>code_diff_immunity</code> (default <code>true</code>), <code>holdback_chars</code> (<code>64..1024</code>, default <code>256</code>), <code>max_token_chars</code> (<code>64..16384</code>, default <code>2048</code>), <code>max_block_chars</code> (<code>256..65536</code>, default <code>4096</code>), <code>vault_enabled</code> (default <code>false</code>), <code>vault_allow_tools</code> (map of tool names to allowed argument keys, default <code>{}</code>), <code>deny_paths</code> (default <code>["**/.env", "**/.env.*", "**/*.pem", "**/*.key", "**/*id_rsa*", "**/*id_ed25519*", "**/*id_ecdsa*"]</code>), <code>allowlist</code> (default <code>[]</code>), and <code>denylist</code> (default <code>[]</code>).</li>
-          <li><code>premise_guard</code> (optional object; optional mutually-exclusive alias <code>anti_gaslighting</code> in <code>@framers/agentos</code> and <code>www.guards.md</code>): <code>enabled</code> (default <code>true</code>), <code>cue_gate</code> (default <code>true</code>, checking 8 prior-claim phrase groups), <code>min_confidence</code> (<code>0..1</code>, default <code>0.7</code>), <code>revisions</code> (<code>"allow"</code> default or <code>"deny"</code>), and <code>fail_open</code> (default <code>true</code>; when <code>true</code>, verifier timeouts or errors withhold the memory write and let the turn continue; when <code>false</code>, verifier timeouts or errors abort the turn and block the memory write).</li>
+          <li><code>premise_guard</code> (optional object; optional mutually-exclusive alias <code>anti_gaslighting</code> in <code>@framers/agentos</code> and <code>www.guards.md</code>): <code>enabled</code> (default <code>true</code>), <code>cue_gate</code> (default <code>true</code>, checking 10 prior-claim phrase groups), <code>min_confidence</code> (<code>0..1</code>, default <code>0.7</code>), <code>revisions</code> (<code>"allow"</code> default or <code>"deny"</code>), and <code>fail_open</code> (default <code>true</code>; when <code>true</code>, verifier timeouts or errors allow the locally redacted memory write to proceed; when <code>false</code>, verifier timeouts or errors withhold the memory write).</li>
         </ul>
       </div>
     </section>
@@ -469,7 +469,7 @@ Agent loop (model owns the steps):
                 <td><strong>When saving memory after a stream</strong></td>
                 <td class="mono-cell">memory_write</td>
                 <td class="mono-cell">await guardMemoryWrite() at flush()</td>
-                <td>Scrubs pattern matches locally before calling an optional single-call classifier (<code>PremiseGuard</code>) prior to durable storage, adding 0 ms to Time-To-First-Token unless synchronous <code>stream_output: block</code> buffering is configured.</td>
+                <td>Scrubs pattern matches locally before calling an optional single-call chat-history check (<code>premise_guard</code>) prior to durable storage, adding 0 ms to first-token reply latency unless synchronous <code>stream_output: block</code> buffering is configured.</td>
               </tr>
             </tbody>
           </table>
@@ -605,6 +605,6 @@ Agent loop (model owns the steps):
     </div>
   </footer>
 
-  <script type="module" src="/app.js?v=20261230f"></script>
+  <script type="module" src="/app.js?v=20261230h"></script>
 </body>
 </html>
