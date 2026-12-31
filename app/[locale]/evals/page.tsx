@@ -1700,10 +1700,10 @@ export default async function EvalsPage({ params: { locale } }: Props) {
               Published LongMemEval-S (500-question) scores across vendors
             </h3>
             <p className="m-0 mt-2 max-w-3xl text-[16px] leading-[1.55] text-[var(--color-text-secondary)]">
-              At least eight projects publish higher LongMemEval-S scores than ours, each on its own
-              setup. The highest are ContextStream (96.8% on Claude Opus 5.5), JordanMcCann/agentmemory
-              (96.2% on Claude Opus 4.6) and Hindsight (94.6% on Gemini 3.1 Pro). The two agentmemory
-              projects have different authors. Every row below names its answer model and its source.
+              At least seven projects publish higher LongMemEval-S scores than ours, each on its own
+              setup. The highest are ContextStream (96.8% on Claude Opus 5.5), Hindsight (94.6% on
+              Gemini 3.1 Pro) and Mem0&apos;s hosted platform (94.4%). Every row below names its answer
+              model and its source.
             </p>
 
             <div className="mt-4">

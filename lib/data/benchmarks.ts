@@ -52,7 +52,6 @@ export const PEER_PROJECT_URLS = {
   contextStream: 'https://contextstream.io/benchmarks',
   hindsight: 'https://benchmarks.hindsight.ai/benchmarks',
   honcho: 'https://honcho.dev/evals/',
-  agentmemoryJordanMcCann: 'https://github.com/JordanMcCann/agentmemory',
   agentmemoryRohitg00:
     'https://github.com/rohitg00/agentmemory/blob/03e50c6491c61261e3bdcb089bf32d4ab21e5e09/website/public/longmemeval-answers.json',
 } as const;
@@ -286,7 +285,8 @@ export interface PublishedLongMemEvalScore {
 /**
  * Full published LongMemEval-S (N = 500) score table, ordered highest to lowest
  * so peer scores above AgentOS (96.8% down to 90.4%) stand at equal size.
- * Two projects by different authors are called agentmemory, so both rows carry the GitHub owner.
+ * Two projects are called agentmemory, so the row carries its GitHub owner. The other one is left out: its score was
+ * measured on the benchmark's oracle file, which holds only the sessions with the answer, and not on LongMemEval-S.
  */
 export const PUBLISHED_LONGMEMEVAL_S_SCORES: ReadonlyArray<PublishedLongMemEvalScore> = [
   {
@@ -298,17 +298,6 @@ export const PUBLISHED_LONGMEMEVAL_S_SCORES: ReadonlyArray<PublishedLongMemEvalS
     setupNote: 'Vendor-published with a GPT-4o judge; 96.0% on the 249 questions held out from tuning',
     sourceLabel: 'contextstream.io',
     sourceHref: PEER_PROJECT_URLS.contextStream,
-    selfReportedByVendor: true,
-  },
-  {
-    id: 'agentmemory-jordanmccann',
-    system: 'JordanMcCann/agentmemory',
-    accuracyPct: 96.2,
-    accuracyLabel: '96.2%',
-    answerModel: 'Claude Opus 4.6',
-    setupNote: 'Vendor-published score on its own setup',
-    sourceLabel: 'JordanMcCann/agentmemory',
-    sourceHref: PEER_PROJECT_URLS.agentmemoryJordanMcCann,
     selfReportedByVendor: true,
   },
   {
@@ -732,4 +721,4 @@ export const COMPARISON_CHART_ROWS: ReadonlyArray<ComparisonChartRowSpec> = [
 ];
 
 export const FULL_500_BETWEEN_ROWS_SENTENCE =
-  "On the full 500-question LongMemEval-S test (50 sessions per question), AgentOS gets 87.8% right. JordanMcCann/agentmemory (96.2%), Mastra (94.87%), Mem0's hosted platform (94.4%), Supermemory (94.0%) and rohitg00/agentmemory (92.6%) publish higher scores, each with its own setup, separate from the 500-session LongMemEval-M test in Row 2.";
+  "On the full 500-question LongMemEval-S test (50 sessions per question), AgentOS gets 87.8% right. Mastra (94.87%), Mem0's hosted platform (94.4%), Supermemory (94.0%) and rohitg00/agentmemory (92.6%) publish higher scores, each with its own setup, separate from the 500-session LongMemEval-M test in Row 2.";
