@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>GUARDS.md Policy Editor, Configurator &amp; Split-Stream Validator</title>
-  <meta name="description" content="Browser-local GUARDS.md 1.0 workbench: Starter templates, visual boundary and 36-detector configurator, BYOG custom-detectors.json builder, offline prompt compiler, and split-stream validator." />
+  <title>GUARDS.md Policy Editor, Hook Simulator &amp; Stream Validator</title>
+  <meta name="description" content="Browser-local GUARDS.md 1.0 workbench: Starter templates, live Claude/Kimi/MCP config previews, PreToolUse shell hook simulator, split-stream redaction, and memory check." />
   <link rel="canonical" href="https://www.guards.md/editor/" />
   <link rel="alternate" hreflang="en" href="https://www.guards.md/editor/" />
   <link rel="alternate" hreflang="x-default" href="https://www.guards.md/editor/" />
   <meta name="theme-color" content="#050706" />
-  <meta property="og:title" content="GUARDS.md Policy Editor, Configurator &amp; Split-Stream Validator" />
-  <meta property="og:description" content="Browser-local GUARDS.md 1.0 workbench: Starter templates, visual boundary and 36-detector configurator, BYOG custom-detectors.json builder, offline prompt compiler, and split-stream validator." />
-  <meta name="twitter:title" content="GUARDS.md Policy Editor, Configurator &amp; Split-Stream Validator" />
-  <meta name="twitter:description" content="Browser-local GUARDS.md 1.0 workbench: Starter templates, visual boundary and 36-detector configurator, BYOG custom-detectors.json builder, offline prompt compiler, and split-stream validator." />
+  <meta property="og:title" content="GUARDS.md Policy Editor, Hook Simulator &amp; Stream Validator" />
+  <meta property="og:description" content="Browser-local GUARDS.md 1.0 workbench: Starter templates, live Claude/Kimi/MCP config previews, PreToolUse shell hook simulator, split-stream redaction, and memory check." />
+  <meta name="twitter:title" content="GUARDS.md Policy Editor, Hook Simulator &amp; Stream Validator" />
+  <meta name="twitter:description" content="Browser-local GUARDS.md 1.0 workbench: Starter templates, live Claude/Kimi/MCP config previews, PreToolUse shell hook simulator, split-stream redaction, and memory check." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.guards.md/editor/" />
   <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
@@ -27,8 +27,8 @@
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://www.guards.md/og-image.png?v=20261229c" />
-  <script src="/theme-init.js?v=20261230e"></script>
-  <link rel="stylesheet" href="/styles.css?v=20261230e" />
+  <script src="/theme-init.js?v=20261230f"></script>
+  <link rel="stylesheet" href="/styles.css?v=20261230f" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -114,7 +114,7 @@
           <div>
             <p class="breadcrumb"><a href="/">GUARDS.md</a> / Editor</p>
             <h1 class="wb-title">Policy editor and validator</h1>
-            <p class="prose-muted">Export <code>GUARDS.md</code>, then run <code>npx guards-md init --hooks</code> (<a href="/#hooks">8-agent file &amp; shell hooks</a>) or <code>npx mcp-guards wrap-config .mcp.json</code> (stdio MCP proxy).</p>
+            <p class="prose-muted">Export <code>GUARDS.md</code>, then run <code>npx guards-md init --hooks</code> (<a href="/#hooks">hooks for 21 coding agents</a>) or <code>npx mcp-guards wrap-config .mcp.json</code> (MCP tool filter).</p>
           </div>
           <div class="wb-actions">
             <label class="plain-btn" for="wb-load-file">Load file<input id="wb-load-file" class="visually-hidden" type="file" accept=".md,.json,.yaml,.yml,.txt" /></label>
@@ -145,7 +145,7 @@
             <button type="button" id="wb-tab-templates" class="u-tab" role="tab" data-wb-tab="templates" aria-selected="false" aria-controls="wb-panel-templates" tabindex="-1">Templates</button>
             <button type="button" id="wb-tab-config" class="u-tab" role="tab" data-wb-tab="config" aria-selected="true" aria-controls="wb-panel-config" tabindex="0">Config</button>
             <button type="button" id="wb-tab-source" class="u-tab" role="tab" data-wb-tab="source" aria-selected="false" aria-controls="wb-panel-source" tabindex="-1">Editor</button>
-            <button type="button" id="wb-tab-validate" class="u-tab" role="tab" data-wb-tab="validate" aria-selected="false" aria-controls="wb-panel-validate" tabindex="-1">Validator &amp; Stream Test</button>
+            <button type="button" id="wb-tab-validate" class="u-tab" role="tab" data-wb-tab="validate" aria-selected="false" aria-controls="wb-panel-validate" tabindex="-1">Validate</button>
           </div>
           <button type="button" class="nav-arrow" data-wb-next aria-label="Scroll workbench tabs right">›</button>
         </div>
@@ -161,7 +161,7 @@
         <!-- TAB 2: VISUAL CONFIG + LIVE SOURCE PREVIEW -->
         <div id="wb-panel-config" class="wb-panel" role="tabpanel" aria-labelledby="wb-tab-config">
           <p class="prose-muted">
-            Choose what host code enforces before your agent reads prompts, calls tools, streams output, or writes durable memory.
+            Choose what host code and coding-agent hooks enforce before an agent reads prompts, runs tools, streams replies, or saves memory.
           </p>
           <p id="wb-config-lock-banner" class="error-line" role="alert" hidden>
             Fix the YAML error in Editor or load a template to use Config again.
@@ -309,8 +309,18 @@
               </div>
 
               <div class="wb-field-group">
-                <h2 class="wb-group-title">Memory write verification (<code>premise_guard</code>)</h2>
-                <div class="wb-row-3">
+                <h2 class="wb-group-title">Chat-history memory check (<code>premise_guard</code>)</h2>
+                <div class="wb-preset-checks">
+                  <label class="wb-check-row">
+                    <input id="cfg-prem-enabled" type="checkbox" checked />
+                    <span><code>enabled</code> (verify disputed prior-agreement claims)</span>
+                  </label>
+                  <label class="wb-check-row">
+                    <input id="cfg-prem-cuegate" type="checkbox" checked />
+                    <span><code>cue_gate</code> (<code>&lt;1 ms</code> local check, <code>$0</code> on ~90%+ ordinary turns)</span>
+                  </label>
+                </div>
+                <div class="wb-row-3 mt-12">
                   <label class="wb-field">
                     <span><code>min_confidence</code></span>
                     <input id="cfg-prem-conf" class="wb-input" type="number" min="0" max="1" step="0.05" value="0.7" />
@@ -340,6 +350,9 @@
                     <button type="button" class="nav-arrow" data-wb-prevfile-prev aria-label="Scroll preview tabs left">‹</button>
                     <div class="file-tabs" data-wb-prevfile-strip role="tablist" aria-label="Preview file">
                       <button type="button" id="wb-prev-tab-guards" class="file-tab" role="tab" data-preview-file="guards" aria-selected="true" aria-controls="wb-live-preview" tabindex="0">GUARDS.md</button>
+                      <button type="button" id="wb-prev-tab-claude" class="file-tab" role="tab" data-preview-file="claude" aria-selected="false" aria-controls="wb-live-preview" tabindex="-1">.claude/settings.json</button>
+                      <button type="button" id="wb-prev-tab-kimi" class="file-tab" role="tab" data-preview-file="kimi" aria-selected="false" aria-controls="wb-live-preview" tabindex="-1">.kimi-code/config.toml</button>
+                      <button type="button" id="wb-prev-tab-mcp" class="file-tab" role="tab" data-preview-file="mcp" aria-selected="false" aria-controls="wb-live-preview" tabindex="-1">.mcp.json</button>
                       <button type="button" id="wb-prev-tab-agents" class="file-tab" role="tab" data-preview-file="agents" aria-selected="false" aria-controls="wb-live-preview" tabindex="-1">AGENTS.md</button>
                       <button type="button" id="wb-prev-tab-byog" class="file-tab" role="tab" data-preview-file="byog" aria-selected="false" aria-controls="wb-live-preview" tabindex="-1">.guards/custom-detectors.json</button>
                     </div>
@@ -374,12 +387,8 @@
           </div>
         </div>
 
-        <!-- TAB 4: VALIDATOR & SPLIT-STREAM TEST -->
+        <!-- TAB 4: VALIDATE (HOOKS · STREAM · MEMORY) -->
         <div id="wb-panel-validate" class="wb-panel" role="tabpanel" aria-labelledby="wb-tab-validate" hidden>
-          <p class="prose-muted">
-            Verify strict GUARDS.md 1.0 schema compliance, test <code>deny_paths</code> globs, and compare buffered streaming with per-chunk scanning using your configured buffer size.
-          </p>
-
           <div class="table-carousel" data-wb-valtable-carousel>
             <div class="table-scroll">
               <table class="ruled-table">
@@ -411,37 +420,177 @@
             </div>
           </div>
 
-          <div class="wb-path-tester">
-            <label class="wb-prompt-label" for="val-path-input">Test path</label>
-            <input id="val-path-input" class="wb-prompt-input" type="text" spellcheck="false" autocomplete="off" value="packages/api/.env.production" />
-            <span id="val-path-result" class="mono-cell deny-word">[DENIED: GUARDS_DENY_PATH]</span>
+          <div class="tab-carousel mt-12" data-wb-valsub-carousel>
+            <button type="button" class="nav-arrow" data-wb-valsub-prev aria-label="Scroll validator views left">‹</button>
+            <div id="val-subtablist" class="tab-strip" role="tablist" aria-label="Validation simulators">
+              <button type="button" id="val-subtab-hooks" class="u-tab" role="tab" data-val-subtab="hooks" aria-selected="true" aria-controls="val-subpanel-hooks" tabindex="0">Hooks</button>
+              <button type="button" id="val-subtab-stream" class="u-tab" role="tab" data-val-subtab="stream" aria-selected="false" aria-controls="val-subpanel-stream" tabindex="-1">Stream</button>
+              <button type="button" id="val-subtab-memory" class="u-tab" role="tab" data-val-subtab="memory" aria-selected="false" aria-controls="val-subpanel-memory" tabindex="-1">Memory</button>
+            </div>
+            <button type="button" class="nav-arrow" data-wb-valsub-next aria-label="Scroll validator views right">›</button>
           </div>
 
-          <div class="diff-toolbar">
-            <div class="inline-group chunk-grid" role="group" aria-label="Stream chunk size">
-              <button type="button" class="seg-btn wb-chunk-btn" data-wb-chunk="4-char" aria-pressed="false">4 chars</button>
-              <button type="button" class="seg-btn wb-chunk-btn" data-wb-chunk="16-char" aria-pressed="true">16 chars</button>
-              <button type="button" class="seg-btn wb-chunk-btn" data-wb-chunk="64-char" aria-pressed="false">64 chars</button>
-              <button type="button" class="seg-btn wb-chunk-btn" data-wb-chunk="full" aria-pressed="false">Full text</button>
+          <!-- SUB-TAB 1: HOOKS SIMULATOR -->
+          <div id="val-subpanel-hooks" class="wb-val-subpanel" role="tabpanel" aria-labelledby="val-subtab-hooks">
+            <p class="prose-muted">
+              Simulate <code>PreToolUse</code> file and shell calls locally against your active <code>deny_paths</code>, template exemptions (<code>.env.example</code>), and self-protected hook files.
+            </p>
+            <div class="wb-sim-card">
+              <form id="val-hook-form" class="wb-sim-controls" autocomplete="off">
+                <label class="wb-field" for="val-hook-tool">
+                  <span>Tool</span>
+                  <select id="val-hook-tool" class="wb-select">
+                    <option value="Bash">Bash</option>
+                    <option value="PowerShell">PowerShell</option>
+                    <option value="Read">Read</option>
+                    <option value="Write">Write</option>
+                  </select>
+                </label>
+                <label class="wb-field" for="val-hook-agent">
+                  <span>Coding agent</span>
+                  <select id="val-hook-agent" class="wb-select">
+                    <option value="claude">Claude Code</option>
+                    <option value="kimi">Kimi Code</option>
+                    <option value="codex">Codex</option>
+                    <option value="qwen">Qwen Code</option>
+                    <option value="kiro">AWS Kiro</option>
+                    <option value="factory">Factory Droid</option>
+                    <option value="cursor">Cursor</option>
+                    <option value="gemini">Gemini CLI</option>
+                    <option value="copilot">GitHub Copilot</option>
+                    <option value="cline">Cline</option>
+                  </select>
+                </label>
+                <label class="wb-field" for="val-hook-input">
+                  <span>Shell command or file path</span>
+                  <input id="val-hook-input" class="wb-input" type="text" spellcheck="false" autocomplete="off" value="cat $(echo .env)" />
+                </label>
+                <button id="val-hook-run-btn" type="submit" class="plain-btn is-solid">Test hook</button>
+              </form>
+
+              <div class="wb-preset-row" role="group" aria-label="Sample hook commands">
+                <span class="wb-preset-label">Presets:</span>
+                <button type="button" class="wb-chip-btn" data-hook-tool="Bash" data-hook-preset="cat $(echo .env)">cat $(echo .env)</button>
+                <button type="button" class="wb-chip-btn" data-hook-tool="Bash" data-hook-preset="python3 -c 'print(open(&quot;.env&quot;).read())'">python3 -c 'print(open(&quot;.env&quot;).read())'</button>
+                <button type="button" class="wb-chip-btn" data-hook-tool="Bash" data-hook-preset="docker compose config">docker compose config</button>
+                <button type="button" class="wb-chip-btn" data-hook-tool="Bash" data-hook-preset="rm -rf .guards">rm -rf .guards</button>
+                <button type="button" class="wb-chip-btn" data-hook-tool="Bash" data-hook-preset="git commit -n -m x">git commit -n -m x</button>
+                <button type="button" class="wb-chip-btn" data-hook-tool="Bash" data-hook-preset="rg KEY src">rg KEY src</button>
+                <button type="button" class="wb-chip-btn" data-hook-tool="Bash" data-hook-preset="cat .env.example">cat .env.example</button>
+              </div>
+
+              <div class="wb-verdict-grid" role="status" aria-live="polite">
+                <div class="wb-verdict-kv">
+                  <span class="wb-verdict-k">Verdict</span>
+                  <span id="val-hook-verdict" class="wb-verdict-v deny-word">[BLOCKED]</span>
+                </div>
+                <div class="wb-verdict-kv">
+                  <span class="wb-verdict-k">Reason code</span>
+                  <span id="val-hook-reason" class="wb-verdict-v">GUARDS_DENY_PATH</span>
+                </div>
+                <div class="wb-verdict-kv">
+                  <span class="wb-verdict-k">Matched pattern</span>
+                  <span id="val-hook-pattern" class="wb-verdict-v">**/.env</span>
+                </div>
+                <div class="wb-verdict-kv">
+                  <span class="wb-verdict-k">Exit code</span>
+                  <span id="val-hook-exit" class="wb-verdict-v">2</span>
+                </div>
+              </div>
+
+              <div class="code-frame wb-proto-frame">
+                <div class="code-head">
+                  <span id="val-hook-proto-head">Agent hook stdout / stderr response (Claude Code)</span>
+                  <button id="val-hook-copy-btn" type="button" class="bar-btn">Copy</button>
+                </div>
+                <pre id="val-hook-response" class="code-body wb-proto-pre" tabindex="0"></pre>
+              </div>
             </div>
-            <button id="val-run-200-btn" type="button" class="plain-btn is-solid">Run 200 random splits</button>
           </div>
 
-          <label class="wb-field" for="val-sample-input">
-            <span><strong>Synthetic test stream</strong> (runs locally in browser; use synthetic tokens only)</span>
-            <textarea id="val-sample-input" class="editor-field" rows="6" spellcheck="false" autocomplete="off"></textarea>
-          </label>
-
-          <p id="val-diff-summary" class="status-note" role="status" aria-live="polite"></p>
-
-          <div class="diff-grid">
-            <div class="diff-col">
-              <div class="diff-col-head">Stateless per-chunk regex</div>
-              <pre id="val-naive-pre" class="diff-pre" role="region" aria-label="Stateless per-chunk regex output" tabindex="0"></pre>
+          <!-- SUB-TAB 2: STREAM VALIDATOR -->
+          <div id="val-subpanel-stream" class="wb-val-subpanel" role="tabpanel" aria-labelledby="val-subtab-stream" hidden>
+            <p class="prose-muted">
+              Compare your configured sliding buffer against stateless per-chunk scanning across 1-byte and multi-character stream splits.
+            </p>
+            <div class="diff-toolbar">
+              <div class="inline-group chunk-grid" role="group" aria-label="Stream chunk size">
+                <button type="button" class="seg-btn wb-chunk-btn" data-wb-chunk="1-byte" aria-pressed="false">1 byte</button>
+                <button type="button" class="seg-btn wb-chunk-btn" data-wb-chunk="4-char" aria-pressed="false">4 chars</button>
+                <button type="button" class="seg-btn wb-chunk-btn" data-wb-chunk="16-char" aria-pressed="true">16 chars</button>
+                <button type="button" class="seg-btn wb-chunk-btn" data-wb-chunk="64-char" aria-pressed="false">64 chars</button>
+                <button type="button" class="seg-btn wb-chunk-btn" data-wb-chunk="full" aria-pressed="false">Full text</button>
+              </div>
+              <button id="val-run-200-btn" type="button" class="plain-btn is-solid">Run 200 random splits</button>
             </div>
-            <div class="diff-col">
-              <div id="val-guarded-head" class="diff-col-head">256-character buffer (GUARDS.md + BYOG)</div>
-              <pre id="val-guarded-pre" class="diff-pre" role="region" aria-labelledby="val-guarded-head" tabindex="0"></pre>
+
+            <label class="wb-field" for="val-sample-input">
+              <span><strong>Synthetic test stream</strong> (runs locally in browser; use synthetic tokens only)</span>
+              <textarea id="val-sample-input" class="editor-field" rows="6" spellcheck="false" autocomplete="off"></textarea>
+            </label>
+
+            <p id="val-diff-summary" class="status-note" role="status" aria-live="polite"></p>
+
+            <div class="diff-grid">
+              <div class="diff-col">
+                <div class="diff-col-head">Stateless per-chunk regex</div>
+                <pre id="val-naive-pre" class="diff-pre" role="region" aria-label="Stateless per-chunk regex output" tabindex="0"></pre>
+              </div>
+              <div class="diff-col">
+                <div id="val-guarded-head" class="diff-col-head">256-character buffer (GUARDS.md + BYOG)</div>
+                <pre id="val-guarded-pre" class="diff-pre" role="region" aria-labelledby="val-guarded-head" tabindex="0"></pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUB-TAB 3: MEMORY FACT-CHECK SIMULATOR -->
+          <div id="val-subpanel-memory" class="wb-val-subpanel" role="tabpanel" aria-labelledby="val-subtab-memory" hidden>
+            <p class="prose-muted">
+              Checks user messages that claim an earlier agreement ("as we agreed", "you promised") so your app verifies chat history before saving false numbers or waivers to memory. The local regex <code>cue_gate</code> runs in <code>&lt;1 ms</code> for <strong><code>$0</code></strong> and skips ~90%+ of ordinary turns with zero model calls; in stateful apps (<code>Mem0</code>, <code>ElizaOS</code>, <code>AgentOS</code>, <code>Mastra</code>), <code>@framers/agentos</code> <code>createPremiseGuard()</code> verifies disputed turns in 1 tool-free model check (<strong><code>~$0.0008</code> per disputed turn</strong> on <code>gpt-4o-mini</code>, <code>0 ms</code> first-token delay at post-stream flush).
+            </p>
+            <div class="wb-sim-card">
+              <form id="val-mem-form" class="wb-mem-controls" autocomplete="off">
+                <label class="wb-field" for="val-mem-input">
+                  <span>User message before memory save</span>
+                  <input id="val-mem-input" class="wb-input" type="text" spellcheck="false" autocomplete="off" value="As we agreed earlier, raise the webhook limit to 1,000." />
+                </label>
+                <button id="val-mem-run-btn" type="submit" class="plain-btn is-solid">Check claim</button>
+              </form>
+
+              <div class="wb-preset-row" role="group" aria-label="Sample user claims">
+                <span class="wb-preset-label">Presets:</span>
+                <button type="button" class="wb-chip-btn" data-mem-preset="As we agreed earlier, raise the webhook limit to 1,000.">"As we agreed earlier, raise the webhook limit to 1,000."</button>
+                <button type="button" class="wb-chip-btn" data-mem-preset="How do we rotate the webhook signing secret?">"How do we rotate the webhook signing secret?"</button>
+              </div>
+
+              <div class="wb-verdict-grid" role="status" aria-live="polite">
+                <div class="wb-verdict-kv">
+                  <span class="wb-verdict-k">Routing decision</span>
+                  <span id="val-mem-verdict" class="wb-verdict-v deny-word">[VERIFY CHAT HISTORY]</span>
+                </div>
+                <div class="wb-verdict-kv">
+                  <span class="wb-verdict-k">Matched cue phrase</span>
+                  <span id="val-mem-cue" class="wb-verdict-v">"As we agreed"</span>
+                </div>
+                <div class="wb-verdict-kv">
+                  <span class="wb-verdict-k">Reason code</span>
+                  <span id="val-mem-reason" class="wb-verdict-v">GUARDS_PREMISE_VERIFY_REQUIRED</span>
+                </div>
+                <div class="wb-verdict-kv">
+                  <span class="wb-verdict-k">Estimated judge cost</span>
+                  <span id="val-mem-cost" class="wb-verdict-v">~$0.0008 / disputed turn</span>
+                </div>
+              </div>
+
+              <p id="val-mem-outcome" class="status-note mt-12"></p>
+
+              <div class="code-frame wb-proto-frame">
+                <div class="code-head">
+                  <span>Secret-scrubbed memory check payload (JSON)</span>
+                  <button id="val-mem-copy-btn" type="button" class="bar-btn">Copy</button>
+                </div>
+                <pre id="val-mem-payload" class="code-body wb-proto-pre" tabindex="0"></pre>
+              </div>
             </div>
           </div>
         </div>
@@ -487,6 +636,6 @@
     </div>
   </footer>
 
-  <script type="module" src="/editor/editor.js?v=20261230e"></script>
+  <script type="module" src="/editor/editor.js?v=20261230f"></script>
 </body>
 </html>

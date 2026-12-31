@@ -27,8 +27,8 @@
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://www.guards.md/og-image.png?v=20261229c" />
-  <script src="/theme-init.js?v=20261230e"></script>
-  <link rel="stylesheet" href="/styles.css?v=20261230e" />
+  <script src="/theme-init.js?v=20261230f"></script>
+  <link rel="stylesheet" href="/styles.css?v=20261230f" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -184,7 +184,7 @@
               <span>Repository layout and additional payments rules</span>
               <button type="button" class="bar-btn" data-copy-target="#note1-layout">Copy</button>
             </div>
-            <pre id="note1-layout" class="code-body" tabindex="0"><code>acme-platform/
+            <pre id="note1-layout" class="code-body" data-lang="tree" tabindex="0"><code>acme-platform/
 ├── AGENTS.md                        # Build commands, test scripts, and early &lt;!-- guards-md:start --&gt; link block
 ├── GUARDS.md                        # Root policy in enforce mode. Presets [secrets, pii], deny_paths ["**/.env", "**/.env.*", "**/*.pem"]
 ├── .guards/
@@ -226,10 +226,10 @@
               <span>CLI input</span>
               <button type="button" class="bar-btn" data-copy-target="#note1-gate">Copy CLI input</button>
             </div>
-            <pre id="note1-gate" class="code-body" tabindex="0"><code>{"boundary":"tool_call","tool":"Read","path":"services/payments/.env.production"}</code></pre>
+            <pre id="note1-gate" class="code-body" data-lang="json" tabindex="0"><code>{"boundary":"tool_call","tool":"Read","path":"services/payments/.env.production"}</code></pre>
           </div>
           <p class="prose">The CLI exits with code 1 and writes this response.</p>
-          <pre class="code-body" tabindex="0"><code>{
+          <pre class="code-body" data-lang="json" tabindex="0"><code>{
   "ok": false,
   "decision": "block",
   "boundary": "tool_call",
@@ -248,7 +248,7 @@
               <span>PreToolUse input</span>
               <button type="button" class="bar-btn" data-copy-target="#note1-hook">Copy hook input</button>
             </div>
-            <pre id="note1-hook" class="code-body" tabindex="0"><code>{
+            <pre id="note1-hook" class="code-body" data-lang="json" tabindex="0"><code>{
   "tool_name": "Read",
   "tool_input": {
     "file_path": "services/payments/.env.production"
@@ -264,13 +264,13 @@
               <span>Cursor input</span>
               <button type="button" class="bar-btn" data-copy-target="#note1-cursor">Copy Cursor input</button>
             </div>
-            <pre id="note1-cursor" class="code-body" tabindex="0"><code>{
+            <pre id="note1-cursor" class="code-body" data-lang="json" tabindex="0"><code>{
   "hook_event_name": "beforeReadFile",
   "file_path": "services/payments/.env.production"
 }</code></pre>
           </div>
           <p class="prose">The Cursor hook writes this JSON to standard output and exits with code 2.</p>
-          <pre class="code-body" tabindex="0"><code>{
+          <pre class="code-body" data-lang="json" tabindex="0"><code>{
   "permission": "deny",
   "user_message": "GUARDS.md deny_paths blocked Read on \"services/payments/.env.production\" (matched \"**/.env.*\")",
   "agent_message": "GUARDS.md deny_paths blocked Read on \"services/payments/.env.production\" (matched \"**/.env.*\")"
@@ -323,6 +323,6 @@
     </div>
   </footer>
 
-  <script type="module" src="/app.js?v=20261230e"></script>
+  <script type="module" src="/app.js?v=20261230f"></script>
 </body>
 </html>

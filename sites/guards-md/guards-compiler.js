@@ -125,7 +125,7 @@ Never print a value from a file matched by \`deny_paths\`.`,
     id: 'fintech-pci',
     label: 'Fintech / PCI',
     shortLabel: 'Fintech / PCI',
-    summary: 'Scrubs Luhn-validated payment cards, IBANs, ABA routing numbers, EINs, and live API keys across tool calls and SSE streams.',
+    summary: 'Scrubs Luhn-validated payment cards, IBANs, ABA routing numbers, EINs, and live API keys across tool calls and streamed replies.',
     guardsMd: `---
 guards_spec: "1.0"
 mode: enforce
@@ -839,4 +839,114 @@ export function compilePolicyFromPrompt(rawPrompt, options = {}) {
     warnings,
     suggestions,
   };
+}
+
+/** Generate live .claude/settings.json permissions + fail-closed PreToolUse hook from the active deny_paths list. */
+export function generateClaudeSettingsJson(denyPaths = BASE_DENY_PATHS) {
+  const effectivePaths = Array.isArray(denyPaths) && denyPaths.length > 0 ? denyPaths : BASE_DENY_PATHS;
+  const denySet = new Set();
+  for (const pat of effectivePaths) {
+    if (!pat) continue;
+    const clean = String(pat).replace(/\\/g, '/').replace(/^(?:\.\/)+/, '');
+    const variants = new Set([clean]);
+    if (clean.startsWith('**/')) {
+      variants.add(`./${clean.slice(3)}`);
+      variants.add(clean);
+    } else if (!clean.startsWith('./') && !clean.startsWith('/')) {
+      variants.add(`./${clean}`);
+    }
+    for (const v of variants) {
+      denySet.add(`Read(${v})`);
+      denySet.add(`Edit(${v})`);
+      denySet.add(`Write(${v})`);
+    }
+  }
+  for (const sp of [
+    './GUARDS.md',
+    '**/GUARDS.md',
+    './guards.lock',
+    '**/guards.lock',
+    './.guards/**',
+    './.claude/settings.json',
+    './.claude/settings.local.json',
+    './.claude/hooks/**',
+    './.kimi-code/**',
+    './.codex/**',
+    './.opencode/**',
+  ]) {
+    denySet.add(`Edit(${sp})`);
+    denySet.add(`Write(${sp})`);
+  }
+
+  return JSON.stringify(
+    {
+      permissions: {
+        deny: Array.from(denySet),
+      },
+      hooks: {
+        PreToolUse: [
+          {
+            matcher: '^(Read|Edit|MultiEdit|Write|NotebookEdit|Bash|PowerShell)$',
+            hooks: [
+              {
+                type: 'command',
+                command: 'node "${CLAUDE_PROJECT_DIR:-.}/.guards/deny-paths-hook.mjs" --agent claude --event pre',
+                onFailure: 'block',
+              },
+            ],
+          },
+        ],
+      },
+    },
+    null,
+    2,
+  );
+}
+
+/** Generate .kimi-code/config.toml PreToolUse hook block matching npx guards-md init --hooks --agent kimi. */
+export function generateKimiConfigToml() {
+  return [
+    '# guards-md:start',
+    '[[hooks]]',
+    'event = "PreToolUse"',
+    'matcher = ".*"',
+    'command = "node .guards/deny-paths-hook.mjs --agent kimi --event pre"',
+    'timeout = 5',
+    '# guards-md:end',
+  ].join('\n');
+}
+
+/** Generate .mcp.json wrapping local filesystem and postgres MCP tool servers through mcp-guards. */
+export function generateWrappedMcpJson() {
+  return JSON.stringify(
+    {
+      mcpServers: {
+        filesystem: {
+          command: 'npx',
+          args: [
+            '-y',
+            'mcp-guards',
+            '--',
+            'npx',
+            '-y',
+            '@modelcontextprotocol/server-filesystem',
+            '.',
+          ],
+        },
+        postgres: {
+          command: 'npx',
+          args: [
+            '-y',
+            'mcp-guards',
+            '--',
+            'npx',
+            '-y',
+            '@modelcontextprotocol/server-postgres',
+          ],
+        },
+      },
+    },
+    null,
+    2,
+  );
 }

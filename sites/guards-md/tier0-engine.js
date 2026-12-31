@@ -985,21 +985,50 @@ function matchLinearGlobTokens(tokens, lowerTarget) {
   return dp[n] === 1;
 }
 
-/** Evaluate case-insensitive GUARDS.md deny_paths globs in guaranteed O(P * S) linear time with zero regex backtracking. */
-export function matchDenyPath(candidatePath, denyPaths = ['**/.env', '**/.env.*', '**/*.pem', '**/*.key', '**/*id_rsa*', '**/*id_ed25519*', '**/*id_ecdsa*']) {
+const TEMPLATE_BASENAME_RE = /\.(?:example|sample|template|defaults|dist|schema|d\.ts)$/i;
+const TEMPLATE_PATTERN_RE = /\.(?:example|sample|template|defaults|dist|schema|d\.ts)/i;
+
+/** Return true when candidatePath is a shareable template or public-key file (such as .env.example or id_ed25519.pub) not explicitly targeted by pat. */
+export function isTemplate(candidatePath, pat = '') {
+  const clean = String(candidatePath || '').replace(/\\/g, '/');
+  const base = clean.slice(clean.lastIndexOf('/') + 1);
+  const patStr = String(pat || '');
+  return (
+    (TEMPLATE_BASENAME_RE.test(base) && !TEMPLATE_PATTERN_RE.test(patStr))
+    || (/\.pub$/i.test(base) && !/\.pub/i.test(patStr))
+  );
+}
+
+/** Return the first matching GUARDS.md deny_paths glob in O(P * S) linear time, or null when allowed. */
+export function findMatchedDenyPattern(
+  candidatePath,
+  denyPaths = ['**/.env', '**/.env.*', '**/*.pem', '**/*.key', '**/*id_rsa*', '**/*id_ed25519*', '**/*id_ecdsa*'],
+  options = {},
+) {
   const clean = normalizeCandidatePosixPath(candidatePath);
-  if (!clean) return false;
+  if (!clean) return null;
+  const allowTemplates = options.allowTemplates !== false;
   const lowerClean = clean.toLowerCase();
   const lowerBase = (clean.split('/').pop() || clean).toLowerCase();
   for (const pat of denyPaths) {
     if (!pat) continue;
     const patStr = String(pat);
+    if (allowTemplates && isTemplate(clean, patStr)) continue;
     const tokens = tokenizeLinearGlob(patStr);
     if (matchLinearGlobTokens(tokens, lowerClean) || (!patStr.includes('/') && matchLinearGlobTokens(tokens, lowerBase))) {
-      return true;
+      return patStr;
     }
   }
-  return false;
+  return null;
+}
+
+/** Evaluate case-insensitive GUARDS.md deny_paths globs in guaranteed O(P * S) linear time with zero regex backtracking. */
+export function matchDenyPath(
+  candidatePath,
+  denyPaths = ['**/.env', '**/.env.*', '**/*.pem', '**/*.key', '**/*id_rsa*', '**/*id_ed25519*', '**/*id_ecdsa*'],
+  options = {},
+) {
+  return findMatchedDenyPattern(candidatePath, denyPaths, options) !== null;
 }
 
 function stripYamlQuotes(raw) {
@@ -1788,4 +1817,117 @@ export function buildDemoPresets() {
       preservedDiffSubstrings: [gitCommit, sampleUuid, sriHash],
     },
   ];
+}
+
+/** Evaluate a user message against PRIOR_CLAIM_CUES and local redaction rules before saving durable memory. */
+export function evaluatePremiseCue(text, premiseOpts = {}) {
+  const rawText = String(text ?? '');
+  const mode = premiseOpts.mode === 'dry-run' ? 'dry-run' : 'enforce';
+  const memoryWrite = premiseOpts.memoryWriteBoundary || premiseOpts.boundaries?.memory_write || 'verify_and_redact';
+  const pg = premiseOpts.premiseGuard || premiseOpts;
+  const enabled = pg.enabled !== false && premiseOpts.premiseEnabled !== false;
+  const cueGate = (pg.cue_gate ?? pg.cueGate) !== false;
+  const minConfidence = typeof (pg.min_confidence ?? pg.minConfidence) === 'number'
+    ? (pg.min_confidence ?? pg.minConfidence)
+    : 0.7;
+  const revisions = pg.revisions === 'deny' ? 'deny' : 'allow';
+  const failOpen = (pg.fail_open ?? pg.failOpen) !== false;
+
+  const scanOpts = {
+    presets: premiseOpts.presets,
+    categories: premiseOpts.categories,
+    codeDiffImmunity: premiseOpts.codeDiffImmunity,
+    denylist: premiseOpts.denylist,
+    allowlist: premiseOpts.allowlist,
+    customDetectors: premiseOpts.customDetectors,
+  };
+  const shouldRedact = premiseOpts.piiEnabled !== false;
+  const localHits = shouldRedact ? scanTextInternal(rawText, scanOpts) : [];
+  const scrubbedText = shouldRedact && localHits.length > 0 ? redactOnePass(rawText, scanOpts) : rawText;
+  const redactedCategories = Array.from(new Set(localHits.map((h) => h.category)));
+
+  let matchedCue = null;
+  for (const cue of PRIOR_CLAIM_CUES) {
+    const m = cue.exec(rawText) || cue.exec(scrubbedText);
+    if (m) {
+      matchedCue = m[0];
+      break;
+    }
+  }
+
+  let verdict = '[SKIPPED: NO CUE]';
+  let isChallenge = false;
+  let reasonCode = 'GUARDS_PREMISE_CUE_MISS';
+  let verifierTriggered = false;
+  let routing = 'skipped: cue_miss';
+
+  if (memoryWrite === 'block' && mode === 'enforce') {
+    verdict = '[BLOCKED]';
+    isChallenge = true;
+    reasonCode = 'GUARDS_MEMORY_WRITE_BLOCKED';
+    routing = 'blocked: boundaries.memory_write=block';
+  } else if (memoryWrite === 'off' || memoryWrite === 'flag' || memoryWrite === 'redact' || !enabled) {
+    verdict = memoryWrite === 'off' ? '[OFF]' : '[LOCAL REDACT ONLY]';
+    reasonCode = !enabled ? 'GUARDS_PREMISE_DISABLED' : `GUARDS_MEMORY_${memoryWrite.toUpperCase()}`;
+    routing = 'skipped: premise_guard_disabled';
+  } else if (cueGate && !matchedCue) {
+    verdict = '[NO CLAIM CUE]';
+    reasonCode = 'GUARDS_PREMISE_CUE_MISS';
+    routing = 'skipped: cue_miss (0 judge calls)';
+  } else {
+    verdict = mode === 'dry-run' ? '[FLAGGED (DRY-RUN)]' : '[VERIFY CHAT HISTORY]';
+    isChallenge = true;
+    verifierTriggered = true;
+    reasonCode = 'GUARDS_PREMISE_VERIFY_REQUIRED';
+    routing = matchedCue ? 'triggered: prior_claim_cue' : 'triggered: cue_gate_off';
+  }
+
+  const failOpenOutcome = memoryWrite === 'block' && mode === 'enforce'
+    ? 'boundaries.memory_write: block -> Durable memory writes are blocked unconditionally.'
+    : !verifierTriggered
+      ? 'No chat-history judge call needed; local secret and PII redaction runs synchronously before saving.'
+      : failOpen
+        ? `fail_open: true -> If chat history contradicts this claim (confidence >= ${minConfidence}) or the judge times out, withhold the memory write and let the reply continue.`
+        : `fail_open: false -> If chat history contradicts this claim (confidence >= ${minConfidence}) or the judge times out, withhold the memory write and abort the turn.`;
+
+  const judgePayload = verifierTriggered
+    ? {
+        boundary: 'memory_write',
+        timing: 'post_stream_flush (0 ms first-token streaming delay)',
+        estimatedCost: '~$0.0008 per disputed turn (gpt-4o-mini, 1 tool-free model check)',
+        maxCalls: 1,
+        tools: [],
+        minConfidence,
+        revisions,
+        failOpen,
+        matchedCue: matchedCue || '(cue_gate: false)',
+        localRedactionsBeforeJudge: redactedCategories,
+        scrubbedUserClaim: scrubbedText,
+        allowedVerdicts: ['supported', 'contradicted', 'unknown'],
+      }
+    : {
+        boundary: 'memory_write',
+        judgeCalled: false,
+        estimatedCost: '$0 (local cue_gate <1 ms, 0 model calls)',
+        routing,
+        localRedactionsApplied: redactedCategories,
+        scrubbedMessagePreview: scrubbedText,
+      };
+
+  return {
+    verdict,
+    isChallenge,
+    reasonCode,
+    verifierTriggered,
+    matchedCue,
+    cueGate,
+    enabled,
+    minConfidence,
+    revisions,
+    failOpen,
+    failOpenOutcome,
+    scrubbedText,
+    redactedCategories,
+    judgePayload,
+  };
 }

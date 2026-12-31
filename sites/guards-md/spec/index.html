@@ -27,8 +27,8 @@
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://www.guards.md/og-image.png?v=20261229c" />
-  <script src="/theme-init.js?v=20261230e"></script>
-  <link rel="stylesheet" href="/styles.css?v=20261230e" />
+  <script src="/theme-init.js?v=20261230f"></script>
+  <link rel="stylesheet" href="/styles.css?v=20261230f" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -124,7 +124,7 @@
             <span>GUARDS.md</span>
             <button type="button" class="bar-btn" data-copy-target="#spec-example-code">Copy</button>
           </div>
-          <pre id="spec-example-code" class="code-body" tabindex="0">---
+          <pre id="spec-example-code" class="code-body" data-lang="yaml-md" tabindex="0">---
 guards_spec: "1.0"
 mode: enforce
 boundaries:
@@ -235,7 +235,7 @@ If someone says a limit was already agreed, check the record.</pre>
           timeouts, and enforcement actions.
         </p>
         <div class="code-frame">
-          <pre class="code-body">Conformant guardrail (host code owns the steps):
+          <pre class="code-body" data-lang="trace">Conformant guardrail (host code owns the steps):
   event -&gt; local rules -&gt; [LLM judge (default 1 call, no tools): pass | flag | block] -&gt; fixed rule -&gt; action + receipt
 
 Agent loop (model owns the steps):
@@ -605,6 +605,6 @@ Agent loop (model owns the steps):
     </div>
   </footer>
 
-  <script type="module" src="/app.js?v=20261230e"></script>
+  <script type="module" src="/app.js?v=20261230f"></script>
 </body>
 </html>

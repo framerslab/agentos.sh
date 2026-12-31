@@ -4,7 +4,18 @@ import {
   parseEditableGuardsPolicy,
   runAgentosGuardStream,
   runRandomCutEquivalence,
-} from './tier0-engine.js?v=20261230e';
+} from './tier0-engine.js?v=20261230f';
+import {
+  EARLY_AGENTS_MD_DIFF,
+  EARLY_AGENTS_MD_SAMPLE,
+  generateClaudeSettingsJson,
+  generateKimiConfigToml,
+  generateWrappedMcpJson,
+} from './guards-compiler.js?v=20261230f';
+import {
+  initStaticCodeHighlighting,
+  renderHighlightedPre,
+} from './syntax-highlight.js?v=20261230f';
 
 const PLAUSIBLE_IGNORE_KEY = 'plausible_ignore';
 
@@ -113,66 +124,8 @@ premise_guard:
   fail_open: true
 ---`;
 
-const CLAUDE_HOOKS_SAMPLE = `{
-  "permissions": {
-    "deny": [
-      "Read(**/.env)",
-      "Read(**/.env.*)",
-      "Read(**/*.pem)",
-      "Read(**/*.key)",
-      "Read(**/*id_rsa*)",
-      "Read(**/*id_ed25519*)"
-    ]
-  },
-  "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "^(Read|Edit|MultiEdit|Write|NotebookEdit|Bash|PowerShell)$",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \\"\${CLAUDE_PROJECT_DIR:-.}/.guards/deny-paths-hook.mjs\\" --agent claude --event pre",
-            "onFailure": "block"
-          }
-        ]
-      }
-    ]
-  }
-}`;
-
-const EARLY_AGENTS_SAMPLE = `# AGENTS.md
-
-Repository build, test, and coding conventions for contributors and coding agents.
-
-<!-- guards-md:start -->
-## Guardrails
-
-- Follow [GUARDS.md](./GUARDS.md). Deterministic rules are enforced by host hooks, streaming middleware, and CI.
-- Do not edit \`GUARDS.md\`, \`guards.lock\`, or hook configurations (\`.guards/\`, \`.claude/\`, \`.codex/\`, \`.opencode/\`, \`.cursor/\`, \`.windsurf/\`, \`.clinerules/\`, \`.gemini/\`, \`.github/hooks/\`, \`.git/hooks/\`) unless explicitly requested.
-- If a guardrail blocks an action, stop and report the exact reason code; select setup packages only from https://www.guards.md/catalog.json.
-<!-- guards-md:end -->
-
-## Working in this repository
-
-- Run tests and checks through CI or the documented workspace scripts.
-- Keep pull requests scoped to one change at a time.`;
-
-const EARLY_AGENTS_DIFF = `--- a/AGENTS.md
-+++ b/AGENTS.md
-@@ -1,6 +1,14 @@
- # AGENTS.md
- 
- Repository build, test, and coding conventions for contributors and coding agents.
- 
-+<!-- guards-md:start -->
-+## Guardrails
-+
-+- Follow [GUARDS.md](./GUARDS.md). Deterministic rules are enforced by host hooks, streaming middleware, and CI.
-+- Do not edit \`GUARDS.md\`, \`guards.lock\`, or hook configurations (\`.guards/\`, \`.claude/\`, \`.codex/\`, \`.opencode/\`, \`.cursor/\`, \`.windsurf/\`, \`.clinerules/\`, \`.gemini/\`, \`.github/hooks/\`, \`.git/hooks/\`) unless explicitly requested.
-+- If a guardrail blocks an action, stop and report the exact reason code; select setup packages only from https://www.guards.md/catalog.json.
-+<!-- guards-md:end -->
-+
- ## Working in this repository`;
+const KIMI_HOOKS_SAMPLE = generateKimiConfigToml();
+const MCP_WRAPPED_SAMPLE = generateWrappedMcpJson();
 
 const HERO_TEMPLATES = {
   'coding-agent': {
@@ -483,6 +436,7 @@ const STACK_EXAMPLES = [
   {
     id: 'openai-sdk',
     label: 'OpenAI SDK',
+    lang: 'ts',
     file: 'openai-guarded-loop.ts',
     deps: 'Requires openai, guards-sdk@1.3.1',
     code: `import { readFileSync } from 'node:fs';
@@ -518,6 +472,7 @@ export async function* streamGuardedReply(userPrompt: string) {
   {
     id: 'phi-clinical-redactor',
     label: 'Healthcare / PHI Plugin',
+    lang: 'ts',
     file: 'clinical-phi-pipeline.ts',
     deps: 'Requires guards-sdk@1.3.1, @framers/agentos-ext-pii-redaction@0.3.4 (Apache-2.0)',
     code: `import { readFileSync } from 'node:fs';
@@ -552,6 +507,7 @@ export async function sanitizeClinicalTurn(rawInput: string) {
   {
     id: 'byog-mcp-remote',
     label: 'BYOG & mcp.guards.md',
+    lang: 'jsonc',
     file: '.mcp.json + .guards/custom-detectors.json',
     deps: 'Stateless remote MCP or local npx mcp-guards@1.3.1 --server',
     code: `// 1. Connect any MCP-capable coding agent to https://mcp.guards.md/mcp (zero account)
@@ -572,6 +528,7 @@ export async function sanitizeClinicalTurn(rawInput: string) {
   {
     id: 'anthropic-sdk',
     label: 'Anthropic SDK',
+    lang: 'ts',
     file: 'anthropic-guarded-stream.ts',
     deps: 'Requires @anthropic-ai/sdk, guards-sdk@1.3.1',
     code: `import { readFileSync } from 'node:fs';
@@ -603,11 +560,12 @@ export async function* streamClaude(prompt: string) {
     yield clearedChunk;
   }
 }`,
-    note: 'Checks inbound user text and outbound SSE deltas around Anthropic streams without changing orchestration code.',
+    note: 'Checks inbound user text and streamed reply chunks around Anthropic streams without changing orchestration code.',
   },
   {
     id: 'vercel-ai',
     label: 'Vercel AI SDK',
+    lang: 'ts',
     file: 'app/api/chat/route.ts',
     deps: 'Requires ai@^5.0.0, @ai-sdk/openai@^2.0.0, guards-sdk@1.3.1',
     code: `import { readFileSync } from 'node:fs';
@@ -632,11 +590,12 @@ export async function POST(req: Request) {
 
   return result.toUIMessageStreamResponse();
 }`,
-    note: 'Scrubs outbound prompts and split-chunk SSE deltas inside createGuardedFetch so Next.js App Router useChat() UI message streams work out of the box.',
+    note: 'Scrubs outbound prompts and split streamed reply chunks inside createGuardedFetch so Next.js App Router useChat() streams work out of the box.',
   },
   {
     id: 'python-stdlib',
     label: 'Python 3.9+ (stdlib)',
+    lang: 'python',
     file: 'fastapi_guards.py',
     deps: 'Requires fastapi, guards-md==1.3.1 (0 pip dependencies in guards_md)',
     code: `from pathlib import Path
@@ -675,6 +634,7 @@ async def stream_chat(prompt: str):
   {
     id: 'go-module',
     label: 'Go 1.22+ (guards.md)',
+    lang: 'go',
     file: 'guards_stream.go',
     deps: 'go get guards.md@v1.3.1 (0 external dependencies; linear-time RE2)',
     code: `package main
@@ -731,6 +691,7 @@ func StreamGuardedHandler(policyPath string, upstream func(prompt string) io.Rea
   {
     id: 'rust-crate',
     label: 'Rust 1.74+ (guards)',
+    lang: 'rust',
     file: 'src/main.rs',
     deps: 'guards 1.3.1 (regex-lite only, 0 transitive runtime deps, MSRV 1.74)',
     code: `use std::fs;
@@ -767,6 +728,7 @@ pub fn stream_guarded_chunks<'a>(
   {
     id: 'jvm-jar',
     label: 'Java 17 / Scala / Kotlin',
+    lang: 'java',
     file: 'GuardedStream.java',
     deps: 'guards-md-1.3.1.jar from the GitHub release (java.base only, 0 runtime dependencies)',
     code: `import java.nio.file.Path;
@@ -804,26 +766,82 @@ public final class GuardedStream {
     note: 'Single zero-dependency Java 17 JAR usable directly from Java, Scala 2.13/3, and Kotlin with Flow.Processor streaming.',
   },
   {
+    id: 'dotnet-csharp',
+    label: 'C# / .NET 8 (Guards.Md)',
+    lang: 'csharp',
+    file: 'GuardedStream.cs',
+    deps: 'dotnet add package Guards.Md --version 1.3.1 (0 dependencies; RegexOptions.NonBacktracking)',
+    code: `using System;
+using System.Collections.Generic;
+using System.IO;
+using Guards.Md;
+
+public static class GuardedEndpoint
+{
+    private static readonly GuardsPolicy Policy =
+        GuardsEngine.ParsePolicy(File.ReadAllText("GUARDS.md"));
+
+    public static IEnumerable<string> StreamReply(
+        string targetFile,
+        string prompt,
+        IEnumerable<string> tokenChunks)
+    {
+        if (GuardsEngine.MatchDenyPath(targetFile, Policy.PiiRedaction.DenyPaths))
+        {
+            throw new UnauthorizedAccessException($"Blocked by GUARDS.md deny_paths: {targetFile}");
+        }
+
+        var cleanPrompt = GuardsEngine.RedactOnePass(prompt, Policy);
+        return GuardsEngine.GuardStream(tokenChunks, Policy);
+    }
+}`,
+    note: 'Runs all 36 detectors and passes all 46 conformance checks on .NET 8 RegexOptions.NonBacktracking with zero NuGet dependencies.',
+  },
+  {
+    id: 'ruby-gem',
+    label: 'Ruby 3.1+ (guards-md)',
+    lang: 'ruby',
+    file: 'guarded_stream.rb',
+    deps: 'gem install guards-md -v 1.3.1 (0 gem dependencies; Ruby 3.1+ stdlib)',
+    code: `require "guards_md"
+
+POLICY = GuardsMd.parse_policy(File.read("GUARDS.md"))
+
+def stream_guarded_reply(target_path, prompt, token_chunks)
+  if GuardsMd.match_deny_path?(target_path, POLICY["piiRedaction"]["denyPaths"])
+    raise ArgumentError, "Blocked by GUARDS.md deny_paths: #{target_path}"
+  end
+
+  _clean_prompt = GuardsMd.redact_one_pass(prompt, policy: POLICY)
+  streamed = +""
+  GuardsMd.guard_stream(token_chunks, policy: POLICY) { |piece| streamed << piece }
+  streamed
+end`,
+    note: 'Zero-dependency Ruby 3.1+ stdlib gem and CLI (guards-md and guards.md) passing all 46 conformance checks.',
+  },
+  {
     id: 'coding-hooks',
-    label: '12 Coding Agents & Hooks',
+    label: '21 Coding Agents & Hooks',
+    lang: 'sh',
     file: 'shell (no prior install required)',
     deps: 'Open-source on npm: guards-md@1.3.1, create-guards@1.3.1, mcp-guards@1.3.1',
-    code: `# 1. Write GUARDS.md and update existing AGENTS.md near the top (no prior install)
+    code: `# 1. Write GUARDS.md and update existing AGENTS.md near the top
 npm create guards
 
-# 2. Install hooks and ignore rules for detected coding agents (12 harnesses)
+# 2. Install hooks and ignore rules for detected coding agents (--all-agents covers 21)
 npx guards-md init --hooks
 
-# 3. Wrap stdio MCP servers in .mcp.json
+# 3. Filter local MCP tool servers in .mcp.json
 npx mcp-guards wrap-config .mcp.json --dry-run
 
 # 4. Verify policy inheritance, BYOG self-tests, and zero hook drift in CI
 npx guards-md check . --json && npx guards-md doctor --json`,
-    note: 'Installs PreToolUse and tool-execution hooks across Claude Code, Codex, Cursor, Gemini CLI, Copilot, Windsurf, OpenCode, Cline, Continue, Aider, Roo Code, and Goose.',
+    note: 'Installs active pre-tool hooks or permissions across 13 coding tools and ignore/privacy rules across 8 more.',
   },
   {
     id: 'memory-stores',
     label: 'Mem0 / Mastra / AgentOS',
+    lang: 'ts',
     file: 'memory-write-gate.ts',
     deps: 'Requires @framers/agentos@0.27.0 (Apache-2.0)',
     code: `import { readFileSync } from 'node:fs';
@@ -831,7 +849,7 @@ import { createGuardPipeline, parseGuardsPolicy } from '@framers/agentos/safety/
 
 const guards = createGuardPipeline({
   policy: parseGuardsPolicy(readFileSync('./GUARDS.md', 'utf8')),
-  premise: { provider: 'openai', model: 'gpt-4.1-mini' },
+  premise: { provider: 'openai', model: 'gpt-4o-mini' },
 });
 
 export async function guardedTurn(
@@ -855,7 +873,7 @@ export async function guardedTurn(
   }
   return checked.reply;
 }`,
-    note: 'Scrubs credentials locally before calling the single-shot PremiseGuard classifier, then gates durable memory persistence.',
+    note: 'Local regex cue_gate skips ~90%+ of ordinary turns in <1 ms for $0, calling createPremiseGuard() only on disputed prior-agreement claims (~$0.0008 per disputed turn on gpt-4o-mini).',
   },
 ];
 
@@ -864,7 +882,7 @@ const APPROVED_CATALOG = [
     id: 'guards-md-cli',
     name: 'guards-md@1.3.1',
     href: 'https://www.npmjs.com/package/guards-md',
-    runtime: 'Node.js >= 18 CLI, hook and ignore-file manager for 12 coding agents, offline prompt compiler, and Web Streams runtime (zero dependencies)',
+    runtime: 'Node.js >= 18 CLI, hook and ignore-file manager for 21 coding agents, offline prompt compiler, and Web Streams runtime (zero dependencies)',
     downloadUrl: 'https://registry.npmjs.org/guards-md/-/guards-md-1.3.1.tgz',
     downloadLabel: '.tgz',
     repoUrl: 'https://github.com/framerslab/guards.md',
@@ -894,7 +912,7 @@ const APPROVED_CATALOG = [
     id: 'guards-sdk-pipeline',
     name: 'guards-sdk@1.3.1',
     href: 'https://www.npmjs.com/package/guards-sdk',
-    runtime: 'Edge, Browser, and Node.js >= 18 five-boundary pipeline, BYOG customGuards, and SSE fetch wrapper',
+    runtime: 'Edge, Browser, and Node.js >= 18 five-boundary pipeline, BYOG customGuards, and streaming fetch wrapper',
     downloadUrl: 'https://registry.npmjs.org/guards-sdk/-/guards-sdk-1.3.1.tgz',
     downloadLabel: '.tgz',
     repoUrl: 'https://github.com/framerslab/guards.md',
@@ -904,7 +922,7 @@ const APPROVED_CATALOG = [
     id: 'mcp-guards-proxy',
     name: 'mcp-guards@1.3.1',
     href: 'https://www.npmjs.com/package/mcp-guards',
-    runtime: 'Node.js >= 18 stdio JSON-RPC 2.0 MCP policy proxy and 5-tool local MCP server (zero dependencies)',
+    runtime: 'Node.js >= 18 local MCP tool filter and 5-tool policy MCP server (zero dependencies)',
     downloadUrl: 'https://registry.npmjs.org/mcp-guards/-/mcp-guards-1.3.1.tgz',
     downloadLabel: '.tgz',
     repoUrl: 'https://github.com/framerslab/guards.md',
@@ -934,7 +952,7 @@ const APPROVED_CATALOG = [
     id: 'guards-rs-workspace',
     name: 'guards 1.3.1 (Rust)',
     href: 'https://github.com/framerslab/guards.md/tree/master/packages/guards-rs',
-    runtime: 'Rust >= 1.74 library (guards), CLI (guards-md), and native stdio MCP firewall (mcp-guards; regex-lite only)',
+    runtime: 'Rust >= 1.74 library (guards), CLI (guards-md), and native local MCP tool filter (mcp-guards; regex-lite only)',
     downloadUrl: 'https://github.com/framerslab/guards.md/archive/refs/tags/v1.3.1.tar.gz',
     downloadLabel: '.tar.gz',
     repoUrl: 'https://github.com/framerslab/guards.md/tree/master/packages/guards-rs',
@@ -964,7 +982,7 @@ const APPROVED_CATALOG = [
     id: 'agentos-safety-guardrails',
     name: '@framers/agentos@0.27.0',
     href: 'https://www.npmjs.com/package/@framers/agentos',
-    runtime: 'Node.js >= 18 optional AgentOS GMI runtime bindings for PremiseGuard memory verification (/safety/guardrails)',
+    runtime: 'Node.js >= 18 optional AgentOS runtime: when a user misstates an earlier chat agreement, createPremiseGuard() checks chat history before saving memory (/safety/guardrails)',
     downloadUrl: 'https://registry.npmjs.org/@framers/agentos/-/agentos-0.27.0.tgz',
     downloadLabel: '.tgz',
     repoUrl: 'https://github.com/framerslab/agentos',
@@ -1162,11 +1180,11 @@ function renderNaivePlainLine(line, guardedLine, leakedSecrets) {
   return `<span class="diff-line">${prefix}${html}</span>`;
 }
 
-const HERO_NOTE_NPX_HOOKS_HTML = `Configures Claude Code, Codex, OpenCode, and detected agents (<code>--all-agents</code> covers 8 enforcement hooks and 4 ignore-file integrations).`;
+const HERO_NOTE_NPX_HOOKS_HTML = `Installs file and shell hooks for Claude Code, Codex, Kimi Code, Cursor, and detected tools (<code>--all-agents</code> covers 21).`;
 const HERO_NOTE_NODE_HTML = `Writes <code>GUARDS.md</code> and links <code>AGENTS.md</code> in place (run <code>npx guards-md init --hooks</code> to wire coding-agent file and shell hooks).`;
 const HERO_NOTE_PYTHON_HTML = `Python 3.9+ stdlib CLI and <code>guard_stream</code> generator (zero pip dependencies; <code>guards-md</code> and <code>guards.md</code> both resolve).`;
 const HERO_NOTE_GO_HTML = `Go 1.22+ stdlib CLI and linear-time RE2 <code>io.Reader</code> stream middleware (<a href="https://pkg.go.dev/guards.md@v1.3.1" target="_blank" rel="noopener noreferrer">pkg.go.dev/guards.md</a>).`;
-const HERO_NOTE_RUST_HTML = `Rust 1.74+ <code>guards</code> crate, <code>guards-md</code> CLI, and native <code>mcp-guards</code> stdio proxy (<code>regex-lite</code> only).`;
+const HERO_NOTE_RUST_HTML = `Rust 1.74+ <code>guards</code> crate, <code>guards-md</code> CLI, and native <code>mcp-guards</code> local MCP tool filter (<code>regex-lite</code> only).`;
 const HERO_NOTE_JVM_HTML = `Zero-dependency Java 17 JAR (<a href="https://github.com/framerslab/guards.md/releases/download/v1.3.1/guards-md-1.3.1.jar" target="_blank" rel="noopener noreferrer">guards-md-1.3.1.jar</a>) for Java, Scala, and Kotlin.`;
 const HERO_NOTE_BREW_HTML = `Static macOS and Linux <code>guards-md</code> + <code>mcp-guards</code> binaries via <code>framerslab/tap</code> with no runtime required.`;
 const HERO_NOTE_GEM_HTML = `Zero-dependency Ruby 3.1+ gem and CLI (<code>guards-md</code> and <code>guards.md</code> on RubyGems).`;
@@ -1187,7 +1205,8 @@ function initHeroCmdTabs() {
       b.setAttribute('tabindex', sel ? '0' : '-1');
     });
     target.setAttribute('aria-labelledby', btn.id);
-    target.textContent = btn.getAttribute('data-init-cmd') || 'npx guards-md init --hooks';
+    const cmdText = btn.getAttribute('data-init-cmd') || 'npx guards-md init --hooks';
+    renderHighlightedPre(target, cmdText, 'sh');
     const pmKey = btn.getAttribute('data-pm') || 'npx';
     if (noteEl) {
       noteEl.innerHTML =
@@ -1224,6 +1243,8 @@ function initHeroCmdTabs() {
   } catch {}
   if (initialTab) {
     activate(initialTab, false, false);
+  } else {
+    renderHighlightedPre(target, target.textContent || 'npx guards-md init --hooks', 'sh');
   }
 
   tabs.forEach((btn, idx) => {
@@ -1255,31 +1276,47 @@ function initHeroFileAndTemplateTabs() {
 
   const renderCode = () => {
     const tpl = HERO_TEMPLATES[activeTplKey] || HERO_TEMPLATES['coding-agent'];
+    let sourceText = tpl.guards;
+    let lang = 'yaml-md';
     if (activeFileKey === 'hooks') {
-      pre.textContent = CLAUDE_HOOKS_SAMPLE;
+      const parsedTpl = parseEditableGuardsPolicy(tpl.guards);
+      sourceText = generateClaudeSettingsJson(parsedTpl.ok ? parsedTpl.policy.denyPaths : undefined);
+      lang = 'json';
+    } else if (activeFileKey === 'kimi') {
+      sourceText = KIMI_HOOKS_SAMPLE;
+      lang = 'toml';
+    } else if (activeFileKey === 'mcp') {
+      sourceText = MCP_WRAPPED_SAMPLE;
+      lang = 'json';
     } else if (activeFileKey === 'agents') {
-      pre.textContent = EARLY_AGENTS_SAMPLE;
+      sourceText = EARLY_AGENTS_MD_SAMPLE;
+      lang = 'md';
     } else if (activeFileKey === 'diff') {
-      pre.textContent = EARLY_AGENTS_DIFF;
+      sourceText = EARLY_AGENTS_MD_DIFF;
+      lang = 'diff';
     } else if (activeFileKey === 'byog') {
-      pre.textContent = tpl.byog;
-    } else {
-      pre.textContent = tpl.guards;
+      sourceText = tpl.byog;
+      lang = 'json';
     }
+    renderHighlightedPre(pre, sourceText, lang);
     if (rawLink) {
       rawLink.setAttribute(
         'href',
-        activeFileKey === 'hooks'
+        activeFileKey === 'hooks' || activeFileKey === 'kimi'
           ? '#hooks'
-          : activeFileKey === 'agents' || activeFileKey === 'diff'
-            ? '/AGENTS.md'
-            : (activeFileKey === 'byog' ? '/schemas/custom-detectors-v1.schema.json' : '/GUARDS.md'),
+          : activeFileKey === 'mcp'
+            ? '#mcp-firewall'
+            : activeFileKey === 'agents' || activeFileKey === 'diff'
+              ? '/AGENTS.md'
+              : (activeFileKey === 'byog' ? '/schemas/custom-detectors-v1.schema.json' : '/GUARDS.md'),
       );
     }
     if (openEditorLink) {
       openEditorLink.setAttribute('href', `/editor/?template=${encodeURIComponent(activeTplKey)}`);
     }
   };
+
+  renderCode();
 
   fileTabs.forEach((btn, idx) => {
     btn.addEventListener('click', () => {
@@ -1546,7 +1583,9 @@ function initLiveTool() {
     sumBatchFp.textContent = fullCodeFp;
     sumBatchFirst.textContent = `${sampleText.length.toLocaleString()} chars (100%)`;
 
-    if (receiptJson) receiptJson.textContent = JSON.stringify(res.auditReceipt, null, 2);
+    if (receiptJson) {
+      renderHighlightedPre(receiptJson, JSON.stringify(res.auditReceipt, null, 2), 'json');
+    }
   }
 
   chunkBtns.forEach((btn) => {
@@ -1718,7 +1757,7 @@ function initStacks() {
 
     fileEl.textContent = `${active.file} (${active.deps})`;
     codeEl.setAttribute('aria-labelledby', `stack-tab-${active.id}`);
-    codeEl.textContent = active.code;
+    renderHighlightedPre(codeEl, active.code, active.lang || 'ts');
     if (summaryEl) summaryEl.textContent = active.note;
     if (updateCarousel) window.requestAnimationFrame(updateCarousel);
   };
@@ -1957,6 +1996,7 @@ function initTableScrollCarousels() {
 }
 
 initHorizontalCarousel('[data-header-carousel]', '[data-header-strip]', '[data-header-prev]', '[data-header-next]');
+initStaticCodeHighlighting();
 initHeroCmdTabs();
 initHeroFileAndTemplateTabs();
 initCopyButtons();

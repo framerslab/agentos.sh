@@ -1,20 +1,76 @@
 import {
   TIER0_CATEGORIES,
   buildDemoPresets,
-  matchDenyPath,
+  evaluatePremiseCue,
   parseEditableGuardsPolicy,
   runAgentosGuardStream,
   runRandomCutEquivalence,
   scanCustomDetectors,
   scanDeterministic,
   validateCustomDetectorsConfig,
-} from '../tier0-engine.js?v=20261230e';
+} from '../tier0-engine.js?v=20261230f';
 import {
   EARLY_AGENTS_MD_SAMPLE,
   STARTER_TEMPLATES,
   compilePolicyFromPrompt,
+  generateClaudeSettingsJson,
+  generateKimiConfigToml,
+  generateWrappedMcpJson,
   serializeGuardsPolicy,
-} from '../guards-compiler.js?v=20261230e';
+} from '../guards-compiler.js?v=20261230f';
+import {
+  HOOK_SIM_AGENTS,
+  simulatePreToolUseHook,
+} from '../shell-check-browser.js?v=20261230f';
+import { renderHighlightedPre } from '../syntax-highlight.js?v=20261230f';
+
+const PLACEHOLDER_RE = /(\[[A-Z]{2,}[A-Z0-9_]*(?:_[0-9a-f]{4}_\d+)?\])/g;
+
+function escapeHtml(s) {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function renderGuardedPlainLine(line, naiveLine) {
+  const body = escapeHtml(line).replace(PLACEHOLDER_RE, (tok) => (
+    `<span class="redact-token">${escapeHtml(tok)}</span>`
+  ));
+  const changedVsNaive = naiveLine !== undefined && line !== naiveLine;
+  const prefix = changedVsNaive ? '+ ' : '  ';
+  return `<span class="diff-line">${prefix}${body}</span>`;
+}
+
+function renderNaivePlainLine(line, guardedLine, leakedSecrets) {
+  let html = escapeHtml(line).replace(PLACEHOLDER_RE, (tok) => (
+    `<span class="redact-token">${escapeHtml(tok)}</span>`
+  ));
+  for (const sec of leakedSecrets) {
+    if (!sec) continue;
+    let bestSub = '';
+    if (line.includes(sec)) {
+      bestSub = sec;
+    } else {
+      for (let i = 0; i < sec.length; i += 1) {
+        if (sec.length - i <= bestSub.length) break;
+        for (let len = Math.max(8, bestSub.length + 1); i + len <= sec.length; len += 1) {
+          const cand = sec.slice(i, i + len);
+          if (line.includes(cand)) bestSub = cand;
+          else break;
+        }
+      }
+    }
+    if (bestSub.length >= Math.min(sec.length, 8)) {
+      const escSub = escapeHtml(bestSub);
+      html = html.replace(escSub, `<span class="leak-span">${escSub}</span>`);
+    }
+  }
+  const changedVsGuarded = guardedLine !== undefined && line !== guardedLine;
+  const prefix = changedVsGuarded ? '- ' : '  ';
+  return `<span class="diff-line">${prefix}${html}</span>`;
+}
 
 function initCarousel(shellSel, trackSel, prevSel, nextSel) {
   const shell = document.querySelector(shellSel);
@@ -140,6 +196,7 @@ let guardsSource = defaultTpl.guardsMd;
 let agentsSource = defaultTpl.agentsMd || EARLY_AGENTS_MD_SAMPLE;
 let byogSource = defaultTpl.customDetectorsJson;
 let activeTab = 'config';
+let activeValSubtab = 'hooks';
 let activePreviewFile = 'guards';
 let activeSourceFile = 'guards';
 let activeChunkMode = '16-char';
@@ -161,9 +218,22 @@ function hydrateFromLocation() {
         byogSource = found.customDetectorsJson;
       }
     }
+    const subParam = params.get('sub');
+    if (subParam === 'hooks' || subParam === 'stream' || subParam === 'memory') {
+      activeValSubtab = subParam;
+    }
     const rawHash = window.location.hash.replace(/^#/, '');
     if (rawHash === 'templates' || rawHash === 'config' || rawHash === 'source' || rawHash === 'validate') {
       activeTab = rawHash;
+    } else if (rawHash === 'validate-hooks' || rawHash === 'hooks') {
+      activeTab = 'validate';
+      activeValSubtab = 'hooks';
+    } else if (rawHash === 'validate-stream' || rawHash === 'stream') {
+      activeTab = 'validate';
+      activeValSubtab = 'stream';
+    } else if (rawHash === 'validate-memory' || rawHash === 'memory') {
+      activeTab = 'validate';
+      activeValSubtab = 'memory';
     } else if (rawHash.startsWith('state=')) {
       const encoded = rawHash.slice('state='.length);
       if (encoded.length <= 32768) {
@@ -197,6 +267,7 @@ hydrateFromLocation();
 initCarousel('[data-header-carousel]', '[data-header-strip]', '[data-header-prev]', '[data-header-next]');
 const updateWbTabsCarousel = initCarousel('[data-wb-carousel]', '#wb-tablist', '[data-wb-prev]', '[data-wb-next]');
 const updatePrevFileCarousel = initCarousel('[data-wb-prevfile-carousel]', '[data-wb-prevfile-strip]', '[data-wb-prevfile-prev]', '[data-wb-prevfile-next]');
+const updateValSubCarousel = initCarousel('[data-wb-valsub-carousel]', '#val-subtablist', '[data-wb-valsub-prev]', '[data-wb-valsub-next]');
 initTableScrollCarousels();
 
 const tabButtons = Array.from(document.querySelectorAll('[data-wb-tab]'));
@@ -205,6 +276,13 @@ const panels = {
   config: document.getElementById('wb-panel-config'),
   source: document.getElementById('wb-panel-source'),
   validate: document.getElementById('wb-panel-validate'),
+};
+
+const valSubtabButtons = Array.from(document.querySelectorAll('[data-val-subtab]'));
+const valSubpanels = {
+  hooks: document.getElementById('val-subpanel-hooks'),
+  stream: document.getElementById('val-subpanel-stream'),
+  memory: document.getElementById('val-subpanel-memory'),
 };
 
 const statusBar = document.getElementById('wb-status-bar');
@@ -226,6 +304,8 @@ const cfgHoldback = document.getElementById('cfg-holdback');
 const cfgDiffImmunity = document.getElementById('cfg-diff-immunity');
 const cfgDenyPaths = document.getElementById('cfg-deny-paths');
 const cfgDenylist = document.getElementById('cfg-denylist');
+const cfgPremEnabled = document.getElementById('cfg-prem-enabled');
+const cfgPremCueGate = document.getElementById('cfg-prem-cuegate');
 const cfgPremConf = document.getElementById('cfg-prem-conf');
 const cfgPremRev = document.getElementById('cfg-prem-rev');
 const cfgPremFailOpen = document.getElementById('cfg-prem-failopen');
@@ -237,13 +317,37 @@ const valByogBadge = document.getElementById('val-byog-badge');
 const valByogDetail = document.getElementById('val-byog-detail');
 const valStreamBadge = document.getElementById('val-stream-badge');
 const valStreamDetail = document.getElementById('val-stream-detail');
-const valPathInput = document.getElementById('val-path-input');
-const valPathResult = document.getElementById('val-path-result');
+
+// Hooks simulator elements
+const valHookForm = document.getElementById('val-hook-form');
+const valHookTool = document.getElementById('val-hook-tool');
+const valHookAgent = document.getElementById('val-hook-agent');
+const valHookInput = document.getElementById('val-hook-input');
+const valHookVerdict = document.getElementById('val-hook-verdict');
+const valHookReason = document.getElementById('val-hook-reason');
+const valHookPattern = document.getElementById('val-hook-pattern');
+const valHookExit = document.getElementById('val-hook-exit');
+const valHookProtoHead = document.getElementById('val-hook-proto-head');
+const valHookResponse = document.getElementById('val-hook-response');
+const valHookCopyBtn = document.getElementById('val-hook-copy-btn');
+
+// Stream simulator elements
 const valSampleInput = document.getElementById('val-sample-input');
 const valDiffSummary = document.getElementById('val-diff-summary');
 const valNaivePre = document.getElementById('val-naive-pre');
 const valGuardedPre = document.getElementById('val-guarded-pre');
 const valGuardedHead = document.getElementById('val-guarded-head');
+
+// Memory simulator elements
+const valMemForm = document.getElementById('val-mem-form');
+const valMemInput = document.getElementById('val-mem-input');
+const valMemVerdict = document.getElementById('val-mem-verdict');
+const valMemCue = document.getElementById('val-mem-cue');
+const valMemReason = document.getElementById('val-mem-reason');
+const valMemCost = document.getElementById('val-mem-cost');
+const valMemOutcome = document.getElementById('val-mem-outcome');
+const valMemPayload = document.getElementById('val-mem-payload');
+const valMemCopyBtn = document.getElementById('val-mem-copy-btn');
 
 if (valSampleInput) valSampleInput.value = sampleStreamText;
 
@@ -281,6 +385,8 @@ function syncFormFromParsed(policy) {
   });
   if (cfgDenyPaths) cfgDenyPaths.value = (policy.denyPaths || []).join('\n');
   if (cfgDenylist) cfgDenylist.value = (policy.denylist || []).join('\n');
+  if (cfgPremEnabled) cfgPremEnabled.checked = policy.premiseGuard?.enabled !== false;
+  if (cfgPremCueGate) cfgPremCueGate.checked = policy.premiseGuard?.cue_gate !== false;
   if (cfgPremConf) cfgPremConf.value = String(policy.premiseGuard?.min_confidence ?? 0.7);
   if (cfgPremRev) cfgPremRev.value = policy.premiseGuard?.revisions || 'allow';
   if (cfgPremFailOpen) cfgPremFailOpen.value = String(policy.premiseGuard?.fail_open !== false);
@@ -323,8 +429,8 @@ function rebuildGuardsFromForm() {
     denyPaths: denyListLines.length > 0 ? denyListLines : ['**/.env', '**/.env.*', '**/*.pem', '**/*.key', '**/*id_rsa*', '**/*id_ed25519*', '**/*id_ecdsa*'],
     denylist: customDenylist,
     premiseGuard: {
-      enabled: true,
-      cue_gate: basePolicy.premiseGuard?.cue_gate !== false,
+      enabled: cfgPremEnabled ? Boolean(cfgPremEnabled.checked) : true,
+      cue_gate: cfgPremCueGate ? Boolean(cfgPremCueGate.checked) : true,
       min_confidence: Number.isFinite(nextConf) ? nextConf : 0.7,
       revisions: cfgPremRev?.value === 'deny' ? 'deny' : 'allow',
       fail_open: cfgPremFailOpen?.value !== 'false',
@@ -334,10 +440,104 @@ function rebuildGuardsFromForm() {
   refreshAll(false);
 }
 
-function getPreviewContent(kind) {
+const KIMI_TOML_PREVIEW = generateKimiConfigToml();
+const MCP_JSON_PREVIEW = generateWrappedMcpJson();
+
+function getPreviewContent(kind, parsedPolicy = null) {
+  if (kind === 'claude') {
+    const p = parsedPolicy || parseEditableGuardsPolicy(guardsSource);
+    return generateClaudeSettingsJson(p.ok ? p.policy.denyPaths : undefined);
+  }
+  if (kind === 'kimi') return KIMI_TOML_PREVIEW;
+  if (kind === 'mcp') return MCP_JSON_PREVIEW;
   if (kind === 'agents') return agentsSource;
   if (kind === 'byog') return byogSource;
   return guardsSource;
+}
+
+function getPreviewLang(kind) {
+  if (kind === 'claude' || kind === 'mcp' || kind === 'byog') return 'json';
+  if (kind === 'kimi') return 'toml';
+  if (kind === 'agents') return 'md';
+  return 'yaml-md';
+}
+
+function renderHooksSimulator(parsedPolicy, byogParsed) {
+  if (!valHookVerdict) return;
+  const tool = valHookTool ? valHookTool.value : 'Bash';
+  const agent = valHookAgent ? valHookAgent.value : 'claude';
+  const input = valHookInput ? valHookInput.value : '';
+  const policyValid = Boolean(parsedPolicy.ok && byogParsed.ok);
+  const policyError = !parsedPolicy.ok ? parsedPolicy.error : (!byogParsed.ok ? byogParsed.error : '');
+
+  const sim = simulatePreToolUseHook({
+    tool,
+    agent,
+    input,
+    policyValid,
+    policyError,
+    policy: parsedPolicy.ok ? parsedPolicy.policy : null,
+    customDetectors: byogParsed.ok ? byogParsed.detectors : [],
+  });
+
+  valHookVerdict.textContent = sim.verdict;
+  valHookVerdict.className = `wb-verdict-v ${sim.allowed && !sim.isFlagged ? 'ok-word' : 'deny-word'}`;
+  if (valHookReason) valHookReason.textContent = sim.reasonCode;
+  if (valHookPattern) valHookPattern.textContent = sim.matchedPattern;
+  if (valHookExit) {
+    valHookExit.textContent = sim.exitCode;
+    valHookExit.className = `wb-verdict-v ${sim.allowed ? 'ok-word' : 'deny-word'}`;
+  }
+  if (valHookProtoHead) {
+    const agentMeta = HOOK_SIM_AGENTS.find((a) => a.id === agent) || HOOK_SIM_AGENTS[0];
+    valHookProtoHead.textContent = `Agent hook stdout / stderr response (${agentMeta.label} · ${agentMeta.configPath})`;
+  }
+  if (valHookResponse) {
+    renderHighlightedPre(valHookResponse, sim.responseText, sim.responseLang);
+  }
+}
+
+function renderMemorySimulator(parsedPolicy, byogParsed) {
+  if (!valMemVerdict) return;
+  const policyValid = Boolean(parsedPolicy.ok && byogParsed.ok);
+  if (!policyValid) {
+    const errMsg = !parsedPolicy.ok ? parsedPolicy.error : byogParsed.error;
+    valMemVerdict.textContent = '[FAIL-CLOSED]';
+    valMemVerdict.className = 'wb-verdict-v deny-word';
+    if (valMemCue) valMemCue.textContent = '(suppressed while policy invalid)';
+    if (valMemReason) valMemReason.textContent = 'GUARDS_POLICY_INVALID';
+    if (valMemCost) valMemCost.textContent = 'blocked locally';
+    if (valMemOutcome) valMemOutcome.textContent = `Policy error (fail closed): ${errMsg}`;
+    if (valMemPayload) {
+      renderHighlightedPre(
+        valMemPayload,
+        JSON.stringify({ ok: false, decision: 'block', reasonCode: 'GUARDS_POLICY_INVALID', error: errMsg }, null, 2),
+        'json',
+      );
+    }
+    return;
+  }
+
+  const claimText = valMemInput ? valMemInput.value : '';
+  const pol = parsedPolicy.policy;
+  const res = evaluatePremiseCue(claimText, {
+    ...pol,
+    customDetectors: byogParsed.detectors,
+  });
+
+  valMemVerdict.textContent = res.verdict;
+  valMemVerdict.className = `wb-verdict-v ${res.isChallenge ? 'deny-word' : 'ok-word'}`;
+  if (valMemCue) valMemCue.textContent = res.matchedCue ? `"${res.matchedCue}"` : 'none';
+  if (valMemReason) valMemReason.textContent = res.reasonCode;
+  if (valMemCost) {
+    valMemCost.textContent = res.verifierTriggered
+      ? '~$0.0008 / disputed turn'
+      : '$0 (0 model calls)';
+  }
+  if (valMemOutcome) valMemOutcome.textContent = res.failOpenOutcome;
+  if (valMemPayload) {
+    renderHighlightedPre(valMemPayload, JSON.stringify(res.judgePayload, null, 2), 'json');
+  }
 }
 
 function renderValidatorTab(parsedPolicy, byogParsed) {
@@ -356,13 +556,8 @@ function renderValidatorTab(parsedPolicy, byogParsed) {
       : byogParsed.error;
   }
 
-  if (valPathInput && valPathResult) {
-    const candidate = valPathInput.value.trim();
-    const denyPaths = parsedPolicy.ok ? parsedPolicy.policy.denyPaths : ['**/.env', '**/.env.*'];
-    const denied = matchDenyPath(candidate, denyPaths);
-    valPathResult.textContent = denied ? '[DENIED: GUARDS_DENY_PATH]' : '[ALLOWED]';
-    valPathResult.className = `mono-cell ${denied ? 'deny-word' : 'ok-word'}`;
-  }
+  renderHooksSimulator(parsedPolicy, byogParsed);
+  renderMemorySimulator(parsedPolicy, byogParsed);
 
   if (!valNaivePre || !valGuardedPre) return;
   if (!parsedPolicy.ok || !byogParsed.ok) {
@@ -377,14 +572,23 @@ function renderValidatorTab(parsedPolicy, byogParsed) {
   if (valGuardedHead) {
     valGuardedHead.textContent = `${pol.holdbackChars}-character buffer (GUARDS.md${byogParsed.detectors.length ? ` + ${byogParsed.detectors.length} BYOG` : ''})`;
   }
+  const isDefaultSample = text === demoPreset.sampleInput && byogParsed.detectors.length === 0;
   const res = runAgentosGuardStream(text, activeChunkMode, {
     ...pol,
     customDetectors: byogParsed.detectors,
+    expectedSecretSubstrings: isDefaultSample ? demoPreset.expectedSecretSubstrings : [],
+    preservedDiffSubstrings: isDefaultSample ? demoPreset.preservedDiffSubstrings : [],
   });
-  valNaivePre.textContent = res.naiveOutput;
-  valGuardedPre.textContent = res.guardedOutput;
+  const naiveLines = res.naiveOutput.split('\n');
+  const guardedLines = res.guardedOutput.split('\n');
+  valNaivePre.innerHTML = naiveLines
+    .map((line, idx) => renderNaivePlainLine(line, guardedLines[idx], res.leakedValuesNaive))
+    .join('');
+  valGuardedPre.innerHTML = guardedLines
+    .map((line, idx) => renderGuardedPlainLine(line, naiveLines[idx]))
+    .join('');
   if (valDiffSummary) {
-    valDiffSummary.textContent = `Chunk mode ${activeChunkMode}: Stateless per-chunk scan leaked ${res.naiveLeakCount} of ${res.effectiveCheckTotal} detected values; ${pol.holdbackChars}-char buffer leaked ${res.guardedLeakCount} of ${res.effectiveCheckTotal} (${res.detections.length} redactions in ${res.elapsedMs} ms).`;
+    valDiffSummary.textContent = `Chunk mode ${activeChunkMode}: Stateless per-chunk scan exposed ${res.naiveLeakCount} of ${res.effectiveCheckTotal} detected values; ${pol.holdbackChars}-char buffer exposed ${res.guardedLeakCount} of ${res.effectiveCheckTotal} (${res.detections.length} redactions in ${res.elapsedMs} ms).`;
   }
 }
 
@@ -402,10 +606,14 @@ function refreshAll(syncForm = true) {
   }
 
   if (livePreviewEl) {
-    livePreviewEl.textContent = getPreviewContent(activePreviewFile);
+    renderHighlightedPre(
+      livePreviewEl,
+      getPreviewContent(activePreviewFile, parsed),
+      getPreviewLang(activePreviewFile),
+    );
   }
   if (sourceTextarea && document.activeElement !== sourceTextarea) {
-    sourceTextarea.value = getPreviewContent(activeSourceFile);
+    sourceTextarea.value = getPreviewContent(activeSourceFile, parsed);
   }
 
   if (sourceErrorEl) {
@@ -437,6 +645,38 @@ function refreshAll(syncForm = true) {
   syncTemplatePressedButtons();
 }
 
+function switchValSubtab(nextSub, moveFocus = false) {
+  if (!valSubpanels[nextSub]) return;
+  activeValSubtab = nextSub;
+  valSubtabButtons.forEach((btn) => {
+    const sel = btn.getAttribute('data-val-subtab') === nextSub;
+    btn.setAttribute('aria-selected', String(sel));
+    btn.setAttribute('tabindex', sel ? '0' : '-1');
+    if (sel && moveFocus) {
+      btn.focus();
+      btn.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+    }
+  });
+  Object.entries(valSubpanels).forEach(([k, el]) => {
+    if (el) el.hidden = k !== nextSub;
+  });
+  if (updateValSubCarousel) window.requestAnimationFrame(updateValSubCarousel);
+  tableCarouselUpdaters.forEach((fn) => window.requestAnimationFrame(fn));
+}
+
+valSubtabButtons.forEach((btn, idx) => {
+  btn.addEventListener('click', () => switchValSubtab(btn.getAttribute('data-val-subtab'), false));
+  btn.addEventListener('keydown', (ev) => {
+    if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') {
+      ev.preventDefault();
+      ev.stopPropagation();
+      const dir = ev.key === 'ArrowRight' ? 1 : -1;
+      const target = valSubtabButtons[(idx + dir + valSubtabButtons.length) % valSubtabButtons.length];
+      switchValSubtab(target.getAttribute('data-val-subtab'), true);
+    }
+  });
+});
+
 function switchTab(nextTab, moveFocus = false) {
   if (!panels[nextTab]) return;
   activeTab = nextTab;
@@ -462,6 +702,7 @@ function switchTab(nextTab, moveFocus = false) {
   }
   if (updateWbTabsCarousel) window.requestAnimationFrame(updateWbTabsCarousel);
   if (updatePrevFileCarousel) window.requestAnimationFrame(updatePrevFileCarousel);
+  if (updateValSubCarousel) window.requestAnimationFrame(updateValSubCarousel);
   tableCarouselUpdaters.forEach((fn) => window.requestAnimationFrame(fn));
 }
 
@@ -522,7 +763,8 @@ if (templateGrid) {
 [
   cfgMode, cfgPreset, cfgSubdirRelax, cfgBInput, cfgBToolCall, cfgBToolOutput,
   cfgBStreamOutput, cfgBMemoryWrite, cfgHoldback, cfgDiffImmunity, cfgDenyPaths,
-  cfgDenylist, cfgPremConf, cfgPremRev, cfgPremFailOpen, ...presetCheckboxes,
+  cfgDenylist, cfgPremEnabled, cfgPremCueGate, cfgPremConf, cfgPremRev, cfgPremFailOpen,
+  ...presetCheckboxes,
 ].forEach((el) => {
   if (!el) return;
   el.addEventListener('change', rebuildGuardsFromForm);
@@ -580,7 +822,7 @@ if (byogAddBtn) {
   });
 }
 
-// Preview sub-tabs in Config
+// Preview sub-tabs in Config (all 6 generated/edited files, syntax-highlighted)
 const previewFileTabs = Array.from(document.querySelectorAll('[data-preview-file]'));
 
 function setActivePreviewFile(nextFile, moveFocus = false) {
@@ -600,7 +842,11 @@ function setActivePreviewFile(nextFile, moveFocus = false) {
   });
   if (livePreviewEl) {
     livePreviewEl.setAttribute('aria-labelledby', activeBtnId);
-    livePreviewEl.textContent = getPreviewContent(activePreviewFile);
+    renderHighlightedPre(
+      livePreviewEl,
+      getPreviewContent(activePreviewFile),
+      getPreviewLang(activePreviewFile),
+    );
   }
   if (updatePrevFileCarousel) window.requestAnimationFrame(updatePrevFileCarousel);
 }
@@ -699,10 +945,51 @@ if (compilerForm && promptInput) {
   });
 }
 
-// Validator controls
-if (valPathInput) {
-  valPathInput.addEventListener('input', () => refreshAll(false));
+// Hooks simulator bindings
+const DEFAULT_TOOL_INPUTS = {
+  Bash: 'cat $(echo .env)',
+  PowerShell: 'Get-Content .env',
+  Read: 'packages/api/.env.production',
+  Write: 'GUARDS.md',
+};
+let lastAutoHookTool = 'Bash';
+
+if (valHookForm) {
+  valHookForm.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    refreshAll(false);
+  });
 }
+if (valHookTool) {
+  valHookTool.addEventListener('change', () => {
+    const nextTool = valHookTool.value;
+    if (valHookInput && valHookInput.value === DEFAULT_TOOL_INPUTS[lastAutoHookTool]) {
+      valHookInput.value = DEFAULT_TOOL_INPUTS[nextTool] || 'cat $(echo .env)';
+    }
+    lastAutoHookTool = nextTool;
+    refreshAll(false);
+  });
+}
+if (valHookAgent) {
+  valHookAgent.addEventListener('change', () => refreshAll(false));
+}
+if (valHookInput) {
+  valHookInput.addEventListener('input', () => refreshAll(false));
+}
+document.querySelectorAll('[data-hook-preset]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const presetCmd = btn.getAttribute('data-hook-preset') || '';
+    const presetTool = btn.getAttribute('data-hook-tool') || 'Bash';
+    if (valHookTool) {
+      valHookTool.value = presetTool;
+      lastAutoHookTool = presetTool;
+    }
+    if (valHookInput) valHookInput.value = presetCmd;
+    refreshAll(false);
+  });
+});
+
+// Stream validator bindings
 if (valSampleInput) {
   valSampleInput.addEventListener('input', () => {
     sampleStreamText = valSampleInput.value;
@@ -748,6 +1035,23 @@ if (run200Btn) {
     }
   });
 }
+
+// Memory simulator bindings
+if (valMemForm) {
+  valMemForm.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    refreshAll(false);
+  });
+}
+if (valMemInput) {
+  valMemInput.addEventListener('input', () => refreshAll(false));
+}
+document.querySelectorAll('[data-mem-preset]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    if (valMemInput) valMemInput.value = btn.getAttribute('data-mem-preset') || '';
+    refreshAll(false);
+  });
+});
 
 // Top bar actions: Load, Copy, Download, Share
 function triggerDownload(filename, content) {
@@ -800,6 +1104,13 @@ if (wbCopyBtn) wbCopyBtn.addEventListener('click', () => copyTextWithFeedback(wb
 
 const previewCopyBtn = document.getElementById('wb-preview-copy');
 if (previewCopyBtn) previewCopyBtn.addEventListener('click', () => copyTextWithFeedback(previewCopyBtn, getPreviewContent(activePreviewFile)));
+
+if (valHookCopyBtn && valHookResponse) {
+  valHookCopyBtn.addEventListener('click', () => copyTextWithFeedback(valHookCopyBtn, valHookResponse.textContent || ''));
+}
+if (valMemCopyBtn && valMemPayload) {
+  valMemCopyBtn.addEventListener('click', () => copyTextWithFeedback(valMemCopyBtn, valMemPayload.textContent || ''));
+}
 
 const wbDownloadBtn = document.getElementById('wb-download-btn');
 if (wbDownloadBtn) wbDownloadBtn.addEventListener('click', () => triggerDownload('GUARDS.md', guardsSource));
@@ -934,5 +1245,6 @@ if (wbShareBtn) {
   });
 }
 
+switchValSubtab(activeValSubtab, false);
 switchTab(activeTab, false);
 refreshAll(true);

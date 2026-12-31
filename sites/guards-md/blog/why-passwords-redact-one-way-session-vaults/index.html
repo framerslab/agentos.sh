@@ -27,8 +27,8 @@
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://www.guards.md/og-image.png?v=20261229c" />
-  <script src="/theme-init.js?v=20261230e"></script>
-  <link rel="stylesheet" href="/styles.css?v=20261230e" />
+  <script src="/theme-init.js?v=20261230f"></script>
+  <link rel="stylesheet" href="/styles.css?v=20261230f" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -163,7 +163,7 @@
               <span>GUARDS.md policy for a support agent with allowlisted email lookup</span>
               <button type="button" class="bar-btn" data-copy-target="#note2-policy">Copy</button>
             </div>
-            <pre id="note2-policy" class="code-body" tabindex="0"><code>---
+            <pre id="note2-policy" class="code-body" data-lang="yaml-md" tabindex="0"><code>---
 guards_spec: "1.0"
 mode: enforce
 boundaries:
@@ -199,7 +199,7 @@ pii_redaction:
               <span>Example with a host-managed session vault</span>
               <button type="button" class="bar-btn" data-copy-target="#note2-trace">Copy example</button>
             </div>
-            <pre id="note2-trace" class="code-body" tabindex="0"><code>1. Input
+            <pre id="note2-trace" class="code-body" data-lang="trace" tabindex="0"><code>1. Input
 The operator supplies an email address and a DB_PASSWORD assignment.
 The host stores only the email in the session vault.
 The model receives "Check the import for [EMAIL_a7f2_1]. The log contains DB_PASSWORD=[PASSWORD_REDACTED] during sync."
@@ -282,6 +282,6 @@ The host checks the result before returning it to the model.
     </div>
   </footer>
 
-  <script type="module" src="/app.js?v=20261230e"></script>
+  <script type="module" src="/app.js?v=20261230f"></script>
 </body>
 </html>

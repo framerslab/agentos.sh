@@ -4,15 +4,15 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Self-Host GUARDS.md: Offline Site, Policy API, MCP Server &amp; Catalog</title>
-  <meta name="description" content="Run the GUARDS.md editor, offline prompt-to-policy compiler, HTTP API, stdio or Docker MCP server, and private catalog on your own infrastructure under Apache-2.0." />
+  <meta name="description" content="Run the GUARDS.md editor, offline prompt-to-policy compiler, HTTP API, local or Docker MCP server, and private catalog on your own infrastructure under Apache-2.0." />
   <link rel="canonical" href="https://www.guards.md/self-host/" />
   <link rel="alternate" hreflang="en" href="https://www.guards.md/self-host/" />
   <link rel="alternate" hreflang="x-default" href="https://www.guards.md/self-host/" />
   <meta name="theme-color" content="#050706" />
   <meta property="og:title" content="Self-Host GUARDS.md: Offline Site, Policy API, MCP Server &amp; Catalog" />
-  <meta property="og:description" content="Run the GUARDS.md editor, offline prompt-to-policy compiler, HTTP API, stdio or Docker MCP server, and private catalog on your own infrastructure under Apache-2.0." />
+  <meta property="og:description" content="Run the GUARDS.md editor, offline prompt-to-policy compiler, HTTP API, local or Docker MCP server, and private catalog on your own infrastructure under Apache-2.0." />
   <meta name="twitter:title" content="Self-Host GUARDS.md: Offline Site, Policy API, MCP Server &amp; Catalog" />
-  <meta name="twitter:description" content="Run the GUARDS.md editor, offline prompt-to-policy compiler, HTTP API, stdio or Docker MCP server, and private catalog on your own infrastructure under Apache-2.0." />
+  <meta name="twitter:description" content="Run the GUARDS.md editor, offline prompt-to-policy compiler, HTTP API, local or Docker MCP server, and private catalog on your own infrastructure under Apache-2.0." />
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://www.guards.md/self-host/" />
   <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
@@ -27,8 +27,8 @@
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://www.guards.md/og-image.png?v=20261229c" />
-  <script src="/theme-init.js?v=20261230e"></script>
-  <link rel="stylesheet" href="/styles.css?v=20261230e" />
+  <script src="/theme-init.js?v=20261230f"></script>
+  <link rel="stylesheet" href="/styles.css?v=20261230f" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -36,7 +36,7 @@
       {
         "@type": "TechArticle",
         "headline": "Run GUARDS.md on your infrastructure",
-        "description": "Self-hosting recipes for the GUARDS.md static site, policy editor, stateless HTTP API, local stdio and Docker MCP server, private catalog, and offline BYOG detectors.",
+        "description": "Self-hosting recipes for the GUARDS.md static site, policy editor, stateless HTTP API, local and Docker MCP server, private catalog, and offline BYOG detectors.",
         "license": "https://www.apache.org/licenses/LICENSE-2.0",
         "url": "https://www.guards.md/self-host/",
         "datePublished": "2026-12-29",
@@ -117,7 +117,7 @@
           Our mission is to make deterministic AI guardrails accessible to every developer and team.
           We publish <code>GUARDS.md</code> as an open format, host the <a href="/editor/">policy editor</a>,
           validator, open-source catalog, stateless HTTP API (<code>/api/v1/*</code>), and remote
-          MCP server (<code>https://mcp.guards.md/mcp</code>) for free with no account required, and
+          MCP server (<code>https://mcp.guards.md/mcp</code>) openly, and
           ship the full stack under Apache-2.0 so you can bring your own packages or self-host
           everything inside your own infrastructure.
         </p>
@@ -139,7 +139,7 @@
             <span>Self-host site/ on nginx, Caddy, or Cloudflare Pages</span>
             <button type="button" class="bar-btn" data-copy-target="#sh-site-cmd">Copy</button>
           </div>
-          <pre id="sh-site-cmd" class="code-body" tabindex="0">git clone --depth 1 --branch v1.3.1 https://github.com/framerslab/guards.md.git
+          <pre id="sh-site-cmd" class="code-body" data-lang="sh" tabindex="0">git clone --depth 1 --branch v1.3.1 https://github.com/framerslab/guards.md.git
 cd guards.md/site
 
 # Option A: Serve static HTML, /editor/, schemas, and catalog.json behind any static file server
@@ -149,10 +149,10 @@ python3 -m http.server 8080 --bind 127.0.0.1
 npx wrangler pages deploy . --project-name internal-guards-md</pre>
         </div>
 
-        <h2 id="local-mcp" class="mt-18">Local stdio and air-gapped Docker MCP server</h2>
+        <h2 id="local-mcp" class="mt-18">Local and air-gapped Docker MCP server</h2>
         <p class="prose">
-          For local coding agents (Claude Code, Codex, Cursor, Windsurf, Gemini CLI, OpenCode), run
-          the stdio MCP server or firewall proxy directly on your workstation so prompts and files
+          For local coding agents (Claude Code, Codex, Kimi Code, Cursor, Windsurf, Gemini CLI, OpenCode), run
+          the local MCP server or MCP tool filter directly on your workstation so prompts and files
           stay on localhost.
         </p>
         <div class="code-frame">
@@ -160,10 +160,10 @@ npx wrangler pages deploy . --project-name internal-guards-md</pre>
             <span>Run the MCP server locally or in Docker</span>
             <button type="button" class="bar-btn" data-copy-target="#sh-mcp-cmd">Copy</button>
           </div>
-          <pre id="sh-mcp-cmd" class="code-body" tabindex="0"># 1. Local stdio MCP server (exposes guards_compile_policy, guards_validate, guards_redact, guards_check_path, guards_catalog)
+          <pre id="sh-mcp-cmd" class="code-body" data-lang="sh" tabindex="0"># 1. Local MCP server (exposes guards_compile_policy, guards_validate, guards_redact, guards_check_path, guards_catalog)
 npx mcp-guards@1.3.1 --server --dir .
 
-# 2. Wrap an existing stdio MCP server with deterministic deny_paths and output redaction
+# 2. Wrap an existing local MCP server with deterministic deny_paths and output redaction
 npx mcp-guards@1.3.1 -- npx -y @modelcontextprotocol/server-filesystem .
 
 # 3. Mount a cloned guards.md checkout inside a network-isolated, read-only container
@@ -190,7 +190,7 @@ docker run --rm -i \
             <span>Point guards-md at a local file or internal HTTPS catalog</span>
             <button type="button" class="bar-btn" data-copy-target="#sh-cat-cmd">Copy</button>
           </div>
-          <pre id="sh-cat-cmd" class="code-body" tabindex="0"># Read an offline catalog snapshot checked into your repo or base image
+          <pre id="sh-cat-cmd" class="code-body" data-lang="sh" tabindex="0"># Read an offline catalog snapshot checked into your repo or base image
 npx guards-md@1.3.1 catalog --catalog ./internal/catalog.json --json
 
 # Or configure an internal HTTPS artifact mirror via environment variable
@@ -210,7 +210,7 @@ npx guards-md@1.3.1 catalog</pre>
             <span>.guards/custom-detectors.json + host-code customGuards</span>
             <button type="button" class="bar-btn" data-copy-target="#sh-byog-cmd">Copy</button>
           </div>
-          <pre id="sh-byog-cmd" class="code-body" tabindex="0">import { readFileSync } from 'node:fs';
+          <pre id="sh-byog-cmd" class="code-body" data-lang="ts" tabindex="0">import { readFileSync } from 'node:fs';
 import { createGuardPipeline, parseGuardsPolicy } from 'guards-sdk';
 import { redactClinicalEntitiesSync } from './local-gliner-ner.mjs';
 
@@ -250,7 +250,7 @@ const pipeline = createGuardPipeline({
             <span>Offline repository and 46-vector conformance checks</span>
             <button type="button" class="bar-btn" data-copy-target="#sh-ci-cmd">Copy</button>
           </div>
-          <pre id="sh-ci-cmd" class="code-body" tabindex="0"># Online cache prep step (run once while connected to populate Cargo crates)
+          <pre id="sh-ci-cmd" class="code-body" data-lang="sh" tabindex="0"># Online cache prep step (run once while connected to populate Cargo crates)
 cargo fetch --manifest-path packages/guards-rs/Cargo.toml
 
 # Validate all GUARDS.md files and .guards/custom-detectors.json self-tests offline
@@ -304,6 +304,6 @@ php packages/guards-php/test_guards.php</pre>
     </div>
   </footer>
 
-  <script type="module" src="/app.js?v=20261230e"></script>
+  <script type="module" src="/app.js?v=20261230f"></script>
 </body>
 </html>

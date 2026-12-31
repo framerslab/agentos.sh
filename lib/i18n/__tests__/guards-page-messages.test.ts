@@ -159,6 +159,8 @@ describe('guardsPage i18n parity, hygiene, and browser Tier-0 streaming engine',
       'sites/guards-md/tier0-engine.js',
       'sites/guards-md/guards-compiler-weights.js',
       'sites/guards-md/guards-compiler.js',
+      'sites/guards-md/syntax-highlight.js',
+      'sites/guards-md/shell-check-browser.js',
       'sites/guards-md/editor/editor.js',
       'sites/guards-md/_worker.js',
     ]) {

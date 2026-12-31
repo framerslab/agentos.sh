@@ -27,8 +27,8 @@
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://www.guards.md/og-image.png?v=20261229c" />
-  <script src="/theme-init.js?v=20261230e"></script>
-  <link rel="stylesheet" href="/styles.css?v=20261230e" />
+  <script src="/theme-init.js?v=20261230f"></script>
+  <link rel="stylesheet" href="/styles.css?v=20261230f" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -157,14 +157,14 @@
           </article>
           <article class="faq-item">
             <h2>7. Does a GUARDS.md file enforce anything on its own?</h2>
-            <p class="prose">No. A Markdown file by itself is passive configuration. Enforcement runs when SDK middleware (<code>guards-sdk</code>, <code>guards-core</code>, Python <code>guards_md</code>, Go <code>guards.md</code>, Rust <code>guards</code>, Java/Scala/Kotlin <code>md.guards:guards-md</code>, Ruby <code>guards_md</code>, .NET 8 <code>Guards.Md</code>, or PHP <code>Framers\GuardsMd</code>), the stdio MCP policy proxy (<code>mcp-guards</code> / <code>mcp.guards</code>), coding-agent <code>PreToolUse</code> hooks, or the GitHub Action parse <code>GUARDS.md</code>.</p>
+            <p class="prose">No. A Markdown file by itself is passive configuration. Enforcement runs when SDK middleware (<code>guards-sdk</code>, <code>guards-core</code>, Python <code>guards_md</code>, Go <code>guards.md</code>, Rust <code>guards</code>, Java/Scala/Kotlin <code>md.guards:guards-md</code>, Ruby <code>guards_md</code>, .NET 8 <code>Guards.Md</code>, or PHP <code>Framers\GuardsMd</code>), the local MCP tool filter (<code>mcp-guards</code> / <code>mcp.guards</code>), coding-agent <code>PreToolUse</code> hooks across 21 tools, or the GitHub Action parse <code>GUARDS.md</code>.</p>
           </article>
           <article class="faq-item">
             <h2>8. Can teams use their own guardrail packages or self-host without AgentOS?</h2>
             <p class="prose">Yes. Conformance never requires AgentOS or any Framers Lab service. Conformance requires passing all 46 checks in <code>conformance/guards-md-v1/fixtures.json</code> plus the enforcement and portability rules in <a href="/spec/">SPEC.md</a>. Teams can add declarative linear-time custom rules in <code>.guards/custom-detectors.json</code>, pass programmatic classifiers in <code>createGuardPipeline({ customDetectors, customGuards })</code>, point <code>guards-md catalog --catalog</code> at a private catalog, and <a href="/self-host/">self-host the entire editor, API, and MCP server</a> under Apache-2.0.</p>
           </article>
           <article class="faq-item">
-            <h2>9. Why does per-chunk SSE regex miss split secrets?</h2>
+            <h2>9. Why does per-chunk stream regex miss split secrets?</h2>
             <p class="prose">Token streams split API keys across small chunks. Stateless per-chunk regex never observes the complete credential and missed 17 of 17 split secrets in our CI benchmark. Holding back a 256-character sliding window caught 17 of 17 while leaving 312 of 312 code diffs unchanged.</p>
           </article>
           <article class="faq-item">
@@ -222,6 +222,6 @@
     </div>
   </footer>
 
-  <script type="module" src="/app.js?v=20261230e"></script>
+  <script type="module" src="/app.js?v=20261230f"></script>
 </body>
 </html>
