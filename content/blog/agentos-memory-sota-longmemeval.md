@@ -6,7 +6,7 @@ updated: "2026-12-28"
 featured:
   true
 image: "/img/blog/og/agentos-memory-sota-longmemeval.png"
-excerpt: "We picked an answer model for each question type on the same questions we scored. LongMemEval-S rose from 84.2% to 85.6%. One published score is 96.2%."
+excerpt: "We picked an answer model for each question type on the same questions we scored. LongMemEval-S rose from 84.2% to 85.6%."
 author: "AgentOS Team"
 category: "Engineering"
 keywords: "LongMemEval-S, LongMemEval-M, AgentOS memory benchmark, reader routing, retrieval, in-sample tuning"
