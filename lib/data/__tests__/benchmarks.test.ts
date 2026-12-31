@@ -119,9 +119,18 @@ describe('lib/data/benchmarks', () => {
 
   it('lists self-reported LongMemEval-S peer scores above AgentOS 87.8% at full visibility', () => {
     const scores = PUBLISHED_LONGMEMEVAL_S_SCORES;
-    expect(scores[0]?.system).toBe('JordanMcCann/agentmemory');
-    expect(scores[0]?.accuracyPct).toBe(96.2);
-    expect(scores[0]?.answerModel).toBe('Claude Opus 4.6');
+    expect(scores[0]).toMatchObject({
+      system: 'ContextStream',
+      accuracyPct: 96.8,
+      accuracyLabel: '96.8% (484/500)',
+      answerModel: 'Claude Opus 5.5',
+      sourceHref: 'https://contextstream.io/benchmarks',
+    });
+    // The evals page says at least eight projects score higher than AgentOS.
+    const best = Math.max(...scores.filter((r) => r.isAgentos).map((r) => r.accuracyPct));
+    expect(scores.filter((r) => !r.isAgentos && r.accuracyPct > best)).toHaveLength(8);
+    expect(scores.find((r) => r.system === 'Hindsight')).toMatchObject({ accuracyPct: 94.6, sourceHref: 'https://benchmarks.hindsight.ai/benchmarks' });
+    expect(scores.find((r) => r.system === 'Honcho')).toMatchObject({ accuracyPct: 90.4, sourceHref: 'https://honcho.dev/evals/' });
     // Re-order Mem0 (94.4%) above Mastra 5-mini per-question (93.6% / 468 of 500; 94.87% 6-cat mean)
     expect(scores.some((r) => r.accuracyLabel.includes('94.87%') && r.accuracyLabel.includes('468/500'))).toBe(true);
     expect(scores.some((r) => r.accuracyLabel.includes('84.23%') && r.accuracyLabel.includes('424/500'))).toBe(true);
