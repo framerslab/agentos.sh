@@ -3,6 +3,7 @@ import {
   BENCHMARK_RECEIPTS,
   CANONICAL_BENCHMARK_FIGURES,
   COMPARISON_CHART_ROWS,
+  GMI_VS_AGENT_EVAL_SUMMARY,
   FULL_500_BETWEEN_ROWS_SENTENCE,
   PEER_PROJECT_URLS,
   PUBLISHED_LONGMEMEVAL_S_SCORES,
@@ -84,26 +85,29 @@ describe('lib/data/benchmarks', () => {
     expect(run.readerPromptVersion).toBe('v13');
     expect(run.wrongAnswersAccepted).toEqual({ strict: 1, lenient: 0, total: 50 });
     expect(run.agentos).toMatchObject({
-      correct: 63,
-      loadSeconds: 29.2,
-      meanLoadSeconds: 2.9,
-      medianQueryMs: 2704,
-      costPerQuestionUsd: 0.0053,
-      costPerCorrectUsd: 0.0084,
+      version: '0.27.7',
+      correct: 68,
+      loadSeconds: 21.7,
+      meanLoadSeconds: 2.2,
+      medianQueryMs: 1843,
+      costPerQuestionUsd: 0.0055,
+      costPerCorrectUsd: 0.0081,
     });
     expect(run.agentmemoryRohitg00.version).toBe('0.9.40');
+    expect(GMI_VS_AGENT_EVAL_SUMMARY.agentosVersion).toBe('0.27.7');
+    expect(GMI_VS_AGENT_EVAL_SUMMARY.axes).toHaveLength(5);
     const row = COMPARISON_CHART_ROWS.find((r) => r.id === 'two-speaker-locomo');
     expect(row?.leaderTone).toBe('neutral');
     expect(row?.leaderBadge).toContain('within noise');
     expect(row?.primaryBars?.map((b) => [b.library, b.value, b.tone])).toEqual([
+      ['AgentOS', 68, 'self'],
       ['Mastra', 68, 'peer'],
-      ['AgentOS', 63, 'self'],
       ['ElizaOS', 62, 'peer'],
       ['agentmemory (rohitg00)', 60, 'peer'],
       ['Mem0', 44, 'peer'],
     ]);
     expect(row?.secondaryBars?.map((b) => b.library)).toEqual(row?.primaryBars?.map((b) => b.library));
-    expect(row?.secondaryBars?.map((b) => b.value)).toEqual([518, 29.2, 108.4, 1405.1, 6209.1]);
+    expect(row?.secondaryBars?.map((b) => b.value)).toEqual([21.7, 518, 108.4, 1405.1, 6209.1]);
     for (const bar of row?.secondaryBars ?? []) {
       expect(bar.pct).toBeCloseTo((bar.value / 6209.1) * 100);
     }

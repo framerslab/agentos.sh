@@ -101,6 +101,19 @@ const LIVE_JSON_RECEIPTS: ReadonlyArray<{
   },
   {
     labels: {
+      en: 'GMI vs agent()',
+      de: 'GMI vs. agent()',
+      es: 'GMI vs. agent()',
+      fr: 'GMI vs agent()',
+      ja: 'GMI対agent()比較',
+      ko: 'GMI 대 agent() 비교',
+      pt: 'GMI vs. agent()',
+      zh: 'GMI 对比 agent()',
+    },
+    href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/gmi-vs-agent-eval.json',
+  },
+  {
+    labels: {
       en: 'Dense RAG ladder',
       de: 'Dense-RAG-Stufenvergleich',
       es: 'Comparativa Dense RAG',

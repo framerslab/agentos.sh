@@ -138,15 +138,22 @@ describe('Deterministic webfont swap, 8-stage GMI circuit, 5-metric Persona Expl
     const sitemapSrc = readRepoFile('app/sitemap.ts');
     expect(sitemapSrc).not.toContain("{ path: '/guards'");
     expect(sitemapSrc).toContain("{ path: '/', lastModified: '2026-12-29' }");
-    expect(sitemapSrc).toContain("{ path: '/gmi', lastModified: '2026-12-29' }");
-    expect(sitemapSrc).toContain("{ path: '/evals', lastModified: '2026-12-29' }");
+    expect(sitemapSrc).toContain("{ path: '/gmi', lastModified: '2026-12-31' }");
+    expect(sitemapSrc).toContain("{ path: '/evals', lastModified: '2026-12-31' }");
+
+    const gmiEvalSrc = readRepoFile('components/evals/GmiVsAgentEvaluator.tsx');
+    expect(gmiEvalSrc).not.toMatch(/#070c1b|#050914|#060b18|#0a1126/i);
+    expect(gmiEvalSrc).not.toMatch(/\btext-xs\b|text-\[(?:9|10|11|12|13)(?:\.\d+)?px\]/);
+    expect(gmiEvalSrc).toContain('HorizontalScrollStrip');
+    expect(gmiEvalSrc).toContain('gmi-vs-agent-eval.json');
 
     const llmsTxt = readRepoFile('public/llms.txt');
     expect(llmsTxt).toContain('https://www.guards.md/');
     expect(llmsTxt).toContain('https://agentos.sh/guards/');
     expect(llmsTxt).toContain('87.8%');
-    expect(llmsTxt).toContain('Mastra 68/100, AgentOS 63/100, ElizaOS 62/100, agentmemory (rohitg00) 60/100, Mem0 44/100');
-    expect(llmsTxt).toContain('29.2 s');
+    expect(llmsTxt).toContain('AgentOS 68/100, Mastra 68/100, ElizaOS 62/100, agentmemory (rohitg00) 60/100, Mem0 44/100');
+    expect(llmsTxt).toContain('21.7 s');
+    expect(llmsTxt).toContain('85.6%');
     expect(llmsTxt).toContain('01 Paraphrase Recall (0-Overlap)');
     expect(llmsTxt).toContain('05 False-Premise Pushback');
     expect(llmsTxt).toContain('tests/helpers/personaFixture.ts');

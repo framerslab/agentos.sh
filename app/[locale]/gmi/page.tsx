@@ -13,6 +13,7 @@ import {
 } from '@/components/gmi/GmiHeroTurnLoop';
 import { GmiInteractiveArchitectureSvg } from '@/components/gmi/GmiInteractiveArchitectureSvg';
 import { GmiHybridPipelineSvg } from '@/components/gmi/GmiHybridPipelineSvg';
+import { GmiVsAgentEvaluator } from '@/components/evals/GmiVsAgentEvaluator';
 import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip';
 import { HomeBottomInstallRow } from '@/components/sections/HomeBottomInstallRow';
 import { PAGE_CONTAINER_CLASS } from '@/components/layout/PageShell';
@@ -205,7 +206,7 @@ const THREE_FAQ_ITEMS = [
   },
   {
     q: 'How does GMI memory compare with ElizaOS, Mastra and Mem0?',
-    a: 'On 96 reworded persona questions on gpt-4o-mini, AgentOS, ElizaOS and Mastra recalled 96% to 99% of earlier facts in the same range, while keyword search alone recalled 43.8% of zero-overlap rewordings. The strict LoCoMo scores were Mastra 68/100, AgentOS 63/100, ElizaOS 62/100, agentmemory (rohitg00) 60/100, Mem0 44/100. The differences among the top four were within the run’s noise. AgentOS loaded all 10 conversations in 29.2 s. On 20 unseen 50-session questions Mastra leads by one answer (19 against 18). See the full comparison chart on /evals/.',
+    a: 'On 96 reworded persona questions on gpt-4o-mini, AgentOS, ElizaOS and Mastra recalled 96% to 99% of earlier facts in the same range, while keyword search alone recalled 43.8% of zero-overlap rewordings. The strict LoCoMo scores were AgentOS 68/100, Mastra 68/100, ElizaOS 62/100, agentmemory (rohitg00) 60/100, Mem0 44/100. The differences among the top four were within the run’s noise. AgentOS loaded all 10 conversations in 21.7 s. On 20 unseen 50-session questions Mastra leads by one answer (19 against 18). See the full comparison chart on /evals/.',
   },
 ] as const;
 
@@ -267,6 +268,7 @@ export default async function GmiPage({ params: { locale } }: Props) {
     { href: '#architecture', label: t('jump2Stack') },
     { href: '#personas', label: t('jump3Soul') },
     { href: '#memory', label: t('jump4Memory') },
+    { href: '#benchmarks', label: t('jumpBenchmarks') },
     { href: '#sizing', label: t('jump5Sizing') },
     { href: '#faq', label: t('jump6Faq') },
   ] as const;
@@ -721,6 +723,17 @@ export default async function GmiPage({ params: { locale } }: Props) {
           </div>
         </div>
       </section>
+
+      {/* Section 4b: #benchmarks (Published GMI vs. Lightweight agent() Multi-Session Evaluations) */}
+      <GmiVsAgentEvaluator
+        sectionId="benchmarks"
+        heading={t('gmiVsAgentHeading')}
+        lead={t('gmiVsAgentLead')}
+        tablistAriaLabel={t('gmiVsAgentTablistAria')}
+        recordedHeading={t('gmiVsAgentRecordedHeading')}
+        layerDisclosureTitle={t('gmiVsAgentLayerDisclosure')}
+        reproduceLabel={t('gmiVsAgentReproduceLabel')}
+      />
 
       {/* Section 5: #sizing (3-tier production sizing ladder using DECISIONS.md Section 2 figures) */}
       <section

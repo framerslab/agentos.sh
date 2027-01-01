@@ -18,6 +18,7 @@ import { hreflangAlternates } from '@/lib/seo/hreflang';
 import { CrossLibraryLiftsBanner } from '@/components/anti-gaslighting/CrossLibraryLiftsBanner';
 import { EvalsHeroScoreboard } from '@/components/evals/EvalsHeroScoreboard';
 import { MultiAxisComparisonChart } from '@/components/evals/MultiAxisComparisonChart';
+import { GmiVsAgentEvaluator } from '@/components/evals/GmiVsAgentEvaluator';
 import { PersonaMetricsExplorer } from '@/components/evals/PersonaMetricsExplorer';
 import { PAGE_CONTAINER_CLASS } from '@/components/layout/PageShell';
 import { HomeBottomInstallRow } from '@/components/sections/HomeBottomInstallRow';
@@ -610,6 +611,12 @@ const WRITEBACK_EVAL_ROWS = [
 ] as const;
 
 const DECEMBER_2026_RECEIPTS = [
+  {
+    file: 'gmi-vs-agent-eval.json',
+    suiteKey: 'gmiVsAgentReceiptSuite',
+    summaryKey: 'gmiVsAgentReceiptSummary',
+    href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/gmi-vs-agent-eval.json',
+  },
   {
     file: 'longmemeval-s-n500-single-reader.json',
     suite: 'LongMemEval-S N = 500 Single-Reader & Agentic GMI',
@@ -2270,6 +2277,17 @@ export default async function EvalsPage({ params: { locale } }: Props) {
           </details>
         </div>
       </section>
+
+      {/* Controlled 4-Arm GMI vs. Lightweight agent() Multi-Session Evaluation (#gmi-vs-agent) */}
+      <GmiVsAgentEvaluator
+        sectionId="gmi-vs-agent"
+        heading={t('gmiVsAgentHeading')}
+        lead={t('gmiVsAgentLead')}
+        tablistAriaLabel={t('gmiVsAgentTablistAria')}
+        recordedHeading={t('gmiVsAgentRecordedHeading')}
+        layerDisclosureTitle={t('gmiVsAgentLayerDisclosure')}
+        reproduceLabel={t('gmiVsAgentReproduceLabel')}
+      />
 
       {/* 3-Suite Detail Switcher */}
       <EvalsSuiteTabs

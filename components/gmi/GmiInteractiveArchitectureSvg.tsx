@@ -114,7 +114,7 @@ const GMI_LAYERS: ReadonlyArray<GmiLayerSpec> = [
       'Normal turns clear the premise cue gate in under 0.1 ms at $0.000; disputed prior-agreement claims are checked before reply or memory commit.',
     features: [
       { name: 'Split-Chunk Redaction', detail: 'Scrubs API keys and PII split across arbitrary SSE token boundaries.' },
-      { name: 'Premise Contradiction Check', detail: 'Verifies "as we agreed" claims against stored SQLite/Postgres history.' },
+      { name: 'Premise Contradiction Check', detail: 'Checks claims about past chats (such as "as we agreed") against stored SQLite/Postgres history.' },
       { name: 'Grounding & Topic Gates', detail: 'Flags unsupported claims and enforces domain policy boundaries.' },
       { name: 'Static Code Audit', detail: 'Vets synthesized helper tools before runtime sandbox execution.' },
     ],

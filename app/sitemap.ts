@@ -18,12 +18,12 @@ import { hreflangAlternates } from '@/lib/seo/hreflang';
 const STATIC_PAGES: ReadonlyArray<{ path: string; lastModified: string }> = [
   { path: '/', lastModified: '2026-12-29' },
   { path: '/features', lastModified: '2026-12-15' },
-  { path: '/gmi', lastModified: '2026-12-29' },
+  { path: '/gmi', lastModified: '2026-12-31' },
   // Note: `/guards` is a `noindex,follow` cross-origin redirect stub to
   // standalone `https://guards.md/` (see `scripts/post-export.mjs`), which
   // publishes its own `sitemap.xml`; keep it out of `agentos.sh/sitemap.xml`.
   { path: '/anti-gaslighting', lastModified: '2026-12-24' },
-  { path: '/evals', lastModified: '2026-12-29' },
+  { path: '/evals', lastModified: '2026-12-31' },
   { path: '/about', lastModified: '2026-12-10' },
   { path: '/blog', lastModified: '2026-12-28' },
   { path: '/contact', lastModified: '2026-12-10' },

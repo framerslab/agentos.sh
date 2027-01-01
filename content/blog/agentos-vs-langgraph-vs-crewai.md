@@ -275,7 +275,7 @@ We tested four systems on LongMemEval-S and five on LoCoMo. Each system answered
 | Open evaluation (`agentos-bench`) | Top score | AgentOS | Other libraries |
 | --- | --- | --- | --- |
 | LongMemEval-S, 20 unseen questions (`gpt-4o-mini`) | Mastra `semanticRecall` **19/20** | **18/20** (`22.0 s` avg) | ElizaOS 18/20 (`106.9 s`), Mem0 13/20 (`480.0 s`) |
-| LoCoMo two-speaker recall (`N = 100`, `gpt-4o`) | Mastra `semanticRecall` **68/100** (518.0 s load) | **63/100** (29.2 s) | ElizaOS 62/100 (108.4 s), agentmemory (rohitg00) 60/100 (1,405.1 s), Mem0 44/100 (6,209.1 s) |
+| LoCoMo two-speaker recall (`N = 100`, `gpt-4o`) | AgentOS & Mastra `semanticRecall` **68/100** | **68/100** (`21.7 s` load) | Mastra 68/100 (`518.0 s`), ElizaOS 62/100 (`108.4 s`), agentmemory (rohitg00) 60/100 (`1,405.1 s`), Mem0 44/100 (`6,209.1 s`) |
 
 The top four LoCoMo scores were within the run’s noise. On 30 December, AgentOS scored 54 of 100 with `gpt-4o-mini` as reader. We did not repeat that run on 31 December.
 

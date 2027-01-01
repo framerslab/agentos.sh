@@ -58,7 +58,7 @@ const GUIDE_JOURNEY_GROUPS: ReadonlyArray<GuideJourneyGroup> = [
     items: [
       {
         title: 'Premise Contradiction Guardrail',
-        description: 'Look up what was really agreed when a user writes “as we agreed,” in AgentOS or standalone with createPremiseGuard().',
+        description: 'Check disputed claims about earlier chats against stored conversation history before replying or saving, in AgentOS or standalone with createPremiseGuard().',
         href: 'https://docs.agentos.sh/features/premise-contradiction-guardrail',
       },
       {
