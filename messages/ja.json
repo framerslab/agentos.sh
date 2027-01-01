@@ -1272,7 +1272,7 @@
     "howMeasuredRow4": "行4は横断ペア比較の結果です：32件中 ElizaOS が 0→31、Mem0 が 3→31、AgentOS が 2→27、Mastra Observational Memory が 0→18",
     "howMeasuredBaseline": "他ライブラリを createPremiseGuard() で包まずに実施した先行の4ライブラリ単独比較では、AgentOS が第1審判で32件中28・第2審判で27、Mem0 が2、Mastra が0、ElizaOS が0でした。論争のある主張2件を含む16ターン会話の費用は ElizaOS が $0.0057、AgentOS が検証あり $0.0094・なし $0.0078、Mastra が $0.0127、Mem0 が $0.0134 でした",
     "howMeasuredRow5": "行5は両条件とも実際のアシスタント応答を保存した同一条件の第3チャット比較（8件中 Mastra 0→0、AgentOS 1→0、ElizaOS 1→0、Mem0 1→2）と、先行の160チャット実験（AgentOS は検証あり 0/8・なし 2/8、検証なしの Mastra 1・ElizaOS 3・Mem0 4）を併記しています",
-    "howMeasuredRow3": "3行目は LoCoMo の100問を厳しく採点した結果です。Mastra 68/100、AgentOS 63/100、ElizaOS 62/100、agentmemory (rohitg00) 60/100、Mem0 44/100。意図的な誤答50件のうち、厳しい判定では1件、緩い判定では0件を正解としました",
+    "howMeasuredRow3": "3行目は LoCoMo の100問を厳しく採点した結果です。Mastra 68/100、AgentOS 63/100、ElizaOS 62/100、agentmemory (rohitg00) 60/100、Mem0 44/100。意図的な誤答50件のうち、厳しい判定 (gpt-4o-2024-08-06) では1件、緩い判定 (gpt-4o-mini-2024-07-18) では0件を正解としました",
     "howMeasuredPrivate": "行4の虚偽主張プロンプト32件は学習データ混入を防ぐため非公開ですが、framerslab/agentos-bench から自作キャラクターで同じ評価ハーネスを実行でき、想起テスト・64件誤検知テスト・3チャット検証もリポジトリから直接再実行できます",
     "publishedTableHeading": "各ベンダーおよび構成別の LongMemEval-S（500問）公開スコア一覧",
     "publishedTableNote": "gpt-6.2-sol では Supermemory が 91.4% を公開し、AgentOS は 86.4% でした。gpt-6.3-astra での 87.8% 実行に対する第2審判スコアは 82.6%、本番 gmi() ツール経路は 74.2%（500問中371問）でした。",

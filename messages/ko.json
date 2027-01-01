@@ -1272,7 +1272,7 @@
     "howMeasuredRow4": "행 4는 교차 라이브러리 쌍대 실행 결과입니다: 32건 중 ElizaOS 0→31, Mem0 3→31, AgentOS 2→27, Mastra Observational Memory 0→18",
     "howMeasuredBaseline": "타 라이브러리를 createPremiseGuard()로 감싸지 않은 이전 4개 라이브러리 단독 기준 실행에서는 AgentOS가 1차 심판 28/32·2차 심판 27/32, Mem0가 2, Mastra가 0, ElizaOS가 0을 기록했으며, 분쟁 주장 2건이 포함된 16턴 대화 비용은 ElizaOS $0.0057, AgentOS 검증 포함 $0.0094·미포함 $0.0078, Mastra $0.0127, Mem0 $0.0134였습니다",
     "howMeasuredRow5": "행 5는 두 조건 모두 실제 어시스턴트 응답을 저장한 동일 조건 3차 대화 비교(8건 중 Mastra 0→0, AgentOS 1→0, ElizaOS 1→0, Mem0 1→2)와 이전 160회 대화 실행(AgentOS 검증 켜짐 0/8·꺼짐 2/8, 검증 없는 Mastra 1·ElizaOS 3·Mem0 4)을 함께 보여줍니다",
-    "howMeasuredRow3": "3행은 LoCoMo 100문항을 엄격하게 채점한 결과입니다. Mastra 68/100, AgentOS 63/100, ElizaOS 62/100, agentmemory (rohitg00) 60/100, Mem0 44/100. 엄격한 심사 모델은 의도적인 오답 50개 중 1개를 정답으로 인정했습니다. 관대한 심사 모델은 50개 중 0개를 인정했습니다",
+    "howMeasuredRow3": "3행은 LoCoMo 100문항을 엄격하게 채점한 결과입니다. Mastra 68/100, AgentOS 63/100, ElizaOS 62/100, agentmemory (rohitg00) 60/100, Mem0 44/100. 엄격한 심사 모델(gpt-4o-2024-08-06)은 의도적인 오답 50개 중 1개를 정답으로 인정했습니다. 관대한 심사 모델(gpt-4o-mini-2024-07-18)은 50개 중 0개를 인정했습니다",
     "howMeasuredPrivate": "행 4의 거짓 주장 프롬프트 32건은 모델 학습 오염을 막기 위해 비공개로 유지되며, framerslab/agentos-bench에서 자체 캐릭터로 동일한 평가 하니스를 실행하거나 회상 테스트·64건 오탐 테스트·3차 대화 테스트를 바로 재실행할 수 있습니다",
     "publishedTableHeading": "벤더 및 구성별 공개 LongMemEval-S(500문항) 점수표",
     "publishedTableNote": "gpt-6.2-sol 기준 Supermemory는 91.4%를 공개했고 AgentOS는 86.4%를 기록했습니다. gpt-6.3-astra 87.8% 실행에서 2차 심판 점수는 82.6%였으며, 실제 gmi() 런타임 도구 경로는 74.2%(500문항 중 371문항)를 기록했습니다.",

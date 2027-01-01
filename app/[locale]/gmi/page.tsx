@@ -224,7 +224,7 @@ export default async function GmiPage({ params: { locale } }: Props) {
         url: pageUrl,
         image: 'https://agentos.sh/img/diagrams/gmi-architecture-blueprint.webp',
         datePublished: '2026-12-10',
-        dateModified: '2026-12-29',
+        dateModified: '2026-12-31',
         author: {
           '@type': 'Organization',
           '@id': 'https://frame.dev/#organization',

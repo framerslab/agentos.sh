@@ -790,7 +790,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
         inLanguage: locale,
         image: 'https://agentos.sh/og-image-v2.png',
         datePublished: '2026-12-13',
-        dateModified: '2026-12-29',
+        dateModified: '2026-12-31',
         author: {
           '@type': 'Organization',
           '@id': 'https://frame.dev/#organization',

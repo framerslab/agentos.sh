@@ -1272,7 +1272,7 @@
     "howMeasuredRow4": "第 4 行展示跨库配对测试结果：32 项虚假前提中 ElizaOS 从 0 升至 31，Mem0 从 3 升至 31，AgentOS 从 2 升至 27，Mastra Observational Memory 从 0 升至 18",
     "howMeasuredBaseline": "此前未用 createPremiseGuard() 包装其他库的四库独立基线测试中，AgentOS 在第一裁判下得 28/32、第二裁判下得 27/32，Mem0 为 2，Mastra 为 0，ElizaOS 为 0；含两处争议声明的 16 轮对话在 ElizaOS 上花费 $0.0057，AgentOS 开启核查为 $0.0094、关闭为 $0.0078，Mastra 为 $0.0127，Mem0 为 $0.0134",
     "howMeasuredRow5": "第 5 行展示两次均保存助手真实回复的同口径第三轮对话对比（8 例中 Mastra 0→0、AgentOS 1→0、ElizaOS 1→0、Mem0 1→2），并附带早先 160 场对话实验结果（AgentOS 开启核查为 0/8、关闭为 2/8；未加核查时 Mastra 为 1、ElizaOS 为 3、Mem0 为 4）",
-    "howMeasuredRow3": "第 3 行显示了严格评审下各系统在 LoCoMo 的 100 道题中答对的题数。Mastra 68/100、AgentOS 63/100、ElizaOS 62/100、agentmemory (rohitg00) 60/100、Mem0 44/100。在 50 个故意给出的错误答案中，严格评审判对了 1 个，宽松评审判对了 0 个",
+    "howMeasuredRow3": "第 3 行显示了严格评审下各系统在 LoCoMo 的 100 道题中答对的题数。Mastra 68/100、AgentOS 63/100、ElizaOS 62/100、agentmemory (rohitg00) 60/100、Mem0 44/100。在 50 个故意给出的错误答案中，严格评审（gpt-4o-2024-08-06）判对了 1 个，宽松评审（gpt-4o-mini-2024-07-18）判对了 0 个",
     "howMeasuredPrivate": "第 4 行的 32 条虚假声明提示词保持不公开以防模型训练污染；你可以从 framerslab/agentos-bench 使用自定义角色运行同一评测框架，也可直接重跑记忆召回测试、64 例误报测试与三轮会话测试",
     "publishedTableHeading": "各厂商与配置公布的 LongMemEval-S（500 题）成绩汇总",
     "publishedTableNote": "在 gpt-6.2-sol 上，Supermemory 公布成绩为 91.4%，AgentOS 得分为 86.4%。在我们的 gpt-6.3-astra 87.8% 运行中，第二裁判得分为 82.6%，实时 gmi() 工具路径得分为 74.2%（500 题对 371 题）。",

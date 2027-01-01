@@ -80,18 +80,21 @@ describe('evalsPage, benchmarks, and antiGaslightingPage messages and public cop
 
   test.each(LOCALES)('%s matches the LoCoMo table to the five chart systems', (locale) => {
     const messages = loadMessages(locale).evalsPage ?? {};
+    // A whole figure, so that 129.2 s does not pass for 29.2 s.
+    const expectFigure = (text: string | undefined, figure: string) =>
+      expect(text?.replaceAll(',', '')).toMatch(
+        new RegExp(`(?<![\\d.])${figure.replaceAll('.', '\\.')}(?![\\d])`),
+      );
     for (const row of LOCOMO_VENDOR_ROWS) {
       const key = row.messageKey;
       expect(messages[`${key}System`]).toContain(row.library);
       expect(messages[`${key}System`]).toContain(row.version);
-      expect(messages[`${key}Ingest`]?.replaceAll(',', '')).toContain(`${row.loadSeconds.toFixed(1)} s`);
-      const query = messages[`${key}SpeedCost`]?.replaceAll(',', '');
-      expect(query).toContain(`${row.medianQueryMs} ms`);
-      expect(query).toContain(row.costPerQuestionUsd.toFixed(4));
-      const note = messages[`${key}Note`];
-      expect(note).toContain(row.costPerCorrectUsd.toFixed(4));
+      expectFigure(messages[`${key}Ingest`], `${row.loadSeconds.toFixed(1)} s`);
+      expectFigure(messages[`${key}SpeedCost`], `${row.medianQueryMs} ms`);
+      expectFigure(messages[`${key}SpeedCost`], row.costPerQuestionUsd.toFixed(4));
+      expectFigure(messages[`${key}Note`], row.costPerCorrectUsd.toFixed(4));
       if ('exactMcNemarP' in row) {
-        expect(note).toContain(`p = ${row.exactMcNemarP.toFixed(3)}`);
+        expectFigure(messages[`${key}Note`], `p = ${row.exactMcNemarP.toFixed(3)}`);
       }
     }
   });

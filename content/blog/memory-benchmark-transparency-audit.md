@@ -141,7 +141,7 @@ Under `minimize-cost`, the table derived from the calibration slice matched the 
 
 We ran our LongMemEval-tuned canonical pipeline on LOCOMO N=1986 with `gpt-4o` as reader and no tuning changes. It scored 49.9% overall. Mem0 reports 91.6% on LoCoMo from its own runs.
 
-On 31 December 2026, we [tested five systems on the same 100 LoCoMo questions](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/locomo-vendor-head2head.json). All used `gpt-4o` as reader. The strict scores were Mastra 68/100, AgentOS 63/100, ElizaOS 62/100, agentmemory (rohitg00) 60/100, Mem0 44/100. The differences among the top four were within the run’s noise.
+On 31 December 2026, we [tested five systems on the same 100 LoCoMo questions](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/locomo-vendor-head2head.json). All used `gpt-4o` as reader, `text-embedding-3-small` for embeddings and at most 20 retrieved items. Mastra ran `semanticRecall`. AgentOS ran hybrid search with its local reranker. ElizaOS and agentmemory (rohitg00) ran their own search, and Mem0 extracted facts with `gpt-4o-mini`. The strict scores, judged by `gpt-4o`, were Mastra 68/100, AgentOS 63/100, ElizaOS 62/100, agentmemory (rohitg00) 60/100, Mem0 44/100. The differences among the top four were within the run’s noise.
 
 We also gave both judges 50 deliberately wrong answers. The strict judge accepted 1 of 50. The lenient judge accepted 0 of 50.
 

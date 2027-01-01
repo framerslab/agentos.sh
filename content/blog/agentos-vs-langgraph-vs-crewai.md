@@ -1,7 +1,7 @@
 ---
 title: "Six AI agent frameworks for TypeScript developers"
 date: "2026-04-12"
-updated: "2026-12-28"
+updated: "2026-12-31"
 excerpt: "We looked at AgentOS, LangGraph, CrewAI, Mastra, VoltAgent and the OpenAI Agents SDK. The examples show how to wire up search in TypeScript and Python."
 author: "AgentOS Team"
 category: "Comparison"
