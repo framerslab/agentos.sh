@@ -8,7 +8,7 @@
     EmergenceMem Internal, gpt-4o closed-source SaaS, published 86.0% at 5.65 seconds median latency.
     Mastra OM, gpt-4o, published 84.2%. AgentOS Hybrid, single gpt-4o, scored 84.2% (421/500).
     Zep / Graphiti, gpt-4o, reported 71.2% on arXiv (60.2% full-context baseline).
-    Higher self-reported LongMemEval-S scores include agentmemory 96.2% (Claude Opus 4.6), Mastra OM 94.87% (gpt-5-mini), Mem0 94.4% (hosted), and Supermemory 94.0%. AgentOS scored 70.2% on LongMemEval-M with 1.5 million tokens.
+    Higher self-reported LongMemEval-S scores include ContextStream 96.8% (Claude Opus 5.5), Mastra OM 94.87% (gpt-5-mini), Mem0 94.4% (hosted), and Supermemory 94.0%. AgentOS scored 70.2% on LongMemEval-M with 1.5 million tokens.
     2. 20 unseen LongMemEval-S questions (50 chats each) testing pure factual recall with no contradiction guard (seed 20261211, text-embedding-3-small, upstream LongMemEval blind judge).
     On the shared gpt-4o-mini reader: Mastra semanticRecall scored 19/20 (95.0%, 72.8s, $0.0210), AgentOS Hybrid scored 18/20 (90.0%), ElizaOS scored 18/20 (90.0%, 106.9s, $0.0127), and Mem0 scored 13/20 (65.0%, -25 points vs matched AgentOS mini, 480.0s, $0.0626).
     On gpt-6.2-sol, AgentOS Hybrid scored 20/20 (100.0%, 48.9s, ~$0.0135 per case with embeddings or $0.0115 excluding ~$0.002 embeddings). On the 30-case gpt-4o-mini Oracle slice, AgentOS Hybrid scored 28/30 (93.3%).
@@ -134,7 +134,7 @@
         <text class="score" x="256" y="22">71.2%</text>
         <text class="end" x="348" y="22">60.2% raw</text>
       </g>
-      <text class="note" x="36" y="542">*Higher published: agentmemory 96.2%, Mastra 94.87%,</text>
+      <text class="note" x="36" y="542">*Higher: ContextStream 96.8%, Mastra 94.87%,</text>
       <text class="note" x="36" y="562">Mem0 94.4%, Supermemory 94.0%. LME-M: <tspan class="strong">70.2%.</tspan></text>
     </g>
 
@@ -144,7 +144,7 @@
       <text class="section" x="398" y="114" textLength="324" lengthAdjust="spacingAndGlyphs">2. 20 Unseen Questions (50 Chats Each)</text>
       <text class="caption" x="398" y="137">Pure factual recall, no contradiction guard</text>
       <path class="rule" d="M398 151H722 M398 424H722 M398 520H722"/>
-      <text class="note column" x="400" y="170">Shared gpt-4o-mini reader</text>
+      <text class="note column" x="400" y="170">gpt-4o-mini reader</text>
       <text class="note column mid" x="574" y="170">Mean time</text>
       <text class="note column end" x="720" y="170">Cost/case</text>
       <path class="divider" d="M400 236H720 M400 296H720 M400 356H720"/>
@@ -188,7 +188,7 @@
       </g>
 
       <text class="note" x="398" y="542">*~$0.0135 w/ embed ($0.0115 excl. ~$0.002 embed).</text>
-      <text class="note" x="398" y="562"><tspan class="strong green">28/30 (93.3%)</tspan> on 30-case mini Oracle slice ($0.0125, 22s).</text>
+      <text class="note" x="398" y="562"><tspan class="strong green">28/30 (93.3%)</tspan> on mini Oracle slice ($0.0125, 22s).</text>
     </g>
 
     <!-- Panel 3: False-Claim Pushback (+ PremiseGuard). Track spans 88 units (x=846..934) from 0% to 100%. -->

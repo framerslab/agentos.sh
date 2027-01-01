@@ -30,7 +30,7 @@ export function MethodologyCTA() {
           },
           {
             title: 'Judge checks',
-            body: 'The gpt-4o judge accepted 1% of deliberately wrong answers on LongMemEval-S, 2% on M and 0% on LoCoMo.',
+            body: 'The gpt-4o judge accepted 1% of deliberately wrong answers on LongMemEval-S and 2% on M. On LoCoMo it accepted 0 of 100 in April and 1 of 50 in December.',
           },
           {
             title: 'Reproducibility',

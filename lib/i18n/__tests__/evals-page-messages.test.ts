@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
+import { LOCOMO_VENDOR_ROWS } from '../../data/benchmarks';
 
 const LOCALES = ['de', 'en', 'es', 'fr', 'ja', 'ko', 'pt', 'zh'] as const;
 
@@ -75,6 +76,27 @@ describe('evalsPage, benchmarks, and antiGaslightingPage messages and public cop
     expect(data.footer?.evals?.trim().length ?? 0).toBeGreaterThan(0);
     expect(data.footer?.antiGaslighting?.trim().length ?? 0).toBeGreaterThan(0);
     expect(data.benchmarks?.ctaEvalsHub?.trim().length ?? 0).toBeGreaterThan(0);
+  });
+
+  test.each(LOCALES)('%s matches the LoCoMo table to the five chart systems', (locale) => {
+    const messages = loadMessages(locale).evalsPage ?? {};
+    // A whole figure, so that 129.2 s does not pass for 29.2 s.
+    const expectFigure = (text: string | undefined, figure: string) =>
+      expect(text?.replaceAll(',', '')).toMatch(
+        new RegExp(`(?<![\\d.])${figure.replaceAll('.', '\\.')}(?![\\d])`),
+      );
+    for (const row of LOCOMO_VENDOR_ROWS) {
+      const key = row.messageKey;
+      expect(messages[`${key}System`]).toContain(row.library);
+      expect(messages[`${key}System`]).toContain(row.version);
+      expectFigure(messages[`${key}Ingest`], `${row.loadSeconds.toFixed(1)} s`);
+      expectFigure(messages[`${key}SpeedCost`], `${row.medianQueryMs} ms`);
+      expectFigure(messages[`${key}SpeedCost`], row.costPerQuestionUsd.toFixed(4));
+      expectFigure(messages[`${key}Note`], row.costPerCorrectUsd.toFixed(4));
+      if ('exactMcNemarP' in row) {
+        expectFigure(messages[`${key}Note`], `p = ${row.exactMcNemarP.toFixed(3)}`);
+      }
+    }
   });
 
   test.each(LOCALES.filter((locale) => locale !== 'en'))('%s translates heroTitle, heroLead, and lme500Heading on evals pages', (locale) => {

@@ -205,7 +205,7 @@ const THREE_FAQ_ITEMS = [
   },
   {
     q: 'How does GMI memory compare with ElizaOS, Mastra and Mem0?',
-    a: 'On 96 reworded persona questions on gpt-4o-mini, AgentOS, ElizaOS and Mastra recalled 96% to 99% of earlier facts in the same range, while keyword search alone recalled 43.8% of zero-overlap rewordings. On two-speaker LoCoMo chats AgentOS Hybrid with local MiniLM-L6 ONNX reranking leads overall (62 against 60 of 100 for ElizaOS, 44 for Mem0 and 43 for Mastra, loading 10 chats in 23.2 seconds against 77.7 seconds for ElizaOS), while on 20 unseen 50-session questions Mastra leads by one answer (19 against 18). See the full comparison chart on /evals/.',
+    a: 'On 96 reworded persona questions on gpt-4o-mini, AgentOS, ElizaOS and Mastra recalled 96% to 99% of earlier facts in the same range, while keyword search alone recalled 43.8% of zero-overlap rewordings. The strict LoCoMo scores were Mastra 68/100, AgentOS 63/100, ElizaOS 62/100, agentmemory (rohitg00) 60/100, Mem0 44/100. The differences among the top four were within the run’s noise. AgentOS loaded all 10 conversations in 29.2 s. On 20 unseen 50-session questions Mastra leads by one answer (19 against 18). See the full comparison chart on /evals/.',
   },
 ] as const;
 
@@ -224,7 +224,7 @@ export default async function GmiPage({ params: { locale } }: Props) {
         url: pageUrl,
         image: 'https://agentos.sh/img/diagrams/gmi-architecture-blueprint.webp',
         datePublished: '2026-12-10',
-        dateModified: '2026-12-29',
+        dateModified: '2026-12-31',
         author: {
           '@type': 'Organization',
           '@id': 'https://frame.dev/#organization',
