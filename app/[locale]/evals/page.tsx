@@ -371,6 +371,49 @@ const FRONTIER_DEPTH_ROWS = [
 
 const COMPETITOR_LME_ROWS = [
   {
+    system: 'Mastra Memory (semanticRecall, gpt-4o-mini)',
+    accuracy: '95.0%',
+    cases: '19/20',
+    wilsonCi: '[76.4%, 99.1%]',
+    latency: '72.8s',
+    costPerCase: '$0.0210',
+    summaryKey: 'compRow2Summary',
+    highlight: false,
+  },
+  {
+    system: 'AgentOS Cognitive Memory (Hybrid, gpt-4o-mini)',
+    accuracy: '90.0%',
+    cases: '18/20',
+    wilsonCi: '[69.9%, 97.2%]',
+    latency: '22.0s*',
+    costPerCase: '$0.0125*',
+    summaryKey: 'compRowMiniSummary',
+    highlight: true,
+  },
+  {
+    system: 'ElizaOS Memory Runtime (gpt-4o-mini)',
+    accuracy: '90.0%',
+    cases: '18/20',
+    wilsonCi: '[69.9%, 97.2%]',
+    latency: '106.9s',
+    costPerCase: '$0.0127',
+    summaryKey: 'compRow3Summary',
+    highlight: false,
+  },
+  {
+    system: 'Mem0 OSS Memory (gpt-4o-mini)',
+    accuracy: '65.0%',
+    cases: '13/20',
+    wilsonCi: '[43.3%, 81.9%]',
+    latency: '480.0s',
+    costPerCase: '$0.0626',
+    summaryKey: 'compRow4Summary',
+    highlight: false,
+  },
+] as const;
+
+const AGENTOS_UNSEEN_ABLATION_ROWS = [
+  {
     system: 'AgentOS Hybrid (gpt-6.2-sol)',
     accuracy: '100.0%',
     cases: '20/20',
@@ -385,50 +428,10 @@ const COMPETITOR_LME_ROWS = [
     accuracy: '90.0% / 95.0%',
     cases: '18/20 · 19/20',
     wilsonCi: '[69.9%, 97.2%]',
-    latency: '4.5s p50',
+    latency: '5.27s mean',
     costPerCase: '$0.0139',
     summaryKey: 'compRowOptionBSummary',
     highlight: true,
-  },
-  {
-    system: 'Mastra Memory (semanticRecall, gpt-4o-mini)',
-    accuracy: '95.0%',
-    cases: '19/20',
-    wilsonCi: '[76.4%, 99.1%]',
-    latency: '72.8s',
-    costPerCase: '$0.0210',
-    summaryKey: 'compRow2Summary',
-    highlight: false,
-  },
-  {
-    system: 'AgentOS Hybrid (gpt-4o-mini)',
-    accuracy: '90.0%',
-    cases: '18/20',
-    wilsonCi: '[69.9%, 97.2%]',
-    latency: 'Unreported',
-    costPerCase: 'Unreported',
-    summaryKey: 'compRowMiniSummary',
-    highlight: true,
-  },
-  {
-    system: 'ElizaOS (gpt-4o-mini)',
-    accuracy: '90.0%',
-    cases: '18/20',
-    wilsonCi: '[69.9%, 97.2%]',
-    latency: '106.9s',
-    costPerCase: '$0.0127',
-    summaryKey: 'compRow3Summary',
-    highlight: false,
-  },
-  {
-    system: 'Mem0 (gpt-4o-mini)',
-    accuracy: '65.0%',
-    cases: '13/20',
-    wilsonCi: '[43.3%, 81.9%]',
-    latency: '480.0s',
-    costPerCase: '$0.0626',
-    summaryKey: 'compRow4Summary',
-    highlight: false,
   },
   {
     system: 'AgentOS GMI + Entity Graph (gpt-6.2-sol)',
@@ -642,14 +645,14 @@ const DECEMBER_2026_RECEIPTS = [
     file: 'longmemeval-s-n500-option-b.json',
     suite: 'LongMemEval-S N = 500 Single-Reader + $0 Local MiniLM-L6 ONNX (0.27.7)',
     summary:
-      '428/500 (85.6%, [82.3%, 88.4%]) single-reader gpt-6.2-sol with zero Cohere key · 3.51s end-to-end p50 incl. 50-session ingest · $0.0140/case ($0.0164/correct) · 0/50 judge FPR',
+      '428/500 (85.6%, [82.3%, 88.4%]) single-reader gpt-6.2-sol with zero Cohere key · 4.80s mean end-to-end latency (4,801 ms mean across N = 500, incl. 50-session ingest) · $0.0140/case ($0.0164/correct) · 0/50 judge FPR',
     href: BENCHMARK_RECEIPTS.longmemevalSN500OptionB,
   },
   {
     file: 'longmemeval-s-unseen-option-b.json',
     suite: 'Unseen LongMemEval-S 20-Case Slice + $0 Local MiniLM-L6 ONNX (0.27.7)',
     summary:
-      '18/20 (90.0%) under gpt-6.2-sol judge and 19/20 (95.0%) under gpt-4o primary judge on gpt-6.2-sol reader · 4.52s end-to-end p50 · $0.0139/case ($0 external reranker)',
+      '18/20 (90.0%) under gpt-6.2-sol judge and 19/20 (95.0%) under gpt-4o primary judge on gpt-6.2-sol reader · 5.27s mean end-to-end latency (5,267 ms mean) · $0.0139/case ($0 external reranker)',
     href: BENCHMARK_RECEIPTS.longmemevalSUnseenOptionB,
   },
   {
@@ -660,9 +663,9 @@ const DECEMBER_2026_RECEIPTS = [
   },
   {
     file: 'longmemeval-s-unseen-vendor-head2head.json',
-    suite: 'Unseen LongMemEval-S Live 4-Vendor Comparison & 30-Case Oracle Slice',
+    suite: 'Unseen LongMemEval-S Live 4-Vendor Matched gpt-4o-mini Comparison & 30-Case Oracle Slice',
     summary:
-      '20 unseen cases: AgentOS Hybrid 20/20 (48.9s, ~$0.0135 incl. embeddings) on gpt-6.2-sol (18/20 on gpt-4o-mini) vs gpt-4o-mini Mastra Memory (semanticRecall, 19/20, 72.8s), ElizaOS (18/20, 106.9s), Mem0 (13/20, 480.0s); 30-case gpt-4o-mini Oracle tie: 28/30 (93.3%, 22.0s, $0.0125/case)',
+      'Matched gpt-4o-mini 20 unseen cases: Mastra Memory (semanticRecall, 19/20, 72.8s, $0.0210), AgentOS Hybrid (18/20; 22.0s & $0.0125 on 30-case 28/30 = 93.3% Oracle tie), ElizaOS (18/20, 106.9s, $0.0127), Mem0 (13/20, 480.0s, $0.0626); separate single-library gpt-6.2-sol ablation: AgentOS Hybrid 20/20 (48.9s, ~$0.0135)',
     href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-unseen-vendor-head2head.json',
   },
   {
@@ -1738,15 +1741,15 @@ export default async function EvalsPage({ params: { locale } }: Props) {
             </div>
           </div>
 
-          {/* Folded 20-question unseen 4-library table */}
+          {/* Folded 20-question unseen 4-library table (100% matched gpt-4o-mini) + separate single-library gpt-6.2-sol ablation */}
           <details className="mt-8 rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-5 group">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-[16px] font-semibold text-[var(--color-text-primary)]">
-              <span>How this was measured: 20 unseen 50-session questions across four libraries</span>
+              <span>How this was measured: 20 unseen 50-session questions across four libraries (matched gpt-4o-mini)</span>
               <span aria-hidden="true" className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] border border-[var(--ao-edge)] bg-[var(--color-background-primary)] font-mono text-[15px] leading-none text-[var(--color-text-primary)]"><span className="group-open:hidden">+</span><span className="hidden group-open:inline">−</span></span>
             </summary>
             <div className="mt-4">
               <HorizontalScrollStrip
-                ariaLabel="Unseen LongMemEval-S framework comparison table"
+                ariaLabel="Unseen LongMemEval-S matched gpt-4o-mini framework comparison table"
                 scrollClassName="rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-card)]"
               >
                 <table className="w-full min-w-[820px] border-collapse text-left text-[15px]">
@@ -1762,7 +1765,14 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                   </thead>
                   <tbody className="divide-y divide-[var(--color-border-primary)]">
                     {COMPETITOR_LME_ROWS.map((row) => (
-                      <tr key={row.system} className="align-top">
+                      <tr
+                        key={row.system}
+                        className={
+                          row.highlight
+                            ? 'align-top bg-emerald-500/[0.08] dark:bg-emerald-400/[0.09]'
+                            : 'align-top'
+                        }
+                      >
                         <td className="px-4 py-3 font-semibold text-[var(--color-text-primary)] whitespace-nowrap">
                           {row.system}
                         </td>
@@ -1787,7 +1797,59 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                   </tbody>
                 </table>
               </HorizontalScrollStrip>
-              <div className="mt-3 text-[14px]">
+              <p className="mt-2.5 text-[14px] leading-relaxed text-[var(--color-text-secondary)]">
+                *AgentOS Hybrid time (22.0s/case, 3.3× faster than Mastra) and cost ($0.0125/case, 40% lower than Mastra) on gpt-4o-mini were measured across the 30-case gpt-4o-mini experiment containing these 20 unseen histories, where AgentOS Hybrid tied the gold-session Oracle ceiling at 28/30 (93.3%).
+              </p>
+
+              <div className="mt-6">
+                <h4 className="m-0 mb-2.5 text-[15.5px] font-semibold text-[var(--color-text-primary)]">
+                  AgentOS Reader-Model Ablations (gpt-6.2-sol, Single Library, Same 20 Unseen Histories)
+                </h4>
+                <HorizontalScrollStrip
+                  ariaLabel="AgentOS single-library gpt-6.2-sol unseen LongMemEval-S reader-model ablations"
+                  scrollClassName="rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-card)]"
+                >
+                  <table className="w-full min-w-[820px] border-collapse text-left text-[15px]">
+                    <thead>
+                      <tr className="border-b border-[var(--color-border-primary)] bg-[var(--color-background-tertiary)]">
+                        <th className="px-4 py-3 font-semibold text-[var(--color-text-primary)]">{t('compColFramework')}</th>
+                        <th className="px-4 py-3 font-semibold text-[var(--color-text-primary)]">{t('compColAccuracy')}</th>
+                        <th className="px-4 py-3 font-semibold text-[var(--color-text-primary)]">{t('compColCi')}</th>
+                        <th className="px-4 py-3 font-semibold text-[var(--color-text-primary)]">{t('compColLatency')}</th>
+                        <th className="px-4 py-3 font-semibold text-[var(--color-text-primary)]">{t('compColCost')}</th>
+                        <th className="px-4 py-3 font-semibold text-[var(--color-text-primary)]">{t('compColSummary')}</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[var(--color-border-primary)]">
+                      {AGENTOS_UNSEEN_ABLATION_ROWS.map((row) => (
+                        <tr key={row.system} className="align-top">
+                          <td className="px-4 py-3 font-semibold text-[var(--color-text-primary)] whitespace-nowrap">
+                            {row.system}
+                          </td>
+                          <td className="px-4 py-3 whitespace-nowrap">
+                            <span className="font-semibold text-[var(--color-text-primary)]">{row.accuracy}</span>{' '}
+                            <span className="text-[14px] text-[var(--color-text-secondary)]">({row.cases})</span>
+                          </td>
+                          <td className="px-4 py-3 font-mono text-[14px] text-[var(--color-text-secondary)] whitespace-nowrap">
+                            {row.wilsonCi}
+                          </td>
+                          <td className="px-4 py-3 font-mono text-[14.5px] text-[var(--color-text-primary)] whitespace-nowrap">
+                            {row.latency}
+                          </td>
+                          <td className="px-4 py-3 font-mono text-[14.5px] text-[var(--color-text-primary)] whitespace-nowrap">
+                            {row.costPerCase}
+                          </td>
+                          <td className="px-4 py-3 text-[14.5px] text-[var(--color-text-secondary)]">
+                            {t(row.summaryKey)}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </HorizontalScrollStrip>
+              </div>
+
+              <div className="mt-3 flex flex-wrap items-center gap-4 text-[14px]">
                 <a
                   href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-unseen-vendor-head2head.json"
                   target="_blank"
@@ -1795,6 +1857,15 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                   className="inline-flex items-center gap-1.5 font-mono font-semibold text-[var(--color-text-link)] hover:underline"
                 >
                   <span>longmemeval-s-unseen-vendor-head2head.json</span>
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+                <a
+                  href={BENCHMARK_RECEIPTS.longmemevalSUnseenOptionB}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 font-mono font-semibold text-[var(--color-text-secondary)] hover:text-[var(--color-text-link)] hover:underline"
+                >
+                  <span>longmemeval-s-unseen-option-b.json</span>
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
               </div>

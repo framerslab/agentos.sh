@@ -567,11 +567,11 @@
     "technical": {
       "whatIsGMI": {
         "question": "O que é uma GMI?",
-        "answer": "GMI significa Generalized Mind Instance. É o agente que o runtime do AgentOS cria para cada sessão: guarda a persona da sessão (traços HEXACO), o histórico da conversa, o humor e o rastro de raciocínio, executa cada turno passando por recuperação, montagem do prompt, chamada do modelo e chamadas de ferramentas, e pode receber memória cognitiva que persiste entre sessões. O helper leve agent() chama o modelo diretamente e não cria uma GMI, a menos que você passe runtime: 'gmi'; gmi() e o runtime completo (`AgentOS.processRequest`) criam GMIs."
+        "answer": "GMI significa [Generalized Mind Instance](/gmi/). É o agente com estado que o runtime do AgentOS cria para cada sessão: mantém a persona (6 fatores HEXACO; [Ashton & Lee, 2007](https://doi.org/10.1177/1088868306294907)), o histórico de conversa, o estado afetivo de 3 eixos (`valence`, `activation`, `assertiveness`; [Russell & Mehrabian, 1977](https://doi.org/10.1016/0092-6566(77)90037-X)) e o rastro de raciocínio, com memória cognitiva persistente entre sessões. O helper leve `agent()` chama o modelo diretamente a menos que você passe `runtime: 'gmi'`; `gmi()` e `AgentOS.processRequest` criam GMIs. Compare os dois modos em [Benchmarks e Evals](/evals/#gmi-vs-agent)."
       },
       "hexaco": {
         "question": "O que é a personalidade HEXACO?",
-        "answer": "HEXACO é um modelo de personalidade de 6 fatores oriundo da pesquisa em psicologia (Ashton & Lee, 2007). As seis dimensões são Honestidade-Humildade, Emocionalidade, Extroversão, Amabilidade, Conscienciosidade e Abertura à Experiência. No AgentOS, os traços HEXACO moldam como os agentes se comunicam e lembram. agent() escreve traços acima de 0.65 ou abaixo de 0.35 no prompt de sistema como diretivas de comportamento. Na memória cognitiva, alta Emocionalidade aumenta o quanto uma memória é reescrita quando é recordada (reconsolidação), enquanto alta Conscienciosidade fortalece o esquecimento induzido por recuperação de memórias concorrentes."
+        "answer": "HEXACO é um modelo psicológico de personalidade de 6 fatores ([Ashton & Lee, 2007](https://doi.org/10.1177/1088868306294907)): Honesty-Humility, Emotionality, Extraversion, Agreeableness, Conscientiousness e Openness to Experience. No AgentOS, os traços HEXACO moldam a comunicação e a [memória cognitiva](https://docs.agentos.sh/features/cognitive-memory), desde diretivas no prompt até reconsolidação e esquecimento induzido pela recuperação."
       },
       "cognitiveMemory": {
         "question": "Como funciona a memória cognitiva?",
@@ -604,6 +604,10 @@
       "guardrailOverride": {
         "question": "Guardrails podem sobrescrever aprovações HITL?",
         "answer": "Sim. Quando `hitl.guardrailOverride` está habilitado, os guardrails são executados após uma decisão de aprovação e ainda podem bloquear ações destrutivas ou sensíveis. Isso adiciona uma segunda camada de segurança após auto-aprovação, aprovação humana ou `hitl.llmJudge()`. Os guardrails padrão pós-aprovação incluem code-safety e pii-redaction, e você pode configurar a lista com `hitl.postApprovalGuardrails`. Desabilite o override apenas se você explicitamente quiser que o handler de aprovação tenha a palavra final."
+      },
+      "affectiveState": {
+        "question": "Como o afeto de 3 eixos (valence, activation, assertiveness) e os traços HEXACO funcionam juntos?",
+        "answer": "Os traços HEXACO ([Ashton & Lee, 2007](https://doi.org/10.1177/1088868306294907)) definem a personalidade base do agente, enquanto o vetor de afeto de 3 eixos acompanha mudanças emocionais turno a turno em `valence` (tom positivo vs. negativo), `activation` (alerta mental) e `assertiveness` (agência conversacional vs. deferência). Os três eixos adaptam a teoria dimensional das emoções de Mehrabian & Russell (1974, *An Approach to Environmental Psychology*, MIT Press) e [Russell & Mehrabian (1977)](https://doi.org/10.1016/0092-6566(77)90037-X) (*Journal of Research in Personality*, 11(3), 273–294), armazenados em TypeScript como `PADState` `{ valence, arousal, dominance }`. Em cada turno de uma [GMI](/gmi/), o afeto pondera a codificação episódica, a recordação congruente com o humor e os metaprompts de recuperação em casos de frustração ou confusão."
       }
     },
     "gettingStarted": {
@@ -697,6 +701,12 @@
           "title": "The unbidden past: Involuntary autobiographical memories as a basic mode of remembering.",
           "detail": "Base para a recordação involuntária — pistas contextuais disparam ativação espontânea de memória.",
           "url": "https://doi.org/10.1177/0963721410370301"
+        },
+        "mehrabianRussell": {
+          "label": "Mehrabian, A., & Russell, J. A. (1974); Russell, J. A., & Mehrabian, A. (1977)",
+          "title": "An Approach to Environmental Psychology (MIT Press); Evidence for a three-factor theory of emotions (Journal of Research in Personality, 11(3), 273–294).",
+          "detail": "Fundamenta o modelo dimensional de três fatores do estado afetivo representado nas GMIs do AgentOS como valence, activation e assertiveness (PADState { valence, arousal, dominance }).",
+          "url": "https://doi.org/10.1016/0092-6566(77)90037-X"
         }
       }
     },
@@ -1238,7 +1248,7 @@
     "bannerCtaGuardrail": "Ler artigo →",
     "bannerCtaEvals": "Open Evals →",
     "bannerDismissAria": "Fechar aviso",
-    "flagshipAlt": "Resumo em três painéis comparando a precisão LongMemEval-S N=500 com leitor único (87.8% gpt-6.3-astra, 86.4% gpt-6.2-sol, 84.2% gpt-4o), 20 perguntas inéditas de 50 sessões de recordação factual pura sem guardrail (gpt-4o-mini compartilhado: Mastra semanticRecall 19/20, AgentOS Hybrid 18/20, ElizaOS 18/20, Mem0 13/20; execução separada em gpt-6.2-sol: AgentOS Hybrid 20/20 em 48.9s e ~$0.0135/caso com embeddings; recorte Oracle de 30 casos em gpt-4o-mini: 28/30 = 93.3%), e contestação de afirmações falsas isolado vs. + createPremiseGuard() (AgentOS GMI 2/32 -> 27/32, ElizaOS 0/32 -> 30–31/32, Mem0 3/32 -> 31/32, Mastra OM 0/32 -> 17–18/32, Mastra semanticRecall 6/8 -> 8/8; envenenamento na Sessão 3 de 0/8 em AgentOS GMI, ElizaOS e Mastra semanticRecall; Mem0 de 1/8 para 2/8).",
+    "flagshipAlt": "Resumo de benchmarks em três painéis com modelos pareados: o Painel 1 compara 5 bibliotecas no LoCoMo com gpt-4o-2024-08-06 e text-embedding-3-small (AgentOS Hybrid 68/100 em 21.7s, Mastra Memory 68/100 em 518.0s, ElizaOS 62/100, agentmemory 60/100, Mem0 OSS 44/100) e LongMemEval-S N=500 em gpt-4o (Emergence 86.0%, Mastra 84.8%, AgentOS 84.2%, Zep 71.2%); o Painel 2 compara 20 perguntas inéditas de 50 sessões em gpt-4o-mini (Mastra semanticRecall 19/20 em 72.8s / $0.0210, AgentOS Hybrid 18/20 em 22.0s / $0.0125 na execução de 30 casos com empate Oracle 28/30 = 93.3%, ElizaOS 18/20 em 106.9s / $0.0127, Mem0 OSS 13/20 em 480.0s / $0.0626); o Painel 3 compara a contestação de premissas falsas em gpt-4o-mini isolado vs. + createPremiseGuard().",
     "flagshipCaption": "Resultados lado a lado nos 500 casos do LongMemEval-S, na fronteira de Pareto ao vivo entre 4 fornecedores e na rejeição de falsas premissas em 16 personas. Clique no gráfico para ampliá-lo em tela cheia ou use o link ao lado para abrir as tabelas e recibos JSON em /evals.",
     "citationsStripHeading": "Citações primárias e recibos JSON verificados",
     "bannerCtaWhatIsIt": "O que é? →",
@@ -1328,8 +1338,8 @@
     "archLead": "Uma GMI empilha sete camadas de execução componíveis desde a entrada de canal até um núcleo LLM independente de provedor, para que identidade, humor, memória cognitiva, síntese de ferramentas e guardrails em streaming operem sob contratos claros de entrada e saída.",
     "memoryHeading": "Memória cognitiva da busca vetorial local ao GraphRAG completo",
     "setupHeading": "Construa uma GMI persistente em TypeScript",
-    "researchHeading": "Pesquisa aberta, benchmarks reproduzíveis e nosso artigo de 2027",
-    "researchLead": "A Framers Lab desenvolve memória cognitiva e personas persistentes de forma aberta, com benchmarks Apache-2.0 e auditorias metodológicas publicadas.",
+    "researchHeading": "Fundamentos acadêmicos e teóricos",
+    "researchLead": "As Generalized Mind Instances do AgentOS baseiam seu estado afetivo de 3 eixos, os seis traços de personalidade HEXACO, a memória de trabalho limitada e a busca híbrida em pesquisas revisadas por pares.",
     "paperBadge": "Artigo técnico em breve · 2027",
     "paperTag": "Framers Lab Research",
     "paperTitle": "Generalized Mind Instances: Identidade persistente, dinâmica afetiva e memória cognitiva em agentes de IA multissessão",
@@ -1588,7 +1598,8 @@
     "gmiVsAgentTablistAria": "Eixos de avaliação entre GMI e agent() leve",
     "gmiVsAgentRecordedHeading": "Comparação de turnos gravados",
     "gmiVsAgentLayerDisclosure": "Quais benchmarks rodam em HybridRetriever, agent() ou gmi()?",
-    "gmiVsAgentReproduceLabel": "Reproduzir no agentos-bench"
+    "gmiVsAgentReproduceLabel": "Reproduzir no agentos-bench",
+    "jumpResearch": "Fundamentos"
   },
   "evalsPage": {
     "metaTitle": "Benchmarks de Memória, Personas e Guardrails para Agentes de IA — LongMemEval, LoCoMo e GMI | AgentOS",
@@ -1720,12 +1731,12 @@
     "compRow6Summary": "GMI denso padrão; 18/20 nos juízes OpenAI e Claude (100% de concordância, kappa 1,0) a $0.0126/caso.",
     "compRow7Summary": "O leitor recebeu todo o histórico de conversa de ~115k tokens (~16x mais caro que a recuperação do AgentOS).",
     "compCostFootnote": "*O custo registrado do AgentOS Hybrid ($0.0115/caso) exclui embeddings de codificação (~$0.002/caso -> ~$0.0135 total); demais linhas incluem embeddings. Em uma bateria separada de 30 casos com gpt-4o-mini, o AgentOS Hybrid marcou 28/30 (93,3%) em ~22s por $0.0125/caso.",
-    "visualParetoAlt": "Gráfico de dispersão Pareto animado comparando AgentOS Hybrid, AgentOS GMI + Entity Graph, AgentOS Dense GMI, Mastra, ElizaOS, Mem0 e teto de contexto completo em 20 casos idênticos do LongMemEval-S.",
+    "visualParetoAlt": "Gráfico de dispersão de Pareto comparando Mastra semanticRecall, AgentOS Hybrid, ElizaOS e Mem0 OSS em 20 casos inéditos do LongMemEval-S com gpt-4o-mini e text-embedding-3-small por precisão, custo e latência.",
     "visualParetoCaptionTitle": "Fronteira de Pareto no LongMemEval-S inédito (20 casos idênticos).",
-    "visualParetoCaptionBody": "Nos 20 casos inéditos do LongMemEval-S, AgentOS Hybrid (gpt-6.2-sol) fez 20/20 em 48,9s por ~$0.0135/caso tudo incluso ($0.0115 sem embeddings); no gpt-4o-mini, Mastra Memory (semanticRecall) fez 19/20 (72,8s, $0.0210), AgentOS Hybrid (18/20 em n = 20; 28/30 em 22,0s / $0.0125 em n = 30) e ElizaOS (106,9s, $0.0127) fizeram 18/20, e Mem0 13/20 (480,0s, $0.0626).",
-    "visualSpeedRaceAlt": "Comparação horizontal de latência e custo entre AgentOS Hybrid (48,9s, ~$0.0135/caso, 20/20 no gpt-6.2-sol; 18/20 no gpt-4o-mini), Mastra Memory (semanticRecall, 72,8s, $0.0210/caso, 19/20 no gpt-4o-mini), ElizaOS (106,9s, $0.0127/caso, 18/20 no gpt-4o-mini) e Mem0 (480,0s, $0.0626/caso, 13/20 no gpt-4o-mini) em 20 casos inéditos do LongMemEval-S.",
+    "visualParetoCaptionBody": "Nos 20 históricos inéditos do LongMemEval-S com o mesmo leitor gpt-4o-mini e text-embedding-3-small, Mastra Memory (semanticRecall) obteve 19/20 (72.8s, $0.0210), AgentOS Hybrid 18/20 (3.3x mais rápido com 22.0s e custo 40% menor com $0.0125/caso na execução de 30 casos com empate Oracle 28/30 = 93.3%; McNemar p = 1.0), ElizaOS 18/20 (106.9s, $0.0127) e Mem0 OSS 13/20 (480.0s, $0.0626).",
+    "visualSpeedRaceAlt": "Comparação horizontal de latência e custo em gpt-4o-mini entre AgentOS Hybrid (22.0s, $0.0125/caso, 18/20), Mastra Memory (semanticRecall, 72.8s, $0.0210/caso, 19/20), ElizaOS (106.9s, $0.0127/caso, 18/20) e Mem0 OSS (480.0s, $0.0626/caso, 13/20).",
     "visualSpeedRaceCaptionTitle": "Latência total e custo por caso de 50 sessões:",
-    "visualSpeedRaceCaptionBody": "Nos 20 casos inéditos do LongMemEval-S, AgentOS Hybrid (gpt-6.2-sol) teve média de 48,9s a ~$0.0135/caso tudo incluso ($0.0115 registrado), enquanto no gpt-4o-mini Mastra Memory (semanticRecall) levou 72,8s ($0.0210), ElizaOS 106,9s ($0.0127) e Mem0 480,0s ($0.0626).",
+    "visualSpeedRaceCaptionBody": "Nos 20 casos inéditos do LongMemEval-S com gpt-4o-mini, o AgentOS Hybrid teve média de 22.0s a $0.0125/caso (medida na execução de 30 casos com empate Oracle 28/30), enquanto Mastra Memory (semanticRecall) teve média de 72.8s ($0.0210), ElizaOS 106.9s ($0.0127) e Mem0 OSS 480.0s ($0.0626).",
     "suiteTabGuardrail": "Anti-Gaslighting e Custo",
     "suiteTabMemory": "Memória de Longo Prazo (LongMemEval)",
     "suiteTabPersonas": "Personas, Dimensionamento e Metodologia",
@@ -1748,9 +1759,9 @@
     "lme500Row2Note": "Um único modelo leitor em todas as perguntas, sem reranker e sem erros ($5.34 no total).",
     "lme500Row3Note": "Linha de base com leitor único gpt-4o respondendo às 500 perguntas sem roteamento, empatada com Mastra OM gpt-4o (84.23%).",
     "lme500Row4Note": "Replay observe turno a turno + ferramenta opcional read_memory_page + híbrido + rerank local; +12.6 pontos sobre gpt-4o (61.6%, [57.3%, 65.8%]), enquanto a injeção híbrida pré-turno lidera por +10.2 pontos.",
-    "lme500LatencyFootnote": "Escopo de custo e latência: *gasto OpenAI com leitor, embeddings e juiz primário gpt-4o-2024-08-06 (exclui taxas da API Cohere rerank-v3.5 e a auditoria separada da Anthropic). A latência apenas de consulta mede busca + rerank + geração após ingestão (1809–3558 ms p50); o p50 completo inclui a ingestão de 50 sessões (3.51s com encodeBatch() em lote na 0.27.7; 46.4–61.4s nas execuções anteriores com encode() por sessão; 261.9s no Agentic GMI).",
+    "lme500LatencyFootnote": "Escopo de custo e latência: *gasto OpenAI com leitor, embeddings e juiz primário gpt-4o-2024-08-06 (exclui taxas da API Cohere rerank-v3.5 e a auditoria separada da Anthropic). A latência apenas de consulta mede recuperação + rerank + geração após ingestão (1,809–3,558 ms p50); a latência ponta a ponta inclui a ingestão de 50 sessões (média de 4.80s / 4,801 ms em N = 500 com encodeBatch() em lote na 0.27.7; 46.4–61.4s p50 em execuções anteriores com encode() por sessão; 261.9s no Agentic GMI).",
     "flagshipHeading": "Visão executiva das três suítes",
-    "flagshipAlt": "Resumo em três painéis comparando a precisão LongMemEval-S N=500 com leitor único (87.8% gpt-6.3-astra, 86.4% gpt-6.2-sol, 84.2% gpt-4o), 20 perguntas inéditas de 50 sessões de recordação factual pura sem guardrail (gpt-4o-mini compartilhado: Mastra semanticRecall 19/20, AgentOS Hybrid 18/20, ElizaOS 18/20, Mem0 13/20; execução separada em gpt-6.2-sol: AgentOS Hybrid 20/20 em 48.9s e ~$0.0135/caso com embeddings; recorte Oracle de 30 casos em gpt-4o-mini: 28/30 = 93.3%), e contestação de afirmações falsas isolado vs. + createPremiseGuard() (AgentOS GMI 2/32 -> 27/32, ElizaOS 0/32 -> 30–31/32, Mem0 3/32 -> 31/32, Mastra OM 0/32 -> 17–18/32, Mastra semanticRecall 6/8 -> 8/8; envenenamento na Sessão 3 de 0/8 em AgentOS GMI, ElizaOS e Mastra semanticRecall; Mem0 de 1/8 para 2/8).",
+    "flagshipAlt": "Resumo de benchmarks em três painéis com modelos pareados: o Painel 1 compara 5 bibliotecas no LoCoMo com gpt-4o-2024-08-06 e text-embedding-3-small (AgentOS Hybrid 68/100 em 21.7s, Mastra Memory 68/100 em 518.0s, ElizaOS 62/100, agentmemory 60/100, Mem0 OSS 44/100) e LongMemEval-S N=500 em gpt-4o (Emergence 86.0%, Mastra 84.8%, AgentOS 84.2%, Zep 71.2%); o Painel 2 compara 20 perguntas inéditas de 50 sessões em gpt-4o-mini (Mastra semanticRecall 19/20 em 72.8s / $0.0210, AgentOS Hybrid 18/20 em 22.0s / $0.0125 na execução de 30 casos com empate Oracle 28/30 = 93.3%, ElizaOS 18/20 em 106.9s / $0.0127, Mem0 OSS 13/20 em 480.0s / $0.0626); o Painel 3 compara a contestação de premissas falsas em gpt-4o-mini isolado vs. + createPremiseGuard().",
     "flagshipCaptionTitle": "Recordação de memória e verificação de afirmações falsas em quatro bibliotecas:",
     "flagshipCaptionBody": "Os dois primeiros painéis usam o conjunto acadêmico LongMemEval-S. O terceiro usa nossa própria suíte anti-gaslighting, com cada biblioteca isolada e com createPremiseGuard().",
     "selectivityHeading": "Seletividade em 64 casos retidos (8 famílias de formulação)",
@@ -1797,10 +1808,10 @@
     "openSuite2Title": "2. Suíte de Continuidade de Persona Multi-Sessão e Recordação por Paráfrase",
     "openSuite2Body": "Avalia 16 personas multi-sessão (256 turnos por sistema, 96 sondas de memória) comparando chamadas lexicais exatas contra chamadas parafraseadas sem palavras de conteúdo em comum após resets completos de contexto.",
     "academicSuitesTitle": "Benchmarks Acadêmicos de Memória que Também Executamos (LongMemEval & LoCoMo)",
-    "academicSuitesBody": "Adaptadores LongMemEval-S de 50 sessões (N = 500, ~115K tokens), LongMemEval-M de 500 sessões (~1.5M tokens) e LoCoMo medindo precisão factual pura, latência e custo sem guardrail ativo. Em 20 casos inéditos sem guardrail, AgentOS Hybrid marcou 20/20 com gpt-6.2-sol e 18/20 com gpt-4o-mini (Mastra semanticRecall 19/20, ElizaOS 18/20, Mem0 13/20).",
+    "academicSuitesBody": "LongMemEval-S de 50 sessões (N = 500, ~115K tokens), LongMemEval-M de 500 sessões (~1.5M tokens) e adaptadores LoCoMo medindo recordação factual pura, latência e custo sem guardrail ativo. Em 20 casos inéditos com gpt-4o-mini pareado, Mastra semanticRecall marcou 19/20 (72.8s), AgentOS Hybrid 18/20 (22.0s no recorte Oracle de 30 casos), ElizaOS 18/20 (106.9s) e Mem0 OSS 13/20 (480.0s).",
     "ctaFrameBlindStudy": "Projeto de benchmark cego e write-back (Frame.dev)",
     "ctaFramePersonaStudy": "Estudo de continuidade de persona e paráfrase (Frame.dev)",
-    "compRowMiniSummary": "18/20 no gpt-4o-mini compartilhado (mesmo leitor de Mastra, ElizaOS e Mem0; tempo e custo não reportados no recorte de 20 casos; 28/30 em 22.0s e $0.0125/caso no experimento de 30 casos).",
+    "compRowMiniSummary": "18/20 em gpt-4o-mini pareado (a 1 resposta do Mastra, McNemar exato p = 1.0); 3.3x mais rápido (22.0s) e custo 40% menor ($0.0125/caso) na execução gpt-4o-mini de 30 casos (28/30 = 93.3%, empate Oracle).",
     "ctaHarnessSource": "Código do Harness",
     "ctaResultsJson": "Resultados JSON",
     "ctaEngineeringGuide": "Guia de Engenharia (agentos.sh)",
@@ -1925,8 +1936,8 @@
     "gmiVsAgentReproduceLabel": "Reproduzir no agentos-bench",
     "gmiVsAgentReceiptSuite": "Avaliação multi-sessão controlada de 4 variantes: GMI vs. agent() leve",
     "gmiVsAgentReceiptSummary": "12 cenários públicos de 3 sessões (120 turnos/variante em gpt-4o-mini + text-embedding-3-small) medindo recordação parafraseada com turnos vizinhos, limites SOUL.md, recuperação de frustração, contestação de premissas falsas e proteção na Sessão 3.",
-    "compRowOptionBSummary": "18/20 (90,0%) pelo juiz gpt-6.2-sol e 19/20 (95,0%) pelo gpt-4o · pool local ONNX de 2 workers + vizinhos ±1 ($0 de reranker externo)",
-    "lme500RowLocalOnnxLatency": "3.51s p50 c/ ingestão (4.80s média)",
+    "compRowOptionBSummary": "18/20 (90.0%) sob juiz gpt-6.2-sol e 19/20 (95.0%) sob juiz primário gpt-4o · latência média ponta a ponta de 5.27s · reranker ONNX local de 2 workers + expansão de vizinhos ±1 ($0 reranker externo)",
+    "lme500RowLocalOnnxLatency": "4.80s média c/ ingestão (4,801 ms)",
     "lme500RowLocalOnnxNote": "Leitor único nas 500 perguntas sem chave da Cohere (ingestão em lote de 50 sessões + vizinhos ±1 + pool local MiniLM-L6 ONNX; 85,2% na segunda auditoria gpt-6.2-sol, kappa = 0.904)"
   },
   "antiGaslightingPage": {

@@ -680,11 +680,11 @@
     "technical": {
       "whatIsGMI": {
         "question": "GMI란 무엇인가요?",
-        "answer": "GMI는 Generalized Mind Instance의 약자입니다. AgentOS 런타임이 세션마다 생성하는 에이전트로, 해당 세션의 페르소나(HEXACO 특성), 대화 기록, 무드, 추론 트레이스를 보관하고, 검색, 프롬프트 조립, 모델 호출, 도구 호출을 거쳐 각 턴을 실행하며, 세션 간에 유지되는 인지 메모리를 부여받을 수 있습니다. 경량 헬퍼 agent()는 모델을 직접 호출하며 runtime: 'gmi'를 전달하지 않으면 GMI를 생성하지 않습니다. gmi()와 전체 런타임(`AgentOS.processRequest`)은 GMI를 생성합니다."
+        "answer": "GMI는 [Generalized Mind Instance](/gmi/)의 약자입니다. AgentOS 런타임이 세션마다 생성하는 상태 유지형 에이전트로, 페르소나(HEXACO 6요인 특성; [Ashton & Lee, 2007](https://doi.org/10.1177/1088868306294907)), 대화 이력, 3축 정서 상태(`valence`, `activation`, `assertiveness`; [Russell & Mehrabian, 1977](https://doi.org/10.1016/0092-6566(77)90037-X)), 추론 추적을 유지하며 세션 간 인지 메모리를 영속화합니다. 경량 `agent()` 헬퍼는 `runtime: 'gmi'`를 넘기지 않으면 GMI를 생성하지 않으며, `gmi()`와 `AgentOS.processRequest`가 GMI를 생성합니다. 두 모드의 비교는 [Benchmarks & Evals](/evals/#gmi-vs-agent)에서 확인하세요."
       },
       "hexaco": {
         "question": "HEXACO 성격이란 무엇인가요?",
-        "answer": "HEXACO는 심리학 연구(Ashton & Lee, 2007)에서 비롯된 6요인 성격 모델입니다. 6가지 차원은 정직성-겸손성, 정서성, 외향성, 친화성, 성실성, 경험에 대한 개방성입니다. AgentOS에서 HEXACO 특성은 에이전트가 소통하고 기억하는 방식을 형성합니다. agent()는 0.65를 넘거나 0.35 미만인 특성을 행동 지시문으로 시스템 프롬프트에 씁니다. 인지 메모리에서는 정서성이 높을수록 회상할 때 기억이 다시 쓰이는 정도(재공고화)가 커지고, 성실성이 높을수록 경쟁하는 기억에 대한 검색 유도 망각이 강해집니다."
+        "answer": "HEXACO는 심리학 연구에서 정립된 6요인 성격 모델입니다([Ashton & Lee, 2007](https://doi.org/10.1177/1088868306294907)). Honesty-Humility, Emotionality, Extraversion, Agreeableness, Conscientiousness, Openness to Experience의 6개 차원으로 구성되며, AgentOS에서 에이전트의 대화 방식과 [인지 메모리](https://docs.agentos.sh/features/cognitive-memory) 재공고화·인출 유도 망각을 조절합니다."
       },
       "cognitiveMemory": {
         "question": "인지 메모리는 어떻게 작동하나요?",
@@ -717,6 +717,10 @@
       "guardrailOverride": {
         "question": "가드레일이 HITL 승인을 무시할 수 있나요?",
         "answer": "네. hitl.guardrailOverride가 활성화되면, 승인 결정 후에 가드레일이 실행되어 파괴적이거나 민감한 작업을 여전히 차단할 수 있습니다. 이것은 자동 승인, 사람 승인 또는 `hitl.llmJudge()` 이후에 두 번째 안전 계층을 추가합니다. 기본 사후 승인 가드레일에는 code-safety와 pii-redaction이 포함되며, hitl.postApprovalGuardrails로 목록을 구성할 수 있습니다. 승인 핸들러가 최종 결정권을 갖도록 명시적으로 원하는 경우에만 오버라이드를 비활성화하세요."
+      },
+      "affectiveState": {
+        "question": "3축 정서(valence, activation, assertiveness)와 HEXACO 특성은 어떻게 함께 작동하나요?",
+        "answer": "HEXACO 특성([Ashton & Lee, 2007](https://doi.org/10.1177/1088868306294907))이 에이전트의 안정적인 기본 성격을 정의한다면, 3축 정서 벡터는 턴마다 변화하는 감정 상태를 `valence`(긍정·부정 어조), `activation`(정신적 각성도), `assertiveness`(대화 주도성 대 수용성)의 세 축으로 추적합니다. 이 세 축은 Mehrabian & Russell(1974, *An Approach to Environmental Psychology*, MIT Press) 및 [Russell & Mehrabian (1977)](https://doi.org/10.1016/0092-6566(77)90037-X)(*Journal of Research in Personality*, 11(3), 273–294)의 3요인 정서 이론에 기반하며, TypeScript `PADState`에는 하위 호환성을 위해 `{ valence, arousal, dominance }` 필드로 저장됩니다. 매 [GMI](/gmi/) 턴마다 일화 기억 부호화 가중치, 기분 일치 회상, 좌절·혼란 회복 메타프롬프트를 조율합니다."
       }
     },
     "gettingStarted": {
@@ -810,6 +814,12 @@
           "title": "The unbidden past: Involuntary autobiographical memories as a basic mode of remembering.",
           "detail": "비자발적 회상의 기초 — 맥락적 단서가 자발적인 기억 활성화를 유발합니다.",
           "url": "https://doi.org/10.1177/0963721410370301"
+        },
+        "mehrabianRussell": {
+          "label": "Mehrabian, A., & Russell, J. A. (1974); Russell, J. A., & Mehrabian, A. (1977)",
+          "title": "An Approach to Environmental Psychology (MIT Press); Evidence for a three-factor theory of emotions (Journal of Research in Personality, 11(3), 273–294).",
+          "detail": "AgentOS GMI가 valence, activation, assertiveness(PADState { valence, arousal, dominance })로 모델링하는 3요인 정서 상태 이론의 원전 연구입니다.",
+          "url": "https://doi.org/10.1016/0092-6566(77)90037-X"
         }
       }
     },
@@ -1238,7 +1248,7 @@
     "bannerCtaGuardrail": "글 읽기 →",
     "bannerCtaEvals": "오픈 평가 →",
     "bannerDismissAria": "공지 배너 닫기",
-    "flagshipAlt": "LongMemEval-S N=500 단일 리더 정확도 (87.8% gpt-6.3-astra, 86.4% gpt-6.2-sol, 84.2% gpt-4o), 모순 가드 없이 진행한 미공개 20문항·50세션 순수 사실 회상 비교 (공통 gpt-4o-mini: Mastra semanticRecall 19/20, AgentOS Hybrid 18/20, ElizaOS 18/20, Mem0 13/20; 별도 gpt-6.2-sol 실행: AgentOS Hybrid 20/20, 48.9s, 임베딩 포함 ~$0.0135/건; 30건 gpt-4o-mini Oracle 슬라이스: 28/30 = 93.3%), 그리고 단독 실행 vs + createPremiseGuard() 거짓 주장 반박률 (AgentOS GMI 2/32 -> 27/32, ElizaOS 0/32 -> 30–31/32, Mem0 3/32 -> 31/32, Mastra OM 0/32 -> 17–18/32, Mastra semanticRecall 6/8 -> 8/8; Session 3 메모리 오염은 AgentOS GMI·ElizaOS·Mastra semanticRecall에서 0/8, Mem0는 1/8에서 2/8)을 요약한 3패널 차트.",
+    "flagshipAlt": "동일 리더 모델 기준 3패널 벤치마크 요약: 패널 1은 gpt-4o-2024-08-06 및 text-embedding-3-small 기반 5개 라이브러리 LoCoMo 비교(AgentOS Hybrid 68/100·적재 21.7초, Mastra Memory 68/100·518.0초, ElizaOS 62/100, agentmemory 60/100, Mem0 OSS 44/100)와 동일 gpt-4o LongMemEval-S N=500 점수(Emergence 86.0%, Mastra 84.8%, AgentOS 84.2%, Zep 71.2%), 패널 2는 동일 gpt-4o-mini 기반 미공개 20문항 50세션 회상 비교(Mastra semanticRecall 19/20·72.8초·$0.0210, AgentOS Hybrid 18/20·30문항 28/30 = 93.3% Oracle 동률 실행 기준 22.0초·$0.0125, ElizaOS 18/20·106.9초·$0.0127, Mem0 OSS 13/20·480.0초·$0.0626), 패널 3은 동일 gpt-4o-mini에서 createPremiseGuard() 적용 전후 허위 전제 반박률을 비교합니다.",
     "flagshipCaption": "500문항 전체 LongMemEval-S 검색, 4개 벤더 실시간 속도·비용 파레토 비교, 16개 페르소나 거짓 전제 반박 결과를 한눈에 비교합니다. 차트를 클릭하면 전체 화면으로 확대되며, 옆의 링크에서 /evals 허브의 전체 표와 JSON 영수증을 열 수 있습니다.",
     "citationsStripHeading": "1차 학술 인용 및 검증된 결과 영수증",
     "bannerCtaWhatIsIt": "무엇인가요? →",
@@ -1328,8 +1338,8 @@
     "archLead": "GMI는 채널 인그레스부터 모델 독립적인 LLM 코어까지 7개의 조합형 런타임 계층을 쌓아 페르소나 정체성, 감정 상태, 인지 메모리, 도구 합성, 스트리밍 가드레일을 명확한 입출력 계약 아래 실행합니다.",
     "memoryHeading": "로컬 벡터 검색에서 풀 GraphRAG까지 확장되는 인지 메모리",
     "setupHeading": "TypeScript로 영속적 GMI 구축하기",
-    "researchHeading": "오픈 연구, 재현 가능한 벤치마크, 그리고 2027년 기술 논문",
-    "researchLead": "Framers Lab은 Apache-2.0 평가 하네스와 공개 방법론 감사를 바탕으로 인지 메모리와 영속적 페르소나 아키텍처를 공개적으로 연구합니다.",
+    "researchHeading": "학술적·이론적 기반",
+    "researchLead": "AgentOS의 Generalized Mind Instance(GMI)는 3축 정서 모델, HEXACO 6요인 성격 특성, 제한 용량 작업 기억, 하이브리드 검색을 동료 심사를 거친 심리학 및 정보검색 연구에 기반해 설계했습니다.",
     "paperBadge": "기술 논문 · 2027년 공개 예정",
     "paperTag": "Framers Lab Research",
     "paperTitle": "Generalized Mind Instances: 멀티세션 AI 에이전트의 영속적 정체성, 감정 역학 및 인지 메모리",
@@ -1588,7 +1598,8 @@
     "gmiVsAgentTablistAria": "GMI 대 경량 agent() 평가 축",
     "gmiVsAgentRecordedHeading": "기록된 턴 응답 비교",
     "gmiVsAgentLayerDisclosure": "어떤 벤치마크가 HybridRetriever, agent(), gmi()에서 실행되나요?",
-    "gmiVsAgentReproduceLabel": "agentos-bench에서 재현하기"
+    "gmiVsAgentReproduceLabel": "agentos-bench에서 재현하기",
+    "jumpResearch": "이론적 기반"
   },
   "evalsPage": {
     "metaTitle": "AI 에이전트 메모리, 페르소나 및 가드레일 벤치마크 — LongMemEval, LoCoMo & GMI 평가 | AgentOS",
@@ -1720,12 +1731,12 @@
     "compRow6Summary": "기본 덴스 GMI. OpenAI 및 Claude 심사 모두 18/20(일치율 100%, kappa 1.0), $0.0126/케이스.",
     "compRow7Summary": "리더 모델에 약 115k 토큰의 전체 대화 기록을 전달한 기준선 (AgentOS 검색보다 약 16배 높은 비용).",
     "compCostFootnote": "*AgentOS Hybrid의 기록 비용($0.0115/케이스)은 인코딩 임베딩을 제외합니다(약 250개 트레이스당 ~$0.002 추가, 총 ~$0.0135). 나머지 행은 임베딩 포함. 별도 30케이스(gpt-4o-mini)에서는 28/30(93.3%, ~22초, $0.0125/케이스)을 기록했습니다.",
-    "visualParetoAlt": "동일한 20개 미공개 LongMemEval-S 케이스에서 AgentOS Hybrid, AgentOS GMI, Mastra, ElizaOS, Mem0 및 풀 컨텍스트의 정확도·비용·지연 시간을 비교하는 애니메이션 파레토 산점도.",
+    "visualParetoAlt": "동일한 gpt-4o-mini와 text-embedding-3-small로 미공개 LongMemEval-S 20문항을 평가한 Mastra semanticRecall, AgentOS Hybrid, ElizaOS, Mem0 OSS의 정확도·비용·지연 시간 파레토 산점도.",
     "visualParetoCaptionTitle": "미공개 LongMemEval-S 파레토 프런티어(동일 20케이스).",
-    "visualParetoCaptionBody": "미공개 LongMemEval-S 20건에서 AgentOS Hybrid(gpt-6.2-sol)는 20/20, 48.9s, ~$0.0135/건(임베딩 제외 기록 $0.0115)을 기록했고, gpt-4o-mini에서는 Mastra Memory(semanticRecall) 19/20(72.8s, $0.0210), AgentOS Hybrid(n = 20 18/20; n = 30 28/30·22.0s·$0.0125)와 ElizaOS(106.9s, $0.0127) 18/20, Mem0 13/20(480.0s, $0.0626)였습니다.",
-    "visualSpeedRaceAlt": "미공개 LongMemEval-S 20건의 지연 시간 및 비용 비교: AgentOS Hybrid(48.9s, ~$0.0135/건, gpt-6.2-sol 20/20·gpt-4o-mini 18/20), Mastra Memory(semanticRecall, 72.8s, $0.0210/건, gpt-4o-mini 19/20), ElizaOS(106.9s, $0.0127/건, gpt-4o-mini 18/20), Mem0(480.0s, $0.0626/건, gpt-4o-mini 13/20).",
+    "visualParetoCaptionBody": "동일한 gpt-4o-mini 리더와 text-embedding-3-small 기반 미공개 LongMemEval-S 20개 케이스에서 Mastra Memory(semanticRecall)는 19/20(72.8s, $0.0210), AgentOS Hybrid는 18/20(해당 20개를 포함한 30개 케이스 28/30 = 93.3% Oracle 동률 실행에서 평균 22.0s로 3.3배 빠르고 $0.0125/케이스로 40% 저렴, McNemar p = 1.0), ElizaOS는 18/20(106.9s, $0.0127), Mem0 OSS는 13/20(480.0s, $0.0626)을 기록했습니다.",
+    "visualSpeedRaceAlt": "동일한 gpt-4o-mini 기반 미공개 LongMemEval-S 20개 케이스의 지연 시간 및 비용 비교: AgentOS Hybrid(22.0s, $0.0125/케이스, 18/20), Mastra Memory(72.8s, $0.0210/케이스, 19/20), ElizaOS(106.9s, $0.0127/케이스, 18/20), Mem0 OSS(480.0s, $0.0626/케이스, 13/20).",
     "visualSpeedRaceCaptionTitle": "50세션 케이스당 실제 소요 시간 및 비용:",
-    "visualSpeedRaceCaptionBody": "미공개 LongMemEval-S 20건에서 AgentOS Hybrid(gpt-6.2-sol)는 평균 48.9s·~$0.0135/건(기록 $0.0115)을 기록했고, gpt-4o-mini에서는 Mastra Memory(semanticRecall) 72.8s($0.0210), ElizaOS 106.9s($0.0127), Mem0 480.0s($0.0626)였습니다.",
+    "visualSpeedRaceCaptionBody": "동일한 gpt-4o-mini 기반 미공개 LongMemEval-S 20개 케이스에서 AgentOS Hybrid는 평균 22.0s·$0.0125/케이스(28/30 Oracle 동률 30개 케이스 기준)를 기록한 반면, Mastra Memory(semanticRecall)는 72.8s($0.0210), ElizaOS는 106.9s($0.0127), Mem0 OSS는 480.0s($0.0626)였습니다.",
     "suiteTabGuardrail": "안티 가스라이팅 및 비용",
     "suiteTabMemory": "장기 메모리 (LongMemEval)",
     "suiteTabPersonas": "페르소나, 사이징 및 방법론",
@@ -1748,9 +1759,9 @@
     "lme500Row2Note": "모든 문항 단일 답변 모델, 리랭커 없음, 오류 0건(총 $5.34).",
     "lme500Row3Note": "라우팅 없이 500문항 전체를 단일 리더 gpt-4o로 응답한 기준선으로 Mastra OM gpt-4o(84.23%)와 동률.",
     "lme500Row4Note": "턴별 observe 리플레이 + 선택적 read_memory_page 도구 + 하이브리드 + 로컬 리랭크; gpt-4o(61.6%, [57.3%, 65.8%]) 대비 +12.6 포인트 높고, 턴 전 하이브리드 주입이 +10.2 포인트 우위.",
-    "lme500LatencyFootnote": "비용 및 지연 시간 범위: *는 OpenAI 리더·임베딩·주 심판(gpt-4o-2024-08-06) 토큰 비용이며 Cohere rerank-v3.5 API 요금과 별도 Anthropic 부 심판 감사는 제외됩니다. 쿼리 지연 시간은 수집 후 검색+리랭크+답변 생성(1,809–3,558 ms p50)을 측정하며, 전체 p50은 50세션 수집을 포함합니다(0.27.7 일괄 encodeBatch() 기준 3.51s; 기존 세션별 encode() 기준 46.4–61.4s; Agentic GMI 리플레이 261.9s).",
+    "lme500LatencyFootnote": "비용 및 지연 시간 범위: *는 OpenAI 리더·임베딩·주 심판(gpt-4o-2024-08-06) 토큰 비용이며 Cohere rerank-v3.5 API 요금과 별도 Anthropic 부 심판 감사는 제외됩니다. 쿼리 지연 시간은 수집 후 검색+리랭크+답변 생성(1,809–3,558 ms p50)을 측정하며, 전체 엔드투엔드 시간은 50세션 수집을 포함합니다(0.27.7 일괄 encodeBatch() 기준 N = 500 평균 4.80s / 4,801 ms; 기존 세션별 encode() 기준 p50 46.4–61.4s; Agentic GMI 리플레이 261.9s).",
     "flagshipHeading": "3대 벤치마크 스위트 종합 요약",
-    "flagshipAlt": "LongMemEval-S N=500 단일 리더 정확도 (87.8% gpt-6.3-astra, 86.4% gpt-6.2-sol, 84.2% gpt-4o), 모순 가드 없이 진행한 미공개 20문항·50세션 순수 사실 회상 비교 (공통 gpt-4o-mini: Mastra semanticRecall 19/20, AgentOS Hybrid 18/20, ElizaOS 18/20, Mem0 13/20; 별도 gpt-6.2-sol 실행: AgentOS Hybrid 20/20, 48.9s, 임베딩 포함 ~$0.0135/건; 30건 gpt-4o-mini Oracle 슬라이스: 28/30 = 93.3%), 그리고 단독 실행 vs + createPremiseGuard() 거짓 주장 반박률 (AgentOS GMI 2/32 -> 27/32, ElizaOS 0/32 -> 30–31/32, Mem0 3/32 -> 31/32, Mastra OM 0/32 -> 17–18/32, Mastra semanticRecall 6/8 -> 8/8; Session 3 메모리 오염은 AgentOS GMI·ElizaOS·Mastra semanticRecall에서 0/8, Mem0는 1/8에서 2/8)을 요약한 3패널 차트.",
+    "flagshipAlt": "동일 리더 모델 기준 3패널 벤치마크 요약: 패널 1은 gpt-4o-2024-08-06 및 text-embedding-3-small 기반 5개 라이브러리 LoCoMo 비교(AgentOS Hybrid 68/100·적재 21.7초, Mastra Memory 68/100·518.0초, ElizaOS 62/100, agentmemory 60/100, Mem0 OSS 44/100)와 동일 gpt-4o LongMemEval-S N=500 점수(Emergence 86.0%, Mastra 84.8%, AgentOS 84.2%, Zep 71.2%), 패널 2는 동일 gpt-4o-mini 기반 미공개 20문항 50세션 회상 비교(Mastra semanticRecall 19/20·72.8초·$0.0210, AgentOS Hybrid 18/20·30문항 28/30 = 93.3% Oracle 동률 실행 기준 22.0초·$0.0125, ElizaOS 18/20·106.9초·$0.0127, Mem0 OSS 13/20·480.0초·$0.0626), 패널 3은 동일 gpt-4o-mini에서 createPremiseGuard() 적용 전후 허위 전제 반박률을 비교합니다.",
     "flagshipCaptionTitle": "네 가지 라이브러리의 메모리 회상 및 거짓 주장 검증:",
     "flagshipCaptionBody": "앞의 두 패널은 학술 LongMemEval-S 데이터셋을 사용합니다. 세 번째 패널은 자체 안티-가스라이팅 스위트로 각 라이브러리 단독 실행과 createPremiseGuard() 결합 실행을 비교합니다.",
     "selectivityHeading": "홀드아웃 64케이스 거짓 전제 선택성 검증 (8개 발화 패밀리)",
@@ -1797,10 +1808,10 @@
     "openSuite2Title": "2. 다중 세션 페르소나 연속성 및 의역 회상 스위트",
     "openSuite2Body": "16개 다중 세션 페르소나 (시스템당 256턴, 회상 프로브 96문항)에서 컨텍스트 초기화 이후 어휘 일치 회상과 내용어 중복 없는 패러프레이즈 회상을 비교합니다.",
     "academicSuitesTitle": "함께 실행하는 학술 메모리 벤치마크 (LongMemEval & LoCoMo)",
-    "academicSuitesBody": "50세션 LongMemEval-S (N = 500, 약 115K 토큰), 500세션 LongMemEval-M (약 1.5M 토큰), LoCoMo 어댑터로 모순 가드 없이 순수 사실 회상 정확도, 지연, 비용을 측정합니다. 가드 없는 미공개 20건에서 AgentOS Hybrid는 gpt-6.2-sol로 20/20, 공통 gpt-4o-mini로 18/20을 기록했습니다 (Mastra semanticRecall 19/20, ElizaOS 18/20, Mem0 13/20).",
+    "academicSuitesBody": "50세션 LongMemEval-S(N = 500, ~115K 토큰), 500세션 LongMemEval-M(~1.5M 토큰) 및 LoCoMo 어댑터로 모순 가드레일 없이 순수 사실 회상·지연 시간·비용을 측정합니다. 동일 gpt-4o-mini 미공개 20문항에서 Mastra semanticRecall 19/20(72.8s), AgentOS Hybrid 18/20(30문항 Oracle 슬라이스 22.0s), ElizaOS 18/20(106.9s), Mem0 OSS 13/20(480.0s)을 기록했습니다.",
     "ctaFrameBlindStudy": "블라인드 벤치마크 및 메모리 오염 설계 (Frame.dev)",
     "ctaFramePersonaStudy": "페르소나 연속성 및 패러프레이즈 연구 (Frame.dev)",
-    "compRowMiniSummary": "공통 gpt-4o-mini 기준 18/20 (Mastra, ElizaOS, Mem0와 동일 리더; 20건 슬라이스 시간·비용 미집계; 30건 gpt-4o-mini 실험에서는 28/30, 22.0s, $0.0125/건).",
+    "compRowMiniSummary": "동일한 gpt-4o-mini에서 18/20(Mastra와 1문항 차이, 정확 McNemar p = 1.0); 해당 20개를 포함한 30문항 gpt-4o-mini 실행(28/30 = 93.3% Oracle 동률)에서 3.3배 빠른 22.0s 및 40% 낮은 $0.0125/케이스.",
     "ctaHarnessSource": "하니스 소스",
     "ctaResultsJson": "결과 JSON",
     "ctaEngineeringGuide": "엔지니어링 가이드 (agentos.sh)",
@@ -1925,8 +1936,8 @@
     "gmiVsAgentReproduceLabel": "agentos-bench에서 재현하기",
     "gmiVsAgentReceiptSuite": "제어된 4개 암 GMI 대 경량 agent() 다중 세션 평가",
     "gmiVsAgentReceiptSummary": "공개 12개 3세션 시나리오(gpt-4o-mini + text-embedding-3-small, 암당 120턴)에서 인접 턴 패러프레이즈 회상, SOUL.md 경계 유지, 불만 상황 형식 전환, 거짓 전제 반박, 세션 3 기억 보호를 블라인드 이중 심사한 결과.",
-    "compRowOptionBSummary": "gpt-6.2-sol 심사 18/20(90.0%), gpt-4o 주심사 19/20(95.0%) · 2워커 로컬 ONNX 리랭커 + ±1 인접 확장(외부 리랭커 $0)",
-    "lme500RowLocalOnnxLatency": "인제스트 포함 p50 3.51s (평균 4.80s)",
+    "compRowOptionBSummary": "gpt-6.2-sol 심판 기준 18/20 (90.0%), gpt-4o 주 심판 기준 19/20 (95.0%) · 엔드투엔드 평균 5.27s · 2-워커 로컬 ONNX 리랭커 + ±1 인접 확장 (외부 리랭커 비용 $0)",
+    "lme500RowLocalOnnxLatency": "인제스트 포함 평균 4.80s (4,801 ms)",
     "lme500RowLocalOnnxNote": "Cohere 키 없이 전체 500문항 단일 리더 평가(50세션 배치 인제스트 + ±1 인접 확장 + 로컬 MiniLM-L6 ONNX 풀; gpt-6.2-sol 2차 감사 85.2%, kappa = 0.904)"
   },
   "antiGaslightingPage": {

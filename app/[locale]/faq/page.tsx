@@ -15,6 +15,8 @@ const CITATION_URLS: Record<string, string> = {
   '(Ebbinghaus, 1885)': 'https://psychclassics.yorku.ca/Ebbinghaus/index.htm',
   '(Baddeley, 2000)': 'https://doi.org/10.1016/S1364-6613(00)01538-2',
   '(Ashton & Lee, 2007)': 'https://doi.org/10.1177/1088868306294907',
+  '(Mehrabian & Russell, 1974)': 'https://doi.org/10.1016/0092-6566(77)90037-X',
+  '(Russell & Mehrabian, 1977)': 'https://doi.org/10.1016/0092-6566(77)90037-X',
   '(Blondel et al., 2008)': 'https://doi.org/10.1088/1742-5468/2008/10/P10008',
   '(Malkov & Yashunin, 2018)': 'https://doi.org/10.1109/TPAMI.2018.2889473',
   '(Nader et al., 2000)': 'https://doi.org/10.1038/35021052',
@@ -76,6 +78,14 @@ function FAQJsonLd({ t }: { t: (key: string) => string }) {
     {
       q: t('technical.cognitiveMemory.question'),
       a: t('technical.cognitiveMemory.answer'),
+    },
+    {
+      q: t('technical.hexaco.question'),
+      a: t('technical.hexaco.answer'),
+    },
+    {
+      q: t('technical.affectiveState.question'),
+      a: t('technical.affectiveState.answer'),
     },
     {
       q: t('gettingStarted.install.question'),
@@ -193,6 +203,7 @@ export default async function FAQPage({ params: { locale } }: Props) {
     'ebbinghaus',
     'baddeley',
     'hexaco',
+    'mehrabianRussell',
     'louvain',
     'hnsw',
     'reconsolidation',
@@ -287,6 +298,9 @@ export default async function FAQPage({ params: { locale } }: Props) {
             </FAQItem>
             <FAQItem question={t('technical.hexaco.question')}>
               <FaqMarkdown locale={locale} text={t('technical.hexaco.answer')} citationUrls={CITATION_URLS} />
+            </FAQItem>
+            <FAQItem question={t('technical.affectiveState.question')}>
+              <FaqMarkdown locale={locale} text={t('technical.affectiveState.answer')} citationUrls={CITATION_URLS} />
             </FAQItem>
             <FAQItem question={t('technical.cognitiveMemory.question')}>
               <FaqMarkdown locale={locale} text={t('technical.cognitiveMemory.answer')} citationUrls={CITATION_URLS} />
@@ -383,7 +397,7 @@ console.log(reply.text);`}
           </FAQSection>
 
           {/* Academic References */}
-          <section className="space-y-4">
+          <section id="references" className="space-y-4 scroll-mt-24">
             <div>
               <h2 className="text-[22px] sm:text-[26px] font-semibold tracking-tight text-[var(--color-text-primary)]">
                 {t('references.title')}

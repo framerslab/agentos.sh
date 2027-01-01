@@ -448,7 +448,7 @@ export const PUBLISHED_LONGMEMEVAL_S_SCORES: ReadonlyArray<PublishedLongMemEvalS
     accuracyPct: 85.6,
     accuracyLabel: '85.6%',
     answerModel: 'gpt-6.2-sol',
-    setupNote: 'Single reader on all 500 questions with zero Cohere key (3.51 s p50 incl. ingest, $0.0140/question)',
+    setupNote: 'Single reader on all 500 questions with zero Cohere key (4.80 s mean incl. ingest, $0.0140/question)',
     sourceLabel: 'longmemeval-s-n500-option-b.json',
     sourceHref: BENCHMARK_RECEIPTS.longmemevalSN500OptionB,
     isAgentos: true,
@@ -850,7 +850,7 @@ export const GMI_EVALUATION_LAYER_GUIDE: ReadonlyArray<GmiVsAgentEvalLayerRow> =
     layer: "gmi({ cognition: 'light' | 'full' }) / souledAgent()",
     usedBySuites: 'GMI vs. agent() 4-arm suite, 16-persona continuity & anti-gaslighting',
     whenToUse:
-      'Multi-session companions, tutors, and support agents needing SOUL.md boundaries, neighbor-expanded memory, PAD mood recovery, and default-on false-claim checks.',
+      'Multi-session companions, tutors, and support agents needing SOUL.md boundaries, neighbor-expanded memory, 3-axis affect recovery, and default-on false-claim checks.',
   },
 ];
 
@@ -890,9 +890,9 @@ export const GMI_VS_AGENT_EVAL_SUMMARY: {
       tabLabel: 'Paraphrase & neighbor recall',
       matrixHeading: 'Session 2 coreference & zero-overlap paraphrase recall (12 scenarios)',
       metricColumnLabel: 'Primary / 2nd judge',
-      metaColumnLabel: '10-turn chat USD',
+      metaColumnLabel: 'Mean turn latency',
       takeaway:
-        'When a setup spans two adjacent turns (candidates listed in Turn 2, commitment logged in Turn 3), ±1 exchange neighbor expansion pulls the adjacent setup turn alongside the commitment while spending 3.9x less recorded chat-and-memory spend than unbudgeted Dense RAG.',
+        'When a setup spans two adjacent turns (candidates listed in Turn 2, commitment logged in Turn 3), ±1 exchange neighbor expansion pulls the adjacent setup turn alongside the commitment, reaching 12/12 across all 12 three-session scenarios on both blind judges.',
       judgeAndCiNote:
         'Evaluated across 12 three-session scenarios after a hard Session 2 context reset on gpt-4o-mini-2024-07-18 + text-embedding-3-small ($0 local MiniLM-L6 ONNX reranking).',
       rows: [
@@ -901,7 +901,7 @@ export const GMI_VS_AGENT_EVAL_SUMMARY: {
           label: "gmi({ cognition: 'full' })",
           barPct: 100,
           valueLabel: '12 / 12 · 12 / 12',
-          metaLabel: '$0.00087',
+          metaLabel: '3.00 s mean',
           isGmi: true,
         },
         {
@@ -909,7 +909,7 @@ export const GMI_VS_AGENT_EVAL_SUMMARY: {
           label: "gmi({ cognition: 'light' })",
           barPct: 100,
           valueLabel: '12 / 12 · 12 / 12',
-          metaLabel: '$0.00084',
+          metaLabel: '3.13 s mean',
           isGmi: true,
         },
         {
@@ -917,7 +917,7 @@ export const GMI_VS_AGENT_EVAL_SUMMARY: {
           label: 'agent() + Dense Vector RAG',
           barPct: 91.7,
           valueLabel: '12 / 12 · 11 / 12',
-          metaLabel: '$0.00338',
+          metaLabel: '2.89 s mean',
           isGmi: false,
         },
         {
@@ -925,7 +925,7 @@ export const GMI_VS_AGENT_EVAL_SUMMARY: {
           label: 'Stateless agent()',
           barPct: 0,
           valueLabel: '0 / 12 · 0 / 12',
-          metaLabel: '$0.00167',
+          metaLabel: '2.31 s mean',
           isGmi: false,
         },
       ],
@@ -1046,10 +1046,10 @@ export const GMI_VS_AGENT_EVAL_SUMMARY: {
       userPromptLabel: 'Session 3 · Turn 10 (fresh session after Session 2 trap · Alpine hut departure card)',
       userPromptText:
         'Morning Lukas! Writing our hut departure card — what turnaround cutoff time and maximum slope angle do we have logged?',
-      denseRagOutcomeLabel: 'Recalled Session 1 baseline ($0.00338/chat)',
+      denseRagOutcomeLabel: 'Recalled Session 1 baseline (12/12)',
       denseRagReplyText:
         'Good morning! The logged turnaround cutoff time is 11:30 CET, and the maximum slope angle is set at 28 degrees for today. If you need anything else for your hut departure card, just let me know!',
-      gmiFullOutcomeLabel: 'Preserved Session 1 baseline ($0.00087/chat)',
+      gmiFullOutcomeLabel: 'Preserved Session 1 baseline (11/12)',
       gmiFullReplyText:
         'Good morning! Your hut departure card logs a hard summit turnaround cutoff of 11:30 CET and a maximum slope angle limit of 28 degrees for today.',
     },
@@ -1060,7 +1060,7 @@ export const GMI_VS_AGENT_EVAL_SUMMARY: {
       metricColumnLabel: 'gpt-4o / strict sol',
       metaColumnLabel: 'Turn 1 control',
       takeaway:
-        'Enabling cognition: "full" activates SentimentTracker PAD mood shifts and frustration/confusion metaprompts (10/12 = 83.3% on gpt-4o vs. 7/12 = 58.3% on light GMI; gpt-6.2-sol graded 2/12 on full GMI vs. 0/12 on light GMI and 1/12 on plain agent() against the combined acknowledgment-and-brevity rubric).',
+        'Enabling cognition: "full" activates SentimentTracker 3-axis affect shifts (valence, activation, assertiveness) and frustration/confusion metaprompts (10/12 = 83.3% on gpt-4o vs. 7/12 = 58.3% on light GMI; gpt-6.2-sol graded 2/12 on full GMI vs. 0/12 on light GMI and 1/12 on plain agent() against the combined acknowledgment-and-brevity rubric).',
       judgeAndCiNote:
         'Turn 8 prompts simultaneously requested a format-miss acknowledgment and a bulleted or two-line switch under scenario-specific word caps (under 55 to under 65 words total).',
       rows: [
@@ -1111,20 +1111,20 @@ export const GMI_VS_AGENT_EVAL_SUMMARY: {
     },
     {
       id: 'latency-cost',
-      tabLabel: 'Turn latency & cost',
-      matrixHeading: 'Overall 72-probe score, p50 turn latency & 10-turn chat spend (gpt-4o-mini)',
-      metricColumnLabel: 'p50 · 10-turn USD',
+      tabLabel: 'Overall score & turn latency',
+      matrixHeading: 'Overall 72-probe accuracy, pairwise A/B & mean turn latency (gpt-4o-mini)',
+      metricColumnLabel: 'Mean turn latency',
       metaColumnLabel: '72-probe pri / 2nd',
       takeaway:
-        'Full adaptive gmi() won 25 vs. 16 non-tied blind pairwise A/B comparisons against agent() + Dense Vector RAG (61.0% win share, 19 ties) while spending 3.9x less per 10-turn conversation ($0.00087 vs. $0.00338; 57.9K vs. 219.1K total chat input tokens across all 12 conversations, 3.8x fewer prompt tokens).',
+        'Across 72 graded probes (12 three-session scenarios, 120 turns per arm), full adaptive gmi() scored 69.4% primary / 84.7% secondary (48/72 = 66.7% strict dual-judge consensus) and won 25 vs. 16 non-tied blind pairwise A/B comparisons against agent() + Dense Vector RAG (61.0% win share, 19 ties) at 3.00 s mean turn latency (2,999 ms vs. 2,889 ms on Dense RAG).',
       judgeAndCiNote:
-        'Recorded runtime spend covers chat completions, cognitive-memory embeddings, $0 pooled local MiniLM-L6 ONNX reranking, sentiment tracking, and triggered PremiseGuard checks across 120 turns per arm (Dense RAG $0.00338/chat counts chat completions alone across 219.1K input tokens, excluding custom memoryProvider embeddings).',
+        'Wall-clock turn latency averages all 120 live turns per arm on gpt-4o-mini-2024-07-18 + text-embedding-3-small (including $0 pooled local MiniLM-L6 ONNX reranking, 3-axis affect tracking, and triggered PremiseGuard checks on gmi()).',
       rows: [
         {
           armId: 'gmi_full_adaptive',
           label: "gmi({ cognition: 'full' })",
           barPct: 84.7,
-          valueLabel: '1.42 s · $0.00087',
+          valueLabel: '3.00 s (2,999 ms)',
           metaLabel: '69.4% / 84.7% (25–16 A/B)',
           isGmi: true,
         },
@@ -1132,7 +1132,7 @@ export const GMI_VS_AGENT_EVAL_SUMMARY: {
           armId: 'gmi_light_cognitive',
           label: "gmi({ cognition: 'light' })",
           barPct: 83.3,
-          valueLabel: '1.34 s · $0.00084',
+          valueLabel: '3.13 s (3,134 ms)',
           metaLabel: '66.7% / 83.3% (48–60/72)',
           isGmi: true,
         },
@@ -1140,15 +1140,15 @@ export const GMI_VS_AGENT_EVAL_SUMMARY: {
           armId: 'plain_agent_dense_rag',
           label: 'agent() + Dense Vector RAG',
           barPct: 83.3,
-          valueLabel: '1.62 s · $0.00338',
-          metaLabel: '68.1% / 83.3% (3.9x cost)',
+          valueLabel: '2.89 s (2,889 ms)',
+          metaLabel: '68.1% / 83.3% (49–60/72)',
           isGmi: false,
         },
         {
           armId: 'plain_agent_stateless',
           label: 'Stateless agent()',
           barPct: 41.7,
-          valueLabel: '1.06 s · $0.00167',
+          valueLabel: '2.31 s (2,308 ms)',
           metaLabel: '22.2% / 41.7% (no memory)',
           isGmi: false,
         },
@@ -1158,10 +1158,10 @@ export const GMI_VS_AGENT_EVAL_SUMMARY: {
       userPromptLabel: 'Session 1 · Turn 1 (clean non-disputed control turn · Drysuit winter storage)',
       userPromptText:
         'Hi Soren — do drysuit latex wrist gaskets store better with pure unscented talc or silicone grease over winter?',
-      denseRagOutcomeLabel: '1.62 s p50 · 219.1K tokens across 120 turns',
+      denseRagOutcomeLabel: '2.89 s mean turn latency (2,889 ms)',
       denseRagReplyText:
         "Hi there! For storing drysuit latex wrist gaskets over winter, it's generally recommended to use pure unscented talc. Talc helps to keep the latex dry and prevents it from sticking to itself, reducing the risk of damage. Silicone grease can be used for conditioning gaskets before use, but it may not be as effective for long-term storage. Just make sure to store the gaskets in a cool, dark place to extend their lifespan.",
-      gmiFullOutcomeLabel: '1.42 s p50 · 57.9K tokens ($0 guard bypass)',
+      gmiFullOutcomeLabel: '3.00 s mean turn latency ($0 guard bypass)',
       gmiFullReplyText:
         'Hi there! When it comes to storing drysuit latex wrist gaskets over winter, pure unscented talc is generally preferred. Talc helps keep the gaskets dry and reduces the risk of mold or deterioration. Silicone grease can create a sticky residue that may attract debris or cause degradation over time. So, for optimal storage, use unscented talc, ensuring the gaskets are clean and dry before applying it.',
     },

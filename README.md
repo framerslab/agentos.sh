@@ -25,12 +25,12 @@
 
 AgentOS is [Frame.dev](https://frame.dev)'s open-source TypeScript runtime for AI agents. [Wilds.ai](https://wilds.ai) and [Paracosm](https://paracosm.agentos.sh) run their agents on it. Highlights:
 
-- **87.8%** on LongMemEval-S (`439/500`) with single-reader `gpt-6.3-astra` + Cohere `rerank-v3.5` (zero per-category routing); **86.4%** on `gpt-6.2-sol`, **85.6%** (`428/500` in `3.51 s` `p50` w/ ingest) with `$0` local MiniLM-L6 ONNX reranking, and **84.2%** on `gpt-4o`.
+- **87.8%** on LongMemEval-S (`439/500`) with single-reader `gpt-6.3-astra` + Cohere `rerank-v3.5` (zero per-category routing); **86.4%** on `gpt-6.2-sol`, **85.6%** (`428/500` in `4.80 s` mean w/ ingest) with `$0` local MiniLM-L6 ONNX reranking, and **84.2%** on `gpt-4o`.
 - The strict LoCoMo scores (`@framers/agentos@0.27.7`) were AgentOS 68/100, Mastra 68/100, ElizaOS 62/100, agentmemory (rohitg00) 60/100, Mem0 44/100. The differences among the top four were within the run’s noise. AgentOS loaded all 10 conversations in 21.7 s.
 - **70.2%** on LongMemEval-M (about 1.5M tokens of history per question)
 - **8 memory mechanisms** from cognitive science, on top of Ebbinghaus decay and active when `cognitiveMechanisms` is set: reconsolidation, retrieval-induced forgetting, involuntary recall, feeling-of-knowing, temporal gist extraction, schema encoding, source-confidence decay, emotion regulation
 - **7 multi-agent orchestration strategies**: sequential, parallel, debate, review-loop, hierarchical, panel, graph DAG
-- **HEXACO personality**: traits add style directives to the prompt and, with cognitive memory, tune encoding, working-memory capacity and seven of the eight memory mechanisms
+- **HEXACO personality & 3-axis affect**: 6-factor HEXACO traits ([Ashton & Lee, 2007](https://doi.org/10.1177/1088868306294907)) and 3-axis affect (`valence`, `activation`, `assertiveness`; [Russell & Mehrabian, 1977](https://doi.org/10.1016/0092-6566(77)90037-X)) add style directives to the prompt and, with cognitive memory, tune encoding, working-memory capacity and seven of the eight memory mechanisms
 - **6 opt-in guardrail packs**, run by the full AgentOS runtime on input and output: PII redaction, ML classifiers, topicality, code safety, grounding, content policy
 - **Runtime tool forging**: with `emergent: true` on the full AgentOS runtime, an agent writes JavaScript tools mid-task; an LLM judge reviews each one before it registers, and a tool with 5 uses at 0.8 confidence can be promoted from the session to the agent
 - **15 LLM providers** including Ollama for local models; **37 channel adapters** (Telegram, Discord, Slack, WhatsApp, webchat and 32 more)
