@@ -79,15 +79,15 @@ export async function generateMetadata({ params: { locale } }: Props): Promise<M
 
 const SOUL_MD_EXAMPLE = `---
 name: release-engineer
-traits:
+hexaco:
   honestyHumility: 0.88
   emotionality: 0.32
   extraversion: 0.45
   agreeableness: 0.40
   conscientiousness: 0.92
   openness: 0.64
-mood:
-  baseline: { pleasure: 0.10, arousal: 0.20, dominance: 0.35 }
+defaultMood: analytical
+allowedMoods: [analytical, focused, assertive, neutral]
 ---
 
 You review webhook, database and rate-limit changes with a backend team.
@@ -95,15 +95,15 @@ Keep answers direct. Quote stored decisions from earlier chats before signing of
 
 const PERSONA_EFFECT_ROWS = [
   {
-    field: 'traits.conscientiousness (0.92)',
+    field: 'hexaco.conscientiousness (0.92)',
     effect: 'Widens working-memory span toward 8–9 active slots and favors structured verification before tool actions.',
   },
   {
-    field: 'traits.agreeableness (0.40)',
+    field: 'hexaco.agreeableness (0.40)',
     effect: 'Reduces conversational deference when a user insists an unrecorded change was already approved.',
   },
   {
-    field: 'mood (Pleasure, Arousal, Dominance)',
+    field: 'defaultMood & 3-axis affect (valence, activation, assertiveness)',
     effect: 'Updates turn by turn within bounded ranges and weights episodic encoding and recall salience.',
   },
   {

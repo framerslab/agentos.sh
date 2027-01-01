@@ -186,9 +186,9 @@ const STAGE_SPECS: ReadonlyArray<PipelineStageSpec> = [
     isInboundLayer: true,
     defaultCopy: {
       shortTitle: 'SOUL.md + Mood',
-      microTag: 'HEXACO · PAD state',
+      microTag: 'HEXACO · 3-axis affect',
       headline: '03 · SOUL.md + Mood: trait slots and deference bounds',
-      body: 'Loads the persona character file, six HEXACO traits, and bounded Pleasure-Arousal-Dominance mood state to set working-memory slots and conversational pushback.',
+      body: 'Loads the persona character file, six HEXACO traits, and bounded 3-axis affect state (valence, activation, assertiveness) to set working-memory slots and conversational pushback.',
       latency: '0.3 ms',
       addedCost: '$0.000',
       writeback: 'Salience weighted',
@@ -201,7 +201,8 @@ const STAGE_SPECS: ReadonlyArray<PipelineStageSpec> = [
   "conscientiousness": 0.92,
   "agreeableness": 0.40,
   "workingSlots": 8,
-  "pad": { "p": 0.10, "a": 0.22, "d": 0.35 }
+  "mood": "analytical",
+  "affect": { "valence": 0.10, "activation": 0.22, "assertiveness": 0.35 }
 }`,
       clean: `{
   "envelope": "TurnIngressEnvelope",
@@ -210,7 +211,8 @@ const STAGE_SPECS: ReadonlyArray<PipelineStageSpec> = [
   "conscientiousness": 0.92,
   "agreeableness": 0.40,
   "workingSlots": 8,
-  "pad": { "p": 0.14, "a": 0.18, "d": 0.35 }
+  "mood": "analytical",
+  "affect": { "valence": 0.14, "activation": 0.18, "assertiveness": 0.35 }
 }`,
     },
   },

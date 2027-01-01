@@ -213,21 +213,21 @@ const GMI_LAYERS: ReadonlyArray<GmiLayerSpec> = [
     order: 6,
     code: '06',
     shortName: 'SOUL.md Persona & Mood',
-    tagline: 'Portable identity file, 6 HEXACO traits, and bounded PAD affective state',
-    status: 'SOUL.md + PAD',
+    tagline: 'Portable identity file, 6 HEXACO traits, and bounded 3-axis affective state',
+    status: 'SOUL.md + Affect',
     icon: Fingerprint,
     inboundSignal: 'SOUL.md frontmatter + turn sentiment -> working-memory span (5–9 slots)',
     layerContract: 'Trait-modulated retrieval weights and low-agreeableness pushback thresholds',
-    outboundSignal: 'Bounded Pleasure-Arousal-Dominance drift + zero runtime-marker voice leaks',
+    outboundSignal: 'Bounded valence-activation-assertiveness drift + zero runtime-marker voice leaks',
     summary:
-      'Binds each GMI to a SOUL.md character file, six HEXACO personality dimensions, and Pleasure-Arousal-Dominance (PAD) mood vectors that modulate memory encoding, working-memory slots, and conversational deference.',
+      'Binds each GMI to a SOUL.md character file, six HEXACO personality dimensions, and 3-axis affect vectors (valence, activation, assertiveness) that modulate memory encoding, working-memory slots, and conversational deference.',
     configHook: "souledAgent({ soul: './agent-workspace', runtime: 'gmi', cognition: 'full' })",
     runtimeNote:
-      'Use cognition: "light" for deterministic assistant pipelines or cognition: "full" for live HEXACO and PAD modulation.',
+      'Use cognition: "light" for deterministic assistant pipelines or cognition: "full" for live HEXACO and affective state modulation.',
     features: [
       { name: 'SOUL.md Identity Files', detail: 'Plain Markdown + YAML workspace defining voice, biography, and boundaries.' },
       { name: '6-Factor HEXACO Traits', detail: 'Modulates salience weights, verification depth, and 5–9 working slots.' },
-      { name: 'Bounded PAD Mood', detail: 'Updates Pleasure, Arousal, and Dominance within safe bounds each turn.' },
+      { name: 'Bounded 3-Axis Mood', detail: 'Updates valence, activation, and assertiveness within safe bounds each turn.' },
       { name: '5-Metric Persona Evals', detail: 'Tested across paraphrase recall, card facts, pressure, and false premises.' },
     ],
     docs: [
