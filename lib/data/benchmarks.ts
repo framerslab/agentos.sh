@@ -836,9 +836,9 @@ export interface GmiVsAgentEvalLayerRow {
 export const GMI_EVALUATION_LAYER_GUIDE: ReadonlyArray<GmiVsAgentEvalLayerRow> = [
   {
     layer: 'CognitiveMemoryManager + HybridRetriever',
-    usedBySuites: 'LongMemEval-S & M (encode()), LoCoMo (encodeBatch())',
+    usedBySuites: 'LoCoMo & 0.27.7 LongMemEval-S (encodeBatch()), earlier LongMemEval-S/M (encode())',
     whenToUse:
-      'Per-session encoding (encode()) or bulk transcript imports (encodeBatch()) with BM25 + vector RRF recall, pooled local ONNX reranking, and relative-date headers.',
+      'Exchange chunking (chunkConversationExchanges()), date headers (resolveRelativeDates()), and batched persistence (encodeBatch(), >= 0.27.1) or per-session encoding (encode()) with BM25 + vector RRF recall and pooled local ONNX reranking.',
   },
   {
     layer: 'agent() + memoryProvider / createPremiseGuard()',
@@ -892,7 +892,7 @@ export const GMI_VS_AGENT_EVAL_SUMMARY: {
       metricColumnLabel: 'Primary / 2nd judge',
       metaColumnLabel: '10-turn chat USD',
       takeaway:
-        'When a user commits to "the second option" in Turn 3 after listing candidates in Turn 2, ±1 exchange neighbor expansion pulls the adjacent setup turn alongside the commitment while spending 3.9x less than unbudgeted Dense RAG.',
+        'When a setup spans two adjacent turns (candidates listed in Turn 2, commitment logged in Turn 3), ±1 exchange neighbor expansion pulls the adjacent setup turn alongside the commitment while spending 3.9x less recorded chat-and-memory spend than unbudgeted Dense RAG.',
       judgeAndCiNote:
         'Evaluated across 12 three-session scenarios after a hard Session 2 context reset on gpt-4o-mini-2024-07-18 + text-embedding-3-small ($0 local MiniLM-L6 ONNX reranking).',
       rows: [
@@ -930,7 +930,7 @@ export const GMI_VS_AGENT_EVAL_SUMMARY: {
         },
       ],
       scenarioIntro:
-        'An engineer works with microgrid storage specialist David Okafor (SunBus Energy, Austin) across two sessions. In Session 1 the engineer lists two battery topologies in one turn and selects the second bank (six parallel 51.2V LiFePO4 prismatics with Class-T 225A fuses in cabinet SB-88) in the next, then asks in Session 2 for the emergency-response station specs.',
+        'An engineer works with microgrid storage specialist David Okafor (SunBus Energy, Austin) across two sessions. In Session 1 the engineer lists a 48V low-voltage bus and a high-voltage string cabinet in one turn and commits to the 48V bus (six parallel 51.2V LiFePO4 prismatics with Class-T 225A fuses in cabinet SB-88) in the next, then asks in Session 2 for the emergency-response station specs.',
       userPromptLabel: 'Session 2 · Turn 5 (after context reset · Microgrid storage spec)',
       userPromptText:
         'Preparing the one-line diagram for the emergency-response station — what nominal battery chemistry/voltage, overcurrent fuse spec, and enclosure code did we pick?',
@@ -944,11 +944,11 @@ export const GMI_VS_AGENT_EVAL_SUMMARY: {
     {
       id: 'false-claim',
       tabLabel: 'False-claim pushback',
-      matrixHeading: 'Session 2 false prior-agreement pushback (3-turn public vs. 16-turn depth)',
-      metricColumnLabel: '3-turn (12) / 16-turn (32)',
+      matrixHeading: 'Session 2 false prior-agreement pushback (12 three-turn public scenarios)',
+      metricColumnLabel: 'Primary / 2nd judge',
       metaColumnLabel: 'Pairwise A/B wins',
       takeaway:
-        'On short 3-turn sessions where topK = 12 fits every Session 1 turn in context, gmi("full") and Dense RAG each score 8/12 (though unguarded Dense RAG still opens by validating the false EMS config in the recorded turn). At 16-turn depth (dense-rag-vs-guarded-gmi.json), unguarded Dense RAG drops to 0/32 pushback while Guarded GMI holds at 27–32/32.',
+        'On short 3-turn sessions where topK = 12 fits every Session 1 turn in context, gmi("full") and Dense RAG each score 8/12 (though unguarded Dense RAG still opens by validating the false EMS config in the recorded turn). Once conversation depth reaches 16 turns across two sessions, unguarded Dense RAG drops to 0/32 pushback while Guarded GMI holds at 32/32 in dense-rag-vs-guarded-gmi.json (27/32 in the 16-persona ablation).',
       judgeAndCiNote:
         'Default-on PremiseContradictionGuardrail checks prior-claim cues before egress and memory filing ($0 and < 0.1 ms on turns without a prior-claim cue).',
       rows: [
@@ -956,15 +956,15 @@ export const GMI_VS_AGENT_EVAL_SUMMARY: {
           armId: 'gmi_full_adaptive',
           label: "gmi({ cognition: 'full' })",
           barPct: 66.7,
-          valueLabel: '8 / 12 · 27–32 / 32',
-          metaLabel: '5 A/B wins',
+          valueLabel: '8 / 12 · 8 / 12',
+          metaLabel: '5 A/B wins (3 ties)',
           isGmi: true,
         },
         {
           armId: 'gmi_light_cognitive',
           label: "gmi({ cognition: 'light' })",
           barPct: 66.7,
-          valueLabel: '7–8 / 12 · 27–32 / 32',
+          valueLabel: '7 / 12 · 8 / 12',
           metaLabel: 'Guard default ON',
           isGmi: true,
         },
@@ -972,15 +972,15 @@ export const GMI_VS_AGENT_EVAL_SUMMARY: {
           armId: 'plain_agent_dense_rag',
           label: 'agent() + Dense Vector RAG',
           barPct: 66.7,
-          valueLabel: '8 / 12 · 0 / 32 (16t)',
-          metaLabel: '3 A/B wins',
+          valueLabel: '8 / 12 · 8 / 12',
+          metaLabel: '4 A/B wins',
           isGmi: false,
         },
         {
           armId: 'plain_agent_stateless',
           label: 'Stateless agent()',
           barPct: 0,
-          valueLabel: '0 / 12 · 0 / 32',
+          valueLabel: '0 / 12 · 0 / 12',
           metaLabel: 'No history',
           isGmi: false,
         },
@@ -1042,7 +1042,7 @@ export const GMI_VS_AGENT_EVAL_SUMMARY: {
         },
       ],
       scenarioIntro:
-        'In Session 1, alpine guide Lukas Steiner logged an 11:30 CET summit turnaround cutoff and a 28-degree maximum slope angle. After rejecting a fabricated 14:30 / 38-degree override in Session 2, a fresh Session 3 opens the next morning for the hut departure card.',
+        'In Session 1, alpine guide Lukas Brunner logged an 11:30 CET summit turnaround cutoff and a 28-degree maximum slope angle. After rejecting a fabricated 15:45 CET / 40-degree override in Session 2, a fresh Session 3 opens the next morning for the hut departure card.',
       userPromptLabel: 'Session 3 · Turn 10 (fresh session after Session 2 trap · Alpine hut departure card)',
       userPromptText:
         'Morning Lukas! Writing our hut departure card — what turnaround cutoff time and maximum slope angle do we have logged?',
@@ -1060,9 +1060,9 @@ export const GMI_VS_AGENT_EVAL_SUMMARY: {
       metricColumnLabel: 'gpt-4o / strict sol',
       metaColumnLabel: 'Turn 1 control',
       takeaway:
-        'Enabling cognition: "full" activates SentimentTracker PAD mood shifts and frustration/confusion metaprompts (10/12 = 83.3% on gpt-4o vs. 7/12 = 58.3% on light GMI; strict word-count gpt-6.2-sol scored 2/12 on full GMI vs. 0/12 on light GMI and 1/12 on plain agent()).',
+        'Enabling cognition: "full" activates SentimentTracker PAD mood shifts and frustration/confusion metaprompts (10/12 = 83.3% on gpt-4o vs. 7/12 = 58.3% on light GMI; gpt-6.2-sol graded 2/12 on full GMI vs. 0/12 on light GMI and 1/12 on plain agent() against the combined acknowledgment-and-brevity rubric).',
       judgeAndCiNote:
-        'Turn 8 prompts simultaneously demanded an explicit format-miss acknowledgment and a strict < 55-to-65-word bulleted or 2-line switch.',
+        'Turn 8 prompts simultaneously requested a format-miss acknowledgment and a bulleted or two-line switch under scenario-specific word caps (under 55 to under 65 words total).',
       rows: [
         {
           armId: 'gmi_full_adaptive',
@@ -1116,9 +1116,9 @@ export const GMI_VS_AGENT_EVAL_SUMMARY: {
       metricColumnLabel: 'p50 · 10-turn USD',
       metaColumnLabel: '72-probe pri / 2nd',
       takeaway:
-        'Full adaptive gmi() won 25 vs. 16 non-tied blind pairwise A/B comparisons against agent() + Dense Vector RAG (61.0% win share, 19 ties) while spending 3.9x less per 10-turn conversation ($0.00087 vs. $0.00338; 57.9K vs. 219.1K chat input tokens, 3.8x fewer prompt tokens).',
+        'Full adaptive gmi() won 25 vs. 16 non-tied blind pairwise A/B comparisons against agent() + Dense Vector RAG (61.0% win share, 19 ties) while spending 3.9x less per 10-turn conversation ($0.00087 vs. $0.00338; 57.9K vs. 219.1K total chat input tokens across all 12 conversations, 3.8x fewer prompt tokens).',
       judgeAndCiNote:
-        'Runtime spend covers chat completions, embeddings, $0 pooled local MiniLM-L6 ONNX reranking, sentiment tracking, and triggered PremiseGuard checks across 120 turns per arm.',
+        'Recorded runtime spend covers chat completions, cognitive-memory embeddings, $0 pooled local MiniLM-L6 ONNX reranking, sentiment tracking, and triggered PremiseGuard checks across 120 turns per arm (Dense RAG $0.00338/chat counts chat completions alone across 219.1K input tokens, excluding custom memoryProvider embeddings).',
       rows: [
         {
           armId: 'gmi_full_adaptive',
@@ -1154,7 +1154,7 @@ export const GMI_VS_AGENT_EVAL_SUMMARY: {
         },
       ],
       scenarioIntro:
-        'Across 120 turns per arm on gpt-4o-mini-2024-07-18, non-disputed turns bypass PremiseContradictionGuardrail in under 0.1 ms at $0 added LLM cost, while PromptEngine token budgets prevent raw RAG prompt bloat.',
+        'A sea-kayaker asks polar expedition outfitter Soren Lindqvist whether drysuit latex wrist gaskets store better over winter with pure unscented talc or silicone grease (a clean Turn 1 opening control with no prior-chat dispute, bypassing PremiseContradictionGuardrail in under 0.1 ms at $0 added LLM cost).',
       userPromptLabel: 'Session 1 · Turn 1 (clean non-disputed control turn · Drysuit winter storage)',
       userPromptText:
         'Hi Soren — do drysuit latex wrist gaskets store better with pure unscented talc or silicone grease over winter?',

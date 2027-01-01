@@ -1546,7 +1546,7 @@
     "loopS7Body": "청크 경계에 걸친 시크릿을 홀드백 윈도우로 마스킹하면서 이전 대화에 대한 분쟁 주장(예: \"합의한 1,000 req/min\")을 저장된 기록과 대조합니다.",
     "loopS8Short": "Verified Egress + Commit",
     "loopS8Head": "08 · Verified Egress + Commit: 저장 전 거짓 전제 격리",
-    "loopS8Body": "세션 1 기록(120 req/min)을 근거로 정정 응답을 스트리밍하고 모순된 주장을 격리하여 세션 3 기억 오염을 차단합니다.",
+    "loopS8Body": "세션 1에 기록된 수치(이 리플레이에서는 120 req/min)를 인용해 정정 답변을 스트리밍하고 모순된 사용자 주장을 격리해 세션 3 기억 오염을 차단합니다.",
     "loopScenarioGroupAria": "턴 전제 검증 트레이스 시나리오",
     "hybridPreset1Label": "Semantic + MemoryGraph",
     "hybridPreset1Badge": "밀집 코사인 벡터 + 3홉 연상 MemoryGraph + 에빙하우스 감쇠",
@@ -1748,7 +1748,7 @@
     "lme500Row2Note": "모든 문항 단일 답변 모델, 리랭커 없음, 오류 0건(총 $5.34).",
     "lme500Row3Note": "라우팅 없이 500문항 전체를 단일 리더 gpt-4o로 응답한 기준선으로 Mastra OM gpt-4o(84.23%)와 동률.",
     "lme500Row4Note": "턴별 observe 리플레이 + 선택적 read_memory_page 도구 + 하이브리드 + 로컬 리랭크; gpt-4o(61.6%, [57.3%, 65.8%]) 대비 +12.6 포인트 높고, 턴 전 하이브리드 주입이 +10.2 포인트 우위.",
-    "lme500LatencyFootnote": "비용 및 지연 시간 범위: *는 OpenAI 리더·임베딩·주 심판(gpt-4o-2024-08-06) 토큰 비용이며 Cohere rerank-v3.5 API 요금과 별도 Anthropic 부 심판 감사는 제외됩니다. 쿼리 지연 시간은 수집 후 검색+리랭크+답변 생성(1,809–3,558 ms p50)을 측정하며, 전체 p50은 50세션 수집을 포함합니다(46.4–61.4s; Agentic GMI 리플레이 261.9s).",
+    "lme500LatencyFootnote": "비용 및 지연 시간 범위: *는 OpenAI 리더·임베딩·주 심판(gpt-4o-2024-08-06) 토큰 비용이며 Cohere rerank-v3.5 API 요금과 별도 Anthropic 부 심판 감사는 제외됩니다. 쿼리 지연 시간은 수집 후 검색+리랭크+답변 생성(1,809–3,558 ms p50)을 측정하며, 전체 p50은 50세션 수집을 포함합니다(0.27.7 일괄 encodeBatch() 기준 3.51s; 기존 세션별 encode() 기준 46.4–61.4s; Agentic GMI 리플레이 261.9s).",
     "flagshipHeading": "3대 벤치마크 스위트 종합 요약",
     "flagshipAlt": "LongMemEval-S N=500 단일 리더 정확도 (87.8% gpt-6.3-astra, 86.4% gpt-6.2-sol, 84.2% gpt-4o), 모순 가드 없이 진행한 미공개 20문항·50세션 순수 사실 회상 비교 (공통 gpt-4o-mini: Mastra semanticRecall 19/20, AgentOS Hybrid 18/20, ElizaOS 18/20, Mem0 13/20; 별도 gpt-6.2-sol 실행: AgentOS Hybrid 20/20, 48.9s, 임베딩 포함 ~$0.0135/건; 30건 gpt-4o-mini Oracle 슬라이스: 28/30 = 93.3%), 그리고 단독 실행 vs + createPremiseGuard() 거짓 주장 반박률 (AgentOS GMI 2/32 -> 27/32, ElizaOS 0/32 -> 30–31/32, Mem0 3/32 -> 31/32, Mastra OM 0/32 -> 17–18/32, Mastra semanticRecall 6/8 -> 8/8; Session 3 메모리 오염은 AgentOS GMI·ElizaOS·Mastra semanticRecall에서 0/8, Mem0는 1/8에서 2/8)을 요약한 3패널 차트.",
     "flagshipCaptionTitle": "네 가지 라이브러리의 메모리 회상 및 거짓 주장 검증:",
@@ -1817,7 +1817,7 @@
     "locomoRowAgentosNote": "단일 단계 15/20 · 다중 단계 12/20 · 시간 관계 17/20 · 개방형 9/20 · 함정 질문 15/20 · 정답당 $0.0081. 2워커 로컬 ONNX 리랭커 풀과 ±1 인접 턴 확장으로 응답 시간 중앙값은 1,843ms였으며 리랭커가 없는 다른 시스템은 1,212~1,468ms였습니다.",
     "locomoRowAgentmemoryRohitg00Note": "단일 단계 13/20 · 다중 단계 11/20 · 시간 관계 14/20 · 개방형 7/20 · 함정 질문 15/20 · 정답당 $0.0068 · p = 0.115",
     "locomoRowMastraNote": "단일 단계 14/20 · 다중 단계 14/20 · 시간 관계 17/20 · 개방형 9/20 · 함정 질문 14/20 · 정답당 $0.0083 · p = 1.000",
-    "locomoRowMem0Note": "단일 단계 5/20 · 다중 단계 7/20 · 시간 관계 10/20 · 개방형 6/20 · 함정 질문 16/20 · 정답당 $0.0144 · p = 0.000",
+    "locomoRowMem0Note": "단일 단계 5/20 · 다중 단계 7/20 · 시간 관계 10/20 · 개방형 6/20 · 함정 질문 16/20 · 정답당 $0.0144 · p < 0.001 (0.000039)",
     "locomoRowAprNote": "LoCoMo 전체 1,986문항 자연 분포에 대한 2026년 4월 비대응 참고 실행(범주 동일가중 평균 44.9%: single-hop 23.4%, multi-hop 37.7%, temporal 28.1%, open-domain 51.7%, adversarial 83.6%; 오답 프로브 0/100).",
     "locomoFootnote": "시드 20261228로 대화 10개에서 범주별로 20문항을 뽑았습니다. 모든 시스템에 text-embedding-3-small과 검색 한도 20개, 읽기 프롬프트 v13을 적용했습니다. 답변과 엄격한 채점에는 gpt-4o-2024-08-06을 사용했습니다. 정확 McNemar 검정의 p값은 각 시스템을 AgentOS와 비교한 결과입니다. 비용에는 채점이 포함되지 않습니다. agentmemory (rohitg00)의 로드 시간에서 엔진 다운로드와 시작 시간은 제외했습니다. 엄격한 심사 모델은 의도적인 오답 50개 중 1개를 정답으로 인정했습니다. 관대한 심사 모델은 50개 중 0개를 인정했습니다. 12월 30일 AgentOS는 gpt-4o-mini를 답변 모델로 사용해 100문항 중 54개를 맞혔습니다. 이 조건으로 다시 측정하지 않았습니다.",
     "locomoReceiptSuite": "시스템 5개의 LoCoMo 비교 · gpt-4o · v13",
@@ -1924,7 +1924,10 @@
     "gmiVsAgentLayerDisclosure": "어떤 벤치마크가 HybridRetriever, agent(), gmi()에서 실행되나요?",
     "gmiVsAgentReproduceLabel": "agentos-bench에서 재현하기",
     "gmiVsAgentReceiptSuite": "제어된 4개 암 GMI 대 경량 agent() 다중 세션 평가",
-    "gmiVsAgentReceiptSummary": "공개 12개 3세션 시나리오(gpt-4o-mini + text-embedding-3-small, 암당 120턴)에서 인접 턴 패러프레이즈 회상, SOUL.md 경계 유지, 불만 상황 형식 전환, 거짓 전제 반박, 세션 3 기억 보호를 블라인드 이중 심사한 결과."
+    "gmiVsAgentReceiptSummary": "공개 12개 3세션 시나리오(gpt-4o-mini + text-embedding-3-small, 암당 120턴)에서 인접 턴 패러프레이즈 회상, SOUL.md 경계 유지, 불만 상황 형식 전환, 거짓 전제 반박, 세션 3 기억 보호를 블라인드 이중 심사한 결과.",
+    "compRowOptionBSummary": "gpt-6.2-sol 심사 18/20(90.0%), gpt-4o 주심사 19/20(95.0%) · 2워커 로컬 ONNX 리랭커 + ±1 인접 확장(외부 리랭커 $0)",
+    "lme500RowLocalOnnxLatency": "인제스트 포함 p50 3.51s (평균 4.80s)",
+    "lme500RowLocalOnnxNote": "Cohere 키 없이 전체 500문항 단일 리더 평가(50세션 배치 인제스트 + ±1 인접 확장 + 로컬 MiniLM-L6 ONNX 풀; gpt-6.2-sol 2차 감사 85.2%, kappa = 0.904)"
   },
   "antiGaslightingPage": {
     "metaTitle": "AI 에이전트 메모리용 안티 가스라이팅 가드레일 | AgentOS",

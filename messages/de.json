@@ -666,7 +666,7 @@
       },
       "whatIsParacosm": {
         "question": "Was ist Paracosm?",
-        "answer": "Paracosm (https://paracosm.agentos.sh) ist eine strukturierte Welt-Modell-Simulations-Engine auf Basis von AgentOS. Sie führt ein Szenario als Zeitlinien mit demselben Seed auf einem deterministischen Kernel aus und ändert zwischen ihnen genau eine Sache: das HEXACO-Persönlichkeitsprofil eines Leaders oder ein Ereignis in einem früheren Zug. In jeder Zeitlinie schreibt ein KI-Ereignisdirektor die nicht geskripteten Krisen aus dem, was bisher geschehen ist; AgentOS-Agenten entscheiden und schmieden zur Laufzeit neue JavaScript-Tools, und jeder Lauf erzeugt ein kontrafaktisches Artefakt, das du forken und erneut abspielen kannst. Drei Modi teilen sich ein Schema: zugbasierte Zivilisationssimulationen (Mars Genesis ist das kanonische Beispiel), Batch-Trajektorie-Digital-Twins und Batch-Punkt-Monte-Carlo-Prognosen. Open-Source unter Apache 2.0, npm install paracosm. Live-Demo: https://paracosm.agentos.sh/sim. Quellcode: https://github.com/framerslab/paracosm. Ausführlicher Launch-Post (warum wir es gebaut haben, die wilds.ai-Vault-Geschichte, die Engine-Referenz): https://agentos.sh/blog/paracosm-launch."
+        "answer": "Paracosm (https://paracosm.agentos.sh) ist eine strukturierte Welt-Modell-Simulations-Engine auf Basis von AgentOS. Sie führt ein Szenario als Zeitlinien mit demselben Seed auf einem deterministischen Kernel aus und ändert zwischen ihnen genau eine Sache: das HEXACO-Persönlichkeitsprofil eines Leaders oder ein Ereignis in einem früheren Zug. In jeder Zeitlinie schreibt ein KI-Ereignisdirektor die nicht geskripteten Krisen aus dem, was bisher geschehen ist; AgentOS-Agenten entscheiden und schmieden zur Laufzeit neue JavaScript-Tools, und jeder Lauf erzeugt ein kontrafaktisches Artefakt, das du forken und erneut abspielen kannst. Drei Modi teilen sich ein Schema: mehrstufige Organisations-, Richtlinien- und Weltsimulationen (Mars Genesis ist das kanonische Beispiel), Batch-Trajektorie-Digital-Twins und Batch-Punkt-Monte-Carlo-Prognosen. Open-Source unter Apache 2.0, npm install paracosm. Live-Demo: https://paracosm.agentos.sh/sim. Quellcode: https://github.com/framerslab/paracosm. Ausführlicher Launch-Post (warum wir es gebaut haben, die wilds.ai-Vault-Geschichte, die Engine-Referenz): https://agentos.sh/blog/paracosm-launch."
       },
       "whatIsWildsAi": {
         "question": "Was ist Wilds.ai?",
@@ -1546,7 +1546,7 @@
     "loopS7Body": "Hält ein Lookahead-Fenster für geteilte Secrets bereit und prüft strittige Behauptungen über frühere Chats (zum Beispiel „wie vereinbart 1.000 req/min“) gegen das gespeicherte Gedächtnis.",
     "loopS8Short": "Verified Egress + Commit",
     "loopS8Head": "08 · Verified Egress + Commit: falsche Prämissen vor dem Speichern isolieren",
-    "loopS8Body": "Streamt die belegte Korrektur (120 req/min aus Sitzung 1) und isoliert die Falschbehauptung, damit Sitzung 3 unvergiftet bleibt.",
+    "loopS8Body": "Streamt die belegte Korrektur mit dem gespeicherten Wert aus Sitzung 1 (120 req/min in diesem Replay) und isoliert die widerlegte Nutzerbehauptung, damit Sitzung 3 sauber bleibt.",
     "loopScenarioGroupAria": "Prämissen-Prüfszenario des Turns",
     "hybridPreset1Label": "Semantik + MemoryGraph",
     "hybridPreset1Badge": "Dichte Kosinus-Vektoren + assoziativer 3-Hop-MemoryGraph + Ebbinghaus-Zerfall",
@@ -1748,7 +1748,7 @@
     "lme500Row2Note": "Ein Antwortmodell für alle Fragen, kein Reranker, null Fehler ($5.34 gesamt).",
     "lme500Row3Note": "Ein-Reader-Baseline mit gpt-4o auf allen 500 Fragen ohne Routing, gleichauf mit Mastra OM gpt-4o (84.23%).",
     "lme500Row4Note": "Turn-für-Turn-observe-Replay + optionales Tool read_memory_page + Hybrid + lokales Reranking; +12.6 Punkte vor gpt-4o (61.6%, [57.3%, 65.8%]), während Pre-Turn-Hybrid-Injektion um +10.2 Punkte vorn liegt.",
-    "lme500LatencyFootnote": "Kosten- & Latenzumfang: *OpenAI-Reader-, Embedding- und Primär-Judge-Tokens (ohne Cohere-rerank-v3.5-Gebühren und separates Anthropic-Zweitjudge-Audit). Query-Latenz misst Retrieval + Rerank + Antwort nach Ingest (1809–3558 ms p50); End-to-End-p50 enthält den 50-Sitzungen-Ingest (46.4–61.4s; 261.9s beim Turn-für-Turn-Replay im Agentic GMI).",
+    "lme500LatencyFootnote": "Kosten- & Latenzumfang: *OpenAI-Reader-, Embedding- und Primär-Judge-Tokens (ohne Cohere-rerank-v3.5-Gebühren und separates Anthropic-Zweitjudge-Audit). Query-Latenz misst Retrieval + Rerank + Antwort nach Ingest (1809–3558 ms p50); End-to-End-p50 enthält den 50-Sitzungen-Ingest (3.51s mit gebündeltem encodeBatch() in 0.27.7; 46.4–61.4s bei früheren encode()-Läufen pro Sitzung; 261.9s beim Turn-für-Turn-Replay im Agentic GMI).",
     "flagshipHeading": "Gesamtübersicht der drei Benchmark-Suiten",
     "flagshipAlt": "Dreiteilige Benchmark-Übersicht zu LongMemEval-S N=500 Single-Reader-Genauigkeit (87.8% gpt-6.3-astra, 86.4% gpt-6.2-sol, 84.2% gpt-4o), 20 ungesehenen 50-Session-Fragen zum reinen Faktenabruf ohne Widerspruchs-Guard (gemeinsamer gpt-4o-mini: Mastra semanticRecall 19/20, AgentOS Hybrid 18/20, ElizaOS 18/20, Mem0 13/20; separater gpt-6.2-sol-Lauf: AgentOS Hybrid 20/20 bei 48.9s und ~$0.0135/Fall inkl. Embeddings; 30-Fälle-Oracle-Lauf auf gpt-4o-mini: 28/30 = 93.3%) sowie Falschbehauptungs-Pushback allein vs. + createPremiseGuard() (AgentOS GMI 2/32 -> 27/32, ElizaOS 0/32 -> 30–31/32, Mem0 3/32 -> 31/32, Mastra OM 0/32 -> 17–18/32, Mastra semanticRecall 6/8 -> 8/8; Session-3-Vergiftung 0/8 bei AgentOS GMI, ElizaOS und Mastra semanticRecall; Mem0 1/8 auf 2/8).",
     "flagshipCaptionTitle": "Gedächtnisabruf und Falschbehauptungs-Prüfung über vier Bibliotheken:",
@@ -1817,7 +1817,7 @@
     "locomoRowAgentosNote": "Einzelschritt 15/20 · Mehrschritt 12/20 · Zeitbezug 17/20 · Offene Domäne 9/20 · Fangfragen 15/20 · $0.0081 pro richtiger Antwort. Mit 2-Worker-ONNX-Reranker-Pool und ±1-Nachbar-Kontext lag der Median bei 1,843 ms gegenüber 1,212 bis 1,468 ms ohne Reranker.",
     "locomoRowAgentmemoryRohitg00Note": "ein Schritt 13/20 · mehrere Schritte 11/20 · Zeitbezug 14/20 · offene Fragen 7/20 · Fangfragen 15/20 · $0.0068 pro richtiger Antwort · p = 0.115",
     "locomoRowMastraNote": "ein Schritt 14/20 · mehrere Schritte 14/20 · Zeitbezug 17/20 · offene Fragen 9/20 · Fangfragen 14/20 · $0.0083 pro richtiger Antwort · p = 1.000",
-    "locomoRowMem0Note": "ein Schritt 5/20 · mehrere Schritte 7/20 · Zeitbezug 10/20 · offene Fragen 6/20 · Fangfragen 16/20 · $0.0144 pro richtiger Antwort · p = 0.000",
+    "locomoRowMem0Note": "ein Schritt 5/20 · mehrere Schritte 7/20 · Zeitbezug 10/20 · offene Fragen 6/20 · Fangfragen 16/20 · $0.0144 pro richtiger Antwort · p < 0.001 (0.000039)",
     "locomoRowAprNote": "Ungepaarter historischer Lauf vom April 2026 über LoCoMos natürliche 1.986-Fragen-Verteilung (44,9% gleiches Kategorienmittel: 23,4% Single-Hop, 37,7% Multi-Hop, 28,1% Temporal, 51,7% Open-Domain, 83,6% Adversarial; 0/100 Falschantwort-Probe).",
     "locomoFootnote": "Wir wählten mit dem Startwert 20261228 je 20 Fragen pro Kategorie aus 10 Gesprächen aus. Alle Systeme nutzten text-embedding-3-small, ein Limit von 20 Treffern und den Leseprompt v13. gpt-4o-2024-08-06 antwortete und bewertete nach den strengen Kriterien. Die p-Werte des exakten McNemar-Tests beziehen sich auf den Vergleich mit AgentOS. Die Kosten schließen die Bewertung aus. Bei agentmemory (rohitg00) zählen Download und Start der Engine nicht zur Ladezeit. Der strenge Prüfer akzeptierte 1 von 50 absichtlich falschen Antworten. Der mildere Prüfer akzeptierte 0 von 50. Am 30. Dezember beantwortete AgentOS mit gpt-4o-mini als Lesemodell 54 von 100 Fragen richtig. Diesen Lauf haben wir nicht wiederholt.",
     "locomoReceiptSuite": "LoCoMo mit fünf Systemen · gpt-4o · v13",
@@ -1924,7 +1924,10 @@
     "gmiVsAgentLayerDisclosure": "Welche Benchmarks laufen auf HybridRetriever, agent() oder gmi()?",
     "gmiVsAgentReproduceLabel": "In agentos-bench reproduzieren",
     "gmiVsAgentReceiptSuite": "Kontrollierte 4-Arm-Mehrsitzungs-Evaluation: GMI vs. agent()",
-    "gmiVsAgentReceiptSummary": "12 öffentliche 3-Sitzungs-Szenarien (120 Züge/Arm auf gpt-4o-mini + text-embedding-3-small) zu Nachbar-Paraphrasenabruf, SOUL.md-Grenzen, Frustrationsanpassung, Falschaussagen-Prüfung und Sitzung-3-Speicherschutz."
+    "gmiVsAgentReceiptSummary": "12 öffentliche 3-Sitzungs-Szenarien (120 Züge/Arm auf gpt-4o-mini + text-embedding-3-small) zu Nachbar-Paraphrasenabruf, SOUL.md-Grenzen, Frustrationsanpassung, Falschaussagen-Prüfung und Sitzung-3-Speicherschutz.",
+    "compRowOptionBSummary": "18/20 (90,0%) unter gpt-6.2-sol-Judge und 19/20 (95,0%) unter gpt-4o · lokaler 2-Worker-ONNX-Reranker + ±1 Nachbarn ($0 externer Reranker)",
+    "lme500RowLocalOnnxLatency": "3.51s p50 inkl. Ingest (4.80s Mittel)",
+    "lme500RowLocalOnnxNote": "Einzelner Reader für alle 500 Fragen ohne Cohere-Key (50-Sitzungs-Batch-Ingest + ±1 Nachbarn + lokaler MiniLM-L6-ONNX-Pool; 85,2% im Zweit-Audit mit gpt-6.2-sol, kappa = 0.904)"
   },
   "antiGaslightingPage": {
     "metaTitle": "Anti-Gaslighting-Guardrail für KI-Agenten-Gedächtnis | AgentOS",

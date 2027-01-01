@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Brain, Database, ExternalLink, FileCheck2, Layers, ShieldCheck } from 'lucide-react';
 import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip';
+import { BENCHMARK_RECEIPTS } from '@/lib/data/benchmarks';
 
 const LIVE_JSON_RECEIPTS: ReadonlyArray<{
   labels: Record<string, string>;
@@ -110,7 +111,33 @@ const LIVE_JSON_RECEIPTS: ReadonlyArray<{
       pt: 'GMI vs. agent()',
       zh: 'GMI 对比 agent()',
     },
-    href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/gmi-vs-agent-eval.json',
+    href: BENCHMARK_RECEIPTS.gmiVsAgentEval,
+  },
+  {
+    labels: {
+      en: 'LongMemEval-S 500 ($0 ONNX)',
+      de: 'LongMemEval-S 500 ($0 ONNX)',
+      es: 'LongMemEval-S 500 ($0 ONNX)',
+      fr: 'LongMemEval-S 500 ($0 ONNX)',
+      ja: 'LongMemEval-S 500 ($0 ONNX)',
+      ko: 'LongMemEval-S 500 ($0 ONNX)',
+      pt: 'LongMemEval-S 500 ($0 ONNX)',
+      zh: 'LongMemEval-S 500 ($0 ONNX)',
+    },
+    href: BENCHMARK_RECEIPTS.longmemevalSN500OptionB,
+  },
+  {
+    labels: {
+      en: 'Unseen 20 ($0 ONNX)',
+      de: 'Unbekannte 20 ($0 ONNX)',
+      es: '20 inéditos ($0 ONNX)',
+      fr: '20 inédits ($0 ONNX)',
+      ja: '未見20問 ($0 ONNX)',
+      ko: '미공개 20문항 ($0 ONNX)',
+      pt: '20 inéditos ($0 ONNX)',
+      zh: '未见过 20 题 ($0 ONNX)',
+    },
+    href: BENCHMARK_RECEIPTS.longmemevalSUnseenOptionB,
   },
   {
     labels: {
