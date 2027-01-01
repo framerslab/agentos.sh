@@ -7,6 +7,7 @@ import type { Locale } from '../../../i18n';
 import { canonical } from '@/lib/seo/canonical';
 import { hreflangAlternates } from '@/lib/seo/hreflang';
 import { CodeSnippet } from '@/components/ui/CodeSnippet';
+import { FaqMarkdown, stripFaqMarkdownForJsonLd } from '@/components/ui/FaqMarkdown';
 import {
   GmiHeroTurnLoop,
   type GmiHeroTurnLoopLabels,
@@ -198,15 +199,15 @@ console.log(reply.text);`;
 const THREE_FAQ_ITEMS = [
   {
     q: 'What is a Generalized Mind Instance (GMI)?',
-    a: 'A Generalized Mind Instance (GMI) is the stateful agent session AgentOS creates when you attach a character file (SOUL.md), a mood vector, and database-backed memory around any of 15 model providers. Unlike a stateless agent() call, a GMI keeps speaker-tagged episodic history and runs the false-claim history check by default when memory is configured.',
+    a: 'A Generalized Mind Instance (GMI) is the stateful agent session AgentOS creates when you attach a character file ([`SOUL.md`](https://docs.agentos.sh/features/personas)), a mood vector, and database-backed memory around any of 15 model providers. Unlike a stateless [`agent()`](https://docs.agentos.sh/getting-started/high-level-api) call, a GMI keeps speaker-tagged episodic history and runs the [false-claim history check](/anti-gaslighting/) by default when memory is configured.',
   },
   {
     q: 'Where is a persona’s memory stored, and what does a chat cost?',
-    a: 'Memory rows and embeddings live in your own SQLite or Postgres database through @framers/sql-storage-adapter. On gpt-4o-mini with text-embedding-3-small, a 16-turn multi-session chat costs $0.0094 with the history check on ($0.0078 with it off), questioning 27 of 32 false claims in 16-turn persona chats against 2 of 32 without the check (28 against 24 in three-turn chats).',
+    a: 'Memory rows and embeddings live in your own SQLite or Postgres database through [`@framers/sql-storage-adapter`](https://www.npmjs.com/package/@framers/sql-storage-adapter). On `gpt-4o-mini` with `text-embedding-3-small`, a 16-turn multi-session chat costs `$0.0094` with the [history check](/anti-gaslighting/) on (`$0.0078` with it off), questioning `27 of 32` false claims in 16-turn persona chats against `2 of 32` without the check (`28 against 24` in three-turn chats).',
   },
   {
     q: 'How does GMI memory compare with ElizaOS, Mastra and Mem0?',
-    a: 'On 96 reworded persona questions on gpt-4o-mini, AgentOS, ElizaOS and Mastra recalled 96% to 99% of earlier facts in the same range, while keyword search alone recalled 43.8% of zero-overlap rewordings. The strict LoCoMo scores were AgentOS 68/100, Mastra 68/100, ElizaOS 62/100, agentmemory (rohitg00) 60/100, Mem0 44/100. The differences among the top four were within the run’s noise. AgentOS loaded all 10 conversations in 21.7 s. On 20 unseen 50-session questions Mastra leads by one answer (19 against 18). See the full comparison chart on /evals/.',
+    a: 'On 96 reworded persona questions on `gpt-4o-mini`, AgentOS, ElizaOS and Mastra recalled `96% to 99%` of earlier facts in the same range, while keyword search alone recalled `43.8%` of zero-overlap rewordings. The strict LoCoMo scores in [`framerslab/agentos-bench`](https://github.com/framerslab/agentos-bench) were AgentOS `68/100`, Mastra `68/100`, ElizaOS `62/100`, `agentmemory` (rohitg00) `60/100`, Mem0 `44/100`. The differences among the top four were within the run’s noise. AgentOS loaded all 10 conversations in `21.7 s`. On 20 unseen 50-session questions Mastra leads by one answer (`19 against 18`). See the full comparison chart on [`/evals/`](/evals/).',
   },
 ] as const;
 
@@ -256,7 +257,7 @@ export default async function GmiPage({ params: { locale } }: Props) {
           name: item.q,
           acceptedAnswer: {
             '@type': 'Answer',
-            text: item.a,
+            text: stripFaqMarkdownForJsonLd(item.a),
           },
         })),
       },
@@ -809,9 +810,11 @@ export default async function GmiPage({ params: { locale } }: Props) {
                     <span className="hidden group-open:inline">−</span>
                   </span>
                 </summary>
-                <p className="m-0 mt-2 max-w-3xl pb-1 text-[16px] leading-[1.6] text-[var(--color-text-secondary)]">
-                  {item.a}
-                </p>
+                <FaqMarkdown
+                  text={item.a}
+                  locale={locale}
+                  className="m-0 mt-2 max-w-3xl pb-1 text-[16px] leading-[1.6] text-[var(--color-text-secondary)] space-y-2"
+                />
               </details>
             ))}
           </div>

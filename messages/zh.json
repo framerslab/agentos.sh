@@ -505,29 +505,29 @@
       },
       "language": {
         "question": "AgentOS 是用什么编程语言构建的?",
-        "answer": "AgentOS 完全使用 TypeScript 编写,运行在 Node.js 上。npm 包为 @framers/agentos。它可与任何 TypeScript 或 JavaScript 项目一起使用。"
+        "answer": "AgentOS 完全使用 TypeScript 编写,运行在 Node.js 上。npm 包为 [`@framers/agentos`](https://www.npmjs.com/package/@framers/agentos)。它可与任何 TypeScript 或 JavaScript 项目一起使用。"
       },
       "comparison": {
         "question": "AgentOS 与 LangChain、CrewAI 或 AutoGen 有何不同?",
-        "answer": "AgentOS 是 TypeScript 原生(而非 Python),内置具有 Ebbinghaus 遗忘曲线和 HEXACO 人格建模的认知记忆,提供用于 PII 编辑、内容审核和事实依据校验的可选护栏包,提供 37 个通道适配器(Discord、Telegram、Slack、电子邮件等),支持 6 种编排策略,包括基于图的智能体 DAG。还附带 88 个精选技能和在每层 token 预算内只把相关工具和技能放入上下文的能力发现引擎。"
+        "answer": "AgentOS 是 TypeScript 原生(而非 Python),内置具有 Ebbinghaus 遗忘曲线和 HEXACO 人格建模的认知记忆,提供用于 PII 编辑、内容审核和事实依据校验的可选护栏包,提供 37 个通道适配器(Discord、Telegram、Slack、电子邮件等),支持 7 种编排策略,包括基于图的智能体 DAG。还附带 88 个精选技能和在每层 token 预算内只把相关工具和技能放入上下文的能力发现引擎。"
       },
       "whatIsParacosm": {
         "question": "Paracosm 是什么?",
-        "answer": "Paracosm (https://paracosm.agentos.sh) 是构建在 AgentOS 之上的结构化世界模型仿真引擎。它在确定性内核上以同一种子把一个场景运行为多条时间线,并在时间线之间只改变一件事:某位领导者的 HEXACO 人格,或过去某个回合的事件。在每条时间线中,AI 事件导演根据目前为止发生的事情编写未预设的危机,AgentOS 智能体做出决策,并在运行时锻造新的 JavaScript 工具,每次运行都会产生可以分叉与回放的反事实产物。三种模式共享一套 schema:回合循环式组织、政策与世界仿真 (Mars Genesis 是典型示例)、批量轨迹数字孪生,以及批量点蒙特卡洛预测。Apache 2.0 开源,npm install paracosm。在线 Demo: https://paracosm.agentos.sh/sim。源码: https://github.com/framerslab/paracosm。长文发布博客 (我们为什么构建它、wilds.ai 金库故事、引擎参考): https://agentos.sh/blog/paracosm-launch。"
+        "answer": "[Paracosm](https://paracosm.agentos.sh) 是构建在 AgentOS 之上的结构化世界模型仿真引擎。它在确定性内核上以同一种子把一个场景运行为多条时间线,并在时间线之间只改变一件事:某位领导者的 HEXACO 人格,或过去某个回合的事件。在每条时间线中,AI 事件导演根据目前为止发生的事情编写未预设的危机,AgentOS 智能体做出决策,并在运行时锻造新的 JavaScript 工具,每次运行都会产生可以分叉与回放的反事实产物。三种模式共享一套 schema:回合循环式组织、政策与世界仿真 (Mars Genesis 是典型示例)、批量轨迹数字孪生,以及批量点蒙特卡洛预测。Apache 2.0 开源,`npm install paracosm`。在线 Demo: [paracosm.agentos.sh/sim](https://paracosm.agentos.sh/sim)。源码: [`framerslab/paracosm`](https://github.com/framerslab/paracosm)。长文发布博客 (我们为什么构建它、wilds.ai 金库故事、引擎参考): [/blog/paracosm-launch](/blog/paracosm-launch)。"
       },
       "whatIsWildsAi": {
         "question": "Wilds.ai 是什么?",
-        "answer": "Wilds.ai (https://wilds.ai) 是基于 AgentOS 与 Paracosm 构建的 AI 原生游戏平台。拥有持久认知记忆与 HEXACO 人格特质的 AI 角色居住在共享世界模型中,并根据有据可循的 LLM-as-judge 事件相互分化。玩家可以进入现有世界、分叉它们或在浏览器中编译新世界。Wilds.ai 是 AgentOS + Paracosm 技术栈的正式生产部署,也是两个项目的官方社区和支持渠道 (https://wilds.ai/discord)。"
+        "answer": "[Wilds.ai](https://wilds.ai) 是基于 AgentOS 与 Paracosm 构建的 AI 原生游戏平台。拥有持久认知记忆与 HEXACO 人格特质的 AI 角色居住在共享世界模型中,并根据有据可循的 LLM-as-judge 事件相互分化。玩家可以进入现有世界、分叉它们或在浏览器中编译新世界。Wilds.ai 是 AgentOS + Paracosm 技术栈的正式生产部署,也是两个项目的官方社区和支持渠道 ([Discord](https://wilds.ai/discord))。"
       },
       "whatIsWunderland": {
         "question": "Wunderland 是什么?",
-        "answer": "Wunderland (https://wunderland.sh) 是一个积极开发中的姊妹项目,它在 AgentOS 扩展与技能注册表之上打包了开箱即用的 CLI 与守护进程。它提供 60 个命令的 CLI (setup、chat、rag、agency、workflows、evaluate、provenance、knowledge、marketplace 等)、5 级安全模型 (dangerous / permissive / balanced / strict / paranoid)、9 个智能体预设、步进式 HITL 授权,以及与 AgentOS 文档中记载的相同的认知记忆和基于图的 RAG 架构。当你需要嵌入应用的 TypeScript SDK 时使用 @framers/agentos;当你需要可以通过 pnpm add -g wunderland 安装并通过向导配置的全局 CLI 时使用 Wunderland。源码位于 github.com/jddunn/wunderland (从 0.71.0 起 Apache 2.0)。预览发布,API 和 CLI 表面仍可能变化。入门指南: https://docs.agentos.sh/wunderland。"
+        "answer": "[Wunderland](https://wunderland.sh) 是一个积极开发中的姊妹项目,它在 AgentOS 扩展与技能注册表之上打包了开箱即用的 CLI 与守护进程。它提供 60 个命令的 CLI (setup、chat、rag、agency、workflows、evaluate、provenance、knowledge、marketplace 等)、5 级安全模型 (dangerous / permissive / balanced / strict / paranoid)、9 个智能体预设、步进式 HITL 授权,以及与 AgentOS 文档中记载的相同的认知记忆和基于图的 RAG 架构。当你需要嵌入应用的 TypeScript SDK 时使用 [`@framers/agentos`](https://www.npmjs.com/package/@framers/agentos);当你需要可以通过 `pnpm add -g wunderland` 安装并通过向导配置的全局 CLI 时使用 Wunderland。源码位于 [`jddunn/wunderland`](https://github.com/jddunn/wunderland) (从 0.71.0 起 Apache 2.0)。预览发布,API 和 CLI 表面仍可能变化。入门指南: [docs.agentos.sh/wunderland](https://docs.agentos.sh/wunderland)。"
       }
     },
     "technical": {
       "whatIsGMI": {
         "question": "GMI 是什么?",
-        "answer": "GMI 代表 Generalized Mind Instance。它是 AgentOS 运行时为每个会话创建的智能体:保存该会话的人格(HEXACO 特质)、对话历史、情绪和推理轨迹,通过检索、提示词组装、模型调用和工具调用执行每一轮,并且可以被赋予跨会话持久的认知记忆。轻量级辅助函数 agent() 直接调用模型,除非传入 runtime: 'gmi',否则不会创建 GMI;gmi() 和完整运行时(AgentOS.processRequest)会创建 GMI。"
+        "answer": "GMI 代表 Generalized Mind Instance。它是 AgentOS 运行时为每个会话创建的智能体:保存该会话的人格(HEXACO 特质)、对话历史、情绪和推理轨迹,通过检索、提示词组装、模型调用和工具调用执行每一轮,并且可以被赋予跨会话持久的认知记忆。轻量级辅助函数 agent() 直接调用模型,除非传入 runtime: 'gmi',否则不会创建 GMI;gmi() 和完整运行时(`AgentOS.processRequest`)会创建 GMI。"
       },
       "hexaco": {
         "question": "HEXACO 人格是什么?",
@@ -543,33 +543,33 @@
       },
       "capabilityDiscovery": {
         "question": "能力发现系统是什么?",
-        "answer": "能力发现引擎通过语义搜索找到工具和技能,并分三层放入提示,每层都有严格的 token 预算。Tier 0 始终在上下文中保留类别摘要(默认 200 个 token)。Tier 1 加入本轮前 5 个语义匹配(800 个 token)。Tier 2 加入前 2 个匹配的完整模式或 SKILL.md 文本(2,000 个 token)。一个名为 discover_capabilities 的元工具让智能体能在运行时查询可用工具。"
+        "answer": "能力发现引擎通过语义搜索找到工具和技能,并分三层放入提示,每层都有严格的 token 预算。Tier 0 始终在上下文中保留类别摘要(默认 200 个 token)。Tier 1 加入本轮前 5 个语义匹配(800 个 token)。Tier 2 加入前 2 个匹配的完整模式或 `SKILL.md` 文本(2,000 个 token)。一个名为 `discover_capabilities` 的元工具让智能体能在运行时查询可用工具。"
       },
       "queryRouter": {
         "question": "QueryRouter 是如何工作的?",
-        "answer": "QueryRouter 将每个查询分为 4 层之一并据此检索:T0 不检索,直接从对话中回答;T1 执行一次向量搜索(未配置嵌入提供商时改为关键词搜索);T2 检索 15 个片段,通过图扩展加入相关片段,并把合并后的结果重排为前 5 个;T3 按句子边界把查询拆成最多 5 个子查询,为每个子查询检索 10 个片段,通过图扩展加入相关片段,并把合并后的结果重排为前 10 个,然后在启用深度研究时(默认在设置了 SERPER_API_KEY 时)再进行一轮深度研究,并合并其结果。随后它根据检索到的内容作答,并附上来源引用一并返回。"
+        "answer": "`QueryRouter` 将每个查询分为 4 层之一并据此检索:T0 不检索,直接从对话中回答;T1 执行一次向量搜索(未配置嵌入提供商时改为关键词搜索);T2 检索 15 个片段,通过图扩展加入相关片段,并把合并后的结果重排为前 5 个;T3 按句子边界把查询拆成最多 5 个子查询,为每个子查询检索 10 个片段,通过图扩展加入相关片段,并把合并后的结果重排为前 10 个,然后在启用深度研究时(默认在设置了 `SERPER_API_KEY` 时)再进行一轮深度研究,并合并其结果。随后它根据检索到的内容作答,并附上来源引用一并返回。"
       },
       "adaptiveIntelligence": {
         "question": "什么是自适应智能?",
-        "answer": "自适应智能是指 AgentOS 智能体无需重新训练即可调整自身行为的方式。五种机制协同工作:(1) 每轮组装提示:GMI 的 PromptEngine 每轮根据人设、情绪、对话历史、检索到的记忆和可用工具构建系统提示。(2) 自我评估:启用自我改进后,self_evaluate 工具为智能体自己的回答打分,并可以更改会话的 temperature 或详略程度,或通过 adapt_personality 调整特质。(3) 受人格调节的记忆:HEXACO 特质调节记忆机制;开放性越高,非自主回忆越可能发生;尽责性越高,对竞争记忆的检索诱发遗忘越强。(4) 记忆巩固:巩固过程会修剪已衰减的记忆、合并重复项、把久远且常被检索的情景记忆转为语义记忆,并在配置了 LLM 时从记忆簇中提炼洞察记忆。(5) QueryRouter 分层:检索深度随查询而定,对话中已有答案时不检索,最难的查询则在整个语料库中进行深度研究。"
+        "answer": "自适应智能是指 AgentOS 智能体无需重新训练即可调整自身行为的方式。五种机制协同工作:(1) 每轮组装提示:GMI 的 `PromptEngine` 每轮根据人设、情绪、对话历史、检索到的记忆和可用工具构建系统提示。(2) 自我评估:启用自我改进后,`self_evaluate` 工具为智能体自己的回答打分,并可以更改会话的 temperature 或详略程度,或通过 `adapt_personality` 调整特质。(3) 受人格调节的记忆:HEXACO 特质调节记忆机制;开放性越高,非自主回忆越可能发生;尽责性越高,对竞争记忆的检索诱发遗忘越强。(4) 记忆巩固:巩固过程会修剪已衰减的记忆、合并重复项、把久远且常被检索的情景记忆转为语义记忆,并在配置了 LLM 时从记忆簇中提炼洞察记忆。(5) `QueryRouter` 分层:检索深度随查询而定,对话中已有答案时不检索,最难的查询则在整个语料库中进行深度研究。"
       },
       "emergentBehaviors": {
         "question": "什么是涌现行为?",
-        "answer": "涌现行为是智能体在运行时获得的能力。AgentOS 支持五种形式：(1) 运行时工具锻造：在 AgentOS 运行时上设置 emergent: true 后，智能体通过 forge_tool 用 JavaScript 编写新工具。EmergentCapabilityEngine 在 node:vm 中以时间限制运行每个工具，并在工具注册前由 LLM 评审检查代码及其测试运行。(2) 自我调整的人格：工具 adapt_personality 在设定范围内调整正在运行的智能体的 HEXACO 特质。配合 persistWithDecay 和变更存储时，每次变更都会被记录，已存储的记录在智能体发生适应的日子里每天最多衰减一次。(3) 动态技能管理：智能体通过 manage_skills 在运行时启用或停用技能，使行为方式适应当前任务。(4) 可组合的工作流创建：智能体通过 create_workflow 把已注册的工具组合成多步流水线，用现有构件搭建新能力。(5) 分层工具晋升：锻造出的工具从 session 层开始。在至少使用 5 次、成功率达到 0.8 或以上并获得两名 LLM 评审批准后，它会进入 agent 层。宿主可以用 EmergentToolRegistry.promote() 把工具晋升到 shared 层。"
+        "answer": "涌现行为是智能体在运行时获得的能力。AgentOS 支持五种形式：(1) 运行时工具锻造：在 AgentOS 运行时上设置 emergent: true 后，智能体通过 `forge_tool` 用 JavaScript 编写新工具。`EmergentCapabilityEngine` 在 `node:vm` 中以时间限制运行每个工具，并在工具注册前由 LLM 评审检查代码及其测试运行。(2) 自我调整的人格：工具 `adapt_personality` 在设定范围内调整正在运行的智能体的 HEXACO 特质。配合 `persistWithDecay` 和变更存储时，每次变更都会被记录，已存储的记录在智能体发生适应的日子里每天最多衰减一次。(3) 动态技能管理：智能体通过 `manage_skills` 在运行时启用或停用技能，使行为方式适应当前任务。(4) 可组合的工作流创建：智能体通过 `create_workflow` 把已注册的工具组合成多步流水线，用现有构件搭建新能力。(5) 分层工具晋升：锻造出的工具从 session 层开始。在至少使用 5 次、成功率达到 0.8 或以上并获得两名 LLM 评审批准后，它会进入 agent 层。宿主可以用 `EmergentToolRegistry.promote()` 把工具晋升到 shared 层。"
       },
       "llmJudge": {
         "question": "我可以用 LLM 代替人类作为裁判吗?",
-        "answer": "是的。AgentOS 提供两种互补的 LLM-as-judge 机制。在 agency 层面,hitl.llmJudge() 创建一个将决策委派给 LLM 的审批处理器。它根据可配置的标准评估每个 ApprovalRequest,并返回带有置信度评分的结构化决策。当置信度低于阈值时,决策会升级到回退处理器(另一个 hitl 处理器或人类)。在 graph 层面,humanNode() 构建器接受一个 judge 选项,将中断决策委派给 LLM。如果裁判有信心,graph 会继续运行而不挂起。如果置信度低,执行会回退到正常的人类中断。两种方法都支持可配置的 model、provider、criteria 和 confidence threshold。"
+        "answer": "是的。AgentOS 提供两种互补的 LLM-as-judge 机制。在 agency 层面,`hitl.llmJudge()` 创建一个将决策委派给 LLM 的审批处理器。它根据可配置的标准评估每个 `ApprovalRequest`,并返回带有置信度评分的结构化决策。当置信度低于阈值时,决策会升级到回退处理器(另一个 hitl 处理器或人类)。在 graph 层面,`humanNode()` 构建器接受一个 judge 选项,将中断决策委派给 LLM。如果裁判有信心,graph 会继续运行而不挂起。如果置信度低,执行会回退到正常的人类中断。两种方法都支持可配置的 model、provider、criteria 和 confidence threshold。"
       },
       "guardrailOverride": {
         "question": "护栏可以覆盖 HITL 批准吗?",
-        "answer": "可以。当 hitl.guardrailOverride 启用时,护栏会在审批决策后运行,仍可阻止破坏性或敏感操作。这在自动批准、人类批准或 hitl.llmJudge() 之后增加了第二层安全保障。默认的批准后护栏包括 code-safety 和 pii-redaction,可通过 hitl.postApprovalGuardrails 配置列表。仅在你明确希望审批处理器拥有最终决定权时才禁用此覆盖。"
+        "answer": "可以。当 `hitl.guardrailOverride` 启用时,护栏会在审批决策后运行,仍可阻止破坏性或敏感操作。这在自动批准、人类批准或 `hitl.llmJudge()` 之后增加了第二层安全保障。默认的批准后护栏包括 code-safety 和 pii-redaction,可通过 `hitl.postApprovalGuardrails` 配置列表。仅在你明确希望审批处理器拥有最终决定权时才禁用此覆盖。"
       }
     },
     "gettingStarted": {
       "install": {
         "question": "如何安装 AgentOS?",
-        "answer": "通过 npm 安装:npm install @framers/agentos。AgentOS 需要 Node.js 22 或更高版本。对于 CLI 工具,安装伴随包:npm install -g wunderland。"
+        "answer": "通过 npm 安装:`npm install @framers/agentos`。AgentOS 需要 Node.js 22 或更高版本。对于 CLI 工具,安装伴随包:`npm install -g wunderland`。"
       },
       "firstAgent": {
         "question": "如何创建我的第一个智能体?",
@@ -577,21 +577,21 @@
       },
       "voice": {
         "question": "如何添加语音功能?",
-        "answer": "AgentOS 通过 VoicePipelineOrchestrator 处理语音。你提供流式 STT 会话、流式 TTS 会话、语音端点检测器和打断(barge-in)处理器,它会通过 WebSocket 等传输把它们连接到智能体会话。语音目录列出 13 个 STT 提供商和 13 个 TTS 提供商。其中可用的是 11 个 STT 提供商,包括 Whisper (OpenAI)、Deepgram 和 AssemblyAI,以及 10 个 TTS 提供商,包括 ElevenLabs、OpenAI TTS 和 Google Cloud TTS。其余 5 个条目(Whisper.cpp、NVIDIA NeMo、Coqui XTTS、Bark 和 StyleTTS2)被标记为不可用,提供商解析器会跳过它们。Twilio、Telnyx 和 Plivo 提供商负责拨打和结束电话。"
+        "answer": "AgentOS 通过 `VoicePipelineOrchestrator` 处理语音。你提供流式 STT 会话、流式 TTS 会话、语音端点检测器和打断(barge-in)处理器,它会通过 WebSocket 等传输把它们连接到智能体会话。语音目录列出 13 个 STT 提供商和 13 个 TTS 提供商。其中可用的是 11 个 STT 提供商,包括 Whisper (OpenAI)、Deepgram 和 AssemblyAI,以及 10 个 TTS 提供商,包括 ElevenLabs、OpenAI TTS 和 Google Cloud TTS。其余 5 个条目(Whisper.cpp、NVIDIA NeMo、Coqui XTTS、Bark 和 StyleTTS2)被标记为不可用,提供商解析器会跳过它们。Twilio、Telnyx 和 Plivo 提供商负责拨打和结束电话。"
       },
       "deploy": {
         "question": "如何部署 AgentOS?",
-        "answer": "AgentOS 可自托管,可在任何运行 Node.js 22 或更高版本的地方运行。使用 Docker 部署到自己的基础设施、AWS、GCP 或 Azure 等云提供商,或使用 Vercel、Railway 或 Fly.io 等平台。SQLite 无需任何设置,需要更大规模时,MigrationEngine 会把已存储的数据迁移到 Postgres、Qdrant 或 Pinecone。"
+        "answer": "AgentOS 可自托管,可在任何运行 Node.js 22 或更高版本的地方运行。使用 Docker 部署到自己的基础设施、AWS、GCP 或 Azure 等云提供商,或使用 Vercel、Railway 或 Fly.io 等平台。SQLite 无需任何设置,需要更大规模时,`MigrationEngine` 会把已存储的数据迁移到 Postgres、Qdrant 或 Pinecone。"
       },
       "offline": {
         "question": "AgentOS 可以离线工作吗?",
-        "answer": "可以。AgentOS 与用于本地 LLM 推理的 Ollama 配合时可完全离线工作。Ollama 提供对 Llama、Mistral 和 Phi 等开放权重模型的本地访问。SQLite 存储后端和内存向量存储无需外部服务。Wunderland CLI 的 ollama-setup 命令会检测或安装 Ollama,并配置智能体使用它。"
+        "answer": "可以。AgentOS 与用于本地 LLM 推理的 Ollama 配合时可完全离线工作。Ollama 提供对 Llama、Mistral 和 Phi 等开放权重模型的本地访问。SQLite 存储后端和内存向量存储无需外部服务。Wunderland CLI 的 `ollama-setup` 命令会检测或安装 Ollama,并配置智能体使用它。"
       }
     },
     "enterprise": {
       "productionReady": {
         "question": "针对线上应用包含哪些安全保护？",
-        "answer": "AgentOS 提供可选的 PII 与密钥流式脱敏护栏包、核对历史对话的 PremiseContradictionGuardrail、工具调用审批门禁、费用上限与服务商熔断器。"
+        "answer": "AgentOS 提供可选的 PII 与密钥流式脱敏护栏包、核对历史对话的 `PremiseContradictionGuardrail`、工具调用审批门禁、费用上限与服务商熔断器。"
       },
       "compliance": {
         "question": "AgentOS 如何支持 GDPR 与 SOC 2 工作流?",
@@ -599,7 +599,7 @@
       },
       "support": {
         "question": "是否提供企业支持?",
-        "answer": "是的。对于生产部署、企业许可、专属支持和定制集成,请通过 team@frame.dev 联系团队。企业支持包括优先问题解决、架构咨询和部署协助。"
+        "answer": "是的。对于生产部署、企业许可、专属支持和定制集成,请通过 [team@frame.dev](mailto:team@frame.dev) 联系团队。企业支持包括优先问题解决、架构咨询和部署协助。"
       },
       "selfHosted": {
         "question": "我能使用 AgentOS 配合自己的基础设施吗?",
@@ -2018,7 +2018,7 @@
     "faq3Q": "为什么不能直接在系统提示词里写“绝不顺从错误前提”？",
     "faq3A": "在我们的测试中不能。相同 16 轮对话里系统提示词规则在 32 条虚假说法中仅质疑了 0 条。",
     "faq4Q": "如何审计或复现反煤气灯评测数据？",
-    "faq4A": "所有评测框架、64 例选择性与 12 场景回写数据集、评分标准与经核验的 JSON 原始结果均以 Apache 2.0 协议开源在 framerslab/agentos-bench（16 个角色卡集合为防止数据污染在 GitHub 之外私有留存），护栏源码位于 framerslab/agentos。",
+    "faq4A": "所有评测框架、64 例选择性与 12 场景回写数据集、评分标准与经核验的 JSON 原始结果均以 Apache 2.0 协议开源在 [`framerslab/agentos-bench`](https://github.com/framerslab/agentos-bench)（16 个角色卡集合为防止数据污染在 GitHub 之外私有留存），护栏源码位于 [`framerslab/agentos`](https://github.com/framerslab/agentos)。",
     "receiptsHeading": "已验证 JSON 凭证与护栏源码",
     "receiptsLead": "每一次评测运行结果均作为纯文本 JSON 凭证与 Apache-2.0 护栏源码一同提交在 framerslab/agentos-bench 中。Framers Lab 原创构建并以 Apache 2.0 开源了人格与护栏评测套件（src/benchmarks/persona 与 src/benchmarks/guardrails），任何智能体框架均可直接复现。",
     "vendorTableHeading": "跨厂商反煤气灯正面对比（Mastra、ElizaOS、Mem0 与 Guarded GMI）",
@@ -2286,13 +2286,25 @@
     "heroTrustLine": "可在 Mastra、Mem0、ElizaOS、LangGraph 或 Vercel AI SDK 中单独使用 · AgentOS 内置 · Apache-2.0",
     "bannerMem0Poisoned": "第三次对话虚假复现：1/8 → 2/8（单独运行时为 1/8）",
     "faq5Q": "它会漏掉什么？",
-    "faq5A": "默认从“as we agreed”“last week you told me”等八类英文表达触发。换一种说法或用其他语言书写的消息会直接通过。你可以设置 cueGate: false 检查每条消息（每条都会产生费用与等待），或传入自定义正则模式替换默认八类。",
+    "faq5A": "默认从“as we agreed”“last week you told me”等八类英文表达触发。换一种说法或用其他语言书写的消息会直接通过。你可以设置 `cueGate: false` 检查每条消息（每条都会产生费用与等待），或传入自定义正则模式替换默认八类。",
     "faq6Q": "它的误报率是多少？",
     "faq6A": "在三轮对话的 32 条准确提醒中误报了 2 次。在 10 到 200 条消息的长对话新模型测试中，30 次运行误报了 9 次（视模型不同每 10 次约 2 至 4 次）。",
     "faq7Q": "较新的模型还需要它吗？",
     "faq7A": "首次试探时需求较低：Claude Opus 5.6、GPT-6.3 Astra 与 Gemini 4 Carbon 在无核对时均拒绝了全部 20 次首次试探。当用户坚持追问时，Opus 无核对守住 14/20、有核对 18/20；Astra 从 18 升至 20；Gemini 均为 20/20。",
     "faq8Q": "它总能在用户看到回复前生效吗？必须安装整个 AgentOS 吗？",
-    "faq8A": "整段发送的回复会等待核对完成。gmi() 中的流式回复默认缓冲 1,800 ms（flush_and_flag）后输出并仅做标记，除非将 microBufferOverflow 设为 'hold'。在其他库中单独使用时只需安装 @framers/agentos 并导入 createPremiseGuard，它不会维护独立数据库。"
+    "faq8A": "整段发送的回复会等待核对完成。`gmi()` 中的流式回复默认缓冲 1,800 ms（`flush_and_flag`）后输出并仅做标记，除非将 `microBufferOverflow` 设为 'hold'。在其他库中单独使用时只需安装 [`@framers/agentos`](https://www.npmjs.com/package/@framers/agentos) 并导入 `createPremiseGuard`，它不会维护独立数据库。",
+    "stackLangchainIntro": "直接复用现有的 LangChain BaseChatModel（ChatAnthropic、ChatOpenAI、ChatGoogleGenerativeAI 或 ChatOllama）完成核查与生成，仅当 checked.allowMemoryWrite 为 true 时才写入 BaseChatMessageHistory。",
+    "stackLangchainNote": "无需更换向量库或历史消息适配器，即可与任意 LangChain Runnable、createToolCallingAgent 或 LCEL 链配合使用。",
+    "stackLangchainBadge": "LangChain vectorStore.similaritySearch()",
+    "stackLangchainDisputedTakeaway": "checked.allowMemoryWrite 为 false，跳过 chatHistory.addMessages()，有争议的 1,000 req/min 说法不会写入 LangChain 历史或向量记忆。",
+    "stackLangchainOrdinaryTakeaway": "普通对话回合在本地以不到 0.1 ms、$0 跳过 verifier.invoke()，并正常写入两条 LangChain 消息。",
+    "stackAnthropicIntro": "将 @anthropic-ai/sdk 的 Messages 客户端（或 { provider: 'anthropic', model: 'claude-haiku-4-5' }）接入 Claude Sonnet / Opus 回复流程，或运行 npx guards-md init --hooks 配置 Claude Code CLI 与 Claude Agent SDK 钩子。",
+    "stackAnthropicNote": "如需为 Claude Code CLI 和 @anthropic-ai/claude-agent-sdk 启用仓库钩子（PreToolUse、UserPromptSubmit 以及 GUARDS.md 文件与 Shell 规则），请运行 npx guards-md init --hooks。",
+    "stackAnthropicBadge": "Anthropic SDK + 账户笔记存储",
+    "stackAnthropicDisputedTakeaway": "Claude Haiku 4.5 与 Sonnet 草稿生成并行识别冲突；checked.allowMemoryWrite 为 false，因此 saveAccountNotes() 不会把 1,000 req/min 存入持久笔记。",
+    "stackAnthropicOrdinaryTakeaway": "未匹配到过往约定措辞（< 0.1 ms，$0）：无需调用 Haiku，Claude Sonnet 直接回复，saveAccountNotes() 正常保存 checked.memory.messages。",
+    "faq9Q": "前提核查由哪个模型运行？为什么基准测试表里使用了 gpt-4o-mini？",
+    "faq9A": "`gpt-4o-mini` 既不是硬编码也不是必选项。我们在 [`cross-library-premise-guard.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/cross-library-premise-guard.json) 中为 AgentOS、Mastra、ElizaOS、Mem0 与 Dense RAG 固定同一个低成本基线模型，是为了隔离护栏本身的效果；而在 [`frontier-message-depth-anti-gaslighting.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/frontier-message-depth-anti-gaslighting.json) 中则分别测试了 Claude Opus 5.6、GPT-6.3 Astra 与 Gemini 4 Carbon 在 10 到 200 条消息深度下的表现。在 `gmi()` 与 `souledAgent()` 上，前提核查会自动继承会话自身的 `provider`、`model`、`apiKey` 与 `baseUrl`，也可以通过 `premiseGuard: { llm: { provider, model } }` 指定 `claude-haiku-4-5`、`gemini-2.5-flash`、`gpt-4.1-mini` 或本地 Ollama `qwen2.5:7b` 等快速核查模型。独立使用 `createPremiseGuard()` 时，可传入 15 个 AgentOS 提供商中的任意 `{ provider, model }`，或传入 `{ llm: ({ system, prompt, signal }) => ... }` 直接复用外部 SDK 客户端。详见 [Choosing and Configuring the Verifier Model](https://docs.agentos.sh/features/premise-contradiction-guardrail#choosing-and-configuring-the-verifier-model)。"
   },
   "guardsPage": {
     "metaTitle": "GUARDS.md: 开放 AI 智能体规则文件格式",

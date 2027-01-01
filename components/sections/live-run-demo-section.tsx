@@ -1,7 +1,6 @@
 'use client'
 
-import { useState, useMemo, useEffect } from 'react'
-import { useTheme } from 'next-themes'
+import { useState, useMemo } from 'react'
 import { useLocale } from 'next-intl'
 import { Github, Copy, Check } from 'lucide-react'
 import { useCopyToClipboard } from '@/hooks/useCopyToClipboard'
@@ -1019,15 +1018,9 @@ function OutputPanel({ demo }: { demo: DemoData }) {
 }
 
 export function LiveRunDemoSection() {
-  const { resolvedTheme } = useTheme()
   const locale = useLocale()
-  const [mounted, setMounted] = useState(false)
   const [activeId, setActiveId] = useState(demos[0].id)
-  useEffect(() => {
-    setMounted(true)
-  }, [])
   const active = demos.find((d) => d.id === activeId) ?? demos[0]
-  const isDark = mounted ? resolvedTheme !== 'light' : true
   const codeLines = useMemo(
     () => splitTokensByLine(tokenizeCode(active.code, active.language)),
     [active.code, active.language],
@@ -1152,11 +1145,7 @@ export function LiveRunDemoSection() {
               <CopyCodeButton code={active.code} />
             </div>
           </div>
-          <div
-            className={`overflow-x-auto px-5 py-4 ${
-              isDark ? 'syntax-dark bg-[#0b0f1d]' : 'syntax-light bg-[#f8fafc]'
-            }`}
-          >
+          <div className="syntax-theme overflow-x-auto bg-[#f8fafc] px-5 py-4 dark:bg-[#0b0f1d]">
             <pre className="m-0 font-mono text-[14px] leading-[1.65] whitespace-pre">
               <code>
                 {codeLines.map((lineTokens, lineIdx) => (

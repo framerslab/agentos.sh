@@ -169,7 +169,17 @@ export default async function LandingPage({ params: { locale } }: Props) {
 
               <div className="mt-5">
                 <DropIntoYourStackTabs
-                  stackOrder={['agentos-gmi', 'mastra', 'mem0', 'langgraph', 'vercel-ai', 'elizaos']}
+                  stackOrder={[
+                    'agentos-gmi',
+                    'anthropic',
+                    'langchain',
+                    'langgraph',
+                    'vercel-ai',
+                    'mastra',
+                    'mem0',
+                    'elizaos',
+                    'openai-rag',
+                  ]}
                   defaultTab="agentos-gmi"
                   hideTopInstallBar
                 />

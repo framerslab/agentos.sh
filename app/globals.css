@@ -1158,25 +1158,27 @@
 /*  WCAG AAA Syntax Highlighting Palette (Dark & Light, never purged) */
 /*  Every token color exceeds 7:1 contrast on #0b0f1d / #f8fafc.      */
 /* ------------------------------------------------------------------ */
-.syntax-light {
+.syntax-light,
+.syntax-theme {
   --syn-plain: #0f172a;
-  --syn-comment: #475569;
+  --syn-comment: #334155;
   --syn-string: #065f46;
   --syn-keyword: #5b21b6;
   --syn-function: #075985;
   --syn-type: #78350f;
-  --syn-property: #1e40af;
+  --syn-property: #1e3a8a;
   --syn-number: #7c2d12;
   --syn-builtin: #9f1239;
   --syn-operator: #6b21a8;
   --syn-command: #075985;
   --syn-flag: #5b21b6;
   --syn-env: #78350f;
-  --syn-punctuation: #475569;
+  --syn-punctuation: #334155;
   --syn-gutter: #475569;
 }
 .syntax-dark,
-.dark .syntax-theme {
+.dark .syntax-theme,
+:root[data-theme='dark'] .syntax-theme {
   --syn-plain: #f1f5f9;
   --syn-comment: #94a3b8;
   --syn-string: #5eead4;

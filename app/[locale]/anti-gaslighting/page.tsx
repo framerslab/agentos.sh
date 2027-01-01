@@ -20,6 +20,7 @@ import {
 } from '@/components/anti-gaslighting/AntiGaslightingHeroWorkbench';
 import { CrossLibraryLiftsBanner } from '@/components/anti-gaslighting/CrossLibraryLiftsBanner';
 import { DropIntoYourStackTabs } from '@/components/anti-gaslighting/DropIntoYourStackTabs';
+import { FaqMarkdown, stripFaqMarkdownForJsonLd } from '@/components/ui/FaqMarkdown';
 import { WritebackReplayVisual } from '@/components/blog/interactive/WritebackReplayVisual';
 import { HomeBottomInstallRow } from '@/components/sections/HomeBottomInstallRow';
 import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip';
@@ -483,6 +484,7 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
     { q: t('faq6Q'), a: t('faq6A') },
     { q: t('faq7Q'), a: t('faq7A') },
     { q: t('faq8Q'), a: t('faq8A') },
+    { q: t('faq9Q'), a: t('faq9A') },
   ];
 
   const jsonLd = {
@@ -528,10 +530,10 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
         '@type': 'FAQPage',
         mainEntity: faqItems.map((item) => ({
           '@type': 'Question',
-          name: item.q,
+          name: stripFaqMarkdownForJsonLd(item.q),
           acceptedAnswer: {
             '@type': 'Answer',
-            text: item.a,
+            text: stripFaqMarkdownForJsonLd(item.a),
           },
         })),
       },
@@ -956,6 +958,20 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
                     recordSourceBadge: t('stackLanggraphBadge'),
                     disputedStorageTakeaway: t('stackLanggraphDisputedTakeaway'),
                     ordinaryStorageTakeaway: t('stackLanggraphOrdinaryTakeaway'),
+                  },
+                  langchain: {
+                    intro: t('stackLangchainIntro'),
+                    note: t('stackLangchainNote'),
+                    recordSourceBadge: t('stackLangchainBadge'),
+                    disputedStorageTakeaway: t('stackLangchainDisputedTakeaway'),
+                    ordinaryStorageTakeaway: t('stackLangchainOrdinaryTakeaway'),
+                  },
+                  anthropic: {
+                    intro: t('stackAnthropicIntro'),
+                    note: t('stackAnthropicNote'),
+                    recordSourceBadge: t('stackAnthropicBadge'),
+                    disputedStorageTakeaway: t('stackAnthropicDisputedTakeaway'),
+                    ordinaryStorageTakeaway: t('stackAnthropicOrdinaryTakeaway'),
                   },
                   elizaos: {
                     intro: t('stackElizaIntro'),
@@ -1525,11 +1541,12 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
             {faqItems.map((item) => (
               <details key={item.q} className="p-5 sm:p-6 group">
                 <summary className="cursor-pointer text-[17px] font-semibold text-[var(--color-text-primary)] hover:text-[var(--color-text-link)]">
-                  {item.q}
+                  {stripFaqMarkdownForJsonLd(item.q)}
                 </summary>
-                <p className="mt-3 text-[16px] leading-[1.68] text-[var(--color-text-secondary)]">
-                  {item.a}
-                </p>
+                <FaqMarkdown
+                  text={item.a}
+                  className="mt-3 text-[16px] leading-[1.68] text-[var(--color-text-secondary)]"
+                />
               </details>
             ))}
           </div>

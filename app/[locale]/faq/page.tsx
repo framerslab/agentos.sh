@@ -8,6 +8,7 @@ import type { Locale } from '../../../i18n';
 import { canonical } from '@/lib/seo/canonical';
 import { hreflangAlternates } from '@/lib/seo/hreflang';
 import { CodeSnippet } from '@/components/ui/CodeSnippet';
+import { FaqMarkdown, stripFaqMarkdownForJsonLd } from '@/components/ui/FaqMarkdown';
 import { HomeBottomInstallRow } from '@/components/sections/HomeBottomInstallRow';
 
 const CITATION_URLS: Record<string, string> = {
@@ -20,36 +21,6 @@ const CITATION_URLS: Record<string, string> = {
   '(Anderson et al., 1994)': 'https://doi.org/10.1037/0278-7393.20.5.1063',
   '(Berntsen, 2010)': 'https://doi.org/10.1177/0963721410370301',
 };
-
-function escapeRegExp(s: string): string {
-  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-function linkCitations(text: string): ReactNode[] {
-  const pattern = new RegExp(
-    `(${Object.keys(CITATION_URLS).map(escapeRegExp).join('|')})`,
-    'g',
-  );
-  const parts = text.split(pattern);
-
-  return parts.map((part, i) => {
-    const url = CITATION_URLS[part];
-    if (url) {
-      return (
-        <a
-          key={i}
-          href={url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="citation-link"
-        >
-          {part}
-        </a>
-      );
-    }
-    return <span key={i}>{part}</span>;
-  });
-}
 
 type Props = {
   params: {
@@ -287,66 +258,66 @@ export default async function FAQPage({ params: { locale } }: Props) {
           {/* General */}
           <FAQSection title={t('sections.general')}>
             <FAQItem question={t('general.whatIsAgentOS.question')}>
-              <p>{t('general.whatIsAgentOS.answer')}</p>
+              <FaqMarkdown text={t('general.whatIsAgentOS.answer')} />
             </FAQItem>
             <FAQItem question={t('general.isOpenSource.question')}>
-              <p>{t('general.isOpenSource.answer')}</p>
+              <FaqMarkdown text={t('general.isOpenSource.answer')} />
             </FAQItem>
             <FAQItem question={t('general.llmProviders.question')}>
-              <p>{t('general.llmProviders.answer')}</p>
+              <FaqMarkdown text={t('general.llmProviders.answer')} />
             </FAQItem>
             <FAQItem question={t('general.language.question')}>
-              <p>{t('general.language.answer')}</p>
+              <FaqMarkdown text={t('general.language.answer')} />
             </FAQItem>
             <FAQItem question={t('general.comparison.question')}>
-              <p>{t('general.comparison.answer')}</p>
+              <FaqMarkdown text={t('general.comparison.answer')} />
             </FAQItem>
             <FAQItem question={t('general.whatIsParacosm.question')}>
-              <p>{t('general.whatIsParacosm.answer')}</p>
+              <FaqMarkdown text={t('general.whatIsParacosm.answer')} />
             </FAQItem>
             <FAQItem question={t('general.whatIsWildsAi.question')}>
-              <p>{t('general.whatIsWildsAi.answer')}</p>
+              <FaqMarkdown text={t('general.whatIsWildsAi.answer')} />
             </FAQItem>
           </FAQSection>
 
           {/* Technical */}
           <FAQSection title={t('sections.technical')}>
             <FAQItem question={t('technical.whatIsGMI.question')}>
-              <p>{t('technical.whatIsGMI.answer')}</p>
+              <FaqMarkdown text={t('technical.whatIsGMI.answer')} />
             </FAQItem>
             <FAQItem question={t('technical.hexaco.question')}>
-              <p>{linkCitations(t('technical.hexaco.answer'))}</p>
+              <FaqMarkdown text={t('technical.hexaco.answer')} citationUrls={CITATION_URLS} />
             </FAQItem>
             <FAQItem question={t('technical.cognitiveMemory.question')}>
-              <p>{linkCitations(t('technical.cognitiveMemory.answer'))}</p>
+              <FaqMarkdown text={t('technical.cognitiveMemory.answer')} citationUrls={CITATION_URLS} />
             </FAQItem>
             <FAQItem question={t('technical.guardrails.question')}>
-              <p>{t('technical.guardrails.answer')}</p>
+              <FaqMarkdown text={t('technical.guardrails.answer')} />
             </FAQItem>
             <FAQItem question={t('technical.capabilityDiscovery.question')}>
-              <p>{t('technical.capabilityDiscovery.answer')}</p>
+              <FaqMarkdown text={t('technical.capabilityDiscovery.answer')} />
             </FAQItem>
             <FAQItem question={t('technical.queryRouter.question')}>
-              <p>{t('technical.queryRouter.answer')}</p>
+              <FaqMarkdown text={t('technical.queryRouter.answer')} />
             </FAQItem>
             <FAQItem question={t('technical.adaptiveIntelligence.question')}>
-              <p>{t('technical.adaptiveIntelligence.answer')}</p>
+              <FaqMarkdown text={t('technical.adaptiveIntelligence.answer')} />
             </FAQItem>
             <FAQItem question={t('technical.emergentBehaviors.question')}>
-              <p>{t('technical.emergentBehaviors.answer')}</p>
+              <FaqMarkdown text={t('technical.emergentBehaviors.answer')} />
             </FAQItem>
             <FAQItem question={t('technical.llmJudge.question')}>
-              <p>{t('technical.llmJudge.answer')}</p>
+              <FaqMarkdown text={t('technical.llmJudge.answer')} />
             </FAQItem>
             <FAQItem question={t('technical.guardrailOverride.question')}>
-              <p>{t('technical.guardrailOverride.answer')}</p>
+              <FaqMarkdown text={t('technical.guardrailOverride.answer')} />
             </FAQItem>
           </FAQSection>
 
           {/* Getting Started */}
           <FAQSection title={t('sections.gettingStarted')}>
             <FAQItem question={t('gettingStarted.install.question')}>
-              <p>{t('gettingStarted.install.answer')}</p>
+              <FaqMarkdown text={t('gettingStarted.install.answer')} />
               <CodeSnippet code="npm install @framers/agentos" language="bash" className="mt-3" />
             </FAQItem>
             <FAQItem question={t('gettingStarted.firstAgent.question')}>
@@ -376,26 +347,26 @@ console.log(reply.text);`}
               />
             </FAQItem>
             <FAQItem question={t('gettingStarted.voice.question')}>
-              <p>{t('gettingStarted.voice.answer')}</p>
+              <FaqMarkdown text={t('gettingStarted.voice.answer')} />
             </FAQItem>
             <FAQItem question={t('gettingStarted.deploy.question')}>
-              <p>{t('gettingStarted.deploy.answer')}</p>
+              <FaqMarkdown text={t('gettingStarted.deploy.answer')} />
             </FAQItem>
             <FAQItem question={t('gettingStarted.offline.question')}>
-              <p>{t('gettingStarted.offline.answer')}</p>
+              <FaqMarkdown text={t('gettingStarted.offline.answer')} />
             </FAQItem>
           </FAQSection>
 
           {/* Hosting & Licensing */}
           <FAQSection title={t('sections.enterprise')}>
             <FAQItem question={t('enterprise.productionReady.question')}>
-              <p>{t('enterprise.productionReady.answer')}</p>
+              <FaqMarkdown text={t('enterprise.productionReady.answer')} />
             </FAQItem>
             <FAQItem question={t('enterprise.compliance.question')}>
-              <p>{t('enterprise.compliance.answer')}</p>
+              <FaqMarkdown text={t('enterprise.compliance.answer')} />
             </FAQItem>
             <FAQItem question={t('enterprise.support.question')}>
-              <p>{t('enterprise.support.answer')}</p>
+              <FaqMarkdown text={t('enterprise.support.answer')} />
               <p className="mt-2">
                 <a
                   href="mailto:team@frame.dev"
@@ -407,7 +378,7 @@ console.log(reply.text);`}
               </p>
             </FAQItem>
             <FAQItem question={t('enterprise.selfHosted.question')}>
-              <p>{t('enterprise.selfHosted.answer')}</p>
+              <FaqMarkdown text={t('enterprise.selfHosted.answer')} />
             </FAQItem>
           </FAQSection>
 

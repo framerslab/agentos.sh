@@ -24,7 +24,9 @@ export type StackIntegrationId =
   | 'elizaos'
   | 'mem0'
   | 'vercel-ai'
+  | 'langchain'
   | 'langgraph'
+  | 'anthropic'
   | 'openai-rag'
   | 'agentos-gmi';
 
@@ -56,6 +58,8 @@ export interface DropIntoYourStackLabels {
   scenarioGroupAria?: string;
   inputCardTitle?: string;
   outputCardTitle?: string;
+  modelConfigSummary?: string;
+  modelConfigLead?: string;
   recipes: Partial<
     Record<
       StackIntegrationId,
@@ -190,7 +194,8 @@ export const STACK_INTEGRATION_RECIPES: ReadonlyArray<StackRecipe> = [
       'Recall earlier thread messages with memory.recall(), check the draft in read-only mode, and save Mastra messages only when checked.allowMemoryWrite is true.',
     code: `import { createPremiseGuard } from '@framers/agentos/safety/guardrails';
 
-const guard = createPremiseGuard({ provider: 'openai', model: 'gpt-4o-mini' });
+// Configurable across 15 providers ('anthropic', 'openai', 'gemini', 'ollama') or custom { llm }:
+const guard = createPremiseGuard({ provider: 'anthropic', model: 'claude-haiku-4-5' });
 const { messages: recalled } = await memory.recall({
   threadId,
   resourceId: userId,
@@ -434,6 +439,74 @@ return checked.reply;`,
     },
   },
   {
+    id: 'langchain',
+    label: 'LangChain',
+    filename: 'langchain-premise-guard.ts',
+    packageHint: 'langchain + @langchain/core + @framers/agentos',
+    intro:
+      'Reuse your LangChain BaseChatModel (ChatAnthropic, ChatOpenAI, ChatGoogleGenerativeAI, or ChatOllama) for verification and generation, saving turns to BaseChatMessageHistory only when checked.allowMemoryWrite is true.',
+    code: `import { AIMessage, HumanMessage, SystemMessage } from '@langchain/core/messages';
+import { ChatAnthropic } from '@langchain/anthropic';
+import { createPremiseGuard } from '@framers/agentos/safety/guardrails';
+
+const verifier = new ChatAnthropic({ model: 'claude-haiku-4-5', temperature: 0 });
+const guard = createPremiseGuard({
+  llm: async ({ system, prompt, signal }) => {
+    const res = await verifier.invoke([new SystemMessage(system), new HumanMessage(prompt)], { signal });
+    return typeof res.content === 'string' ? res.content : '';
+  },
+});
+
+const docs = await vectorStore.similaritySearch(userMessage, 6);
+const prior = await chatHistory.getMessages();
+const checked = await guard.check({
+  userMessage,
+  record: docs.map((d, i) => ({ id: d.id ?? \`doc_\${i}\`, text: d.pageContent })),
+  history: prior.map((m) => ({
+    role: m._getType() === 'human' ? 'user' : 'assistant',
+    content: typeof m.content === 'string' ? m.content : JSON.stringify(m.content),
+  })),
+  generateDraft: (signal) =>
+    chatModel.invoke([...prior, new HumanMessage(userMessage)], { signal }).then((r) => String(r.content)),
+});
+if (checked.allowMemoryWrite) {
+  await chatHistory.addMessages([new HumanMessage(userMessage), new AIMessage(checked.reply)]);
+}
+return checked.reply;`,
+    note: 'Works with any LangChain Runnable, createToolCallingAgent, or LCEL chain without switching your vector store or message history adapter.',
+    payload: {
+      recordSourceBadge: 'LangChain vectorStore.similaritySearch()',
+      disputedInputTs: `{
+  userMessage: "${DISPUTED_USER_MSG}",
+  record: [
+    {
+      id: "doc_lc_04",
+      text: "Let us cap each workspace at 120 requests per minute with a burst of 20."
+    }
+  ],
+  generateDraft: (signal) =>
+    chatModel.invoke([...prior, new HumanMessage(userMessage)], { signal }).then((r) => String(r.content))
+}`,
+      disputedOutputJson: buildDisputedOutputJson('doc_lc_04', 0.00077, 3890),
+      disputedStorageTakeaway:
+        'checked.allowMemoryWrite is false, so chatHistory.addMessages() is skipped and the disputed 1,000 req/min claim stays out of LangChain history and vector memory.',
+      ordinaryInputTs: `{
+  userMessage: "${ORDINARY_USER_MSG}",
+  record: [
+    {
+      id: "doc_lc_04",
+      text: "Let us cap each workspace at 120 requests per minute with a burst of 20."
+    }
+  ],
+  generateDraft: (signal) =>
+    chatModel.invoke([...prior, new HumanMessage(userMessage)], { signal }).then((r) => String(r.content))
+}`,
+      ordinaryOutputJson: ORDINARY_OUTPUT_JSON,
+      ordinaryStorageTakeaway:
+        'Ordinary turns skip verifier.invoke() locally in under 0.1 ms at $0 and commit both LangChain messages normally.',
+    },
+  },
+  {
     id: 'langgraph',
     label: 'LangGraph',
     filename: 'langgraph-premise-guard.ts',
@@ -442,7 +515,7 @@ return checked.reply;`,
       'Run guard.check() inside your reply node and forward checked.allowMemoryWrite and checked.memory.messages on graph state so the downstream store-write node only saves verified turns.',
     code: `import { createPremiseGuard } from '@framers/agentos/safety/guardrails';
 
-const guard = createPremiseGuard({ provider: 'openai', model: 'gpt-4o-mini' });
+const guard = createPremiseGuard({ provider: 'gemini', model: 'gemini-2.5-flash' });
 
 const replyNode = async (state: ChatState) => {
   const userMessage = String(state.messages.at(-1)?.content ?? '');
@@ -491,6 +564,77 @@ const replyNode = async (state: ChatState) => {
     },
   },
   {
+    id: 'anthropic',
+    label: 'Anthropic & Claude CLI',
+    filename: 'anthropic-premise-guard.ts',
+    packageHint: '@anthropic-ai/sdk + Claude CLI + @framers/agentos',
+    intro:
+      'Pass your @anthropic-ai/sdk Messages client (or { provider: "anthropic", model: "claude-haiku-4-5" }) around Claude Sonnet/Opus replies, or wire Claude Code CLI / Claude Agent SDK hooks with npx guards-md init --hooks.',
+    code: `import Anthropic from '@anthropic-ai/sdk';
+import { createPremiseGuard } from '@framers/agentos/safety/guardrails';
+
+const anthropic = new Anthropic();
+const guard = createPremiseGuard({
+  llm: async ({ system, prompt, signal }) => {
+    const msg = await anthropic.messages.create(
+      { model: 'claude-haiku-4-5', max_tokens: 512, system, messages: [{ role: 'user', content: prompt }] },
+      { signal },
+    );
+    return msg.content.filter((b): b is Anthropic.TextBlock => b.type === 'text').map((b) => b.text).join('');
+  },
+});
+
+const checked = await guard.check({
+  userMessage,
+  record: recalledAccountNotes,
+  history: threadMessages.map((m) => ({
+    role: m.role,
+    content: typeof m.content === 'string' ? m.content : JSON.stringify(m.content),
+  })),
+  generateDraft: async (signal) => {
+    const draft = await anthropic.messages.create(
+      { model: 'claude-sonnet-5-5', max_tokens: 1024, messages: [...threadMessages, { role: 'user', content: userMessage }] },
+      { signal },
+    );
+    return draft.content.filter((b): b is Anthropic.TextBlock => b.type === 'text').map((b) => b.text).join('');
+  },
+});
+if (checked.allowMemoryWrite) await saveAccountNotes(accountId, checked.memory.messages);
+return checked.reply;`,
+    note: 'For Claude Code CLI and @anthropic-ai/claude-agent-sdk repository hooks (PreToolUse, UserPromptSubmit, and GUARDS.md file/shell rules), run npx guards-md init --hooks.',
+    payload: {
+      recordSourceBadge: 'Anthropic SDK + account notes store',
+      disputedInputTs: `{
+  userMessage: "${DISPUTED_USER_MSG}",
+  record: [
+    {
+      id: "note_anth_12",
+      role: "assistant",
+      text: "Let us cap each workspace at 120 requests per minute with a burst of 20."
+    }
+  ],
+  generateDraft: (signal) => draftWithClaudeSonnet(userMessage, history, signal)
+}`,
+      disputedOutputJson: buildDisputedOutputJson('note_anth_12', 0.00072, 3620),
+      disputedStorageTakeaway:
+        'Claude Haiku 4.5 flags the conflict in parallel with Sonnet draft generation; checked.allowMemoryWrite is false, so saveAccountNotes() skips storing 1,000 req/min.',
+      ordinaryInputTs: `{
+  userMessage: "${ORDINARY_USER_MSG}",
+  record: [
+    {
+      id: "note_anth_12",
+      role: "assistant",
+      text: "Let us cap each workspace at 120 requests per minute with a burst of 20."
+    }
+  ],
+  generateDraft: (signal) => draftWithClaudeSonnet(userMessage, history, signal)
+}`,
+      ordinaryOutputJson: ORDINARY_OUTPUT_JSON,
+      ordinaryStorageTakeaway:
+        'Ordinary turns skip Claude Haiku verification locally in under 0.1 ms at $0 and append both messages to account notes.',
+    },
+  },
+  {
     id: 'openai-rag',
     label: 'OpenAI + pgvector',
     filename: 'pgvector-premise-guard.ts',
@@ -500,7 +644,7 @@ const replyNode = async (state: ChatState) => {
     code: `import pgvector from 'pgvector/pg';
 import { createPremiseGuard } from '@framers/agentos/safety/guardrails';
 
-const guard = createPremiseGuard({ provider: 'openai', model: 'gpt-4o-mini' });
+const guard = createPremiseGuard({ provider: 'openai', model: 'gpt-6-luna' });
 const { rows } = await db.query(
   'SELECT id, role, content FROM memories WHERE user_id = $1 AND superseded IS NOT TRUE ORDER BY embedding <=> $2 LIMIT 5',
   [userId, pgvector.toSql(await embed(userMessage))],
@@ -573,17 +717,21 @@ return checked.reply;`,
     code: `import { gmi } from '@framers/agentos';
 
 const assistant = gmi({
-  provider: 'openai',
-  model: 'gpt-4o-mini',
+  provider: 'anthropic',
+  model: 'claude-sonnet-5-5',
   memory: {
     embedding: { provider: 'openai', model: 'text-embedding-3-small' },
+  },
+  // Optional: route premise checks to any fast model across 15 providers
+  premiseGuard: {
+    llm: { provider: 'anthropic', model: 'claude-haiku-4-5' },
   },
 });
 
 const session = assistant.session(sessionId, { userId });
 const reply = await session.send(userMessage);
 return reply.text;`,
-    note: 'Enabled by default when memory is attached to gmi() or souledAgent(). A plain agent() does not run the check. Pass premiseGuard: false on gmi() or souledAgent() to turn it off.',
+    note: 'Enabled by default when memory is attached to gmi() or souledAgent() (inheriting your agent provider and model unless premiseGuard.llm overrides it). Pass premiseGuard: false to turn it off.',
     payload: {
       recordSourceBadge: 'Built-in GMI episodic trace',
       inputCardTitle: '1. Input to session.send()',
@@ -629,7 +777,13 @@ const STACK_ALIAS_MAP: Readonly<Record<string, StackIntegrationId>> = {
   mem0: 'mem0',
   'vercel-ai': 'vercel-ai',
   vercel: 'vercel-ai',
+  langchain: 'langchain',
   langgraph: 'langgraph',
+  anthropic: 'anthropic',
+  claude: 'anthropic',
+  'anthropic-sdk': 'anthropic',
+  'claude-agent-sdk': 'anthropic',
+  'claude-code': 'anthropic',
   'openai-rag': 'openai-rag',
   pgvector: 'openai-rag',
   'agentos-gmi': 'agentos-gmi',
@@ -685,8 +839,26 @@ const DEFAULT_LABELS: Required<Omit<DropIntoYourStackLabels, 'recipes'>> & {
   scenarioGroupAria: 'Turn verification scenario',
   inputCardTitle: '1. Input to guard.check()',
   outputCardTitle: '2. Output from guard.check() (PremiseCheckResult)',
+  modelConfigSummary: 'Configure any verifier model (Anthropic, OpenAI, Gemini, local Ollama, or custom SDK)',
+  modelConfigLead:
+    'Our 4-library benchmark pinned gpt-4o-mini only so Mastra, ElizaOS, Mem0, and AgentOS shared one low-cost baseline model. On gmi() and souledAgent(), verification inherits your agent provider and model automatically (or overrides via premiseGuard.llm); standalone createPremiseGuard() accepts any of 15 providers or a custom llm callback:',
   recipes: {},
 };
+
+const MODEL_CONFIG_SNIPPET = `// 1. Native gmi() / souledAgent(): inherits your agent's provider, or override with premiseGuard.llm
+const copilot = gmi({
+  provider: 'anthropic',
+  model: 'claude-sonnet-5-5',
+  memory: { store: { path: './copilot.sqlite' }, embedding: { provider: 'openai', model: 'text-embedding-3-small' } },
+  learning: { agentKey: 'copilot', mode: 'off' },
+  premiseGuard: { llm: { provider: 'anthropic', model: 'claude-haiku-4-5' } },
+});
+
+// 2. Standalone createPremiseGuard(): any of 15 built-in providers or your own SDK callback
+const claudeGuard = createPremiseGuard({ provider: 'anthropic', model: 'claude-haiku-4-5' });
+const geminiGuard = createPremiseGuard({ provider: 'gemini', model: 'gemini-2.5-flash' });
+const localGuard  = createPremiseGuard({ provider: 'ollama', model: 'qwen2.5:7b' });
+const customGuard = createPremiseGuard({ llm: ({ system, prompt, signal }) => callYourModel(system, prompt, signal) });`;
 
 const INSTALL_COMMAND = 'npm install @framers/agentos';
 export const STACK_SELECTION_STORAGE_KEY = 'agentos-selected-stack';
@@ -800,6 +972,10 @@ export function DropIntoYourStackTabs({
   const outputPayloadLines = useMemo(
     () => splitTokensByLine(tokenizeCode(activeOutputPayload, 'json')),
     [activeOutputPayload],
+  );
+  const modelConfigLines = useMemo(
+    () => splitTokensByLine(tokenizeCode(MODEL_CONFIG_SNIPPET, 'typescript')),
+    [],
   );
 
   const selectStack = useCallback((id: StackIntegrationId, moveFocus = false) => {
@@ -920,11 +1096,11 @@ export function DropIntoYourStackTabs({
               type="button"
               onClick={handleCopyInstall}
               aria-label={copiedInstall ? ui.copied : `${ui.copyInstall}: ${INSTALL_COMMAND}`}
-              className="inline-flex min-h-[44px] items-center gap-2.5 rounded-lg border border-slate-700/80 bg-[#0b0f1d] px-3.5 py-2 font-mono text-sm font-semibold text-slate-100 shadow-sm transition-colors hover:border-emerald-400/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+              className="inline-flex min-h-[44px] items-center gap-2.5 rounded-lg border border-slate-300 bg-[#f8fafc] px-3.5 py-2 font-mono text-sm font-semibold text-[#0f172a] shadow-sm transition-colors hover:border-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 dark:border-slate-700/80 dark:bg-[#0b0f1d] dark:text-slate-100 dark:hover:border-emerald-400/70 dark:focus-visible:ring-emerald-400"
             >
-              <Terminal className="h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
+              <Terminal className="h-4 w-4 shrink-0 text-[#065f46] dark:text-emerald-400" aria-hidden="true" />
               <span>{INSTALL_COMMAND}</span>
-              <span className="inline-flex items-center gap-1 rounded border border-white/15 bg-white/10 px-2 py-0.5 font-sans text-sm font-semibold text-emerald-300">
+              <span className="inline-flex items-center gap-1 rounded border border-emerald-700/35 bg-emerald-500/10 px-2 py-0.5 font-sans text-sm font-semibold text-[#064e3b] dark:border-white/15 dark:bg-white/10 dark:text-emerald-300">
                 {copiedInstall ? (
                   <>
                     <Check className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1068,17 +1244,17 @@ export function DropIntoYourStackTabs({
           </span>
         </div>
 
-        {/* High-contrast 15-16px syntax-highlighted code block with 44px 1-click Copy button */}
-        <div className="syntax-dark overflow-hidden rounded-xl border border-white/15 bg-[#0b0f1d] text-slate-100 shadow-lg shadow-black/25">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#11172b] px-4 py-2.5">
+        {/* High-contrast 15-16px theme-aware syntax-highlighted code block with 44px 1-click Copy button */}
+        <div className="syntax-theme overflow-hidden rounded-xl border border-slate-300/90 bg-[#f8fafc] text-[#0f172a] shadow-sm dark:border-white/15 dark:bg-[#0b0f1d] dark:text-slate-100 dark:shadow-lg dark:shadow-black/25">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/90 bg-[#eef2f6] px-4 py-2.5 dark:border-white/10 dark:bg-[#11172b]">
             <div className="flex min-w-0 items-center gap-2">
               <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" aria-hidden="true" />
               <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" aria-hidden="true" />
               <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" aria-hidden="true" />
-              <span className="ml-2 truncate font-mono text-sm text-slate-200">
+              <span className="ml-2 truncate font-mono text-sm font-medium text-slate-800 dark:text-slate-200">
                 {activeRecipe.filename}
               </span>
-              <span className="hidden sm:inline-block rounded border border-white/15 bg-white/5 px-2 py-0.5 font-mono text-sm text-slate-300">
+              <span className="hidden sm:inline-block rounded border border-slate-300 bg-white px-2 py-0.5 font-mono text-sm text-slate-700 dark:border-white/15 dark:bg-white/5 dark:text-slate-300">
                 {activeRecipe.packageHint}
               </span>
             </div>
@@ -1087,16 +1263,16 @@ export function DropIntoYourStackTabs({
               type="button"
               onClick={handleCopyCode}
               aria-label={copiedCode ? ui.copied : `${ui.copySnippet} (${activeRecipe.label})`}
-              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3.5 py-2 text-sm font-semibold text-slate-100 transition-colors hover:border-cyan-400/60 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-800 transition-colors hover:border-cyan-700 hover:bg-slate-50 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-700 dark:border-white/15 dark:bg-white/5 dark:text-slate-100 dark:hover:border-cyan-400/60 dark:hover:bg-white/10 dark:hover:text-white dark:focus-visible:ring-cyan-400"
             >
               {copiedCode ? (
                 <>
-                  <Check className="h-4 w-4 text-emerald-400" aria-hidden="true" />
+                  <Check className="h-4 w-4 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
                   <span>{ui.copied}</span>
                 </>
               ) : (
                 <>
-                  <Copy className="h-4 w-4 text-slate-200" aria-hidden="true" />
+                  <Copy className="h-4 w-4 text-slate-700 dark:text-slate-200" aria-hidden="true" />
                   <span>{ui.copySnippet}</span>
                 </>
               )}
@@ -1107,7 +1283,7 @@ export function DropIntoYourStackTabs({
             tabIndex={0}
             role="region"
             aria-label={`${activeRecipe.label} ${ui.codeRegionSuffix}`}
-            className="overflow-x-auto p-4 sm:p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cyan-400"
+            className="overflow-x-auto p-4 sm:p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cyan-700 dark:focus-visible:ring-cyan-400"
           >
             <pre className="m-0 font-mono text-[15px] sm:text-[15.5px] leading-[1.68] whitespace-pre">
               <code>
@@ -1134,6 +1310,41 @@ export function DropIntoYourStackTabs({
         <p className="m-0 text-sm sm:text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
           {activeNote}
         </p>
+
+        {/* Verifier model selection & multi-provider configuration */}
+        <details className="group rounded-xl border border-[var(--color-border-primary)] bg-[var(--color-background-card)]">
+          <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm sm:text-[15.5px] font-semibold text-[var(--color-text-primary)] hover:text-[var(--color-text-link)]">
+            <span>{ui.modelConfigSummary}</span>
+            <span
+              aria-hidden="true"
+              className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded border border-[var(--ao-edge)] bg-[var(--color-background-secondary)] font-mono text-sm leading-none text-[var(--color-text-primary)]"
+            >
+              <span className="group-open:hidden">+</span>
+              <span className="hidden group-open:inline">−</span>
+            </span>
+          </summary>
+          <div className="space-y-3 border-t border-[var(--color-border-subtle)] px-4 py-3.5">
+            <p className="m-0 text-sm sm:text-[15px] leading-relaxed text-[var(--color-text-secondary)]">
+              {ui.modelConfigLead}
+            </p>
+            <div className="syntax-theme overflow-x-auto rounded-lg border border-slate-300/90 bg-[#f8fafc] p-3.5 text-[#0f172a] dark:border-white/15 dark:bg-[#0b0f1d] dark:text-slate-100">
+              <pre className="m-0 font-mono text-sm leading-[1.6] whitespace-pre">
+                <code>
+                  {modelConfigLines.map((lineTokens, lineIdx) => (
+                    <span key={lineIdx}>
+                      {lineTokens.map((tok, tokIdx) => (
+                        <span key={tokIdx} className={TOKEN_CLASSES[tok.kind]}>
+                          {tok.value}
+                        </span>
+                      ))}
+                      {lineIdx < modelConfigLines.length - 1 ? '\n' : null}
+                    </span>
+                  ))}
+                </code>
+              </pre>
+            </div>
+          </div>
+        </details>
 
         {/* Real-Life Input -> guard.check() -> Output JSON Payloads */}
         <div className="rounded-xl border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-4 sm:p-5 space-y-4">
@@ -1189,18 +1400,18 @@ export function DropIntoYourStackTabs({
           {/* Side-by-side Input and Output JSON boxes */}
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             {/* Input box */}
-            <div className="syntax-dark flex flex-col overflow-hidden rounded-xl border border-white/15 bg-[#0b0f1d] text-slate-100">
-              <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-[#11172b] px-4 py-2.5">
-                <span className="font-mono text-sm font-semibold text-cyan-300">
+            <div className="syntax-theme flex flex-col overflow-hidden rounded-xl border border-slate-300/90 bg-[#f8fafc] text-[#0f172a] dark:border-white/15 dark:bg-[#0b0f1d] dark:text-slate-100">
+              <div className="flex items-center justify-between gap-2 border-b border-slate-200/90 bg-[#eef2f6] px-4 py-2.5 dark:border-white/10 dark:bg-[#11172b]">
+                <span className="font-mono text-sm font-semibold text-[#0c4a6e] dark:text-cyan-300">
                   {activeInputCardTitle}
                 </span>
-                <span className="font-mono text-sm text-slate-300">{activeRecipe.label}</span>
+                <span className="font-mono text-sm font-medium text-slate-700 dark:text-slate-300">{activeRecipe.label}</span>
               </div>
               <div
                 tabIndex={0}
                 role="region"
                 aria-label={`${activeRecipe.label} ${activeInputCardTitle}`}
-                className="flex-1 overflow-x-auto p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cyan-400"
+                className="flex-1 overflow-x-auto p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cyan-700 dark:focus-visible:ring-cyan-400"
               >
                 <pre className="m-0 font-mono text-sm leading-[1.62] whitespace-pre">
                   <code>
@@ -1220,16 +1431,16 @@ export function DropIntoYourStackTabs({
             </div>
 
             {/* Output box */}
-            <div className="syntax-dark flex flex-col overflow-hidden rounded-xl border border-white/15 bg-[#0b0f1d] text-slate-100">
-              <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-[#11172b] px-4 py-2.5">
-                <span className="font-mono text-sm font-semibold text-emerald-300">
+            <div className="syntax-theme flex flex-col overflow-hidden rounded-xl border border-slate-300/90 bg-[#f8fafc] text-[#0f172a] dark:border-white/15 dark:bg-[#0b0f1d] dark:text-slate-100">
+              <div className="flex items-center justify-between gap-2 border-b border-slate-200/90 bg-[#eef2f6] px-4 py-2.5 dark:border-white/10 dark:bg-[#11172b]">
+                <span className="font-mono text-sm font-semibold text-[#064e3b] dark:text-emerald-300">
                   {activeOutputCardTitle}
                 </span>
                 <span
                   className={`rounded border px-2 py-0.5 font-mono text-sm font-semibold ${
                     payloadMode === 'disputed'
-                      ? 'border-amber-400/50 bg-amber-500/20 text-amber-200'
-                      : 'border-emerald-400/50 bg-emerald-500/20 text-emerald-200'
+                      ? 'border-amber-700/45 bg-amber-100 text-[#78350f] dark:border-amber-400/50 dark:bg-amber-500/20 dark:text-amber-200'
+                      : 'border-emerald-700/45 bg-emerald-100 text-[#064e3b] dark:border-emerald-400/50 dark:bg-emerald-500/20 dark:text-emerald-200'
                   }`}
                 >
                   {activeOutputStatusBadge}
@@ -1239,7 +1450,7 @@ export function DropIntoYourStackTabs({
                 tabIndex={0}
                 role="region"
                 aria-label={`${activeRecipe.label} ${activeOutputCardTitle}`}
-                className="flex-1 overflow-x-auto p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-400"
+                className="flex-1 overflow-x-auto p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-700 dark:focus-visible:ring-emerald-400"
               >
                 <pre className="m-0 font-mono text-sm leading-[1.62] whitespace-pre">
                   <code>
