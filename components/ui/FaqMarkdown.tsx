@@ -45,8 +45,8 @@ function splitBareUrlTrailingPunct(rawUrl: string): { url: string; trailing: str
 /**
  * Strips inline Markdown syntax (`[label](url)`, `` `code` ``, `**bold**`) down to
  * clean plain text suitable for Schema.org `FAQPage` JSON-LD `acceptedAnswer.text`.
- * Runs in a single left-to-right token pass so `**` inside backticked code (such
- * as `` `**/*.ts` ``) is preserved literally and unsafe link schemes are omitted.
+ * Runs in a single left-to-right token pass so asterisks inside backticked code
+ * are preserved literally and unsafe link schemes are omitted.
  */
 export function stripFaqMarkdownForJsonLd(text: string): string {
   const tokenRe =
