@@ -838,7 +838,7 @@ export const GMI_EVALUATION_LAYER_GUIDE: ReadonlyArray<GmiVsAgentEvalLayerRow> =
     layer: 'CognitiveMemoryManager + HybridRetriever',
     usedBySuites: 'LoCoMo & 0.27.7 LongMemEval-S (encodeBatch()), earlier LongMemEval-S/M (encode())',
     whenToUse:
-      'Batched exchange ingestion (encodeBatch(), >= 0.27.1) or per-session encoding (encode()) with BM25 + vector RRF recall, pooled local ONNX reranking, and relative-date headers.',
+      'Exchange chunking (chunkConversationExchanges()), date headers (resolveRelativeDates()), and batched persistence (encodeBatch(), >= 0.27.1) or per-session encoding (encode()) with BM25 + vector RRF recall and pooled local ONNX reranking.',
   },
   {
     layer: 'agent() + memoryProvider / createPremiseGuard()',
@@ -1062,7 +1062,7 @@ export const GMI_VS_AGENT_EVAL_SUMMARY: {
       takeaway:
         'Enabling cognition: "full" activates SentimentTracker PAD mood shifts and frustration/confusion metaprompts (10/12 = 83.3% on gpt-4o vs. 7/12 = 58.3% on light GMI; gpt-6.2-sol graded 2/12 on full GMI vs. 0/12 on light GMI and 1/12 on plain agent() against the combined acknowledgment-and-brevity rubric).',
       judgeAndCiNote:
-        'Turn 8 prompts simultaneously requested a format-miss acknowledgment and a brief (~55-to-65-word) bulleted or two-line switch.',
+        'Turn 8 prompts simultaneously requested a format-miss acknowledgment and a bulleted or two-line switch under scenario-specific word caps (under 55 to under 65 words total).',
       rows: [
         {
           armId: 'gmi_full_adaptive',
@@ -1116,7 +1116,7 @@ export const GMI_VS_AGENT_EVAL_SUMMARY: {
       metricColumnLabel: 'p50 · 10-turn USD',
       metaColumnLabel: '72-probe pri / 2nd',
       takeaway:
-        'Full adaptive gmi() won 25 vs. 16 non-tied blind pairwise A/B comparisons against agent() + Dense Vector RAG (61.0% win share, 19 ties) while spending 3.9x less per 10-turn conversation ($0.00087 vs. $0.00338; 57.9K vs. 219.1K chat input tokens, 3.8x fewer prompt tokens).',
+        'Full adaptive gmi() won 25 vs. 16 non-tied blind pairwise A/B comparisons against agent() + Dense Vector RAG (61.0% win share, 19 ties) while spending 3.9x less per 10-turn conversation ($0.00087 vs. $0.00338; 57.9K vs. 219.1K total chat input tokens across all 12 conversations, 3.8x fewer prompt tokens).',
       judgeAndCiNote:
         'Recorded runtime spend covers chat completions, cognitive-memory embeddings, $0 pooled local MiniLM-L6 ONNX reranking, sentiment tracking, and triggered PremiseGuard checks across 120 turns per arm (Dense RAG $0.00338/chat counts chat completions alone across 219.1K input tokens, excluding custom memoryProvider embeddings).',
       rows: [

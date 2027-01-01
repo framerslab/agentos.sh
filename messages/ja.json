@@ -1748,7 +1748,7 @@
     "lme500Row2Note": "全問で単一の回答モデルを使用、リランカーなし、エラー 0 件（合計 $5.34）。",
     "lme500Row3Note": "ルーティングなしで全 500 問に gpt-4o 単体が回答するベースライン。Mastra OM gpt-4o（84.23%）と同水準。",
     "lme500Row4Note": "ターンごとの observe 再生 + 任意の read_memory_page ツール + ハイブリッド + ローカル再ランク。gpt-4o（61.6%、[57.3%, 65.8%]）を +12.6 ポイント上回り、ターン前ハイブリッド注入がさらに +10.2 ポイント先行。",
-    "lme500LatencyFootnote": "コストとレイテンシの範囲：*は OpenAI（リーダー・埋め込み・主ジャッジ gpt-4o-2024-08-06）のトークン費用で、Cohere rerank-v3.5 API 料金と Anthropic 副ジャッジ監査は含みません。クエリレイテンシは取り込み後の検索＋リランク＋回答生成（p50 1,809–3,558 ms）、フル実行 p50 は 50 セッション取り込みを含みます（46.4–61.4s、Agentic GMI は 261.9s）。",
+    "lme500LatencyFootnote": "コストとレイテンシの範囲：*は OpenAI（リーダー・埋め込み・主ジャッジ gpt-4o-2024-08-06）のトークン費用で、Cohere rerank-v3.5 API 料金と Anthropic 副ジャッジ監査は含みません。クエリレイテンシは取り込み後の検索＋リランク＋回答生成（p50 1,809–3,558 ms）、フル実行 p50 は 50 セッション取り込みを含みます（0.27.7 の encodeBatch() 一括取り込みで 3.51s、従来のセッション単位 encode() で 46.4–61.4s、Agentic GMI は 261.9s）。",
     "flagshipHeading": "3つの評価スイート横断サマリー",
     "flagshipAlt": "LongMemEval-S N=500 単一リーダー精度 (87.8% gpt-6.3-astra、86.4% gpt-6.2-sol、84.2% gpt-4o)、矛盾ガードなしの未見20問・各50セッションの純粋想起比較 (共通 gpt-4o-mini: Mastra semanticRecall 19/20、AgentOS Hybrid 18/20、ElizaOS 18/20、Mem0 13/20、別リーダー gpt-6.2-sol: AgentOS Hybrid 20/20・48.9s・埋め込み込み ~$0.0135/件、30件 gpt-4o-mini Oracle スライス: 28/30 = 93.3%)、および単体 vs + createPremiseGuard() の虚偽主張反論率 (AgentOS GMI 2/32 -> 27/32、ElizaOS 0/32 -> 30–31/32、Mem0 3/32 -> 31/32、Mastra OM 0/32 -> 17–18/32、Mastra semanticRecall 6/8 -> 8/8、Session 3 記憶汚染は AgentOS GMI・ElizaOS・Mastra semanticRecall で 0/8、Mem0 は 1/8 から 2/8) を比較する3パネル概要図。",
     "flagshipCaptionTitle": "4ライブラリにおける記憶想起と虚偽主張チェック:",

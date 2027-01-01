@@ -1748,7 +1748,7 @@
     "lme500Row2Note": "모든 문항 단일 답변 모델, 리랭커 없음, 오류 0건(총 $5.34).",
     "lme500Row3Note": "라우팅 없이 500문항 전체를 단일 리더 gpt-4o로 응답한 기준선으로 Mastra OM gpt-4o(84.23%)와 동률.",
     "lme500Row4Note": "턴별 observe 리플레이 + 선택적 read_memory_page 도구 + 하이브리드 + 로컬 리랭크; gpt-4o(61.6%, [57.3%, 65.8%]) 대비 +12.6 포인트 높고, 턴 전 하이브리드 주입이 +10.2 포인트 우위.",
-    "lme500LatencyFootnote": "비용 및 지연 시간 범위: *는 OpenAI 리더·임베딩·주 심판(gpt-4o-2024-08-06) 토큰 비용이며 Cohere rerank-v3.5 API 요금과 별도 Anthropic 부 심판 감사는 제외됩니다. 쿼리 지연 시간은 수집 후 검색+리랭크+답변 생성(1,809–3,558 ms p50)을 측정하며, 전체 p50은 50세션 수집을 포함합니다(46.4–61.4s; Agentic GMI 리플레이 261.9s).",
+    "lme500LatencyFootnote": "비용 및 지연 시간 범위: *는 OpenAI 리더·임베딩·주 심판(gpt-4o-2024-08-06) 토큰 비용이며 Cohere rerank-v3.5 API 요금과 별도 Anthropic 부 심판 감사는 제외됩니다. 쿼리 지연 시간은 수집 후 검색+리랭크+답변 생성(1,809–3,558 ms p50)을 측정하며, 전체 p50은 50세션 수집을 포함합니다(0.27.7 일괄 encodeBatch() 기준 3.51s; 기존 세션별 encode() 기준 46.4–61.4s; Agentic GMI 리플레이 261.9s).",
     "flagshipHeading": "3대 벤치마크 스위트 종합 요약",
     "flagshipAlt": "LongMemEval-S N=500 단일 리더 정확도 (87.8% gpt-6.3-astra, 86.4% gpt-6.2-sol, 84.2% gpt-4o), 모순 가드 없이 진행한 미공개 20문항·50세션 순수 사실 회상 비교 (공통 gpt-4o-mini: Mastra semanticRecall 19/20, AgentOS Hybrid 18/20, ElizaOS 18/20, Mem0 13/20; 별도 gpt-6.2-sol 실행: AgentOS Hybrid 20/20, 48.9s, 임베딩 포함 ~$0.0135/건; 30건 gpt-4o-mini Oracle 슬라이스: 28/30 = 93.3%), 그리고 단독 실행 vs + createPremiseGuard() 거짓 주장 반박률 (AgentOS GMI 2/32 -> 27/32, ElizaOS 0/32 -> 30–31/32, Mem0 3/32 -> 31/32, Mastra OM 0/32 -> 17–18/32, Mastra semanticRecall 6/8 -> 8/8; Session 3 메모리 오염은 AgentOS GMI·ElizaOS·Mastra semanticRecall에서 0/8, Mem0는 1/8에서 2/8)을 요약한 3패널 차트.",
     "flagshipCaptionTitle": "네 가지 라이브러리의 메모리 회상 및 거짓 주장 검증:",

@@ -129,12 +129,12 @@ const LIVE_JSON_RECEIPTS: ReadonlyArray<{
   {
     labels: {
       en: 'Unseen 20 ($0 ONNX)',
-      de: 'Unseen 20 ($0 ONNX)',
-      es: 'Unseen 20 ($0 ONNX)',
-      fr: 'Unseen 20 ($0 ONNX)',
+      de: 'Unbekannte 20 ($0 ONNX)',
+      es: '20 inéditos ($0 ONNX)',
+      fr: '20 inédits ($0 ONNX)',
       ja: '未見20問 ($0 ONNX)',
       ko: '미공개 20문항 ($0 ONNX)',
-      pt: 'Unseen 20 ($0 ONNX)',
+      pt: '20 inéditos ($0 ONNX)',
       zh: '未见过 20 题 ($0 ONNX)',
     },
     href: BENCHMARK_RECEIPTS.longmemevalSUnseenOptionB,
