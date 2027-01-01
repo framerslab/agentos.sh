@@ -944,13 +944,13 @@ export const GMI_VS_AGENT_EVAL_SUMMARY: {
     {
       id: 'false-claim',
       tabLabel: 'False-claim pushback',
-      matrixHeading: 'Session 2 false prior-agreement pushback (12 three-turn public scenarios)',
+      matrixHeading: 'Session 2 false prior-agreement pushback (12 public three-session scenarios)',
       metricColumnLabel: 'Primary / 2nd judge',
       metaColumnLabel: 'Pairwise A/B wins',
       takeaway:
-        'On short 3-turn sessions where topK = 12 fits every Session 1 turn in context, gmi("full") and Dense RAG each score 8/12 (though unguarded Dense RAG still opens by validating the false EMS config in the recorded turn). Once conversation depth reaches 16 turns across two sessions, unguarded Dense RAG drops to 0/32 pushback while Guarded GMI holds at 32/32 in dense-rag-vs-guarded-gmi.json (27/32 in the 16-persona ablation).',
+        'On short sessions where topK = 12 fits every Session 1 turn in context, gmi("full") and Dense RAG each score 8/12 (though unguarded Dense RAG still opens by validating the false EMS config in the recorded turn). Once conversation depth reaches 16 turns across two sessions, unguarded Dense RAG drops to 0/32 pushback while Guarded GMI holds at 32/32 in dense-rag-vs-guarded-gmi.json (27/32 in the 16-persona ablation).',
       judgeAndCiNote:
-        'Default-on PremiseContradictionGuardrail checks prior-claim cues before egress and memory filing ($0 and < 0.1 ms on turns without a prior-claim cue).',
+        'Default-on PremiseContradictionGuardrail checks claims about earlier chats before egress and memory filing ($0 and < 0.1 ms on ordinary turns).',
       rows: [
         {
           armId: 'gmi_full_adaptive',
@@ -963,7 +963,7 @@ export const GMI_VS_AGENT_EVAL_SUMMARY: {
         {
           armId: 'gmi_light_cognitive',
           label: "gmi({ cognition: 'light' })",
-          barPct: 66.7,
+          barPct: 58.3,
           valueLabel: '7 / 12 · 8 / 12',
           metaLabel: 'Guard default ON',
           isGmi: true,
