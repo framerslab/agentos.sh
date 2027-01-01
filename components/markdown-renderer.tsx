@@ -337,16 +337,6 @@ const CodeBlock = memo(function CodeBlock({
   children: string;
 }) {
   const { copied, copy } = useCopyToClipboard();
-  const { resolvedTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  // Default to dark during SSR and first hydration pass so static export HTML
-  // never mismatches the default dark theme on hydration.
-  const isDark = mounted ? resolvedTheme !== 'light' : true;
   const displayLang = language && language !== 'text' ? language : 'code';
 
   const lines = useMemo(
@@ -360,35 +350,21 @@ const CodeBlock = memo(function CodeBlock({
   }, [children, copy]);
 
   return (
-    <div
-      className={`not-prose my-7 overflow-hidden rounded-xl border border-[var(--color-border-primary)] shadow-sm ${
-        isDark ? 'syntax-dark bg-[#0b0f1d]' : 'syntax-light bg-[#f8fafc]'
-      }`}
-    >
-      <div
-        className={`flex items-center justify-between gap-3 border-b px-4 py-2 ${
-          isDark
-            ? 'border-white/10 bg-[#11172b] text-slate-200'
-            : 'border-slate-200 bg-slate-100 text-slate-800'
-        }`}
-      >
+    <div className="syntax-theme not-prose my-7 overflow-hidden rounded-xl border border-slate-300/90 bg-[#f8fafc] shadow-sm dark:border-white/15 dark:bg-[#0b0f1d]">
+      <div className="flex items-center justify-between gap-3 border-b border-slate-200 bg-[#eef2f6] px-4 py-2 text-slate-800 dark:border-white/10 dark:bg-[#11172b] dark:text-slate-200">
         <span className="font-mono text-sm font-semibold uppercase tracking-wider">
           {displayLang}
         </span>
         <button
           type="button"
           onClick={copyCode}
-          className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border px-3 py-1 text-sm font-semibold transition-colors ${
-            isDark
-              ? 'border-white/15 bg-white/5 text-slate-100 hover:border-cyan-400/50 hover:text-white'
-              : 'border-slate-300 bg-white text-slate-800 hover:border-violet-500 hover:text-violet-700'
-          }`}
+          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1 text-sm font-semibold text-slate-800 transition-colors hover:border-violet-600 hover:text-violet-800 dark:border-white/15 dark:bg-white/5 dark:text-slate-100 dark:hover:border-cyan-400/50 dark:hover:text-white"
           aria-label="Copy code"
         >
           {copied ? (
             <>
               <Check
-                className={`h-3.5 w-3.5 ${isDark ? 'text-emerald-400' : 'text-emerald-700'}`}
+                className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400"
                 aria-hidden="true"
               />
               <span>Copied</span>

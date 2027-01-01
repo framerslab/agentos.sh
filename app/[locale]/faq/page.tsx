@@ -8,6 +8,7 @@ import type { Locale } from '../../../i18n';
 import { canonical } from '@/lib/seo/canonical';
 import { hreflangAlternates } from '@/lib/seo/hreflang';
 import { CodeSnippet } from '@/components/ui/CodeSnippet';
+import { FaqMarkdown, stripFaqMarkdownForJsonLd } from '@/components/ui/FaqMarkdown';
 import { HomeBottomInstallRow } from '@/components/sections/HomeBottomInstallRow';
 
 const CITATION_URLS: Record<string, string> = {
@@ -20,36 +21,6 @@ const CITATION_URLS: Record<string, string> = {
   '(Anderson et al., 1994)': 'https://doi.org/10.1037/0278-7393.20.5.1063',
   '(Berntsen, 2010)': 'https://doi.org/10.1177/0963721410370301',
 };
-
-function escapeRegExp(s: string): string {
-  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-function linkCitations(text: string): ReactNode[] {
-  const pattern = new RegExp(
-    `(${Object.keys(CITATION_URLS).map(escapeRegExp).join('|')})`,
-    'g',
-  );
-  const parts = text.split(pattern);
-
-  return parts.map((part, i) => {
-    const url = CITATION_URLS[part];
-    if (url) {
-      return (
-        <a
-          key={i}
-          href={url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="citation-link"
-        >
-          {part}
-        </a>
-      );
-    }
-    return <span key={i}>{part}</span>;
-  });
-}
 
 type Props = {
   params: {
@@ -88,39 +59,39 @@ export async function generateMetadata({ params: { locale } }: Props): Promise<M
   };
 }
 
-function FAQJsonLd() {
+function FAQJsonLd({ t }: { t: (key: string) => string }) {
   const faqs = [
     {
-      q: 'What is AgentOS?',
-      a: 'AgentOS is an open-source TypeScript runtime for AI agents that runs inside your Node app, with persistent SQLite or Postgres memory, a history check on disputed claims, seven team strategies, streaming voice and 15 model providers.',
+      q: t('general.whatIsAgentOS.question'),
+      a: t('general.whatIsAgentOS.answer'),
     },
     {
-      q: 'Is AgentOS free and open source?',
-      a: 'Yes. The runtime, extensions, guardrail packs and skills are licensed under Apache-2.0.',
+      q: t('general.isOpenSource.question'),
+      a: t('general.isOpenSource.answer'),
     },
     {
-      q: 'What LLM providers are supported?',
-      a: 'AgentOS supports 15 model providers: OpenAI, Anthropic, Google Gemini, Groq, Together AI, Mistral, xAI, OpenRouter, Requesty, LiteLLM, Ollama, MiniMax, DeepSeek, Claude Code CLI and Gemini CLI.',
+      q: t('general.llmProviders.question'),
+      a: t('general.llmProviders.answer'),
     },
     {
-      q: 'How does cognitive memory work?',
-      a: 'AgentOS implements 8 memory mechanisms from cognitive science on top of Ebbinghaus forgetting curves, and HEXACO personality traits tune seven of them.',
+      q: t('technical.cognitiveMemory.question'),
+      a: t('technical.cognitiveMemory.answer'),
     },
     {
-      q: 'How do I install AgentOS?',
-      a: 'Install from npm with npm install @framers/agentos on Node.js 22 or newer.',
+      q: t('gettingStarted.install.question'),
+      a: t('gettingStarted.install.answer'),
     },
     {
-      q: 'Does AgentOS work offline?',
-      a: 'Yes. AgentOS runs offline when paired with Ollama and local SQLite storage.',
+      q: t('gettingStarted.offline.question'),
+      a: t('gettingStarted.offline.answer'),
     },
     {
-      q: 'What safeguards does AgentOS include for live apps?',
-      a: 'AgentOS ships opt-in guardrail packs for PII and secret redaction, PremiseContradictionGuardrail for checking disputed claims against saved chat history, approval gates for tool calls, spend caps and provider circuit breakers.',
+      q: t('enterprise.productionReady.question'),
+      a: t('enterprise.productionReady.answer'),
     },
     {
-      q: 'Is there commercial support?',
-      a: 'Yes. Write to team@frame.dev for architecture reviews, custom integrations and support.',
+      q: t('enterprise.support.question'),
+      a: t('enterprise.support.answer'),
     },
   ];
 
@@ -132,7 +103,7 @@ function FAQJsonLd() {
       name: f.q,
       acceptedAnswer: {
         '@type': 'Answer',
-        text: f.a,
+        text: stripFaqMarkdownForJsonLd(f.a),
       },
     })),
   };
@@ -140,7 +111,7 @@ function FAQJsonLd() {
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }}
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }}
     />
   );
 }
@@ -231,7 +202,7 @@ export default async function FAQPage({ params: { locale } }: Props) {
 
   return (
     <div className="min-h-screen overflow-x-clip bg-[var(--color-background-primary)] pt-[52px] min-[600px]:pt-14 text-[var(--color-text-primary)]">
-      <FAQJsonLd />
+      <FAQJsonLd t={t} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -242,7 +213,7 @@ export default async function FAQPage({ params: { locale } }: Props) {
               { '@type': 'ListItem', position: 1, name: 'Home', item: canonical(locale, '/') },
               { '@type': 'ListItem', position: 2, name: 'FAQ', item: canonical(locale, '/faq') },
             ],
-          }),
+          }).replace(/</g, '\\u003c'),
         }}
       />
 
@@ -287,66 +258,66 @@ export default async function FAQPage({ params: { locale } }: Props) {
           {/* General */}
           <FAQSection title={t('sections.general')}>
             <FAQItem question={t('general.whatIsAgentOS.question')}>
-              <p>{t('general.whatIsAgentOS.answer')}</p>
+              <FaqMarkdown locale={locale} text={t('general.whatIsAgentOS.answer')} />
             </FAQItem>
             <FAQItem question={t('general.isOpenSource.question')}>
-              <p>{t('general.isOpenSource.answer')}</p>
+              <FaqMarkdown locale={locale} text={t('general.isOpenSource.answer')} />
             </FAQItem>
             <FAQItem question={t('general.llmProviders.question')}>
-              <p>{t('general.llmProviders.answer')}</p>
+              <FaqMarkdown locale={locale} text={t('general.llmProviders.answer')} />
             </FAQItem>
             <FAQItem question={t('general.language.question')}>
-              <p>{t('general.language.answer')}</p>
+              <FaqMarkdown locale={locale} text={t('general.language.answer')} />
             </FAQItem>
             <FAQItem question={t('general.comparison.question')}>
-              <p>{t('general.comparison.answer')}</p>
+              <FaqMarkdown locale={locale} text={t('general.comparison.answer')} />
             </FAQItem>
             <FAQItem question={t('general.whatIsParacosm.question')}>
-              <p>{t('general.whatIsParacosm.answer')}</p>
+              <FaqMarkdown locale={locale} text={t('general.whatIsParacosm.answer')} />
             </FAQItem>
             <FAQItem question={t('general.whatIsWildsAi.question')}>
-              <p>{t('general.whatIsWildsAi.answer')}</p>
+              <FaqMarkdown locale={locale} text={t('general.whatIsWildsAi.answer')} />
             </FAQItem>
           </FAQSection>
 
           {/* Technical */}
           <FAQSection title={t('sections.technical')}>
             <FAQItem question={t('technical.whatIsGMI.question')}>
-              <p>{t('technical.whatIsGMI.answer')}</p>
+              <FaqMarkdown locale={locale} text={t('technical.whatIsGMI.answer')} />
             </FAQItem>
             <FAQItem question={t('technical.hexaco.question')}>
-              <p>{linkCitations(t('technical.hexaco.answer'))}</p>
+              <FaqMarkdown locale={locale} text={t('technical.hexaco.answer')} citationUrls={CITATION_URLS} />
             </FAQItem>
             <FAQItem question={t('technical.cognitiveMemory.question')}>
-              <p>{linkCitations(t('technical.cognitiveMemory.answer'))}</p>
+              <FaqMarkdown locale={locale} text={t('technical.cognitiveMemory.answer')} citationUrls={CITATION_URLS} />
             </FAQItem>
             <FAQItem question={t('technical.guardrails.question')}>
-              <p>{t('technical.guardrails.answer')}</p>
+              <FaqMarkdown locale={locale} text={t('technical.guardrails.answer')} />
             </FAQItem>
             <FAQItem question={t('technical.capabilityDiscovery.question')}>
-              <p>{t('technical.capabilityDiscovery.answer')}</p>
+              <FaqMarkdown locale={locale} text={t('technical.capabilityDiscovery.answer')} />
             </FAQItem>
             <FAQItem question={t('technical.queryRouter.question')}>
-              <p>{t('technical.queryRouter.answer')}</p>
+              <FaqMarkdown locale={locale} text={t('technical.queryRouter.answer')} />
             </FAQItem>
             <FAQItem question={t('technical.adaptiveIntelligence.question')}>
-              <p>{t('technical.adaptiveIntelligence.answer')}</p>
+              <FaqMarkdown locale={locale} text={t('technical.adaptiveIntelligence.answer')} />
             </FAQItem>
             <FAQItem question={t('technical.emergentBehaviors.question')}>
-              <p>{t('technical.emergentBehaviors.answer')}</p>
+              <FaqMarkdown locale={locale} text={t('technical.emergentBehaviors.answer')} />
             </FAQItem>
             <FAQItem question={t('technical.llmJudge.question')}>
-              <p>{t('technical.llmJudge.answer')}</p>
+              <FaqMarkdown locale={locale} text={t('technical.llmJudge.answer')} />
             </FAQItem>
             <FAQItem question={t('technical.guardrailOverride.question')}>
-              <p>{t('technical.guardrailOverride.answer')}</p>
+              <FaqMarkdown locale={locale} text={t('technical.guardrailOverride.answer')} />
             </FAQItem>
           </FAQSection>
 
           {/* Getting Started */}
           <FAQSection title={t('sections.gettingStarted')}>
             <FAQItem question={t('gettingStarted.install.question')}>
-              <p>{t('gettingStarted.install.answer')}</p>
+              <FaqMarkdown locale={locale} text={t('gettingStarted.install.answer')} />
               <CodeSnippet code="npm install @framers/agentos" language="bash" className="mt-3" />
             </FAQItem>
             <FAQItem question={t('gettingStarted.firstAgent.question')}>
@@ -376,26 +347,26 @@ console.log(reply.text);`}
               />
             </FAQItem>
             <FAQItem question={t('gettingStarted.voice.question')}>
-              <p>{t('gettingStarted.voice.answer')}</p>
+              <FaqMarkdown locale={locale} text={t('gettingStarted.voice.answer')} />
             </FAQItem>
             <FAQItem question={t('gettingStarted.deploy.question')}>
-              <p>{t('gettingStarted.deploy.answer')}</p>
+              <FaqMarkdown locale={locale} text={t('gettingStarted.deploy.answer')} />
             </FAQItem>
             <FAQItem question={t('gettingStarted.offline.question')}>
-              <p>{t('gettingStarted.offline.answer')}</p>
+              <FaqMarkdown locale={locale} text={t('gettingStarted.offline.answer')} />
             </FAQItem>
           </FAQSection>
 
           {/* Hosting & Licensing */}
           <FAQSection title={t('sections.enterprise')}>
             <FAQItem question={t('enterprise.productionReady.question')}>
-              <p>{t('enterprise.productionReady.answer')}</p>
+              <FaqMarkdown locale={locale} text={t('enterprise.productionReady.answer')} />
             </FAQItem>
             <FAQItem question={t('enterprise.compliance.question')}>
-              <p>{t('enterprise.compliance.answer')}</p>
+              <FaqMarkdown locale={locale} text={t('enterprise.compliance.answer')} />
             </FAQItem>
             <FAQItem question={t('enterprise.support.question')}>
-              <p>{t('enterprise.support.answer')}</p>
+              <FaqMarkdown locale={locale} text={t('enterprise.support.answer')} />
               <p className="mt-2">
                 <a
                   href="mailto:team@frame.dev"
@@ -407,7 +378,7 @@ console.log(reply.text);`}
               </p>
             </FAQItem>
             <FAQItem question={t('enterprise.selfHosted.question')}>
-              <p>{t('enterprise.selfHosted.answer')}</p>
+              <FaqMarkdown locale={locale} text={t('enterprise.selfHosted.answer')} />
             </FAQItem>
           </FAQSection>
 

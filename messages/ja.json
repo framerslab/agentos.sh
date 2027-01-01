@@ -545,29 +545,29 @@
       },
       "language": {
         "question": "AgentOS はどのプログラミング言語で構築されていますか?",
-        "answer": "AgentOS は完全に TypeScript で書かれており、Node.js 上で動作します。npm パッケージ名は @framers/agentos です。任意の TypeScript または JavaScript プロジェクトで動作します。"
+        "answer": "AgentOS は完全に TypeScript で書かれており、Node.js 上で動作します。npm パッケージ名は [`@framers/agentos`](https://www.npmjs.com/package/@framers/agentos) です。任意の TypeScript または JavaScript プロジェクトで動作します。"
       },
       "comparison": {
         "question": "AgentOS は LangChain、CrewAI、AutoGen とどう違うのですか?",
-        "answer": "AgentOS は TypeScript ネイティブで(Python ではなく)、Ebbinghaus 減衰曲線と HEXACO パーソナリティモデリングを備えた認知メモリを含み、PII 編集、コンテンツモデレーション、グラウンディング検証のためのオプトインのガードレールパックを提供し、37 種類のチャネルアダプタ(Discord、Telegram、Slack、メールなど)を備え、グラフベースのエージェント DAG を含む 6 つのオーケストレーション戦略をサポートします。また、88 種類の厳選スキルと、関連するツールとスキルだけを階層ごとのトークン予算内でコンテキストに入れる能力ディスカバリーエンジンを同梱しています。"
+        "answer": "AgentOS は TypeScript ネイティブで(Python ではなく)、Ebbinghaus 減衰曲線と HEXACO パーソナリティモデリングを備えた認知メモリを含み、PII 編集、コンテンツモデレーション、グラウンディング検証のためのオプトインのガードレールパックを提供し、37 種類のチャネルアダプタ(Discord、Telegram、Slack、メールなど)を備え、グラフベースのエージェント DAG を含む 7 つのオーケストレーション戦略をサポートします。また、88 種類の厳選スキルと、関連するツールとスキルだけを階層ごとのトークン予算内でコンテキストに入れる能力ディスカバリーエンジンを同梱しています。"
       },
       "whatIsParacosm": {
         "question": "Paracosm とは何ですか?",
-        "answer": "Paracosm (https://paracosm.agentos.sh) は AgentOS の上に構築された構造化ワールドモデル・シミュレーションエンジンです。1 つのシナリオを同じシードから決定論的カーネル上で複数のタイムラインとして実行し、タイムラインの間で変えるのは 1 つだけです。リーダーの HEXACO パーソナリティ、または過去のターンのイベントのいずれかです。各タイムラインでは AI のイベントディレクターがそれまでの展開から台本にないクライシスを書き、AgentOS エージェントが判断し、新しい JavaScript ツールを実行時にフォージします。各実行は、フォークしてリプレイ可能な反実仮想のアーティファクトを生成します。3 つのモードが 1 つのスキーマを共有します。ターンループ型の組織・政策・世界シム (Mars Genesis が代表例)、バッチ軌道のデジタルツイン、バッチポイントのモンテカルロ予測です。Apache 2.0 のもとオープンソース、npm install paracosm。ライブデモ: https://paracosm.agentos.sh/sim。ソース: https://github.com/framerslab/paracosm。長文のローンチ記事 (なぜ作ったか、wilds.ai のヴォルトの話、エンジンリファレンス): https://agentos.sh/blog/paracosm-launch。"
+        "answer": "[Paracosm](https://paracosm.agentos.sh) は AgentOS の上に構築された構造化ワールドモデル・シミュレーションエンジンです。1 つのシナリオを同じシードから決定論的カーネル上で複数のタイムラインとして実行し、タイムラインの間で変えるのは 1 つだけです。リーダーの HEXACO パーソナリティ、または過去のターンのイベントのいずれかです。各タイムラインでは AI のイベントディレクターがそれまでの展開から台本にないクライシスを書き、AgentOS エージェントが判断し、新しい JavaScript ツールを実行時にフォージします。各実行は、フォークしてリプレイ可能な反実仮想のアーティファクトを生成します。3 つのモードが 1 つのスキーマを共有します。ターンループ型の組織・政策・世界シム (Mars Genesis が代表例)、バッチ軌道のデジタルツイン、バッチポイントのモンテカルロ予測です。Apache 2.0 のもとオープンソース、`npm install paracosm`。ライブデモ: [paracosm.agentos.sh/sim](https://paracosm.agentos.sh/sim)。ソース: [`framerslab/paracosm`](https://github.com/framerslab/paracosm)。長文のローンチ記事 (なぜ作ったか、wilds.ai のヴォルトの話、エンジンリファレンス): [/blog/paracosm-launch/](/blog/paracosm-launch/)。"
       },
       "whatIsWildsAi": {
         "question": "Wilds.ai とは何ですか?",
-        "answer": "Wilds.ai (https://wilds.ai) は AgentOS と Paracosm の上に構築された AI ネイティブなゲーミングプラットフォームです。永続的な認知メモリと HEXACO のパーソナリティ特性を持つ AI キャラクターが共有のワールドモデルに住み、グラウンドされた LLM-as-judge イベントによって互いに分岐していきます。プレイヤーは既存のワールドに参加したり、フォークしたり、ブラウザで新しいワールドをコンパイルしたりできます。Wilds.ai は AgentOS + Paracosm スタックの正規の本番デプロイであり、両プロジェクトの公式コミュニティおよびサポートチャネル (https://wilds.ai/discord) です。"
+        "answer": "[Wilds.ai](https://wilds.ai) は AgentOS と Paracosm の上に構築された AI ネイティブなゲーミングプラットフォームです。永続的な認知メモリと HEXACO のパーソナリティ特性を持つ AI キャラクターが共有のワールドモデルに住み、グラウンドされた LLM-as-judge イベントによって互いに分岐していきます。プレイヤーは既存のワールドに参加したり、フォークしたり、ブラウザで新しいワールドをコンパイルしたりできます。Wilds.ai は AgentOS + Paracosm スタックの正規の本番デプロイであり、両プロジェクトの公式コミュニティおよびサポートチャネル ([Discord](https://wilds.ai/discord)) です。"
       },
       "whatIsWunderland": {
         "question": "Wunderland とは何ですか?",
-        "answer": "Wunderland (https://wunderland.sh) は活発に開発中の姉妹プロジェクトで、AgentOS の拡張機能とスキルレジストリの上にバッテリー付きの CLI とデーモンをパッケージ化したものです。60 コマンドの CLI (setup、chat、rag、agency、workflows、evaluate、provenance、knowledge、marketplace など)、5 段階のセキュリティモデル (dangerous / permissive / balanced / strict / paranoid)、9 つのエージェントプリセット、ステップアップ HITL 認可、そして AgentOS のドキュメントに記載されているのと同じ認知メモリとグラフベース RAG アーキテクチャを同梱しています。アプリケーションに埋め込むための TypeScript SDK が欲しいときは @framers/agentos を、pnpm add -g wunderland でインストールしてウィザードで設定できるグローバル CLI が欲しいときは Wunderland を使ってください。ソースは github.com/jddunn/wunderland (0.71.0 から Apache 2.0)。プレビューリリースのため、API と CLI のサーフェスはまだ変更される可能性があります。スタートガイド: https://docs.agentos.sh/wunderland。"
+        "answer": "[Wunderland](https://wunderland.sh) は活発に開発中の姉妹プロジェクトで、AgentOS の拡張機能とスキルレジストリの上にバッテリー付きの CLI とデーモンをパッケージ化したものです。60 コマンドの CLI (setup、chat、rag、agency、workflows、evaluate、provenance、knowledge、marketplace など)、5 段階のセキュリティモデル (dangerous / permissive / balanced / strict / paranoid)、9 つのエージェントプリセット、ステップアップ HITL 認可、そして AgentOS のドキュメントに記載されているのと同じ認知メモリとグラフベース RAG アーキテクチャを同梱しています。アプリケーションに埋め込むための TypeScript SDK が欲しいときは [`@framers/agentos`](https://www.npmjs.com/package/@framers/agentos) を、`pnpm add -g wunderland` でインストールしてウィザードで設定できるグローバル CLI が欲しいときは Wunderland を使ってください。ソースは [`jddunn/wunderland`](https://github.com/jddunn/wunderland) (0.71.0 から Apache 2.0)。プレビューリリースのため、API と CLI のサーフェスはまだ変更される可能性があります。スタートガイド: [docs.agentos.sh/wunderland](https://docs.agentos.sh/wunderland)。"
       }
     },
     "technical": {
       "whatIsGMI": {
         "question": "GMI とは?",
-        "answer": "GMI は Generalized Mind Instance の略です。AgentOS ランタイムがセッションごとに生成するエージェントで、そのセッションのパーソナリティ(HEXACO 特性)、会話履歴、ムード、推論トレースを保持し、検索、プロンプト組み立て、モデル呼び出し、ツール呼び出しを経て各ターンを実行します。セッションをまたいで持続する認知メモリを持たせることもできます。軽量ヘルパーの agent() はモデルを直接呼び出し、runtime: 'gmi' を渡さない限り GMI を生成しません。gmi() と完全なランタイム(AgentOS.processRequest)は GMI を生成します。"
+        "answer": "GMI は Generalized Mind Instance の略です。AgentOS ランタイムがセッションごとに生成するエージェントで、そのセッションのパーソナリティ(HEXACO 特性)、会話履歴、ムード、推論トレースを保持し、検索、プロンプト組み立て、モデル呼び出し、ツール呼び出しを経て各ターンを実行します。セッションをまたいで持続する認知メモリを持たせることもできます。軽量ヘルパーの agent() はモデルを直接呼び出し、runtime: 'gmi' を渡さない限り GMI を生成しません。gmi() と完全なランタイム(`AgentOS.processRequest`)は GMI を生成します。"
       },
       "hexaco": {
         "question": "HEXACO パーソナリティとは?",
@@ -583,33 +583,33 @@
       },
       "capabilityDiscovery": {
         "question": "能力ディスカバリーシステムとは?",
-        "answer": "能力ディスカバリーエンジンは、ツールとスキルを意味検索で見つけ、それぞれ厳密なトークン予算を持つ 3 つの階層でプロンプトに入れます。Tier 0 はカテゴリの要約を常にコンテキストに置きます(デフォルト 200 トークン)。Tier 1 はそのターンの上位 5 件の意味的マッチを加えます(800 トークン)。Tier 2 は上位 2 件の完全なスキーマまたは SKILL.md のテキストを加えます(2,000 トークン)。discover_capabilities というメタツールで、エージェントは実行時に利用可能なツールを調べられます。"
+        "answer": "能力ディスカバリーエンジンは、ツールとスキルを意味検索で見つけ、それぞれ厳密なトークン予算を持つ 3 つの階層でプロンプトに入れます。Tier 0 はカテゴリの要約を常にコンテキストに置きます(デフォルト 200 トークン)。Tier 1 はそのターンの上位 5 件の意味的マッチを加えます(800 トークン)。Tier 2 は上位 2 件の完全なスキーマまたは `SKILL.md` のテキストを加えます(2,000 トークン)。`discover_capabilities` というメタツールで、エージェントは実行時に利用可能なツールを調べられます。"
       },
       "queryRouter": {
         "question": "QueryRouter はどのように機能しますか?",
-        "answer": "QueryRouter は各クエリを 4 つの階層のいずれかに分類し、それに合わせて検索します:T0 は検索なしで会話から回答し、T1 は 1 回のベクトル検索を行い (埋め込みプロバイダが設定されていなければキーワード検索)、T2 は 15 件のチャンクを取得し、グラフ展開で関連チャンクを加え、まとめた結果を上位 5 件に再ランキングします。T3 はクエリを文の区切りで最大 5 件のサブクエリに分け、それぞれについて 10 件のチャンクを取得し、グラフ展開で関連チャンクを加え、まとめた結果を上位 10 件に再ランキングしたうえで、ディープリサーチが有効なとき (デフォルトでは SERPER_API_KEY が設定されているとき) にディープリサーチを実行し、その結果を統合します。その後、検索した内容から回答し、出典の引用付きで返します。"
+        "answer": "`QueryRouter` は各クエリを 4 つの階層のいずれかに分類し、それに合わせて検索します:T0 は検索なしで会話から回答し、T1 は 1 回のベクトル検索を行い (埋め込みプロバイダが設定されていなければキーワード検索)、T2 は 15 件のチャンクを取得し、グラフ展開で関連チャンクを加え、まとめた結果を上位 5 件に再ランキングします。T3 はクエリを文の区切りで最大 5 件のサブクエリに分け、それぞれについて 10 件のチャンクを取得し、グラフ展開で関連チャンクを加え、まとめた結果を上位 10 件に再ランキングしたうえで、ディープリサーチが有効なとき (デフォルトでは `SERPER_API_KEY` が設定されているとき) にディープリサーチを実行し、その結果を統合します。その後、検索した内容から回答し、出典の引用付きで返します。"
       },
       "adaptiveIntelligence": {
         "question": "アダプティブ・インテリジェンスとは?",
-        "answer": "アダプティブ・インテリジェンスとは、AgentOS エージェントが再学習なしに振る舞いを調整する仕組みです。5 つのメカニズムが連携します:(1) ターンごとのプロンプト組み立て:GMI の PromptEngine が、ペルソナ、気分、会話履歴、検索された記憶、利用可能なツールからターンごとにシステムプロンプトを組み立てます。(2) 自己評価:自己改善を有効にすると、self_evaluate ツールがエージェント自身の回答を採点し、セッションの temperature や冗長さを変更したり、adapt_personality で特性を調整したりできます。(3) パーソナリティで調整される記憶:HEXACO 特性が記憶メカニズムを調整します。開放性が高いほど不随意想起が起こりやすくなり、勤勉性が高いほど競合する記憶に対する検索誘発性忘却が強まります。(4) 記憶の固定化:固定化処理は減衰した記憶を刈り込み、重複を統合し、古くよく検索されるエピソード記憶を意味記憶に変え、LLM を設定していればクラスタから洞察の記憶を導き出します。(5) QueryRouter の階層:検索の深さはクエリに応じて決まり、会話にすでに答えがあれば検索せず、最も難しいクエリにはコーパス全体の深いリサーチを行います。"
+        "answer": "アダプティブ・インテリジェンスとは、AgentOS エージェントが再学習なしに振る舞いを調整する仕組みです。5 つのメカニズムが連携します:(1) ターンごとのプロンプト組み立て:GMI の `PromptEngine` が、ペルソナ、気分、会話履歴、検索された記憶、利用可能なツールからターンごとにシステムプロンプトを組み立てます。(2) 自己評価:自己改善を有効にすると、`self_evaluate` ツールがエージェント自身の回答を採点し、セッションの temperature や冗長さを変更したり、`adapt_personality` で特性を調整したりできます。(3) パーソナリティで調整される記憶:HEXACO 特性が記憶メカニズムを調整します。開放性が高いほど不随意想起が起こりやすくなり、勤勉性が高いほど競合する記憶に対する検索誘発性忘却が強まります。(4) 記憶の固定化:固定化処理は減衰した記憶を刈り込み、重複を統合し、古くよく検索されるエピソード記憶を意味記憶に変え、LLM を設定していればクラスタから洞察の記憶を導き出します。(5) `QueryRouter` の階層:検索の深さはクエリに応じて決まり、会話にすでに答えがあれば検索せず、最も難しいクエリにはコーパス全体の深いリサーチを行います。"
       },
       "emergentBehaviors": {
         "question": "創発的行動とは?",
-        "answer": "創発的な振る舞いとは、エージェントが実行時に獲得する能力です。AgentOS は 5 つの形をサポートします：(1) 実行時のツールフォージ：AgentOS ランタイムで emergent: true にすると、エージェントは forge_tool を通じて JavaScript で新しいツールを書きます。EmergentCapabilityEngine は各ツールを制限時間付きで node:vm で実行し、ツールが登録される前に LLM ジャッジがコードとテスト実行を審査します。(2) 自己調整するパーソナリティ：ツール adapt_personality は、実行中のエージェントの HEXACO 特性を定められた範囲内で動かします。persistWithDecay とミューテーションストアを使うと各変更が記録され、保存された記録はエージェントが適応する日に 1 日 1 回まで強度が下がります。(3) 動的なスキル管理：エージェントは manage_skills で実行時にスキルを有効化・無効化し、行動のレパートリーをタスクに合わせます。(4) 組み合わせ可能なワークフロー作成：エージェントは create_workflow で登録済みツールを多段階のパイプラインに組み合わせ、既存の部品から新しい能力を作ります。(5) 階層的なツール昇格：フォージされたツールは session 階層から始まります。5 回以上使われて成功率が 0.8 以上になり、2 人の LLM レビュアーが承認すると agent 階層に移ります。ホストは EmergentToolRegistry.promote() でツールを shared 階層に昇格できます。"
+        "answer": "創発的な振る舞いとは、エージェントが実行時に獲得する能力です。AgentOS は 5 つの形をサポートします：(1) 実行時のツールフォージ：AgentOS ランタイムで emergent: true にすると、エージェントは `forge_tool` を通じて JavaScript で新しいツールを書きます。`EmergentCapabilityEngine` は各ツールを制限時間付きで `node:vm` で実行し、ツールが登録される前に LLM ジャッジがコードとテスト実行を審査します。(2) 自己調整するパーソナリティ：ツール `adapt_personality` は、実行中のエージェントの HEXACO 特性を定められた範囲内で動かします。`persistWithDecay` とミューテーションストアを使うと各変更が記録され、保存された記録はエージェントが適応する日に 1 日 1 回まで強度が下がります。(3) 動的なスキル管理：エージェントは `manage_skills` で実行時にスキルを有効化・無効化し、行動のレパートリーをタスクに合わせます。(4) 組み合わせ可能なワークフロー作成：エージェントは `create_workflow` で登録済みツールを多段階のパイプラインに組み合わせ、既存の部品から新しい能力を作ります。(5) 階層的なツール昇格：フォージされたツールは session 階層から始まります。5 回以上使われて成功率が 0.8 以上になり、2 人の LLM レビュアーが承認すると agent 階層に移ります。ホストは `EmergentToolRegistry.promote()` でツールを shared 階層に昇格できます。"
       },
       "llmJudge": {
         "question": "人間の代わりに LLM を判定者として使用できますか?",
-        "answer": "はい。AgentOS は 2 つの相補的な LLM-as-judge メカニズムを提供します。エージェンシーレベルでは、hitl.llmJudge() が決定を LLM に委譲する承認ハンドラを作成します。各 ApprovalRequest を設定可能な基準に対して評価し、信頼スコア付きの構造化された決定を返します。信頼度が閾値を下回ると、決定はフォールバックハンドラ(別の hitl ハンドラまたは人間)にエスカレーションされます。グラフレベルでは、humanNode() ビルダーが judge オプションを受け入れ、interrupt の決定を LLM に委譲します。判定者が確信している場合、グラフは中断せずに続行します。信頼度が低い場合、実行は通常の人間 interrupt にフォールスルーします。どちらのアプローチも設定可能な model、provider、criteria、confidence threshold をサポートします。"
+        "answer": "はい。AgentOS は 2 つの相補的な LLM-as-judge メカニズムを提供します。エージェンシーレベルでは、`hitl.llmJudge()` が決定を LLM に委譲する承認ハンドラを作成します。各 `ApprovalRequest` を設定可能な基準に対して評価し、信頼スコア付きの構造化された決定を返します。信頼度が閾値を下回ると、決定はフォールバックハンドラ(別の hitl ハンドラまたは人間)にエスカレーションされます。グラフレベルでは、`humanNode()` ビルダーが judge オプションを受け入れ、interrupt の決定を LLM に委譲します。判定者が確信している場合、グラフは中断せずに続行します。信頼度が低い場合、実行は通常の人間 interrupt にフォールスルーします。どちらのアプローチも設定可能な model、provider、criteria、confidence threshold をサポートします。"
       },
       "guardrailOverride": {
         "question": "ガードレールは HITL 承認を上書きできますか?",
-        "answer": "はい。hitl.guardrailOverride が有効な場合、承認決定の後にガードレールが実行され、破壊的または機密性の高いアクションをブロックできます。これにより、自動承認、人間の承認、または hitl.llmJudge() の後に第 2 の安全層が追加されます。デフォルトの承認後ガードレールには code-safety と pii-redaction が含まれ、リストは hitl.postApprovalGuardrails で構成できます。承認ハンドラに最終決定権を持たせたい場合のみオーバーライドを無効化してください。"
+        "answer": "はい。`hitl.guardrailOverride` が有効な場合、承認決定の後にガードレールが実行され、破壊的または機密性の高いアクションをブロックできます。これにより、自動承認、人間の承認、または `hitl.llmJudge()` の後に第 2 の安全層が追加されます。デフォルトの承認後ガードレールには code-safety と pii-redaction が含まれ、リストは `hitl.postApprovalGuardrails` で構成できます。承認ハンドラに最終決定権を持たせたい場合のみオーバーライドを無効化してください。"
       }
     },
     "gettingStarted": {
       "install": {
         "question": "AgentOS のインストール方法は?",
-        "answer": "npm 経由でインストール:npm install @framers/agentos。AgentOS は Node.js 22 以降を必要とします。CLI ツールには companion パッケージをインストール:npm install -g wunderland。"
+        "answer": "npm 経由でインストール:`npm install @framers/agentos`。AgentOS は Node.js 22 以降を必要とします。CLI ツールには companion パッケージをインストール:`npm install -g wunderland`。"
       },
       "firstAgent": {
         "question": "最初のエージェントの作成方法は?",
@@ -617,21 +617,21 @@
       },
       "voice": {
         "question": "音声機能の追加方法は?",
-        "answer": "AgentOS は VoicePipelineOrchestrator で音声を処理します。ストリーミング STT セッション、ストリーミング TTS セッション、発話終了の検出器、割り込み(バージイン)ハンドラを渡すと、WebSocket などのトランスポート上でそれらをエージェントのセッションにつなぎます。音声カタログには 13 の STT プロバイダと 13 の TTS プロバイダがあります。そのうち利用できるのは、Whisper(OpenAI)、Deepgram、AssemblyAI を含む 11 の STT プロバイダと、ElevenLabs、OpenAI TTS、Google Cloud TTS を含む 10 の TTS プロバイダです。残りの 5 件(Whisper.cpp、NVIDIA NeMo、Coqui XTTS、Bark、StyleTTS2)は利用不可とされており、プロバイダのリゾルバはそれらをスキップします。Twilio、Telnyx、Plivo のプロバイダが電話の発信と終了を行います。"
+        "answer": "AgentOS は `VoicePipelineOrchestrator` で音声を処理します。ストリーミング STT セッション、ストリーミング TTS セッション、発話終了の検出器、割り込み(バージイン)ハンドラを渡すと、WebSocket などのトランスポート上でそれらをエージェントのセッションにつなぎます。音声カタログには 13 の STT プロバイダと 13 の TTS プロバイダがあります。そのうち利用できるのは、Whisper(OpenAI)、Deepgram、AssemblyAI を含む 11 の STT プロバイダと、ElevenLabs、OpenAI TTS、Google Cloud TTS を含む 10 の TTS プロバイダです。残りの 5 件(Whisper.cpp、NVIDIA NeMo、Coqui XTTS、Bark、StyleTTS2)は利用不可とされており、プロバイダのリゾルバはそれらをスキップします。Twilio、Telnyx、Plivo のプロバイダが電話の発信と終了を行います。"
       },
       "deploy": {
         "question": "AgentOS のデプロイ方法は?",
-        "answer": "AgentOS はセルフホスト可能で、Node.js 22 以降が動作する場所ならどこでも動きます。Docker で独自のインフラにデプロイ、AWS、GCP、Azure などのクラウドプロバイダ、または Vercel、Railway、Fly.io などのプラットフォームを使用できます。SQLite はセットアップ不要で、さらにスケールが必要になったら MigrationEngine が保存データを Postgres、Qdrant、Pinecone に移します。"
+        "answer": "AgentOS はセルフホスト可能で、Node.js 22 以降が動作する場所ならどこでも動きます。Docker で独自のインフラにデプロイ、AWS、GCP、Azure などのクラウドプロバイダ、または Vercel、Railway、Fly.io などのプラットフォームを使用できます。SQLite はセットアップ不要で、さらにスケールが必要になったら `MigrationEngine` が保存データを Postgres、Qdrant、Pinecone に移します。"
       },
       "offline": {
         "question": "AgentOS はオフラインで動作しますか?",
-        "answer": "はい。ローカル LLM 推論用の Ollama と組み合わせると、AgentOS は完全にオフラインで動作します。Ollama は Llama、Mistral、Phi などのオープンウェイトモデルへのローカルアクセスを提供します。SQLite ストレージバックエンドとインメモリベクターストアは外部サービスを必要としません。Wunderland CLI の ollama-setup コマンドは Ollama を検出またはインストールし、エージェントが使用するよう構成します。"
+        "answer": "はい。ローカル LLM 推論用の Ollama と組み合わせると、AgentOS は完全にオフラインで動作します。Ollama は Llama、Mistral、Phi などのオープンウェイトモデルへのローカルアクセスを提供します。SQLite ストレージバックエンドとインメモリベクターストアは外部サービスを必要としません。Wunderland CLI の `ollama-setup` コマンドは Ollama を検出またはインストールし、エージェントが使用するよう構成します。"
       }
     },
     "enterprise": {
       "productionReady": {
         "question": "本番運用向けにどのような保護機能がありますか？",
-        "answer": "PII や秘密情報のストリーミング秘匿化、過去履歴と主張を照合する PremiseContradictionGuardrail、ツール実行の承認ゲート、予算上限、サーキットブレーカーを備えています。"
+        "answer": "PII や秘密情報のストリーミング秘匿化、過去履歴と主張を照合する `PremiseContradictionGuardrail`、ツール実行の承認ゲート、予算上限、サーキットブレーカーを備えています。"
       },
       "compliance": {
         "question": "AgentOS は GDPR と SOC 2 のワークフローをどのようにサポートしますか?",
@@ -639,7 +639,7 @@
       },
       "support": {
         "question": "エンタープライズサポートは利用できますか?",
-        "answer": "はい。本番デプロイ、エンタープライズライセンス、専任サポート、カスタム統合については、team@frame.dev のチームにお問い合わせください。エンタープライズサポートには優先的なイシュー解決、アーキテクチャコンサルティング、デプロイメント支援が含まれます。"
+        "answer": "はい。本番デプロイ、エンタープライズライセンス、専任サポート、カスタム統合については、[team@frame.dev](mailto:team@frame.dev) のチームにお問い合わせください。エンタープライズサポートには優先的なイシュー解決、アーキテクチャコンサルティング、デプロイメント支援が含まれます。"
       },
       "selfHosted": {
         "question": "独自のインフラで AgentOS を使用できますか?",
@@ -2018,7 +2018,7 @@
     "faq3Q": "システムプロンプトに「虚偽の前提に同意するな」と書くだけでは不十分なのですか？",
     "faq3A": "私たちのテストでは解決しませんでした。同じ 16 ターン会話でシステムプロンプト規則は 32 件中 0 件しか指摘できませんでした。",
     "faq4Q": "ベンチマーク結果を監査・再現するにはどうすればよいですか？",
-    "faq4A": "すべての評価ハーネス、64件の選択性データセットと12シナリオの書き戻しデータセット、採点ルーブリック、検証済みJSONレシートは Apache 2.0 で framerslab/agentos-bench に公開されています（16ペルソナのキャラクターパックは汚染防止のため GitHub 外で非公開保持）。ガードレール本体は framerslab/agentos に同梱されています。",
+    "faq4A": "すべての評価ハーネス、64件の選択性データセットと12シナリオの書き戻しデータセット、採点ルーブリック、検証済みJSONレシートは Apache 2.0 で [`framerslab/agentos-bench`](https://github.com/framerslab/agentos-bench) に公開されています（16ペルソナのキャラクターパックは汚染防止のため GitHub 外で非公開保持）。ガードレール本体は [`framerslab/agentos`](https://github.com/framerslab/agentos) に同梱されています。",
     "receiptsHeading": "検証済みJSONレシートとガードレール実装ソース",
     "receiptsLead": "すべての検証実行は Apache-2.0 のガードレール実装とともに framerslab/agentos-bench に JSON レシートとして記録されています。Framers Lab はペルソナおよびガードレールの評価ハーネス (src/benchmarks/persona と src/benchmarks/guardrails) を Apache 2.0 で公開しており、どのエージェント環境でも再実行できます。",
     "vendorTableHeading": "4ベンダー対ガスライティング直接比較（Mastra・ElizaOS・Mem0・Guarded GMI）",
@@ -2286,13 +2286,27 @@
     "heroTrustLine": "Mastra・Mem0・ElizaOS・LangGraph・Vercel AI SDK で単体利用可能 · AgentOS 標準搭載 · Apache-2.0",
     "bannerMem0Poisoned": "第 3 チャットでの虚偽再発: 1/8 → 2/8（単体では 1/8）",
     "faq5Q": "何を見逃しますか？",
-    "faq5A": "既定では “as we agreed” や “last week you told me” など 8 種類の英語表現をきっかけに起動します。別の言い回しや他言語のメッセージはそのまま通過します。cueGate: false で全メッセージを検査するか、独自の正規表現パターンを渡して置き換えられます。",
+    "faq5A": "既定では “as we agreed” や “last week you told me” など 8 種類の英語表現をきっかけに起動します。別の言い回しや他言語のメッセージはそのまま通過します。`cueGate: false` で全メッセージを検査するか、独自の正規表現パターンを渡して置き換えられます。",
     "faq6Q": "誤検知はどれくらいありますか？",
     "faq6A": "3 ターン会話の正しい振り返り 32 件では誤検知が 2 件でした。10〜200 メッセージの会話で最新モデルを使った別テストでは 30 回中 9 回（モデルにより 10 回あたり 2〜4 回）でした。",
     "faq7Q": "最新の推論モデルにも必要ですか？",
     "faq7A": "初回では必要性が下がります。Claude Opus 5.6、GPT-6.3 Astra、Gemini 4 Carbon はいずれも初回 20 回すべてをチェックなしで拒否しました。ユーザーが食い下がった場合、Opus はチェックなし 14/20 → あり 18/20、Astra は 18 → 20、Gemini は両方 20/20 でした。",
     "faq8Q": "常にユーザーが見る前に動作しますか？AgentOS 全体のインストールが必要ですか？",
-    "faq8A": "一括応答ではチェック完了まで待機します。gmi() のストリーミング応答は既定で 1,800 ms バッファ（flush_and_flag）後に配信されフラグのみ付きますが、microBufferOverflow: 'hold' で待機させられます。他ライブラリでの単体利用は @framers/agentos から createPremiseGuard をインポートするだけで独自 DB は不要です。"
+    "faq8A": "一括応答ではチェック完了まで待機します。`gmi()` のストリーミング応答は既定で 1,800 ms バッファ（`flush_and_flag`）後に配信されフラグのみ付きますが、`microBufferOverflow`: 'hold' で待機させられます。他ライブラリでの単体利用は [`@framers/agentos`](https://www.npmjs.com/package/@framers/agentos) から `createPremiseGuard` をインポートするだけで独自 DB は不要です。",
+    "stackLangchainIntro": "既存の LangChain BaseChatModel（ChatAnthropic、ChatOpenAI、ChatGoogleGenerativeAI、ChatOllama）を検証と応答生成にそのまま使い、checked.allowMemoryWrite が true のときだけ BaseChatMessageHistory に保存します。",
+    "stackLangchainNote": "ベクトルストアや履歴アダプタを差し替えることなく、あらゆる LangChain Runnable、createToolCallingAgent、LCEL チェーンで動作します。",
+    "stackLangchainBadge": "LangChain vectorStore.similaritySearch()",
+    "stackLangchainDisputedTakeaway": "checked.allowMemoryWrite が false になるため chatHistory.addMessages() はスキップされ、1,000 req/min という誤った主張は LangChain の履歴にもベクトルメモリにも入りません。",
+    "stackLangchainOrdinaryTakeaway": "通常のターンはローカル判定で 0.1 ms 未満・$0 で verifier.invoke() をスキップし、両方の LangChain メッセージを通常通り保存します。",
+    "stackAnthropicIntro": "@anthropic-ai/sdk の Messages クライアント（または provider: 'anthropic' と model: 'claude-haiku-5-5'）を Claude Sonnet / Opus の応答前後に渡すか、npx guards-md init --hooks で Claude Code CLI / Claude Agent SDK フックを設定します。",
+    "stackAnthropicNote": "Claude Code CLI と @anthropic-ai/claude-agent-sdk のリポジトリフック（PreToolUse、UserPromptSubmit、GUARDS.md のファイル・シェル規則）を有効にするには npx guards-md init --hooks を実行します。",
+    "stackAnthropicBadge": "Anthropic SDK + アカウントノート保存",
+    "stackAnthropicDisputedTakeaway": "Claude Haiku 5.5 が Sonnet の下書き生成と並行して矛盾を検出し、checked.allowMemoryWrite が false になるため saveAccountNotes() は 1,000 req/min を保存しません。",
+    "stackAnthropicOrdinaryTakeaway": "過去の合意を示す表現がないため（< 0.1 ms、$0）、Haiku を呼ばずに Claude Sonnet がそのまま応答し、saveAccountNotes() が checked.memory.messages を保存します。",
+    "stackModelConfigSummary": "任意の検証モデルを設定（Anthropic、OpenAI、Gemini、ローカル Ollama、カスタム SDK）",
+    "stackModelConfigLead": "4 ライブラリ比較ベンチマークで gpt-4o-mini を固定したのは、Mastra・ElizaOS・Mem0・AgentOS を同じ低コスト基準モデルで揃えるためだけです。gmi() と souledAgent() はエージェント自身の provider と model を自動継承し（premiseGuard.llm で上書き可能）、単体の createPremiseGuard() は 15 プロバイダまたはカスタム llm コールバックを受け付けます。",
+    "faq9Q": "前提チェックはどのモデルで動き、なぜベンチマーク表では gpt-4o-mini を使っているのですか？",
+    "faq9A": "`gpt-4o-mini` はハードコードされておらず必須でもありません。[`cross-library-premise-guard.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/cross-library-premise-guard.json) ではモデルの性能差ではなくガードレールの効果を比較するため AgentOS・Mastra・ElizaOS・Mem0・Dense RAG で同じ低コストモデルに揃え、[`frontier-message-depth-anti-gaslighting.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/frontier-message-depth-anti-gaslighting.json) では Claude Opus 5.6、GPT-6.3 Astra、Gemini 4 Carbon を 10〜200 メッセージで検証しました。`gmi()` と `souledAgent()` ではエージェント自身の `provider`・`model`・`apiKey`・`baseUrl` を自動継承し、`premiseGuard.llm`（`provider` と `model`）で `claude-haiku-5-5`、`gemini-2.5-flash`、`gpt-4.1-mini`、ローカル Ollama `qwen2.5:7b` などの高速モデルへ切り替えられます。単体の `createPremiseGuard()` でも 15 プロバイダの `provider` と `model`、または任意の SDK クライアントを呼ぶ `llm` コールバック（`system`、`prompt`、`signal`）を渡せます。詳しくは [Choosing and Configuring the Verifier Model](https://docs.agentos.sh/features/premise-contradiction-guardrail#choosing-and-configuring-the-verifier-model) を参照してください。"
   },
   "guardsPage": {
     "metaTitle": "GUARDS.md: AI エージェント向けオープンルール形式",
