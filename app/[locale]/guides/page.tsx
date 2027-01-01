@@ -67,9 +67,9 @@ const GUIDE_JOURNEY_GROUPS: ReadonlyArray<GuideJourneyGroup> = [
         href: 'https://docs.agentos.sh/features/guardrails',
       },
       {
-        title: 'GUARDS.md Standard',
-        description: 'Enforce file-read boundaries and split-chunk credential scrubbing outside the model.',
-        href: 'https://guards.md/',
+        title: 'GUARDS.md',
+        description: 'List the files a coding agent may not open. A check refuses its calls on them.',
+        href: 'https://www.guards.md/',
       },
     ],
   },

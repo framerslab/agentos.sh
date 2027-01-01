@@ -454,7 +454,7 @@ Present-tense updates (*"Starting today, raise our workspace webhook limit from 
 
 - **Pre-save memory & false-claim guard (`PremiseContradictionGuardrail` / `createPremiseGuard`):** `npm i @framers/agentos` · `< 0.1 ms` and `$0` on ordinary turns, `~$0.0008` per disputed history turn on `gpt-4o-mini` ([Anti-Gaslighting overview](/anti-gaslighting/), [API docs](https://docs.agentos.sh/features/premise-contradiction-guardrail)).
 - **Streaming secret & PII lookahead redaction (`guards-md` / `@framers/agentos-ext-pii-redaction`):** `npx guards-md init --hooks` · `$0` local deterministic 256-character `TransformStream` holdback catching credentials and structured PII split across SSE chunks ([Streaming redaction benchmark](/blog/streaming-secret-redaction-split-chunks-guards-md/)).
-- **Declarative repository policy (`GUARDS.md`):** Open YAML + Markdown standard enforcing input, tool-call, tool-output, streamed-reply, and memory-write boundaries across coding agents and runtimes ([www.guards.md](https://www.guards.md)).
+- **Declarative repository policy (`GUARDS.md`):** Open YAML + Markdown format enforcing input, tool-call, tool-output, streamed-reply, and memory-write boundaries across coding agents and runtimes ([www.guards.md](https://www.guards.md/)).
 
 ## How we ran this
 
