@@ -121,7 +121,7 @@ The idea behind the role term comes from [Tett and Burnett’s trait activation 
 
 ## How mood changes from turn to turn
 
-Personality says who the colonist is. Mood says how they feel right now. Every AgentOS GMI has a [`GMIMood`](https://github.com/framerslab/agentos/blob/master/src/cognition/substrate/IGMI.ts) value with eight possible states (neutral, focused, empathetic, curious, assertive, analytical, frustrated, creative). Each mood maps to a [Pleasure-Arousal-Dominance](https://en.wikipedia.org/wiki/PAD_emotional_state_model) vector in [CognitiveMemoryBridge.ts](https://github.com/framerslab/agentos/blob/master/src/cognition/substrate/CognitiveMemoryBridge.ts).
+Personality says who the colonist is. Mood says how they feel right now. Every AgentOS GMI has a [`GMIMood`](https://github.com/framerslab/agentos/blob/master/src/cognition/substrate/IGMI.ts) value with eight possible states (neutral, focused, empathetic, curious, assertive, analytical, frustrated, creative). Each mood maps to a three-axis [affect vector](https://en.wikipedia.org/wiki/PAD_emotional_state_model) — valence, activation (`arousal`), and assertiveness (`dominance`) — in [CognitiveMemoryBridge.ts](https://github.com/framerslab/agentos/blob/master/src/cognition/substrate/CognitiveMemoryBridge.ts).
 
 ```typescript
 // Three cases from the mood mapping, shown as a function.

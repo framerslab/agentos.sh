@@ -219,7 +219,7 @@ const personality = {
 
 `agent()` turns each trait above 0.65 or below 0.35 into one directive in the system prompt. In the profile above, only honesty, extraversion and openness get directives. High openness asks the model to explore creative angles and draw unexpected connections. Low agreeableness asks it to question assumptions and push back when something seems wrong. High emotionality asks for emotional awareness and empathy. The default `agent()` runtime starts each turn without a mood carried forward from the last one.
 
-wilds.ai keeps the companion's mood as scores for pleasure, arousal and dominance, shown below as `moodPad`. AgentOS's `analyzePersonaDrift` reads the companion's memory traces and relationship changes and proposes bounded changes to its traits. wilds.ai applies those changes to its own copy of the traits. It also writes the system prompt through `agent()`'s `systemBlocks` option, which replaces the prompt `agent()` would assemble. The trait phrases in that prompt come from the companion's updated values.
+wilds.ai keeps the companion's mood across three affect axes — valence (positive to negative), activation, and assertiveness — shown below as `moodPad`. AgentOS's `analyzePersonaDrift` reads the companion's memory traces and relationship changes and proposes bounded changes to its traits. wilds.ai applies those changes to its own copy of the traits. It also writes the system prompt through `agent()`'s `systemBlocks` option, which replaces the prompt `agent()` would assemble. The trait phrases in that prompt come from the companion's updated values.
 
 ### Policy routing
 
