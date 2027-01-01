@@ -208,7 +208,7 @@ export default async function FeaturesPage({ params: { locale } }: Props) {
       capability: t('pkg5Cap'),
       detail: t('pkg5Detail'),
       docsLabel: t('pkg5Docs'),
-      docsHref: 'https://guards.md/',
+      docsHref: 'https://www.guards.md/',
     },
     {
       capability: t('pkg6Cap'),

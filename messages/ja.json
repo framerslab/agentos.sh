@@ -248,7 +248,7 @@
     "copyright": "© {year} Frame.dev. 無断複写・転載を禁じます。",
     "evals": "評価とベンチマーク",
     "antiGaslighting": "反ガスライティング・ガードレール",
-    "guardsStandard": "GUARDS.md 標準仕様",
+    "guardsStandard": "GUARDS.md",
     "cookieChoices": "分析設定",
     "security": "セキュリティ",
     "builtByLine": "AgentOS は Framers Lab が開発しています。Apache-2.0。",
