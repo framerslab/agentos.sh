@@ -666,10 +666,10 @@ export function BenchmarksSection() {
           {activeTab === 's' && (
             <div className="mb-2.5 flex flex-wrap items-baseline justify-between gap-2">
               <h3 className="text-base font-semibold text-[var(--color-text-primary)]">
-                Matched gpt-4o Cross-Library Comparison (LongMemEval-S, N = 500)
+                {t('lmeMatchedHeading')}
               </h3>
               <span className="font-mono text-xs text-[var(--color-text-muted)]">
-                All rows evaluated on gpt-4o reader
+                {t('lmeMatchedBadge')}
               </span>
             </div>
           )}
@@ -815,7 +815,7 @@ export function BenchmarksSection() {
           {activeTab === 's' && (
             <>
               <p className="mt-3 text-sm leading-relaxed text-[var(--color-text-secondary)]">
-                Unmatched multi-model vendor self-reports on LongMemEval-S include ContextStream (96.8%, Claude Opus 5.5), Hindsight (94.6%, Gemini 3.1 Pro),{' '}
+                {t('lmeUnmatchedLead')}{' '}
                 <a
                   href={PEER_PROJECT_URLS.mem0EvaluationDocs}
                   target="_blank"
@@ -824,7 +824,7 @@ export function BenchmarksSection() {
                 >
                   Mem0 hosted (94.4%)
                 </a>
-                , Supermemory (94.0%), Mastra OM (93.6% per-question / 94.87% 6-category mean on gpt-5-mini), and{' '}
+                {t('lmeUnmatchedMid')}{' '}
                 <a
                   href={PEER_PROJECT_URLS.agentmemoryRohitg00}
                   target="_blank"
@@ -833,7 +833,7 @@ export function BenchmarksSection() {
                 >
                   rohitg00/agentmemory (92.6%, Claude Sonnet 5.5)
                 </a>
-                . See the full multi-model table on{' '}
+                {t('lmeUnmatchedTail')}{' '}
                 <a
                   href={`${prefix}/evals/#memory`}
                   className="font-semibold text-[var(--color-text-link)] hover:underline"
@@ -846,10 +846,10 @@ export function BenchmarksSection() {
               <div className="mt-6">
                 <div className="mb-2.5 flex flex-wrap items-baseline justify-between gap-2">
                   <h3 className="text-base font-semibold text-[var(--color-text-primary)]">
-                    AgentOS Reader-Model Ablations (Single Library, N = 500)
+                    {t('lmeAblationsHeading')}
                   </h3>
                   <span className="font-mono text-xs text-[var(--color-text-muted)]">
-                    Zero per-category routing · separated from gpt-4o peer rankings
+                    {t('lmeAblationsBadge')}
                   </span>
                 </div>
                 <HorizontalScrollStrip

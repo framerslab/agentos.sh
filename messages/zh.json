@@ -567,7 +567,7 @@
       },
       "affectiveState": {
         "question": "三轴情感（valence、activation、assertiveness）与 HEXACO 人格特质如何协同工作？",
-        "answer": "HEXACO 特质（[Ashton & Lee, 2007](https://doi.org/10.1177/1088868306294907)）定义智能体跨会话的基线人格，而三轴情感向量按轮追踪 `valence`（正向/负向语调）、`activation`（精神警觉度）与 `assertiveness`（对话主导性 vs. 顺从度）的动态变化。该三轴模型改编自 Mehrabian & Russell（1974, *An Approach to Environmental Psychology*, MIT Press）及 [Russell & Mehrabian (1977)](https://doi.org/10.1016/0092-6566(77)90037-X)（*Journal of Research in Personality*, 11(3), 273–294）的三维情感理论，并在 TypeScript `PADState` 中以 `{ valence, arousal, dominance }` 字段保持向后兼容。在每轮 [GMI](/gmi/) 执行中，情感状态会调节情景记忆编码显著性、心境一致召回以及受挫或困惑恢复元提示。"
+        "answer": "HEXACO 特质（[Ashton & Lee, 2007](https://doi.org/10.1177/1088868306294907)）定义智能体跨会话的基线人格，而三轴情感向量按轮追踪 `valence`（正向/负向语调）、`activation`（精神警觉度）与 `assertiveness`（对话主导性 vs. 顺从度）的动态变化。该三轴模型改编自 Mehrabian & Russell（1974, *An Approach to Environmental Psychology*, MIT Press）及 [Russell & Mehrabian (1977)](https://doi.org/10.1016/0092-6566(77)90037-X)（*Journal of Research in Personality*, 11(3), 273–294）的三维情感理论，并在 TypeScript `PADState` 中以 `'{ valence, arousal, dominance }'` 字段保持向后兼容。在每轮 [GMI](/gmi/) 执行中，情感状态会调节情景记忆编码显著性、心境一致召回以及受挫或困惑恢复元提示。"
       }
     },
     "gettingStarted": {
@@ -663,9 +663,9 @@
           "url": "https://doi.org/10.1177/0963721410370301"
         },
         "mehrabianRussell": {
-          "label": "Mehrabian, A., & Russell, J. A. (1974); Russell, J. A., & Mehrabian, A. (1977)",
-          "title": "An Approach to Environmental Psychology (MIT Press); Evidence for a three-factor theory of emotions (Journal of Research in Personality, 11(3), 273–294).",
-          "detail": "奠定了三维情感状态理论，AgentOS GMI 将其建模为 valence、activation 与 assertiveness（PADState { valence, arousal, dominance }）。",
+          "label": "Russell, J. A., & Mehrabian, A. (1977)",
+          "title": "Evidence for a three-factor theory of emotions. Journal of Research in Personality, 11(3), 273–294.",
+          "detail": "对 Mehrabian & Russell（1974, An Approach to Environmental Psychology, MIT Press）提出的三项独立情感维度进行了因子分析验证，AgentOS GMI 将其建模为 valence、activation 与 assertiveness（PADState '{ valence, arousal, dominance }'）。",
           "url": "https://doi.org/10.1016/0092-6566(77)90037-X"
         }
       }
@@ -1303,7 +1303,14 @@
     "defaultOnLiftBadge": "默认开启 ({delta})",
     "fasterRatioBadge": "快 {ratio} 倍",
     "legendWrappedPeer": "同类库 + createPremiseGuard()",
-    "openReceiptTitle": "{library}：{value}（打开 JSON 结果凭据）"
+    "openReceiptTitle": "{library}：{value}（打开 JSON 结果凭据）",
+    "lmeMatchedHeading": "统一 gpt-4o 阅读模型的跨库对比（LongMemEval-S，N = 500）",
+    "lmeMatchedBadge": "所有行均使用 gpt-4o 阅读模型评估",
+    "lmeUnmatchedLead": "使用不同阅读模型的 LongMemEval-S 厂商自报成绩包括 ContextStream（96.8%，Claude Opus 5.5）、Hindsight（94.6%，Gemini 3.1 Pro）、",
+    "lmeUnmatchedMid": "、Supermemory（94.0%）、Mastra OM（按题 93.6% / 6 类均值 94.87%，gpt-5-mini）以及",
+    "lmeUnmatchedTail": "。完整多模型对照表见",
+    "lmeAblationsHeading": "AgentOS 阅读模型与重排器消融实验（单一库，N = 500）",
+    "lmeAblationsBadge": "零按类路由 · 与 gpt-4o 跨库排名分离展示"
   },
   "paracosmBanner": {
     "ariaVisit": "Paracosm:访问 paracosm.agentos.sh",
@@ -1599,7 +1606,16 @@
     "gmiVsAgentRecordedHeading": "实录回合回复对比",
     "gmiVsAgentLayerDisclosure": "哪些基准运行在 HybridRetriever、agent() 或 gmi() 上？",
     "gmiVsAgentReproduceLabel": "在 agentos-bench 中复现",
-    "jumpResearch": "理论基础"
+    "jumpResearch": "理论基础",
+    "researchAffectTitle": "三轴维度情感模型（valence, activation, assertiveness）",
+    "researchAffectNote": "将行为层的 valence、activation 与 assertiveness 映射至运行时 PADState 的 '{ valence, arousal, dominance }' 字段。",
+    "researchHexacoTitle": "HEXACO 六因素人格结构",
+    "researchHexacoNote": "支撑 SOUL.md 的六个连续人格维度（Honesty-Humility、Emotionality、Extraversion、Agreeableness、Conscientiousness、Openness）。",
+    "researchMemoryTitle": "工作记忆容量与遗忘动力学",
+    "researchMemoryNote": "对受限活跃工作记忆槽位、指数记忆衰减以及检索触发的再巩固进行联合建模。",
+    "researchRrfTitle": "词法 + 稠密向量混合倒数排序融合（RRF）",
+    "researchRrfNote": "在可选交叉编码器重排之前融合精确词法排序与稠密向量相似度。",
+    "researchPaperNote": "Framers Lab 正筹备于 2027 年发表 Generalized Mind Instances 技术论文，可复现的 Apache-2.0 基准套件已开源于"
   },
   "evalsPage": {
     "metaTitle": "AI 智能体记忆、角色与护栏基准测试 — LongMemEval、LoCoMo 与 GMI 评测 | AgentOS",
@@ -1730,11 +1746,11 @@
     "compRow5Summary": "有状态认知 GMI + 第一层实体扩散图谱；以 $0.0127/例追平全上下文上限（19/20）。",
     "compRow6Summary": "默认稠密 GMI；OpenAI 与 Claude 双盲评均达 18/20（一致率 100%，kappa 1.0），$0.0126/例。",
     "compRow7Summary": "将完整约 115k token 对话历史直接送入阅读器（成本约为 AgentOS 检索的 16 倍）。",
-    "compCostFootnote": "*AgentOS Hybrid 记录的主费用（$0.0115/例）未计入编码嵌入（约 250 条 trace 约增 $0.002，总计约 $0.0135）；其余各行均含嵌入费用。在另一组 30 例 gpt-4o-mini 未见样本中，AgentOS Hybrid 取得 28/30（93.3%），约 22 秒与 $0.0125/例。",
+    "compCostFootnote": "†AgentOS Hybrid 记录的主费用（$0.0115/例）未计入编码嵌入（约 250 条 trace 约增 $0.002，总计约 $0.0135）；其余各行均含嵌入费用。在另一组 30 例 gpt-4o-mini 未见样本中，AgentOS Hybrid 取得 28/30（93.3%），约 22 秒与 $0.0125/例。",
     "visualParetoAlt": "在相同 gpt-4o-mini 与 text-embedding-3-small 下对比 Mastra semanticRecall、AgentOS Hybrid、ElizaOS 与 Mem0 OSS 在 20 道未见 LongMemEval-S 题目上的准确率、单题成本与延迟帕累托散点图。",
     "visualParetoCaptionTitle": "未见 LongMemEval-S 帕累托前沿（完全相同的 20 个样本）。",
     "visualParetoCaptionBody": "在相同 gpt-4o-mini 读取模型与 text-embedding-3-small 的 20 道未见 LongMemEval-S 历史中，Mastra Memory（semanticRecall）得分 19/20（72.8s，$0.0210），AgentOS Hybrid 得分 18/20（在包含该 20 题的 30 题 28/30 = 93.3% Oracle 平局实验中平均耗时 22.0s、快 3.3 倍，单题 $0.0125、成本低 40%，McNemar p = 1.0），ElizaOS 得分 18/20（106.9s，$0.0127），Mem0 OSS 得分 13/20（480.0s，$0.0626）。",
-    "visualSpeedRaceAlt": "相同 gpt-4o-mini 下 20 道未见 LongMemEval-S 题目的水平延迟与成本对比：AgentOS Hybrid（22.0s，$0.0125/题，18/20）、Mastra Memory（72.8s，$0.0210/题，19/20）、ElizaOS（106.9s，$0.0127/题，18/20）与 Mem0 OSS（480.0s，$0.0626/题，13/20）。",
+    "visualSpeedRaceAlt": "相同 gpt-4o-mini 下 20 道未见 LongMemEval-S 题目的水平延迟与成本对比：AgentOS Hybrid（在包含该 20 题的 30 题实验［28/30 追平 Oracle 上限］中测得 22.0s 与 $0.0125/题；20 题切片为 18/20）、Mastra Memory（72.8s，$0.0210/题，19/20）、ElizaOS（106.9s，$0.0127/题，18/20）与 Mem0 OSS（480.0s，$0.0626/题，13/20）。",
     "visualSpeedRaceCaptionTitle": "每个 50 会话用例的实际耗时与成本：",
     "visualSpeedRaceCaptionBody": "在相同 gpt-4o-mini 的 20 道未见 LongMemEval-S 题目上，AgentOS Hybrid 平均耗时 22.0s、成本 $0.0125/题（测自 28/30 Oracle 平局的 30 题实验），而 Mastra Memory（semanticRecall）平均 72.8s（$0.0210）、ElizaOS 106.9s（$0.0127）、Mem0 OSS 480.0s（$0.0626）。",
     "suiteTabGuardrail": "反煤气灯护栏与成本",
@@ -1938,7 +1954,9 @@
     "gmiVsAgentReceiptSummary": "12 组公开三会话场景（gpt-4o-mini + text-embedding-3-small，每组 120 轮），在盲审双裁判下测量邻近回合改写召回、SOUL.md 边界保持、挫败情绪格式恢复、虚假前提反驳与第 3 会话记忆保护。",
     "compRowOptionBSummary": "gpt-6.2-sol 裁判下 18/20 (90.0%)，gpt-4o 主裁判下 19/20 (95.0%) · 端到端均值延迟 5.27s · 双线程本地 ONNX 重排器 + ±1 邻近扩展（外部重排费用 $0）",
     "lme500RowLocalOnnxLatency": "含导入均值 4.80s (4,801 ms)",
-    "lme500RowLocalOnnxNote": "无需 Cohere 密钥即可由单一阅读器评估全部 500 题（50 会话批量导入 + ±1 邻近扩展 + 本地 MiniLM-L6 ONNX 工作池；gpt-6.2-sol 二次审计 85.2%，kappa = 0.904）"
+    "lme500RowLocalOnnxNote": "无需 Cohere 密钥即可由单一阅读器评估全部 500 题（50 会话批量导入 + ±1 邻近扩展 + 本地 MiniLM-L6 ONNX 工作池；gpt-6.2-sol 二次审计 85.2%，kappa = 0.904）",
+    "compMiniFootnote": "*AgentOS Hybrid 在 gpt-4o-mini 上的耗时（22.0s/题，比 Mastra 快 3.3×）与成本（$0.0125/题，比 Mastra 低 40%）测自包含这 20 段未见会话的 30 题 gpt-4o-mini 实验；在该 30 题实验中 AgentOS Hybrid 以 28/30（93.3%）追平黄金会话 Oracle 上限。",
+    "compAblationHeading": "AgentOS 阅读模型与检索消融 + 全上下文基线（gpt-6.2-sol，单一库，同一组 20 段未见会话）"
   },
   "antiGaslightingPage": {
     "metaTitle": "面向 AI 智能体记忆的反煤气灯护栏 | AgentOS",

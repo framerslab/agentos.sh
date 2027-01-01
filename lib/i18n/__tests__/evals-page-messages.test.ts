@@ -289,7 +289,9 @@ describe('evalsPage, benchmarks, and antiGaslightingPage messages and public cop
     expect(matchedLmeBlock).toContain("readerModel: 'gpt-4o'");
     expect(matchedLmeBlock).not.toContain('gpt-6.3-astra');
     expect(matchedLmeBlock).not.toContain('gpt-6.2-sol');
-    expect(benchmarksTsx).toContain('AgentOS Reader-Model Ablations (Single Library');
+    expect(benchmarksTsx).toContain("t('lmeMatchedHeading')");
+    expect(benchmarksTsx).toContain("t('lmeAblationsHeading')");
+    expect(loadMessages('en').benchmarks?.lmeAblationsHeading).toContain('AgentOS Reader-Model');
 
     const evalsTsx = readFileSync(path.join(rootDir, 'app/[locale]/evals/page.tsx'), 'utf8');
     const matchedUnseenBlock =
@@ -298,6 +300,9 @@ describe('evalsPage, benchmarks, and antiGaslightingPage messages and public cop
     expect(matchedUnseenBlock.length).toBeGreaterThan(200);
     expect(matchedUnseenBlock).toContain('gpt-4o-mini');
     expect(matchedUnseenBlock).not.toContain('gpt-6.2-sol');
+    expect(evalsTsx).toContain("t('compMiniFootnote')");
+    expect(evalsTsx).toContain("t('compAblationHeading')");
+    expect(evalsTsx).toContain("t('compCostFootnote')");
 
     for (const rel of [
       'lib/data/benchmarks.ts',
@@ -325,6 +330,8 @@ describe('evalsPage, benchmarks, and antiGaslightingPage messages and public cop
 
     expect(gmiTsx).not.toContain('PAD affective mood');
     expect(gmiTsx).toContain('3-axis affect (valence, activation, assertiveness)');
+    expect(gmiTsx).toContain("t('researchAffectTitle')");
+    expect(gmiTsx).toContain("t('researchAffectNote')");
     expect(gmiTsx).toContain('https://doi.org/10.1016/0092-6566(77)90037-X');
     expect(gmiTsx).toContain('https://doi.org/10.1177/1088868306294907');
 
@@ -332,7 +339,37 @@ describe('evalsPage, benchmarks, and antiGaslightingPage messages and public cop
     expect(switchboardTsx).toContain('SOUL.md + 3-axis affect');
 
     expect(faqTsx).toContain("'mehrabianRussell'");
+    expect(faqTsx).not.toContain("'(Mehrabian & Russell, 1974)'");
+    expect(faqTsx).toContain("'(Russell & Mehrabian, 1977)'");
     expect(faqTsx).toContain('technical.affectiveState.question');
+
+    for (const locale of LOCALES) {
+      const rawJson = JSON.parse(
+        readFileSync(path.join(rootDir, 'messages', `${locale}.json`), 'utf8'),
+      ) as {
+        faq?: {
+          technical?: { affectiveState?: { answer?: string } };
+          references?: { papers?: { mehrabianRussell?: { detail?: string } } };
+        };
+        gmiPage?: Record<string, string>;
+        evalsPage?: Record<string, string>;
+      };
+      for (const [label, str] of [
+        ['faq.technical.affectiveState.answer', rawJson.faq?.technical?.affectiveState?.answer],
+        [
+          'faq.references.papers.mehrabianRussell.detail',
+          rawJson.faq?.references?.papers?.mehrabianRussell?.detail,
+        ],
+        ['gmiPage.researchAffectNote', rawJson.gmiPage?.researchAffectNote],
+      ] as const) {
+        expect(str, `${locale}.${label} missing ICU-quoted PADState braces`).toContain(
+          "'{ valence, arousal, dominance }'",
+        );
+      }
+      expect(rawJson.evalsPage?.visualSpeedRaceAlt).toContain('30');
+      expect(rawJson.evalsPage?.compMiniFootnote?.startsWith('*')).toBe(true);
+      expect(rawJson.evalsPage?.compCostFootnote?.startsWith('†')).toBe(true);
+    }
 
     expect(marsBlog).not.toContain('en.wikipedia.org/wiki/PAD_emotional_state_model');
     expect(marsBlog).toContain('https://doi.org/10.1016/0092-6566(77)90037-X');

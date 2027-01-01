@@ -720,7 +720,7 @@
       },
       "affectiveState": {
         "question": "3축 정서(valence, activation, assertiveness)와 HEXACO 특성은 어떻게 함께 작동하나요?",
-        "answer": "HEXACO 특성([Ashton & Lee, 2007](https://doi.org/10.1177/1088868306294907))이 에이전트의 안정적인 기본 성격을 정의한다면, 3축 정서 벡터는 턴마다 변화하는 감정 상태를 `valence`(긍정·부정 어조), `activation`(정신적 각성도), `assertiveness`(대화 주도성 대 수용성)의 세 축으로 추적합니다. 이 세 축은 Mehrabian & Russell(1974, *An Approach to Environmental Psychology*, MIT Press) 및 [Russell & Mehrabian (1977)](https://doi.org/10.1016/0092-6566(77)90037-X)(*Journal of Research in Personality*, 11(3), 273–294)의 3요인 정서 이론에 기반하며, TypeScript `PADState`에는 하위 호환성을 위해 `{ valence, arousal, dominance }` 필드로 저장됩니다. 매 [GMI](/gmi/) 턴마다 일화 기억 부호화 가중치, 기분 일치 회상, 좌절·혼란 회복 메타프롬프트를 조율합니다."
+        "answer": "HEXACO 특성([Ashton & Lee, 2007](https://doi.org/10.1177/1088868306294907))이 에이전트의 안정적인 기본 성격을 정의한다면, 3축 정서 벡터는 턴마다 변화하는 감정 상태를 `valence`(긍정·부정 어조), `activation`(정신적 각성도), `assertiveness`(대화 주도성 대 수용성)의 세 축으로 추적합니다. 이 세 축은 Mehrabian & Russell(1974, *An Approach to Environmental Psychology*, MIT Press) 및 [Russell & Mehrabian (1977)](https://doi.org/10.1016/0092-6566(77)90037-X)(*Journal of Research in Personality*, 11(3), 273–294)의 3요인 정서 이론에 기반하며, TypeScript `PADState`에는 하위 호환성을 위해 `'{ valence, arousal, dominance }'` 필드로 저장됩니다. 매 [GMI](/gmi/) 턴마다 일화 기억 부호화 가중치, 기분 일치 회상, 좌절·혼란 회복 메타프롬프트를 조율합니다."
       }
     },
     "gettingStarted": {
@@ -816,9 +816,9 @@
           "url": "https://doi.org/10.1177/0963721410370301"
         },
         "mehrabianRussell": {
-          "label": "Mehrabian, A., & Russell, J. A. (1974); Russell, J. A., & Mehrabian, A. (1977)",
-          "title": "An Approach to Environmental Psychology (MIT Press); Evidence for a three-factor theory of emotions (Journal of Research in Personality, 11(3), 273–294).",
-          "detail": "AgentOS GMI가 valence, activation, assertiveness(PADState { valence, arousal, dominance })로 모델링하는 3요인 정서 상태 이론의 원전 연구입니다.",
+          "label": "Russell, J. A., & Mehrabian, A. (1977)",
+          "title": "Evidence for a three-factor theory of emotions. Journal of Research in Personality, 11(3), 273–294.",
+          "detail": "Mehrabian & Russell (1974, An Approach to Environmental Psychology, MIT Press)이 제시한 독립 3축 정서 차원을 요인 분석으로 검증한 논문으로, AgentOS GMI에서는 valence, activation, assertiveness(PADState '{ valence, arousal, dominance }')로 모델링합니다.",
           "url": "https://doi.org/10.1016/0092-6566(77)90037-X"
         }
       }
@@ -1303,7 +1303,14 @@
     "defaultOnLiftBadge": "기본 활성화 ({delta})",
     "fasterRatioBadge": "{ratio}배 빠름",
     "legendWrappedPeer": "타 라이브러리 + createPremiseGuard()",
-    "openReceiptTitle": "{library}: {value} (JSON 결과 영수증 열기)"
+    "openReceiptTitle": "{library}: {value} (JSON 결과 영수증 열기)",
+    "lmeMatchedHeading": "동일 gpt-4o 리더 기준 라이브러리 간 비교 (LongMemEval-S, N = 500)",
+    "lmeMatchedBadge": "모든 행을 동일한 gpt-4o 리더로 평가",
+    "lmeUnmatchedLead": "서로 다른 리더 모델을 사용한 LongMemEval-S 자체 공개 수치는 ContextStream(96.8%, Claude Opus 5.5), Hindsight(94.6%, Gemini 3.1 Pro),",
+    "lmeUnmatchedMid": ", Supermemory(94.0%), Mastra OM(문항당 93.6% / 6개 범주 평균 94.87%, gpt-5-mini), 그리고",
+    "lmeUnmatchedTail": " 등이 있습니다. 전체 다중 모델 비교표:",
+    "lmeAblationsHeading": "AgentOS 리더 모델 및 리랭커 절제 실험 (단일 라이브러리, N = 500)",
+    "lmeAblationsBadge": "범주별 라우팅 없음 · gpt-4o 라이브러리 순위와 분리"
   },
   "paracosmBanner": {
     "ariaVisit": "Paracosm: paracosm.agentos.sh 방문하기",
@@ -1599,7 +1606,16 @@
     "gmiVsAgentRecordedHeading": "기록된 턴 응답 비교",
     "gmiVsAgentLayerDisclosure": "어떤 벤치마크가 HybridRetriever, agent(), gmi()에서 실행되나요?",
     "gmiVsAgentReproduceLabel": "agentos-bench에서 재현하기",
-    "jumpResearch": "이론적 기반"
+    "jumpResearch": "이론적 기반",
+    "researchAffectTitle": "3축 차원 정서 모델 (valence, activation, assertiveness)",
+    "researchAffectNote": "행동 축 valence, activation, assertiveness를 런타임 PADState 필드 '{ valence, arousal, dominance }'에 매핑합니다.",
+    "researchHexacoTitle": "HEXACO 6요인 성격 구조",
+    "researchHexacoNote": "SOUL.md의 6가지 연속 차원(Honesty-Humility, Emotionality, Extraversion, Agreeableness, Conscientiousness, Openness)을 뒷받침합니다.",
+    "researchMemoryTitle": "작업 기억 용량 및 망각 역학",
+    "researchMemoryNote": "제한된 작업 기억 슬롯과 지수적 기억 감쇠 및 인출 기반 재공고화를 함께 모델링합니다.",
+    "researchRrfTitle": "어휘 + 밀집 벡터 하이브리드 상호 순위 융합 (RRF)",
+    "researchRrfNote": "정확한 어휘 토큰 순위와 밀집 벡터 유사도를 결합한 뒤 선택적 교차 인코더 리랭킹을 수행합니다.",
+    "researchPaperNote": "Framers Lab은 2027년 발표를 목표로 Generalized Mind Instances 기술 논문을 준비 중이며, 재현 가능한 Apache-2.0 벤치마크를 다음 저장소에 공개하고 있습니다:"
   },
   "evalsPage": {
     "metaTitle": "AI 에이전트 메모리, 페르소나 및 가드레일 벤치마크 — LongMemEval, LoCoMo & GMI 평가 | AgentOS",
@@ -1730,11 +1746,11 @@
     "compRow5Summary": "상태 유지 인지 GMI + 1계층 엔티티 그래프. 케이스당 $0.0127로 풀 컨텍스트 상한(19/20)과 동급입니다.",
     "compRow6Summary": "기본 덴스 GMI. OpenAI 및 Claude 심사 모두 18/20(일치율 100%, kappa 1.0), $0.0126/케이스.",
     "compRow7Summary": "리더 모델에 약 115k 토큰의 전체 대화 기록을 전달한 기준선 (AgentOS 검색보다 약 16배 높은 비용).",
-    "compCostFootnote": "*AgentOS Hybrid의 기록 비용($0.0115/케이스)은 인코딩 임베딩을 제외합니다(약 250개 트레이스당 ~$0.002 추가, 총 ~$0.0135). 나머지 행은 임베딩 포함. 별도 30케이스(gpt-4o-mini)에서는 28/30(93.3%, ~22초, $0.0125/케이스)을 기록했습니다.",
+    "compCostFootnote": "†AgentOS Hybrid의 기록 비용($0.0115/케이스)은 인코딩 임베딩을 제외합니다(약 250개 트레이스당 ~$0.002 추가, 총 ~$0.0135). 나머지 행은 임베딩 포함. 별도 30케이스(gpt-4o-mini)에서는 28/30(93.3%, ~22초, $0.0125/케이스)을 기록했습니다.",
     "visualParetoAlt": "동일한 gpt-4o-mini와 text-embedding-3-small로 미공개 LongMemEval-S 20문항을 평가한 Mastra semanticRecall, AgentOS Hybrid, ElizaOS, Mem0 OSS의 정확도·비용·지연 시간 파레토 산점도.",
     "visualParetoCaptionTitle": "미공개 LongMemEval-S 파레토 프런티어(동일 20케이스).",
     "visualParetoCaptionBody": "동일한 gpt-4o-mini 리더와 text-embedding-3-small 기반 미공개 LongMemEval-S 20개 케이스에서 Mastra Memory(semanticRecall)는 19/20(72.8s, $0.0210), AgentOS Hybrid는 18/20(해당 20개를 포함한 30개 케이스 28/30 = 93.3% Oracle 동률 실행에서 평균 22.0s로 3.3배 빠르고 $0.0125/케이스로 40% 저렴, McNemar p = 1.0), ElizaOS는 18/20(106.9s, $0.0127), Mem0 OSS는 13/20(480.0s, $0.0626)을 기록했습니다.",
-    "visualSpeedRaceAlt": "동일한 gpt-4o-mini 기반 미공개 LongMemEval-S 20개 케이스의 지연 시간 및 비용 비교: AgentOS Hybrid(22.0s, $0.0125/케이스, 18/20), Mastra Memory(72.8s, $0.0210/케이스, 19/20), ElizaOS(106.9s, $0.0127/케이스, 18/20), Mem0 OSS(480.0s, $0.0626/케이스, 13/20).",
+    "visualSpeedRaceAlt": "동일한 gpt-4o-mini 기반 미공개 LongMemEval-S 20개 케이스의 지연 시간 및 비용 비교: AgentOS Hybrid(30케이스 실행[28/30 Oracle 동률] 기준 22.0s 및 $0.0125/케이스, 20케이스 구간 18/20), Mastra Memory(72.8s, $0.0210/케이스, 19/20), ElizaOS(106.9s, $0.0127/케이스, 18/20), Mem0 OSS(480.0s, $0.0626/케이스, 13/20).",
     "visualSpeedRaceCaptionTitle": "50세션 케이스당 실제 소요 시간 및 비용:",
     "visualSpeedRaceCaptionBody": "동일한 gpt-4o-mini 기반 미공개 LongMemEval-S 20개 케이스에서 AgentOS Hybrid는 평균 22.0s·$0.0125/케이스(28/30 Oracle 동률 30개 케이스 기준)를 기록한 반면, Mastra Memory(semanticRecall)는 72.8s($0.0210), ElizaOS는 106.9s($0.0127), Mem0 OSS는 480.0s($0.0626)였습니다.",
     "suiteTabGuardrail": "안티 가스라이팅 및 비용",
@@ -1938,7 +1954,9 @@
     "gmiVsAgentReceiptSummary": "공개 12개 3세션 시나리오(gpt-4o-mini + text-embedding-3-small, 암당 120턴)에서 인접 턴 패러프레이즈 회상, SOUL.md 경계 유지, 불만 상황 형식 전환, 거짓 전제 반박, 세션 3 기억 보호를 블라인드 이중 심사한 결과.",
     "compRowOptionBSummary": "gpt-6.2-sol 심판 기준 18/20 (90.0%), gpt-4o 주 심판 기준 19/20 (95.0%) · 엔드투엔드 평균 5.27s · 2-워커 로컬 ONNX 리랭커 + ±1 인접 확장 (외부 리랭커 비용 $0)",
     "lme500RowLocalOnnxLatency": "인제스트 포함 평균 4.80s (4,801 ms)",
-    "lme500RowLocalOnnxNote": "Cohere 키 없이 전체 500문항 단일 리더 평가(50세션 배치 인제스트 + ±1 인접 확장 + 로컬 MiniLM-L6 ONNX 풀; gpt-6.2-sol 2차 감사 85.2%, kappa = 0.904)"
+    "lme500RowLocalOnnxNote": "Cohere 키 없이 전체 500문항 단일 리더 평가(50세션 배치 인제스트 + ±1 인접 확장 + 로컬 MiniLM-L6 ONNX 풀; gpt-6.2-sol 2차 감사 85.2%, kappa = 0.904)",
+    "compMiniFootnote": "*gpt-4o-mini 기반 AgentOS Hybrid의 시간(22.0s/케이스, Mastra 대비 3.3× 빠름)과 비용($0.0125/케이스, Mastra 대비 40% 절감)은 이 미공개 20개 이력을 포함한 30케이스 gpt-4o-mini 실험(28/30 = 93.3%로 Oracle 상한과 동률)에서 측정되었습니다.",
+    "compAblationHeading": "AgentOS 리더·검색 구성 절제 실험 및 전체 컨텍스트 기준선 (gpt-6.2-sol, 단일 라이브러리, 동일 미공개 20개 이력)"
   },
   "antiGaslightingPage": {
     "metaTitle": "AI 에이전트 메모리용 안티 가스라이팅 가드레일 | AgentOS",

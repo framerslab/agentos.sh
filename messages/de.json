@@ -720,7 +720,7 @@
       },
       "affectiveState": {
         "question": "Wie wirken 3-Achsen-Affekt (valence, activation, assertiveness) und HEXACO-Merkmale zusammen?",
-        "answer": "HEXACO-Merkmale ([Ashton & Lee, 2007](https://doi.org/10.1177/1088868306294907)) legen die stabile Grundpersönlichkeit fest, während der 3-Achsen-Affektvektor emotionale Veränderungen von Zug zu Zug entlang `valence` (positiver vs. negativer Grundton), `activation` (mentale Wachheit) und `assertiveness` (Gesprächsinitiative vs. Zurückhaltung) abbildet. Die drei Achsen adaptieren das dimensionale Emotionsmodell von Mehrabian & Russell (1974, *An Approach to Environmental Psychology*, MIT Press) sowie [Russell & Mehrabian (1977)](https://doi.org/10.1016/0092-6566(77)90037-X) (*Journal of Research in Personality*, 11(3), 273–294) und werden in TypeScript kompatibel als `PADState` `{ valence, arousal, dominance }` gespeichert. In jeder [GMI](/gmi/)-Runde gewichtet der Affektzustand die Enkodierungsstärke, stimmungskongruenten Abruf und Metaprompts bei Frustration oder Verwirrung."
+        "answer": "HEXACO-Merkmale ([Ashton & Lee, 2007](https://doi.org/10.1177/1088868306294907)) legen die stabile Grundpersönlichkeit fest, während der 3-Achsen-Affektvektor emotionale Veränderungen von Zug zu Zug entlang `valence` (positiver vs. negativer Grundton), `activation` (mentale Wachheit) und `assertiveness` (Gesprächsinitiative vs. Zurückhaltung) abbildet. Die drei Achsen adaptieren das dimensionale Emotionsmodell von Mehrabian & Russell (1974, *An Approach to Environmental Psychology*, MIT Press) sowie [Russell & Mehrabian (1977)](https://doi.org/10.1016/0092-6566(77)90037-X) (*Journal of Research in Personality*, 11(3), 273–294) und werden in TypeScript kompatibel als `PADState` `'{ valence, arousal, dominance }'` gespeichert. In jeder [GMI](/gmi/)-Runde gewichtet der Affektzustand die Enkodierungsstärke, stimmungskongruenten Abruf und Metaprompts bei Frustration oder Verwirrung."
       }
     },
     "gettingStarted": {
@@ -816,9 +816,9 @@
           "url": "https://doi.org/10.1177/0963721410370301"
         },
         "mehrabianRussell": {
-          "label": "Mehrabian, A., & Russell, J. A. (1974); Russell, J. A., & Mehrabian, A. (1977)",
-          "title": "An Approach to Environmental Psychology (MIT Press); Evidence for a three-factor theory of emotions (Journal of Research in Personality, 11(3), 273–294).",
-          "detail": "Begründet das dreidimensionale Affektmodell, das AgentOS-GMIs als valence, activation und assertiveness (PADState { valence, arousal, dominance }) führen.",
+          "label": "Russell, J. A., & Mehrabian, A. (1977)",
+          "title": "Evidence for a three-factor theory of emotions. Journal of Research in Personality, 11(3), 273–294.",
+          "detail": "Faktorenanalytische Validierung der drei unabhängigen Affektdimensionen aus Mehrabian & Russell (1974, An Approach to Environmental Psychology, MIT Press), die AgentOS-GMIs als valence, activation und assertiveness (PADState '{ valence, arousal, dominance }') führen.",
           "url": "https://doi.org/10.1016/0092-6566(77)90037-X"
         }
       }
@@ -1303,7 +1303,14 @@
     "defaultOnLiftBadge": "Standard EIN ({delta})",
     "fasterRatioBadge": "{ratio}× schneller",
     "legendWrappedPeer": "Alternative + createPremiseGuard()",
-    "openReceiptTitle": "{library}: {value} (JSON-Nachweis öffnen)"
+    "openReceiptTitle": "{library}: {value} (JSON-Nachweis öffnen)",
+    "lmeMatchedHeading": "Bibliotheksvergleich auf identischem gpt-4o-Reader (LongMemEval-S, N = 500)",
+    "lmeMatchedBadge": "Alle Zeilen auf gpt-4o-Reader ausgewertet",
+    "lmeUnmatchedLead": "Herstellerangaben mit abweichenden Reader-Modellen auf LongMemEval-S umfassen ContextStream (96.8%, Claude Opus 5.5), Hindsight (94.6%, Gemini 3.1 Pro),",
+    "lmeUnmatchedMid": ", Supermemory (94.0%), Mastra OM (93.6% pro Frage / 94.87% 6-Kategorien-Mittel auf gpt-5-mini) sowie",
+    "lmeUnmatchedTail": ". Vollständige Mehrmodell-Tabelle unter",
+    "lmeAblationsHeading": "AgentOS Reader-Modell- & Reranker-Ablationen (Einzelbibliothek, N = 500)",
+    "lmeAblationsBadge": "Kein Kategorie-Routing · getrennt vom gpt-4o-Vergleich"
   },
   "paracosmBanner": {
     "ariaVisit": "Paracosm: paracosm.agentos.sh besuchen",
@@ -1599,7 +1606,16 @@
     "gmiVsAgentRecordedHeading": "Aufgezeichneter Antwortvergleich",
     "gmiVsAgentLayerDisclosure": "Welche Benchmarks laufen auf HybridRetriever, agent() oder gmi()?",
     "gmiVsAgentReproduceLabel": "In agentos-bench reproduzieren",
-    "jumpResearch": "Grundlagen"
+    "jumpResearch": "Grundlagen",
+    "researchAffectTitle": "Dreidimensionaler Affekt (valence, activation, assertiveness)",
+    "researchAffectNote": "Bildet valence, activation und assertiveness zur Laufzeit auf die PADState-Felder '{ valence, arousal, dominance }' ab.",
+    "researchHexacoTitle": "HEXACO-Sechs-Faktoren-Persönlichkeitsstruktur",
+    "researchHexacoNote": "Fundiert die sechs kontinuierlichen SOUL.md-Dimensionen (Honesty-Humility, Emotionality, Extraversion, Agreeableness, Conscientiousness, Openness).",
+    "researchMemoryTitle": "Arbeitsgedächtniskapazität & Vergessensdynamik",
+    "researchMemoryNote": "Modelliert begrenzte Arbeitsgedächtnis-Slots zusammen mit exponentiellem Spurenzerfall und abrufgestützter Rekonsolidierung.",
+    "researchRrfTitle": "Hybride lexikalische + dichte Reciprocal Rank Fusion",
+    "researchRrfNote": "Führt exakte lexikalische Trefferlisten mit dichter Vektorähnlichkeit vor optionalem Cross-Encoder-Reranking zusammen.",
+    "researchPaperNote": "Framers Lab bereitet für 2027 ein technisches Paper zu Generalized Mind Instances vor, begleitet von reproduzierbaren Apache-2.0-Benchmarks in"
   },
   "evalsPage": {
     "metaTitle": "KI-Agenten-Gedächtnis-, Persona- & Guardrail-Benchmarks — LongMemEval, LoCoMo & GMI Evals | AgentOS",
@@ -1730,11 +1746,11 @@
     "compRow5Summary": "Zustandsbehaftetes kognitives GMI + Layer-1-Entity-Graph; erreicht Full-Context-Niveau (19/20) für $0.0127/Fall.",
     "compRow6Summary": "Standard-Dense-GMI; 18/20 bei OpenAI- und Claude-Judge (100% Übereinstimmung, Kappa 1,0) für $0.0126/Fall.",
     "compRow7Summary": "Der Reader erhielt den gesamten Gesprächsverlauf von ~115k Tokens (~16x teurer als AgentOS-Retrieval).",
-    "compCostFootnote": "*AgentOS Hybrid protokollierte Reader- + Judge-Kosten ($0.0115/Fall) ohne Encode-Embeddings (~$0.002/Fall -> ~$0.0135 gesamt); alle anderen Zeilen enthalten Embeddings. In einem separaten 30-Fälle-Lauf mit gpt-4o-mini erreichte AgentOS Hybrid 28/30 (93,3%) in ~22s für $0.0125/Fall.",
+    "compCostFootnote": "†AgentOS Hybrid protokollierte Reader- + Judge-Kosten ($0.0115/Fall) ohne Encode-Embeddings (~$0.002/Fall -> ~$0.0135 gesamt); alle anderen Zeilen enthalten Embeddings. In einem separaten 30-Fälle-Lauf mit gpt-4o-mini erreichte AgentOS Hybrid 28/30 (93,3%) in ~22s für $0.0125/Fall.",
     "visualParetoAlt": "Pareto-Streudiagramm für Mastra semanticRecall, AgentOS Hybrid, ElizaOS und Mem0 OSS über 20 identische ungesehene LongMemEval-S-Fälle mit gpt-4o-mini und text-embedding-3-small nach Genauigkeit, Kosten und Latenz.",
     "visualParetoCaptionTitle": "Die Pareto-Grenze auf ungesehenen LongMemEval-S-Fällen (n = 20 identische Fälle).",
     "visualParetoCaptionBody": "Auf 20 ungesehenen LongMemEval-S-Verläufen mit identischem gpt-4o-mini-Reader und text-embedding-3-small erreichte Mastra Memory (semanticRecall) 19/20 (72.8s, $0.0210), AgentOS Hybrid 18/20 (3.3x schneller mit 22.0s und 40% günstiger mit $0.0125/Fall im 30-Fälle-Lauf mit 28/30 = 93.3% Oracle-Gleichstand; McNemar p = 1.0), ElizaOS 18/20 (106.9s, $0.0127) und Mem0 OSS 13/20 (480.0s, $0.0626).",
-    "visualSpeedRaceAlt": "Horizontaler Latenz- und Kostenvergleich auf gpt-4o-mini über AgentOS Hybrid (22.0s, $0.0125/Fall, 18/20), Mastra Memory (semanticRecall, 72.8s, $0.0210/Fall, 19/20), ElizaOS (106.9s, $0.0127/Fall, 18/20) und Mem0 OSS (480.0s, $0.0626/Fall, 13/20).",
+    "visualSpeedRaceAlt": "Horizontaler Latenz- und Kostenvergleich auf identischem gpt-4o-mini über AgentOS Hybrid (22.0s, $0.0125/Fall im 30-Fälle-Lauf mit 28/30 Oracle-Gleichstand; 18/20 auf n = 20), Mastra Memory (semanticRecall, 72.8s, $0.0210/Fall, 19/20), ElizaOS (106.9s, $0.0127/Fall, 18/20) und Mem0 OSS (480.0s, $0.0626/Fall, 13/20) über 20 ungesehene LongMemEval-S-Fälle.",
     "visualSpeedRaceCaptionTitle": "Laufzeit und Kosten pro 50-Sitzungen-Fall:",
     "visualSpeedRaceCaptionBody": "Über die 20 ungesehenen LongMemEval-S-Fälle auf gpt-4o-mini benötigte AgentOS Hybrid im Schnitt 22.0s bei $0.0125/Fall (aus dem 30-Fälle-Lauf mit 28/30 Oracle-Gleichstand), Mastra Memory (semanticRecall) 72.8s ($0.0210), ElizaOS 106.9s ($0.0127) und Mem0 OSS 480.0s ($0.0626).",
     "suiteTabGuardrail": "Anti-Gaslighting & Kosten",
@@ -1938,7 +1954,9 @@
     "gmiVsAgentReceiptSummary": "12 öffentliche 3-Sitzungs-Szenarien (120 Züge/Arm auf gpt-4o-mini + text-embedding-3-small) zu Nachbar-Paraphrasenabruf, SOUL.md-Grenzen, Frustrationsanpassung, Falschaussagen-Prüfung und Sitzung-3-Speicherschutz.",
     "compRowOptionBSummary": "18/20 (90.0%) unter gpt-6.2-sol-Judge und 19/20 (95.0%) unter gpt-4o-Primärjudge · 5.27s mittlere End-to-End-Latenz · lokaler 2-Worker-ONNX-Reranker + ±1 Nachbar-Expansion ($0 externer Reranker)",
     "lme500RowLocalOnnxLatency": "4.80s Mittel inkl. Ingest (4,801 ms)",
-    "lme500RowLocalOnnxNote": "Einzelner Reader für alle 500 Fragen ohne Cohere-Key (50-Sitzungs-Batch-Ingest + ±1 Nachbarn + lokaler MiniLM-L6-ONNX-Pool; 85,2% im Zweit-Audit mit gpt-6.2-sol, kappa = 0.904)"
+    "lme500RowLocalOnnxNote": "Einzelner Reader für alle 500 Fragen ohne Cohere-Key (50-Sitzungs-Batch-Ingest + ±1 Nachbarn + lokaler MiniLM-L6-ONNX-Pool; 85,2% im Zweit-Audit mit gpt-6.2-sol, kappa = 0.904)",
+    "compMiniFootnote": "*Zeit (22.0s/Fall, 3.3× schneller als Mastra) und Kosten ($0.0125/Fall, 40% günstiger als Mastra) von AgentOS Hybrid auf gpt-4o-mini stammen aus dem 30-Fälle-Lauf mit diesen 20 ungesehenen Verläufen, in dem AgentOS Hybrid mit 28/30 (93.3%) das Gold-Session-Oracle erreichte.",
+    "compAblationHeading": "AgentOS Reader- & Retrieval-Ablationen + Vollkontext-Referenz (gpt-6.2-sol, Einzelbibliothek, dieselben 20 ungesehenen Verläufe)"
   },
   "antiGaslightingPage": {
     "metaTitle": "Anti-Gaslighting-Guardrail für KI-Agenten-Gedächtnis | AgentOS",

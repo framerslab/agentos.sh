@@ -15,7 +15,6 @@ const CITATION_URLS: Record<string, string> = {
   '(Ebbinghaus, 1885)': 'https://psychclassics.yorku.ca/Ebbinghaus/index.htm',
   '(Baddeley, 2000)': 'https://doi.org/10.1016/S1364-6613(00)01538-2',
   '(Ashton & Lee, 2007)': 'https://doi.org/10.1177/1088868306294907',
-  '(Mehrabian & Russell, 1974)': 'https://doi.org/10.1016/0092-6566(77)90037-X',
   '(Russell & Mehrabian, 1977)': 'https://doi.org/10.1016/0092-6566(77)90037-X',
   '(Blondel et al., 2008)': 'https://doi.org/10.1088/1742-5468/2008/10/P10008',
   '(Malkov & Yashunin, 2018)': 'https://doi.org/10.1109/TPAMI.2018.2889473',

@@ -419,7 +419,7 @@ const AGENTOS_UNSEEN_ABLATION_ROWS = [
     cases: '20/20',
     wilsonCi: '[83.9%, 100.0%]',
     latency: '48.9s',
-    costPerCase: '~$0.0135 ($0.0115*)',
+    costPerCase: '~$0.0135 ($0.0115†)',
     summaryKey: 'compRow1Summary',
     highlight: true,
   },
@@ -1798,12 +1798,12 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                 </table>
               </HorizontalScrollStrip>
               <p className="mt-2.5 text-[14px] leading-relaxed text-[var(--color-text-secondary)]">
-                *AgentOS Hybrid time (22.0s/case, 3.3× faster than Mastra) and cost ($0.0125/case, 40% lower than Mastra) on gpt-4o-mini were measured across the 30-case gpt-4o-mini experiment containing these 20 unseen histories, where AgentOS Hybrid tied the gold-session Oracle ceiling at 28/30 (93.3%).
+                {t('compMiniFootnote')}
               </p>
 
               <div className="mt-6">
                 <h4 className="m-0 mb-2.5 text-[15.5px] font-semibold text-[var(--color-text-primary)]">
-                  AgentOS Reader-Model Ablations (gpt-6.2-sol, Single Library, Same 20 Unseen Histories)
+                  {t('compAblationHeading')}
                 </h4>
                 <HorizontalScrollStrip
                   ariaLabel="AgentOS single-library gpt-6.2-sol unseen LongMemEval-S reader-model ablations"
@@ -1847,6 +1847,9 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                     </tbody>
                   </table>
                 </HorizontalScrollStrip>
+                <p className="mt-2.5 text-[14px] leading-relaxed text-[var(--color-text-secondary)]">
+                  {t('compCostFootnote')}
+                </p>
               </div>
 
               <div className="mt-3 flex flex-wrap items-center gap-4 text-[14px]">

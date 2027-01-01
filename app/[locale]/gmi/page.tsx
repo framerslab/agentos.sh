@@ -835,7 +835,7 @@ export default async function GmiPage({ params: { locale } }: Props) {
             <ul className="mt-4 grid grid-cols-1 gap-3.5 md:grid-cols-2 list-none p-0">
               <li className="rounded border border-[var(--color-border-primary)] bg-[var(--color-background-primary)] p-4">
                 <div className="text-[15px] font-semibold text-[var(--color-text-primary)]">
-                  3-Axis Dimensional Affect (valence, activation, assertiveness)
+                  {t('researchAffectTitle')}
                 </div>
                 <p className="m-0 mt-1.5 text-[14.5px] leading-[1.55] text-[var(--color-text-secondary)]">
                   Mehrabian, A., &amp; Russell, J. A. (1974).{' '}
@@ -850,18 +850,14 @@ export default async function GmiPage({ params: { locale } }: Props) {
                     Evidence for a three-factor theory of emotions{' '}
                     <ExternalLink className="inline h-3.5 w-3.5" aria-hidden="true" />
                   </a>
-                  , <em>Journal of Research in Personality</em>, 11(3), 273–294. Maps behavioral{' '}
-                  <code className="font-mono text-[14px]">valence</code>,{' '}
-                  <code className="font-mono text-[14px]">activation</code>, and{' '}
-                  <code className="font-mono text-[14px]">assertiveness</code> to runtime{' '}
-                  <code className="font-mono text-[14px]">PADState</code> fields{' '}
-                  <code className="font-mono text-[14px]">{'{ valence, arousal, dominance }'}</code>.
+                  , <em>Journal of Research in Personality</em>, 11(3), 273–294.{' '}
+                  {t('researchAffectNote')}
                 </p>
               </li>
 
               <li className="rounded border border-[var(--color-border-primary)] bg-[var(--color-background-primary)] p-4">
                 <div className="text-[15px] font-semibold text-[var(--color-text-primary)]">
-                  HEXACO 6-Factor Personality Structure
+                  {t('researchHexacoTitle')}
                 </div>
                 <p className="m-0 mt-1.5 text-[14.5px] leading-[1.55] text-[var(--color-text-secondary)]">
                   Ashton, M. C., &amp; Lee, K. (2007).{' '}
@@ -875,16 +871,14 @@ export default async function GmiPage({ params: { locale } }: Props) {
                     personality structure{' '}
                     <ExternalLink className="inline h-3.5 w-3.5" aria-hidden="true" />
                   </a>
-                  , <em>Personality and Social Psychology Review</em>, 11(2), 150–166. Grounds the
-                  six continuous <code className="font-mono text-[14px]">SOUL.md</code> dimensions
-                  (Honesty-Humility, Emotionality, Extraversion, Agreeableness, Conscientiousness,
-                  Openness).
+                  , <em>Personality and Social Psychology Review</em>, 11(2), 150–166.{' '}
+                  {t('researchHexacoNote')}
                 </p>
               </li>
 
               <li className="rounded border border-[var(--color-border-primary)] bg-[var(--color-background-primary)] p-4">
                 <div className="text-[15px] font-semibold text-[var(--color-text-primary)]">
-                  Working Memory Capacity &amp; Forgetting Dynamics
+                  {t('researchMemoryTitle')}
                 </div>
                 <p className="m-0 mt-1.5 text-[14.5px] leading-[1.55] text-[var(--color-text-secondary)]">
                   Baddeley, A. D. (2000).{' '}
@@ -907,13 +901,13 @@ export default async function GmiPage({ params: { locale } }: Props) {
                     Memory: A Contribution to Experimental Psychology{' '}
                     <ExternalLink className="inline h-3.5 w-3.5" aria-hidden="true" />
                   </a>
-                  .
+                  . {t('researchMemoryNote')}
                 </p>
               </li>
 
               <li className="rounded border border-[var(--color-border-primary)] bg-[var(--color-background-primary)] p-4">
                 <div className="text-[15px] font-semibold text-[var(--color-text-primary)]">
-                  Hybrid Lexical + Dense Reciprocal Rank Fusion
+                  {t('researchRrfTitle')}
                 </div>
                 <p className="m-0 mt-1.5 text-[14.5px] leading-[1.55] text-[var(--color-text-secondary)]">
                   Cormack, G. V., Clarke, C. L. A., &amp; Buettcher, S. (2009).{' '}
@@ -926,14 +920,13 @@ export default async function GmiPage({ params: { locale } }: Props) {
                     Reciprocal rank fusion outperforms condorcet and individual rank learning
                     methods <ExternalLink className="inline h-3.5 w-3.5" aria-hidden="true" />
                   </a>
-                  , <em>Proceedings of SIGIR ’09</em>, 758–759.
+                  , <em>Proceedings of SIGIR ’09</em>, 758–759. {t('researchRrfNote')}
                 </p>
               </li>
             </ul>
 
             <p className="m-0 mt-4 text-[15px] leading-[1.55] text-[var(--color-text-secondary)]">
-              Framers Lab is preparing a technical paper on Generalized Mind Instances for 2027,
-              alongside reproducible Apache-2.0 benchmarks in{' '}
+              {t('researchPaperNote')}{' '}
               <a
                 href="https://github.com/framerslab/agentos-bench"
                 target="_blank"
