@@ -18,7 +18,7 @@ import { ForgeDemoVideo } from '@/components/sections/forge-demo-video'
  * examples call no model, so every run takes the same steps.
  *
  * Theme-aware: panels swap to light backgrounds in light mode, syntax tokens
- * swap between `.syntax-dark` and `.syntax-light`, and output colors flip via CSS variables.
+ * swap via `.syntax-theme`, and output colors flip via CSS variables.
  */
 
 interface AgentCall {
