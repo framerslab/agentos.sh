@@ -1773,7 +1773,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                             : 'align-top'
                         }
                       >
-                        <td className="px-4 py-3 font-semibold text-[var(--color-text-primary)] whitespace-nowrap">
+                        <td className="px-4 py-3 font-semibold text-[var(--color-text-primary)] min-w-[180px] max-w-[260px]">
                           {row.system}
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap">
@@ -1789,7 +1789,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                         <td className="px-4 py-3 font-mono text-[14.5px] text-[var(--color-text-primary)] whitespace-nowrap">
                           {row.costPerCase}
                         </td>
-                        <td className="px-4 py-3 text-[14.5px] text-[var(--color-text-secondary)]">
+                        <td className="px-4 py-3 text-[14.5px] text-[var(--color-text-secondary)] min-w-[260px]">
                           {t(row.summaryKey)}
                         </td>
                       </tr>
@@ -1823,7 +1823,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                     <tbody className="divide-y divide-[var(--color-border-primary)]">
                       {AGENTOS_UNSEEN_ABLATION_ROWS.map((row) => (
                         <tr key={row.system} className="align-top">
-                          <td className="px-4 py-3 font-semibold text-[var(--color-text-primary)] whitespace-nowrap">
+                          <td className="px-4 py-3 font-semibold text-[var(--color-text-primary)] min-w-[200px] max-w-[280px]">
                             {row.system}
                           </td>
                           <td className="px-4 py-3 whitespace-nowrap">
@@ -1839,7 +1839,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                           <td className="px-4 py-3 font-mono text-[14.5px] text-[var(--color-text-primary)] whitespace-nowrap">
                             {row.costPerCase}
                           </td>
-                          <td className="px-4 py-3 text-[14.5px] text-[var(--color-text-secondary)]">
+                          <td className="px-4 py-3 text-[14.5px] text-[var(--color-text-secondary)] min-w-[260px]">
                             {t(row.summaryKey)}
                           </td>
                         </tr>

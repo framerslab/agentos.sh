@@ -50,11 +50,11 @@ function splitBareUrlTrailingPunct(rawUrl: string): { url: string; trailing: str
  */
 export function stripFaqMarkdownForJsonLd(text: string): string {
   const tokenRe =
-    /\[((?:`[^`]*`|[^\]`])+)\]\(((?:[^()\s]|\([^()\s]*\))+)\)|`([^`]+)`|\*\*((?:`[^`]+`|[^*`])+)\*\*/g;
+    /\[((?:`[^`]*`|[^\]`])+)\]\(((?:[^()\s]|\([^()\s]*\))+)\)|`([^`]+)`|\*\*((?:`[^`]+`|[^*`])+)\*\*|\*([^*\s`][^*`]*?[^*\s`]|[^*\s`])\*/g;
 
   const stripped = text.replace(
     tokenRe,
-    (_m, linkLabel?: string, linkUrl?: string, codeSpan?: string, boldInner?: string) => {
+    (_m, linkLabel?: string, linkUrl?: string, codeSpan?: string, boldInner?: string, italicInner?: string) => {
       if (linkLabel !== undefined && linkUrl !== undefined) {
         const cleanLabel = stripFaqMarkdownForJsonLd(linkLabel).trim();
         const cleanUrl = linkUrl.trim();
@@ -76,6 +76,9 @@ export function stripFaqMarkdownForJsonLd(text: string): string {
       }
       if (boldInner !== undefined) {
         return stripFaqMarkdownForJsonLd(boldInner);
+      }
+      if (italicInner !== undefined) {
+        return stripFaqMarkdownForJsonLd(italicInner);
       }
       return _m;
     },
@@ -168,11 +171,12 @@ export function renderFaqInline(
   const mdLinkPattern = '\\[((?:`[^`]*`|[^\\]`])+)\\]\\(((?:[^()\\s]|\\([^()\\s]*\\))+)\\)';
   const codePattern = '`([^`]+)`';
   const boldPattern = `\\*\\*((?:${codePattern}|[^*\`])+)\\*\\*`;
+  const italicPattern = '(?<!\\*)\\*(?:[^*\\s`\\n][^*`\\n]*?[^*\\s`\\n]|[^*\\s`\\n])\\*(?!\\*)';
   const bareUrlPattern = 'https?:\\/\\/[^\\s"\'<>\\u3000-\\u303f\\uff00-\\uffef]+';
   const emailPattern = '\\b[a-zA-Z0-9._%+-]+@frame\\.dev\\b';
 
   const masterRe = new RegExp(
-    `(${mdLinkPattern}|${codePattern}|${boldPattern}${citationAlternation}|${bareUrlPattern}|${emailPattern})`,
+    `(${mdLinkPattern}|${codePattern}|${boldPattern}|${italicPattern}${citationAlternation}|${bareUrlPattern}|${emailPattern})`,
     'g',
   );
 
@@ -212,6 +216,14 @@ export function renderFaqInline(
           'strong',
           { key, className: 'font-semibold text-[var(--color-text-primary)]' },
           renderFaqInline(match[5], citationUrls, `${key}-b`, locale),
+        ),
+      );
+    } else if (raw.startsWith('*') && !raw.startsWith('**') && raw.endsWith('*') && raw.length >= 3) {
+      out.push(
+        createElement(
+          'em',
+          { key, className: 'italic' },
+          renderFaqInline(raw.slice(1, -1), citationUrls, `${key}-i`, locale),
         ),
       );
     } else if (/^https?:\/\//i.test(raw)) {
