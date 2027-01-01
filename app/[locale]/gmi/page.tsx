@@ -41,7 +41,7 @@ export async function generateMetadata({ params: { locale } }: Props): Promise<M
       'HEXACO AI personality',
       'cognitive agent memory',
       'SOUL.md',
-      'PAD affective mood',
+      '3-axis affect (valence, activation, assertiveness)',
       'GraphRAG AI agents',
       'TypeScript AI agent runtime',
       'AgentOS',
@@ -104,7 +104,8 @@ const PERSONA_EFFECT_ROWS = [
   },
   {
     field: 'defaultMood & 3-axis affect (valence, activation, assertiveness)',
-    effect: 'Updates turn by turn within bounded ranges and weights episodic encoding and recall salience.',
+    effect:
+      'Updates turn by turn along positive/negative tone, mental alertness, and conversational agency (stored as { valence, arousal, dominance } on PADState, grounded in Mehrabian & Russell, 1974 / Russell & Mehrabian, 1977) to weight episodic encoding and recall salience.',
   },
   {
     field: 'SQLite or Postgres storage',
@@ -199,7 +200,7 @@ console.log(reply.text);`;
 const THREE_FAQ_ITEMS = [
   {
     q: 'What is a Generalized Mind Instance (GMI)?',
-    a: 'A Generalized Mind Instance (GMI) is the stateful agent session AgentOS creates when you attach a character file ([`SOUL.md`](https://docs.agentos.sh/features/personas)), a mood vector, and database-backed memory around any of 15 model providers. Unlike a stateless [`agent()`](https://docs.agentos.sh/getting-started/high-level-api) call, a GMI keeps speaker-tagged episodic history and runs the [false-claim history check](/anti-gaslighting/) by default when memory is configured.',
+    a: 'A Generalized Mind Instance (GMI) is the stateful agent session AgentOS creates when you attach a character file ([`SOUL.md`](https://docs.agentos.sh/features/personas)) with HEXACO traits ([Ashton & Lee, 2007](https://doi.org/10.1177/1088868306294907)), a 3-axis affect vector (`valence`, `activation`, `assertiveness`; [Russell & Mehrabian, 1977](https://doi.org/10.1016/0092-6566(77)90037-X)), and database-backed memory around any of 15 model providers. Unlike a stateless [`agent()`](https://docs.agentos.sh/getting-started/high-level-api) call, a GMI keeps speaker-tagged episodic history and runs the [false-claim history check](/anti-gaslighting/) by default when memory is configured.',
   },
   {
     q: 'Where is a persona’s memory stored, and what does a chat cost?',
@@ -272,6 +273,7 @@ export default async function GmiPage({ params: { locale } }: Props) {
     { href: '#benchmarks', label: t('jumpBenchmarks') },
     { href: '#sizing', label: t('jump5Sizing') },
     { href: '#faq', label: t('jump6Faq') },
+    { href: '#research', label: t('jumpResearch') },
   ] as const;
 
   const turnLoopLabels: GmiHeroTurnLoopLabels = {
@@ -819,22 +821,123 @@ export default async function GmiPage({ params: { locale } }: Props) {
             ))}
           </div>
 
-          <p
+          <div
             id="research"
-            className="m-0 mt-6 scroll-mt-24 text-[15px] leading-[1.5] text-[var(--color-text-secondary)]"
+            className="mt-10 scroll-mt-24 rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-5 sm:p-6"
           >
-            Framers Lab is preparing a technical paper on Generalized Mind Instances for 2027,
-            alongside reproducible Apache-2.0 benchmarks in{' '}
-            <a
-              href="https://github.com/framerslab/agentos-bench"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-mono text-[14px] text-[var(--color-text-link)] hover:underline underline-offset-4"
-            >
-              framerslab/agentos-bench <ExternalLink className="inline h-3.5 w-3.5" aria-hidden="true" />
-            </a>
-            .
-          </p>
+            <h3 className="m-0 text-[20px] font-semibold leading-[1.3] text-[var(--color-text-primary)]">
+              {t('researchHeading')}
+            </h3>
+            <p className="m-0 mt-2 max-w-3xl text-[16px] leading-[1.6] text-[var(--color-text-secondary)]">
+              {t('researchLead')}
+            </p>
+
+            <ul className="mt-4 grid grid-cols-1 gap-3.5 md:grid-cols-2 list-none p-0">
+              <li className="rounded border border-[var(--color-border-primary)] bg-[var(--color-background-primary)] p-4">
+                <div className="text-[15px] font-semibold text-[var(--color-text-primary)]">
+                  {t('researchAffectTitle')}
+                </div>
+                <p className="m-0 mt-1.5 text-[14.5px] leading-[1.55] text-[var(--color-text-secondary)]">
+                  Mehrabian, A., &amp; Russell, J. A. (1974).{' '}
+                  <em>An Approach to Environmental Psychology</em>. MIT Press; Russell, J. A., &amp;
+                  Mehrabian, A. (1977).{' '}
+                  <a
+                    href="https://doi.org/10.1016/0092-6566(77)90037-X"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-[var(--color-text-link)] hover:underline underline-offset-4"
+                  >
+                    Evidence for a three-factor theory of emotions{' '}
+                    <ExternalLink className="inline h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                  , <em>Journal of Research in Personality</em>, 11(3), 273–294.{' '}
+                  {t('researchAffectNote')}
+                </p>
+              </li>
+
+              <li className="rounded border border-[var(--color-border-primary)] bg-[var(--color-background-primary)] p-4">
+                <div className="text-[15px] font-semibold text-[var(--color-text-primary)]">
+                  {t('researchHexacoTitle')}
+                </div>
+                <p className="m-0 mt-1.5 text-[14.5px] leading-[1.55] text-[var(--color-text-secondary)]">
+                  Ashton, M. C., &amp; Lee, K. (2007).{' '}
+                  <a
+                    href="https://doi.org/10.1177/1088868306294907"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-[var(--color-text-link)] hover:underline underline-offset-4"
+                  >
+                    Empirical, theoretical, and practical advantages of the HEXACO model of
+                    personality structure{' '}
+                    <ExternalLink className="inline h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                  , <em>Personality and Social Psychology Review</em>, 11(2), 150–166.{' '}
+                  {t('researchHexacoNote')}
+                </p>
+              </li>
+
+              <li className="rounded border border-[var(--color-border-primary)] bg-[var(--color-background-primary)] p-4">
+                <div className="text-[15px] font-semibold text-[var(--color-text-primary)]">
+                  {t('researchMemoryTitle')}
+                </div>
+                <p className="m-0 mt-1.5 text-[14.5px] leading-[1.55] text-[var(--color-text-secondary)]">
+                  Baddeley, A. D. (2000).{' '}
+                  <a
+                    href="https://doi.org/10.1016/S1364-6613(00)01538-2"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-[var(--color-text-link)] hover:underline underline-offset-4"
+                  >
+                    The episodic buffer: a new component of working memory?{' '}
+                    <ExternalLink className="inline h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                  , <em>Trends in Cognitive Sciences</em>, 4(11), 417–423; Ebbinghaus, H. (1885).{' '}
+                  <a
+                    href="https://psychclassics.yorku.ca/Ebbinghaus/index.htm"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-[var(--color-text-link)] hover:underline underline-offset-4"
+                  >
+                    Memory: A Contribution to Experimental Psychology{' '}
+                    <ExternalLink className="inline h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                  . {t('researchMemoryNote')}
+                </p>
+              </li>
+
+              <li className="rounded border border-[var(--color-border-primary)] bg-[var(--color-background-primary)] p-4">
+                <div className="text-[15px] font-semibold text-[var(--color-text-primary)]">
+                  {t('researchRrfTitle')}
+                </div>
+                <p className="m-0 mt-1.5 text-[14.5px] leading-[1.55] text-[var(--color-text-secondary)]">
+                  Cormack, G. V., Clarke, C. L. A., &amp; Buettcher, S. (2009).{' '}
+                  <a
+                    href="https://doi.org/10.1145/1571941.1572114"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-[var(--color-text-link)] hover:underline underline-offset-4"
+                  >
+                    Reciprocal rank fusion outperforms condorcet and individual rank learning
+                    methods <ExternalLink className="inline h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                  , <em>Proceedings of SIGIR ’09</em>, 758–759. {t('researchRrfNote')}
+                </p>
+              </li>
+            </ul>
+
+            <p className="m-0 mt-4 text-[15px] leading-[1.55] text-[var(--color-text-secondary)]">
+              {t('researchPaperNote')}{' '}
+              <a
+                href="https://github.com/framerslab/agentos-bench"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-mono text-[14px] text-[var(--color-text-link)] hover:underline underline-offset-4"
+              >
+                framerslab/agentos-bench <ExternalLink className="inline h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+              .
+            </p>
+          </div>
 
           <HomeBottomInstallRow />
         </div>

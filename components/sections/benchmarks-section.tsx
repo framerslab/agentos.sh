@@ -19,6 +19,7 @@ import { BENCHMARK_RECEIPTS, PEER_PROJECT_URLS } from '@/lib/data/benchmarks'
 
 interface BenchmarkRow {
   system: string
+  readerModel: string
   accuracy: string
   ci: string
   costPerCorrect: string
@@ -29,30 +30,21 @@ interface BenchmarkRow {
 
 const LONGMEMEVAL_S_ROWS: BenchmarkRow[] = [
   {
-    system: 'Mem0 hosted platform (self-reported)',
-    accuracy: '94.4%',
+    system: 'EmergenceMem Internal (closed-source RAG pipeline)',
+    readerModel: 'gpt-4o',
+    accuracy: '86.0%',
     ci: 'not published',
     costPerCorrect: 'not published',
-    p50Latency: 'not published',
+    p50Latency: '5,650 ms',
     source: {
-      label: 'docs.mem0.ai',
-      href: 'https://docs.mem0.ai/core-concepts/memory-evaluation',
+      label: 'emergence.ai',
+      href: 'https://www.emergence.ai/blog/sota-on-longmemeval-with-rag',
     },
   },
   {
-    system: 'Supermemory (reader varies by run, self-reported)',
-    accuracy: '94.0%',
-    ci: 'not published',
-    costPerCorrect: 'not published',
-    p50Latency: 'not published',
-    source: {
-      label: 'supermemory.ai',
-      href: 'https://supermemory.ai/research/',
-    },
-  },
-  {
-    system: 'Mastra Observational Memory (gpt-5-mini reader, 468/500 per-question · 94.87% 6-cat mean)',
-    accuracy: '93.6%',
+    system: 'Mastra Observational Memory (424/500 per-question · 84.23% 6-cat mean)',
+    readerModel: 'gpt-4o',
+    accuracy: '84.8%',
     ci: 'not published',
     costPerCorrect: 'not published',
     p50Latency: 'not published',
@@ -62,18 +54,72 @@ const LONGMEMEVAL_S_ROWS: BenchmarkRow[] = [
     },
   },
   {
-    system: 'rohitg00/agentmemory (Claude Sonnet 5.5 reader, 463/500, self-reported; its report marks the run as not comparable)',
-    accuracy: '92.6%',
+    system: 'AgentOS Cognitive Memory (Canonical Hybrid, 421/500)',
+    readerModel: 'gpt-4o',
+    accuracy: '84.2%',
+    ci: '[80.7%, 87.1%]',
+    costPerCorrect: 'not published',
+    p50Latency: 'not published',
+    source: {
+      label: 'LEADERBOARD.md',
+      href: 'https://github.com/framerslab/agentos-bench/blob/master/results/LEADERBOARD.md',
+    },
+    isAgentos: true,
+  },
+  {
+    system: 'Supermemory',
+    readerModel: 'gpt-4o',
+    accuracy: '81.6%',
     ci: 'not published',
     costPerCorrect: 'not published',
     p50Latency: 'not published',
     source: {
-      label: 'JSON report',
-      href: PEER_PROJECT_URLS.agentmemoryRohitg00,
+      label: 'supermemory.ai',
+      href: 'https://supermemory.ai/research/',
     },
   },
   {
-    system: 'AgentOS Cognitive Memory Hybrid + Cohere rerank, gpt-6.3-astra on every question (439/500)',
+    system: 'EmergenceMem Simple Fast (rerun in agentos-bench)',
+    readerModel: 'gpt-4o',
+    accuracy: '80.6%',
+    ci: '[77.0%, 84.0%]',
+    costPerCorrect: '$0.0581',
+    p50Latency: '3,703 ms',
+    source: {
+      label: 'LEADERBOARD.md',
+      href: 'https://github.com/framerslab/agentos-bench/blob/master/results/LEADERBOARD.md',
+    },
+  },
+  {
+    system: 'Zep / Graphiti',
+    readerModel: 'gpt-4o',
+    accuracy: '71.2%',
+    ci: 'not published',
+    costPerCorrect: 'not published',
+    p50Latency: '632 ms p95 search',
+    source: {
+      label: 'arXiv:2501.13956',
+      href: 'https://arxiv.org/abs/2501.13956',
+    },
+  },
+  {
+    system: 'Full-context baseline (~115K tokens)',
+    readerModel: 'gpt-4o',
+    accuracy: '60.2%',
+    ci: 'not published',
+    costPerCorrect: 'not published',
+    p50Latency: 'not published',
+    source: {
+      label: 'Zep Table 2 (arXiv:2501.13956)',
+      href: 'https://arxiv.org/abs/2501.13956',
+    },
+  },
+]
+
+const AGENTOS_LME_READER_ABLATION_ROWS: BenchmarkRow[] = [
+  {
+    system: 'AgentOS Cognitive Memory Hybrid + Cohere rerank (439/500)',
+    readerModel: 'gpt-6.3-astra',
     accuracy: '87.8%',
     ci: '[84.6%, 90.4%]',
     costPerCorrect: '$0.0524*',
@@ -85,7 +131,8 @@ const LONGMEMEVAL_S_ROWS: BenchmarkRow[] = [
     isAgentos: true,
   },
   {
-    system: 'AgentOS Cognitive Memory Hybrid + Cohere rerank, gpt-6.2-sol on every question (432/500)',
+    system: 'AgentOS Cognitive Memory Hybrid + Cohere rerank (432/500)',
+    readerModel: 'gpt-6.2-sol',
     accuracy: '86.4%',
     ci: '[83.1%, 89.1%]',
     costPerCorrect: '$0.0137*',
@@ -97,41 +144,21 @@ const LONGMEMEVAL_S_ROWS: BenchmarkRow[] = [
     isAgentos: true,
   },
   {
-    system: 'EmergenceMem Internal, gpt-4o',
-    accuracy: '86.0%',
-    ci: 'not published',
-    costPerCorrect: 'not published',
-    p50Latency: '5,650 ms',
-    source: {
-      label: 'emergence.ai',
-      href: 'https://www.emergence.ai/blog/sota-on-longmemeval-with-rag',
-    },
-  },
-  {
-    system: 'AgentOS canonical-hybrid + reader router (gpt-4o + retired gpt-5-mini, Apr 2026)',
+    system: 'AgentOS Cognitive Memory Hybrid + $0 local MiniLM-L6 ONNX (428/500)',
+    readerModel: 'gpt-6.2-sol',
     accuracy: '85.6%',
-    ci: '[82.4%, 88.6%]',
-    costPerCorrect: '$0.0090 (reader+judge)',
-    p50Latency: '3,558 ms',
+    ci: '[82.3%, 88.4%]',
+    costPerCorrect: '$0.0164',
+    p50Latency: '4.80s mean (w/ ingest)',
     source: {
-      label: 'LongMemEval post',
-      href: '/en/blog/agentos-memory-sota-longmemeval/',
+      label: 'JSON receipt',
+      href: BENCHMARK_RECEIPTS.longmemevalSN500OptionB,
     },
     isAgentos: true,
   },
   {
-    system: 'Mastra Observational Memory (gpt-4o reader, 424/500 per-question · 84.23% 6-cat mean)',
-    accuracy: '84.8%',
-    ci: 'not published',
-    costPerCorrect: 'not published',
-    p50Latency: 'not published',
-    source: {
-      label: 'mastra.ai',
-      href: 'https://mastra.ai/research/observational-memory',
-    },
-  },
-  {
-    system: 'AgentOS Cognitive Memory Hybrid (RRF without Cohere rerank), gpt-6.2-sol on every question (422/500)',
+    system: 'AgentOS Cognitive Memory Hybrid (RRF without Cohere rerank, 422/500)',
+    readerModel: 'gpt-6.2-sol',
     accuracy: '84.4%',
     ci: '[81.0%, 87.3%]',
     costPerCorrect: '$0.0127',
@@ -143,41 +170,8 @@ const LONGMEMEVAL_S_ROWS: BenchmarkRow[] = [
     isAgentos: true,
   },
   {
-    system: 'AgentOS canonical-hybrid, gpt-4o on every question (421/500)',
-    accuracy: '84.2%',
-    ci: '[80.7%, 87.1%]',
-    costPerCorrect: 'not published',
-    p50Latency: 'not published',
-    source: {
-      label: 'leaderboard',
-      href: 'https://github.com/framerslab/agentos-bench/blob/master/results/LEADERBOARD.md',
-    },
-    isAgentos: true,
-  },
-  {
-    system: 'Supermemory gpt-4o',
-    accuracy: '81.6%',
-    ci: 'not published',
-    costPerCorrect: 'not published',
-    p50Latency: 'not published',
-    source: {
-      label: 'supermemory.ai',
-      href: 'https://supermemory.ai/research/',
-    },
-  },
-  {
-    system: 'EmergenceMem Simple Fast, gpt-4o (rerun in agentos-bench)',
-    accuracy: '80.6%',
-    ci: '[77.0%, 84.0%]',
-    costPerCorrect: '$0.0581',
-    p50Latency: '3,703 ms',
-    source: {
-      label: 'LEADERBOARD.md',
-      href: 'https://github.com/framerslab/agentos-bench/blob/master/results/LEADERBOARD.md',
-    },
-  },
-  {
-    system: 'AgentOS Agentic GMI (tool-gated read_memory_page + hybrid + rerank, gpt-6.2-sol)',
+    system: 'AgentOS Agentic GMI (tool-gated read_memory_page + hybrid + rerank, 371/500)',
+    readerModel: 'gpt-6.2-sol',
     accuracy: '74.2%',
     ci: '[70.2%, 77.8%]',
     costPerCorrect: '$0.0100',
@@ -187,28 +181,6 @@ const LONGMEMEVAL_S_ROWS: BenchmarkRow[] = [
       href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/longmemeval-s-n500-single-reader.json',
     },
     isAgentos: true,
-  },
-  {
-    system: 'Zep / Graphiti (gpt-4o)',
-    accuracy: '71.2%',
-    ci: 'not published',
-    costPerCorrect: 'not published',
-    p50Latency: '632 ms p95 search',
-    source: {
-      label: 'arXiv:2501.13956',
-      href: 'https://arxiv.org/abs/2501.13956',
-    },
-  },
-  {
-    system: 'Full-context gpt-4o (~115K tokens)',
-    accuracy: '60.2%',
-    ci: 'not published',
-    costPerCorrect: 'not published',
-    p50Latency: 'not published',
-    source: {
-      label: 'Zep Table 2 (arXiv:2501.13956)',
-      href: 'https://arxiv.org/abs/2501.13956',
-    },
   },
 ]
 
@@ -691,19 +663,30 @@ export function BenchmarksSection() {
           className="mb-6"
         >
           <p className="mb-4 text-sm text-[var(--color-text-muted)]">{t('matrixIntro')}</p>
+          {activeTab === 's' && (
+            <div className="mb-2.5 flex flex-wrap items-baseline justify-between gap-2">
+              <h3 className="text-base font-semibold text-[var(--color-text-primary)]">
+                {t('lmeMatchedHeading')}
+              </h3>
+              <span className="font-mono text-xs text-[var(--color-text-muted)]">
+                {t('lmeMatchedBadge')}
+              </span>
+            </div>
+          )}
           <HorizontalScrollStrip
             ariaLabel="LongMemEval benchmark comparison table"
             scrollClassName="rounded-2xl border border-slate-200/80 dark:border-white/[0.09] bg-white/75 dark:bg-white/[0.025] backdrop-blur-md"
           >
             {activeTab === 's' ? (
-              <table className="w-full min-w-[820px] text-sm">
+              <table className="w-full min-w-[880px] text-sm">
                 <thead>
                   <tr className="border-b border-[var(--color-border-subtle)] text-left text-xs uppercase tracking-wider text-[var(--color-text-muted)]">
                     <th className="px-6 py-4 font-medium">System</th>
+                    <th className="px-4 py-4 font-medium">Reader model</th>
                     <th className="px-6 py-4 text-right font-medium">Accuracy</th>
                     <th className="px-6 py-4 text-right font-medium">95% CI</th>
                     <th className="px-6 py-4 text-right font-medium">$/correct</th>
-                    <th className="px-6 py-4 text-right font-medium">p50 latency</th>
+                    <th className="px-6 py-4 text-right font-medium">Latency</th>
                     <th className="px-6 py-4 font-medium">Source</th>
                   </tr>
                 </thead>
@@ -729,6 +712,9 @@ export function BenchmarksSection() {
                           }`}
                         >
                           {row.system}
+                        </td>
+                        <td className="px-4 py-4 font-mono text-xs text-[var(--color-text-secondary)] whitespace-nowrap">
+                          {row.readerModel}
                         </td>
                         <td
                           className={`px-6 py-4 text-right tabular-nums ${
@@ -825,6 +811,106 @@ export function BenchmarksSection() {
               </table>
             )}
           </HorizontalScrollStrip>
+
+          {activeTab === 's' && (
+            <>
+              <p className="mt-3 text-sm leading-relaxed text-[var(--color-text-secondary)]">
+                {t('lmeUnmatchedLead')}{' '}
+                <a
+                  href={PEER_PROJECT_URLS.mem0EvaluationDocs}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline underline-offset-4 hover:text-[var(--color-text-primary)]"
+                >
+                  Mem0 hosted (94.4%)
+                </a>
+                {t('lmeUnmatchedMid')}{' '}
+                <a
+                  href={PEER_PROJECT_URLS.agentmemoryRohitg00}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline underline-offset-4 hover:text-[var(--color-text-primary)]"
+                >
+                  rohitg00/agentmemory (92.6%, Claude Sonnet 5.5)
+                </a>
+                {t('lmeUnmatchedTail')}{' '}
+                <a
+                  href={`${prefix}/evals/#memory`}
+                  className="font-semibold text-[var(--color-text-link)] hover:underline"
+                >
+                  /evals/
+                </a>
+                .
+              </p>
+
+              <div className="mt-6">
+                <div className="mb-2.5 flex flex-wrap items-baseline justify-between gap-2">
+                  <h3 className="text-base font-semibold text-[var(--color-text-primary)]">
+                    {t('lmeAblationsHeading')}
+                  </h3>
+                  <span className="font-mono text-xs text-[var(--color-text-muted)]">
+                    {t('lmeAblationsBadge')}
+                  </span>
+                </div>
+                <HorizontalScrollStrip
+                  ariaLabel="AgentOS single-library LongMemEval-S reader-model ablations"
+                  scrollClassName="rounded-2xl border border-slate-200/80 dark:border-white/[0.09] bg-white/75 dark:bg-white/[0.025] backdrop-blur-md"
+                >
+                  <table className="w-full min-w-[880px] text-sm">
+                    <thead>
+                      <tr className="border-b border-[var(--color-border-subtle)] text-left text-xs uppercase tracking-wider text-[var(--color-text-muted)]">
+                        <th className="px-6 py-3.5 font-medium">AgentOS Configuration</th>
+                        <th className="px-4 py-3.5 font-medium">Reader model</th>
+                        <th className="px-6 py-3.5 text-right font-medium">Accuracy</th>
+                        <th className="px-6 py-3.5 text-right font-medium">95% CI</th>
+                        <th className="px-6 py-3.5 text-right font-medium">$/correct</th>
+                        <th className="px-6 py-3.5 text-right font-medium">Latency</th>
+                        <th className="px-6 py-3.5 font-medium">Source</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {AGENTOS_LME_READER_ABLATION_ROWS.map((row) => (
+                        <tr
+                          key={row.system}
+                          className="border-b border-[var(--color-border-subtle)] last:border-b-0"
+                        >
+                          <td className="px-6 py-3.5 font-medium text-[var(--color-text-primary)]">
+                            {row.system}
+                          </td>
+                          <td className="px-4 py-3.5 font-mono text-xs text-[var(--color-text-secondary)] whitespace-nowrap">
+                            {row.readerModel}
+                          </td>
+                          <td className="px-6 py-3.5 text-right font-bold tabular-nums text-[var(--color-text-primary)]">
+                            {row.accuracy}
+                          </td>
+                          <td className="px-6 py-3.5 text-right font-mono text-xs tabular-nums text-[var(--color-text-muted)] whitespace-nowrap">
+                            {row.ci}
+                          </td>
+                          <td className="px-6 py-3.5 text-right tabular-nums text-[var(--color-text-muted)] whitespace-nowrap">
+                            {row.costPerCorrect}
+                          </td>
+                          <td className="px-6 py-3.5 text-right tabular-nums text-[var(--color-text-muted)] whitespace-nowrap">
+                            {row.p50Latency}
+                          </td>
+                          <td className="px-6 py-3.5 whitespace-nowrap">
+                            <a
+                              href={row.source.href}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-[var(--color-text-secondary)] underline-offset-4 hover:text-[var(--color-text-primary)] hover:underline"
+                            >
+                              {row.source.label}
+                              <ExternalLink className="h-3 w-3" aria-hidden />
+                            </a>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </HorizontalScrollStrip>
+              </div>
+            </>
+          )}
         </motion.div>
 
         {/* Primary Citations & Result Receipts Strip */}

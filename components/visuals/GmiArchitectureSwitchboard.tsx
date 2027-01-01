@@ -265,7 +265,7 @@ export function GmiArchitectureSwitchboard({
             </span>
           </div>
           <span className="font-mono text-[14px] text-[var(--color-text-secondary)]">
-            SOUL.md + PAD mood
+            SOUL.md + 3-axis affect
           </span>
         </div>
         <p className="m-0 mt-1 text-[14px] leading-[1.45] text-[var(--color-text-secondary)]">

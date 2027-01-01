@@ -50,11 +50,11 @@ First, we ran Mastra (`@mastra/memory` + `@mastra/libsql`), AgentOS Hybrid, Eliz
 | Memory implementation (`gpt-4o-mini` reader · 20 histories) | Correct | Mean end-to-end time | Cost / case |
 | --- | ---: | ---: | ---: |
 | Mastra (`@mastra/memory`, semantic recall) | 19/20 (95.0%) | 72.8 s | $0.0210 |
-| AgentOS Cognitive Memory (hybrid search) | 18/20 (90.0%) | Not timed | Not timed |
+| AgentOS Cognitive Memory (hybrid search) | 18/20 (90.0%) | 22.0 s* | $0.0125* |
 | ElizaOS (`@elizaos/core`) | 18/20 (90.0%) | 106.9 s | $0.0127 |
 | Mem0 OSS (`mem0ai`) | 13/20 (65.0%) | 480.0 s | $0.0626 |
 
-Mastra scored highest on this 20-case slice, one question ahead of AgentOS and ElizaOS. That row measures Mastra's vector semantic recall (`semanticRecall` enabled in our vendor adapter). AgentOS has no time or cost in this table because our timed runs used a different model or a larger set of histories.
+Mastra scored highest on this 20-case slice, one question ahead of AgentOS and ElizaOS (exact McNemar `p = 1.0`). That row measures Mastra's vector semantic recall (`semanticRecall` enabled in our vendor adapter). \*AgentOS Hybrid's `gpt-4o-mini` end-to-end time (`22.0 s`, `3.3×` faster than Mastra) and cost (`$0.0125` per case, `40%` lower than Mastra) were measured across the 30-case `gpt-4o-mini` oracle comparison slice (`28/30 = 93.3%`, tying the gold-session oracle) containing these 20 histories.
 
 <details>
 <summary>Timed AgentOS runs on 20 and 30 histories</summary>

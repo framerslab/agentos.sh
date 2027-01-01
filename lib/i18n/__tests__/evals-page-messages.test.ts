@@ -257,4 +257,122 @@ describe('evalsPage, benchmarks, and antiGaslightingPage messages and public cop
       }
     }
   });
+
+  test('enforces matched-model cross-library charts/tables, verified mean latencies, and 3-axis affect primary DOIs', () => {
+    const rootDir = path.resolve(__dirname, '../../..');
+
+    for (const svgRel of [
+      'public/blog/visuals/agentos-flagship-comparison.svg',
+      'public/blog/visuals/agentos-flagship-comparison-light.svg',
+      'public/blog/visuals/longmemeval-pareto-scatter.svg',
+      'public/blog/visuals/longmemeval-pareto-scatter-light.svg',
+      'public/blog/visuals/longmemeval-speed-race.svg',
+      'public/blog/visuals/longmemeval-speed-race-light.svg',
+    ]) {
+      const svg = readFileSync(path.join(rootDir, svgRel), 'utf8');
+      expect(svg, `${svgRel} mixed gpt-6.3-astra into cross-library graphic`).not.toContain(
+        'gpt-6.3-astra',
+      );
+      expect(svg, `${svgRel} mixed gpt-6.2-sol into cross-library graphic`).not.toContain(
+        'gpt-6.2-sol',
+      );
+    }
+
+    const benchmarksTsx = readFileSync(
+      path.join(rootDir, 'components/sections/benchmarks-section.tsx'),
+      'utf8',
+    );
+    const matchedLmeBlock =
+      benchmarksTsx.split('const LONGMEMEVAL_S_ROWS')[1]?.split('const AGENTOS_LME_READER_ABLATION_ROWS')[0] ??
+      '';
+    expect(matchedLmeBlock.length).toBeGreaterThan(200);
+    expect(matchedLmeBlock).toContain("readerModel: 'gpt-4o'");
+    expect(matchedLmeBlock).not.toContain('gpt-6.3-astra');
+    expect(matchedLmeBlock).not.toContain('gpt-6.2-sol');
+    expect(benchmarksTsx).toContain("t('lmeMatchedHeading')");
+    expect(benchmarksTsx).toContain("t('lmeAblationsHeading')");
+    expect(loadMessages('en').benchmarks?.lmeAblationsHeading).toContain('AgentOS Reader-Model');
+
+    const evalsTsx = readFileSync(path.join(rootDir, 'app/[locale]/evals/page.tsx'), 'utf8');
+    const matchedUnseenBlock =
+      evalsTsx.split('const COMPETITOR_LME_ROWS')[1]?.split('const AGENTOS_UNSEEN_ABLATION_ROWS')[0] ??
+      '';
+    expect(matchedUnseenBlock.length).toBeGreaterThan(200);
+    expect(matchedUnseenBlock).toContain('gpt-4o-mini');
+    expect(matchedUnseenBlock).not.toContain('gpt-6.2-sol');
+    expect(evalsTsx).toContain("t('compMiniFootnote')");
+    expect(evalsTsx).toContain("t('compAblationHeading')");
+    expect(evalsTsx).toContain("t('compCostFootnote')");
+
+    for (const rel of [
+      'lib/data/benchmarks.ts',
+      'app/[locale]/evals/page.tsx',
+      'public/llms.txt',
+      'README.md',
+    ]) {
+      const src = readFileSync(path.join(rootDir, rel), 'utf8');
+      expect(src, `${rel} retained stale 3.51s percentile`).not.toMatch(/3\.51\s*s/);
+      expect(src, `${rel} retained undercounted $0.00087 spend`).not.toContain('$0.00087');
+      expect(src, `${rel} retained 3.9x spend claim`).not.toMatch(/3\.9x/);
+      expect(src, `${rel} retained stale 1.42s percentile`).not.toMatch(/1\.42\s*s/);
+    }
+
+    const gmiTsx = readFileSync(path.join(rootDir, 'app/[locale]/gmi/page.tsx'), 'utf8');
+    const switchboardTsx = readFileSync(
+      path.join(rootDir, 'components/visuals/GmiArchitectureSwitchboard.tsx'),
+      'utf8',
+    );
+    const faqTsx = readFileSync(path.join(rootDir, 'app/[locale]/faq/page.tsx'), 'utf8');
+    const marsBlog = readFileSync(
+      path.join(rootDir, 'content/blog/inside-mars-genesis-ai-colony-simulation.md'),
+      'utf8',
+    );
+
+    expect(gmiTsx).not.toContain('PAD affective mood');
+    expect(gmiTsx).toContain('3-axis affect (valence, activation, assertiveness)');
+    expect(gmiTsx).toContain("t('researchAffectTitle')");
+    expect(gmiTsx).toContain("t('researchAffectNote')");
+    expect(gmiTsx).toContain('https://doi.org/10.1016/0092-6566(77)90037-X');
+    expect(gmiTsx).toContain('https://doi.org/10.1177/1088868306294907');
+
+    expect(switchboardTsx).not.toContain('SOUL.md + PAD mood');
+    expect(switchboardTsx).toContain('SOUL.md + 3-axis affect');
+
+    expect(faqTsx).toContain("'mehrabianRussell'");
+    expect(faqTsx).not.toContain("'(Mehrabian & Russell, 1974)'");
+    expect(faqTsx).toContain("'(Russell & Mehrabian, 1977)'");
+    expect(faqTsx).toContain('technical.affectiveState.question');
+
+    for (const locale of LOCALES) {
+      const rawJson = JSON.parse(
+        readFileSync(path.join(rootDir, 'messages', `${locale}.json`), 'utf8'),
+      ) as {
+        faq?: {
+          technical?: { affectiveState?: { answer?: string } };
+          references?: { papers?: { mehrabianRussell?: { detail?: string } } };
+        };
+        gmiPage?: Record<string, string>;
+        evalsPage?: Record<string, string>;
+      };
+      for (const [label, str] of [
+        ['faq.technical.affectiveState.answer', rawJson.faq?.technical?.affectiveState?.answer],
+        [
+          'faq.references.papers.mehrabianRussell.detail',
+          rawJson.faq?.references?.papers?.mehrabianRussell?.detail,
+        ],
+        ['gmiPage.researchAffectNote', rawJson.gmiPage?.researchAffectNote],
+      ] as const) {
+        expect(str, `${locale}.${label} missing ICU-quoted PADState braces`).toContain(
+          "'{ valence, arousal, dominance }'",
+        );
+      }
+      expect(rawJson.evalsPage?.visualSpeedRaceAlt).toContain('30');
+      expect(rawJson.evalsPage?.compMiniFootnote?.startsWith('*')).toBe(true);
+      expect(rawJson.evalsPage?.compCostFootnote?.startsWith('†')).toBe(true);
+    }
+
+    expect(marsBlog).not.toContain('en.wikipedia.org/wiki/PAD_emotional_state_model');
+    expect(marsBlog).toContain('https://doi.org/10.1016/0092-6566(77)90037-X');
+    expect(marsBlog).toContain('https://doi.org/10.1177/1088868306294907');
+  });
 });
