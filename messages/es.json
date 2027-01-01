@@ -2301,7 +2301,7 @@
     "stackAnthropicIntro": "Pasa tu cliente Messages de @anthropic-ai/sdk (o provider: 'anthropic' con model: 'claude-haiku-5-5') alrededor de las respuestas de Claude Sonnet u Opus, o conecta hooks de Claude Code CLI y Claude Agent SDK con npx guards-md init --hooks.",
     "stackAnthropicNote": "Para los hooks de repositorio de Claude Code CLI y @anthropic-ai/claude-agent-sdk (PreToolUse, UserPromptSubmit y reglas de archivos y shell en GUARDS.md), ejecuta npx guards-md init --hooks.",
     "stackAnthropicBadge": "Anthropic SDK + almacén de notas",
-    "stackAnthropicDisputedTakeaway": "Claude Haiku 4.5 detecta el conflicto en paralelo con el borrador de Sonnet; checked.allowMemoryWrite es false, así que saveAccountNotes() omite guardar 1,000 req/min.",
+    "stackAnthropicDisputedTakeaway": "Claude Haiku 5.5 detecta el conflicto en paralelo con el borrador de Sonnet; checked.allowMemoryWrite es false, así que saveAccountNotes() omite guardar 1,000 req/min.",
     "stackAnthropicOrdinaryTakeaway": "No coincidió ninguna pista de acuerdo previo (< 0.1 ms, $0): Claude Sonnet responde directo sin llamar a Haiku y saveAccountNotes() guarda checked.memory.messages.",
     "stackModelConfigSummary": "Configura cualquier modelo verificador (Anthropic, OpenAI, Gemini, Ollama local o SDK propio)",
     "stackModelConfigLead": "Nuestra prueba entre 4 bibliotecas fijó gpt-4o-mini únicamente para que Mastra, ElizaOS, Mem0 y AgentOS compartieran un mismo modelo base económico. En gmi() y souledAgent(), la verificación hereda automáticamente el provider y el model del agente (o se sobrescribe con premiseGuard.llm); createPremiseGuard() independiente acepta cualquiera de los 15 proveedores o un callback llm propio.",

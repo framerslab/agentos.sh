@@ -2301,7 +2301,7 @@
     "stackAnthropicIntro": "将 @anthropic-ai/sdk 的 Messages 客户端（或 provider: 'anthropic' 与 model: 'claude-haiku-5-5'）接入 Claude Sonnet / Opus 回复流程，或运行 npx guards-md init --hooks 配置 Claude Code CLI 与 Claude Agent SDK 钩子。",
     "stackAnthropicNote": "如需为 Claude Code CLI 和 @anthropic-ai/claude-agent-sdk 启用仓库钩子（PreToolUse、UserPromptSubmit 以及 GUARDS.md 文件与 Shell 规则），请运行 npx guards-md init --hooks。",
     "stackAnthropicBadge": "Anthropic SDK + 账户笔记存储",
-    "stackAnthropicDisputedTakeaway": "Claude Haiku 4.5 与 Sonnet 草稿生成并行识别冲突；checked.allowMemoryWrite 为 false，因此 saveAccountNotes() 不会把 1,000 req/min 存入持久笔记。",
+    "stackAnthropicDisputedTakeaway": "Claude Haiku 5.5 与 Sonnet 草稿生成并行识别冲突；checked.allowMemoryWrite 为 false，因此 saveAccountNotes() 不会把 1,000 req/min 存入持久笔记。",
     "stackAnthropicOrdinaryTakeaway": "未匹配到过往约定措辞（< 0.1 ms，$0）：无需调用 Haiku，Claude Sonnet 直接回复，saveAccountNotes() 正常保存 checked.memory.messages。",
     "stackModelConfigSummary": "配置任意核查模型（Anthropic、OpenAI、Gemini、本地 Ollama 或自定义 SDK）",
     "stackModelConfigLead": "4 库对比基准固定 gpt-4o-mini 只是为了让 Mastra、ElizaOS、Mem0 与 AgentOS 共享同一个低成本基线模型。在 gmi() 与 souledAgent() 中，核查会自动继承智能体的 provider 与 model（也可通过 premiseGuard.llm 覆盖）；独立 createPremiseGuard() 支持 15 个内置提供商或自定义 llm 回调。",

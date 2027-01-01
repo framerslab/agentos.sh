@@ -2301,7 +2301,7 @@
     "stackAnthropicIntro": "@anthropic-ai/sdk Messages 클라이언트(또는 provider: 'anthropic'와 model: 'claude-haiku-5-5')를 Claude Sonnet/Opus 응답에 연결하거나, npx guards-md init --hooks로 Claude Code CLI 및 Claude Agent SDK 훅을 설정합니다.",
     "stackAnthropicNote": "Claude Code CLI 및 @anthropic-ai/claude-agent-sdk 저장소 훅(PreToolUse, UserPromptSubmit, GUARDS.md 파일·셸 규칙)을 사용하려면 npx guards-md init --hooks를 실행하세요.",
     "stackAnthropicBadge": "Anthropic SDK + 계정 노트 저장소",
-    "stackAnthropicDisputedTakeaway": "Claude Haiku 4.5가 Sonnet 초안 생성과 병렬로 충돌을 감지하고 checked.allowMemoryWrite가 false가 되어 saveAccountNotes()가 1,000 req/min 저장을 건너뜁니다.",
+    "stackAnthropicDisputedTakeaway": "Claude Haiku 5.5가 Sonnet 초안 생성과 병렬로 충돌을 감지하고 checked.allowMemoryWrite가 false가 되어 saveAccountNotes()가 1,000 req/min 저장을 건너뜁니다.",
     "stackAnthropicOrdinaryTakeaway": "이전 대화 합의 단서가 없으므로(< 0.1 ms, $0) Haiku 호출 없이 Claude Sonnet이 바로 응답하고 saveAccountNotes()가 checked.memory.messages를 저장합니다.",
     "stackModelConfigSummary": "원하는 검증 모델 설정(Anthropic, OpenAI, Gemini, 로컬 Ollama 또는 사용자 지정 SDK)",
     "stackModelConfigLead": "4개 라이브러리 벤치마크에서 gpt-4o-mini를 고정한 것은 Mastra, ElizaOS, Mem0, AgentOS를 동일한 저비용 기준 모델에서 비교하기 위해서였습니다. gmi()와 souledAgent()는 에이전트의 provider와 model을 자동 상속하며(premiseGuard.llm으로 재정의 가능), 단독 createPremiseGuard()는 15개 제공자 또는 사용자 지정 llm 콜백을 지원합니다.",

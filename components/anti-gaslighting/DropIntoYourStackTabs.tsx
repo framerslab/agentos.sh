@@ -455,7 +455,7 @@ const textOf = (c: unknown) =>
     : Array.isArray(c)
       ? c.map((b) => (typeof b === 'string' ? b : typeof b === 'object' && b && 'text' in b ? String(b.text) : '')).join('')
       : '';
-const verifier = new ChatAnthropic({ model: 'claude-haiku-5-5', temperature: 0 });
+const verifier = new ChatAnthropic({ model: 'claude-haiku-5-5' });
 const guard = createPremiseGuard({
   llm: ({ system, prompt, signal }) =>
     verifier.invoke([new SystemMessage(system), new HumanMessage(prompt)], { signal }).then((r) => textOf(r.content)),
@@ -630,7 +630,7 @@ return checked.reply;`,
 }`,
       disputedOutputJson: buildDisputedOutputJson('note_anth_12', 0.00072, 3620),
       disputedStorageTakeaway:
-        'Claude Haiku 4.5 flags the conflict in parallel with Sonnet draft generation; checked.allowMemoryWrite is false, so saveAccountNotes() skips storing 1,000 req/min.',
+        'Claude Haiku 5.5 flags the conflict in parallel with Sonnet draft generation; checked.allowMemoryWrite is false, so saveAccountNotes() skips storing 1,000 req/min.',
       ordinaryInputTs: `{
   userMessage: "${ORDINARY_USER_MSG}",
   record: [

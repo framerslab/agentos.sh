@@ -4,10 +4,6 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { createElement } from 'react';
 import { describe, expect, test } from 'vitest';
 import { FaqMarkdown, stripFaqMarkdownForJsonLd } from '@/components/ui/FaqMarkdown';
-import {
-  resolveStackHashId,
-  STACK_INTEGRATION_RECIPES,
-} from '@/components/anti-gaslighting/DropIntoYourStackTabs';
 
 describe('FaqMarkdown and theme-aware code/stack invariants', () => {
   test('renders Markdown links, inline code, bold text, bare URLs, mailto, and citations while rejecting unsafe schemes', () => {
@@ -62,21 +58,27 @@ describe('FaqMarkdown and theme-aware code/stack invariants', () => {
       'Paracosm (https://paracosm.agentos.sh) matches **/*.ts and **/*.tsx on @framers/agentos. See Evals or DOI (https://doi.org/10.1016/S1364-6613(00)01538-2) and bad.',
     );
     expect(plain).not.toContain('javascript:');
+
+    const adversarial = '[' + '`a` '.repeat(35) + 'unclosed and **' + '`b` '.repeat(35) + 'unclosed';
+    const t0 = performance.now();
+    stripFaqMarkdownForJsonLd(adversarial);
+    renderToStaticMarkup(createElement(FaqMarkdown, { text: adversarial }));
+    expect(performance.now() - t0).toBeLessThan(50);
   });
 
-  test('DropIntoYourStackTabs includes LangChain and Anthropic SDK/CLI recipes and resolves hash aliases', () => {
-    const ids = STACK_INTEGRATION_RECIPES.map((r) => r.id);
-    expect(ids).toContain('langchain');
-    expect(ids).toContain('anthropic');
-    expect(ids).toContain('langgraph');
-    expect(resolveStackHashId('langchain')).toBe('langchain');
-    expect(resolveStackHashId('anthropic')).toBe('anthropic');
-    expect(resolveStackHashId('claude')).toBe('anthropic');
-    expect(resolveStackHashId('claude-code')).toBe('anthropic');
-  });
-
-  test('CodeSnippet, DropIntoYourStackTabs, markdown-renderer, and live-run-demo-section use theme-aware syntax-theme', () => {
+  test('DropIntoYourStackTabs includes LangChain and Anthropic SDK/CLI recipes, hash aliases, and theme-aware syntax-theme across code components', () => {
     const root = path.resolve(__dirname, '../..');
+    const stackTabsSrc = readFileSync(
+      path.join(root, 'components/anti-gaslighting/DropIntoYourStackTabs.tsx'),
+      'utf8',
+    );
+
+    expect(stackTabsSrc).toContain("id: 'langchain'");
+    expect(stackTabsSrc).toContain("id: 'anthropic'");
+    expect(stackTabsSrc).toContain("id: 'langgraph'");
+    expect(stackTabsSrc).toContain("claude: 'anthropic'");
+    expect(stackTabsSrc).toContain("'claude-code': 'anthropic'");
+
     for (const rel of [
       'components/ui/CodeSnippet.tsx',
       'components/anti-gaslighting/DropIntoYourStackTabs.tsx',

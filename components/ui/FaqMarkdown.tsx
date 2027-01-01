@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { createElement, Fragment, type ReactNode } from 'react';
 import { localizeMarkdownHref } from '@/lib/seo/blog-href';
 
 export interface FaqMarkdownProps {
@@ -50,7 +50,7 @@ function splitBareUrlTrailingPunct(rawUrl: string): { url: string; trailing: str
  */
 export function stripFaqMarkdownForJsonLd(text: string): string {
   const tokenRe =
-    /\[((?:`[^`]*`|[^\]])+)\]\(((?:[^()\s]|\([^()\s]*\))+)\)|`([^`]+)`|\*\*((?:`[^`]+`|\[(?:`[^`]*`|[^\]])+\]\((?:[^()\s]|\([^()\s]*\))+\)|[^*])+)\*\*/g;
+    /\[((?:`[^`]*`|[^\]`])+)\]\(((?:[^()\s]|\([^()\s]*\))+)\)|`([^`]+)`|\*\*((?:`[^`]+`|[^*`])+)\*\*/g;
 
   const stripped = text.replace(
     tokenRe,
@@ -92,26 +92,24 @@ function renderLinkNode(
   isCitation = false,
 ): ReactNode {
   if (!SAFE_HREF_RE.test(href)) {
-    return <span key={key}>{children}</span>;
+    return createElement('span', { key }, children);
   }
   const external = isExternalHref(href);
   const resolvedHref = external
     ? href
     : (localizeMarkdownHref(href, locale ?? 'en') ?? href);
 
-  return (
-    <a
-      key={key}
-      href={resolvedHref}
-      {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-      className={
-        isCitation
-          ? 'citation-link font-medium text-[var(--color-text-link)] underline decoration-current/45 underline-offset-[3px] hover:decoration-current'
-          : 'font-medium text-[var(--color-text-link)] underline decoration-current/45 underline-offset-[3px] transition-colors hover:decoration-current'
-      }
-    >
-      {children}
-    </a>
+  return createElement(
+    'a',
+    {
+      key,
+      href: resolvedHref,
+      ...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {}),
+      className: isCitation
+        ? 'citation-link font-medium text-[var(--color-text-link)] underline decoration-current/45 underline-offset-[3px] hover:decoration-current'
+        : 'font-medium text-[var(--color-text-link)] underline decoration-current/45 underline-offset-[3px] transition-colors hover:decoration-current',
+    },
+    children,
   );
 }
 
@@ -120,29 +118,30 @@ function renderLinkNode(
  * or `[**`gmi()`**](/gmi/)`).
  */
 function renderLabelTokens(label: string, keyPrefix: string): ReactNode {
-  const tokenRe = /(`[^`]+`|\*\*(?:`[^`]+`|[^*])+\*\*)/g;
+  const tokenRe = /(`[^`]+`|\*\*(?:`[^`]+`|[^*`])+\*\*)/g;
   const parts = label.split(tokenRe);
   if (parts.length === 1) return label;
   return parts.map((part, idx) => {
     if (!part) return null;
     if (part.startsWith('`') && part.endsWith('`') && part.length >= 2) {
-      return (
-        <code
-          key={`${keyPrefix}-c-${idx}`}
-          className="rounded border border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] px-1.5 py-0.5 font-mono text-[0.92em]"
-        >
-          {part.slice(1, -1)}
-        </code>
+      return createElement(
+        'code',
+        {
+          key: `${keyPrefix}-c-${idx}`,
+          className:
+            'rounded border border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] px-1.5 py-0.5 font-mono text-[0.92em]',
+        },
+        part.slice(1, -1),
       );
     }
     if (part.startsWith('**') && part.endsWith('**') && part.length >= 4) {
-      return (
-        <strong key={`${keyPrefix}-b-${idx}`} className="font-semibold">
-          {renderLabelTokens(part.slice(2, -2), `${keyPrefix}-b-${idx}`)}
-        </strong>
+      return createElement(
+        'strong',
+        { key: `${keyPrefix}-b-${idx}`, className: 'font-semibold' },
+        renderLabelTokens(part.slice(2, -2), `${keyPrefix}-b-${idx}`),
       );
     }
-    return <span key={`${keyPrefix}-t-${idx}`}>{part}</span>;
+    return createElement('span', { key: `${keyPrefix}-t-${idx}` }, part);
   });
 }
 
@@ -166,9 +165,9 @@ export function renderFaqInline(
       ? `|${Object.keys(citationUrls).map(escapeRegExp).join('|')}`
       : '';
 
-  const mdLinkPattern = '\\[((?:`[^`]*`|[^\\]])+)\\]\\(((?:[^()\\s]|\\([^()\\s]*\\))+)\\)';
+  const mdLinkPattern = '\\[((?:`[^`]*`|[^\\]`])+)\\]\\(((?:[^()\\s]|\\([^()\\s]*\\))+)\\)';
   const codePattern = '`([^`]+)`';
-  const boldPattern = `\\*\\*((?:${codePattern}|${mdLinkPattern}|[^*])+)\\*\\*`;
+  const boldPattern = `\\*\\*((?:${codePattern}|[^*\`])+)\\*\\*`;
   const bareUrlPattern = 'https?:\\/\\/[^\\s"\'<>\\u3000-\\u303f\\uff00-\\uffef]+';
   const emailPattern = '\\b[a-zA-Z0-9._%+-]+@frame\\.dev\\b';
 
@@ -197,18 +196,23 @@ export function renderFaqInline(
       out.push(renderLinkNode(key, href, locale, renderLabelTokens(label, key)));
     } else if (match[4] !== undefined) {
       out.push(
-        <code
-          key={key}
-          className="rounded border border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] px-1.5 py-0.5 font-mono text-[0.92em] text-[var(--color-text-primary)]"
-        >
-          {match[4]}
-        </code>,
+        createElement(
+          'code',
+          {
+            key,
+            className:
+              'rounded border border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] px-1.5 py-0.5 font-mono text-[0.92em] text-[var(--color-text-primary)]',
+          },
+          match[4],
+        ),
       );
     } else if (match[5] !== undefined) {
       out.push(
-        <strong key={key} className="font-semibold text-[var(--color-text-primary)]">
-          {renderFaqInline(match[5], citationUrls, `${key}-b`, locale)}
-        </strong>,
+        createElement(
+          'strong',
+          { key, className: 'font-semibold text-[var(--color-text-primary)]' },
+          renderFaqInline(match[5], citationUrls, `${key}-b`, locale),
+        ),
       );
     } else if (/^https?:\/\//i.test(raw)) {
       const { url, trailing } = splitBareUrlTrailingPunct(raw);
@@ -244,16 +248,14 @@ export function FaqMarkdown({
     .filter(Boolean);
 
   if (paragraphs.length <= 1) {
-    return <p className={className}>{renderFaqInline(text, citationUrls, 'p0', locale)}</p>;
+    return createElement('p', { className }, renderFaqInline(text, citationUrls, 'p0', locale));
   }
 
-  return (
-    <>
-      {paragraphs.map((para, idx) => (
-        <p key={idx} className={className}>
-          {renderFaqInline(para, citationUrls, `p${idx}`, locale)}
-        </p>
-      ))}
-    </>
+  return createElement(
+    Fragment,
+    null,
+    paragraphs.map((para, idx) =>
+      createElement('p', { key: idx, className }, renderFaqInline(para, citationUrls, `p${idx}`, locale)),
+    ),
   );
 }

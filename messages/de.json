@@ -2301,7 +2301,7 @@
     "stackAnthropicIntro": "Übergib deinen @anthropic-ai/sdk-Messages-Client (oder provider: 'anthropic' mit model: 'claude-haiku-5-5') rund um Claude-Sonnet- oder Opus-Antworten oder richte Claude-Code-CLI- und Claude-Agent-SDK-Hooks mit npx guards-md init --hooks ein.",
     "stackAnthropicNote": "Für Repository-Hooks in Claude Code CLI und @anthropic-ai/claude-agent-sdk (PreToolUse, UserPromptSubmit sowie Datei- und Shell-Regeln in GUARDS.md) führe npx guards-md init --hooks aus.",
     "stackAnthropicBadge": "Anthropic SDK + Notizspeicher",
-    "stackAnthropicDisputedTakeaway": "Claude Haiku 4.5 erkennt den Widerspruch parallel zum Sonnet-Entwurf; checked.allowMemoryWrite ist false, sodass saveAccountNotes() die 1,000 req/min nicht speichert.",
+    "stackAnthropicDisputedTakeaway": "Claude Haiku 5.5 erkennt den Widerspruch parallel zum Sonnet-Entwurf; checked.allowMemoryWrite ist false, sodass saveAccountNotes() die 1,000 req/min nicht speichert.",
     "stackAnthropicOrdinaryTakeaway": "Kein Hinweis auf frühere Absprachen (< 0.1 ms, $0): Claude Sonnet antwortet direkt ohne Haiku-Aufruf und saveAccountNotes() speichert checked.memory.messages.",
     "stackModelConfigSummary": "Beliebiges Verifier-Modell konfigurieren (Anthropic, OpenAI, Gemini, lokales Ollama oder eigenes SDK)",
     "stackModelConfigLead": "Unser 4-Bibliotheken-Benchmark hat gpt-4o-mini nur festgelegt, damit Mastra, ElizaOS, Mem0 und AgentOS dasselbe günstige Basismodell teilen. Bei gmi() und souledAgent() übernimmt die Prüfung automatisch Provider und Modell deines Agenten (oder lässt sich über premiseGuard.llm überschreiben); createPremiseGuard() akzeptiert jeden der 15 Anbieter oder einen eigenen llm-Callback.",

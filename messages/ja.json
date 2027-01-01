@@ -2301,7 +2301,7 @@
     "stackAnthropicIntro": "@anthropic-ai/sdk の Messages クライアント（または provider: 'anthropic' と model: 'claude-haiku-5-5'）を Claude Sonnet / Opus の応答前後に渡すか、npx guards-md init --hooks で Claude Code CLI / Claude Agent SDK フックを設定します。",
     "stackAnthropicNote": "Claude Code CLI と @anthropic-ai/claude-agent-sdk のリポジトリフック（PreToolUse、UserPromptSubmit、GUARDS.md のファイル・シェル規則）を有効にするには npx guards-md init --hooks を実行します。",
     "stackAnthropicBadge": "Anthropic SDK + アカウントノート保存",
-    "stackAnthropicDisputedTakeaway": "Claude Haiku 4.5 が Sonnet の下書き生成と並行して矛盾を検出し、checked.allowMemoryWrite が false になるため saveAccountNotes() は 1,000 req/min を保存しません。",
+    "stackAnthropicDisputedTakeaway": "Claude Haiku 5.5 が Sonnet の下書き生成と並行して矛盾を検出し、checked.allowMemoryWrite が false になるため saveAccountNotes() は 1,000 req/min を保存しません。",
     "stackAnthropicOrdinaryTakeaway": "過去の合意を示す表現がないため（< 0.1 ms、$0）、Haiku を呼ばずに Claude Sonnet がそのまま応答し、saveAccountNotes() が checked.memory.messages を保存します。",
     "stackModelConfigSummary": "任意の検証モデルを設定（Anthropic、OpenAI、Gemini、ローカル Ollama、カスタム SDK）",
     "stackModelConfigLead": "4 ライブラリ比較ベンチマークで gpt-4o-mini を固定したのは、Mastra・ElizaOS・Mem0・AgentOS を同じ低コスト基準モデルで揃えるためだけです。gmi() と souledAgent() はエージェント自身の provider と model を自動継承し（premiseGuard.llm で上書き可能）、単体の createPremiseGuard() は 15 プロバイダまたはカスタム llm コールバックを受け付けます。",
