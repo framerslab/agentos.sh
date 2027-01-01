@@ -1483,7 +1483,7 @@
     "loopL6Rail": "06 SOUL.md + 정서",
     "loopL6Title": "06 · SOUL.md 및 3축 정서 상태",
     "loopL6Sub": "HEXACO 성향 및 실시간 정서 상태",
-    "loopL6Effect": "defaultMood: 'analytical' -> { valence: +0.10, activation: +0.20, assertiveness: +0.35 } -> 현저성 가중치",
+    "loopL6Effect": "GMIMood.ANALYTICAL + hexaco -> 현저성 및 동조 억제 가중치",
     "loopL6Detail": "6개 HEXACO 차원 + 턴마다 범위 내에서 갱신되는 정서가·활성도·주도성 벡터",
     "loopL7Rail": "07 LLM Core",
     "loopL7Title": "07 · 멀티 프로바이더 LLM 코어",

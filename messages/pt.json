@@ -1483,7 +1483,7 @@
     "loopL6Rail": "06 SOUL.md + Humor",
     "loopL6Title": "06 · SOUL.md e estado afetivo",
     "loopL6Sub": "Traços HEXACO e estado afetivo ativo",
-    "loopL6Effect": "defaultMood: 'analytical' -> { valence: +0.10, activation: +0.20, assertiveness: +0.35 } -> pesos de saliência",
+    "loopL6Effect": "GMIMood.ANALYTICAL + hexaco -> pesos de saliência e deferência",
     "loopL6Detail": "6 dimensões HEXACO + evolução limitada de valência, ativação e assertividade por turno",
     "loopL7Rail": "07 LLM Core",
     "loopL7Title": "07 · Núcleo LLM multiproveedor",

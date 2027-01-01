@@ -1483,7 +1483,7 @@
     "loopL6Rail": "06 SOUL.md + 情绪",
     "loopL6Title": "06 · SOUL.md 与三维情感状态",
     "loopL6Sub": "HEXACO 特质与实时情感状态",
-    "loopL6Effect": "defaultMood: 'analytical' -> { valence: +0.10, activation: +0.20, assertiveness: +0.35 } -> 显著性权重",
+    "loopL6Effect": "GMIMood.ANALYTICAL + hexaco -> 显著性与顺从度权重",
     "loopL6Detail": "6 个 HEXACO 维度 + 按轮次有界更新的效价、激活度与决断度向量",
     "loopL7Rail": "07 LLM Core",
     "loopL7Title": "07 · 多提供商 LLM 核心",

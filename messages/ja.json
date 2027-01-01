@@ -1483,7 +1483,7 @@
     "loopL6Rail": "06 SOUL.md + ムード",
     "loopL6Title": "06 · SOUL.md と3軸感情状態",
     "loopL6Sub": "HEXACO 特性とライブ感情状態",
-    "loopL6Effect": "defaultMood: 'analytical' -> { valence: +0.10, activation: +0.20, assertiveness: +0.35 } -> 顕著性重み",
+    "loopL6Effect": "GMIMood.ANALYTICAL + hexaco -> 顕著性・同調抑制の重み",
     "loopL6Detail": "HEXACO 6 次元 + ターンごとに有界更新される感情価・活性度・主張度状態",
     "loopL7Rail": "07 LLM Core",
     "loopL7Title": "07 · マルチプロバイダー LLM コア",
