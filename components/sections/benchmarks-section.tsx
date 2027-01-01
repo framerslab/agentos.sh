@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { ArrowRight, BookOpen, ExternalLink, Trophy, Github, ShieldCheck } from 'lucide-react'
 import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip'
 import { ThemedBlogVisual } from '@/components/ui/ThemedBlogVisual'
-import { PEER_PROJECT_URLS } from '@/lib/data/benchmarks'
+import { BENCHMARK_RECEIPTS, PEER_PROJECT_URLS } from '@/lib/data/benchmarks'
 
 /**
  * Benchmark data is hardcoded (numbers + citations) since accuracy
@@ -236,6 +236,10 @@ const PRIMARY_BENCHMARK_CITATIONS: ReadonlyArray<{
   {
     label: 'December 2026 JSON Receipts',
     href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/README.md',
+  },
+  {
+    label: 'LoCoMo · JSON',
+    href: BENCHMARK_RECEIPTS.locomoVendorHead2Head,
   },
   {
     label: '4-Vendor Anti-Gaslighting JSON',

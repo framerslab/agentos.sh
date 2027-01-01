@@ -118,7 +118,7 @@ function SingleMetricTable({
               <tr key={`${caption}-${bar.library}`} className="align-middle">
                 <th
                   scope="row"
-                  className={`${labelWidthClass} py-2.5 pr-3 text-[16px] sm:text-[17px] font-semibold text-[var(--color-text-primary)] sm:whitespace-nowrap break-words`}
+                  className={`${labelWidthClass} py-2.5 pr-3 text-[16px] sm:text-[17px] font-semibold text-[var(--color-text-primary)] [overflow-wrap:anywhere]`}
                 >
                   {bar.library}
                 </th>
@@ -505,7 +505,9 @@ export function MultiAxisComparisonChart({
                   className={`font-mono text-[14px] font-semibold ${
                     row.leaderTone === 'peer-lead'
                       ? 'text-[var(--ao-lead)]'
-                      : 'text-[var(--ao-good)]'
+                      : row.leaderTone === 'neutral'
+                        ? 'text-[var(--color-text-secondary)]'
+                        : 'text-[var(--ao-good)]'
                   }`}
                 >
                   {row.leaderBadge}
@@ -536,9 +538,7 @@ export function MultiAxisComparisonChart({
                       bars={row.secondaryBars}
                       receiptUrl={row.receiptUrl}
                       isDualColumn
-                      computeLeaderSpeedRatio={
-                        row.id === 'recall-50-sessions' || row.id === 'two-speaker-locomo'
-                      }
+                      computeLeaderSpeedRatio={row.id === 'recall-50-sessions'}
                       formatFasterRatio={(ratio) => t('fasterRatioBadge', { ratio })}
                       formatReceiptTitle={(library, value) =>
                         t('openReceiptTitle', { library, value })
@@ -579,9 +579,9 @@ export function MultiAxisComparisonChart({
                   href={row.receiptUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex shrink-0 items-center gap-1 font-mono text-[14px] text-[var(--color-text-link)] hover:underline underline-offset-4"
+                  className="inline-flex min-w-0 items-center gap-1 font-mono text-[14px] text-[var(--color-text-link)] hover:underline underline-offset-4"
                 >
-                  <span>{row.receiptLabel}</span>
+                  <span className="[overflow-wrap:anywhere]">{row.receiptLabel}</span>
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
               </div>

@@ -25,7 +25,8 @@
 
 AgentOS is [Frame.dev](https://frame.dev)'s open-source TypeScript runtime for AI agents. [Wilds.ai](https://wilds.ai) and [Paracosm](https://paracosm.agentos.sh) run their agents on it. Highlights:
 
-- **87.8%** on LongMemEval-S (`439/500`) with single-reader `gpt-6.3-astra` + Cohere `rerank-v3.5` (zero per-category routing); **86.4%** on `gpt-6.2-sol` and **84.2%** on `gpt-4o`; **62/100** (`#1`, `23.2 s` 10-chat ingest) on matched 4-library LoCoMo two-speaker recall
+- **87.8%** on LongMemEval-S (`439/500`) with single-reader `gpt-6.3-astra` + Cohere `rerank-v3.5` (zero per-category routing); **86.4%** on `gpt-6.2-sol` and **84.2%** on `gpt-4o`.
+- The strict LoCoMo scores were Mastra 68/100, AgentOS 63/100, ElizaOS 62/100, agentmemory (rohitg00) 60/100, Mem0 44/100. The differences among the top four were within the run’s noise. AgentOS loaded all 10 conversations in 29.2 s.
 - **70.2%** on LongMemEval-M (about 1.5M tokens of history per question)
 - **8 memory mechanisms** from cognitive science, on top of Ebbinghaus decay and active when `cognitiveMechanisms` is set: reconsolidation, retrieval-induced forgetting, involuntary recall, feeling-of-knowing, temporal gist extraction, schema encoding, source-confidence decay, emotion regulation
 - **7 multi-agent orchestration strategies**: sequential, parallel, debate, review-loop, hierarchical, panel, graph DAG

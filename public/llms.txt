@@ -6,7 +6,8 @@
 - Package: `@framers/agentos` on npm (`npm install @framers/agentos`)
 - License: Apache 2.0 (core runtime, curated extensions, guardrail packs, curated skills); `@framers/sql-storage-adapter` is MIT
 - Source: https://github.com/framerslab/agentos
-- Benchmarks: https://github.com/framerslab/agentos-bench (87.8% on LongMemEval-S N=500 with gpt-6.3-astra + Cohere rerank, 86.4% with gpt-6.2-sol, 84.4% un-reranked; 62/100 #1 on matched 4-library LoCoMo two-speaker recall in 23.2s 10-chat ingest vs ElizaOS 60/100 in 77.7s, Mem0 OSS 44/100 in 88.6 min, Mastra 43/100 in 10.2 min, plus 54/100 on gpt-4o-mini; 5 open-sourced Multi-Session Persona Continuity metrics; paired cross-library anti-gaslighting and streaming PII/secret redaction suites)
+- On 31 December 2026, the strict LoCoMo scores were Mastra 68/100, AgentOS 63/100, ElizaOS 62/100, agentmemory (rohitg00) 60/100, Mem0 44/100. The differences among the top four were within the run’s noise. AgentOS loaded all 10 conversations in 29.2 s. On 30 December, AgentOS scored 54 of 100 with gpt-4o-mini as reader. We did not repeat that run on 31 December.
+- Benchmarks: https://github.com/framerslab/agentos-bench (87.8% on LongMemEval-S N=500 with gpt-6.3-astra + Cohere rerank, 86.4% with gpt-6.2-sol, 84.4% un-reranked; 5 open-sourced Multi-Session Persona Continuity metrics; paired cross-library anti-gaslighting and streaming PII/secret redaction suites)
 - Guardrails Policy Standard: https://www.guards.md/ (short redirect: https://agentos.sh/guards/, approved catalog: https://www.guards.md/catalog.json, raw template: https://www.guards.md/GUARDS.md, mirrored at https://agentos.sh/GUARDS.md)
 - Documentation: https://docs.agentos.sh/
 - API Reference: https://docs.agentos.sh/api
@@ -18,7 +19,7 @@
 - [GUARDS.md Open Guardrails Standard](https://www.guards.md/): Framework-agnostic GUARDS.md 1.0 specification, Framers Lab approved guardrails catalog (`catalog.json`), two-phase setup-to-deterministic-runtime contract, three-mode streaming API, live in-browser streaming PII and credential redactor, and 36 deterministic local pattern categories (also reachable via redirect from https://agentos.sh/guards/; TypeScript API docs at https://docs.agentos.sh/guards)
 - [GUARDS.md Raw Specification](https://agentos.sh/GUARDS.md): Machine-readable YAML frontmatter and Markdown policy standard for coding agents, MCP servers, and LLM API routes
 - [Anti-Gaslighting Guardrail](https://agentos.sh/anti-gaslighting/): Cross-library false-premise contradiction verification, Session 3 memory write-back poisoning tests, and standalone drop-in createPremiseGuard() recipes
-- [Evaluations & Benchmarks](https://agentos.sh/evals/): Full LongMemEval-S N=500 receipts (87.8%), LoCoMo 4-library two-speaker runs, 5 Multi-Session Persona Continuity metrics, and anti-gaslighting benchmark suites
+- [Evaluations & Benchmarks](https://agentos.sh/evals/): Full LongMemEval-S N=500 receipts (87.8%), five-system LoCoMo comparison, 5 Multi-Session Persona Continuity metrics, and anti-gaslighting benchmark suites
 - [Generalized Mind Instances (GMIs)](https://agentos.sh/gmi/): 8-stage Inbound/Outbound GMI turn circuit, 7-layer GMI dataflow contracts, SOUL.md + HEXACO/PAD traits, SQLite/Postgres hybrid FTS5 & GraphRAG recall pipeline, and 3-tier sizing ladder
 - [Guides](https://agentos.sh/guides/): Architecture, planning engine, human-in-the-loop approvals, RAG & memory, cognitive memory, agent communication, guardrails, voice pipeline
 - [Blog](https://agentos.sh/blog/): Engineering posts, benchmark methodology, framework comparisons, tutorials

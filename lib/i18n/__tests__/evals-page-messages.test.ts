@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
+import { LOCOMO_VENDOR_ROWS } from '../../data/benchmarks';
 
 const LOCALES = ['de', 'en', 'es', 'fr', 'ja', 'ko', 'pt', 'zh'] as const;
 
@@ -75,6 +76,24 @@ describe('evalsPage, benchmarks, and antiGaslightingPage messages and public cop
     expect(data.footer?.evals?.trim().length ?? 0).toBeGreaterThan(0);
     expect(data.footer?.antiGaslighting?.trim().length ?? 0).toBeGreaterThan(0);
     expect(data.benchmarks?.ctaEvalsHub?.trim().length ?? 0).toBeGreaterThan(0);
+  });
+
+  test.each(LOCALES)('%s matches the LoCoMo table to the five chart systems', (locale) => {
+    const messages = loadMessages(locale).evalsPage ?? {};
+    for (const row of LOCOMO_VENDOR_ROWS) {
+      const key = row.messageKey;
+      expect(messages[`${key}System`]).toContain(row.library);
+      expect(messages[`${key}System`]).toContain(row.version);
+      expect(messages[`${key}Ingest`]?.replaceAll(',', '')).toContain(`${row.loadSeconds.toFixed(1)} s`);
+      const query = messages[`${key}SpeedCost`]?.replaceAll(',', '');
+      expect(query).toContain(`${row.medianQueryMs} ms`);
+      expect(query).toContain(row.costPerQuestionUsd.toFixed(4));
+      const note = messages[`${key}Note`];
+      expect(note).toContain(row.costPerCorrectUsd.toFixed(4));
+      if ('exactMcNemarP' in row) {
+        expect(note).toContain(`p = ${row.exactMcNemarP.toFixed(3)}`);
+      }
+    }
   });
 
   test.each(LOCALES.filter((locale) => locale !== 'en'))('%s translates heroTitle, heroLead, and lme500Heading on evals pages', (locale) => {

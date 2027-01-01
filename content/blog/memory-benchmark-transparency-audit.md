@@ -139,7 +139,13 @@ Under `minimize-cost`, the table derived from the calibration slice matched the 
 
 ### LOCOMO out-of-distribution
 
-We ran our LongMemEval-tuned canonical pipeline on LOCOMO N=1986 with `gpt-4o` as reader and no tuning changes. It scored 49.9% overall. Mem0 reports 91.6% on LoCoMo from its own runs. In our December 2026 four-library LoCoMo run on 100 stratified two-speaker questions (`gpt-4o`, `text-embedding-3-small`, `0/50` wrong-answer judge FPR), AgentOS Hybrid with local MiniLM-L6 ONNX reranking (`$0` API rerank) finished first at 62/100 (`23.2 s` total 10-conversation ingest; `54/100` on `gpt-4o-mini` at `$0.0004/Q`), ahead of ElizaOS at 60/100 (`77.7 s` ingest, `p = 0.7744` statistical tie), Mem0 OSS at 44/100 (`88.6 min` ingest, `p = 0.00091`), and Mastra at 43/100 (`10.2 min` ingest, `p = 0.00132`; [`locomo-vendor-head2head.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/locomo-vendor-head2head.json)).
+We ran our LongMemEval-tuned canonical pipeline on LOCOMO N=1986 with `gpt-4o` as reader and no tuning changes. It scored 49.9% overall. Mem0 reports 91.6% on LoCoMo from its own runs.
+
+On 31 December 2026, we [tested five systems on the same 100 LoCoMo questions](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/locomo-vendor-head2head.json). All used `gpt-4o` as reader. The strict scores were Mastra 68/100, AgentOS 63/100, ElizaOS 62/100, agentmemory (rohitg00) 60/100, Mem0 44/100. The differences among the top four were within the run’s noise.
+
+We also gave both judges 50 deliberately wrong answers. The strict judge accepted 1 of 50. The lenient judge accepted 0 of 50.
+
+On 30 December, AgentOS scored 54 of 100 with `gpt-4o-mini` as reader. We did not repeat that run on 31 December.
 
 <details>
 <summary>April N=1986 interval, cost, and per-category breakdown</summary>

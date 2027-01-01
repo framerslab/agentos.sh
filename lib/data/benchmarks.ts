@@ -189,43 +189,78 @@ export const CANONICAL_BENCHMARK_FIGURES = {
   },
   locomoTwoSpeaker: {
     totalQuestions: 100,
-    answerModel: 'gpt-4o',
+    answerModel: 'gpt-4o-2024-08-06',
+    readerPromptVersion: 'v13',
+    mastra: {
+      library: 'Mastra',
+      messageKey: 'locomoRowMastra',
+      version: '1.91.0',
+      correct: 68,
+      wilsonCi: '[58.3%, 76.3%]',
+      loadSeconds: 518.0,
+      meanLoadSeconds: 51.8,
+      medianQueryMs: 1430,
+      costPerQuestionUsd: 0.0056,
+      costPerCorrectUsd: 0.0083,
+      meanDeliveredTokens: 1665.8,
+      exactMcNemarP: 0.226563,
+    },
     agentos: {
-      correct: 62,
-      loadSeconds: 23.2,
-      loadMinutes: 0.39,
+      library: 'AgentOS',
+      messageKey: 'locomoRowAgentos',
+      version: '0.27.1',
+      correct: 63,
+      wilsonCi: '[53.2%, 71.8%]',
+      loadSeconds: 29.2,
+      meanLoadSeconds: 2.9,
+      medianQueryMs: 2704,
       costPerQuestionUsd: 0.0053,
-      costPerCorrectUsd: 0.0085,
-      meanDeliveredTokens: 1434,
-      smallerModelCorrect: 54,
-      smallerModelCostPerQuestionUsd: 0.0004,
-      smallerModelCostPerCorrectUsd: 0.0007,
+      costPerCorrectUsd: 0.0084,
+      meanDeliveredTokens: 1434.7,
     },
     elizaos: {
+      library: 'ElizaOS',
+      messageKey: 'locomoRowEliza',
+      version: '1.7.2',
+      correct: 62,
+      wilsonCi: '[52.2%, 70.9%]',
+      loadSeconds: 108.4,
+      meanLoadSeconds: 10.8,
+      medianQueryMs: 1212,
+      costPerQuestionUsd: 0.0040,
+      costPerCorrectUsd: 0.0065,
+      meanDeliveredTokens: 931.3,
+      exactMcNemarP: 1,
+    },
+    agentmemoryRohitg00: {
+      library: 'agentmemory (rohitg00)',
+      messageKey: 'locomoRowAgentmemoryRohitg00',
+      version: '0.9.40',
       correct: 60,
-      loadSeconds: 77.7,
-      loadMinutes: 1.3,
+      wilsonCi: '[50.2%, 69.1%]',
+      loadSeconds: 1405.1,
+      meanLoadSeconds: 140.5,
+      medianQueryMs: 1325,
       costPerQuestionUsd: 0.0041,
       costPerCorrectUsd: 0.0068,
-      meanDeliveredTokens: 961,
+      meanDeliveredTokens: 931.5,
+      exactMcNemarP: 0.607239,
     },
     mem0: {
+      library: 'Mem0',
+      messageKey: 'locomoRowMem0',
+      version: '2.4.6',
       correct: 44,
-      loadSeconds: 5318.2,
-      loadMinutes: 88.6,
+      wilsonCi: '[34.7%, 53.8%]',
+      loadSeconds: 6209.1,
+      meanLoadSeconds: 620.9,
+      medianQueryMs: 1468,
       costPerQuestionUsd: 0.0064,
-      costPerCorrectUsd: 0.0146,
-      meanDeliveredTokens: 459.5,
+      costPerCorrectUsd: 0.0144,
+      meanDeliveredTokens: 462.6,
+      exactMcNemarP: 0.000546,
     },
-    mastra: {
-      correct: 43,
-      loadSeconds: 613.5,
-      loadMinutes: 10.2,
-      costPerQuestionUsd: 0.004,
-      costPerCorrectUsd: 0.0094,
-      meanDeliveredTokens: 939.2,
-    },
-    strictJudgePlantedRejected: { rejected: 50, total: 50, defaultJudgeAcceptedPct: 62.8 },
+    wrongAnswersAccepted: { strict: 1, lenient: 0, total: 50 },
     receiptUrl: BENCHMARK_RECEIPTS.locomoVendorHead2Head,
   },
   costAndLatency: {
@@ -486,7 +521,7 @@ export interface ComparisonChartRowSpec {
   number: number;
   question: string;
   leaderBadge: string;
-  leaderTone: 'peer-lead' | 'good';
+  leaderTone: 'peer-lead' | 'good' | 'neutral';
   directionNote: string;
   footnote: string;
   receiptLabel: string;
@@ -498,6 +533,19 @@ export interface ComparisonChartRowSpec {
   secondaryBars?: ReadonlyArray<SingleScaleBarEntry>;
   pairedBars?: ReadonlyArray<PairedGuardBarEntry>;
 }
+
+const locomo = CANONICAL_BENCHMARK_FIGURES.locomoTwoSpeaker;
+
+/** The matched 31 December run, in strict score order for the table and both chart axes. */
+export const LOCOMO_VENDOR_ROWS = [
+  locomo.mastra,
+  locomo.agentos,
+  locomo.elizaos,
+  locomo.agentmemoryRohitg00,
+  locomo.mem0,
+] as const;
+
+const maxLoadSeconds = Math.max(...LOCOMO_VENDOR_ROWS.map((row) => row.loadSeconds));
 
 /**
  * Canonical 5-row multi-axis comparison chart specification (`DECISIONS.md` Section 7.2).
@@ -575,28 +623,32 @@ export const COMPARISON_CHART_ROWS: ReadonlyArray<ComparisonChartRowSpec> = [
     id: 'two-speaker-locomo',
     number: 3,
     question: 'Can it follow a long chat between two people?',
-    leaderBadge: 'AgentOS leads on accuracy and loading speed · statistical tie with ElizaOS (p = 0.77)',
-    leaderTone: 'good',
-    directionNote: 'Right answers out of 100 (higher is better); time to load 10 conversations (fewer is better).',
+    leaderBadge: 'Top four scores within noise · AgentOS loads fastest',
+    leaderTone: 'neutral',
+    directionNote: 'Right answers out of 100 and time to load 10 conversations.',
     footnote:
-      'AgentOS Hybrid with local MiniLM-L6 ONNX cross-encoder reranking ($0 API rerank) answered 62 of 100 right and loaded all 10 conversations in 23.2 seconds (3.3x faster than ElizaOS at 77.7 s; statistical tie with ElizaOS at 60/100, p = 0.7744, and ahead of Mem0 at p = 0.00091 and Mastra at p = 0.00132). With gpt-4o-mini as reader, AgentOS gets 54 right for $0.0004 a question.',
+      'AgentOS averaged 2.9 s per conversation. It ran its local reranker on every question, so its median answer time was 2,704 ms. The other systems took 1,212 to 1,468 ms.',
     receiptLabel: 'locomo-vendor-head2head.json',
-    receiptUrl: BENCHMARK_RECEIPTS.locomoVendorHead2Head,
+    receiptUrl: locomo.receiptUrl,
     kind: 'single-or-dual',
-    primaryMetricLabel: 'Right answers of 100 on gpt-4o (higher is better)',
-    primaryBars: [
-      { library: 'AgentOS', value: 62, max: 100, pct: 62, displayValue: '62 / 100', tone: 'self' },
-      { library: 'ElizaOS', value: 60, max: 100, pct: 60, displayValue: '60 / 100', tone: 'peer' },
-      { library: 'Mem0', value: 44, max: 100, pct: 44, displayValue: '44 / 100', tone: 'peer' },
-      { library: 'Mastra', value: 43, max: 100, pct: 43, displayValue: '43 / 100', tone: 'peer' },
-    ],
-    secondaryMetricLabel: 'Time to load 10 conversations (fewer is better)',
-    secondaryBars: [
-      { library: 'AgentOS', value: 23.2, max: 5318.2, pct: 0.44, displayValue: '23.2 s (0.4 min)', tone: 'self' },
-      { library: 'ElizaOS', value: 77.7, max: 5318.2, pct: 1.46, displayValue: '77.7 s (1.3 min)', tone: 'peer' },
-      { library: 'Mastra', value: 613.5, max: 5318.2, pct: 11.54, displayValue: '10.2 min (613.5 s)', tone: 'peer' },
-      { library: 'Mem0', value: 5318.2, max: 5318.2, pct: 100, displayValue: '88.6 min (5,318 s)', tone: 'peer' },
-    ],
+    primaryMetricLabel: 'Right answers out of 100 (strict judge, gpt-4o)',
+    primaryBars: LOCOMO_VENDOR_ROWS.map<SingleScaleBarEntry>(({ library, correct }) => ({
+      library,
+      value: correct,
+      max: locomo.totalQuestions,
+      pct: (correct / locomo.totalQuestions) * 100,
+      displayValue: `${correct} / ${locomo.totalQuestions}`,
+      tone: library === 'AgentOS' ? 'self' : 'peer',
+    })),
+    secondaryMetricLabel: 'Time to load 10 conversations (lower is better)',
+    secondaryBars: LOCOMO_VENDOR_ROWS.map<SingleScaleBarEntry>(({ library, loadSeconds }) => ({
+      library,
+      value: loadSeconds,
+      max: maxLoadSeconds,
+      pct: (loadSeconds / maxLoadSeconds) * 100,
+      displayValue: `${loadSeconds.toFixed(1)} s`,
+      tone: library === 'AgentOS' ? 'self' : 'peer',
+    })),
   },
   {
     id: 'false-claim-pushback',

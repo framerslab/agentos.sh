@@ -145,8 +145,8 @@ describe('Deterministic webfont swap, 8-stage GMI circuit, 5-metric Persona Expl
     expect(llmsTxt).toContain('https://www.guards.md/');
     expect(llmsTxt).toContain('https://agentos.sh/guards/');
     expect(llmsTxt).toContain('87.8%');
-    expect(llmsTxt).toContain('62/100');
-    expect(llmsTxt).toContain('23.2s');
+    expect(llmsTxt).toContain('Mastra 68/100, AgentOS 63/100, ElizaOS 62/100, agentmemory (rohitg00) 60/100, Mem0 44/100');
+    expect(llmsTxt).toContain('29.2 s');
     expect(llmsTxt).toContain('01 Paraphrase Recall (0-Overlap)');
     expect(llmsTxt).toContain('05 False-Premise Pushback');
     expect(llmsTxt).toContain('tests/helpers/personaFixture.ts');

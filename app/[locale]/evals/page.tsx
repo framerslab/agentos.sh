@@ -25,7 +25,11 @@ import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip';
 import { EvalsSuiteTabs } from '@/components/evals/EvalsSuiteTabs';
 import { SystemName } from '@/components/evals/SystemName';
 import { ThemedBlogVisual } from '@/components/ui/ThemedBlogVisual';
-import { PUBLISHED_LONGMEMEVAL_S_SCORES } from '@/lib/data/benchmarks';
+import {
+  CANONICAL_BENCHMARK_FIGURES,
+  LOCOMO_VENDOR_ROWS,
+  PUBLISHED_LONGMEMEVAL_S_SCORES,
+} from '@/lib/data/benchmarks';
 
 type Props = {
   params: { locale: string };
@@ -58,8 +62,9 @@ export async function generateMetadata({ params: { locale } }: Props): Promise<M
       'Cohen kappa LLM judge',
       'agentos-bench',
       'Mastra vs AgentOS',
-      'Mem0 vs AgentOS',
       'ElizaOS vs AgentOS',
+      'agentmemory (rohitg00) vs AgentOS',
+      'Mem0 vs AgentOS',
     ],
     alternates: {
       canonical: url,
@@ -508,74 +513,7 @@ const FULL_LME500_ROWS = [
   },
 ] as const;
 
-const LOCOMO_VENDOR_ROWS = [
-  {
-    id: 'agentos-4o',
-    systemKey: 'locomoRowAgentosSystem',
-    accuracy: '62.0%',
-    cases: '62/100',
-    wilsonCi: '[52.2%, 70.9%]',
-    ingestKey: 'locomoRowAgentosIngest',
-    speedCostKey: 'locomoRowAgentosSpeedCost',
-    noteKey: 'locomoRowAgentosNote',
-    highlight: true,
-  },
-  {
-    id: 'elizaos',
-    systemKey: 'locomoRowElizaSystem',
-    accuracy: '60.0%',
-    cases: '60/100',
-    wilsonCi: '[50.2%, 69.1%]',
-    ingestKey: 'locomoRowElizaIngest',
-    speedCostKey: 'locomoRowElizaSpeedCost',
-    noteKey: 'locomoRowElizaNote',
-    highlight: false,
-  },
-  {
-    id: 'agentos-mini',
-    systemKey: 'locomoRowAgentosMiniSystem',
-    accuracy: '54.0%',
-    cases: '54/100',
-    wilsonCi: '[44.3%, 63.4%]',
-    ingestKey: 'locomoRowAgentosMiniIngest',
-    speedCostKey: 'locomoRowAgentosMiniSpeedCost',
-    noteKey: 'locomoRowAgentosMiniNote',
-    highlight: true,
-  },
-  {
-    id: 'mem0',
-    systemKey: 'locomoRowMem0System',
-    accuracy: '44.0%',
-    cases: '44/100',
-    wilsonCi: '[34.7%, 53.8%]',
-    ingestKey: 'locomoRowMem0Ingest',
-    speedCostKey: 'locomoRowMem0SpeedCost',
-    noteKey: 'locomoRowMem0Note',
-    highlight: false,
-  },
-  {
-    id: 'mastra',
-    systemKey: 'locomoRowMastraSystem',
-    accuracy: '43.0%',
-    cases: '43/100',
-    wilsonCi: '[33.7%, 52.8%]',
-    ingestKey: 'locomoRowMastraIngest',
-    speedCostKey: 'locomoRowMastraSpeedCost',
-    noteKey: 'locomoRowMastraNote',
-    highlight: false,
-  },
-  {
-    id: 'agentos-apr',
-    systemKey: 'locomoRowAprSystem',
-    accuracy: '51.5%',
-    cases: '1,022/1,986',
-    wilsonCi: '[49.2%, 53.7%]',
-    ingestKey: 'locomoRowAprIngest',
-    speedCostKey: 'locomoRowAprSpeedCost',
-    noteKey: 'locomoRowAprNote',
-    highlight: false,
-  },
-] as const;
+const locomoQuestions = CANONICAL_BENCHMARK_FIGURES.locomoTwoSpeaker.totalQuestions;
 
 const SELECTIVITY_ROWS = [
   {
@@ -890,7 +828,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
         '@type': 'Dataset',
         name: 'AgentOS Open Evaluations & Benchmarks (agentos-bench)',
         description:
-          'Open-source evaluation results for AgentOS, Mastra, ElizaOS and Mem0 across LongMemEval-S, LongMemEval-M, LoCoMo and false-claim checks.',
+          'Open results for LongMemEval-S, LongMemEval-M and false-claim checks. LoCoMo compares Mastra, AgentOS, ElizaOS, agentmemory (rohitg00) and Mem0.',
         url: pageUrl,
         license: 'https://opensource.org/licenses/Apache-2.0',
         creator: {
@@ -1911,7 +1849,7 @@ export default async function EvalsPage({ params: { locale } }: Props) {
             </div>
           </details>
 
-          {/* Matched 4-Library LoCoMo Head-to-Head & Judge-FPR Audit (text-embedding-3-small) */}
+          {/* LoCoMo with five systems and a wrong-answer probe */}
           <details id="locomo" className="mt-6 scroll-mt-32 rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-5 group">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-3">
               <div>
@@ -1943,32 +1881,25 @@ export default async function EvalsPage({ params: { locale } }: Props) {
                   </thead>
                   <tbody className="divide-y divide-[var(--color-border-subtle)]">
                     {LOCOMO_VENDOR_ROWS.map((row) => (
-                      <tr
-                        key={row.id}
-                        className={
-                          row.highlight
-                            ? 'align-top bg-emerald-500/[0.08] dark:bg-emerald-400/[0.09]'
-                            : 'align-top'
-                        }
-                      >
-                        <td className="break-words px-3 py-2.5 font-bold leading-snug text-[var(--color-text-primary)]">
-                          {t(row.systemKey)}
+                      <tr key={row.library} className="align-top">
+                        <td className="[overflow-wrap:anywhere] px-3 py-2.5 font-bold leading-snug text-[var(--color-text-primary)]">
+                          {t(`${row.messageKey}System`)}
                         </td>
                         <td className="break-words px-2.5 py-2.5 tabular-nums">
-                          <span className="block font-bold text-[var(--color-text-primary)]">{row.accuracy}</span>
-                          <span className="block text-[14px] text-[var(--color-text-secondary)]">({row.cases})</span>
+                          <span className="block font-bold text-[var(--color-text-primary)]">{((row.correct / locomoQuestions) * 100).toFixed(0)}%</span>
+                          <span className="block text-[14px] text-[var(--color-text-secondary)]">({row.correct}/{locomoQuestions})</span>
                         </td>
-                        <td className="px-2.5 py-2.5 font-mono text-[14px] text-[var(--color-text-secondary)] whitespace-nowrap tabular-nums">
+                        <td className="px-2.5 py-2.5 font-mono text-[14px] text-[var(--color-text-secondary)] tabular-nums">
                           {row.wilsonCi}
                         </td>
                         <td className="[overflow-wrap:anywhere] px-2.5 py-2.5 font-mono text-[14px] leading-snug text-[var(--color-text-primary)] tabular-nums">
-                          {t(row.ingestKey)}
+                          {t(`${row.messageKey}Ingest`)}
                         </td>
                         <td className="[overflow-wrap:anywhere] px-2.5 py-2.5 font-mono text-[14px] leading-snug text-[var(--color-text-primary)] tabular-nums">
-                          {t(row.speedCostKey)}
+                          {t(`${row.messageKey}SpeedCost`)}
                         </td>
                         <td className="break-words px-3 py-2.5 text-[14px] leading-snug text-[var(--color-text-secondary)]">
-                          {t(row.noteKey)}
+                          {t(`${row.messageKey}Note`)}
                         </td>
                       </tr>
                     ))}
@@ -1978,13 +1909,17 @@ export default async function EvalsPage({ params: { locale } }: Props) {
               <p className="mt-3 text-[14px] leading-relaxed text-[var(--color-text-secondary)]">
                 {t('locomoFootnote')}
               </p>
+              <p className="mt-3 text-[14px] leading-relaxed text-[var(--color-text-secondary)]">
+                {t('locomoRowAprSystem')} · 51.5% (1,022/1,986) · {t('compColCi')} [49.2%, 53.7%] ·{' '}
+                {t('locomoRowAprSpeedCost')} ({t('locomoRowAprIngest')}). {t('locomoRowAprNote')}
+              </p>
               <a
                 href="https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/locomo-vendor-head2head.json"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-2 inline-flex items-center gap-1.5 font-mono text-[14px] font-semibold text-[var(--color-text-link)] hover:underline"
               >
-                <span>locomo-vendor-head2head.json</span>
+                <span className="[overflow-wrap:anywhere]">{t('ctaLocomoReceipt')} · locomo-vendor-head2head.json</span>
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             </div>
