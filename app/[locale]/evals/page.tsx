@@ -27,6 +27,7 @@ import { EvalsSuiteTabs } from '@/components/evals/EvalsSuiteTabs';
 import { SystemName } from '@/components/evals/SystemName';
 import { ThemedBlogVisual } from '@/components/ui/ThemedBlogVisual';
 import {
+  BENCHMARK_RECEIPTS,
   CANONICAL_BENCHMARK_FIGURES,
   LOCOMO_VENDOR_ROWS,
   PUBLISHED_LONGMEMEVAL_S_SCORES,
@@ -380,6 +381,16 @@ const COMPETITOR_LME_ROWS = [
     highlight: true,
   },
   {
+    system: 'AgentOS Hybrid + $0 local MiniLM-L6 ONNX (0.27.7, gpt-6.2-sol)',
+    accuracy: '90.0% / 95.0%',
+    cases: '18/20 · 19/20',
+    wilsonCi: '[69.9%, 97.2%]',
+    latency: '4.5s p50',
+    costPerCase: '$0.0139',
+    summaryKey: 'compRowOptionBSummary',
+    highlight: true,
+  },
+  {
     system: 'Mastra Memory (semanticRecall, gpt-4o-mini)',
     accuracy: '95.0%',
     cases: '19/20',
@@ -470,6 +481,16 @@ const FULL_LME500_ROWS = [
     cost: '$0.0137* ($0.0118*)',
     latencyKey: 'lme500RowSolCohereLatency',
     noteKey: 'lme500RowSolCohereNote',
+    highlight: true,
+  },
+  {
+    system: 'AgentOS Cognitive Memory Hybrid + $0 local MiniLM-L6 ONNX (0.27.7), gpt-6.2-sol on every question',
+    accuracy: '85.6%',
+    cases: '428/500',
+    wilsonCi: '[82.3%, 88.4%]',
+    cost: '$0.0164 ($0.0140)',
+    latencyKey: 'lme500RowLocalOnnxLatency',
+    noteKey: 'lme500RowLocalOnnxNote',
     highlight: true,
   },
   {
@@ -616,6 +637,20 @@ const DECEMBER_2026_RECEIPTS = [
     suiteKey: 'gmiVsAgentReceiptSuite',
     summaryKey: 'gmiVsAgentReceiptSummary',
     href: 'https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/gmi-vs-agent-eval.json',
+  },
+  {
+    file: 'longmemeval-s-n500-option-b.json',
+    suite: 'LongMemEval-S N = 500 Single-Reader + $0 Local MiniLM-L6 ONNX (0.27.7)',
+    summary:
+      '428/500 (85.6%, [82.3%, 88.4%]) single-reader gpt-6.2-sol with zero Cohere key · 3.51s end-to-end p50 incl. 50-session ingest · $0.0140/case ($0.0164/correct) · 0/50 judge FPR',
+    href: BENCHMARK_RECEIPTS.longmemevalSN500OptionB,
+  },
+  {
+    file: 'longmemeval-s-unseen-option-b.json',
+    suite: 'Unseen LongMemEval-S 20-Case Slice + $0 Local MiniLM-L6 ONNX (0.27.7)',
+    summary:
+      '18/20 (90.0%) under gpt-6.2-sol judge and 19/20 (95.0%) under gpt-4o primary judge on gpt-6.2-sol reader · 4.52s end-to-end p50 · $0.0139/case ($0 external reranker)',
+    href: BENCHMARK_RECEIPTS.longmemevalSUnseenOptionB,
   },
   {
     file: 'longmemeval-s-n500-single-reader.json',

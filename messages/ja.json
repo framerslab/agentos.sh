@@ -1546,7 +1546,7 @@
     "loopS7Body": "チャンク境界で分割された機密文字列を保持窓で検出しつつ、過去の会話に関する主張（例：「合意した 1,000 req/min」）を保存済み記憶と照合します。",
     "loopS8Short": "Verified Egress + Commit",
     "loopS8Head": "08 · Verified Egress + Commit：保存前に偽の前提を隔離",
-    "loopS8Body": "セッション1の記録（120 req/min）に基づく訂正応答を配信し、矛盾する主張を隔離して次回セッションの記憶汚染を防ぎます。",
+    "loopS8Body": "セッション1の記録値（このリプレイでは 120 req/min）を引用した訂正応答をストリーム配信し、矛盾したユーザー主張を隔離してセッション3の記憶汚染を防ぎます。",
     "loopScenarioGroupAria": "ターンの前提検証トレースシナリオ",
     "hybridPreset1Label": "Semantic + MemoryGraph",
     "hybridPreset1Badge": "密コサインベクトル + 3ホップ連想 MemoryGraph + エビングハウス減衰",
@@ -1817,7 +1817,7 @@
     "locomoRowAgentosNote": "単一ステップ 15/20 · 複数ステップ 12/20 · 時間関係 17/20 · オープンドメイン 9/20 · ひっかけ問題 15/20 · 正解1件あたり $0.0081。2ワーカーのローカルONNXリランカーと±1隣接ターン展開により、応答時間の中央値は1,843ミリ秒でした（リランカーなしの他システムは1,212～1,468ミリ秒）。",
     "locomoRowAgentmemoryRohitg00Note": "単一ステップ 13/20 · 複数ステップ 11/20 · 時間関係 14/20 · オープンドメイン 7/20 · ひっかけ問題 15/20 · 正解1件あたり $0.0068 · p = 0.115",
     "locomoRowMastraNote": "単一ステップ 14/20 · 複数ステップ 14/20 · 時間関係 17/20 · オープンドメイン 9/20 · ひっかけ問題 14/20 · 正解1件あたり $0.0083 · p = 1.000",
-    "locomoRowMem0Note": "単一ステップ 5/20 · 複数ステップ 7/20 · 時間関係 10/20 · オープンドメイン 6/20 · ひっかけ問題 16/20 · 正解1件あたり $0.0144 · p = 0.000",
+    "locomoRowMem0Note": "単一ステップ 5/20 · 複数ステップ 7/20 · 時間関係 10/20 · オープンドメイン 6/20 · ひっかけ問題 16/20 · 正解1件あたり $0.0144 · p < 0.001 (0.000039)",
     "locomoRowAprNote": "LoCoMo 全1,986問の自然分布に対する2026年4月の非対照参考実行 (カテゴリ均等平均 44.9%: single-hop 23.4%、multi-hop 37.7%、temporal 28.1%、open-domain 51.7%、adversarial 83.6%; 誤答プローブ 0/100)。",
     "locomoFootnote": "シード値20261228で10件の会話から各カテゴリ20問を抽出しました。全システムで text-embedding-3-small を使い、検索上限を20件、読み取りプロンプトを v13 に統一しました。回答と厳格な採点には gpt-4o-2024-08-06 を使いました。正確 McNemar 検定の p 値は各システムと AgentOS の比較結果です。費用に採点は含みません。agentmemory (rohitg00) の読み込み時間にはエンジンのダウンロードと起動を含みません。意図的な誤答50件のうち、厳しい判定では1件、緩い判定では0件を正解としました。12月30日に gpt-4o-mini を回答モデルに使った AgentOS は100問中54問に正解しました。この条件では再測定していません。",
     "locomoReceiptSuite": "5システムの LoCoMo 比較 · gpt-4o · v13",
@@ -1924,7 +1924,10 @@
     "gmiVsAgentLayerDisclosure": "どのベンチマークがHybridRetriever、agent()、gmi()で実行されますか？",
     "gmiVsAgentReproduceLabel": "agentos-benchで再現する",
     "gmiVsAgentReceiptSuite": "GMI対軽量agent() 4アーム制御マルチセッション評価",
-    "gmiVsAgentReceiptSummary": "公開12シナリオ・3セッション（gpt-4o-mini + text-embedding-3-small、各アーム120ターン）における隣接ターン言い換え想起、SOUL.md境界維持、不満時の形式適応、虚偽前提への反論、第3セッション記憶保護の盲検二重審査結果。"
+    "gmiVsAgentReceiptSummary": "公開12シナリオ・3セッション（gpt-4o-mini + text-embedding-3-small、各アーム120ターン）における隣接ターン言い換え想起、SOUL.md境界維持、不満時の形式適応、虚偽前提への反論、第3セッション記憶保護の盲検二重審査結果。",
+    "compRowOptionBSummary": "gpt-6.2-sol 審査で 18/20 (90.0%)、gpt-4o 主審査で 19/20 (95.0%) · 2ワーカーのローカルONNXリランカー + ±1隣接展開（外部リランカー $0）",
+    "lme500RowLocalOnnxLatency": "取り込み込み p50 3.51s (平均 4.80s)",
+    "lme500RowLocalOnnxNote": "Cohere キー不要で全500問を単一リーダー評価（50セッション一括取り込み + ±1隣接展開 + ローカル MiniLM-L6 ONNX プール。gpt-6.2-sol 副監査で 85.2%、kappa = 0.904）"
   },
   "antiGaslightingPage": {
     "metaTitle": "AIエージェント記憶向けアンチ・ガスライティング ガードレール | AgentOS",

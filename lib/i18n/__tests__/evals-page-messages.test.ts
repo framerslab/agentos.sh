@@ -94,7 +94,10 @@ describe('evalsPage, benchmarks, and antiGaslightingPage messages and public cop
       expectFigure(messages[`${key}SpeedCost`], row.costPerQuestionUsd.toFixed(4));
       expectFigure(messages[`${key}Note`], row.costPerCorrectUsd.toFixed(4));
       if ('exactMcNemarP' in row) {
-        expectFigure(messages[`${key}Note`], `p = ${row.exactMcNemarP.toFixed(3)}`);
+        expectFigure(
+          messages[`${key}Note`],
+          row.exactMcNemarP < 0.001 ? 'p < 0.001' : `p = ${row.exactMcNemarP.toFixed(3)}`,
+        );
       }
     }
   });

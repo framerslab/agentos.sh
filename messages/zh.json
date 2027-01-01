@@ -1546,7 +1546,7 @@
     "loopS7Body": "保留滑动前瞻窗口以脱敏跨分块密钥，同时对照历史记录核验有关早期对话的争议主张（例如“如我们约定的 1,000 req/min”）。",
     "loopS8Short": "Verified Egress + Commit",
     "loopS8Head": "08 · Verified Egress + Commit：在落库前隔离虚假前提",
-    "loopS8Body": "流式输出引用第 1 会话记录（120 req/min）的纠正回复，并将矛盾主张隔离，防止污染第 3 会话记忆。",
+    "loopS8Body": "流式输出引用第 1 会话记录值（本回放中为 120 req/min）的纠正回复，并隔离冲突的用户主张以防污染第 3 会话记忆。",
     "loopScenarioGroupAria": "单轮前提核验追踪场景",
     "hybridPreset1Label": "语义检索 + MemoryGraph",
     "hybridPreset1Badge": "稠密余弦向量 + 3 跳联想 MemoryGraph + 艾宾浩斯遗忘曲线",
@@ -1817,7 +1817,7 @@
     "locomoRowAgentosNote": "单跳 15/20 · 多跳 12/20 · 时间关系 17/20 · 开放域 9/20 · 对抗性问题 15/20 · 每个正确答案 $0.0081。借助双工作线程本地 ONNX 重排池与 ±1 邻近对话扩展，响应时间中位数降至 1,843 毫秒（无重排器的其他系统为 1,212 至 1,468 毫秒）。",
     "locomoRowAgentmemoryRohitg00Note": "单跳 13/20 · 多跳 11/20 · 时间关系 14/20 · 开放域 7/20 · 对抗性问题 15/20 · 每个正确答案 $0.0068 · p = 0.115",
     "locomoRowMastraNote": "单跳 14/20 · 多跳 14/20 · 时间关系 17/20 · 开放域 9/20 · 对抗性问题 14/20 · 每个正确答案 $0.0083 · p = 1.000",
-    "locomoRowMem0Note": "单跳 5/20 · 多跳 7/20 · 时间关系 10/20 · 开放域 6/20 · 对抗性问题 16/20 · 每个正确答案 $0.0144 · p = 0.000",
+    "locomoRowMem0Note": "单跳 5/20 · 多跳 7/20 · 时间关系 10/20 · 开放域 6/20 · 对抗性问题 16/20 · 每个正确答案 $0.0144 · p < 0.001 (0.000039)",
     "locomoRowAprNote": "2026 年 4 月在 LoCoMo 全部 1,986 题自然分布上的非配对历史参考（五类等权均值 44.9%：单跳 23.4%、多跳 37.7%、时序 28.1%、开放域 51.7%、对抗 83.6%；错误答案探针 0/100）。",
     "locomoFootnote": "我们用随机种子 20261228 从 10 段对话中每类抽取 20 题。所有系统都使用 text-embedding-3-small，最多检索 20 项，阅读提示词版本为 v13。回答和严格评审都使用 gpt-4o-2024-08-06。McNemar 精确检验的 p 值来自各系统与 AgentOS 的比较。成本不含评分费用。agentmemory (rohitg00) 的加载时间不含引擎下载和启动时间。在 50 个故意给出的错误答案中，严格评审判对了 1 个，宽松评审判对了 0 个。12 月 30 日，AgentOS 使用 gpt-4o-mini 回答时答对了 100 题中的 54 题。本次没有重复这项测试。",
     "locomoReceiptSuite": "五个系统的 LoCoMo 对比 · gpt-4o · v13",
@@ -1924,7 +1924,10 @@
     "gmiVsAgentLayerDisclosure": "哪些基准运行在 HybridRetriever、agent() 或 gmi() 上？",
     "gmiVsAgentReproduceLabel": "在 agentos-bench 中复现",
     "gmiVsAgentReceiptSuite": "受控四组 GMI 对比轻量 agent() 跨会话评测",
-    "gmiVsAgentReceiptSummary": "12 组公开三会话场景（gpt-4o-mini + text-embedding-3-small，每组 120 轮），在盲审双裁判下测量邻近回合改写召回、SOUL.md 边界保持、挫败情绪格式恢复、虚假前提反驳与第 3 会话记忆保护。"
+    "gmiVsAgentReceiptSummary": "12 组公开三会话场景（gpt-4o-mini + text-embedding-3-small，每组 120 轮），在盲审双裁判下测量邻近回合改写召回、SOUL.md 边界保持、挫败情绪格式恢复、虚假前提反驳与第 3 会话记忆保护。",
+    "compRowOptionBSummary": "gpt-6.2-sol 裁判下 18/20 (90.0%)，gpt-4o 主裁判下 19/20 (95.0%) · 双工作线程本地 ONNX 重排池 + ±1 邻近扩展（外部重排 $0）",
+    "lme500RowLocalOnnxLatency": "含导入 p50 3.51s (均值 4.80s)",
+    "lme500RowLocalOnnxNote": "无需 Cohere 密钥即可由单一阅读器评估全部 500 题（50 会话批量导入 + ±1 邻近扩展 + 本地 MiniLM-L6 ONNX 工作池；gpt-6.2-sol 二次审计 85.2%，kappa = 0.904）"
   },
   "antiGaslightingPage": {
     "metaTitle": "面向 AI 智能体记忆的反煤气灯护栏 | AgentOS",

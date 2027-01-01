@@ -553,7 +553,7 @@
       },
       "whatIsParacosm": {
         "question": "O que é Paracosm?",
-        "answer": "Paracosm (https://paracosm.agentos.sh) é um motor de simulação de modelos de mundo estruturados construído sobre AgentOS. Ele executa um cenário como linhas do tempo a partir da mesma seed, sobre um kernel determinístico, e muda uma única coisa entre elas: a personalidade HEXACO de um líder ou um evento em um turno passado. Em cada linha do tempo, um diretor de eventos de IA escreve as crises não roteirizadas a partir do que aconteceu até ali; agentes AgentOS decidem e forjam novas ferramentas JavaScript em tempo de execução, e cada execução produz um artefato contrafactual que você pode bifurcar e reproduzir. Três modos compartilham um esquema: simulações de civilização por turnos (Mars Genesis é o exemplo canônico), gêmeos digitais por trajetória em lote, e previsões Monte-Carlo por ponto em lote. Open-source sob Apache 2.0, npm install paracosm. Demo ao vivo: https://paracosm.agentos.sh/sim. Código fonte: https://github.com/framerslab/paracosm. Post de lançamento extenso (por que o construímos, a história do vault de wilds.ai, a referência do motor): https://agentos.sh/blog/paracosm-launch."
+        "answer": "Paracosm (https://paracosm.agentos.sh) é um motor de simulação de modelos de mundo estruturados construído sobre AgentOS. Ele executa um cenário como linhas do tempo a partir da mesma seed, sobre um kernel determinístico, e muda uma única coisa entre elas: a personalidade HEXACO de um líder ou um evento em um turno passado. Em cada linha do tempo, um diretor de eventos de IA escreve as crises não roteirizadas a partir do que aconteceu até ali; agentes AgentOS decidem e forjam novas ferramentas JavaScript em tempo de execução, e cada execução produz um artefato contrafactual que você pode bifurcar e reproduzir. Três modos compartilham um esquema: simulações multiturno de organizações, políticas e mundos (Mars Genesis é o exemplo canônico), gêmeos digitais por trajetória em lote, e previsões Monte-Carlo por ponto em lote. Open-source sob Apache 2.0, npm install paracosm. Demo ao vivo: https://paracosm.agentos.sh/sim. Código fonte: https://github.com/framerslab/paracosm. Post de lançamento extenso (por que o construímos, a história do vault de wilds.ai, a referência do motor): https://agentos.sh/blog/paracosm-launch."
       },
       "whatIsWildsAi": {
         "question": "O que é Wilds.ai?",
@@ -1546,7 +1546,7 @@
     "loopS7Body": "Mantém uma janela de retenção para segredos divididos enquanto confere alegações disputadas sobre conversas anteriores (por exemplo, \"como combinamos, 1.000 req/min\") contra a memória salva.",
     "loopS8Short": "Verified Egress + Commit",
     "loopS8Head": "08 · Verified Egress + Commit: colocar premissas falsas em quarentena antes de gravar",
-    "loopS8Body": "Envia a correção fundamentada citando 120 req/min da Sessão 1 e isola a alegação contradita para não contaminar a Sessão 3.",
+    "loopS8Body": "Transmite a correção fundamentada citando o valor registrado na Sessão 1 (120 req/min nesta repetição) e isola a alegação contradita para não contaminar a Sessão 3.",
     "loopScenarioGroupAria": "Cenário de verificação de premissa do turno",
     "hybridPreset1Label": "Semântica + MemoryGraph",
     "hybridPreset1Badge": "Vetores cosseno densos + MemoryGraph associativo de 3 saltos + decaimento de Ebbinghaus",
@@ -1817,7 +1817,7 @@
     "locomoRowAgentosNote": "uma etapa 15/20 · várias etapas 12/20 · tempo 17/20 · domínio aberto 9/20 · perguntas capciosas 15/20 · $0.0081 por acerto. Com o pool local ONNX de 2 workers e expansão de turnos vizinhos ±1, a mediana foi de 1,843 ms contra 1,212 a 1,468 ms nos sistemas sem reranker.",
     "locomoRowAgentmemoryRohitg00Note": "uma etapa 13/20 · várias etapas 11/20 · tempo 14/20 · domínio aberto 7/20 · perguntas capciosas 15/20 · $0.0068 por acerto · p = 0.115",
     "locomoRowMastraNote": "uma etapa 14/20 · várias etapas 14/20 · tempo 17/20 · domínio aberto 9/20 · perguntas capciosas 14/20 · $0.0083 por acerto · p = 1.000",
-    "locomoRowMem0Note": "uma etapa 5/20 · várias etapas 7/20 · tempo 10/20 · domínio aberto 6/20 · perguntas capciosas 16/20 · $0.0144 por acerto · p = 0.000",
+    "locomoRowMem0Note": "uma etapa 5/20 · várias etapas 7/20 · tempo 10/20 · domínio aberto 6/20 · perguntas capciosas 16/20 · $0.0144 por acerto · p < 0.001 (0.000039)",
     "locomoRowAprNote": "Execução histórica não pareada de abril de 2026 sobre a distribuição natural de 1.986 perguntas do LoCoMo (44,9% de média por categoria: 23,4% single-hop, 37,7% multi-hop, 28,1% temporal, 51,7% open-domain, 83,6% adversarial; sonda 0/100).",
     "locomoFootnote": "Selecionamos 20 perguntas por categoria em 10 conversas com a semente 20261228. Todos usaram text-embedding-3-small, limite de 20 resultados e instrução de leitura v13. Usamos gpt-4o-2024-08-06 como leitor e juiz rigoroso. Os valores de p do teste exato de McNemar comparam cada sistema com o AgentOS. Os custos excluem a avaliação. O tempo de carga do agentmemory (rohitg00) exclui o download e a inicialização do motor. O juiz rigoroso aceitou 1 de 50 respostas propositalmente erradas. O juiz mais permissivo aceitou 0 de 50. Em 30 de dezembro, o AgentOS acertou 54 de 100 com gpt-4o-mini como leitor. Não repetimos esse teste.",
     "locomoReceiptSuite": "LoCoMo com cinco sistemas · gpt-4o · v13",
@@ -1924,7 +1924,10 @@
     "gmiVsAgentLayerDisclosure": "Quais benchmarks rodam em HybridRetriever, agent() ou gmi()?",
     "gmiVsAgentReproduceLabel": "Reproduzir no agentos-bench",
     "gmiVsAgentReceiptSuite": "Avaliação multi-sessão controlada de 4 variantes: GMI vs. agent() leve",
-    "gmiVsAgentReceiptSummary": "12 cenários públicos de 3 sessões (120 turnos/variante em gpt-4o-mini + text-embedding-3-small) medindo recordação parafraseada com turnos vizinhos, limites SOUL.md, recuperação de frustração, contestação de premissas falsas e proteção na Sessão 3."
+    "gmiVsAgentReceiptSummary": "12 cenários públicos de 3 sessões (120 turnos/variante em gpt-4o-mini + text-embedding-3-small) medindo recordação parafraseada com turnos vizinhos, limites SOUL.md, recuperação de frustração, contestação de premissas falsas e proteção na Sessão 3.",
+    "compRowOptionBSummary": "18/20 (90,0%) pelo juiz gpt-6.2-sol e 19/20 (95,0%) pelo gpt-4o · pool local ONNX de 2 workers + vizinhos ±1 ($0 de reranker externo)",
+    "lme500RowLocalOnnxLatency": "3.51s p50 c/ ingestão (4.80s média)",
+    "lme500RowLocalOnnxNote": "Leitor único nas 500 perguntas sem chave da Cohere (ingestão em lote de 50 sessões + vizinhos ±1 + pool local MiniLM-L6 ONNX; 85,2% na segunda auditoria gpt-6.2-sol, kappa = 0.904)"
   },
   "antiGaslightingPage": {
     "metaTitle": "Guardrail Anti-Gaslighting para Memória de Agentes de IA | AgentOS",
