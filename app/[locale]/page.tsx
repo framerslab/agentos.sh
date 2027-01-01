@@ -20,6 +20,7 @@ type Props = {
 export default async function LandingPage({ params: { locale } }: Props) {
   const tHero = await getTranslations({ locale: locale as Locale, namespace: 'hero' });
   const tBench = await getTranslations({ locale: locale as Locale, namespace: 'benchmarks' });
+  const tStack = await getTranslations({ locale: locale as Locale, namespace: 'antiGaslightingPage' });
   const prefix = locale === 'en' ? '' : `/${locale}`;
 
   const runtimeRows = [
@@ -182,6 +183,98 @@ export default async function LandingPage({ params: { locale } }: Props) {
                   ]}
                   defaultTab="agentos-gmi"
                   hideTopInstallBar
+                  labels={{
+                    stripAriaLabel: tStack('stackStripAria'),
+                    tablistAriaLabel: tStack('stackTablistAria'),
+                    shareTab: tStack('stackShareTab'),
+                    linkCopied: tStack('stackLinkCopied'),
+                    copySnippet: tStack('stackCopySnippet'),
+                    copyInstall: tStack('stackCopyInstall'),
+                    copied: tStack('stackCopied'),
+                    copyFailed: tStack('stackCopyFailed'),
+                    codeRegionSuffix: tStack('stackCodeRegionSuffix'),
+                    costNormalBadge: tStack('stackCostNormal'),
+                    costDisputedBadge: tStack('stackCostDisputed'),
+                    zeroMigrationBadge: tStack('stackZeroMigration'),
+                    guardsHookLink: tStack('stackGuardsHookLink'),
+                    apiDocsLink: tStack('stackApiDocsLink'),
+                    payloadHeading: tStack('stackPayloadHeading'),
+                    payloadScenarioIntro: tStack('stackPayloadIntro'),
+                    modeDisputedLabel: tStack('stackModeDisputed'),
+                    modeOrdinaryLabel: tStack('stackModeOrdinary'),
+                    scenarioGroupAria: tStack('stackScenarioGroupAria'),
+                    inputCardTitle: tStack('stackInputTitle'),
+                    outputCardTitle: tStack('stackOutputTitle'),
+                    modelConfigSummary: tStack('stackModelConfigSummary'),
+                    modelConfigLead: tStack('stackModelConfigLead'),
+                    recipes: {
+                      mem0: {
+                        intro: tStack('stackMem0Intro'),
+                        note: tStack('stackMem0Note'),
+                        recordSourceBadge: tStack('stackMem0Badge'),
+                        disputedStorageTakeaway: tStack('stackMem0DisputedTakeaway'),
+                        ordinaryStorageTakeaway: tStack('stackMem0OrdinaryTakeaway'),
+                      },
+                      mastra: {
+                        intro: tStack('stackMastraIntro'),
+                        note: tStack('stackMastraNote'),
+                        recordSourceBadge: tStack('stackMastraBadge'),
+                        disputedStorageTakeaway: tStack('stackMastraDisputedTakeaway'),
+                        ordinaryStorageTakeaway: tStack('stackMastraOrdinaryTakeaway'),
+                      },
+                      'vercel-ai': {
+                        intro: tStack('stackVercelIntro'),
+                        note: tStack('stackVercelNote'),
+                        recordSourceBadge: tStack('stackVercelBadge'),
+                        disputedStorageTakeaway: tStack('stackVercelDisputedTakeaway'),
+                        ordinaryStorageTakeaway: tStack('stackVercelOrdinaryTakeaway'),
+                      },
+                      langgraph: {
+                        intro: tStack('stackLanggraphIntro'),
+                        note: tStack('stackLanggraphNote'),
+                        recordSourceBadge: tStack('stackLanggraphBadge'),
+                        disputedStorageTakeaway: tStack('stackLanggraphDisputedTakeaway'),
+                        ordinaryStorageTakeaway: tStack('stackLanggraphOrdinaryTakeaway'),
+                      },
+                      langchain: {
+                        intro: tStack('stackLangchainIntro'),
+                        note: tStack('stackLangchainNote'),
+                        recordSourceBadge: tStack('stackLangchainBadge'),
+                        disputedStorageTakeaway: tStack('stackLangchainDisputedTakeaway'),
+                        ordinaryStorageTakeaway: tStack('stackLangchainOrdinaryTakeaway'),
+                      },
+                      anthropic: {
+                        intro: tStack('stackAnthropicIntro'),
+                        note: tStack('stackAnthropicNote'),
+                        recordSourceBadge: tStack('stackAnthropicBadge'),
+                        disputedStorageTakeaway: tStack('stackAnthropicDisputedTakeaway'),
+                        ordinaryStorageTakeaway: tStack('stackAnthropicOrdinaryTakeaway'),
+                      },
+                      elizaos: {
+                        intro: tStack('stackElizaIntro'),
+                        note: tStack('stackElizaNote'),
+                        recordSourceBadge: tStack('stackElizaBadge'),
+                        disputedStorageTakeaway: tStack('stackElizaDisputedTakeaway'),
+                        ordinaryStorageTakeaway: tStack('stackElizaOrdinaryTakeaway'),
+                      },
+                      'openai-rag': {
+                        intro: tStack('stackPgvectorIntro'),
+                        note: tStack('stackPgvectorNote'),
+                        recordSourceBadge: tStack('stackPgvectorBadge'),
+                        disputedStorageTakeaway: tStack('stackPgvectorDisputedTakeaway'),
+                        ordinaryStorageTakeaway: tStack('stackPgvectorOrdinaryTakeaway'),
+                      },
+                      'agentos-gmi': {
+                        intro: tStack('stackGmiIntro'),
+                        note: tStack('stackGmiNote'),
+                        recordSourceBadge: tStack('stackGmiBadge'),
+                        inputCardTitle: tStack('stackGmiInputTitle'),
+                        outputCardTitle: tStack('stackGmiOutputTitle'),
+                        disputedStorageTakeaway: tStack('stackGmiDisputedTakeaway'),
+                        ordinaryStorageTakeaway: tStack('stackGmiOrdinaryTakeaway'),
+                      },
+                    },
+                  }}
                 />
               </div>
             </div>

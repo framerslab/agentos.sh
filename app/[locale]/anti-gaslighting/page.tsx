@@ -930,6 +930,8 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
                 scenarioGroupAria: t('stackScenarioGroupAria'),
                 inputCardTitle: t('stackInputTitle'),
                 outputCardTitle: t('stackOutputTitle'),
+                modelConfigSummary: t('stackModelConfigSummary'),
+                modelConfigLead: t('stackModelConfigLead'),
                 recipes: {
                   mem0: {
                     intro: t('stackMem0Intro'),
@@ -1545,6 +1547,7 @@ export default async function AntiGaslightingPage({ params: { locale } }: Props)
                 </summary>
                 <FaqMarkdown
                   text={item.a}
+                  locale={locale}
                   className="mt-3 text-[16px] leading-[1.68] text-[var(--color-text-secondary)]"
                 />
               </details>

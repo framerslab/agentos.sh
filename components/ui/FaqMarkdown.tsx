@@ -1,45 +1,93 @@
 import type { ReactNode } from 'react';
+import { localizeMarkdownHref } from '@/lib/seo/blog-href';
 
 export interface FaqMarkdownProps {
   text: string;
+  locale?: string;
   citationUrls?: Readonly<Record<string, string>>;
   className?: string;
 }
 
-const SAFE_HREF_RE = /^(?:https?:\/\/|mailto:|\/(?!\/)|#)/i;
+const SAFE_HREF_RE = /^(?:https?:\/\/|mailto:|\/(?![\/\\\s])|#)/i;
 
 function isExternalHref(href: string): boolean {
   return /^https?:\/\//i.test(href);
 }
 
+function escapeRegExp(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function splitBareUrlTrailingPunct(rawUrl: string): { url: string; trailing: string } {
+  let url = rawUrl;
+  let trailing = '';
+  while (url.length > 0) {
+    const last = url[url.length - 1]!;
+    if (/[.,;:!?]/.test(last)) {
+      trailing = last + trailing;
+      url = url.slice(0, -1);
+      continue;
+    }
+    if (last === ')') {
+      const opens = (url.match(/\(/g) ?? []).length;
+      const closes = (url.match(/\)/g) ?? []).length;
+      if (closes > opens) {
+        trailing = last + trailing;
+        url = url.slice(0, -1);
+        continue;
+      }
+    }
+    break;
+  }
+  return { url, trailing };
+}
+
 /**
  * Strips inline Markdown syntax (`[label](url)`, `` `code` ``, `**bold**`) down to
  * clean plain text suitable for Schema.org `FAQPage` JSON-LD `acceptedAnswer.text`.
+ * Runs in a single left-to-right token pass so `**` inside backticked code (such
+ * as `` `**/*.ts` ``) is preserved literally and unsafe link schemes are omitted.
  */
 export function stripFaqMarkdownForJsonLd(text: string): string {
-  return text
-    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_m, label: string, url: string) => {
-      const cleanLabel = label.replace(/[`*]/g, '').trim();
-      const cleanUrl = url.trim();
-      if (
-        cleanLabel.includes(cleanUrl) ||
-        cleanUrl.startsWith('/') ||
-        cleanUrl.startsWith('#') ||
-        cleanUrl.startsWith('mailto:')
-      ) {
-        return cleanLabel;
+  const tokenRe =
+    /\[((?:`[^`]*`|[^\]])+)\]\(((?:[^()\s]|\([^()\s]*\))+)\)|`([^`]+)`|\*\*((?:`[^`]+`|\[(?:`[^`]*`|[^\]])+\]\((?:[^()\s]|\([^()\s]*\))+\)|[^*])+)\*\*/g;
+
+  const stripped = text.replace(
+    tokenRe,
+    (_m, linkLabel?: string, linkUrl?: string, codeSpan?: string, boldInner?: string) => {
+      if (linkLabel !== undefined && linkUrl !== undefined) {
+        const cleanLabel = stripFaqMarkdownForJsonLd(linkLabel).trim();
+        const cleanUrl = linkUrl.trim();
+        if (!SAFE_HREF_RE.test(cleanUrl)) {
+          return cleanLabel;
+        }
+        if (
+          cleanLabel.includes(cleanUrl) ||
+          cleanUrl.startsWith('/') ||
+          cleanUrl.startsWith('#') ||
+          cleanUrl.startsWith('mailto:')
+        ) {
+          return cleanLabel;
+        }
+        return `${cleanLabel} (${cleanUrl})`;
       }
-      return `${cleanLabel} (${cleanUrl})`;
-    })
-    .replace(/`([^`]+)`/g, '$1')
-    .replace(/\*\*([^*]+)\*\*/g, '$1')
-    .replace(/\s+/g, ' ')
-    .trim();
+      if (codeSpan !== undefined) {
+        return codeSpan;
+      }
+      if (boldInner !== undefined) {
+        return stripFaqMarkdownForJsonLd(boldInner);
+      }
+      return _m;
+    },
+  );
+
+  return stripped.replace(/\s+/g, ' ').trim();
 }
 
 function renderLinkNode(
   key: string,
   href: string,
+  locale: string | undefined,
   children: ReactNode,
   isCitation = false,
 ): ReactNode {
@@ -47,10 +95,14 @@ function renderLinkNode(
     return <span key={key}>{children}</span>;
   }
   const external = isExternalHref(href);
+  const resolvedHref = external
+    ? href
+    : (localizeMarkdownHref(href, locale ?? 'en') ?? href);
+
   return (
     <a
       key={key}
-      href={href}
+      href={resolvedHref}
       {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
       className={
         isCitation
@@ -63,16 +115,12 @@ function renderLinkNode(
   );
 }
 
-function escapeRegExp(s: string): string {
-  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
 /**
  * Renders inline formatting inside a link label (such as `[`createPremiseGuard()`](...)`
- * or `[**Paracosm**](...)`).
+ * or `[**`gmi()`**](/gmi/)`).
  */
 function renderLabelTokens(label: string, keyPrefix: string): ReactNode {
-  const tokenRe = /(`[^`]+`|\*\*[^*]+\*\*)/g;
+  const tokenRe = /(`[^`]+`|\*\*(?:`[^`]+`|[^*])+\*\*)/g;
   const parts = label.split(tokenRe);
   if (parts.length === 1) return label;
   return parts.map((part, idx) => {
@@ -90,7 +138,7 @@ function renderLabelTokens(label: string, keyPrefix: string): ReactNode {
     if (part.startsWith('**') && part.endsWith('**') && part.length >= 4) {
       return (
         <strong key={`${keyPrefix}-b-${idx}`} className="font-semibold">
-          {part.slice(2, -2)}
+          {renderLabelTokens(part.slice(2, -2), `${keyPrefix}-b-${idx}`)}
         </strong>
       );
     }
@@ -100,24 +148,32 @@ function renderLabelTokens(label: string, keyPrefix: string): ReactNode {
 
 /**
  * Parses a single FAQ paragraph into safe React nodes supporting:
- * - `[label](url)` Markdown links (internal & external)
+ * - `[label](url)` Markdown links (internal & external, including balanced parens in URLs)
  * - `` `inline code` `` spans
- * - `**bold**` spans
+ * - `**bold**` spans (including nested links or inline code)
  * - Optional `(Author, Year)` academic citation tokens
- * - Bare `https://...` URLs and `team@frame.dev` email addresses
+ * - Bare `https://...` URLs (stopping before CJK punctuation and trailing sentence punctuation)
+ * - `team@frame.dev` email addresses
  */
 export function renderFaqInline(
   paragraph: string,
   citationUrls?: Readonly<Record<string, string>>,
   keyPrefix = 'faq',
+  locale?: string,
 ): ReactNode[] {
   const citationAlternation =
     citationUrls && Object.keys(citationUrls).length > 0
       ? `|${Object.keys(citationUrls).map(escapeRegExp).join('|')}`
       : '';
 
+  const mdLinkPattern = '\\[((?:`[^`]*`|[^\\]])+)\\]\\(((?:[^()\\s]|\\([^()\\s]*\\))+)\\)';
+  const codePattern = '`([^`]+)`';
+  const boldPattern = `\\*\\*((?:${codePattern}|${mdLinkPattern}|[^*])+)\\*\\*`;
+  const bareUrlPattern = 'https?:\\/\\/[^\\s"\'<>\\u3000-\\u303f\\uff00-\\uffef]+';
+  const emailPattern = '\\b[a-zA-Z0-9._%+-]+@frame\\.dev\\b';
+
   const masterRe = new RegExp(
-    `(\\[[^\\]]+\\]\\([^)]+\\)|\`[^\`]+\`|\\*\\*[^*]+\\*\\*${citationAlternation}|https?:\\/\\/[^\\s),;]+?(?=[).,;:!?]?(?:\\s|$))|\\b[a-zA-Z0-9._%+-]+@frame\\.dev\\b)`,
+    `(${mdLinkPattern}|${codePattern}|${boldPattern}${citationAlternation}|${bareUrlPattern}|${emailPattern})`,
     'g',
   );
 
@@ -134,31 +190,34 @@ export function renderFaqInline(
     const key = `${keyPrefix}-${tokenIdx++}`;
 
     if (citationUrls && Object.prototype.hasOwnProperty.call(citationUrls, raw)) {
-      out.push(renderLinkNode(key, citationUrls[raw]!, raw, true));
-    } else if (raw.startsWith('[') && raw.includes('](') && raw.endsWith(')')) {
-      const splitAt = raw.indexOf('](');
-      const label = raw.slice(1, splitAt);
-      const href = raw.slice(splitAt + 2, -1).trim();
-      out.push(renderLinkNode(key, href, renderLabelTokens(label, key)));
-    } else if (raw.startsWith('`') && raw.endsWith('`') && raw.length >= 2) {
+      out.push(renderLinkNode(key, citationUrls[raw]!, locale, raw, true));
+    } else if (match[2] !== undefined && match[3] !== undefined) {
+      const label = match[2];
+      const href = match[3].trim();
+      out.push(renderLinkNode(key, href, locale, renderLabelTokens(label, key)));
+    } else if (match[4] !== undefined) {
       out.push(
         <code
           key={key}
           className="rounded border border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] px-1.5 py-0.5 font-mono text-[0.92em] text-[var(--color-text-primary)]"
         >
-          {raw.slice(1, -1)}
+          {match[4]}
         </code>,
       );
-    } else if (raw.startsWith('**') && raw.endsWith('**') && raw.length >= 4) {
+    } else if (match[5] !== undefined) {
       out.push(
         <strong key={key} className="font-semibold text-[var(--color-text-primary)]">
-          {raw.slice(2, -2)}
+          {renderFaqInline(match[5], citationUrls, `${key}-b`, locale)}
         </strong>,
       );
     } else if (/^https?:\/\//i.test(raw)) {
-      out.push(renderLinkNode(key, raw, raw));
+      const { url, trailing } = splitBareUrlTrailingPunct(raw);
+      out.push(renderLinkNode(key, url, locale, url));
+      if (trailing) {
+        out.push(trailing);
+      }
     } else if (raw.endsWith('@frame.dev')) {
-      out.push(renderLinkNode(key, `mailto:${raw}`, raw));
+      out.push(renderLinkNode(key, `mailto:${raw}`, locale, raw));
     } else {
       out.push(raw);
     }
@@ -175,6 +234,7 @@ export function renderFaqInline(
 
 export function FaqMarkdown({
   text,
+  locale,
   citationUrls,
   className = 'm-0 text-[16px] leading-[1.65] text-[var(--color-text-secondary)]',
 }: FaqMarkdownProps) {
@@ -184,14 +244,14 @@ export function FaqMarkdown({
     .filter(Boolean);
 
   if (paragraphs.length <= 1) {
-    return <p className={className}>{renderFaqInline(text, citationUrls, 'p0')}</p>;
+    return <p className={className}>{renderFaqInline(text, citationUrls, 'p0', locale)}</p>;
   }
 
   return (
     <>
       {paragraphs.map((para, idx) => (
         <p key={idx} className={className}>
-          {renderFaqInline(para, citationUrls, `p${idx}`)}
+          {renderFaqInline(para, citationUrls, `p${idx}`, locale)}
         </p>
       ))}
     </>

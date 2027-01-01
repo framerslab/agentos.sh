@@ -513,7 +513,7 @@
       },
       "whatIsParacosm": {
         "question": "Paracosm 是什么?",
-        "answer": "[Paracosm](https://paracosm.agentos.sh) 是构建在 AgentOS 之上的结构化世界模型仿真引擎。它在确定性内核上以同一种子把一个场景运行为多条时间线,并在时间线之间只改变一件事:某位领导者的 HEXACO 人格,或过去某个回合的事件。在每条时间线中,AI 事件导演根据目前为止发生的事情编写未预设的危机,AgentOS 智能体做出决策,并在运行时锻造新的 JavaScript 工具,每次运行都会产生可以分叉与回放的反事实产物。三种模式共享一套 schema:回合循环式组织、政策与世界仿真 (Mars Genesis 是典型示例)、批量轨迹数字孪生,以及批量点蒙特卡洛预测。Apache 2.0 开源,`npm install paracosm`。在线 Demo: [paracosm.agentos.sh/sim](https://paracosm.agentos.sh/sim)。源码: [`framerslab/paracosm`](https://github.com/framerslab/paracosm)。长文发布博客 (我们为什么构建它、wilds.ai 金库故事、引擎参考): [/blog/paracosm-launch](/blog/paracosm-launch)。"
+        "answer": "[Paracosm](https://paracosm.agentos.sh) 是构建在 AgentOS 之上的结构化世界模型仿真引擎。它在确定性内核上以同一种子把一个场景运行为多条时间线,并在时间线之间只改变一件事:某位领导者的 HEXACO 人格,或过去某个回合的事件。在每条时间线中,AI 事件导演根据目前为止发生的事情编写未预设的危机,AgentOS 智能体做出决策,并在运行时锻造新的 JavaScript 工具,每次运行都会产生可以分叉与回放的反事实产物。三种模式共享一套 schema:回合循环式组织、政策与世界仿真 (Mars Genesis 是典型示例)、批量轨迹数字孪生,以及批量点蒙特卡洛预测。Apache 2.0 开源,`npm install paracosm`。在线 Demo: [paracosm.agentos.sh/sim](https://paracosm.agentos.sh/sim)。源码: [`framerslab/paracosm`](https://github.com/framerslab/paracosm)。长文发布博客 (我们为什么构建它、wilds.ai 金库故事、引擎参考): [/blog/paracosm-launch/](/blog/paracosm-launch/)。"
       },
       "whatIsWildsAi": {
         "question": "Wilds.ai 是什么?",
@@ -2298,13 +2298,15 @@
     "stackLangchainBadge": "LangChain vectorStore.similaritySearch()",
     "stackLangchainDisputedTakeaway": "checked.allowMemoryWrite 为 false，跳过 chatHistory.addMessages()，有争议的 1,000 req/min 说法不会写入 LangChain 历史或向量记忆。",
     "stackLangchainOrdinaryTakeaway": "普通对话回合在本地以不到 0.1 ms、$0 跳过 verifier.invoke()，并正常写入两条 LangChain 消息。",
-    "stackAnthropicIntro": "将 @anthropic-ai/sdk 的 Messages 客户端（或 { provider: 'anthropic', model: 'claude-haiku-4-5' }）接入 Claude Sonnet / Opus 回复流程，或运行 npx guards-md init --hooks 配置 Claude Code CLI 与 Claude Agent SDK 钩子。",
+    "stackAnthropicIntro": "将 @anthropic-ai/sdk 的 Messages 客户端（或 provider: 'anthropic' 与 model: 'claude-haiku-5-5'）接入 Claude Sonnet / Opus 回复流程，或运行 npx guards-md init --hooks 配置 Claude Code CLI 与 Claude Agent SDK 钩子。",
     "stackAnthropicNote": "如需为 Claude Code CLI 和 @anthropic-ai/claude-agent-sdk 启用仓库钩子（PreToolUse、UserPromptSubmit 以及 GUARDS.md 文件与 Shell 规则），请运行 npx guards-md init --hooks。",
     "stackAnthropicBadge": "Anthropic SDK + 账户笔记存储",
     "stackAnthropicDisputedTakeaway": "Claude Haiku 4.5 与 Sonnet 草稿生成并行识别冲突；checked.allowMemoryWrite 为 false，因此 saveAccountNotes() 不会把 1,000 req/min 存入持久笔记。",
     "stackAnthropicOrdinaryTakeaway": "未匹配到过往约定措辞（< 0.1 ms，$0）：无需调用 Haiku，Claude Sonnet 直接回复，saveAccountNotes() 正常保存 checked.memory.messages。",
+    "stackModelConfigSummary": "配置任意核查模型（Anthropic、OpenAI、Gemini、本地 Ollama 或自定义 SDK）",
+    "stackModelConfigLead": "4 库对比基准固定 gpt-4o-mini 只是为了让 Mastra、ElizaOS、Mem0 与 AgentOS 共享同一个低成本基线模型。在 gmi() 与 souledAgent() 中，核查会自动继承智能体的 provider 与 model（也可通过 premiseGuard.llm 覆盖）；独立 createPremiseGuard() 支持 15 个内置提供商或自定义 llm 回调。",
     "faq9Q": "前提核查由哪个模型运行？为什么基准测试表里使用了 gpt-4o-mini？",
-    "faq9A": "`gpt-4o-mini` 既不是硬编码也不是必选项。我们在 [`cross-library-premise-guard.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/cross-library-premise-guard.json) 中为 AgentOS、Mastra、ElizaOS、Mem0 与 Dense RAG 固定同一个低成本基线模型，是为了隔离护栏本身的效果；而在 [`frontier-message-depth-anti-gaslighting.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/frontier-message-depth-anti-gaslighting.json) 中则分别测试了 Claude Opus 5.6、GPT-6.3 Astra 与 Gemini 4 Carbon 在 10 到 200 条消息深度下的表现。在 `gmi()` 与 `souledAgent()` 上，前提核查会自动继承会话自身的 `provider`、`model`、`apiKey` 与 `baseUrl`，也可以通过 `premiseGuard: { llm: { provider, model } }` 指定 `claude-haiku-4-5`、`gemini-2.5-flash`、`gpt-4.1-mini` 或本地 Ollama `qwen2.5:7b` 等快速核查模型。独立使用 `createPremiseGuard()` 时，可传入 15 个 AgentOS 提供商中的任意 `{ provider, model }`，或传入 `{ llm: ({ system, prompt, signal }) => ... }` 直接复用外部 SDK 客户端。详见 [Choosing and Configuring the Verifier Model](https://docs.agentos.sh/features/premise-contradiction-guardrail#choosing-and-configuring-the-verifier-model)。"
+    "faq9A": "`gpt-4o-mini` 既不是硬编码也不是必选项。我们在 [`cross-library-premise-guard.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/cross-library-premise-guard.json) 中为 AgentOS、Mastra、ElizaOS、Mem0 与 Dense RAG 固定同一个低成本基线模型，是为了隔离护栏本身的效果；而在 [`frontier-message-depth-anti-gaslighting.json`](https://github.com/framerslab/agentos-bench/blob/master/results/2026-12/frontier-message-depth-anti-gaslighting.json) 中则分别测试了 Claude Opus 5.6、GPT-6.3 Astra 与 Gemini 4 Carbon 在 10 到 200 条消息深度下的表现。在 `gmi()` 与 `souledAgent()` 上，前提核查会自动继承会话自身的 `provider`、`model`、`apiKey` 与 `baseUrl`，也可以通过 `premiseGuard.llm`（设置 `provider` 与 `model`）指定 `claude-haiku-5-5`、`gemini-2.5-flash`、`gpt-4.1-mini` 或本地 Ollama `qwen2.5:7b` 等快速核查模型。独立使用 `createPremiseGuard()` 时，可传入 15 个 AgentOS 提供商中的任意 `provider` 与 `model`，或传入 `llm` 回调函数（接收 `system`、`prompt`、`signal`）直接复用外部 SDK 客户端。详见 [Choosing and Configuring the Verifier Model](https://docs.agentos.sh/features/premise-contradiction-guardrail#choosing-and-configuring-the-verifier-model)。"
   },
   "guardsPage": {
     "metaTitle": "GUARDS.md: 开放 AI 智能体规则文件格式",

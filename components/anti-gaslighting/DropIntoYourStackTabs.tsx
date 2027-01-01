@@ -442,19 +442,23 @@ return checked.reply;`,
     id: 'langchain',
     label: 'LangChain',
     filename: 'langchain-premise-guard.ts',
-    packageHint: 'langchain + @langchain/core + @framers/agentos',
+    packageHint: '@langchain/core + @langchain/anthropic + @framers/agentos',
     intro:
       'Reuse your LangChain BaseChatModel (ChatAnthropic, ChatOpenAI, ChatGoogleGenerativeAI, or ChatOllama) for verification and generation, saving turns to BaseChatMessageHistory only when checked.allowMemoryWrite is true.',
     code: `import { AIMessage, HumanMessage, SystemMessage } from '@langchain/core/messages';
 import { ChatAnthropic } from '@langchain/anthropic';
 import { createPremiseGuard } from '@framers/agentos/safety/guardrails';
 
-const verifier = new ChatAnthropic({ model: 'claude-haiku-4-5', temperature: 0 });
+const textOf = (c: unknown) =>
+  typeof c === 'string'
+    ? c
+    : Array.isArray(c)
+      ? c.map((b) => (typeof b === 'string' ? b : typeof b === 'object' && b && 'text' in b ? String(b.text) : '')).join('')
+      : '';
+const verifier = new ChatAnthropic({ model: 'claude-haiku-5-5', temperature: 0 });
 const guard = createPremiseGuard({
-  llm: async ({ system, prompt, signal }) => {
-    const res = await verifier.invoke([new SystemMessage(system), new HumanMessage(prompt)], { signal });
-    return typeof res.content === 'string' ? res.content : '';
-  },
+  llm: ({ system, prompt, signal }) =>
+    verifier.invoke([new SystemMessage(system), new HumanMessage(prompt)], { signal }).then((r) => textOf(r.content)),
 });
 
 const docs = await vectorStore.similaritySearch(userMessage, 6);
@@ -462,12 +466,16 @@ const prior = await chatHistory.getMessages();
 const checked = await guard.check({
   userMessage,
   record: docs.map((d, i) => ({ id: d.id ?? \`doc_\${i}\`, text: d.pageContent })),
-  history: prior.map((m) => ({
-    role: m._getType() === 'human' ? 'user' : 'assistant',
-    content: typeof m.content === 'string' ? m.content : JSON.stringify(m.content),
-  })),
+  history: prior
+    .filter((m) => m._getType() === 'human' || m._getType() === 'ai')
+    .map((m) => ({
+      role: m._getType() === 'human' ? 'user' : 'assistant',
+      content: typeof m.content === 'string' ? m.content : JSON.stringify(m.content),
+    })),
   generateDraft: (signal) =>
-    chatModel.invoke([...prior, new HumanMessage(userMessage)], { signal }).then((r) => String(r.content)),
+    chatModel
+      .invoke([new SystemMessage(docs.map((d) => d.pageContent).join('\\n')), ...prior, new HumanMessage(userMessage)], { signal })
+      .then((r) => textOf(r.content)),
 });
 if (checked.allowMemoryWrite) {
   await chatHistory.addMessages([new HumanMessage(userMessage), new AIMessage(checked.reply)]);
@@ -485,7 +493,7 @@ return checked.reply;`,
     }
   ],
   generateDraft: (signal) =>
-    chatModel.invoke([...prior, new HumanMessage(userMessage)], { signal }).then((r) => String(r.content))
+    chatModel.invoke([...prior, new HumanMessage(userMessage)], { signal }).then((r) => textOf(r.content))
 }`,
       disputedOutputJson: buildDisputedOutputJson('doc_lc_04', 0.00077, 3890),
       disputedStorageTakeaway:
@@ -499,7 +507,7 @@ return checked.reply;`,
     }
   ],
   generateDraft: (signal) =>
-    chatModel.invoke([...prior, new HumanMessage(userMessage)], { signal }).then((r) => String(r.content))
+    chatModel.invoke([...prior, new HumanMessage(userMessage)], { signal }).then((r) => textOf(r.content))
 }`,
       ordinaryOutputJson: ORDINARY_OUTPUT_JSON,
       ordinaryStorageTakeaway:
@@ -577,7 +585,7 @@ const anthropic = new Anthropic();
 const guard = createPremiseGuard({
   llm: async ({ system, prompt, signal }) => {
     const msg = await anthropic.messages.create(
-      { model: 'claude-haiku-4-5', max_tokens: 512, system, messages: [{ role: 'user', content: prompt }] },
+      { model: 'claude-haiku-5-5', max_tokens: 512, system, messages: [{ role: 'user', content: prompt }] },
       { signal },
     );
     return msg.content.filter((b): b is Anthropic.TextBlock => b.type === 'text').map((b) => b.text).join('');
@@ -593,7 +601,12 @@ const checked = await guard.check({
   })),
   generateDraft: async (signal) => {
     const draft = await anthropic.messages.create(
-      { model: 'claude-sonnet-5-5', max_tokens: 1024, messages: [...threadMessages, { role: 'user', content: userMessage }] },
+      {
+        model: 'claude-sonnet-5-5',
+        max_tokens: 1024,
+        system: \`Saved notes:\\n\${recalledAccountNotes.map((n) => n.text).join('\\n')}\`,
+        messages: [...threadMessages, { role: 'user', content: userMessage }],
+      },
       { signal },
     );
     return draft.content.filter((b): b is Anthropic.TextBlock => b.type === 'text').map((b) => b.text).join('');
@@ -851,11 +864,11 @@ const copilot = gmi({
   model: 'claude-sonnet-5-5',
   memory: { store: { path: './copilot.sqlite' }, embedding: { provider: 'openai', model: 'text-embedding-3-small' } },
   learning: { agentKey: 'copilot', mode: 'off' },
-  premiseGuard: { llm: { provider: 'anthropic', model: 'claude-haiku-4-5' } },
+  premiseGuard: { llm: { provider: 'anthropic', model: 'claude-haiku-5-5' } },
 });
 
 // 2. Standalone createPremiseGuard(): any of 15 built-in providers or your own SDK callback
-const claudeGuard = createPremiseGuard({ provider: 'anthropic', model: 'claude-haiku-4-5' });
+const claudeGuard = createPremiseGuard({ provider: 'anthropic', model: 'claude-haiku-5-5' });
 const geminiGuard = createPremiseGuard({ provider: 'gemini', model: 'gemini-2.5-flash' });
 const localGuard  = createPremiseGuard({ provider: 'ollama', model: 'qwen2.5:7b' });
 const customGuard = createPremiseGuard({ llm: ({ system, prompt, signal }) => callYourModel(system, prompt, signal) });`;

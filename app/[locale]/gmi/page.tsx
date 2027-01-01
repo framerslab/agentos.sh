@@ -420,7 +420,7 @@ export default async function GmiPage({ params: { locale } }: Props) {
     <div className="min-h-screen overflow-x-clip bg-[var(--color-background-primary)] pt-[52px] min-[600px]:pt-14 text-[var(--color-text-primary)]">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
 
       {/* First screen: top-aligned split hero + dedicated 7-Layer GMI Turn Loop Inspector */}
@@ -813,7 +813,7 @@ export default async function GmiPage({ params: { locale } }: Props) {
                 <FaqMarkdown
                   text={item.a}
                   locale={locale}
-                  className="m-0 mt-2 max-w-3xl pb-1 text-[16px] leading-[1.6] text-[var(--color-text-secondary)] space-y-2"
+                  className="m-0 mt-2 max-w-3xl pb-1 text-[16px] leading-[1.6] text-[var(--color-text-secondary)]"
                 />
               </details>
             ))}
