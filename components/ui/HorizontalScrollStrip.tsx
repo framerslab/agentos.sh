@@ -49,8 +49,10 @@ export function HorizontalScrollStrip({
     setHydrated(true);
 
     const onScroll = () => updateScrollState();
+    const detailsEl = el.closest('details');
     el.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', updateScrollState);
+    window.addEventListener('resize', onScroll);
+    detailsEl?.addEventListener('toggle', onScroll);
 
     let observer: ResizeObserver | null = null;
     if (typeof ResizeObserver !== 'undefined') {
@@ -63,7 +65,8 @@ export function HorizontalScrollStrip({
 
     return () => {
       el.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', updateScrollState);
+      window.removeEventListener('resize', onScroll);
+      detailsEl?.removeEventListener('toggle', onScroll);
       observer?.disconnect();
     };
   }, [updateScrollState]);
