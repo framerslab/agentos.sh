@@ -230,7 +230,6 @@
     }
   },
   "footer": {
-    "backedBy": "Frame est membre du <deepgramLink>Deepgram Startup Program</deepgramLink> et du <nvidiaLink>NVIDIA Inception Program</nvidiaLink>",
     "tagline": "Runtime TypeScript pour agents IA adaptatifs par Frame.dev",
     "resources": "Ressources",
     "docsGuides": "Docs (Guides)",
@@ -1310,7 +1309,10 @@
     "lmeUnmatchedMid": ", Supermemory (94.0%), Mastra OM (93.6% par question / 94.87% moyenne sur 6 catégories avec gpt-5-mini) et",
     "lmeUnmatchedTail": ". Voir le tableau complet multi-modèles sur",
     "lmeAblationsHeading": "Ablations lecteur et reranker AgentOS (bibliothèque unique, N = 500)",
-    "lmeAblationsBadge": "Aucun routage par catégorie · séparé du classement gpt-4o"
+    "lmeAblationsBadge": "Aucun routage par catégorie · séparé du classement gpt-4o",
+    "hybridRecallHeading": "Qu’est-ce que Hybrid Recall (Architecture, valeurs par défaut et configuration)",
+    "hybridRecallArchitecture": "Hybrid Recall exécute 3 branches parallèles de recherche à partir d’un seul embedding de requête (0 $ d’appels externes) : (1) Recherche vectorielle sémantique dense (similarité cosinus + priorité cognitive à 6 signaux), (2) Recherche lexicale par mots exacts (SQLite FTS5 / PostgreSQL tsvector BM25 / index lexical en processus + réserve de mots exacts pour les questions de mémoire) et (3) Traces récentes (plus GraphRAG de couche 2 en option). Les branches sont fusionnées par Reciprocal Rank Fusion (RRF), réordonnées en option localement via le pool de workers ONNX MiniLM-L6 à 0 $ (0.7 * score fusionné normalisé + 0.3 * cross-encoder) et étendues aux ±1 tours voisins dans un budget de 6 400 tokens (20 % maximum du contexte).",
+    "hybridRecallDefaults": "Valeur par défaut vs activation explicite : gmi() avec memory: true ou cognition: 'full' utilise par défaut retrieval: 'dense' (avec rerank: 'none' et neighborExpansion: undefined). Passez retrieval: 'hybrid' et neighborExpansion dans memory.recall — ainsi que le reclassement local MiniLM-L6 ONNX en option — pour exécuter exactement le pipeline Hybrid Recall mesuré ici :"
   },
   "paracosmBanner": {
     "ariaVisit": "Paracosm : visiter paracosm.agentos.sh",
@@ -1956,7 +1958,10 @@
     "lme500RowLocalOnnxLatency": "4.80s moy. avec ingestion (4,801 ms)",
     "lme500RowLocalOnnxNote": "Lecteur unique sur les 500 questions sans clé Cohere (ingestion groupée de 50 sessions + voisins ±1 + pool local MiniLM-L6 ONNX ; 85,2 % au second audit gpt-6.2-sol, kappa = 0.904)",
     "compMiniFootnote": "*Le temps (22.0s/cas, 3.3× plus rapide que Mastra) et le coût ($0.0125/cas, 40% inférieur à Mastra) d’AgentOS Hybrid sur gpt-4o-mini ont été mesurés sur l’expérience de 30 cas incluant ces 20 historiques inédits, où AgentOS Hybrid égale le plafond Oracle à 28/30 (93.3%).",
-    "compAblationHeading": "Ablations lecteur et récupération AgentOS + référence plein contexte (gpt-6.2-sol, bibliothèque unique, mêmes 20 historiques)"
+    "compAblationHeading": "Ablations lecteur et récupération AgentOS + référence plein contexte (gpt-6.2-sol, bibliothèque unique, mêmes 20 historiques)",
+    "hybridRecallHeading": "Qu’est-ce que Hybrid Recall (Architecture, valeurs par défaut et configuration)",
+    "hybridRecallArchitecture": "Hybrid Recall exécute 3 branches parallèles de recherche à partir d’un seul embedding de requête (0 $ d’appels externes) : (1) Recherche vectorielle sémantique dense (similarité cosinus + priorité cognitive à 6 signaux), (2) Recherche lexicale par mots exacts (SQLite FTS5 / PostgreSQL tsvector BM25 / index lexical en processus + réserve de mots exacts pour les questions de mémoire) et (3) Traces récentes (plus GraphRAG de couche 2 en option). Les branches sont fusionnées par Reciprocal Rank Fusion (RRF), réordonnées en option localement via le pool de workers ONNX MiniLM-L6 à 0 $ (0.7 * score fusionné normalisé + 0.3 * cross-encoder) et étendues aux ±1 tours voisins dans un budget de 6 400 tokens (20 % maximum du contexte).",
+    "hybridRecallDefaults": "Valeur par défaut vs activation explicite : gmi() avec memory: true ou cognition: 'full' utilise par défaut retrieval: 'dense' (avec rerank: 'none' et neighborExpansion: undefined). Passez retrieval: 'hybrid' et neighborExpansion dans memory.recall — ainsi que le reclassement local MiniLM-L6 ONNX en option — pour exécuter exactement le pipeline Hybrid Recall mesuré ici :"
   },
   "antiGaslightingPage": {
     "metaTitle": "Garde-fou Anti-Gaslighting pour la Mémoire d’Agents IA | AgentOS",

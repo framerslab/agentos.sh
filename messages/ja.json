@@ -230,7 +230,6 @@
     }
   },
   "footer": {
-    "backedBy": "Frame は <deepgramLink>Deepgram Startup Program</deepgramLink> および <nvidiaLink>NVIDIA Inception Program</nvidiaLink> のメンバーです",
     "tagline": "Frame.devによる適応型AIエージェントのためのTypeScriptランタイム",
     "resources": "リソース",
     "docsGuides": "ドキュメント（ガイド）",
@@ -1310,7 +1309,10 @@
     "lmeUnmatchedMid": "、Supermemory（94.0%）、Mastra OM（93.6% 設問単位 / 94.87% 6カテゴリ平均、gpt-5-mini）、および",
     "lmeUnmatchedTail": " があります。マルチモデル一覧は次を参照：",
     "lmeAblationsHeading": "AgentOS リーダーモデル・リランカー別アブレーション（単一ライブラリ、N = 500）",
-    "lmeAblationsBadge": "カテゴリ別ルーティングなし・gpt-4o 横断比較とは分離"
+    "lmeAblationsBadge": "カテゴリ別ルーティングなし・gpt-4o 横断比較とは分離",
+    "hybridRecallHeading": "Hybrid Recall とは（アーキテクチャ・既定値・設定方法）",
+    "hybridRecallArchitecture": "Hybrid Recall は 1 回のクエリ埋め込み（外部ベンダー API 呼び出し $0）から 3 つの並列検索経路を実行します。(1) 密ベクトル意味検索（コサイン類似度＋6 信号認知優先度）、(2) 厳密語彙検索（SQLite FTS5 / PostgreSQL tsvector BM25 / プロセス内語彙インデックス＋記憶質問用の厳密一致枠）、(3) 直近履歴経路（および任意の Layer-2 GraphRAG）を Reciprocal Rank Fusion（RRF）で統合し、任意のプロセス内 $0 ローカル MiniLM-L6 ONNX クロスエンコーダ・ワーカープール（0.7 * 正規化 RRF + 0.3 * クロスエンコーダ）で再順位付けした上で、±1 隣接ターン展開を適用して 6,400 トークン（コンテキストの最大 20%）予算内に組み立てます。",
+    "hybridRecallDefaults": "既定値と明示的な有効化: memory: true または cognition: 'full' を指定した gmi() の既定値は retrieval: 'dense'（rerank: 'none'、neighborExpansion: undefined）です。ここで計測された Hybrid Recall パイプラインを実行するには、memory.recall に retrieval: 'hybrid' と neighborExpansion（および任意のローカル MiniLM-L6 ONNX 再ランキング）を指定してください:"
   },
   "paracosmBanner": {
     "ariaVisit": "Paracosm: paracosm.agentos.sh を開く",
@@ -1956,7 +1958,10 @@
     "lme500RowLocalOnnxLatency": "取り込み込み平均 4.80s (4,801 ms)",
     "lme500RowLocalOnnxNote": "Cohere キー不要で全500問を単一リーダー評価（50セッション一括取り込み + ±1隣接展開 + ローカル MiniLM-L6 ONNX プール。gpt-6.2-sol 副監査で 85.2%、kappa = 0.904）",
     "compMiniFootnote": "*gpt-4o-mini 上の AgentOS Hybrid の処理時間（22.0秒/件、Mastra 比 3.3× 高速）とコスト（$0.0125/件、Mastra 比 40% 低減）は、これら未見 20 履歴を含む 30 件の gpt-4o-mini 実験（28/30 = 93.3% で Oracle 上限と同率）で計測された値です。",
-    "compAblationHeading": "AgentOS リーダー・検索構成アブレーション＋フルコンテキスト参照値（gpt-6.2-sol、単一ライブラリ、同一未見 20 履歴）"
+    "compAblationHeading": "AgentOS リーダー・検索構成アブレーション＋フルコンテキスト参照値（gpt-6.2-sol、単一ライブラリ、同一未見 20 履歴）",
+    "hybridRecallHeading": "Hybrid Recall とは（アーキテクチャ・既定値・設定方法）",
+    "hybridRecallArchitecture": "Hybrid Recall は 1 回のクエリ埋め込み（外部ベンダー API 呼び出し $0）から 3 つの並列検索経路を実行します。(1) 密ベクトル意味検索（コサイン類似度＋6 信号認知優先度）、(2) 厳密語彙検索（SQLite FTS5 / PostgreSQL tsvector BM25 / プロセス内語彙インデックス＋記憶質問用の厳密一致枠）、(3) 直近履歴経路（および任意の Layer-2 GraphRAG）を Reciprocal Rank Fusion（RRF）で統合し、任意のプロセス内 $0 ローカル MiniLM-L6 ONNX クロスエンコーダ・ワーカープール（0.7 * 正規化 RRF + 0.3 * クロスエンコーダ）で再順位付けした上で、±1 隣接ターン展開を適用して 6,400 トークン（コンテキストの最大 20%）予算内に組み立てます。",
+    "hybridRecallDefaults": "既定値と明示的な有効化: memory: true または cognition: 'full' を指定した gmi() の既定値は retrieval: 'dense'（rerank: 'none'、neighborExpansion: undefined）です。ここで計測された Hybrid Recall パイプラインを実行するには、memory.recall に retrieval: 'hybrid' と neighborExpansion（および任意のローカル MiniLM-L6 ONNX 再ランキング）を指定してください:"
   },
   "antiGaslightingPage": {
     "metaTitle": "AIエージェント記憶向けアンチ・ガスライティング ガードレール | AgentOS",
