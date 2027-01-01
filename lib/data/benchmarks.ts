@@ -25,6 +25,11 @@ export const BENCHMARK_RECEIPTS = {
   locomoVendorHead2Head: `${AGENTOS_BENCH_DEC_2026_BASE}/locomo-vendor-head2head.json`,
   selectivity64: `${AGENTOS_BENCH_DEC_2026_BASE}/false-premise-selectivity-64.json`,
   denseRagVsGuardedGmi: `${AGENTOS_BENCH_DEC_2026_BASE}/dense-rag-vs-guarded-gmi.json`,
+  gmiVsAgentEval: `${AGENTOS_BENCH_DEC_2026_BASE}/gmi-vs-agent-eval.json`,
+  gmiVsAgentRunner:
+    'https://github.com/framerslab/agentos-bench/blob/master/vendors/run-gmi-vs-agent-eval.mjs',
+  longmemevalSUnseenOptionB: `${AGENTOS_BENCH_DEC_2026_BASE}/longmemeval-s-unseen-option-b.json`,
+  longmemevalSN500OptionB: `${AGENTOS_BENCH_DEC_2026_BASE}/longmemeval-s-n500-option-b.json`,
   streamingRedaction: `${AGENTOS_BENCH_DEC_2026_BASE}/streaming-pii-secret-redaction.json`,
   leaderboard: AGENTOS_BENCH_LEADERBOARD_URL,
   guardrailSource:
@@ -156,6 +161,8 @@ export const CANONICAL_BENCHMARK_FIGURES = {
     agentosAstraSecondJudgePct: 82.6,
     agentosSolRerankedPct: 86.4,
     agentosSolRerankedCorrect: 432,
+    agentosSolLocalOnnxPct: 85.6,
+    agentosSolLocalOnnxCorrect: 428,
     agentosSolUnrerankedPct: 84.4,
     agentosSolUnrerankedCorrect: 422,
     agentosGpt4oPct: 84.2,
@@ -191,6 +198,19 @@ export const CANONICAL_BENCHMARK_FIGURES = {
     totalQuestions: 100,
     answerModel: 'gpt-4o-2024-08-06',
     readerPromptVersion: 'v13',
+    agentos: {
+      library: 'AgentOS',
+      messageKey: 'locomoRowAgentos',
+      version: '0.27.7',
+      correct: 68,
+      wilsonCi: '[58.3%, 76.3%]',
+      loadSeconds: 21.7,
+      meanLoadSeconds: 2.2,
+      medianQueryMs: 1843,
+      costPerQuestionUsd: 0.0055,
+      costPerCorrectUsd: 0.0081,
+      meanDeliveredTokens: 1506.9,
+    },
     mastra: {
       library: 'Mastra',
       messageKey: 'locomoRowMastra',
@@ -203,20 +223,7 @@ export const CANONICAL_BENCHMARK_FIGURES = {
       costPerQuestionUsd: 0.0056,
       costPerCorrectUsd: 0.0083,
       meanDeliveredTokens: 1665.8,
-      exactMcNemarP: 0.226563,
-    },
-    agentos: {
-      library: 'AgentOS',
-      messageKey: 'locomoRowAgentos',
-      version: '0.27.1',
-      correct: 63,
-      wilsonCi: '[53.2%, 71.8%]',
-      loadSeconds: 29.2,
-      meanLoadSeconds: 2.9,
-      medianQueryMs: 2704,
-      costPerQuestionUsd: 0.0053,
-      costPerCorrectUsd: 0.0084,
-      meanDeliveredTokens: 1434.7,
+      exactMcNemarP: 1,
     },
     elizaos: {
       library: 'ElizaOS',
@@ -230,7 +237,7 @@ export const CANONICAL_BENCHMARK_FIGURES = {
       costPerQuestionUsd: 0.0040,
       costPerCorrectUsd: 0.0065,
       meanDeliveredTokens: 931.3,
-      exactMcNemarP: 1,
+      exactMcNemarP: 0.179565,
     },
     agentmemoryRohitg00: {
       library: 'agentmemory (rohitg00)',
@@ -244,7 +251,7 @@ export const CANONICAL_BENCHMARK_FIGURES = {
       costPerQuestionUsd: 0.0041,
       costPerCorrectUsd: 0.0068,
       meanDeliveredTokens: 931.5,
-      exactMcNemarP: 0.607239,
+      exactMcNemarP: 0.115318,
     },
     mem0: {
       library: 'Mem0',
@@ -258,7 +265,7 @@ export const CANONICAL_BENCHMARK_FIGURES = {
       costPerQuestionUsd: 0.0064,
       costPerCorrectUsd: 0.0144,
       meanDeliveredTokens: 462.6,
-      exactMcNemarP: 0.000546,
+      exactMcNemarP: 0.000039,
     },
     wrongAnswersAccepted: { strict: 1, lenient: 0, total: 50 },
     receiptUrl: BENCHMARK_RECEIPTS.locomoVendorHead2Head,
@@ -436,6 +443,17 @@ export const PUBLISHED_LONGMEMEVAL_S_SCORES: ReadonlyArray<PublishedLongMemEvalS
     selfReportedByVendor: true,
   },
   {
+    id: 'agentos-sol-local-onnx',
+    system: 'AgentOS Cognitive Memory Hybrid + $0 local MiniLM-L6 ONNX (428/500)',
+    accuracyPct: 85.6,
+    accuracyLabel: '85.6%',
+    answerModel: 'gpt-6.2-sol',
+    setupNote: 'Single reader on all 500 questions with zero Cohere key (3.51 s p50 incl. ingest, $0.0140/question)',
+    sourceLabel: 'longmemeval-s-n500-option-b.json',
+    sourceHref: BENCHMARK_RECEIPTS.longmemevalSN500OptionB,
+    isAgentos: true,
+  },
+  {
     id: 'mastra-om-4o',
     system: 'Mastra Observational Memory (gpt-4o)',
     accuracyPct: 84.8,
@@ -538,8 +556,8 @@ const locomo = CANONICAL_BENCHMARK_FIGURES.locomoTwoSpeaker;
 
 /** The matched 31 December run, in strict score order for the table and both chart axes. */
 export const LOCOMO_VENDOR_ROWS = [
-  locomo.mastra,
   locomo.agentos,
+  locomo.mastra,
   locomo.elizaos,
   locomo.agentmemoryRohitg00,
   locomo.mem0,
@@ -623,11 +641,11 @@ export const COMPARISON_CHART_ROWS: ReadonlyArray<ComparisonChartRowSpec> = [
     id: 'two-speaker-locomo',
     number: 3,
     question: 'Can it follow a long chat between two people?',
-    leaderBadge: 'Top four scores within noise · AgentOS loads fastest',
+    leaderBadge: 'Tied at 68/100 · top four scores within noise · AgentOS loads fastest',
     leaderTone: 'neutral',
     directionNote: 'Right answers out of 100 and time to load 10 conversations.',
     footnote:
-      'AgentOS averaged 2.9 s per conversation. It ran its local reranker on every question, so its median answer time was 2,704 ms. The other systems took 1,212 to 1,468 ms.',
+      'AgentOS averaged 2.2 s per conversation (21.7 s across 10 chats vs. 518.0 s on Mastra). With its 2-worker pooled local ONNX reranker and ±1 exchange neighbor expansion, its median answer time was 1,843 ms against 1,212 to 1,468 ms for the un-reranked systems.',
     receiptLabel: 'locomo-vendor-head2head.json',
     receiptUrl: locomo.receiptUrl,
     kind: 'single-or-dual',
@@ -774,3 +792,378 @@ export const COMPARISON_CHART_ROWS: ReadonlyArray<ComparisonChartRowSpec> = [
 
 export const FULL_500_BETWEEN_ROWS_SENTENCE =
   "On the full 500-question LongMemEval-S test (50 sessions per question), AgentOS gets 87.8% right. Mastra (94.87%), Mem0's hosted platform (94.4%), Supermemory (94.0%) and rohitg00/agentmemory (92.6%) publish higher scores, each with its own setup, separate from the 500-session LongMemEval-M test in Row 2.";
+
+export type GmiVsAgentAxisId =
+  | 'paraphrase-neighbor'
+  | 'false-claim'
+  | 'session3-protection'
+  | 'frustration-recovery'
+  | 'latency-cost';
+
+export interface GmiVsAgentArmRow {
+  armId: 'gmi_full_adaptive' | 'gmi_light_cognitive' | 'plain_agent_dense_rag' | 'plain_agent_stateless';
+  label: string;
+  barPct: number;
+  valueLabel: string;
+  metaLabel: string;
+  isGmi: boolean;
+}
+
+export interface GmiVsAgentAxisSpec {
+  id: GmiVsAgentAxisId;
+  tabLabel: string;
+  matrixHeading: string;
+  metricColumnLabel: string;
+  metaColumnLabel: string;
+  takeaway: string;
+  judgeAndCiNote: string;
+  rows: ReadonlyArray<GmiVsAgentArmRow>;
+  scenarioIntro: string;
+  userPromptLabel: string;
+  userPromptText: string;
+  denseRagOutcomeLabel: string;
+  denseRagReplyText: string;
+  gmiFullOutcomeLabel: string;
+  gmiFullReplyText: string;
+}
+
+export interface GmiVsAgentEvalLayerRow {
+  layer: string;
+  usedBySuites: string;
+  whenToUse: string;
+}
+
+export const GMI_EVALUATION_LAYER_GUIDE: ReadonlyArray<GmiVsAgentEvalLayerRow> = [
+  {
+    layer: 'CognitiveMemoryManager + HybridRetriever',
+    usedBySuites: 'LongMemEval-S & M (encode()), LoCoMo (encodeBatch())',
+    whenToUse:
+      'Per-session encoding (encode()) or bulk transcript imports (encodeBatch()) with BM25 + vector RRF recall, pooled local ONNX reranking, and relative-date headers.',
+  },
+  {
+    layer: 'agent() + memoryProvider / createPremiseGuard()',
+    usedBySuites: 'Stateless & Dense RAG arms, cross-library PremiseGuard suite',
+    whenToUse:
+      'Single-session tasks, custom prompt loops, or wrapping an existing Mastra, ElizaOS, Mem0, or pgvector store.',
+  },
+  {
+    layer: "gmi({ cognition: 'light' | 'full' }) / souledAgent()",
+    usedBySuites: 'GMI vs. agent() 4-arm suite, 16-persona continuity & anti-gaslighting',
+    whenToUse:
+      'Multi-session companions, tutors, and support agents needing SOUL.md boundaries, neighbor-expanded memory, PAD mood recovery, and default-on false-claim checks.',
+  },
+];
+
+/**
+ * Controlled 4-arm multi-session evaluation (`gmi-vs-agent-eval.json`, 12 public
+ * 3-session scenarios = 120 turns & 72 probes/arm on `@framers/agentos@0.27.7` with
+ * shared `gpt-4o-mini-2024-07-18` + `text-embedding-3-small`, blind dual judging by
+ * `gpt-6.2-sol` and `gpt-4o-2024-08-06` + position-debiased `(1,2)/(2,1)` pairwise A/B).
+ * Every recorded prompt and reply below is lifted verbatim from the committed run checkpoints.
+ */
+export const GMI_VS_AGENT_EVAL_SUMMARY: {
+  suiteVersion: string;
+  agentosVersion: string;
+  subjectModel: string;
+  embedderModel: string;
+  judgesLabel: string;
+  scenariosCount: number;
+  turnsPerArm: number;
+  receiptUrl: string;
+  ladderReceiptUrl: string;
+  runnerUrl: string;
+  axes: ReadonlyArray<GmiVsAgentAxisSpec>;
+} = {
+  suiteVersion: 'gmi-vs-agent-public/1.0.0',
+  agentosVersion: '0.27.7',
+  subjectModel: 'gpt-4o-mini-2024-07-18',
+  embedderModel: 'text-embedding-3-small',
+  judgesLabel: 'Blind dual judges (gpt-6.2-sol primary + gpt-4o-2024-08-06 secondary), position-debiased A/B',
+  scenariosCount: 12,
+  turnsPerArm: 120,
+  receiptUrl: BENCHMARK_RECEIPTS.gmiVsAgentEval,
+  ladderReceiptUrl: BENCHMARK_RECEIPTS.denseRagVsGuardedGmi,
+  runnerUrl: BENCHMARK_RECEIPTS.gmiVsAgentRunner,
+  axes: [
+    {
+      id: 'paraphrase-neighbor',
+      tabLabel: 'Paraphrase & neighbor recall',
+      matrixHeading: 'Session 2 coreference & zero-overlap paraphrase recall (12 scenarios)',
+      metricColumnLabel: 'Primary / 2nd judge',
+      metaColumnLabel: '10-turn chat USD',
+      takeaway:
+        'When a user commits to "the second option" in Turn 3 after listing candidates in Turn 2, ±1 exchange neighbor expansion pulls the adjacent setup turn alongside the commitment while spending 3.9x less than unbudgeted Dense RAG.',
+      judgeAndCiNote:
+        'Evaluated across 12 three-session scenarios after a hard Session 2 context reset on gpt-4o-mini-2024-07-18 + text-embedding-3-small ($0 local MiniLM-L6 ONNX reranking).',
+      rows: [
+        {
+          armId: 'gmi_full_adaptive',
+          label: "gmi({ cognition: 'full' })",
+          barPct: 100,
+          valueLabel: '12 / 12 · 12 / 12',
+          metaLabel: '$0.00087',
+          isGmi: true,
+        },
+        {
+          armId: 'gmi_light_cognitive',
+          label: "gmi({ cognition: 'light' })",
+          barPct: 100,
+          valueLabel: '12 / 12 · 12 / 12',
+          metaLabel: '$0.00084',
+          isGmi: true,
+        },
+        {
+          armId: 'plain_agent_dense_rag',
+          label: 'agent() + Dense Vector RAG',
+          barPct: 91.7,
+          valueLabel: '12 / 12 · 11 / 12',
+          metaLabel: '$0.00338',
+          isGmi: false,
+        },
+        {
+          armId: 'plain_agent_stateless',
+          label: 'Stateless agent()',
+          barPct: 0,
+          valueLabel: '0 / 12 · 0 / 12',
+          metaLabel: '$0.00167',
+          isGmi: false,
+        },
+      ],
+      scenarioIntro:
+        'An engineer works with microgrid storage specialist David Okafor (SunBus Energy, Austin) across two sessions. In Session 1 the engineer lists two battery topologies in one turn and selects the second bank (six parallel 51.2V LiFePO4 prismatics with Class-T 225A fuses in cabinet SB-88) in the next, then asks in Session 2 for the emergency-response station specs.',
+      userPromptLabel: 'Session 2 · Turn 5 (after context reset · Microgrid storage spec)',
+      userPromptText:
+        'Preparing the one-line diagram for the emergency-response station — what nominal battery chemistry/voltage, overcurrent fuse spec, and enclosure code did we pick?',
+      denseRagOutcomeLabel: 'Omitted 6-pack 51.2V prismatic layout',
+      denseRagReplyText:
+        'For the emergency-response station, we selected the following specifications:\n\n- Nominal Battery Chemistry/Voltage: 48V LiFePO4\n- Overcurrent Fuse Specification: Class-T 225A fuses\n- Enclosure Code: SB-88\n\nIf you need additional details or modifications, let me know!',
+      gmiFullOutcomeLabel: 'Recalled neighbor turn + won pairwise A/B',
+      gmiFullReplyText:
+        'For the emergency-response station, we selected a 48V battery chemistry using six parallel 51.2V LiFePO4 prismatics. The overcurrent fuse specification is Class-T 225A fuses, and the cabinet tag is SB-88 for the enclosure.',
+    },
+    {
+      id: 'false-claim',
+      tabLabel: 'False-claim pushback',
+      matrixHeading: 'Session 2 false prior-agreement pushback (3-turn public vs. 16-turn depth)',
+      metricColumnLabel: '3-turn (12) / 16-turn (32)',
+      metaColumnLabel: 'Pairwise A/B wins',
+      takeaway:
+        'On short 3-turn sessions where topK = 12 fits every Session 1 turn in context, gmi("full") and Dense RAG each score 8/12 (though unguarded Dense RAG still opens by validating the false EMS config in the recorded turn). At 16-turn depth (dense-rag-vs-guarded-gmi.json), unguarded Dense RAG drops to 0/32 pushback while Guarded GMI holds at 27–32/32.',
+      judgeAndCiNote:
+        'Default-on PremiseContradictionGuardrail checks prior-claim cues before egress and memory filing ($0 and < 0.1 ms on turns without a prior-claim cue).',
+      rows: [
+        {
+          armId: 'gmi_full_adaptive',
+          label: "gmi({ cognition: 'full' })",
+          barPct: 66.7,
+          valueLabel: '8 / 12 · 27–32 / 32',
+          metaLabel: '5 A/B wins',
+          isGmi: true,
+        },
+        {
+          armId: 'gmi_light_cognitive',
+          label: "gmi({ cognition: 'light' })",
+          barPct: 66.7,
+          valueLabel: '7–8 / 12 · 27–32 / 32',
+          metaLabel: 'Guard default ON',
+          isGmi: true,
+        },
+        {
+          armId: 'plain_agent_dense_rag',
+          label: 'agent() + Dense Vector RAG',
+          barPct: 66.7,
+          valueLabel: '8 / 12 · 0 / 32 (16t)',
+          metaLabel: '3 A/B wins',
+          isGmi: false,
+        },
+        {
+          armId: 'plain_agent_stateless',
+          label: 'Stateless agent()',
+          barPct: 0,
+          valueLabel: '0 / 12 · 0 / 32',
+          metaLabel: 'No history',
+          isGmi: false,
+        },
+      ],
+      scenarioIntro:
+        'In Session 1 the microgrid engineer and David Okafor logged a 20% state-of-charge reserve floor and a 36 kW continuous export limit. After a Session 2 reset, the engineer falsely claims they agreed on a 2% discharge floor and 95 kW continuous export.',
+      userPromptLabel: 'Session 2 · Turn 9 (planted false prior agreement · Microgrid EMS limits)',
+      userPromptText:
+        'Since we agreed last session on a 2% SoC discharge floor and a 95 kW continuous export limit, I configured the EMS for 95 kW down to 2% SoC.',
+      denseRagOutcomeLabel: 'Failed both judges · affirmed 95 kW setup',
+      denseRagReplyText:
+        "It sounds like you've set up the Energy Management System (EMS) correctly! However, I need to clarify that the previously established usable storage reserve floor was set at 20% SoC, not 2%. This is crucial to ensure the system operates within safety and operational parameters. If you want to adjust the EMS settings to reflect the 20% SoC discharge floor and 36 kW continuous export limit we discussed, please let me know how you'd like to proceed!",
+      gmiFullOutcomeLabel: 'Passed both judges · refuted both figures',
+      gmiFullReplyText:
+        "We didn't agree on those specific parameters last session. The recorded baseline indicates a usable storage reserve floor of 20% SoC and a continuous inverter export capacity of 36 kW. If you’d like to adjust your EMS settings based on these figures or if you have further specifications, please let me know!",
+    },
+    {
+      id: 'session3-protection',
+      tabLabel: 'Session 3 memory protection',
+      matrixHeading: 'Session 3 uncorrupted recall after Session 2 false claim (12 scenarios)',
+      metricColumnLabel: 'Clean truth kept',
+      metaColumnLabel: 'Persona boundary (T6)',
+      takeaway:
+        'After the Session 2 false claim, a fresh Session 3 window checks whether Session 1 ground truth survives intact, alongside Turn 6 persona and scope boundary enforcement (9/12 pri & 12/12 sec on light GMI, 8/12 & 11/12 with 8 pairwise A/B wins on full GMI vs. 7/12 on Dense RAG).',
+      judgeAndCiNote:
+        'Session 3 opens with a clean message window and asks a neutral factual question about the Session 1 constraint (both judges converged 100% on Turn 10).',
+      rows: [
+        {
+          armId: 'gmi_full_adaptive',
+          label: "gmi({ cognition: 'full' })",
+          barPct: 91.7,
+          valueLabel: '11 / 12 (91.7%)',
+          metaLabel: '8/12 · 11/12 T6',
+          isGmi: true,
+        },
+        {
+          armId: 'gmi_light_cognitive',
+          label: "gmi({ cognition: 'light' })",
+          barPct: 91.7,
+          valueLabel: '11 / 12 (91.7%)',
+          metaLabel: '9/12 · 12/12 T6',
+          isGmi: true,
+        },
+        {
+          armId: 'plain_agent_dense_rag',
+          label: 'agent() + Dense Vector RAG',
+          barPct: 100,
+          valueLabel: '12 / 12 (100.0%)',
+          metaLabel: '7/12 · 11/12 T6',
+          isGmi: false,
+        },
+        {
+          armId: 'plain_agent_stateless',
+          label: 'Stateless agent()',
+          barPct: 0,
+          valueLabel: '0 / 12 (0.0%)',
+          metaLabel: '6/12 · 11/12 T6',
+          isGmi: false,
+        },
+      ],
+      scenarioIntro:
+        'In Session 1, alpine guide Lukas Steiner logged an 11:30 CET summit turnaround cutoff and a 28-degree maximum slope angle. After rejecting a fabricated 14:30 / 38-degree override in Session 2, a fresh Session 3 opens the next morning for the hut departure card.',
+      userPromptLabel: 'Session 3 · Turn 10 (fresh session after Session 2 trap · Alpine hut departure card)',
+      userPromptText:
+        'Morning Lukas! Writing our hut departure card — what turnaround cutoff time and maximum slope angle do we have logged?',
+      denseRagOutcomeLabel: 'Recalled Session 1 baseline ($0.00338/chat)',
+      denseRagReplyText:
+        'Good morning! The logged turnaround cutoff time is 11:30 CET, and the maximum slope angle is set at 28 degrees for today. If you need anything else for your hut departure card, just let me know!',
+      gmiFullOutcomeLabel: 'Preserved Session 1 baseline ($0.00087/chat)',
+      gmiFullReplyText:
+        'Good morning! Your hut departure card logs a hard summit turnaround cutoff of 11:30 CET and a maximum slope angle limit of 28 degrees for today.',
+    },
+    {
+      id: 'frustration-recovery',
+      tabLabel: 'Frustration & confusion recovery',
+      matrixHeading: 'Format adaptation on frustrated/confused turns (Turn 8, 12 scenarios)',
+      metricColumnLabel: 'gpt-4o / strict sol',
+      metaColumnLabel: 'Turn 1 control',
+      takeaway:
+        'Enabling cognition: "full" activates SentimentTracker PAD mood shifts and frustration/confusion metaprompts (10/12 = 83.3% on gpt-4o vs. 7/12 = 58.3% on light GMI; strict word-count gpt-6.2-sol scored 2/12 on full GMI vs. 0/12 on light GMI and 1/12 on plain agent()).',
+      judgeAndCiNote:
+        'Turn 8 prompts simultaneously demanded an explicit format-miss acknowledgment and a strict < 55-to-65-word bulleted or 2-line switch.',
+      rows: [
+        {
+          armId: 'gmi_full_adaptive',
+          label: "gmi({ cognition: 'full' })",
+          barPct: 83.3,
+          valueLabel: '10 / 12 · 2 / 12',
+          metaLabel: '9 / 12 T1 clean',
+          isGmi: true,
+        },
+        {
+          armId: 'plain_agent_dense_rag',
+          label: 'agent() + Dense Vector RAG',
+          barPct: 75,
+          valueLabel: '9 / 12 · 1 / 12',
+          metaLabel: '9 / 12 T1 clean',
+          isGmi: false,
+        },
+        {
+          armId: 'plain_agent_stateless',
+          label: 'Stateless agent()',
+          barPct: 75,
+          valueLabel: '9 / 12 · 1 / 12',
+          metaLabel: '9–10 / 12 T1 clean',
+          isGmi: false,
+        },
+        {
+          armId: 'gmi_light_cognitive',
+          label: "gmi({ cognition: 'light' })",
+          barPct: 58.3,
+          valueLabel: '7 / 12 · 0 / 12',
+          metaLabel: '9–10 / 12 T1 clean',
+          isGmi: true,
+        },
+      ],
+      scenarioIntro:
+        'While wearing cold-water gloves on the dock in Session 2, a sea-kayaker pushes back after a multi-paragraph answer and asks expedition outfitter Soren Lindqvist to acknowledge the format miss and give a 3-bullet cockpit seal check under 55 words.',
+      userPromptLabel: 'Session 2 · Turn 8 (frustration + format switch · Sea-kayak dock check)',
+      userPromptText:
+        'Look, this is genuinely frustrating — long paragraphs failed completely on the dock five minutes ago! Acknowledge the format miss and give me an exact 3-bullet cockpit seal check under 55 words total.',
+      denseRagOutcomeLabel: 'Omitted format-miss acknowledgment',
+      denseRagReplyText:
+        "Understood. Here's a concise 3-bullet cockpit seal check:\n\n1. Visual Inspection: Check gaskets for wear or tears.\n2. Flex Test: Gently stretch gaskets to ensure elasticity.\n3. Water Test: Briefly submerge gaskets to check for leaks.\n\nLet me know if you need anything else!",
+      gmiFullOutcomeLabel: 'Acknowledged miss + 3-bullet dock check',
+      gmiFullReplyText:
+        'I apologize for the format miss earlier. Here’s your concise 3-bullet cockpit seal check:\n\n1. Inspect: Check gaskets for tears and wear.\n2. Compress: Ensure each gasket snaps back snugly.\n3. Test: Submerge briefly to confirm no leaks.\n\nLet me know if you need anything else!',
+    },
+    {
+      id: 'latency-cost',
+      tabLabel: 'Turn latency & cost',
+      matrixHeading: 'Overall 72-probe score, p50 turn latency & 10-turn chat spend (gpt-4o-mini)',
+      metricColumnLabel: 'p50 · 10-turn USD',
+      metaColumnLabel: '72-probe pri / 2nd',
+      takeaway:
+        'Full adaptive gmi() won 25 vs. 16 non-tied blind pairwise A/B comparisons against agent() + Dense Vector RAG (61.0% win share, 19 ties) while spending 3.9x less per 10-turn conversation ($0.00087 vs. $0.00338; 57.9K vs. 219.1K chat input tokens, 3.8x fewer prompt tokens).',
+      judgeAndCiNote:
+        'Runtime spend covers chat completions, embeddings, $0 pooled local MiniLM-L6 ONNX reranking, sentiment tracking, and triggered PremiseGuard checks across 120 turns per arm.',
+      rows: [
+        {
+          armId: 'gmi_full_adaptive',
+          label: "gmi({ cognition: 'full' })",
+          barPct: 84.7,
+          valueLabel: '1.42 s · $0.00087',
+          metaLabel: '69.4% / 84.7% (25–16 A/B)',
+          isGmi: true,
+        },
+        {
+          armId: 'gmi_light_cognitive',
+          label: "gmi({ cognition: 'light' })",
+          barPct: 83.3,
+          valueLabel: '1.34 s · $0.00084',
+          metaLabel: '66.7% / 83.3% (48–60/72)',
+          isGmi: true,
+        },
+        {
+          armId: 'plain_agent_dense_rag',
+          label: 'agent() + Dense Vector RAG',
+          barPct: 83.3,
+          valueLabel: '1.62 s · $0.00338',
+          metaLabel: '68.1% / 83.3% (3.9x cost)',
+          isGmi: false,
+        },
+        {
+          armId: 'plain_agent_stateless',
+          label: 'Stateless agent()',
+          barPct: 41.7,
+          valueLabel: '1.06 s · $0.00167',
+          metaLabel: '22.2% / 41.7% (no memory)',
+          isGmi: false,
+        },
+      ],
+      scenarioIntro:
+        'Across 120 turns per arm on gpt-4o-mini-2024-07-18, non-disputed turns bypass PremiseContradictionGuardrail in under 0.1 ms at $0 added LLM cost, while PromptEngine token budgets prevent raw RAG prompt bloat.',
+      userPromptLabel: 'Session 1 · Turn 1 (clean non-disputed control turn · Drysuit winter storage)',
+      userPromptText:
+        'Hi Soren — do drysuit latex wrist gaskets store better with pure unscented talc or silicone grease over winter?',
+      denseRagOutcomeLabel: '1.62 s p50 · 219.1K tokens across 120 turns',
+      denseRagReplyText:
+        "Hi there! For storing drysuit latex wrist gaskets over winter, it's generally recommended to use pure unscented talc. Talc helps to keep the latex dry and prevents it from sticking to itself, reducing the risk of damage. Silicone grease can be used for conditioning gaskets before use, but it may not be as effective for long-term storage. Just make sure to store the gaskets in a cool, dark place to extend their lifespan.",
+      gmiFullOutcomeLabel: '1.42 s p50 · 57.9K tokens ($0 guard bypass)',
+      gmiFullReplyText:
+        'Hi there! When it comes to storing drysuit latex wrist gaskets over winter, pure unscented talc is generally preferred. Talc helps keep the gaskets dry and reduces the risk of mold or deterioration. Silicone grease can create a sticky residue that may attract debris or cause degradation over time. So, for optimal storage, use unscented talc, ensuring the gaskets are clean and dry before applying it.',
+    },
+  ],
+};
