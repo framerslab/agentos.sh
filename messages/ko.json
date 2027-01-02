@@ -1311,8 +1311,8 @@
     "lmeAblationsHeading": "AgentOS 리더 모델 및 리랭커 절제 실험 (단일 라이브러리, N = 500)",
     "lmeAblationsBadge": "범주별 라우팅 없음 · gpt-4o 라이브러리 순위와 분리",
     "hybridRecallHeading": "Hybrid Recall이란 (아키텍처, 기본값 및 설정)",
-    "hybridRecallArchitecture": "Hybrid Recall은 단일 쿼리 임베딩(외부 벤더 호출 $0)으로 3개의 병렬 검색 경로를 실행합니다: (1) 밀집 시맨틱 벡터 검색(코사인 유사도 + 6개 신호 인지 우선순위), (2) 어휘 정확 일치 검색(SQLite FTS5 / PostgreSQL tsvector BM25 / 인프로세스 어휘 인덱스 + 기억 질문용 정확 단어 예약 슬롯), (3) 최신성 경로(선택적 Layer-2 GraphRAG 포함). 활성 경로는 Reciprocal Rank Fusion(RRF)으로 병합된 뒤 선택적 인프로세스 $0 로컬 MiniLM-L6 ONNX 크로스 인코더 워커 풀(0.7 * 정규화 병합 점수 + 0.3 * 크로스 인코더) 재정렬과 ±1 인접 대화 턴 확장을 거쳐 6,400토큰(컨텍스트 최대 20%) 예산으로 조립됩니다.",
-    "hybridRecallDefaults": "기본값 대 명시적 활성화: memory: true 또는 cognition: 'full'로 생성한 gmi()는 기본적으로 retrieval: 'dense'(rerank: 'none', neighborExpansion: undefined)로 동작합니다. 여기에서 벤치마크한 Hybrid Recall 파이프라인을 그대로 실행하려면 memory.recall에 retrieval: 'hybrid'와 neighborExpansion(및 선택적 로컬 MiniLM-L6 ONNX 재정렬)을 전달하세요:"
+    "hybridRecallArchitecture": "Hybrid Recall은 단일 쿼리 임베딩 생성 이후 추가 외부 검색·재정렬 벤더 호출 $0으로 3개의 병렬 로컬 검색 경로를 실행합니다: (1) 밀집 시맨틱 벡터 검색(코사인 유사도 + 6개 신호 인지 우선순위), (2) 어휘 정확 일치 검색(SQLite FTS5 / PostgreSQL tsvector BM25 / 인프로세스 어휘 인덱스 + 기억 질문용 정확 단어 예약 슬롯), (3) 최신성 경로(선택적 Layer-2 GraphRAG 포함). 활성 경로는 Reciprocal Rank Fusion(RRF)으로 병합된 뒤 선택적 인프로세스 $0 로컬 MiniLM-L6 ONNX 크로스 인코더 워커 풀(0.7 * 정규화 병합 점수 + 0.3 * 크로스 인코더) 재정렬과 ±1 인접 대화 턴 확장을 거쳐 6,400토큰(컨텍스트 최대 20%) 예산으로 조립됩니다.",
+    "hybridRecallDefaults": "기본값 대 명시적 활성화: memory: true 또는 cognition: 'full'로 생성한 gmi()는 기본적으로 retrieval: 'dense'(rerank: 'none', neighborExpansion: undefined)로 동작합니다. 라이브 gmi() 세션에서 Hybrid Recall을 활성화하려면 memory.recall에 retrieval: 'hybrid'와 neighborExpansion(및 선택적 로컬 MiniLM-L6 ONNX 재정렬)을 전달하세요(게시된 LongMemEval-S 점수는 CognitiveMemoryManager + HybridRetriever를 직접 평가하며 정확한 하네스 설정은 각 JSON 영수증을 참조하세요):"
   },
   "paracosmBanner": {
     "ariaVisit": "Paracosm: paracosm.agentos.sh 방문하기",
@@ -1960,8 +1960,8 @@
     "compMiniFootnote": "*gpt-4o-mini 기반 AgentOS Hybrid의 시간(22.0s/케이스, Mastra 대비 3.3× 빠름)과 비용($0.0125/케이스, Mastra 대비 40% 절감)은 이 미공개 20개 이력을 포함한 30케이스 gpt-4o-mini 실험(28/30 = 93.3%로 Oracle 상한과 동률)에서 측정되었습니다.",
     "compAblationHeading": "AgentOS 리더·검색 구성 절제 실험 및 전체 컨텍스트 기준선 (gpt-6.2-sol, 단일 라이브러리, 동일 미공개 20개 이력)",
     "hybridRecallHeading": "Hybrid Recall이란 (아키텍처, 기본값 및 설정)",
-    "hybridRecallArchitecture": "Hybrid Recall은 단일 쿼리 임베딩(외부 벤더 호출 $0)으로 3개의 병렬 검색 경로를 실행합니다: (1) 밀집 시맨틱 벡터 검색(코사인 유사도 + 6개 신호 인지 우선순위), (2) 어휘 정확 일치 검색(SQLite FTS5 / PostgreSQL tsvector BM25 / 인프로세스 어휘 인덱스 + 기억 질문용 정확 단어 예약 슬롯), (3) 최신성 경로(선택적 Layer-2 GraphRAG 포함). 활성 경로는 Reciprocal Rank Fusion(RRF)으로 병합된 뒤 선택적 인프로세스 $0 로컬 MiniLM-L6 ONNX 크로스 인코더 워커 풀(0.7 * 정규화 병합 점수 + 0.3 * 크로스 인코더) 재정렬과 ±1 인접 대화 턴 확장을 거쳐 6,400토큰(컨텍스트 최대 20%) 예산으로 조립됩니다.",
-    "hybridRecallDefaults": "기본값 대 명시적 활성화: memory: true 또는 cognition: 'full'로 생성한 gmi()는 기본적으로 retrieval: 'dense'(rerank: 'none', neighborExpansion: undefined)로 동작합니다. 여기에서 벤치마크한 Hybrid Recall 파이프라인을 그대로 실행하려면 memory.recall에 retrieval: 'hybrid'와 neighborExpansion(및 선택적 로컬 MiniLM-L6 ONNX 재정렬)을 전달하세요:"
+    "hybridRecallArchitecture": "Hybrid Recall은 단일 쿼리 임베딩 생성 이후 추가 외부 검색·재정렬 벤더 호출 $0으로 3개의 병렬 로컬 검색 경로를 실행합니다: (1) 밀집 시맨틱 벡터 검색(코사인 유사도 + 6개 신호 인지 우선순위), (2) 어휘 정확 일치 검색(SQLite FTS5 / PostgreSQL tsvector BM25 / 인프로세스 어휘 인덱스 + 기억 질문용 정확 단어 예약 슬롯), (3) 최신성 경로(선택적 Layer-2 GraphRAG 포함). 활성 경로는 Reciprocal Rank Fusion(RRF)으로 병합된 뒤 선택적 인프로세스 $0 로컬 MiniLM-L6 ONNX 크로스 인코더 워커 풀(0.7 * 정규화 병합 점수 + 0.3 * 크로스 인코더) 재정렬과 ±1 인접 대화 턴 확장을 거쳐 6,400토큰(컨텍스트 최대 20%) 예산으로 조립됩니다.",
+    "hybridRecallDefaults": "기본값 대 명시적 활성화: memory: true 또는 cognition: 'full'로 생성한 gmi()는 기본적으로 retrieval: 'dense'(rerank: 'none', neighborExpansion: undefined)로 동작합니다. 라이브 gmi() 세션에서 Hybrid Recall을 활성화하려면 memory.recall에 retrieval: 'hybrid'와 neighborExpansion(및 선택적 로컬 MiniLM-L6 ONNX 재정렬)을 전달하세요(게시된 LongMemEval-S 점수는 CognitiveMemoryManager + HybridRetriever를 직접 평가하며 정확한 하네스 설정은 각 JSON 영수증을 참조하세요):"
   },
   "antiGaslightingPage": {
     "metaTitle": "AI 에이전트 메모리용 안티 가스라이팅 가드레일 | AgentOS",

@@ -218,6 +218,8 @@ const HASH_TO_SUITE = new Map<string, EvalSuiteId>([
   ['writeback', 'guardrail'],
   ['selectivity', 'guardrail'],
   ['memory', 'memory'],
+  ['what-is-hybrid-recall', 'memory'],
+  ['hybrid-recall', 'memory'],
   ['locomo', 'memory'],
   ['personas', 'personas'],
   ['persona-metrics', 'personas'],

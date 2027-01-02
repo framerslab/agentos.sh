@@ -1311,8 +1311,8 @@
     "lmeAblationsHeading": "AgentOS 阅读模型与重排器消融实验（单一库，N = 500）",
     "lmeAblationsBadge": "零按类路由 · 与 gpt-4o 跨库排名分离展示",
     "hybridRecallHeading": "什么是 Hybrid Recall（架构、默认值与配置）",
-    "hybridRecallArchitecture": "Hybrid Recall 基于 1 次查询嵌入（$0 外部供应商调用）并行运行 3 条检索支路：(1) 稠密语义向量检索（余弦相似度 + 6 信号认知优先级）、(2) 精确词法检索（SQLite FTS5 / PostgreSQL tsvector BM25 / 进程内词法索引 + 记忆问题精确词保留槽位）以及 (3) 近期轨迹支路（可选叠加第 2 层 GraphRAG）。各支路通过倒数排序融合（RRF）合并，可选经由进程内 $0 本地 MiniLM-L6 ONNX 交叉编码器工作池（0.7 * 归一化融合分 + 0.3 * 交叉编码器分）重排，并在组装进 6,400 token（不超过上下文 20%）预算前执行 ±1 相邻对话轮次扩展。",
-    "hybridRecallDefaults": "默认值与显式启用：启用 memory: true 或 cognition: 'full' 的 gmi() 默认使用 retrieval: 'dense'（rerank: 'none'，neighborExpansion: undefined）。在 memory.recall 中传入 retrieval: 'hybrid' 与 neighborExpansion（以及可选的本地 MiniLM-L6 ONNX 重排），即可运行此处评测的完整 Hybrid Recall 流水线："
+    "hybridRecallArchitecture": "Hybrid Recall 在生成 1 次查询嵌入之后，以 $0 外部检索或重排供应商调用并行运行 3 条本地检索支路：(1) 稠密语义向量检索（余弦相似度 + 6 信号认知优先级）、(2) 精确词法检索（SQLite FTS5 / PostgreSQL tsvector BM25 / 进程内词法索引 + 记忆问题精确词保留槽位）以及 (3) 近期轨迹支路（可选叠加第 2 层 GraphRAG）。各支路通过倒数排序融合（RRF）合并，可选经由进程内 $0 本地 MiniLM-L6 ONNX 交叉编码器工作池（0.7 * 归一化融合分 + 0.3 * 交叉编码器分）重排，并在组装进 6,400 token（不超过上下文 20%）预算前执行 ±1 相邻对话轮次扩展。",
+    "hybridRecallDefaults": "默认值与显式启用：启用 memory: true 或 cognition: 'full' 的 gmi() 默认使用 retrieval: 'dense'（rerank: 'none'，neighborExpansion: undefined）。在 memory.recall 中传入 retrieval: 'hybrid' 与 neighborExpansion（以及可选的本地 MiniLM-L6 ONNX 重排），即可在实时 gmi() 会话中启用 Hybrid Recall（已发布的 LongMemEval-S 分数直接评测 CognitiveMemoryManager + HybridRetriever，完整评测配置请参阅对应的 JSON 凭证）："
   },
   "paracosmBanner": {
     "ariaVisit": "Paracosm:访问 paracosm.agentos.sh",
@@ -1960,8 +1960,8 @@
     "compMiniFootnote": "*AgentOS Hybrid 在 gpt-4o-mini 上的耗时（22.0s/题，比 Mastra 快 3.3×）与成本（$0.0125/题，比 Mastra 低 40%）测自包含这 20 段未见会话的 30 题 gpt-4o-mini 实验；在该 30 题实验中 AgentOS Hybrid 以 28/30（93.3%）追平黄金会话 Oracle 上限。",
     "compAblationHeading": "AgentOS 阅读模型与检索消融 + 全上下文基线（gpt-6.2-sol，单一库，同一组 20 段未见会话）",
     "hybridRecallHeading": "什么是 Hybrid Recall（架构、默认值与配置）",
-    "hybridRecallArchitecture": "Hybrid Recall 基于 1 次查询嵌入（$0 外部供应商调用）并行运行 3 条检索支路：(1) 稠密语义向量检索（余弦相似度 + 6 信号认知优先级）、(2) 精确词法检索（SQLite FTS5 / PostgreSQL tsvector BM25 / 进程内词法索引 + 记忆问题精确词保留槽位）以及 (3) 近期轨迹支路（可选叠加第 2 层 GraphRAG）。各支路通过倒数排序融合（RRF）合并，可选经由进程内 $0 本地 MiniLM-L6 ONNX 交叉编码器工作池（0.7 * 归一化融合分 + 0.3 * 交叉编码器分）重排，并在组装进 6,400 token（不超过上下文 20%）预算前执行 ±1 相邻对话轮次扩展。",
-    "hybridRecallDefaults": "默认值与显式启用：启用 memory: true 或 cognition: 'full' 的 gmi() 默认使用 retrieval: 'dense'（rerank: 'none'，neighborExpansion: undefined）。在 memory.recall 中传入 retrieval: 'hybrid' 与 neighborExpansion（以及可选的本地 MiniLM-L6 ONNX 重排），即可运行此处评测的完整 Hybrid Recall 流水线："
+    "hybridRecallArchitecture": "Hybrid Recall 在生成 1 次查询嵌入之后，以 $0 外部检索或重排供应商调用并行运行 3 条本地检索支路：(1) 稠密语义向量检索（余弦相似度 + 6 信号认知优先级）、(2) 精确词法检索（SQLite FTS5 / PostgreSQL tsvector BM25 / 进程内词法索引 + 记忆问题精确词保留槽位）以及 (3) 近期轨迹支路（可选叠加第 2 层 GraphRAG）。各支路通过倒数排序融合（RRF）合并，可选经由进程内 $0 本地 MiniLM-L6 ONNX 交叉编码器工作池（0.7 * 归一化融合分 + 0.3 * 交叉编码器分）重排，并在组装进 6,400 token（不超过上下文 20%）预算前执行 ±1 相邻对话轮次扩展。",
+    "hybridRecallDefaults": "默认值与显式启用：启用 memory: true 或 cognition: 'full' 的 gmi() 默认使用 retrieval: 'dense'（rerank: 'none'，neighborExpansion: undefined）。在 memory.recall 中传入 retrieval: 'hybrid' 与 neighborExpansion（以及可选的本地 MiniLM-L6 ONNX 重排），即可在实时 gmi() 会话中启用 Hybrid Recall（已发布的 LongMemEval-S 分数直接评测 CognitiveMemoryManager + HybridRetriever，完整评测配置请参阅对应的 JSON 凭证）："
   },
   "antiGaslightingPage": {
     "metaTitle": "面向 AI 智能体记忆的反煤气灯护栏 | AgentOS",
