@@ -22,6 +22,7 @@ import { GmiVsAgentEvaluator } from '@/components/evals/GmiVsAgentEvaluator';
 import { PersonaMetricsExplorer } from '@/components/evals/PersonaMetricsExplorer';
 import { PAGE_CONTAINER_CLASS } from '@/components/layout/PageShell';
 import { HomeBottomInstallRow } from '@/components/sections/HomeBottomInstallRow';
+import { CodeSnippet } from '@/components/ui/CodeSnippet';
 import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip';
 import { EvalsSuiteTabs } from '@/components/evals/EvalsSuiteTabs';
 import { SystemName } from '@/components/evals/SystemName';
@@ -29,6 +30,7 @@ import { ThemedBlogVisual } from '@/components/ui/ThemedBlogVisual';
 import {
   BENCHMARK_RECEIPTS,
   CANONICAL_BENCHMARK_FIGURES,
+  HYBRID_RECALL_CONFIG_SNIPPET,
   LOCOMO_VENDOR_ROWS,
   PUBLISHED_LONGMEMEVAL_S_SCORES,
 } from '@/lib/data/benchmarks';
@@ -1676,6 +1678,28 @@ export default async function EvalsPage({ params: { locale } }: Props) {
           <p className="m-0 mt-3 max-w-3xl text-[18px] leading-[1.6] text-[var(--color-text-secondary)]">
             {t('memoryLead')}
           </p>
+
+          {/* What is Hybrid Recall (Architecture, Defaults & Configuration) */}
+          <div
+            id="what-is-hybrid-recall"
+            className="mt-6 scroll-mt-28 rounded-lg border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-5 sm:p-6"
+          >
+            <h3 className="m-0 text-[18px] sm:text-[20px] font-semibold text-[var(--color-text-primary)]">
+              {t('hybridRecallHeading')}
+            </h3>
+            <p className="m-0 mt-2.5 max-w-4xl text-[15.5px] leading-[1.62] text-[var(--color-text-secondary)]">
+              {t('hybridRecallArchitecture')}
+            </p>
+            <p className="m-0 mt-2.5 max-w-4xl text-[15.5px] leading-[1.62] text-[var(--color-text-secondary)]">
+              {t('hybridRecallDefaults')}
+            </p>
+            <CodeSnippet
+              code={HYBRID_RECALL_CONFIG_SNIPPET}
+              language="typescript"
+              filename="hybrid-recall.ts"
+              className="mt-4"
+            />
+          </div>
 
           {/* Published LongMemEval-S (N = 500) Scores Across Vendors (including higher peer scores) */}
           <div className="mt-8">

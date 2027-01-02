@@ -1167,3 +1167,31 @@ export const GMI_VS_AGENT_EVAL_SUMMARY: {
     },
   ],
 };
+
+/**
+ * Copy-paste TypeScript configuration showing how to enable Hybrid Recall
+ * (`retrieval: 'hybrid'`), `±1` conversational turn neighbor expansion, and
+ * optional `$0` local MiniLM-L6 ONNX cross-encoder reranking over the default
+ * `retrieval: 'dense'` setting on `gmi()`.
+ */
+export const HYBRID_RECALL_CONFIG_SNIPPET = `import { gmi } from '@framers/agentos';
+
+const assistant = gmi({
+  model: 'openai:gpt-4o',
+  learning: { agentKey: 'support-assistant' },
+  memory: {
+    // gmi({ memory: true }) and gmi({ cognition: 'full' }) default to retrieval: 'dense'
+    store: { path: './support-assistant.sqlite' }, // omit store + learning for in-process memory
+    recall: {
+      retrieval: 'hybrid', // 3-leg RRF: dense semantic + FTS5/tsvector exact-words + recency
+      neighborExpansion: {}, // ±1 adjacent turn neighbors (prevTraceId / nextTraceId)
+      rerank: {
+        kind: 'local',
+        model: 'Xenova/ms-marco-MiniLM-L-6-v2',
+        // Replace with the 40-char lowercase Hugging Face commit SHA of your pinned weights:
+        revision: 'c5a4f92e1a1b5b8c2a6b9e7a2f6e1c5a4f92e1a1',
+        workerPoolSize: 2,
+      },
+    },
+  },
+});`;

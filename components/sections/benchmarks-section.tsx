@@ -4,9 +4,10 @@ import { useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { useLocale, useTranslations } from 'next-intl'
 import { ArrowRight, BookOpen, ExternalLink, Trophy, Github, ShieldCheck } from 'lucide-react'
+import { CodeSnippet } from '@/components/ui/CodeSnippet'
 import { HorizontalScrollStrip } from '@/components/ui/HorizontalScrollStrip'
 import { ThemedBlogVisual } from '@/components/ui/ThemedBlogVisual'
-import { BENCHMARK_RECEIPTS, PEER_PROJECT_URLS } from '@/lib/data/benchmarks'
+import { BENCHMARK_RECEIPTS, HYBRID_RECALL_CONFIG_SNIPPET, PEER_PROJECT_URLS } from '@/lib/data/benchmarks'
 
 /**
  * Benchmark data is hardcoded (numbers + citations) since accuracy
@@ -909,6 +910,33 @@ export function BenchmarksSection() {
                   </table>
                 </HorizontalScrollStrip>
               </div>
+
+              <details className="mt-6 rounded-2xl border border-[var(--color-border-subtle)] bg-[var(--color-background-secondary)] p-5 group">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-[16px] font-semibold text-[var(--color-text-primary)]">
+                  <span>{t('hybridRecallHeading')}</span>
+                  <span
+                    aria-hidden="true"
+                    className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-[4px] border border-[var(--ao-edge)] bg-[var(--color-background-primary)] font-mono text-[15px] leading-none text-[var(--color-text-primary)]"
+                  >
+                    <span className="group-open:hidden">+</span>
+                    <span className="hidden group-open:inline">−</span>
+                  </span>
+                </summary>
+                <div className="mt-3.5 space-y-2.5">
+                  <p className="m-0 max-w-4xl text-[15px] leading-[1.62] text-[var(--color-text-secondary)]">
+                    {t('hybridRecallArchitecture')}
+                  </p>
+                  <p className="m-0 max-w-4xl text-[15px] leading-[1.62] text-[var(--color-text-secondary)]">
+                    {t('hybridRecallDefaults')}
+                  </p>
+                  <CodeSnippet
+                    code={HYBRID_RECALL_CONFIG_SNIPPET}
+                    language="typescript"
+                    filename="hybrid-recall.ts"
+                    className="mt-4"
+                  />
+                </div>
+              </details>
             </>
           )}
         </motion.div>

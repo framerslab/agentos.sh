@@ -375,4 +375,48 @@ describe('evalsPage, benchmarks, and antiGaslightingPage messages and public cop
     expect(marsBlog).toContain('https://doi.org/10.1016/0092-6566(77)90037-X');
     expect(marsBlog).toContain('https://doi.org/10.1177/1088868306294907');
   });
+
+  test('removes startup-program backedBy mentions and documents Hybrid Recall architecture, dense default, and opt-in config', () => {
+    const rootDir = path.resolve(__dirname, '../../..');
+    const aboutTsx = readFileSync(path.join(rootDir, 'app/[locale]/about/page.tsx'), 'utf8');
+    expect(aboutTsx).not.toMatch(/Startup programs|NVIDIA Inception|Deepgram Startup/i);
+
+    const evalsTsx = readFileSync(path.join(rootDir, 'app/[locale]/evals/page.tsx'), 'utf8');
+    const benchmarksTsx = readFileSync(
+      path.join(rootDir, 'components/sections/benchmarks-section.tsx'),
+      'utf8',
+    );
+    const benchmarksData = readFileSync(path.join(rootDir, 'lib/data/benchmarks.ts'), 'utf8');
+
+    expect(benchmarksData).toContain('HYBRID_RECALL_CONFIG_SNIPPET');
+    expect(benchmarksData).toContain("retrieval: 'hybrid'");
+    expect(benchmarksData).toContain('neighborExpansion: {}');
+    expect(benchmarksData).toContain("model: 'Xenova/ms-marco-MiniLM-L-6-v2'");
+
+    for (const [label, src] of [
+      ['evals/page.tsx', evalsTsx],
+      ['benchmarks-section.tsx', benchmarksTsx],
+    ] as const) {
+      expect(src, `${label} missing CodeSnippet`).toContain('<CodeSnippet');
+      expect(src, `${label} missing HYBRID_RECALL_CONFIG_SNIPPET`).toContain(
+        'HYBRID_RECALL_CONFIG_SNIPPET',
+      );
+      expect(src, `${label} missing hybridRecallHeading`).toContain("t('hybridRecallHeading')");
+      expect(src, `${label} missing hybridRecallArchitecture`).toContain(
+        "t('hybridRecallArchitecture')",
+      );
+      expect(src, `${label} missing hybridRecallDefaults`).toContain("t('hybridRecallDefaults')");
+    }
+
+    for (const locale of LOCALES) {
+      const data = loadMessages(locale);
+      expect(data.footer?.backedBy).toBeUndefined();
+      for (const ns of ['benchmarks', 'evalsPage'] as const) {
+        expect(data[ns]?.hybridRecallHeading).toContain('Hybrid Recall');
+        expect(data[ns]?.hybridRecallArchitecture).toContain('RRF');
+        expect(data[ns]?.hybridRecallDefaults).toContain("retrieval: 'dense'");
+        expect(data[ns]?.hybridRecallDefaults).toContain("retrieval: 'hybrid'");
+      }
+    }
+  });
 });

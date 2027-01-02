@@ -218,6 +218,8 @@ const HASH_TO_SUITE = new Map<string, EvalSuiteId>([
   ['writeback', 'guardrail'],
   ['selectivity', 'guardrail'],
   ['memory', 'memory'],
+  ['what-is-hybrid-recall', 'memory'],
+  ['hybrid-recall', 'memory'],
   ['locomo', 'memory'],
   ['personas', 'personas'],
   ['persona-metrics', 'personas'],
@@ -285,7 +287,12 @@ export function EvalsSuiteTabs({
     if (mapped) {
       setActiveSuite(mapped);
       // Wait one frame for the newly unhidden panel to lay out before scrolling to the anchor.
-      const targetId = rawHash === 'personas' ? SUITE_PRIMARY_HASH.personas : rawHash;
+      const targetId =
+        rawHash === 'personas'
+          ? SUITE_PRIMARY_HASH.personas
+          : rawHash === 'hybrid-recall'
+            ? 'what-is-hybrid-recall'
+            : rawHash;
       window.requestAnimationFrame(() => {
         const el = document.getElementById(targetId);
         if (el) {

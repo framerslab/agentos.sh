@@ -216,7 +216,7 @@ export default async function AboutPage({ params: { locale } }: Props) {
           </p>
         </section>
 
-        {/* Partners, Sponsors & Startup Programs (moved from footer per DECISIONS.md 4.4 & 5.6) */}
+        {/* Partners & Sponsors */}
         <section
           id="partners"
           className="scroll-mt-24 rounded border border-[var(--color-border-primary)] bg-[var(--color-background-secondary)] p-6 sm:p-8 space-y-6"
@@ -239,7 +239,7 @@ export default async function AboutPage({ params: { locale } }: Props) {
             </p>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2">
             <a
               href="https://github.com/framerslab/agentos/blob/master/SPONSORS.md"
               target="_blank"
@@ -262,30 +262,6 @@ export default async function AboutPage({ params: { locale } }: Props) {
                 Add your model or speech API as a provider in the runtime or extensions repository under Apache-2.0.
               </p>
             </a>
-            <div className="rounded border border-[var(--color-border-primary)] bg-[var(--color-background-card)] p-5">
-              <h3 className="text-[17px] font-semibold text-[var(--color-text-primary)]">Startup programs</h3>
-              <p className="mt-2 text-[15px] leading-[1.55] text-[var(--color-text-secondary)]">
-                Framers Lab participates in the{' '}
-                <a
-                  href="https://www.nvidia.com/en-us/startups/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-semibold text-[var(--color-text-link)] hover:underline"
-                >
-                  NVIDIA Inception
-                </a>{' '}
-                program and the{' '}
-                <a
-                  href="https://deepgram.com/startup-program"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-semibold text-[var(--color-text-link)] hover:underline"
-                >
-                  Deepgram Startup Program
-                </a>{' '}
-                (speech-to-text and text-to-speech credits for the voice pipeline).
-              </p>
-            </div>
           </div>
         </section>
 
